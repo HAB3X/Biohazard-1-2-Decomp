@@ -279,11 +279,11 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
 #ifdef VERSION_F2
 
 /* File 2's screen 7: saves a scenario's play over what is on the card. It runs when you save during a scenario (mode 3,
-   kind 1; opened from the game program's func_006CA2D0). It reads the card first: with no save there it asks whether to
-   make one; with an unformatted card, whether to format it; when the card already holds a scenario save, it shows that
-   save's summary (draw_save_summary_panel) and asks whether to write over it. Then it writes the save's scenario part
-   and signs it (a check number so a damaged save can be told). Out: 1 while it runs, 0 when it ends (done, failed or an
-   error, each after its message).
+   kind 1; opened from the game program's SuspendScreen_Run). It reads the card first: with no save there it asks
+   whether to make one; with an unformatted card, whether to format it; when the card already holds a scenario save, it
+   shows that save's summary (draw_save_summary_panel) and asks whether to write over it. Then it writes the save's
+   scenario part and signs it (a check number so a damaged save can be told). Out: 1 while it runs, 0 when it ends
+   (done, failed or an error, each after its message).
    Messages (File 2's text table): 8 "accessing the card", 0xA "no main data: make it?", 0xE "not formatted: format
    it?", 0xF "formatting", 0x14 "saving the main data", 0x3A "this data is already there: write over it?", 0x3B
    "saving", 0x3F "the save is finished"; on a fault 5 "no card", 6 "not formatted", 7 "no main data", 9 "access to the

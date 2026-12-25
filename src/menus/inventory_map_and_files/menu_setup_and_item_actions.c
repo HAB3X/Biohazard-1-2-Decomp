@@ -253,7 +253,7 @@ void decode_message_text_range(void *a, u8 *src, s32 from, s32 to) {
 /* Sets a message window's text from a flipped (scrambled) text, in Japanese: when the player has the current story
    mark and the text's first line is a marker line, only the rest of the text is shown, in another pattern. What the
    marker line and the other pattern look like on screen is not known yet. Like set_window_text_en for the other
-   language. Runs from func_006ABD70 (not named yet), which the game calls when it shows a message.
+   language. Runs from LoadingText_Show, which the game calls when it shows a message.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

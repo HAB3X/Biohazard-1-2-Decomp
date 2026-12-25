@@ -21,7 +21,7 @@ extern NpcRecord gNpcRecords[];
 extern ActorFlagsF2 *gNpcList;
 void Thanatos_PickAttackSecondCopy(ActorF2 *a);
 void func_0070DE40(ActorF2 *a, u8 x, u8 y);
-s32 func_0070FC40(ActorF2 *a, s32 x, s32 y);
+s32 Enemy44_HurtSecondPart();
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
 extern ActorF2 *gEnemyList;
 void Npc_StartConversation(ActorF2 *t);

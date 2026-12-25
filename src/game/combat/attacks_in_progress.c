@@ -65,11 +65,23 @@ typedef struct Hit {
     do {                                                                                   \
         if ((k) < 0x10 &&                                                                  \
             (gWorldState.rooms[gOptions.room][3] & (1 << (k)))) {          \
-            D_00470090.total[k] += (h)->def2->damage / (div);                              \
+            ROOM_HITS.total[k] += (h)->def2->damage / (div);                              \
         } else {                                                                           \
-            D_00470090.total[k] += (s16)(h)->def2->damage;                                 \
+            ROOM_HITS.total[k] += (s16)(h)->def2->damage;                                 \
         }                                                                                  \
     } while (0)
+
+/* Notes that a player of ours damaged door k, unless one we run did (File 2 only). */
+#ifdef VERSION_F2
+#define NOTE_DOOR_HIT(k)                            \
+    if ((k) < 0x10) {                               \
+        if (ROOM_HITS.doors[k].send != 0x80) {     \
+            ROOM_HITS.doors[k].send = 1;           \
+        }                                           \
+    }
+#else
+#define NOTE_DOOR_HIT(k)
+#endif
 
 /* A character's hit spheres (0x1D8, ended by radius -1): offset from a bone, radius, bone. */
 typedef struct {
@@ -83,10 +95,21 @@ typedef struct {
 } Vec3f;
 
 extern Hit *D_0023BDA0;
+/* A door of the room, as far as whether its damage has to be sent: 1 a player of ours did it, 0x80 one we run. */
+typedef struct {
+    u8 unk0[0x55];
+    u8 send;            /* 0x55 */
+    u8 unk56[0xA];
+} RoomHitDoor;
 extern struct {
-    u8 unk0[0x4700];
-    s16 total[0x10];    /* 0x4700: each target's damage so far */
+    u8 unk0[VER(0x4700, 0x4F00)];
+    union {
+        s16 total[0x10];    /* 0x4700 / 0x4F00: each target's damage so far */
+        RoomHitDoor doors[0x10];
+    };
 } D_00470090;
+/* The room's doors and other targets, as this file sees them. */
+#define ROOM_HITS D_00470090
 extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
 
 void ShotPool2_Release(Hit *h);
@@ -95,14 +118,12 @@ s32 Contact_SweepSegment(Hit *h, u8 *o,
 s32 Contact_SweepTrackedPoint(Hit *h, u8 *o, HitDef *d, s32 *k,
         s32 *done);
 s32 Contact_SweepSegmentWithMargin();
-s32 Contact_SweepCone(Hit *h, u8 *o, HitDef *d, s32 *k,
-        s32 *done);
+s32 Contact_SweepCone(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
 void restore_packet_response_serial(Hit *h);
 void route_packed_sound_byte(u8 *o, u8 sound);
 
 /* Once a frame: runs each attack's hit test, books its damage and ends the spent ones.
    Both games. */
-#if !defined(VERSION_F2) || defined(NON_MATCHING) /* File 2: 331 of 445 instructions differ */
 void Attacks_UpdateInProgress(void) {
     Hit *h = D_0023BDA0;
     Hit *next;
@@ -203,6 +224,7 @@ void Attacks_UpdateInProgress(void) {
                     case 0:
                         if (o[3] == gGame.playerNo) {
                             ADD_DAMAGE(h, k, 2.0f);
+                            NOTE_DOOR_HIT(k);
                         }
                         break;
                     case 9:
@@ -213,12 +235,18 @@ void Attacks_UpdateInProgress(void) {
                         if (t[2] == 0) {
                             if (t[3] == gGame.playerNo) {
                                 ADD_DAMAGE(h, k, 2.0f);
+                                NOTE_DOOR_HIT(k);
                             }
                             break;
                         }
                     default:
                         if (test_first_room_owner_by_session_mode(gGame.playerNo) != 0) {
                             ADD_DAMAGE(h, k, 5.0f);
+#ifdef VERSION_F2
+                            if (k < 0x10) {
+                                ROOM_HITS.doors[k].send = 0x80;
+                            }
+#endif
                         }
                         break;
                     }
@@ -241,7 +269,6 @@ void Attacks_UpdateInProgress(void) {
     RoomSwitches_BroadcastChanges();
     D_0023BE08 = 0;
 }
-#endif
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never),

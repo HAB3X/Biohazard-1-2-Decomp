@@ -17,10 +17,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [commands/](commands) | Starting, refusing and cancelling a character's actions | 81 |
+| [commands/](commands) | Starting, refusing and cancelling a character's actions | 82 |
 | [hurt/](hurt) | Falling, getting up, being shoved and dying | 40 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
-| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 85 |
+| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 86 |
 | [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 123 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 43 |
 
@@ -34,6 +34,42 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [actor_start_motion_track_f2.c](actor_start_motion_track_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Actor_StartTrackOfBank` | Starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over, and its first pose |
+
+### [aim_action_checks_f2.c](aim_action_checks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Strike_GetEndFrame` | The frame up to which a new press goes on with the blow |
+| `Char_CheckNextBlow` | While it strikes: a press at the right time goes on with the next blow, one too early or too late spoils it |
+| `Char_CheckAimStep` | Runs the check that goes with the step of action 2 |
+
+### [aim_and_strike_checks_f2.c](aim_and_strike_checks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `start_step` | Starts a step of an action |
+| `Char_CheckReadyWeapon` | From a weapon held ready: an automatic one (flag 8) is lowered when its button is let go or it is empty; else what the weapon does next |
+| `Char_CheckAimTurnLeft` | While aiming and turning left: fire, step, aim at another target, reload while moving, or stop turning |
+| `Char_CheckAimTurnRight` | Char_CheckAimTurnLeft for turning right |
+| `Char_CheckNextStrike` | After a strike: the button pressed in time makes the next one follow, pressed at another time spoils it |
+| `item_held` | Whether the room's item list still has an item |
+| `check_hand_item` | Puts away an item in hand that is gone, and looks up which weapon the character holds |
+| `aim_at_target` | !! aim_at_target |
+| `raise_gun` | !! raise_gun |
+| `Char_StepReadyWeapon` | The weapon is ready: what the character does next, by its buttons and what is near |
+| `Char_CheckWalkWithWeapon` | Step 0x32, walking with the weapon drawn: what the character does next, by its buttons and what is near |
+
 ### [bitten_by_pattern_f1.c](bitten_by_pattern_f1.c)
 
 **File 1 only.**
@@ -41,6 +77,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Char_BittenByPattern` | An enemy catches the character from the front or the back; once it is ready the character is bitten again and again, each time with one of two animations as ... |
+
+### [char_action_steps_f2.c](char_action_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Lets the character stand again, its motion blended in over so many frames |
+| `Char_StepHitTurned` | Motion kind 0x90: hit, the character turns its back to who hit it and staggers |
+| `Char_StepStunned` | Motion kind 0x45: stunned for a time, longer by the low bits of its fourth action byte, then it falls the way the top bit says |
+| `Char_StepScriptedStand` | Motion kind 0x46: the character puts its item away and plays the motion of its group until something else starts |
 
 ### [char_checks_f2.c](char_checks_f2.c)
 
@@ -51,11 +98,123 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_GetSideOfRange` | Which side of the range ahead of t (width wide) the character is on: 0 inside it, 1 past its positive end, 0xFF past its negative end |
 | `Char_StepStandingReady` | A character standing ready: a player first looks for something to do in its zones |
 
+### [char_death_and_door_walk_f2.c](char_death_and_door_walk_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `start_step` | Starts a step of an action |
+| `Char_RunDeathAction` | Runs action 4, dying or leaving the game: lets go of everything, notes it for the end screen, and runs its step |
+| `Char_CheckTakeItemStep` | Step 0x24's check: turns by the stick and, on the button, takes the item; online it asks the server and waits for the answer |
+| `Char_TakeIfNearer` | Whether p is nearer than `best` in the same room and fit for what is asked (`how`): then its distance becomes `best`. Returns p, or NULL |
+
+### [char_door_spot_steps_f2.c](char_door_spot_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `Char_GetBlendByCondition` | How long a motion is mixed in, by the condition |
+| `Char_StepTurnRoundAtDoor` | Step 0x1D: goes to the door's spot and goes through two motions there, which turn it round; one of three pairs by `act[3]` |
+
+### [char_falls_and_wall_steps_f2.c](char_falls_and_wall_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `start_step` | Starts a step of an action |
+| `Player_CollapseOfVirus` | Collapses when the virus is at its end: healed for a time in which it can only crawl, knocked down forward or back, or left standing |
+| `Char_StepToSpotAndPlay` | Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a condition of 2 |
+| `Char_StartPickUpItem` | Starts picking an item up, by hand height or from another's hands |
+
+### [char_hang_on_enemy_f2.c](char_hang_on_enemy_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_PlaceOnHoldingEnemy` | Puts a character where the enemy that holds it carries it: on another part, and another way from it, for each player |
+
+### [char_hits_bleeding_and_head_turn_f2.c](char_hits_bleeding_and_head_turn_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_GuardBlockFrontHit` | Mark in his guard: a hit from the front does a third of the damage and does not throw him, or does not move him at all |
+| `Char_TakeHitByKind` | Applies hit kind `kind` to the character: health and virus from tables by difficulty, twice as much when rule bit 8 is set, and perhaps poison unless it ... |
+| `Char_UpdateBleedPoison` | Updates bleeding, poison and what a room does to a character: they take health now and then, and poison ends by itself |
+| `Char_TurnHead` | Turns the head bone by the angles, a step a frame, within limits that are wider upwards for character 5 (Alyssa) |
+| `classify_actor_action_A2` | What a request for a new action does to steps 0xA2, 0xA3 and 0xAD: 3 it is refused, 1 it is taken, 0 it is about something else |
+
+### [char_hold_fire_step_f2.c](char_hold_fire_step_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepHoldFire` | While a weapon of hold style 9 is fired: stops when it is empty or the button is let go, and sets an event flag when enemies of two types were close for long ... |
+
+### [char_leave_shoulder_f2.c](char_leave_shoulder_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StandUp` | Has the character stand again |
+| `Char_StepComeOffShoulder` | Comes down from the shoulder of the one who carried it, with some health when it had none, and stands |
+
 ### [char_load_face_motion.c](char_load_face_motion.c)
 
 | Function | What it does |
 |---|---|
 | `Char_LoadFaceMotion` | Loads the face animation of one character for one line of a talking scene |
+
+### [char_pick_near_enemy_f2.c](char_pick_near_enemy_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_GetMiddle` | Where an enemy's middle is: its part of that name, or its own place |
+| `Char_PickEnemyInReach` | The nearest enemy within `range` that the character sees, near enough in height and to the front, and keeps its set; NULL when there is none |
+
+### [char_place_at_door_f2.c](char_place_at_door_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_PlaceAtDoor` | Places a character at door `door` of the room, with the action that fits the door; `how` 5 is walking on through it |
+
+### [char_push_checks_and_sync_f2.c](char_push_checks_and_sync_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `start_step` | Starts a step of an action |
+| `Char_CheckPushAnswer` | While it waits to push a thing of the room: goes on once the others have answered that it may and the thing is free, or asks again and stands when they have not |
+| `Char_CheckPushTogether` | While it holds a thing of the room: lets go with the button; waits for the others who hold it too, and then pushes or lets go by the thing's state |
+| `Char_StepUseHandItem` | Step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up |
+| `Char_NeedsPeriodicSync` | Whether the others have to be told again and again where the character is: in the steps in which it moves by itself |
+| `Char_PlaceInNewRoom` | Puts a character into the room that has been loaded: at its place when nobody else plays, else on with its step or back to standing |
+| `Char_CheckPushWhileHolding` | What a character who holds an object does next: joins the one who pushes it already, begins to push, or lets go |
+| `Char_CheckPushWhilePushing` | What a character who pushes does next: when two push, the one with the lower number leads; it lets go when the stick is let go, the object is stuck or the ... |
+
+### [char_pushed_and_progress_f2.c](char_pushed_and_progress_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Player_StepBeingMoved` | Moves a player that another machine runs along to where that machine says it is |
+| `Player_ResetProgressF2` | Starts a player's chances and virus over: the virus by character and difficulty when online, and what the scenario adds |
 
 ### [char_slide_into_spot.c](char_slide_into_spot.c)
 
@@ -95,6 +254,36 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Npc_RunPhaseHandler` | Runs the handler of the NPC's phase: one set while its record says 0, another while it says 1 |
 | `Script_CallForPlayers` | Script op: calls func_7E97D0 with the op's value for one player, for all (4), or for the player of a given character |
 
+### [char_swept_push_and_door_steps_f2.c](char_swept_push_and_door_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `start_step` | Starts a step of an action |
+| `Char_StepSweptOff` | Step 0x90: is swept off by who hit it: falls into the water where there is some, else takes a hit; then gets up |
+| `Char_StepHitByOwnDoor` | Motion kinds 0x38 and 0xA: goes to a door's spot and strikes the door, which then throws it back |
+| `Char_StepGoIntoHiding` | Step 0x6C: puts its weapon away and goes behind a door to hide, for 1 to 10 seconds |
+| `Char_StepClimbOffRoomModel` | Motion kind 0xB: climbs off a thing of the room, with another motion for a high one, and gives its place on it free |
+| `Char_StartWeaponKindMotion` | Starts a motion by the kind of weapon and the condition: the first of two (`how` 0), the second (1), or none (2) |
+| `Char_KeepOffWallAhead` | Moves the character back from what stands within 200 units ahead: 41 units away from it, or 141 from a thing of the room |
+| `Char_FindSideOfRoomModel` | Which side of a thing of the room is within 200 units ahead, 10 units to one side: 1 to 4, or 0 when there is none |
+
+### [climb_and_push_steps_f2.c](climb_and_push_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepClimbOnto` | Steps 0x13 and 0x47: walks to its spot at an object and climbs over the low or the high one |
+| `Char_StepClimbDown` | Steps 0x14, 0x3B and 0x41: walks to its spot and climbs down, one motion for each |
+| `Char_StepClimbOntoRoomModel` | Step 0x36: walks to the object it is to climb, waits until it may when others play along, and climbs onto it; by a height of 100 or 200 units |
+| `Char_StepPushRoomModel` | Step 0xB2: pushes an object, faster when someone helps; whoever comes second keeps in step with the first |
+| `Char_StepLeaveLadder` | Steps 0x35, 0x5E and 0x63: climbs the rungs that are left, then steps off the ladder |
+| `Char_StepLieThenGetUp` | Step 0x60: lies down when it does not yet, waits, and gets up to the side its head is at |
+| `Char_StepHoldMotionUntilTold` | Step 0x2E: plays one of five motions up to a frame, waits there until it is told to go on, and plays the rest |
+
 ### [delayed_render_ramp_and_uv_sequence_f2.c](delayed_render_ramp_and_uv_sequence_f2.c)
 
 **File 2 only.**
@@ -113,6 +302,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
+### [fall_and_collapse_steps_f2.c](fall_and_collapse_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Actor_StepFall` | Falls: into water, to the floor or into a pit, and gets up, swims or is gone there |
+| `Char_DieFromBlowAhead` | Action 4, step 4: turns to whoever hit it, staggers and dies; a blow from behind only knocks it down |
+| `Char_StepCollapse` | Goes down with no health left and lies there |
+
 ### [ground_vectors.c](ground_vectors.c)
 
 ### [held_and_dragged_f2.c](held_and_dragged_f2.c)
@@ -122,6 +321,22 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `Char_HeldAndDragged` | The character is pulled to a spot in front of the enemy and turned round to face it, hurt there again and again, and when the enemy finishes with it either ... |
+| `Char_HeldAtSideOfEnemy` | Action 5, step 5: the character is drawn to a spot at the side of the enemy that caught it, hurt there again and again, and stands up when the enemy lets go |
+
+### [held_and_struggle_steps_f2.c](held_and_struggle_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_again` | Stands the character up again: action 1, step 0, with its standing motion |
+| `start_step` | Starts a step of an action |
+| `Char_StepThrownDown` | Motion kinds 0x27 and 0x31: is thrown down, in one of two ways, then gets up or stands again |
+| `Char_CheckStruggleFree` | Step 0x81's check: mashing frees the character, to the side its wall leaves open |
+| `Char_CheckHeldByMany` | Step 0xC8's check: a player nearby who helps, mashing, or the time running out ends it, the last by the scenario |
+| `Char_AnswerHitByMotion` | Answers a hit by the motion kind the character is in: a new step for one who is held, crawls or hangs, or no health left |
+| `Char_StepPlayAtSpot` | Motion kind 0x43: goes to its spot, plays a motion with the item in its hand put away, and stands again |
+| `Char_PrioritizeControlsF2` | Step 0x4A's check of a player: what it may go on to, from nothing at all to a walk or a turn |
 
 ### [held_and_taken_away_f2.c](held_and_taken_away_f2.c)
 
@@ -142,6 +357,21 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `Char_HeldByDog` | A dog has jumped at the character: it falls (one way when the dog is in front, the other when it is behind), is bitten on the floor, and then gets up, kicks ... |
+
+### [held_by_enemy_steps_f2.c](held_by_enemy_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_HeldByLicker` | Step 0: turned the way a licker stands; free again, it staggers and stands, or falls when its health is gone |
+| `Char_HeldFacingEnemy` | Step 2: turned to the enemy, who is told once the character is in place, and what its last movement was |
+| `Char_HeldWhereItStands` | Step 6: held where it stands, bitten at each end of its motion |
+| `Char_HeldFaceToFace` | Step 7: eased round to face the enemy, bitten, then pushes it away |
+| `Char_HeldInWater` | Step 14: held in the water; after four bites it is dead |
+| `Char_HeldAtBoneThenThrown` | Step 15: kept at a bone of the enemy, and thrown back at the end |
+| `Char_HeldAtSpotOfEnemy` | Step 17: eased to a spot before the enemy or behind it, and turned as that one stands |
+| `Char_HeldThenDroppedInWater` | Step 18: held as the enemy stands, then dropped into the water |
 
 ### [held_by_gamma_hunter.c](held_by_gamma_hunter.c)
 
@@ -238,6 +468,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | `Char_LinkFace` | Joins the bones of a character's face (Face_LinkBones), from the face list that fits the character: a player character's own (by character, in its normal look ... |
 | `hit_cap_pk` | Gets a capsule (a rod with rounded ends: two end points and a radius) ready for touch tests: it adds its direction (end minus start), its middle, and the ... |
 | `hit_sphr_sphr` | Answers 1 when two balls touch (centres a and b, radii ra and rb), else 0 |
+| `Coll_SphereCapsule` | 2 words under 3.0b52 -O4,s (the file's 3.0b38 -O3 is much further off): prologue order |
 | `Char_StepMove` | Moves a character for the frame: the step itself (Char_MoveCollSphere, which also bumps into others), the floor it ends on and the room's walls ... |
 | `Identity_S16` | Hands back the number it is given |
 | `Char_GetTurnStepTo` | Works out the turn a frame that brings a character to a heading over a number of frames (0 when frames is 0) |
@@ -303,7 +534,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | `Char_StepPickUp` | Picks up an item (pickUpItem, from Char_StartPickUp): the character bends for it at its height (or takes it from another character), asks for it (online, the ... |
 | `Char_StepTakeInHand` | Takes an item in hand (useItem, from Char_StartUseItem): it plays the take-in-hand animation and puts the item in its hand (or, when it already holds that ... |
 
-Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepDoor`, `Char_SlideToDoorSpot`.
+Drafts that do not match the game yet: `Face_UpdateEyes`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepDoor`, `Char_SlideToDoorSpot`.
 
 ### [player_f1.c](player_f1.c)
 
@@ -340,10 +571,10 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | Function | What it does |
 |---|---|
 | `Door_ChooseSoundCode` | Picks the sound a door makes: the sound number `kind` (which of the door's sounds: opening, closing, locked and so on, by the caller) within the sound bank the ... |
-| `func_00554C10` | Does nothing and answers 0: the empty entry of File 2's action 2 steps (func_00554C20 runs it for steps that need no check) |
-| `Player_CheckIdleOrReadyWeapon` | One of File 2's checks for action 2 (readying and using weapons and items; func_00554C20 runs one by the step): answers 1 when the character breaks off what it ... |
-| `func_00555E80` | Another of File 2's action 2 checks (func_00554C20 runs it by the step): answers 1 when the character breaks off what it is doing |
-| `Player_CheckIdle` | One of File 2's action 2 checks (func_00554C20 runs it by the step): for a player, runs the zone and standing checks (Char_CheckZonesAndIdle: a door, a room ... |
+| `func_00554C10` | Does nothing and answers 0: the empty entry of File 2's action 2 steps (Char_CheckAimStep runs it for steps that need no check) |
+| `Player_CheckIdleOrReadyWeapon` | One of File 2's checks for action 2 (readying and using weapons and items; Char_CheckAimStep runs one by the step): answers 1 when the character breaks off ... |
+| `func_00555E80` | Another of File 2's action 2 checks (Char_CheckAimStep runs it by the step): answers 1 when the character breaks off what it is doing |
+| `Player_CheckIdle` | One of File 2's action 2 checks (Char_CheckAimStep runs it by the step): for a player, runs the zone and standing checks (Char_CheckZonesAndIdle: a door, a ... |
 | `func_00556370` | The same as Player_CheckIdle (a second copy in the original, for other steps of action 2): for a player, runs the zone and standing checks and answers 1 when ... |
 | `func_00556590` | The same as Player_CheckIdleOrReadyWeapon (a second copy in the original, for other steps of action 2): answers 1 when a player's zone and standing checks ... |
 | `Player_GetStickHeading` | The way the held direction controls point a character (its heading: the way it faces, 0x10000 a full turn) |
@@ -365,7 +596,7 @@ Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, 
 | `Actor_StartTrackMotionSet2` | The same as Actor_StartTrackMotionSet1 with the character's third animation set: starts one animation on one layer and notes its number in that layer's record |
 | `Actor_PlayMotionOnAllTracks` | Keeps animation `id` playing on a character: when it is in action 1 and its first animation layer already plays `id`, the animation just moves on one frame; ... |
 | `Char_StartMotionIfNew` | Starts animation `id` on a monster unless it is already playing, which then just moves on one frame |
-| `func_005D5510` | A step of a File 2 monster not identified yet (entry 5 of its step list D_0071C400): it plays its animation 2 once, then chooses its next move (func_005D8CF0, ... |
+| `func_005D5510` | A step of a File 2 monster not identified yet (entry 5 of its step list D_0071C400): it plays its animation 2 once, then chooses its next move ... |
 | `func_00601D60` | File 2's control check of action 1, step 0x6B (File 2's list of control checks, D_0071ED30, one per step; it runs every frame beside the step): it is empty and ... |
 | `func_00601D70` | File 2's control check of action 1, step 0x6C (File 2's list of control checks, D_0071ED30, one per step; it runs every frame beside the step): it is empty and ... |
 | `func_00601E60` | File 2's control check of action 1, step 0x6E (File 2's list of control checks, D_0071ED30, one per step; it runs every frame beside the step): it is empty and ... |
@@ -617,8 +848,7 @@ Drafts that do not match the game yet: `Pick_Step`, `func_0070D990`.
 | `override_hit_reaction` | When a character is hit during some special animations, this picks the hurt step at once instead of the usual one, and answers 1 (player.c's hit handling calls ... |
 | `ready_held_item_use` | While a character is held (action 5, flag 0x800000) and aims (an offline computer partner aims at once), this checks whether the gun in hand can be fired while ... |
 | `prepare_contact_alignment` | Works out where a character should stand to face the wall it touches: `radius` game units out from the touch point, facing the wall |
-| `Player_BecomeZombie` | A player's virus gauge is full: the character dies and is out of play (its gauge set to the maximum) |
-| `reset_player_frame_and_step` | A player's once-a-frame update: clears the things that last one frame (item events, used slot, move flags, head turn, being hit), gives it a shadow unless the ... |
+| `reset_player_frame_and_step` | Clears the transient per-frame fields of a player (draw flags, held item slot, item action, hit counters), gives it a shadow unless the room has none, wipes a ... |
 | `Players_AfterUpdate` | Runs once a frame after all the players have moved: for each player in our room it checks floor switches, turns the head (by what it is doing), updates the ... |
 | `advance_item_use_phase_a` | Step 0x38's round-by-round loading for loading style 0x20 (Char_StepReload): one round goes in when the hands' animation reaches a set frame (kept in the ... |
 | `align_actor_up_and_build_matrix` | In action 1, step 0xF (moving forward on a lift floor), puts the character's place into its matrix (the numbers that place and turn its model), turns it to ... |
@@ -646,7 +876,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0055C870` | As f2_func_0055C520 above with another animation: plays it once while the character shows others move 0x30 (its motion kind; the character is in action 1), ... |
 | `func_0055D440` | Starts one animation while the character shows others move 0x30 (its motion kind; the character is in action 1), then plays it on, one frame of animation each ... |
 | `func_0055D830` | As func_0055D440 above with another animation: starts it while the character shows others move 0x30 (its motion kind; the character is in action 1) and plays ... |
-| `Enemy_Step` | Runs an enemy's action for the frame: lets its knock-down build-up fade (Enemy_DecayKnockDown), answers a hit that waits (func_00562710 judges it; for answer 1 ... |
+| `Enemy_Step` | Runs an enemy's action for the frame: lets its knock-down build-up fade (Enemy_DecayKnockDown), answers a hit that waits (Enemy13_TakeHit judges it; for answer ... |
 | `Enemy_StepDispatch` | Updates the enemy's interest in the players (how much it wants to go after each) and runs the handler for its current step |
 | `func_0056A380` | Sets up a monster's wait: in action 1, step 0 a random variant (1 to 3) and a wait of 5 to 7 seconds (300 to 419 sixtieths of a second, divided by gFrameStep ... |
 | `Enemy_SetAction` | Saves the monster's action and step, starts a new action and step, starts its difficulty timer (Enemy_InitDifficultyTimer) and notes message 24 as the news to ... |
@@ -666,7 +896,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00630ED0` | Whether a monster may go to the spot it saved: the same test as Zombie_CanApproachSavedSpot |
 | `Enemy_PlayMotionSounds2` | The scissortail's animation events (enemy kind 0x24): the sounds of each motion as its listed frames pass |
 | `Char_StartDowned` | Knocks a character down (action 1, step 0x60: it falls, lies there and gets up), with status bit 8 (dying) set in place of bits 0x60, and tells the others; ... |
-| `Char_PeriodicSync` | Once a second (every 30 frames), sends our character's state (update kind 2) to the other players' machines when func_00638BB0 (not decompiled yet) says it ... |
+| `Char_PeriodicSync` | Once a second (every 30 frames), sends our character's state (update kind 2) to the other players' machines when Char_NeedsPeriodicSync says it should |
 | `Weapon_RollBonus` | Returns the factor on an attack's damage, 1 or 2: offline by the attack's own chance (roll_eight_chances); online by the next bit of a pattern of eight yes/no ... |
 | `Char_StartCombineItems` | Combines two held items (File 1's combine_items): a recipe that applies at once is done on the spot, anything else starts the combine action on the actor |
 | `Char_HoldingItem13` | Tells whether the item in the character's hand is item 0x13, File 2's mine detector (ITEM_MINE_DETECTOR) |
@@ -696,7 +926,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00703ED0` | Clears the actor's "told the others" mark and runs the handler for its current step |
 | `func_007043D0` | Clears the actor's "told the others" mark and runs the handler for its current step |
 | `func_00708010` | Sets flags 0x201 on the actor (the players' aim skips it, 1, and the partners' too, 0x200) and runs the handler for its current step |
-| `func_00708AF0` | Tells whether the way is clear 40 game units ahead of the actor, as func_00702650 above, with a second copy of the test (func_00708B20) for another monster |
+| `func_00708AF0` | Tells whether the way is clear 40 game units ahead of the actor, as func_00702650 above, with a second copy of the test (Enemy_IsWayToPointBlockedB) for ... |
 
 ### [player_27_f1.c](player_27_f1.c)
 
@@ -737,11 +967,11 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Enemy_StartMotionF2` | File 2's form of Enemy_StartMotionLayers, with the shorter animation table (8 bytes an animation): a layer marked to keep its own animation this once (byte ... |
 | `func_0058B9D0` | Action 1 (normal moves) of the water monster (its action table D_007186C0; which monster is not known yet): once a frame it counts how often it came near each ... |
 | `func_0058BA50` | Step 0 of the water monster's normal moves: it plays animation 0 once, then rests (Enemy_ResetToIdle) |
-| `func_0058BCD0` | Step 2 of the water monster's normal moves: it plays animation 0 until its wait (timer1, frames at 30 a second) runs out, then func_0058D2D0 (not named yet) ... |
+| `func_0058BCD0` | Step 2 of the water monster's normal moves: it plays animation 0 until its wait (timer1, frames at 30 a second) runs out, then Enemy16_ChooseStep picks its ... |
 | `Enemy_StepSubmerge` | Step 5 of the water monster's normal moves: it dives |
 | `func_0058C310` | Step 6 of the water monster's normal moves: the same as Enemy_StepSubmerge with animation 7, but it ends above the water (posture 0): it rises |
 | `func_0058CFA0` | Action 3 (hurt) of the water monster (D_007186C0, entry 3): once a frame it marks its group as hurt (gEnemySets flag 0x10), once its health is gone nothing can ... |
-| `func_0058D000` | Hurt step 0 of the water monster: it flinches above the water (animation 0xE once, posture 0), then func_0058D2D0 picks its next move |
+| `func_0058D000` | Hurt step 0 of the water monster: it flinches above the water (animation 0xE once, posture 0), then Enemy16_ChooseStep picks its next move |
 | `func_0058C570` | Action 2 (attacking) of the water monster (D_007186C0, entry 2): once a frame it runs the current attack step from D_00718700 (func_0058C590 and four more) |
 | `func_0058C590` | Attack step 0 of the water monster: it lunges, then swims on under the surface |
 | `func_0058D080` | Hurt step 1 of the water monster: it dies |
@@ -756,7 +986,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_005D7B00` | The same monster's death: nothing can hit it; its knock-down count goes back to 0, it plays its death animation 0x16 and goes to action 4 (dead) when that ends |
 | `func_005D9E40` | Starts the same monster's animation when it is set up in a room: lying dead (animation 0x17) in action 4, else its first animation (0) |
 | `snap_actor_to_nearest_point` | Puts a monster at the one of four fixed spots in the room (D_0071C3B0, each with its heading in D_249AC8) that is nearest to any shown player, counted only ... |
-| `func_005DA710` | Finds the door a roaming monster takes next and gets its spot (Spots_Get, not named yet): from room 4 when unhurt (top flag byte 0) it is door 5; else the door ... |
+| `func_005DA710` | Finds the door a roaming monster takes next and gets its spot (Spots_Get): from room 4 when unhurt (top flag byte 0) it is door 5; else the door toward the ... |
 | `func_0062A330` | The scissortail's step 0 of its moving action (D_0071F680): it stands with the animation numbered by its way (act[3]) for one round (or until its count runs ... |
 | `func_0062A430` | The scissortail's step 1 of its moving action: it plays animation 7 once, then picks a new moving step; a target seen meanwhile is answered ... |
 | `func_0062D0A0` | Step 1 of the File 2 scissortail's action 4 (D_0071F6F0): it gets up after being struck down |
@@ -765,7 +995,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `update_held_item` | Uses the item a character asked to use this frame (unkC8C), once a frame for the characters in our room |
 | `Char_Heal` | Heals a character by mode, then tells the other players' machines (update kind 0xE, its health): 1 full health; 2 stops bleeding; 3 cures poison; 4 and 9 all ... |
 | `Char_FindStandSpot` | Works out where a character stands to face a wall it touched: dist game units out from the touched point (unk524), on the wall's outward side (probeNormal), ... |
-| `Char_IsAheadClear` | Asks Grid_FindOccupantUnder (not named yet) about the point 100 game units past the character's stand spot, in the way it faces (by the nearest quarter turn), ... |
+| `Char_IsAheadClear` | Asks Grid_FindOccupantUnder about the point 100 game units past the character's stand spot, in the way it faces (by the nearest quarter turn), with the room ... |
 | `func_00654A80` | Step 0 of the monster family of player_34_f2.c (f2_D_00720130, entry 0): it stands with animation 0 for its count of rounds (timer1), then picks its next ... |
 | `func_00654FD0` | Step 3 of the same family's action 1 (and step 2 of its action 2): it stands with animation 0 until its wait (timer1, frames at 30 a second) runs out, then ... |
 | `func_00656BF0` | An attack of the same family (action 2, step 3): animation 0x1B with sound 0xB, its hit part off while it starts and back on at the end; then it goes after its ... |
@@ -776,7 +1006,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `f2_func_00657550` | A hurt step of the same family (action 3, step 4): the same as func_00657120 (animation 0xE, then down, action 4, step 0); a second copy |
 | `func_006575E0` | A hurt step of the same family (action 3, step 6): it flinches with animation 0x10 once, then goes after its target again, or with no health left goes to ... |
 | `func_006577B0` | Step 0 of the same family's action 4 (down): it falls with animation 0x11, first turned so it lies the way the last animation left it (0x71C7, about 0.44 of a ... |
-| `func_006F20D0` | A File 2 monster that waits for a scene: it stands with animation 0 until event flag 0x55 is up (bank 6), then plays animation 1 to its end (func_005B29C0, not ... |
+| `func_006F20D0` | A File 2 monster that waits for a scene: it stands with animation 0 until event flag 0x55 is up (bank 6), then plays animation 1 to its end ... |
 | `func_006F3A70` | The crow's step 7 (D_0074EC50): it plays animation 7 without moving by it, and from animation frame 20 on goes on to action 1, step 8 (moving by its animation ... |
 | `func_006F4DE0` | Piece 0 of the crow's take-off (func_006F4D40, func_006F5500): it levels out (no tilt), sets its climb time to 30 / gFrameStep frames (half a second) and its ... |
 | `func_006F4E50` | Piece 1 of the crow's take-off: it climbs by its speed each frame, without moving by its animation (crows of variant other than 0 stop 20 game units under the ... |
@@ -832,7 +1062,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Actor_GetPartPosition` | Gives where one part of a model is (a bone, numbered idx: a head, a hand), or the character's own place when it has no model or no parts |
 | `ready_held_item_use` | Lets a player use the item in hand while a monster holds them and they struggle (action 5; Net_ReportHit and the struggle code call it) |
 | `choose_actor_gauge_flag` | At the start of a struggle (Player_StepStruggle, Struggle_RunStepF2): decides whether the player may use the item in hand while held (status bit 0x800000, read ... |
-| `func_0063A6B0` | Asks func_0063A470 (not named yet) about each other player in turn, passing the reach (range, game units, shrunk by each answer), and gives the last answer ... |
+| `func_0063A6B0` | Asks Char_TakeIfNearer about each other player in turn, passing the reach (range, game units, shrunk by each answer), and gives the last answer that was not 0 |
 | `func_0063A750` | The same as func_0063A6B0 over every other player and then every NPC. Nothing names this function in the C yet |
 | `kill_player_actor` | Kills this machine's player (the first one offline) for a room script (Script_KillPlayer, Scr_MessageF2) or as a room starts (Player_RoomStartOwn) |
 | `Virus_GetPercent` | The virus gauge as a percentage of what the character can take (gVirusMax, by character) |
@@ -860,7 +1090,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00708D80` | Entry 0x29 of gEnemySlideStarts (what a monster does after an online glide): action 0xA, step 0, from the first piece |
 | `func_00709BF0` | Entry 3 of the action table D_007502E0 (a File 2 monster not worked out yet): hides it |
 | `func_0070D200` | Entry 3 of the step table D_007507D0: marks the monster's enemy group as hurt (gEnemySets flag 0x10) |
-| `func_0070DE40` | Starts a new action and step for a monster: it keeps the old action and step, starts the new one from its first piece, sets its timers (func_0070DE90, not ... |
+| `func_0070DE40` | Starts a new action and step for a monster: it keeps the old action and step, starts the new one from its first piece, sets its timers (Enemy44_SetStepTimer) ... |
 | `func_0070FA20` | Says whether a monster stands in the square of the room from x 6250 to 6850 and z 6550 to 7150 (game units) |
 | `func_00710190` | Entry 0x2C of gEnemySlideStarts (what a monster does after an online glide): action 1, step 8, from the first piece |
 
@@ -877,10 +1107,12 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_0056A330` | The same as func_005625B0 (start a new action and step, keep the old ones, message 0x18) for the monster whose waits come from func_0056A380 (its step ... |
 | `func_0057A6E0` | A copy of Actor_StartMotionIfNew (start an animation on all layers, blended over 10 animation frames, unless it already plays), used by another monster's steps ... |
 | `func_0058C3C0` | Online: the water monster's glide (step 7 of its table D_007186E0) to the place and heading another player's machine sent for it, over 20 frames (two thirds of ... |
-| `func_0058D5F0` | The same as func_005625B0 for the water monster (its waits from Enemy16_SetStepTimer, not named yet; message 1 marked for the other machines) |
+| `func_0058D5F0` | The same as func_005625B0 for the water monster (its waits from Enemy16_SetStepTimer; message 1 marked for the other machines) |
 | `Actor_SetAction` | Starts a new action and step for a monster: it keeps the old action and step so it can go back to them, starts the new one from its first piece, sets its ... |
 | `func_00601BB0` | Reaction 0x29 in File 2's reaction table (game_extra_tables_f2.c): the character stands (action 1, step 0) and a script takes over its controls (status bit ... |
 | `Scissortail_RecoilThenRecover` | The scissortail's hurt step 1 (in both games' step tables): when a hit lands it plays its recoil (animation 0x20) and, when that ends, picks what to do next by ... |
+| `Health_GetReactChance` | The chance in per cent, by how much health is left: 4, 8, 20 or 80 |
+| `Scissortail_ReactToHit` | What the scissortail does after a hit (Scissortail_PickNextStep and func_0062D0A0 hand over to it) |
 | `Scissortail_CheckSideWall` | While the scissortail clings to a wall or ceiling (Scissortail_FollowSurfaceEdge), looks to one side of it for an edge: a quarter turn left (side 0) or right ... |
 | `func_00630E60` | The scissortail's tilt to the wall or ceiling it clings to, once a frame (Enemy_ApplyTiltAndMoveByType) |
 | `func_00630FE0` | Puts a monster in action 1, step 0xC from its first piece |
@@ -907,7 +1139,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_006F4D40` | The crow's take-off (step 0xE of its table D_0074EC50), once a frame, by piece: 0 the start (func_006F4DE0), 1 the climb (func_006F4E50), 2 and 3 the next two ... |
 | `func_006F5500` | The crow's step 0xF: the same take-off pieces as func_006F4D40 (step 0xE) |
 | `func_006F5A10` | A monster's action, once a frame: it marks its enemy group as hurt (gEnemySets flag 0x10) and runs its current step from jtbl_0074ECB0 (the crow's fall is step ... |
-| `func_006F64C0` | A falling monster lands: once its fall is under way (timer0 set) and it has come down to its landing height (0xD40), its landing runs (func_005B29C0, not named ... |
+| `func_006F64C0` | A falling monster lands: once its fall is under way (timer0 set) and it has come down to its landing height (0xD40), its landing runs (Effect_SpawnForEnemy) ... |
 | `func_006F6510` | A monster's action while it cannot be hit, once a frame: nothing can hit it (move flag 4, no-hit timer held at 255) and players' and partners' aim skips it ... |
 | `func_006F6830` | A monster's action, once a frame: it runs its current step from jtbl_0074ECD0 (Enemy_AppearAndSpin is steps 0 and 1) |
 | `func_006F6B80` | Step 3 of jtbl_0074ECD0: the monster is hidden and out of play (walls do not stop it, it is not put on the floor, nothing can hit it, no one aims at it) |
@@ -932,7 +1164,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `func_00707EC0` | Entry 3 of the action table D_00750110: once a frame it marks the monster's enemy group as hurt (gEnemySets flag 0x10), clears its "told the others" byte and ... |
 | `func_00708D00` | Says whether an online glide may start for a monster (func_00708C60 asks): 1 when the action the other machine sent (slideAct[0]) is 1 (moving about), 5 or 6 |
 
-Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_position_smooth`, `Vec3_BlendSpeedingUp`.
+Drafts that do not match the game yet: `interpolate_position_smooth`, `Vec3_BlendSpeedingUp`.
 
 ### [player_34_f2.c](player_34_f2.c)
 
@@ -1031,7 +1263,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `Actor_PlayThenHide` | Entry 1 of the action table D_007502E0 (a File 2 monster not worked out yet), once a frame |
 | `Enemy_FindLinkedKinds` | Finds the two monsters this one works with: the first live enemy of type 15 (kept in unkD38) and the first of type 42 (unkD3C), each when it has none yet |
 | `func_0070F8F0` | Says whether a monster in motion 0 or 1 is free to act: 1 when neither of its two partner monsters (types 15 and 42, found by Enemy_FindLinkedKinds) is in ... |
-| `Enemy_CheckDeathOrHit` | Sends a monster to its action 4 when it should be: with no health left to step 2 (its death), or when func_0070FC40 (not named yet) says it was hit to step 0 |
+| `Enemy_CheckDeathOrHit` | Sends a monster to its action 4 when it should be: with no health left to step 2 (its death), or when Enemy44_HurtSecondPart says it was hit to step 0 |
 | `func_0070FDC0` | Starts the first live enemy of type 62 whose number (unk4) is id: its timer one frame behind this monster's, its turns cleared, and, when this monster's player ... |
 
 ### [player_37_f2.c](player_37_f2.c)
@@ -1041,9 +1273,9 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | Function | What it does |
 |---|---|
 | `Enemy_StartMotion1` | Step 2 of the step table D_0071C400 (one File 2 monster's; which is not worked out yet): plays its animation 1 once (blended over 40 frames, ... |
-| `Enemy_WaitThenFinish` | Step 3 of the same table D_0071C400: the monster stands with animation 0 until its wait (timer1, frames, set before the step) runs out, then func_005D8CF0 (not ... |
+| `Enemy_WaitThenFinish` | Step 3 of the same table D_0071C400: the monster stands with animation 0 until its wait (timer1, frames, set before the step) runs out, then ... |
 | `Enemy_StartMotionC` | Step 8 of the same table D_0071C400: plays animation 0xC once, with two marks on its main animation (2 and 0x80; what they do is not known yet), then goes on ... |
-| `Enemy_GetUpFromKnockdown` | A monster gets up after being knocked down: its knock-down count goes back to 0, it plays animation 0x15 once, and then func_005D8CF0 (not named yet) picks ... |
+| `Enemy_GetUpFromKnockdown` | A monster gets up after being knocked down: its knock-down count goes back to 0, it plays animation 0x15 once, and then Enemy32_ChooseNextAction picks what it ... |
 | `init_actor_frame_counts` | Entry 0x7F of the table D_0071ED30: on a step's first frame (piece 0) it sets the monster's colour byte unkCE5 to 30 and its wait (timer3) to half a second (15 ... |
 | `Effect_SpawnUnderOwnerPeriodically` | The poison effect a poisoned player carries (started by Effect_NewPoisonEffect), once a frame |
 | `Enemy_FlyChaseA` | The scissortail flies after its target (step 6 of its moving action, D_0071F680), once a frame |
@@ -1073,7 +1305,7 @@ Drafts that do not match the game yet: `Scissortail_ReactToHit`, `interpolate_po
 | `func_007036D0` | One of an NPC's per-frame jobs (func_00703560): sets its command mode (byte 0xFEB) to 2 and shows it (visible, byte 1) |
 | `Npc_RunTalk` | An NPC's per-frame job while it talks (func_00703560): while it lives it runs its conversation (func_007037C0) and its turn to speak (Npc_StepConversationTurn) |
 | `func_007039B0` | Phase 2 of an NPC's conversation (func_007037C0): it sets status bit 0x4000 (what it does is not known yet) and clears bit 0 of the NPC's flags at 0x546; when ... |
-| `Enemy_PlayThenFinish` | Step 2 of the table D_007507F0 (a File 2 monster not worked out yet): it starts its first animation (func_0070E6D0) and plays it until its wait (timer1, ... |
+| `Enemy_PlayThenFinish` | Step 2 of the table D_007507F0 (a File 2 monster not worked out yet): it starts its first animation (Enemy44_PickMotion) and plays it until its wait (timer1, ... |
 | `Enemy_SetMotion` | Starts animation "motion" for an enemy from frame "start", unless it already plays that one |
 
 ### [player_38_f2.c](player_38_f2.c)
@@ -1138,6 +1370,7 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `Job_WaitForActor` | A room-script job step (a job is one running task of a room script) that waits on a character |
 | `func_006FCFF0` | A room-script job that raises an event flag once enough time has passed in the scenario |
 | `Enemy_IsNearSavedPlaceB` | Online: answers 1 when a monster of enemy type 44 (not identified yet) may slide to the place another player's machine sent for it, else 0 (its entry in ... |
+| `Task_FadeKindEffects` | Fades the first effect of each of eleven kinds in or out over half a second, or at once, and frees itself when all are done |
 
 ### [player_42_f2.c](player_42_f2.c)
 
@@ -1238,6 +1471,12 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 Drafts that do not match the game yet: `Net_RecvFlagMsg`.
 
+### [player_become_zombie.c](player_become_zombie.c)
+
+| Function | What it does |
+|---|---|
+| `Player_BecomeZombie` | A player's virus gauge is full: the character dies and is out of play (its gauge set to the maximum) |
+
 ### [player_following_effects.c](player_following_effects.c)
 
 | Function | What it does |
@@ -1334,6 +1573,7 @@ Drafts that do not match the game yet: `func_00661020`.
 | `Npc_FindRecord` | Finds the first NPC record of `model` that is not placed yet and changes it: its health (when hp is 0 or more) and its flags |
 | `func_00652360` | An empty function: it does nothing in either game |
 | `Npc_PlaceModel` | Marks the first NPC record of `model` as placed, keeps the point x, y, z in its record, starts its state again, and gives it a room mark (Room_RegisterActor, ... |
+| `Npc_PlaceModelVariant` | Places the NPC whose record has this model and variant, with nothing asked of it; one that only comes at times is left out by chance |
 | `Npc_SetUnplacedPosition` | Sets where the first unplaced NPC record of `model` will appear: its room (the record's byte called scenario, D_003614F1), its place (D_003614F8) and its ... |
 | `Npc_UnplaceModel` | Takes the first NPC record of model off the placed list (clears flag 1) |
 | `Npc_FindByModel` | Answers the active NPC of model id, or NULL. The talk conditions and the room items use it |
@@ -1466,6 +1706,14 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 |---|---|
 | `Player_StartVibration` | Shakes the controller (pad 0) when the character is this machine's own player, by what happened (selector): 3     a hit: shake 1 for damage under 201, 2 under ... |
 
+### [players_after_update_f2.c](players_after_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Players_AfterUpdate` | After the players' update: what they hold, their zones, head look and face, and the numbers of the score of our own |
+
 ### [push_walk_steps.c](push_walk_steps.c)
 
 | Function | What it does |
@@ -1535,6 +1783,15 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 |---|---|
 | `Char_ShoulderPartner` | Takes a partner on the shoulder: waits for the partner, steps beside it while both turn, plays the animations that put the partner's arm over the character's ... |
 
+### [shoulder_partner_steps_f2.c](shoulder_partner_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_TurnWithPartner` | Turns the two about the place between them, faster for a player with status flag 0x800000, and puts both where they belong |
+| `Char_StepLeanOnPartner` | Steps 0xA3 to 0xAC: is held at the shoulder by its partner, with some health back when it lay on the floor, and comes off when the partner lets go |
+
 ### [step_to_door_spot.c](step_to_door_spot.c)
 
 | Function | What it does |
@@ -1552,5 +1809,30 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `Char_KnockDownF2` | Knocks a character down (File 2): it ends up lying on the ground and, with health left, gets up through the hurt action |
 
 ### [turn_timer.c](turn_timer.c)
+
+### [walk_through_door_steps_f2.c](walk_through_door_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_on_floor_at` | Finds the floor at `spot` for the character, who stays where it is |
+| `hold_model_back` | Draws our own character where its model still is on the way |
+| `draw_model_back` | Holds the model back by the way that is left |
+| `hold_until_there` | Lets the model come after the character; there, it goes on with its next step |
+| `Char_SlideToDoorSpot` | Goes to its place at a door by sliding there while its motion plays |
+| `Char_StepWaitAndWalkOut` | Step 0x67: goes to the door, waits until it has opened by itself, and walks out, forwards or backwards as it stands |
+| `Char_StepWalkInFromDoor` | Steps 0x2C and 0x68: comes in through a door |
+| `Char_StepWalkInUpToObstacle` | Step 0x3A: comes in through a door as far as what stands ahead of it lets it |
+| `Char_StepWalkOnThroughDoor` | Steps 0x43 and 0x66: goes on on the other side of a door while its model catches up |
+
+### [walk_to_spot_steps_f2.c](walk_to_spot_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_WalkToSpotThenSlideWithMotion` | Walks to its spot, sets the event flag it was given, and slides to where its motion is to start |
+| `Char_WalkToSpotAndWaitThere` | Step 0xC3: walks to its spot, waits there for five seconds unless it is told to go on, then plays the way out in two motions |
 
 Made by `tools/signs.py`.

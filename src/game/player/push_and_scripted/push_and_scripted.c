@@ -58,6 +58,9 @@
 #include "enums/condition.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "push_and_scripted_f2_names.h"
+#endif
 
 /* Two status bits the release routines set: File 1 bits 29 and 17, which File 2 moved to bits 11 and 26. */
 #define STATUS_BIT29 VER(0x20000000, 0x800)

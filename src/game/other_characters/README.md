@@ -19,7 +19,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|---|
 | [command_steps/](command_steps) | The steps a computer-run character goes through to carry out each command | 40 |
 | [commands/](commands) | What the computer-run characters are told to do, and the state each command is in | 99 |
-| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 53 |
+| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 54 |
 
 ## Files here
 
@@ -31,6 +31,33 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `func_00713BB0` | File 2: state 0 of the third kind of NPC in this folder (its update is func_00713AC0; which NPC models are of this kind is decided by File 2's NPC code, still ... |
 | `func_00713D80` | File 2: the scene of the third kind of NPC, every frame while it lives (from run_npc_commands_while_alive): the character stands until the story reaches a ... |
+
+### [npc_follow_player_f2.c](npc_follow_player_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
+| `start_way` | Starts a way to go, from its first step |
+| `Npc_WaitForCharacterWithin300` | An NPC goes to someone it is looking for, when they are near |
+
+### [npc_run_room_steps_f2.c](npc_run_room_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_ShowInStep` | Shows an NPC, and has it begin its action afresh when `n` is a new step |
+| `Npc_RunRoomStep` | Runs the step an NPC is in: following, waiting, being shown when an event flag is set, or leaving |
+
+### [npc_send_action_f2.c](npc_send_action_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_SendActionToOthers` | Sends the others what NPC `o` does, unless its record says not to, and keeps the same in its record; what goes in depends on `kind` |
 
 ### [npc_small_f2.c](npc_small_f2.c)
 
@@ -62,7 +89,24 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_00713CD0` | State 3 of the third kind of NPC (dying): waits to see whether it recovers or dies |
 | `func_00713CF0` | State 4 of the third kind of NPC (dead): nothing to do |
 
-Drafts that do not match the game yet: `func_006A0AB0`.
+### [npc_table_and_talk_f2.c](npc_table_and_talk_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
+| `Npc_SetUpFromTable` | Sets up an extra character from its row: health, virus, speed, damage and size |
+| `Npc_UpdateTalkAndLife` | Runs a character's conversation turn while it lives, starting the line its record gives it; when it is dying or dead, notes that and tells the others |
+| `Talk_AnswerOrStart` | Answers who spoke to the character, or for a player starts the first line whose conditions are met |
+
+### [npc_way_to_player_f2.c](npc_way_to_player_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
 
 ### [other_characters_f2.c](other_characters_f2.c)
 
@@ -75,7 +119,7 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 | `func_006A07D0` | File 2: runs the first kind of NPC for one frame: the step for its state, then the updates every such character gets (it moves its body with ... |
 | `func_006A09A0` | State 1 of the first kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the conversation |
 | `func_006A09F0` | State 7 of the first kind of NPC: it only takes its turn in the conversation |
-| `func_006A0A90` | File 2: the first kind of NPC's own step while it lives: sets its status bit 0x10000000 (its use is not known yet) and runs func_006A0AB0 (it aims and fires at ... |
+| `func_006A0A90` | File 2: the first kind of NPC's own step while it lives: sets its status bit 0x10000000 (its use is not known yet) and runs Npc_WaitForCharacterWithin300 (it ... |
 | `func_00712E00` | File 2: state 0 of the second kind of NPC, once, when it is placed: sets mark 1 on its saved record (record byte flags2; what it stands for is not known yet), ... |
 | `func_00712EB0` | File 2: state 1 of the second kind of NPC: it is shown and goes to state 2 (alive) |
 | `func_00712FA0` | File 2: state 5 of the second kind of NPC: it goes back to its saved place, and nothing can hit it meanwhile |

@@ -15,6 +15,7 @@
 #include "common.h"
 #include "world_state.h"
 #include "enemy_set_routes_f2.h"
+#include "door_damage_and_zone_test_f2.h"
 #include "gamedecl.h"
 #include "thing.h"
 #include "ver.h"
@@ -139,8 +140,7 @@ s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {
         return 0;
     }
     if (--t->wait <= 0) {
-        if (next < 0x10 && (Route_Word3BitSet(rec->room, next) != 0 ||
-                            Route_Word0BitSet(rec->room, next) != 0)) {
+        if (next < 0x10 && (Route_Word3BitSet(rec->room, next) != 0 || Route_Word0BitSet(rec->room, next) != 0)) {
             t->wait = EnemySet_RouteWaitValue(rec);
             r = -1;
         } else {
@@ -160,14 +160,14 @@ s32 func_006B2B60(EnemySet *rec, EnemySetRouteWork *place, s8 to) {
     s32 aux;
     s32 r = 0;
 
-    if (func_005CDEB0(rec->room, to, &edgeFwd, &edgeBack) < 0) {
+    if (Room_FindRouteStep(rec->room, to, &edgeFwd, &edgeBack) < 0) {
         return 0;
     }
     if (--place->wait <= 0) {
         aux = (s16)get_enemy_type_route_value(rec);
         place->wait = EnemySet_RouteWaitValue(rec);
-        f2_func_006600E0(rec->room, edgeBack, aux);
-        f2_func_006600E0(to, edgeFwd, aux);
+        Door_DamageAndTellOthers(rec->room, edgeBack, aux);
+        Door_DamageAndTellOthers(to, edgeFwd, aux);
     }
     if (Route_Word3BitSet(to, edgeFwd) == 0 && Route_Word0BitSet(to, edgeFwd) == 0) {
         r = 1;
@@ -222,4 +222,50 @@ s32 run_desperate_times_enemy_set_operation(void *set, void *work, u8 step, u8 v
         }
     }
     return r;
+}
+
+/* !! Flags_HasBit
+   File 2 only. */
+static inline s32 Flags_HasBit(u32 word, s32 bit) {
+    return word & bit;
+}
+
+/* Damages a door when we play together, a fifth as much while it burns, and tells the others. A broken one is only
+   cleared.
+   File 2 only. */
+void Door_DamageAndTellOthers(u8 room, u8 slot, s32 amount) {
+    u32 b;
+    f32 f;
+    u8 *n;
+    SwitchMsg m;
+
+    if (is_session_submode_1_or_2() != 1) {
+        return;
+    }
+    b = 1 << slot;
+    if (Flags_HasBit(D_0048AFB4[room].broken, b)) {
+        D_004776E0[room][slot] = 0;
+        D_47972B[slot].v = 0;
+        gDoorBroken[slot].v = 0;
+        return;
+    }
+    n = &m.n;
+    *n = 0;
+    f = amount;
+    if (Flags_HasBit(D_0048AFB4[room].burning, b)) {
+        f /= 5.0f;
+    }
+    if (f < 1.0f) {
+        return;
+    }
+    Door_TakeDamage(room, slot, (s32)f);
+    if (!Flags_HasBit(D_0048AFB4[gOptions.room].broken, b)) {
+        m.e[*n].value = (s32)f;
+        m.e[*n].bit = slot;
+        m.e[*n].room = room;
+        *n = 1;
+        m.type = 4;
+        m.len = *n * 4 + 8;
+        Session_SendMessage(5, &m, 0, 2);
+    }
 }

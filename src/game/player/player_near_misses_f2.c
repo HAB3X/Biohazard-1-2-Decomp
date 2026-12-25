@@ -23,7 +23,7 @@
 
 /* Online: sends the other players' machines a short notice (message kind 6, five numbers): the notice's own number
    `id`, then 8, this machine's player number, 0 and the player number again. What the notice tells them in the game is
-   not known yet: its one caller, func_005D3D80, is not turned into C yet.
+   not known yet: its one caller, GamePhase_ScenarioIntro, is not turned into C yet.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -45,7 +45,7 @@ s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
    answers 1 for a player or a computer character (NPC) who is out of the game, has status bit 0x400 or 8 on (the two
    "dying" bits in File 2) or is busy at a door (motion kind 0xA); for any other target (another monster or a thing),
    1 when the monster's byte unkC4A is 0 (Enemy_StepAction clears it each frame; what sets it is not known yet). Else
-   0. Runs in one File 2 monster step not turned into C yet (func_006FF7F0). How it differs from the others:
+   0. Runs in one File 2 monster step not turned into C yet (Enemy41_StepStalk). How it differs from the others:
    Caterpillar_ShouldDropTarget is the same test on the caterpillar's target, and func_00705AA0 on the other shared
    slot D_24B2EC's.
 
@@ -101,8 +101,8 @@ u8 func_006FFCC0(ActorF2 *a) {
 
 /* The same test as func_006FFCC0 on the target kept in the other shared slot, D_24B2EC: 1 while a player or computer
    character target is still fit to chase (not out of the game, not dying, not busy at a door), or the monster's byte
-   unkC4A for any other target. Runs in a File 2 monster step not turned into C yet (func_007056D0); which monster is
-   not known yet.
+   unkC4A for any other target. Runs in a File 2 monster step not turned into C yet (Enemy41_StepStalkB); which monster
+   is not known yet.
 
    Games: File 2 only.
    Versions: Japanese. */

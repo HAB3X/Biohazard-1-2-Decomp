@@ -16,12 +16,35 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [cell_kind_and_room_parts_f2.c](cell_kind_and_room_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ItemMenu_GetCellListKind` | Which list of choices a cell of the menu opens: 0 when it is empty, or when its item cannot be used while the character is held |
+| `list_room_map_parts` | Lists the parts of the map that belong to the room we are in |
+
+### [combine_selected_items.c](combine_selected_items.c)
+
+| Function | What it does |
+|---|---|
+| `combine_selected_items` | Combines the item in hand (slot) with the item picked in the list, as the player asked from the item screen, and applies the result Item_Combine gives: 0 the ... |
+
 ### [file_icon_upload.c](file_icon_upload.c)
 
 | Function | What it does |
 |---|---|
 | `get_file_icon_row` | Finds where one of the files page's pictures starts in memory |
 | `append_file_icon_sprite` | Adds the drawing commands for one of the files page's pictures to this frame's list, and marks that there is something to send |
+
+### [file_reader_found_f2.c](file_reader_found_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `FoundFile_OpenF2` | Opens the nth file that was found in the file reader, or the nth of all in a game that shows them all |
 
 ### [file_reader_page_f1.c](file_reader_page_f1.c)
 
@@ -34,6 +57,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Inventory_DrawVirusPercent` | Draws the chosen player's virus percentage at the bottom right of the item screen ("12.34%"), as picture digits: the whole part 14 by 24 dots, the dot and the ... |
 | `update_file_reader_page` | update_file_reader_page: the file list and the file reader, one frame at a time |
 | `draw_special_item_list_page` | Draws the special item list page each frame: the frame, then either the chosen item's name and description (menu step 3) or up to six names from the scroll ... |
+
+### [file_reader_page_f2.c](file_reader_page_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `FileReader_DrawTextPageF2` | Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the &lt;c0> and &lt;c1> colour tags, and the arrows for the ... |
 
 ### [file_screen_pages_f2.c](file_screen_pages_f2.c)
 
@@ -103,7 +134,7 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 | `find_next_listed_player` | Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping empty entries) after the selected one, or -1 when ... |
 | `draw_item_screen_item_model` | When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local player's byte 0x54F is not 9), and if its first ... |
 
-Drafts that do not match the game yet: `func_006AAE20`.
+Drafts that do not match the game yet: `Menu_DrawVirusPicture`.
 
 ### [files_and_map_f2.c](files_and_map_f2.c)
 
@@ -122,9 +153,7 @@ Drafts that do not match the game yet: `func_006AAE20`.
 | `is_jim_in_underbelly_room_4` | Returns 1 in the Underbelly scenario's room 4 when the local player is Jim (character 2), else 0 |
 | `append_item_icon_clut_upload_reference` | Adds copy orders that send an item icon's colour lists (palettes) to the graphics chip, one block of 16 by 16 colours each, and gives where the next order goes |
 | `append_file_clut_upload_reference` | Adds copy orders that send a file picture's colour lists (palettes) to the graphics chip, one block of 16 by 16 colours each, and gives where the next order ... |
-| `append_sprite_blend_state` | Writes the graphics chip's see-through settings for the menu's background picture: blend (0 to 5) picks how the picture mixes with what is behind it, and mode ... |
-| `append_sprite_texture_setup` | Writes the graphics chip's picture settings for a picture of width w and height h: where the picture is in the chip's memory (tbp) and where its colour list is ... |
-| `get_first_screen_pack` | Returns the start of the loaded scenario screen data: the first of its ten parts (which part is what is not known yet) |
+| `get_first_screen_pack` | Returns the start of the loaded scenario data: the first of its ten entries |
 | `test_room_seen` | Tells whether the map is loaded and has seen the given room |
 | `copy_map_room_name` | Copies the name of the current room from the map's room records (88 bytes each) into dest; the name in the second language when the player's language is not ... |
 | `copy_controller_to_menu_input_f2` | Copies the local player's held buttons (or the first player's, when the game is in neither of its online modes, 1 and 2) and the current controller state into ... |
@@ -184,6 +213,23 @@ Drafts that do not match the game yet: `func_006AAE20`.
 
 Drafts that do not match the game yet: `mark_room_seen`.
 
+### [files_background_f2.c](files_background_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `append_sprite_blend_state` | Writes the registers for how a sprite is drawn: mode chooses the clamp and test set-up, blend (0 to 5) the ALPHA value |
+| `append_sprite_texture_setup` | Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its palette at cbp, after a texture flush if asked; the log2 ... |
+| `append_sprite_geometry` | Writes the two corners of a sprite, and in uv where its texture coordinates are |
+| `write_dma_tag` | Fills in a DMA header for n quadwords: a cnt tag and a DIRECT command |
+| `append_background_sprite` | Appends one sprite of the background to its packet: how it blends, its texture and its corners, scaled to the screen's width |
+| `write_background_scroll_uv` | Writes the scrolling texture coordinates of the open tab |
+| `draw_screen_tab_strip` | Draws the strip of three tabs across the top of the screen, then the open one over it with its scrolling picture |
+| `bounce_spark_in_box` | Keeps spark i inside the box of the virus picture: one that reaches an edge is put back on it and turns round |
+| `Menu_MoveVirusSparks` | Lets the 32 sparks of the virus picture drift for a frame: each sways across its way, takes another way every 64 frames, and stays in the box |
+| `Menu_DrawVirusPicture` | Draws the virus picture: its background, the colour of the virus level, as many sparks as the level has, and its frame |
+
 ### [inventory_drawing_f2.c](inventory_drawing_f2.c)
 
 **File 2 only.**
@@ -236,6 +282,14 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `get_item_icon_row` | Answers where icon y of the picture starts (each row of the picture holds one icon) |
 | `append_consecutive_item_icon_uploads` | Adds count item icons to the item message's drawing, one after another from left to right, starting at picture row first, with that palette and screen offset; ... |
 | `Map_DrawFloor` | Draws floor `floor` of the map at (x, y) on screen, its rooms' sizes times `scale` (`size` is not used): the rooms the player has seen, the room they are in ... |
+
+### [item_list_draw_f2.c](item_list_draw_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ItemScreen_DrawPlayerItems` | Draws a player's items in a column of the item screen, under that player's name: the icons two by two, and the item carried apart |
 
 ### [item_menu_control.c](item_menu_control.c)
 
@@ -312,14 +366,14 @@ Drafts that do not match the game yet: `store_position_record`.
 |---|---|
 | `set_actor_visible_a` | Makes the actor visible |
 | `set_actor_visible_b` | Makes the actor visible |
-| `copy_file_title_text` | Copies a special item's name (the first text of its message table entry) into a text line, or an empty one when there is none, and returns the line |
+| `copy_file_title_text` | Copies the first string of a message table entry into a buffer (an empty one when there is none) and returns the buffer |
 | `copy_file_description_text` | Copies a special item's description (the second text of its message table entry) into a text line, or an empty one when there is none, and returns the line |
 | `get_item_name_text` | Returns the readable name of an item in a shared buffer (an empty string when it has none) |
 | `update_file_pages_menu` | update_file_pages_menu: the file list and the file reader, one frame at a time |
 | `draw_item_action_buttons` | Draws the item screen's action buttons: a box for each action of the item (a list ended by 0xFF), a highlight on the chosen one and the action's label centred ... |
 | `draw_yes_no_question` | Draws a two-line question with Yes and No, the picked answer in red |
 
-Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory_cursor`.
+Drafts that do not match the game yet: `place_inventory_cursor`.
 
 ### [item_screen_actions_f2.c](item_screen_actions_f2.c)
 
@@ -327,8 +381,7 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 
 | Function | What it does |
 |---|---|
-| `bounce_spark_in_box` | Keeps spark i of the files screen's background inside its box (x 522 to 580, y 334 to 392 on screen): a spark that reaches an edge is put back on it and turns ... |
-| `remember_far_player_position` | Stores another player's room and position (in game units) in the map's table of remembered positions, with a wait of 90 frames, so the map can show where they ... |
+| `remember_far_player_position` | Stores another player's room and position in the table of remembered positions with a 90-frame wait (the map shows it) |
 | `run_item_confirm_screen_a` | The item screen's confirm question, kind A (giving an item to the chosen player) |
 | `run_item_confirm_screen_b` | The item screen's confirm question, kind B: as kind A (run_item_confirm_screen_a), but the functions that hand the item over are told 1 at the end of their ... |
 | `run_room_item_take_request` | run_room_item_take_request: picking an item up off the floor in a game where the items are shared between players, so the game must ask before it hands one over |
@@ -352,8 +405,7 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 | `MapView_ProjectPlayer` | Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed |
 | `cycle_ui_subpage` | Turns the menu to its next page (when the page buttons asked 1) or the one before (2), round the three pages (items, special items, files): remembers the old ... |
 | `show_local_player_obtained_item_text` | Shows the "obtained &lt;item>" line, centred at 380 dots down in 20-dot letters, for 90 frames (3 seconds), when the item went to the local player; not while the ... |
-| `combine_selected_items` | Combines the item in hand (slot) with the item picked in the list, as the player asked from the item screen, and applies the result Item_Combine gives: 0 the ... |
-| `draw_item_atlas_icon` | Draws one icon of the item atlas (five icons per row, 48 dots each) from the icon id, n cells wide, at (x, y); mode 1 draws it fully opaque white, any other ... |
+| `draw_item_atlas_icon` | Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells wide, at (x, y); mode 1 draws it fully opaque white, any ... |
 | `draw_item_icon_entry` | Draws an item's icon at x, y (dots) for an item cell in use whose icon record names a picture (an empty record holds 255): from the item icon pictures ... |
 | `draw_item_count_digits` | Draws an item's count as digit pictures, from a text of digits, leaving out leading zeros; a count of 0 still draws one zero |
 | `draw_item_counts` | Draws, for the local player, the item count next to each of its listed slots (and the extra storage slot), marking the slot of the item in hand |
@@ -404,14 +456,14 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 | Function | What it does |
 |---|---|
 | `load_screen_data_packs` | load_screen_data_packs: loads what the in-game menu needs to show items, files and the map |
+| `load_door_records_f2` | Copies the pack's door piece into the door area (16 KB, cleared first) when a scenario starts (Scenario_LoadAllResources), and turns its first number (a place ... |
 | `select_loading_message_pack` | Picks the data the loading message reads (what reads it is not known yet), clears the text window's notes (232 bytes) and sets the window's work area (88 KB ... |
 | `cycle_ui_subpage` | Turns the menu page when you press the page buttons: one way (D_00723FA0 1) steps on, the other (2) steps back, going round the three pages (items, special ... |
 | `draw_item_icon_entry` | Draws an item's icon at x, y (dots) for an item cell in use whose icon record names a picture (an empty record holds 255): from the item icon pictures ... |
 | `setup_image_packet_buffers` | Lays out the map page's picture in memory and builds its two drawing packets, one for each of the two screen images the game draws in turn |
+| `setup_file_image_packet_buffers` | The same for the files page's picture: 128 high, 7 rows of 16 KB, seven colour lists (to clutBase), their see-through part halved while the packs load, and the ... |
 | `start_screen_data_load` | start_screen_data_load: makes sure the right data is in memory for the menu page about to open |
 | `reload_map_if_loaded` | Loads the map again when the scenario has one: points the loader back at the map's place in memory (D_0076A708) and runs it |
-
-Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image_packet_buffers`.
 
 ### [map_view.c](map_view.c)
 
@@ -503,6 +555,6 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 | Function | What it does |
 |---|---|
 | `Map_CopySavedFile` | Puts the in-game menu's saved data back, the other half of MapData_SaveSnapshot: copies three blocks from record r into the game: the map's data (as many bytes ... |
-| `Window_SetSpeakerTextF2` | Puts the speaker's name for a message into the window's speaker line (its one caller, func_006ABD70, is not in C yet) |
+| `Window_SetSpeakerTextF2` | Puts the speaker's name for a message into the window's speaker line (its one caller, LoadingText_Show, is not in C yet) |
 
 Made by `tools/signs.py`.

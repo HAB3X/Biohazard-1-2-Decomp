@@ -148,7 +148,7 @@ extern u8 D_006D5988[];
 extern u8 D_0023AC60[];
 extern u16 D_0023A7F8;
 extern u8 D_006D5980[];
-void func_00558440(DrawObjFull *o);
+void Char_KeepOffWallAhead(DrawObjFull *o);
 u8 classify_rotated_side_offset_forward_probe_surface_bits_candidate(DrawObjFull *o, s16 angle);
 void Actor_CountDownMoveDistance(Thing *t, s32 step);
 extern f32 D_0023BE50;
@@ -157,8 +157,7 @@ extern f32 D_006D5890[][3];
 extern f32 D_00239DB4;
 extern f32 D_00239DB8;
 extern f32 D_006D58F0[][6];
-void initialize_actor_animation_channel_in_selected_node_bank_candidate(
-f32 start, DrawObjFull *o, void *set, s32 motion, s32 layer, s32 d);
+void Actor_StartTrackOfBank(f32 start, DrawObjFull *o, void *set, s32 motion, s32 layer, s32 d);
 extern s8 D_0023BF44;
 extern u8 D_0048CD00[];
 void Motion_StartWithLayout(f32 blend, DrawObjFull *o, s8 mode);

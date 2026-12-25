@@ -69,7 +69,8 @@
     f32 walkScale;                   /* 0xBC0 / 0xBD8: times the walking speed */
     f32 damageScale;                 /* 0xBC4 / 0xBDC: times the damage it does */
     s16 aimPitch;                    /* 0xBC8 / 0xBE0: (players) the gun's elevation: -0x2000 (down) to 0x2000 (up) */
-    u8 unkBCA[4];                    /* 0xBCA / 0xBE2: [3]: 1 from when a shot's height is picked */
+    u8 unkBCA[3];                    /* 0xBCA / 0xBE2 */
+    u8 aimHeight;                    /* 0xBCD / 0xBE5: where a shot goes: 0 up, 1 level, 2 down */
     s16 stickHeading;                /* 0xBCE / 0xBE6: (players) the stick's direction in the room */
     u8 unkBD0;                       /* 0xBD0 / 0xBE8: set when scripted reaction 0x2E starts */
     u8 lookMode;                     /* 0xBD1 / 0xBE9: the head's look (Char_UpdateHeadLook) */
@@ -92,7 +93,7 @@
     union {
         u8 unkC4E[0x2];
         struct {
-            s16 unk_C4E;             /* 0xC4E / 0xC5E */
+            s16 easeHeading;         /* 0xC4E / 0xC5E: the heading an ease began at, or its turn a frame */
         };
     };
     u16 breathTimer;                 /* 0xC50 / 0xC60 */
@@ -101,7 +102,7 @@
     s32 targetId;                    /* 0xC54 / 0xC64: (partners) the watched character */
     u16 poisonTick;                  /* 0xC58 / 0xC68: (poison) frames to its next hurt */
     u16 poisonTime;                  /* 0xC5A / 0xC6A: (poison) frames left */
-    u8 unkC5C[0x2];
+    u16 collapseWait;                /* 0xC5C / 0xC6C: frames before a dying player collapses of the virus */
     u16 deathWait;                   /* 0xC5E / 0xC6E: frames before a dying player falls */
     u16 bleedTick;                   /* 0xC60 / 0xC70: (bleeding) frames to its next hurt */
     u16 turnTime;                    /* 0xC62 / 0xC72: (infected for good) frames before it turns */
@@ -179,7 +180,11 @@
     s16 unkCD8;                      /* 0xCD8 (File 1 only) */
     u8 unkCDA[0x2];
 #endif
-    u8 unkCDC;                       /* 0xCDC / 0xCE4: 0xFF when an aim starts or ends */
+    union {
+        u8 aimedAt;                  /* 0xCDC / 0xCE4: the enemy set (File 2: the actor) the weapon goes
+                                        up at; 0xFF for none and when an aim starts or ends */
+        u8 unkCDC;
+    };
     s8 struggle;                     /* 0xCDD / 0xCE5: (held) button presses still needed to get free */
     u16 wallPush;                    /* 0xCDE / 0xCE6: frames pushed against a wall */
     u8 motionSource;                 /* 0xCE0 / 0xCE8: whose motion set it plays (0xFF another character's) */

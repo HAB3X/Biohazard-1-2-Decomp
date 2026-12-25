@@ -180,7 +180,7 @@ void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot) {
 
 /* Gives how far the item screen tips an item's model forward or back, in the game's angle units (0x1000 a full turn;
    File 2's copy of File 1's ItemType_GetMenuTurnX in inventory.c); 0 for an item number out of range.
-   When it runs: when File 2's item screen sets up the model it shows (func_006C6850, not turned into C yet).
+   When it runs: when File 2's item screen sets up the model it shows (ItemScreen_SetUpItemModel).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -205,7 +205,7 @@ u16 func_00589890(u16 id) {
 
 /* Gives how far the item screen tilts an item's model sideways, in the game's angle units (0x1000 a full turn; File
    2's copy of File 1's ItemType_GetMenuTurnZ in inventory.c); 0 for an item number out of range.
-   When it runs: when File 2's item screen sets up the model it shows (func_006C6850, not turned into C yet).
+   When it runs: when File 2's item screen sets up the model it shows (ItemScreen_SetUpItemModel).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -231,8 +231,8 @@ u16 func_00589920(u16 id) {
 /* Finds where a character puts an item down: a fixed point in front of it (three numbers kept in the program's data,
    D_007186A0, turned the way it faces), on the floor there.
 
-   When it runs: when a character puts an item down or sets it off in the room (func_00586DD0, the "used in the room"
-   effect that Item_UseOnCharacter runs; not turned into C yet).
+   When it runs: when a character puts an item down or sets it off in the room (Item_PutDownWithinLimit, the "used in
+   the room" effect that Item_UseOnCharacter runs; not turned into C yet).
    In: the first number is passed but never read; o, the character; out, where the point goes. Out: nothing.
    The floor test first asks for floor kind 1; when it finds none, it asks again with 0xFF (any floor kind); with none
    at all, the character's own height is used.
@@ -299,7 +299,7 @@ void Item_PutDownPlaced(DrawObjFull *o, u16 slot, f32 *at) {
         case ITEM_TIME_BOMB:
             ItemSlot_SetItem(item, 0xA1);
             item->count = uses + (OPTION_SET ? 0x5A : 0xB4) + 5;
-            *(s16 *)item->unk26 = OPTION_SET ? 0x12C : 0x258;
+            item->unk26 = OPTION_SET ? 0x12C : 0x258;
             item->place = o->kind + 1;
             break;
         default:
@@ -359,7 +359,7 @@ void TimeBomb_GoOff(u8 slot) {
 /* A placed time bomb's time is up: tells the other players' machines (operation 7, naming the player who placed it)
    and ends it here (TimeBomb_End).
 
-   When the game runs it: from File 2's routine for placed items (func_00566E60, not turned into C yet), which counts
+   When the game runs it: from File 2's routine for placed items (Items_RunTimers), which counts
    the bomb's time down and calls this at the end.
    In: slot, the item slot. Out: nothing.
    Name: worked out from what it does (a placed time bomb's time running out).
@@ -417,7 +417,7 @@ void TimeBomb_End(DrawObjFull *o, u16 slot) {
             }
         }
         item->count = -1;
-        *(s16 *)item->unk26 = -1;
+        item->unk26 = -1;
         ItemSlot_RemoveActor(slot);
         ItemSlot_Free(slot);
     }

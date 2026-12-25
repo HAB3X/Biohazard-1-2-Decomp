@@ -45,6 +45,7 @@
 #include "game_enemies_thanatos_types.h"
 
 /* The next point of its route. */
+#include "thanatos_wander_step_decls.h"
 
 /* The door it is heading for, and where to stand for it. */
 typedef struct {
@@ -55,17 +56,8 @@ typedef struct {
     u8 link;                /* 0xAD0: the door's switch */
 } LinkView;
 
-extern u8 gFrameStep;
 extern void *gThanatosTarget;
 
-s32 Enemy_PickTarget(Thing *t, s32 range);
-u32 func_006C21E0(Thing *t);
-void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-u8 flGetHierarchySI(f32 *pos, s32 idx);
-void Nav_GetNodePos(f32 *out, s32 i);
-void Thanatos_ChooseNext(Thing *t);
-s16 Enemy_TurnTowardPos(Thing *t, void *pos, s32 a, u16 view,
-                                                                                 s8 frames);
 void Enemy_ForgetTargets(Thing *t);
 s32 Char_StartDoorOrPose(s32 mode, s32 id, Thing *t);
 void Camera_AskForKind5View(f32 a, s32 b, s32 c, s16 d);
@@ -114,156 +106,9 @@ void Thanatos_Roam(Thing *t) {
     jtbl_00707AE0[t->act[1]](t);
 }
 
-/* Action 1, step 0: Thanatos walks its route, from route point to route point.
-
-   What the player sees: it stalks from point to point, turning towards each, until it notices a player. Within 100
-   game units of a point it picks the next (2 times in 16 it stops to wait instead, action 5). When the first point
-   is behind it, it turns round first. When Thanatos_ShouldLeaveForTarget says so it goes to a jump spot (step 4).
-   When its walk time (timer1, from D_0023B2F8: 2 to 10 seconds) runs out it chooses again.
-   Runs every frame it is in action 1, step 0 (from Thanatos_Roam).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Thanatos_WanderStep(Thing *t) {
-    GoalView *g = (GoalView *)t;
-    f32 speed;
-    s8 from;
-
-    t->parts[33] |= 1; /* its attack is off: mark 1 of parts[33] on (motion_events.c switches attacks the same way) */
-    /* It notices a player (interest 250 or more) and unkD65 (the extra byte its pickers copy) is 0: pick what to do
-       about them. When the pick is to keep roaming, func_006C21E0 may give a frame to start its stride from (see
-       there): then it goes to step 1 with motion 4 started at that frame. */
-    if (t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
-        Thanatos_PickSpottedAction(t);
-        if (t->act[0] == THANATOS_ACT_ROAM) {
-            if (t->act[1] == 0) {
-                speed = (f32)func_006C21E0(t);
-                if (speed) {
-                    t->act[1] = 1;
-                    t->parts[33] = 0;
-                    /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
-                    or_primary_motion_track_flags_82(t);
-                    Thanatos_SetMotion(t, 4, 0, speed, 10.0f);
-                    return;
-                }
-            }
-        }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        return;
-    }
-    switch (t->act[2]) {
-    /* Piece 0xFF: chosen by its pickers. Take the nearest route point on its level as the next; none: choose again.
-       Walk (motion 3, unless it is in motion 0xC8 already). With the point outside its view (0x7FF8, about half of
-       all round) turn round first (motion 7, piece 2); else walk (piece 1) for a wait from D_0023B2F8 and tell the
-       others (event 0x3B). */
-    case 0xFF:
-        t->nextNode = flGetHierarchySI(t->pos, Thanatos_GetRoomFloorBand(t->room, t->pos));
-        Nav_GetNodePos(&g->goal.x, t->nextNode);
-        if (t->nextNode == 0xFF) {
-            Thanatos_ChooseNext(t);
-            return;
-        }
-        if ((u16)t->layers[0].motion != 0xC8) {
-            Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
-        } else {
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        }
-        if (Enemy_IsInView(&t->actor, &g->goal.x, 0x7FF8) == 0) {
-            t->act[2] = 2;
-            Thanatos_SetMotion(t, 7, 0, 0.0f, 10.0f);
-            Actor_ClearTrackRestartMarks(t);
-            return;
-        }
-        t->act[2] = 1;
-        t->act[3] = 0;
-        t->timer1 = D_0023B2F8[random_number(1) & 3];
-        t->timer1 = t->timer1 / gFrameStep;
-        t->tellOthers = 0x3B;
-        return;
-    /* Piece 0: start walking (motion 3, unless it is in motion 0x6E already). */
-    case 0:
-        t->act[2]++; /* on to the next piece */
-        if ((u16)t->layers[0].motion != 0x6E) {
-            Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
-        } else {
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        }
-        break;
-    /* Piece 1: walk to the point. Within 100 game units: 2 times in 16 wait (action 5, step 0 or 1); else take a
-       joined point at random as the next (none: choose again), tell the others (event 0x44) and roll a new walk
-       time. */
-    case 1:
-        gThanatosDx = g->goal.x - t->pos[0];
-        gThanatosDz = g->goal.z - t->pos[2];
-        gThanatosDistance = Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz);
-        if (gThanatosDistance <= 100.0f) {
-            gThanatosRandom = random_number(1) & 0xF;
-            if (gThanatosRandom > 0xD) {
-                t->act[0] = THANATOS_ACT_WAIT;
-                t->act[1] = gThanatosRandom & 1;
-                t->act[2] = 0xFF;
-                t->act[3] = 0;
-                Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-                return;
-            }
-            from = t->node;
-            t->node = t->nextNode;
-            t->nextNode = Nav_RandomNeighbour(&g->goal.x, t->pos, from, 0);
-            if (t->nextNode == 0xFF) {
-                Thanatos_ChooseNext(t);
-                return;
-            }
-            t->tellOthers = 0x44;
-            t->act[2] = 1;
-            t->timer1 = D_0023B2F8[random_number(1) & 3];
-            t->timer1 = t->timer1 / gFrameStep;
-        }
-        /* Turn towards the point: with its target hidden, at turnSpeed2 within a 0xE38 view (about 20 degrees);
-           else at turnSpeed within 0x6AA4 (about 150 degrees), over unkC84 frames. */
-        if (t->targetHidden != 0) {
-            t->rot[1] += Enemy_TurnTowardPos(t, &g->goal,
-                t->turnSpeed2, 0xE38, 0);
-        } else {
-            t->rot[1] += Enemy_TurnTowardPos(t, &g->goal,
-                t->turnSpeed, 0x6AA4, t->unkC84);
-        }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if (Thanatos_ShouldLeaveForTarget(t) != 0) {
-            t->act[0] = THANATOS_ACT_ROAM;
-            t->act[1] = 4;
-            t->act[2] = 0xFF;
-            t->act[3] = 0;
-            return;
-        }
-        break;
-    /* Piece 2: when the turning motion ends, walk again (motion 3) and wait 4 sixtieths (2 frames). */
-    case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++; /* on to the next piece */
-            t->timer0 = 4 / gFrameStep;
-            Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
-        }
-        return;
-    /* Piece 3: after those frames, face the other way (half a turn) and walk on (piece 1). */
-    case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if (--t->timer0 <= 0) {
-            t->act[2] = 1;
-            t->rot[1] ^= 0x8000;
-        }
-        return;
-    }
-    /* Pieces 0 and 1 end here: when the walk time runs out, choose again. */
-    if (--t->timer1 <= 0) {
-        Thanatos_ChooseNext(t);
-    }
-}
-
-/* Whether an attack Thanatos picked (kind 1, 2 or 3; which swing each is has not been checked) still reaches its
-   target: the answer is the kind, or 0 when the target is further than 300, 150 or 200 game units for kinds 1, 2 and
-   3. While its interest in the target is under 250 (interest builds up to 8191 as it sees and hears someone), the
-   kind always comes back unchanged.
-   Called by Thanatos_ChaseRunStep (still in machine code), as it runs at a player.
+/* Whether attack kind (1 to 3) still reaches its target: returns kind, or 0 when the target is further than 300, 150 or
+   200. An enemy that doesn't know the target well (under 250) always gets kind back.
+   Called by Thanatos_ChaseRunStep (still assembly).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

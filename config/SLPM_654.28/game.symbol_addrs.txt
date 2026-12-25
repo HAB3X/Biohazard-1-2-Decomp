@@ -1126,8 +1126,6 @@ Coll_CellTriangleBlocksSegment = 0x00549930; // type:func
 // src: BEHAVIOUR finds entry contact point of a segment against a sphere of given radius
 Hit_TestSegmentSphere = 0x00549A20; // type:func
 // src: COMMUNITY unverified community label (high)
-find_segment_sphere_boundary_point_with_additional_admission_margin_candidate = 0x00549BB0; // type:func
-// src: COMMUNITY unverified community label (high)
 Grid_ConstrainMove = 0x0054BF70; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: BEHAVIOUR finds nearest two-sided triangle hit along segment in list
@@ -1440,8 +1438,6 @@ Actor_AdvanceMainMotion = 0x0055C9B0; // type:func
 Actor_BlendTracks = 0x0055CB30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Char_StartMotionOnTrack = 0x0055CB70; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-initialize_actor_animation_channel_in_selected_node_bank_candidate = 0x0055CB90; // type:func
 // src: COMMUNITY unverified community label (probable)
 Actor_AdvanceTrackAndEvaluate = 0x0055CE10; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -2699,8 +2695,6 @@ Effect_SpawnTableHitWithSound = 0x005AD030; // type:func
 Effect_SpawnGlint = 0x005AD2D0; // type:func guess
 // src: BEHAVIOUR effect 0x82 on the character; mode 2 adds two more at half size
 Effect_Spawn82Cluster = 0x005AD430; // type:func
-// src: COMMUNITY unverified community label (probable)
-spawn_actor_effect_c6_with_random_mode_count_candidate = 0x005AD5B0; // type:func
 // src: COMMUNITY unverified community label (probable)
 Enemy_DripBlood = 0x005AD890; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -4481,21 +4475,15 @@ actor_action_one_step20_motion204d = 0x0063E550; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_states21_22_motion = 0x0063E690; // type:func guess
 // src: COMMUNITY unverified community label (probable)
-actor_action_one_state24_request_wait_and_motion_candidate = 0x0063E8D0; // type:func
-// src: COMMUNITY unverified community label (probable)
 actor_action_one_step25_completion = 0x0063EBA0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 Char_StepDoorMotion = 0x0063ECD0; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Player_LiftRecover = 0x00640580; // type:func
 // src: COMMUNITY unverified community label (probable)
-actor_action_one_states43_66_offset_motion2021_recovery_candidate = 0x006407B0; // type:func
-// src: COMMUNITY unverified community label (probable)
 actor_action_one_states45_5c_consume = 0x00640BB0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_step46_motion2018 = 0x00640D50; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate = 0x00640E80; // type:func
 // src: COMMUNITY unverified community label (probable)
 Char_HideAtAction1Step30 = 0x00641470; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -4543,10 +4531,6 @@ actor_action_one_step5a_halfturn = 0x00645890; // type:func guess
 Player_ConditionChangeMotion = 0x00645A20; // type:func
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_state67_align_wait_and_consume_root_distance_candidate = 0x00645C10; // type:func
-// src: COMMUNITY unverified community label (probable)
-actor_action_one_state3a_contact_bounded_root_compensation_candidate = 0x00646150; // type:func
-// src: COMMUNITY unverified community label (probable)
-actor_action_two_secondary_resource_animation_candidate = 0x00646570; // type:func
 // src: COMMUNITY unverified community label (probable)
 Char_StepAim = 0x00646AE0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -9740,5 +9724,42 @@ gAlphaHunterHiddenSteps = 0x006DAF00; // guess
 gAlphaHunterEntranceSteps = 0x006DAF30; // guess
 // src: BEHAVIOUR empty in File 1; the player door step calls it where File 2 starts a door slot program (rp-C9)
 Door_EmptySlotStartHook = 0x00683D40; // type:func
+// src: BEHAVIOUR shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other
+LoadingText_Show = 0x006ABD70; // type:func
+// src: BEHAVIOUR starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over, and its first pose
+Actor_StartTrackOfBank = 0x0055CB90; // type:func
+// src: BEHAVIOUR moves the character back from what stands within 200 units ahead: 41 units away from it, or 141 from a thing of the room
+Char_KeepOffWallAhead = 0x00558440; // type:func
+// src: BEHAVIOUR step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up
+Char_StepUseHandItem = 0x0063E8D0; // type:func
+// src: TWIN File 2's Char_PlaceAtDoor, called by Actor_PlaceFromRoomData in both games
+Char_PlaceAtDoor = 0x006C5950; // type:func
+// src: TWIN File 2's Effect_SpawnFallingSpinners (the same calls and callers)
+Effect_SpawnFallingSpinners = 0x005AD5B0; // type:func
+// src: BEHAVIOUR puts a character at the zone a switch opens: Switch_PlaceById calls it for ids from 0x10
+Actor_PlaceAtSwitch = 0x005508A0; // type:func
+// src: BEHAVIOUR starts a character through the door with this id: motion, reach and start offset by the door state and shape
+Char_StartThroughDoor = 0x00550220; // type:func
+// src: BEHAVIOUR action 2 step 0: takes the weapon up while turning to its aim
+Char_StepRaiseWeapon = 0x006465A0; // type:func
+// src: BEHAVIOUR runs the steps of action 2 (the weapon) from its table
+Char_RunWeaponAction = 0x00646570; // type:func
+// src: BEHAVIOUR finds the point at which a ball is met by a segment
+Hit_FindPointOnBall = 0x00549BB0; // type:func
+// src: TWIN f2 Enemy_ScoreAll
+Enemy_ScoreAll = 0x00604870; // type:func
+// src: TWIN f2 Thanatos_PickActionFromTable
+Thanatos_PickActionFromTable = 0x006D3B60; // type:func
+// src: TWIN f2 Char_StepWalkOnThroughDoor
+Char_StepWalkOnThroughDoor = 0x006407B0; // type:func
+// src: TWIN f2 Char_StepHoldMotionUntilTold
+Char_StepHoldMotionUntilTold = 0x00640E80; // type:func
+// src: TWIN f2 Char_StepWalkInUpToObstacle
+Char_StepWalkInUpToObstacle = 0x00646150; // type:func
+// src: TWIN f2 Menu_MoveVirusSparks
+Menu_MoveVirusSparks = 0x006AAB60; // type:func
+// src: TWIN f2 Menu_DrawVirusPicture
+Menu_DrawVirusPicture = 0x006AAE20; // type:func
+gBonePartNumbers = 0x006D7330;
 // src: BEHAVIOUR
 Char_TurnLinkedPush = 0x00601530; // type:func

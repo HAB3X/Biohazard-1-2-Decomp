@@ -86,7 +86,7 @@ void AlphaHunter_RunHurtActionF2(ActorD *a);
 void AlphaHunter_RunDownActionF2(ActorD *a);
 void AlphaHunter_RunHiddenActionF2(ActorD *a);
 void AlphaHunter_UnusedActionF2(void);
-void func_005EEB50(Thing *t);
+void AlphaHunter_RunEntryAction(Thing *t);
 void AlphaHunter_RunResetActionF2(ActorD *a);
 
 /* Movement. */
@@ -96,23 +96,23 @@ void AlphaHunter_StandAndAimF2(ActorD *a);
 void AlphaHunter_ChaseTarget(Thing *t);
 void AlphaHunter_ApproachTarget(Thing *t);
 void AlphaHunter_RunAfterTargetF2(Thing *t);
-void func_005EAFE0(Thing *t);
-void func_005EB2D0(Thing *t);
+void AlphaHunter_HopForward(Thing *t);
+void AlphaHunter_BackHop(Thing *t);
 
 /* Attacking. */
 void AlphaHunter_AttackWeakTargetF2(ActorD *a);
 void AlphaHunter_MidRangeAttack(ActorD *a);
 void AlphaHunter_TrackingAttackF2(ActorD *a);
 void AlphaHunter_AttackUnarmedTarget(ActorD *a);
-void func_005EBF50(ActorD *a);
+void AlphaHunter_TurnAndPounce(Thing *t);
 void AlphaHunter_CloseAttack(ActorD *a);
 
 /* After a hit. */
 void AlphaHunter_FlinchF2(ActorD *a);
-void func_005EC680(ActorD *a);
+void AlphaHunter_KnockBackStepF2();
 void AlphaHunter_HopFromHit();
 void AlphaHunter_KnockedDownF2(ActorD *a);
-void func_005ECEB0(ActorD *a);
+void AlphaHunter_StepFallAndLie();
 void func_005ED090(ActorD *a);
 void AlphaHunter_ResumeChaseF2(Thing *t);
 
@@ -128,7 +128,7 @@ void AlphaHunter_HideF2(ActorD *a);
 void AlphaHunter_AppearAfterDelay(Thing *t);
 void AlphaHunter_WaitForEventFlag(ActorM *a);
 void AlphaHunter_RiseAndDropIn();
-void func_005EE6E0(ActorD *a);
+void AlphaHunter_StepJumpIn();
 void AlphaHunter_WaitForSetThenIdle(ActorD *a);
 #endif
 

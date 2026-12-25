@@ -75,7 +75,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_006EB9E0` | Writes the enemy's whole state for the other players' machines, the same as func_006EB720 except that the message leaves out the last of the set's values |
 | `Enemy_WritePlaceByteFullMsg40` | Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message with Enemy_WriteInterestStepMsg43 (still machine code: it ... |
 | `Enemy_WritePlaceByteFullMsg41` | Message 41, write: the same as message 40, but the message is written by Enemy_WriteInterestStepMsg44 (still machine code; it too writes a packed position and ... |
-| `Enemy_WritePlaceFullMsg42` | Message 42, write: puts the enemy's position and heading in its set, then writes the message with func_006ECD30 (still machine code: it writes a packed ... |
+| `Enemy_WritePlaceFullMsg42` | Message 42, write: puts the enemy's position and heading in its set, then writes the message with Enemy_WriteHitMsg (still machine code: it writes a packed ... |
 | `Enemy_WritePlaceFullMsg46` | Message 46, write: puts the enemy's position and heading in its set, then writes the rest as message 47 does (Enemy_WriteActionTargetMsg47, still machine code; ... |
 | `Enemy_WriteNumberByteMsg50` | Message 50, write: puts the enemy's number and its hidden step (the step it waits in while hiding, plus one) in the message; the set keeps the hidden step too |
 | `Enemy_WriteSetByteMsg52` | Message 52, write: puts the enemy's number and its set's script count (for zombies, how many script commands it has run) in the message, and keeps the count in ... |
@@ -98,6 +98,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_UnpackInterest` | Reads the enemy's interest in a given number of players or NPCs (one row of its interest table) from a message, 13 binary digits each (0 to 8191), and returns ... |
 | `Enemy_ZeroHandlerC` | Answers 0: the entry in the per-type table of pose checks for types that do not slide to a sent place |
 | `Enemy_EmptyHandlerD` | Does nothing: the entry in the per-type table of slide starts for types without a slide |
+
+### [enemy_apply_packed_state_f2.c](enemy_apply_packed_state_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_ApplySetMessage` | Unpacks a message with all that matters about an enemy into its set, and into the enemy when it is there: place, heading, health, action, and who hit it |
+| `Enemy_ApplyHitPlaceMsg2` | Applies message 2: an enemy's place, health and step after a hit, and who hit it, how |
+| `Enemy_ApplyHitPlaceMsg3` | Applies message 3: Enemy_ApplyHitPlaceMsg2 with one value more |
+| `Enemy_ApplyHitStepMsg45` | Applies message 45: an enemy's health and step after a hit, and who hit it, how |
 
 ### [enemy_damage_and_route_goal.c](enemy_damage_and_route_goal.c)
 
@@ -125,6 +136,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `pick_random_available_motion` | Picks at random one animation from a list of animation numbers, among the first 16 that this enemy has (a number it lacks is skipped); 0 when it has none of ... |
 | `Enemy_TickEverySecond` | Counts frames for an enemy that this machine runs and returns 1 about once a second, 0 otherwise |
 
+### [enemy_goal_and_tilt_messages_f2.c](enemy_goal_and_tilt_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EnemyMsg_ApplyStepOneInterest` | Applies a message with an enemy's step, both timers, its place and one interest; an enemy of type 32 that is coming out in room 7 is left alone |
+| `EnemyMsg_ApplyStepAndTiltB` | Applies a message with an enemy's step, its place, how it leans and both of its interests |
+| `EnemyMsg_ApplyStepAndGoal` | Applies a message with an enemy's step, its timer, its place and the point it goes to, and what types 33, 41 and 43 add |
+
 ### [enemy_handlers_f1.c](enemy_handlers_f1.c)
 
 **File 1 only.**
@@ -132,6 +153,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 ### [enemy_handlers_f2.c](enemy_handlers_f2.c)
 
 **File 2 only.**
+
+### [enemy_hit_and_pose_messages_f2.c](enemy_hit_and_pose_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_WriteHitMsg` | Writes the message of a hit: the enemy's place, actions, timers and health, who hit it and how hard |
+| `Enemy_ApplyPoseMsg` | Applies the message of a pose: actions, timers and interest, sliding to its place when it can |
 
 ### [enemy_hit_damage_f2.c](enemy_hit_damage_f2.c)
 
@@ -151,6 +181,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ApplyPlaceStepMsg31` | Message 31, apply: gives the set and its enemy the place, heading, health, actions and timers of the message |
 | `Enemy_WriteInterestStepMsg44` | Message 44, write: message 43 with the interest in two groups of characters |
 | `Enemy_ApplyGrabStepMsg46` | Message 46, apply: gives the enemy the place, actions and timers of the message, and the character it goes for as the one it holds |
+
+### [enemy_message_dispatch_f2.c](enemy_message_dispatch_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_ApplyMessage` | Applies the message `msg` to its enemy set, by its kind; one that we sent ourselves is left alone |
+| `Enemy_WriteMessage` | Writes the message of kind `kind` about an enemy, by its kind, and counts it; not for one that is only ours, or that is in another room than its set |
 
 ### [enemy_packed_place_messages_f2.c](enemy_packed_place_messages_f2.c)
 
@@ -210,6 +249,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ApplyActionTimersMsg55` | Message 55, apply: gives a set's enemy the action, step and two numbers after them, the two timers and the target number of the message, so it does the same ... |
 | `Enemy_ApplySetTimerMsg73` | Message 73, apply: sets the set's wait timer to the value of the message |
 
+### [enemy_step_and_tilt_messages_f2.c](enemy_step_and_tilt_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EnemyMsg_ApplyStepAndTimers` | Applies a message with an enemy's step, both timers, its place and what it is interested in |
+| `EnemyMsg_ApplyStepAndPart` | Applies a message with an enemy's step, both timers, the part that was hit and its place |
+| `EnemyMsg_ApplyStepAndTilt` | Applies a message with an enemy's step, its place and how it leans |
+| `EnemyMsg_WriteHurtStep` | Writes the message of a hurt enemy: its step, both timers, its place and health, and what hit it |
+| `EnemyMsg_WriteHurtStepB` | EnemyMsg_WriteHurtStep with one more byte of the enemy, which its set keeps too |
+| `Enemy_ApplyHoldStepMsg47` | Applies message 47: the step in which an enemy holds its target, and whom |
+| `Enemy_WritePlaceTiltMsg6` | Writes message 6: an enemy's place, step, how it is tilted, and its interest in the players and the partners |
+| `Enemy_WritePlaceTiltMsg7` | Writes message 7: Enemy_WritePlaceTiltMsg6 without the interest in the partners |
+
 ### [enemy_step_messages_f2.c](enemy_step_messages_f2.c)
 
 **File 2 only.**
@@ -223,6 +277,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ApplyInterestStepMsg43` | Message 43, apply: gives the enemy the actions, timers and target of the message and starts it on them |
 | `Enemy_ApplyInterestStepMsg44` | Message 44, apply: message 43 with the interest in two groups of characters |
 | `Enemy_ApplySlideMsg71` | Message 71, apply: keeps what the enemy was doing and moves it to the place of the message, sliding there when it can |
+| `Enemy_ApplySlideStepMsg` | Applies a message that gives an enemy its action, its step and a wait: it slides to the place in the message when it can, else it is put there |
 | `Enemy_WriteGoalStepMsg` | Writes the enemy's place, heading, health, actions, target and goal into the message and its set |
 
 ### [enemy_switch_target_f2.c](enemy_switch_target_f2.c)
@@ -238,6 +293,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_TakeNoticedTarget` | Makes an enemy that is already holding on to a target turn on whoever last did something to it (its "partner"; when it has just been hit, the one who hit it), ... |
+
+### [enemy_walk_messages_f2.c](enemy_walk_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_WritePlaceStepMsg0` | Message 0, write: the enemy's actions, timers, place and who it is interested in, in two groups |
+| `Enemy_WritePlaceStepMsg1` | Message 1, write: message 0 with the interest in one group |
+| `Enemy_ApplyNodeStepMsg14` | Message 14, apply: starts a step of action 1 towards a nav point, at the place of the message, sliding there when it can |
+| `Enemy_ApplyTargetStepMsg19` | Message 19, apply: starts a step of action 5 against the player of the message, sliding to the place it gives |
+| `Enemy_ApplyChaseMsg64` | Message 64, apply: gives the enemy the place, actions, goal and target (a player or another enemy) of the message |
+| `Enemy_ApplyActionMsg67` | Message 67, apply: gives the enemy the actions of the message and slides it to its place; type 41 and Thanatos are put there at once |
+| `Enemy_ApplyNodeActionMsg68` | Message 68, apply: message 67 with the nav points the enemy comes from and goes to, and two more bytes for type 33 |
+| `Enemy_PublishNetMessage` | Sends the message in gNetMsg about an enemy to the other players: only from the one who runs its room, and to 2, 3 or 4 by the enemy's type |
+| `EnemySet_SendToRoom` | Moves an enemy's set to a point of another room and tells the other players (message 0x23) |
 
 ### [knockdown_f1.c](knockdown_f1.c)
 

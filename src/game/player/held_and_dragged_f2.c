@@ -8,6 +8,7 @@
 #include "grabbed.h"
 #include "held_and_dragged_f2.h"
 #include "enums/actor_type.h"
+#include "held_and_dragged_f2_names.h"
 
 /* The character is pulled to a spot in front of the enemy and turned round to face it, hurt there again and again,
    and when the enemy finishes with it either gets up or dies where it is.
@@ -130,7 +131,7 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     /* Piece 3: keep sliding; when the animation passes its frame 0, turn to face the enemy in equal parts over 10
-       frames (timer1, unk_C4E the turn per frame); at the animation's first mark, the first hit. */
+       frames (timer1, easeHeading the turn per frame); at the animation's first mark, the first hit. */
     case 3:
         interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, 8 - o->timer2, 8.0f);
         if (o->timer2 != 0) {
@@ -138,10 +139,10 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
         if (o->timer1 != 0) {
             o->timer1--;
-            o->rot[1] += o->unk_C4E;
+            o->rot[1] += o->easeHeading;
         } else if (Motion_PassesFrame(o, 0, 0.0f, 1.0f)) {
             o->timer1 = gOptions.halfRate ? 5 : 10;
-            o->unk_C4E = (s16)((u16)(by->rot[1] + 0x8000) - (u16)o->rot[1]) / o->timer1;
+            o->easeHeading = (s16)((u16)(by->rot[1] + 0x8000) - (u16)o->rot[1]) / o->timer1;
         }
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x1E);
@@ -213,5 +214,133 @@ void Char_HeldAndDragged(DrawObjFull *o) {
     case 0xFF:
         stand_again(o, 10.0f);
         break;
+    }
+}
+
+/* Action 5, step 5: the character is drawn to a spot at the side of the enemy that caught it, hurt there again and
+   again, and stands up when the enemy lets go.
+   match: the last case leaves with a return.
+   File 2 only. */
+void Char_HeldAtSideOfEnemy(DrawObjFull *o) {
+    Vec3 spot;
+    Enemy *by = NULL;
+    DrawObjFull *who;
+    u8 step = o->act[2];
+
+    o->moveFlags |= 8;
+    o->noHitTimer = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        stand_again(o, 10.0f);
+        return;
+    }
+    if (o->act[2] != 0) {
+        by = &gEnemyPool[gEnemySets[o->grabPartner].obj];
+        if (by == NULL) {
+            o->act[2] = 0xFF;
+        }
+        if (o->type == ACTOR_TYPE_PLAYER) {
+            if (by->targetIndex != o->kind) {
+                o->act[2] = 0xFF;
+            }
+        }
+        if (!Enemy_HasActionTwoFlag(by) || o->grabSignal == GRAB_ENEMY_HURT) {
+            if (o->act[2] < 5) {
+                o->act[2] = 0xFF;
+            }
+        }
+    }
+    if (o->act[2] != step) {
+        Char_SendUpdate(o, 1);
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->motionKind = 0xB0;
+        o->startingMotion = 1;
+        Char_SaveStart(o);
+        o->grabTimer = 0;
+        o->grabSignal = 0;
+        o->unkB9D[2] = 0;
+        who = Char_Get(o->hitterType, o->hitterIndex);
+        if (who == NULL) {
+            stand_again(o, 10.0f);
+            return;
+        }
+        o->unkB24 = who;
+        o->grabPartner = who->character;
+        who->grabHeld = 1;
+        who->grabSignal = GRAB_CAUGHT;
+        who->grabPartner = o->kind;
+        who->unkB24 = o;
+        who->grabKind = 6;
+        o->rootMove[0] = 0.0f;
+        o->rootMove[1] = 0.0f;
+        o->rootMove[2] = 0.0f;
+        break;
+    case 1:
+        o->act[2]++;
+    case 2:
+        o->act[2]++;
+        o->timer1 = 0;
+        o->timer2 = 0;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 10.0f, &D_0071E940[(u8)o->motionGroup * 2]);
+        spot.x = 170.0f;
+        spot.y = 0.0f;
+        spot.z = -20.0f;
+        flvecApplyMat33_2(&spot, by->mtx);
+        ((f32 *)&spot)[0] += by->mtx[12];
+        ((f32 *)&spot)[1] += by->mtx[13];
+        ((f32 *)&spot)[2] += by->mtx[14];
+        *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
+        *(Vec3 *)o->moveStart = spot;
+        o->timer2 = 8;
+        interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, 8 - o->timer2, 8.0f);
+        if (o->timer2 != 0) {
+            o->timer2--;
+        }
+        Actor_SetTrackRestartMarks(o);
+        break;
+    case 3:
+        interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, 8 - o->timer2, 8.0f);
+        if (o->timer2 != 0) {
+            o->timer2--;
+        }
+        if (o->timer1 != 0) {
+            o->timer1--;
+            o->rot[1] += o->easeHeading;
+        } else if (Motion_PassesFrame(o, 0, 0.0f, 1.0f)) {
+            o->timer1 = gOptions.halfRate ? 5 : 10;
+            o->easeHeading = (s16)((u16)(by->rot[1] - 0x4000) - (u16)o->rot[1]) / o->timer1;
+        }
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
+            Char_TakeHitByKind(o, 0x18);
+            o->act[2]++;
+        }
+        break;
+    case 4:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
+            Char_TakeHitByKind(o, 0x19);
+        }
+        if (o->grabSignal == GRAB_KILL) {
+            o->grabSignal = 0;
+            o->act[2]++;
+        }
+        break;
+    case 5:
+        by->grabAnswer = GRAB_ESCAPED;
+        or_primary_motion_track_flags_82(o);
+        o->act[2]++;
+        Char_StartMotionRef(o, 0.0f, 10.0f, &D_0071E940[(u8)o->motionGroup * 2 + 1]);
+        break;
+    case 6:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        o->noHitTimer = gOptions.halfRate ? 30 : 60;
+        stand_again(o, 10.0f);
+        return;
     }
 }

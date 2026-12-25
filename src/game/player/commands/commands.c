@@ -52,7 +52,7 @@ typedef struct {
     s16 v[4];
 } Rot4;
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/other_characters/npc_table_and_talk_f2.c. */
 /* One frame of a living NPC (one of the room's other people) in its "alive" state (state 2 of the NPC's states: 2
    alive, 3 hurt, 4 dead): while it lives it takes its turn in the room's talk (Npc_StepConversationTurn), its way of
    moving reset unless it is held in a pair (status bit 0x80000, the pair mark). When it is hurt it goes to the hurt

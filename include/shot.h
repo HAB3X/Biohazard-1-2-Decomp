@@ -14,7 +14,9 @@ typedef struct Shot {
     u8 kind;            /* 0x04: how it flies (Shot_Update's cases) */
     s8 weapon;          /* 0x05: (kind 0xF) its weapon (gWeapons) */
     u8 index;           /* 0x06: in the pool */
-    u8 unk7[0x12 - 0x7];
+    u8 unk7[0xC - 0x7];
+    s16 delay;          /* 0x0C: frames before it starts */
+    u8 unkE[0x12 - 0xE];
     s16 life;           /* 0x12: frames left (-1: until it ends itself) */
     void *update;       /* 0x14 */
     void *draw;         /* 0x18 */

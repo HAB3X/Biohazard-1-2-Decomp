@@ -71,7 +71,7 @@ void Enemy35_Update(ActorF2 *o) {
     }
     Enemy_DecayKnockDown(o);
     if ((u8)o->hitPending != 0) {
-        hit = func_0057A520(o);
+        hit = Enemy35_TakeHit(o);
         if (hit != 0) {
             if (hit == 1) {
                 Enemy_InitDifficultyTimer(o);
@@ -102,7 +102,7 @@ void Enemy48_Update(ActorF2 *o) {
     o->unkC54 = 0;
     Enemy_UpdateTargetRelation(o, o->target);
     Enemy_DecayKnockDown(o);
-    if ((u8)o->hitPending != 0 && func_006F1DD0(o, 0)) {
+    if ((u8)o->hitPending != 0 && Enemy48_TakeHit(o, 0)) {
         Enemy_ResetTimersForAction(o);
         Enemy_SendChangedMessage(o, 2);
     }
@@ -312,18 +312,18 @@ void Enemy_StepGetUpAgain(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        func_0070E6D0(o, 0, 0x1A);
+        Enemy44_PickMotion(o, 0, 0x1A);
         left = (s16)((100 - (s16)o->unkBBB) * 90 / 100);
         if (left < 25) {
             left = 25;
         }
         o->unkBBB = 100 - (s16)left;
-        func_0070FC40(o, 1, left);
+        Enemy44_HurtSecondPart(o, 1, left);
         Enemy_ForgetTargets(o);
         gEnemySetsDead[o->set].v = 0;
         break;
     case 1:
-        if (func_0070E890((Thing *)o, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             if ((s8)Enemy_CheckDeathOrHit(o) == 0) {
                 func_0070DE40(o, 1, 0);
             }
@@ -381,7 +381,7 @@ void Enemy_StepDropToFloor(ActorF2 *o) {
             Vec3_Add(o->pos, o->pos, &o->unkD18);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
-        if ((s8)f2_func_0065B2C0(o) != 0 && !(o->motionTracks < o->unk1EC)) {
+        if ((s8)Enemy_FallAndLand(o) != 0 && !(o->motionTracks < o->unk1EC)) {
             o->act[2]++;
         }
         break;
@@ -480,7 +480,7 @@ void TentacleTip_MoveByRoot(ActorF2 *o) {
         flmatMakeScale(&scale, 1.0f, o->unkC5C, o->unkC5C);
         flmatMul33(&m, &scale, &m);
     } else if (!(o->moveFlags & 8)) {
-        flmatMakeScale(&scale, o->unkB4, 1.0f, o->unkBC);
+        flmatMakeScale(&scale, o->scaleX, 1.0f, o->scaleZ);
         flmatMul33(&m, &scale, &m);
     }
     o->moveFlags &= ~8;
@@ -563,6 +563,6 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
         look[0] = head->headTurn[0];
         look[1] = head->headTurn[1];
         look[2] = head->headTurn[2];
-        func_00688580(o, look);
+        Zombie_TurnHeadBy(o, look);
     }
 }

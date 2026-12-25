@@ -17,6 +17,9 @@
 #include "talkcond.h"
 #include "caterpillar_init_f1.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "talk_cond_check_f2.h"
+#endif
 extern s32 D_00719668[];        /* the timers (frames) */
 extern DrawObjFull *gNpcList;     /* the NPCs in use */
 extern DrawObjFull *gEnemyList;     /* the things */
@@ -934,3 +937,180 @@ s16 TalkCond_Check(u8 *c, DrawObjFull *p) {
     }
     return (s16)(s32)r;
 }
+
+#ifdef VERSION_F2
+/* Whether condition c of a line of talk holds for p: by its kind (c[0]), with five kinds File 1 does not have (0x31 to
+   0x35: an enemy kind in the room, the open file's group and page, a global value).
+   File 2 only. */
+s16 TalkCond_CheckF2(u8 *c, DrawObjFull *p) {
+    s16 r;
+
+    switch (c[0]) {
+    case 0x0:
+        r = TalkCond_TimerRunning((TalkCond *)c, p);
+        break;
+    case 0x1:
+        r = TalkCond_TimerValue((TalkCond *)c, p);
+        break;
+    case 0x2:
+        r = TalkCond_HasItem((TalkCond *)c, p);
+        break;
+    case 0x3:
+        r = func_005CB440(c, p);
+        break;
+    case 0x4:
+        r = func_005CB4F0(c, p);
+        break;
+    case 0x5:
+        r = condition_compare_indexed_actor_d18(c, p);
+        break;
+    case 0x6:
+        r = TalkCond_CountOthersInRoom(c, p);
+        break;
+    case 0x7:
+        r = TalkCond_CountOthers(c, p);
+        break;
+    case 0x8:
+        r = condition_player_is_out_of_game(c, p);
+        break;
+    case 0x9:
+        r = TalkCond_NpcOutOfGame(c, p);
+        break;
+    case 0xA:
+        r = TalkCond_ListenerCharacter((TalkCond *)c, p);
+        break;
+    case 0xB:
+        r = func_005CBA60(c, p);
+        break;
+    case 0xC:
+        r = TalkCond_TalksToNpcF2((TalkCond *)c, p);
+        break;
+    case 0xD:
+        r = TalkCond_ListenerIsNpc(c, p);
+        break;
+    case 0xE:
+        r = TalkCond_Random((TalkCond *)c, p);
+        break;
+    case 0xF:
+        r = condition_event_flag_set(c, p);
+        break;
+    case 0x10:
+        r = TalkCond_InRoom((TalkCond *)c, p);
+        break;
+    case 0x11:
+        r = TalkCond_ActorWithin800((TalkCond *)c, p);
+        break;
+    case 0x12:
+        r = TalkCond_ActorWithin((TalkCond *)c, p);
+        break;
+    case 0x13:
+        r = check_health_percent_condition((TalkCond *)c, p);
+        break;
+    case 0x14:
+        r = check_target_health_condition((TalkCond *)c, p);
+        break;
+    case 0x15:
+        r = TalkCond_Action((TalkCond *)c, p);
+        break;
+    case 0x16:
+        r = TalkCond_PartnerActionF2((TalkCond *)c, p);
+        break;
+    case 0x17:
+        r = func_005CC6C0((TalkCond *)c, p);
+        break;
+    case 0x18:
+        r = func_005CC760((TalkCond *)c, p);
+        break;
+    case 0x19:
+        r = func_005CC800(c, p);
+        break;
+    case 0x1A:
+        r = TalkCond_ListenerMotionKindIs((TalkCond *)c, p);
+        break;
+    case 0x1B:
+        r = TalkCond_CompareNumPlayers(c, p);
+        break;
+    case 0x1D:
+        r = TalkCond_FiredIs(c, p);
+        break;
+    case 0x1E:
+        r = func_005CC9D0(c, p);
+        break;
+    case 0x1F:
+        r = TalkCond_OtherWithin800(c, p);
+        break;
+    case 0x20:
+        r = TalkCond_OtherWithin200(c, p);
+        break;
+    case 0x21:
+        r = check_visible_actor_count_condition(c, p);
+        break;
+    case 0x22:
+        r = condition_compare_indexed_actor_fb0_byte(c, p);
+        break;
+    case 0x23:
+        r = condition_compare_inventory_selector(c, p);
+        break;
+    case 0x24:
+        r = func_005CCFD0(c, p);
+        break;
+    case 0x25:
+        r = condition_compare_actor_d33_to_word(c, p);
+        break;
+    case 0x26:
+        r = func_005CD0C0(c, p);
+        break;
+    case 0x27:
+        r = func_005CD590(c, p);
+        break;
+    case 0x28:
+        r = func_005CD640(c, p);
+        break;
+    case 0x29:
+        r = func_005CD6F0(c, p);
+        break;
+    case 0x2A:
+        r = func_005CD7A0(c, p);
+        break;
+    case 0x2B:
+        r = TalkCond_CompareTalkGap(c, p);
+        break;
+    case 0x2C:
+        r = TalkCond_CharacterNear((TalkCond *)c, p);
+        break;
+    case 0x2E:
+        r = TalkCond_TalkCommand((TalkCond *)c, p);
+        break;
+    case 0x2F:
+        r = condition_compare_unbounded_byte_bank(c, p);
+        break;
+    case 0x30:
+        r = func_005CDB80((TalkCond *)c, p);
+        break;
+#ifdef VERSION_F2
+    case 0x31:
+        r = TalkCond_EnemyKindPresent(c, p);
+        break;
+    case 0x32:
+        r = TalkCond_OpenFileGroupIs(c, p);
+        break;
+    case 0x33:
+        r = func_005CDC80(c, p);
+        break;
+    case 0x34:
+        r = TalkCond_GlobalValueIs(c, p);
+        break;
+    case 0x35:
+        r = TalkCond_OpenFilePage(c, p);
+        break;
+#endif
+    case 0xFF:
+        r = 1;
+        break;
+    default:
+        r = 0;
+        break;
+    }
+    return (s16)(s32)r;
+}
+#endif

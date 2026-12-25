@@ -15,6 +15,7 @@
 #include "job.h"
 #include "crow_actions.h"
 #include "gamedecl.h"
+#include "npc_fixed_route_f2.h"
 
 /* An NPC's conversation turn (NpcCycle), at 0x10C0. */
 typedef struct NpcCycle NpcCycle;
@@ -216,6 +217,91 @@ void func_006F8D40(ActorF2 *a) {
         a->pos[0] = (f32)x;
         a->pos[2] = D_00249324;
         ActorF2_EnterState(a, 8);
+    }
+}
+
+/* Until the global flag 0x10 is set, walks the actor along six fixed points, to the nearest one when its way is
+   blocked, and on to action 0xD at the end; with the flag set it plays its scripted step 0xAD.
+   File 2 only. */
+void Npc_WalkFixedRoute(ActorF2 *a) {
+    WaitingNpc *w = (WaitingNpc *)a;
+    s32 hit;
+    f32 far;
+    f32 d;
+    u32 flags;
+
+    flags = D_0048FE80[0];
+    if (!(flags & 0x10)) {
+        if (!(a->pos[2] <= (f32)0x189C)) {
+            D_0048FE80[0] = flags | 0x10;
+        }
+        if (a->unkBB8 & 0x08000000) {
+            a->unkFD3 = 0;
+        }
+    } else {
+        a->unkBB8 |= 0x4000;
+        if (a->unkBB8 & 0x08000000) {
+            a->act[0] = 1;
+            a->act[1] = 0xAD;
+            a->act[2] = 0;
+            a->act[3] = 0;
+        }
+    }
+    ActorF2_EnterState(a, 1);
+    if (w->wait == 0) {
+        *(Vec3 *)a->unkFFC = D_0074ED50[a->unk103E];
+        if ((Coll_IsBlockedOnGrid0(a->pos, a->unkFFC, 0x4FFFF, 0, &hit) == 1 || (a->wallFlags & 1)) && a->unk103E > 1) {
+            s32 i;
+            s32 best;
+            best = 0;
+            far = 10000;
+            for (i = 0; i < 6; i++) {
+                d = Char_GetDistance(a, &D_0074ED50[i].x);
+                if (far > d) {
+                    far = d;
+                    best = i;
+                }
+            }
+            *(Vec3 *)a->unkFFC = D_0074ED50[best];
+            w->wait = 60;
+            a->unk103E = best;
+        } else if (Char_GetDistance(a, a->unkFFC) < 20.0f) {
+            a->unk103E++;
+            if (a->unk103E > 5) {
+                func_006F8730(a);
+                a->unk1168 = 0xC;
+                Npc_SendActionToOthers(a, 1);
+            } else {
+                a->unk1014 = (s16)get_yaw_between_points(a->pos, &D_0074ED50[a->unk103E].x);
+                if (flAbs((u16)a->unk1014 - a->rot[1]) < 1024.0f) {
+                    a->unkFE8 = 1;
+                    ActorF2_EnterState(a, 0xD);
+                    func_006F8730(a);
+                    Npc_SendActionToOthers(a, 1);
+                }
+            }
+        } else {
+            s32 best;
+            s32 i;
+            far = Char_GetDistance(a, a->unkFFC);
+            best = 0;
+            for (i = 0; i < 6; i++) {
+                d = Char_GetDistance(a, &D_0074ED50[i].x);
+                if (far > d) {
+                    far = d;
+                    best = i;
+                }
+            }
+            if (best > a->unk103E) {
+                *(Vec3 *)a->unkFFC = D_0074ED50[best];
+                a->unk103E = best;
+            }
+        }
+    } else {
+        w->wait--;
+        if (Char_GetDistance(a, a->unkFFC) < 20.0f) {
+            w->wait = 0;
+        }
     }
 }
 

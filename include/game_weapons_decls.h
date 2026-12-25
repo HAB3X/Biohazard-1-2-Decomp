@@ -39,4 +39,13 @@ f32 Char_GetMotionLoopFrame(DrawObjFull *o, s32 id, u16 which);
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 s16 Char_GetHeldWeaponKind(DrawObjFull *o);
 
+#ifdef VERSION_F2
+extern void (*jtbl_0071FFB0[])();
+extern void *D_007326E0[][2];
+#else
+extern void (*jtbl_006DF100[])();
+extern void *D_006F16F0[][2];
+void get_angles_between_characters();
+#endif
+
 #endif

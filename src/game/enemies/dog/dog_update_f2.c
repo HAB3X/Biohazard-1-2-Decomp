@@ -121,7 +121,7 @@ void func_0058B640(Thing *t) {
     Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        result = func_0058D7B0(t) & 0xFF;
+        result = Enemy16_TakeHit(t) & 0xFF;
         if (result != 0) {
             if (result == 1) {
                 Enemy16_SetStepTimer(t);

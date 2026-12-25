@@ -27,7 +27,7 @@ s32 Session_IsOfflineGame(Thing *t);
 
 /* Brings an enemy's interest in each player up to date. Interest is a score that builds while the enemy sees or
    hears a player and fades when it does not; it picks targets by it (250 to be noticed, 4000 is strong).
-   func_00604870 (still in machine code) does the work.
+   Enemy_ScoreAll does the work.
 
    When the game runs it: once a frame from most enemies' moving-about code (Licker_RunMovingAction and others).
    In: t, the enemy; c, how far it sees; a, how wide its view is; d, how near someone must be to be sensed outside the
@@ -48,18 +48,18 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b) {
             if (D_0023BF84[t->targetIndex] >= 3) {
                 t->interest[0][t->targetIndex] = 0;
             } else {
-                func_00604870(t, c, a, d, b);
+                Enemy_ScoreAll(t, c, a, d, b);
                 if (t->interest[0][t->targetIndex] >= 4000) {
                     D_0023BF84[t->targetIndex]++;
                 }
             }
             break;
         default:
-            func_00604870(t, c, a, d, b);
+            Enemy_ScoreAll(t, c, a, d, b);
             break;
         }
     } else {
-        func_00604870(t, c, a, d, b);
+        Enemy_ScoreAll(t, c, a, d, b);
     }
 }
 

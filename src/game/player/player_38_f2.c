@@ -69,7 +69,7 @@ typedef struct {
 void or_primary_motion_track_flags_82(Thing *t);
 void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
 void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
-void func_005D8CF0(Thing *t);
+void Enemy32_ChooseNextAction(Thing *t);
 void Actor_ChangeMotionSlow(Thing *t, f32 start, s32 motion);
 /* Hands back the amount it is given, kept to the range 0 to 65,535 (the most the virus gauge's amount can hold). It
    calls nothing and changes nothing in the game. Char_ChangeVirusGauge passes the virus amount through it (match:
@@ -89,7 +89,7 @@ f32 Angle_Cos16(s16 a);
 typedef struct {
     s16 value[10];
 } SlotRow;
-void func_00659200(ActorF2 *a);
+void Enemy18_SetStepTimer(ActorF2 *a);
 
 s16 IdList_IndexOf(s32 id);
 
@@ -190,7 +190,7 @@ void Player_UpdateGunElevation(DrawObjFull *o, s32 smooth) {
 }
 
 /* Turns a distance (in game units) into a number from 10 up: 10 for up to 100 game units, then one more for each 10
-   game units (40 at 400). Its one caller is File 2's func_0055B390, not turned into C yet, so what the game uses the
+   game units (40 at 400). Its one caller is File 2's Enemy_WaitForCharacterInView, so what the game uses the
    number for is not known yet.
    Name: worked out from what it does.
 
@@ -346,7 +346,7 @@ void Actor_RunDash(Thing *t) {
         request_spatial_actor_sound_bank12(t, 0x33, 0);
         return;
     case 1:
-        if (func_005D9EA0(t, 450.0f) != 0 || !(t->pos[2] <= 4000.0f)) {
+        if (Enemy32_CheckWallAhead((ActorF2 *)t, 450.0f) != 0 || !(t->pos[2] <= 4000.0f)) {
             t->parts[33] |= 1;
             PlayerFlag_Put(0x2C, 1, 0);
             Actor_SetAction(t, 1, 0xD);
@@ -360,7 +360,7 @@ void Actor_RunDash(Thing *t) {
 /* A strike of the same monster: step 6 of its attack list. It plays its striking animation (animation 0xE of its set)
    with two sounds (0x35 and 0x49), its hitting part off. When its blow lands (bit 1 of parts[39]) the hitting part
    comes back on and it goes to action 1, step 0xF if the animation was still before its 60th frame, else step 0x10.
-   When the animation ends without a hit it chooses its next move (func_005D8CF0, not turned into C yet). Runs every
+   When the animation ends without a hit it chooses its next move (Enemy32_ChooseNextAction). Runs every
    frame while the step lasts.
    Name: worked out from what it does.
 
@@ -380,7 +380,7 @@ void Actor_RunStrike(Thing *t) {
         /* the animation ended: hitting part on, choose the next move */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
             return;
         }
         /* the blow landed: hitting part on, and on to step 0xF or 0x10 by how far the animation got */
@@ -983,7 +983,7 @@ void hand_actor_over_to_target(ActorF2 *a) {
             return;
         }
         table.fn[a->unk5](a, target, slot);
-        func_00659200(a);
+        Enemy18_SetStepTimer(a);
         a->unkC54 = 1;
     }
 }

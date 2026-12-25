@@ -44,7 +44,7 @@
 s32 Grid_FindOccupantUnder(u8 *area, f32 *pos);
 
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
-void func_005D8CF0(Thing *t);
+void Enemy32_ChooseNextAction(Thing *t);
 void Actor_StartMotionIfNew(Thing *t, s32 motion);
 void func_005625B0(Thing *t, s32 a, s32 b);
 void func_0057A6E0(Thing *t, s32 motion);
@@ -56,10 +56,10 @@ void Enemy_StartMotionF2(Thing *t, s16 motion, f32 start, f32 blend);
 void start_motion_on_all_tracks_set_two(Thing *t, s32 motion, f32 start, f32 blend);
 void Enemy_TiltBone(Thing *t, s32 a);
 void func_00709C60(Thing *t, s32 a, f32 x);
-void func_00709E40(Thing *t, f32 x);
+s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
 void Actor_PlayMotionOnAllTracks(Thing *t, s32 id);
 void func_0056A330(Thing *t, s32 a, s32 b);
-void func_005B29C0(Thing *t, s32 a);
+void Effect_SpawnForEnemy();
 
 s32 Enemy_TakeCachedTarget(Thing *t);
 
@@ -89,11 +89,11 @@ void Actor_StartMotionTrack(Thing *t, MotBank *ms, s32 frame, u16 layer, f32 sta
 extern void (*D_007186E0[])(Thing *t);
 void Char_StartMotionIfNew(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
-void Scissortail_ReactToHit(Thing *t);
+void Scissortail_ReactToHit(ActorD *a);
 void func_00701FE0(ActorF2 *a);
 void Enemy_ResetShapesAndDecide(Thing *t);
-void func_0070E6D0(Thing *t, s32 a, s32 b);
-s8 func_0070E890(Thing *t, f32 speed);
+void Enemy44_PickMotion();
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void func_0070D990(Thing *t);
 
 void func_0058D5F0(Thing *t, s32 a, s32 b);
@@ -128,8 +128,7 @@ void func_00561D50(Thing *t) {
 }
 
 /* An attack of the same monster (from jtbl_249724): it plays its attack animation 0xF0. At animation frame 100 the blow
-   lands once (Effect_SpawnAboveActor, not named yet; hasGoal notes it is done), its touch test turns off and it plays
-   sound 0xD.
+   lands once (Effect_SpawnAboveActor; hasGoal notes it is done), its touch test turns off and it plays sound 0xD.
    When the animation ends it goes back to its normal moves (action 1, step 0), or with no health left it dies (action
    4, step 2). The player sees it swing and hears the hit.
    In: t, the monster. Out: nothing.
@@ -211,7 +210,7 @@ void func_00562040(Thing *t) {
 }
 
 /* Action 4 (down) of the same monster (D_00717C20, entry 4): once a frame it runs the current step from jtbl_00717C48:
-   step 0 knocked down (func_00562110), 1 getting up (func_00562250), 2 dying (func_005622F0).
+   step 0 knocked down (func_00562110), 1 getting up (func_00562250), 2 dying (Enemy13_StepDie).
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -300,7 +299,7 @@ void Enemy_StartIdleOrDeath(Thing *t) {
 }
 
 /* A step of another monster (its waits come from func_0056A380; which monster is not known yet): it plays animation
-   0x96 or 0x97 (by the lowest bit of its way, act[3]), with func_0056A5D0 (not named yet) run on it each frame, and
+   0x96 or 0x97 (by the lowest bit of its way, act[3]), with Enemy12_ReachForHead run on it each frame, and
    part 4 of its model squashed to three quarters of its height; then it goes back to its normal moves (action 1, step
    0). Nothing names this function in the C yet.
    In: t, the monster. Out: nothing.
@@ -312,13 +311,13 @@ void func_00569B70(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         Actor_PlayMotionOnAllTracks(t, (t->act[3] & 1) + 0x96);
-        func_0056A5D0(t, 0, 100.0f, 4.0f + t->motionTracks[0].endFrame);
+        Enemy12_ReachForHead((ActorF2 *)t, 0, 100.0f, 4.0f + t->motionTracks[0].endFrame);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             func_0056A330(t, 1, 0);
         }
-        func_0056A5D0(t, 1, 100.0f, 4.0f + t->motionTracks[0].endFrame);
+        Enemy12_ReachForHead((ActorF2 *)t, 1, 100.0f, 4.0f + t->motionTracks[0].endFrame);
         flmatScaleFactor33(((FlBone **)t->model->blockTable)[4]->local, 1.0f, 0.75f, 1.0f);
         break;
     }
@@ -505,7 +504,7 @@ void func_0058B9D0(Thing *t) {
 }
 
 /* Step 0 of the water monster's normal moves: it plays animation 0 once, then rests (Enemy_ResetToIdle). If it sees a
-   target within its sight meanwhile (Enemy_PickTarget), func_0058D2D0 (not named yet) picks what to do about it, and
+   target within its sight meanwhile (Enemy_PickTarget), Enemy16_ChooseStep picks what to do about it, and
    when it is above the water (posture 0) it cries out (sound 4 or 5).
    In: t, the monster. Out: nothing.
 
@@ -522,7 +521,7 @@ void func_0058BA50(Thing *t) {
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Enemy_ResetToIdle(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
             if (t->posture == 0) {
                 request_spatial_actor_sound_bank12(t, (random_number(1) & 1) + 4, 0);
             }
@@ -532,7 +531,7 @@ void func_0058BA50(Thing *t) {
 }
 
 /* Step 2 of the water monster's normal moves: it plays animation 0 until its wait (timer1, frames at 30 a second) runs
-   out, then func_0058D2D0 (not named yet) picks its next move.
+   out, then Enemy16_ChooseStep picks its next move.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -546,7 +545,7 @@ void func_0058BCD0(Thing *t) {
         break;
     case 1:
         if (--t->timer1 <= 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
@@ -554,8 +553,8 @@ void func_0058BCD0(Thing *t) {
 }
 
 /* Step 5 of the water monster's normal moves: it dives. It is put 108 game units below the water line, plays animation
-   8 once with nothing able to hit it, and stays under (posture 1); then func_0058D2D0 picks its next move. The player
-   sees it sink out of sight.
+   8 once with nothing able to hit it, and stays under (posture 1); then Enemy16_ChooseStep picks its next move. The
+   player sees it sink out of sight.
    In: t, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -574,7 +573,7 @@ void Enemy_StepSubmerge(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         break;
     }
@@ -599,7 +598,7 @@ void func_0058C310(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         break;
     }
@@ -620,8 +619,8 @@ void func_0058CFA0(Thing *t) {
     jtbl_249798[t->act[1]](t);
 }
 
-/* Hurt step 0 of the water monster: it flinches above the water (animation 0xE once, posture 0), then func_0058D2D0
-   picks its next move.
+/* Hurt step 0 of the water monster: it flinches above the water (animation 0xE once, posture 0), then
+   Enemy16_ChooseStep picks its next move.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -635,7 +634,7 @@ void func_0058D000(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         break;
     }
@@ -658,7 +657,7 @@ void func_0058C570(Thing *t) {
      1  when the lunge ends, its hit part back on
      2  put it 158 game units below the water line (deeper than its dive's 108), swimming (animation 2, posture 1), for
         60 / gFrameStep frames (one second)
-     3  swim at its speed until that time runs out, then func_0058D2D0 picks its next move
+     3  swim at its speed until that time runs out, then Enemy16_ChooseStep picks its next move
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -690,7 +689,7 @@ void func_0058C590(Thing *t) {
         break;
     case 3:
         if (--t->timer1 < 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]); /* move the animation on by one frame */
         break;
@@ -823,7 +822,7 @@ void func_005D67B0(Thing *t) {
 
 /* An attack of the same monster (step 1 of its attack table D_0071C450): it strikes with animation 0x11, its hit part
    off while it starts. Its cry is sound 0xCD in Wild Things' room 0xC and in Showdown 1 to 3, else sound 0x2E. When the
-   animation ends its hit part is back on and func_005D8CF0 (not named yet) picks what to do next. The player sees it
+   animation ends its hit part is back on and Enemy32_ChooseNextAction picks what to do next. The player sees it
    lunge with a cry.
    In: t, the monster. Out: nothing.
 
@@ -845,7 +844,7 @@ void func_005D6F60(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }
@@ -853,7 +852,7 @@ void func_005D6F60(Thing *t) {
 
 /* An attack of the same monster (step 2 of D_0071C450): variants 3 and 5 (unk4) strike with animation 0x13 and sounds
    0x31 and 0x32; the others with animation 0x12 and sounds 0x2F and 0x30. Its hit part is off while it starts and back
-   on at the end; then func_005D8CF0 picks what to do next.
+   on at the end; then Enemy32_ChooseNextAction picks what to do next.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -876,14 +875,14 @@ void func_005D7060(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }
 }
 
 /* An attack of the same monster (step 7 of D_0071C450): it strikes with animation 0x14, its hit part off while it
-   starts and back on at the end; then func_005D8CF0 picks what to do next.
+   starts and back on at the end; then Enemy32_ChooseNextAction picks what to do next.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -898,7 +897,7 @@ void func_005D7900(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }
@@ -990,7 +989,7 @@ s32 snap_actor_to_nearest_point(ActorD *a, f32 *distOut) {
     return bestIdx;
 }
 
-/* Finds the door a roaming monster takes next and gets its spot (Spots_Get, not named yet): from room 4 when unhurt
+/* Finds the door a roaming monster takes next and gets its spot (Spots_Get): from room 4 when unhurt
    (top flag byte 0) it is door 5; else the door toward the next room on its group's route (EnemySet_NextRouteRoom, then
    func_005DA960 for the door). Nothing names this function in the C yet.
    In: a, the monster; x, passed on to Spots_Get. Out: the door's number, or 0xFF for none.
@@ -1096,7 +1095,7 @@ void func_0062D0A0(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
-                Scissortail_ReactToHit(t);
+                Scissortail_ReactToHit((ActorD *)t);
             } else {
                 Scissortail_SetAction(t, 4, 0);
             }
@@ -1143,10 +1142,10 @@ void func_00631CE0(ActorD *t) {
 }
 
 /* Uses the item a character asked to use this frame (unkC8C), once a frame for the characters in our room. It clears
-   the "asked" mark (the top status bit) first. This machine's own player uses it when func_00631D60 (not named yet)
+   the "asked" mark (the top status bit) first. This machine's own player uses it when Char_UseHandItem
    allows. Another player with an item marked 0x40 in the room's items only plays a sound. An NPC asks Item_CanUse: 0
-   only a sound, 1 use it when func_00631D60 allows, any other answer use it. Anyone else uses it. The player sees the
-   item used (or hears it fail).
+   only a sound, 1 use it when Char_UseHandItem allows, any other answer use it. Anyone else uses it. The player sees
+   the item used (or hears it fail).
    In: a, the character. Out: nothing.
 
    Games: File 2 only.
@@ -1159,7 +1158,7 @@ void update_held_item(ActorD *a) {
         return;
     }
     if (a->type == ACTOR_TYPE_PLAYER && a->kind == gGamePlayerNo[0]) {
-        if (func_00631D60(a, item) != 0) {
+        if (Char_UseHandItem(a, item) != 0) {
             func_00631EE0(a, item);
         }
     } else {
@@ -1173,7 +1172,7 @@ void update_held_item(ActorD *a) {
                 request_actor_sound_or_class1_remap(a, 1);
                 return;
             case 1:
-                if (func_00631D60(a, item) == 0) {
+                if (Char_UseHandItem(a, item) == 0) {
                     return;
                 }
                 break;
@@ -1263,8 +1262,7 @@ s32 Char_FindStandSpot(ActorD *a, s16 range, f32 dist) {
     return 1;
 }
 
-/* Asks Grid_FindOccupantUnder (not named yet) about the point 100 game units past the character's stand spot, in the
-   way it
+/* Asks Grid_FindOccupantUnder about the point 100 game units past the character's stand spot, in the way it
    faces (by the nearest quarter turn), with the room object at unkCC0. What that test answers (a free square for a box
    to be pushed into, as a guess) is not worked out yet. Nothing names this function in the C yet.
    In: a, the character. Out: 1 or 0, the test's answer.
@@ -1532,7 +1530,7 @@ void func_006577B0(Thing *t) {
 }
 
 /* A File 2 monster that waits for a scene: it stands with animation 0 until event flag 0x55 is up (bank 6), then plays
-   animation 1 to its end (func_005B29C0, not named yet, runs as it starts), then fades out, 8 a frame off its
+   animation 1 to its end (Effect_SpawnForEnemy, runs as it starts), then fades out, 8 a frame off its
    see-through amount, and is hidden in action 4. Which monster and which scene are not worked out yet; nothing names
    this function in the C yet.
    In: t, the monster. Out: nothing.
@@ -1551,7 +1549,7 @@ void func_006F20D0(Thing *t) {
         if (gWorldState.flagBanks[6][2] & 0x200000) {
             t->act[2]++; /* on to the next piece */
             Enemy_StartMotionBlended(t, 1);
-            func_005B29C0(t, 0);
+            Effect_SpawnForEnemy(t, 0);
         }
         break;
     case 2:
@@ -1777,8 +1775,7 @@ void func_00701AC0(Thing *t) {
 }
 
 /* The second monster that walks between rooms waits, off the floor, where nothing can hit it: at piece 0 or 0xFF it
-   counts its wait (timer1, frames) down, then Enemy_ResetShapesAndDecide (not named yet) picks its next move. Nothing
-   names this
+   counts its wait (timer1, frames) down, then Enemy_ResetShapesAndDecide picks its next move. Nothing names this
    function in the C yet.
    In: t, the monster. Out: nothing.
 
@@ -1895,7 +1892,8 @@ void func_00707F10(Thing *t) {
 }
 
 /* Entry 4 of the action table D_007502E0 (a File 2 monster not worked out yet). Here the step number (act[1]) is used
-   as the piece: 0 starts animation 4 (func_00709C60) and moves to 1, which plays the animation on (func_00709E40).
+   as the piece: 0 starts animation 4 (func_00709C60) and moves to 1, which plays the animation on
+   (Enemy_AdvanceTracksAndLoop).
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -1907,7 +1905,7 @@ void func_00709C00(Thing *t) {
         func_00709C60(t, 4, 0.0f);
         break;
     case 1:
-        func_00709E40(t, 1.0f);
+        Enemy_AdvanceTracksAndLoop((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -1973,8 +1971,8 @@ s32 func_00709D40(Thing *t, s32 motion, s32 layer) {
 }
 
 /* Step 0 of the table D_007507F0 (a File 2 monster not worked out yet): it plays its first animation; when that ends,
-   func_0070D990 picks its next move; if it sees a target, or its setting params[6] is above 0, func_0070DA60 (not named
-   yet) starts its next move at once.
+   func_0070D990 picks its next move; if it sees a target, or its setting params[6] is above 0, Enemy44_ChooseStep (not
+   named yet) starts its next move at once.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -1983,15 +1981,15 @@ void func_0070BA50(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        func_0070E6D0(t, 0, 0);
+        Enemy44_PickMotion(t, 0, 0);
         break;
     case 1:
-        if (func_0070E890(t, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions(t, 1.0f) > 0) {
             func_0070D990(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
-            func_0070DA60(t);
+            Enemy44_ChooseStep(t);
         } else if (t->params[6] > 0) {
-            func_0070DA60(t);
+            Enemy44_ChooseStep(t);
         }
         break;
     }
@@ -2008,18 +2006,18 @@ void func_0070C2B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        func_0070E6D0(t, 0, 8);
-        func_0070E4B0(t, 0x29, 4, 0.0f);
-        func_0070E4B0(t, 0x29, 5, 0.0f);
+        Enemy44_PickMotion(t, 0, 8);
+        Enemy44_StartTrackMotion((DrawObjFull *)t, 0x29, 4, 0.0f);
+        Enemy44_StartTrackMotion((DrawObjFull *)t, 0x29, 5, 0.0f);
         break;
     case 1:
-        if (func_0070E890(t, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
     case 2:
         t->rot[1] += -0x8000;
-        func_0070E6D0(t, 0, 0);
+        Enemy44_PickMotion(t, 0, 0);
         if (!(s8)Enemy_CheckDeathOrHit(t)) {
             func_0070DE40(t, 1, t->act[3]);
         }

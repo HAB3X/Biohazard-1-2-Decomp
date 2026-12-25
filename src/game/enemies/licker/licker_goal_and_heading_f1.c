@@ -184,7 +184,7 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
 /* Returns which way the licker faces, as a heading (0x10000 a full turn): its heading (yaw); on the ceiling, its
    forward direction (D_006DBDA0, straight ahead) turned by its heading (D_00239D30 is two pi, to turn the heading into
    radians) and its body's tilt, then read as a heading.
-   Called by Licker_HoldTargetStep and Char_StepPairedGrab3 (and File 2's copies, func_005FA7B0 and func_00617530) when
+   Called by Licker_HoldTargetStep and Char_StepPairedGrab3 (and File 2's copy of it, Char_HeldByLicker) when
    it holds a player, so the held player faces the right way.
    Name: worked out from what it does.
    Games: File 1 only.

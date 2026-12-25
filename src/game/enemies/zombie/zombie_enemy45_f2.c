@@ -57,7 +57,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 void Enemy45_GoIdle();
-void func_005E8EF0(Thing *t);
+void Enemy45_ChooseNextStep();
 void Enemy_SetFullColour();
 void Enemy_EnterAction(Thing *t, s32 act,
     s32 step);
@@ -185,7 +185,7 @@ void Enemy45_Hurt(Thing *t) {
             if (t->hp <= 0) {
                 Enemy45_SetStep(t, 4, 0); /* no health left: down (action 4, step 0) */
             } else if (Enemy_TakeNoticedTarget(t, 0x1B)) { /* it notices its target's partner (0x1B: a test flag) */
-                func_005E8EF0(t); /* picks what to do about its target */
+                Enemy45_ChooseNextStep(t); /* picks what to do about its target */
             } else {
                 Enemy45_GoIdle(t);
             }
@@ -442,7 +442,7 @@ void Enemy45_SetStep(Thing *t, s32 act, s32 step) {
 
 /* Bends a type 45 enemy's body by its two pushes (each turns one body part a little: a push is a part number and
    an angle); they last one frame unless its keep byte (0xD3D) is set.
-   Called each frame by its update (func_005E4B60, still in assembly).
+   Called each frame by its update (Enemy45_Update, still in assembly).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1183,7 +1183,7 @@ s32 Zombie_EnterHitReactionByKind(Thing *t) {
 }
 
 /* 1 when a File 2 zombie is in the middle of a hit reaction (action 3) that a new hit should not cut short: step 2
-   or 3 (the falls), 4 (func_0067C850), 5 (thrown off), 7 or 9 (the falls to the floor); else 0. File 2 numbers
+   or 3 (the falls), 4 (Zombie_FallBySide), 5 (thrown off), 7 or 9 (the falls to the floor); else 0. File 2 numbers
    its steps one higher than File 1 from step 5 on.
    Called by Zombie_IsNotInHitOrDownStep and Zombie_ReactToHit.
    Name: worked out from what it does.

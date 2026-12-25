@@ -207,7 +207,6 @@ void Room_LoadResourcesIfChanged(u8 room, u8 a, u8 b) {
     }
 }
 
-#ifdef NON_MATCHING /* 9 words: the inner 'no detail' test fuses into one branch and one add has its operands swapped */
 /* Frees the model and the motion set held in a character slot and marks the slot empty. The slot's record sits in
    the table of loaded characters (D_0070E4D0): two bytes per slot from byte 4, the character's number (0xFF for
    none) and its form. The pieces are freed from 0x1100 for form 1, else 0x1000. The cutscene start and end code
@@ -222,27 +221,17 @@ void CharModel_ClearSlot(s32 slot, DrawObjFull *obj) {
     u8 *high;
     s32 o = slot * 2;
     u8 *kind;
-    s32 t;
 
-    if (D_0070E4D4[o] != 0xFF) {
-        high = &(o + base)[5];
-        if (*high != 0xFF) {
-            if (*high == 1) {
-                t = 0x1100;
-            } else {
-                t = 0x1000;
-            }
-            CharModel_ReleaseSlotAssets(slot, obj, t);
+    if (D_0070E4D4[o] == 0xFF || *(high = &((u8 (*)[2])(base + 4))[slot][1]) == 0xFF) {
+        return;
+    }
+            CharModel_ReleaseSlotAssets(slot, obj, *high == 1 ? 0x1100 : 0x1000);
             kind = (u8 *)(o + (s32)base) + 4;
             CharModel_ReleaseMotionSet(*kind);
             *kind = 0xFF;
             *high = 0xFF;
-        } else {
-            return;
-        }
-    }
+
 }
-#endif
 
 /* When the room is left: frees the model of every enemy in the enemy list (only when called with a 1 and b 1 or -1;
    its one caller, Room_ReleaseModelsForChange, always passes 1 and -1), then empties the enemy pool, the store of

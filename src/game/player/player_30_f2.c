@@ -54,7 +54,7 @@ void reroll_actor_step(ActorD *a);
 s32 Enemy_LookForTarget(ActorD *a);
 void Scissortail_PlayMotion6(ActorD *a);
 void Scissortail_ReactToTarget(ActorD *a);
-void func_005D8CF0(ActorD *a);
+void Enemy32_ChooseNextAction(ActorD *a);
 void or_primary_motion_track_flags_82(ActorD *a);
 void Enemy_SendChangedMessage(ActorD *a, s32 x, s32 slot, s32 y);
 
@@ -110,7 +110,7 @@ s32 Char_FindItemSlot(ActorD *a, u16 id);
 void Char_SaveStart(ActorD *a);
 void Char_UpdateMatrix(ActorD *a);
 void Char_RotatedDisplacement(ActorD *a);
-void func_0062E560(ActorD *a);
+void Scissortail_SetStepTimersF2();
 s32 is_locally_controlled_actor(ActorD *a);
 s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(ActorD *t, s32 range, s32 a, f32 far);
 void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
@@ -139,7 +139,7 @@ extern void (*jtbl_24A570)(Thing *t);
         frames (one second) before it looks for anyone. Variant 4 (unk4) goes straight to piece 2
      1  each time the animation comes round, count timer1 down; when it is spent, pick the next step by variant
         (func_005D8C20). Between rounds, once the first wait is over and it finds a target (Enemy_PickTarget),
-        func_005D8CF0 (not named yet) picks what to do about it
+        Enemy32_ChooseNextAction picks what to do about it
      2  play the animation to its end, then start action 2, step 4
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
@@ -176,7 +176,7 @@ void Enemy_StepIdle(ActorD *a) {
             if (wait > 0) {
                 a->timer0 = wait - 1;
             } else if (Enemy_PickTarget(a, 0xFA) != 0) {
-                func_005D8CF0(a);
+                Enemy32_ChooseNextAction(a);
             }
         }
         break;
@@ -194,8 +194,8 @@ void Enemy_StepIdle(ActorD *a) {
      0  start animation 3 and, in a room with route points, set its next route point (afresh unless it was already
         walking: its last action and step were 1, 1)
      1  count its walk time (timer1, frames) down; when it runs out pick the next step by variant (func_005D8C20); when
-        it finds a target, func_005D8CF0 picks what to do; else keep heading for its route point (goal, at 0xC60),
-        turning by at most its turn speed a frame
+        it finds a target, Enemy32_ChooseNextAction picks what to do; else keep heading for its route point (goal, at
+        0xC60), turning by at most its turn speed a frame
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -223,7 +223,7 @@ void Enemy_StepFollowRoute(ActorD *a) {
         if (left < 0) {
             func_005D8C20(a);
         } else if (Enemy_PickTarget(a, 0xFA) != 0) {
-            func_005D8CF0(a);
+            Enemy32_ChooseNextAction(a);
         } else if (gNavNodeCount > 0) {
             Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
             a->rot[1] += S16_ClampAbs(Geom_HeadingTo(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
@@ -234,7 +234,7 @@ void Enemy_StepFollowRoute(ActorD *a) {
 }
 
 /* Step 1 of the water monster's table D_007186E0: the same walk as Enemy_StepFollowRoute with animation 1. When its
-   walk time runs out it goes back to idling (Enemy_ResetToIdle); when it finds a target, func_0058D2D0 (not named yet)
+   walk time runs out it goes back to idling (Enemy_ResetToIdle); when it finds a target, Enemy16_ChooseStep
    picks what to do and, when unhurt (top byte of its flag word 0), it calls out (sound 4 or 5 at random); else it heads
    for its route point.
    In: a, the monster. Out: nothing.
@@ -263,7 +263,7 @@ void func_0058BB30(ActorD *a) {
         if (left <= 0) {
             Enemy_ResetToIdle((Thing *)a);
         } else if (Enemy_PickTarget(a, 0xFA) != 0) {
-            func_0058D2D0((Thing *)a);
+            Enemy16_ChooseStep((Thing *)a);
             if (a->unkBB8.byte[3] == 0) {
                 request_spatial_actor_sound_bank12((DrawObjFull *)a, (random_number(1) & 1) + 4, 0);
             }
@@ -282,7 +282,7 @@ void func_0058BB30(ActorD *a) {
         0), else left (animation 7), at gFrameStep x 0x4000 / 154 turn units a frame (212 at 30 a second, about a 300th
         of a turn)
      1  turn each frame; when the animation ends, or the target is within 0x800 (about 11 degrees) of straight ahead,
-        func_005D8CF0 picks what to do
+        Enemy32_ChooseNextAction picks what to do
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -304,7 +304,7 @@ void Enemy_StepTurnToFace(ActorD *a) {
     case 1:
         a->rot[1] += a->unk9A;
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0 || (a->unkBF4 < 0x800 && a->unkBF4 > -0x800)) {
-            func_005D8CF0(a);
+            Enemy32_ChooseNextAction(a);
         }
         break;
     }
@@ -490,9 +490,9 @@ void func_005D7BF0(ActorD *a) {
 }
 
 /* Picks the next step of the D_0071C400 monster by its variant (unk4): variant 0 walks a route (step 2) or step 9 at
-   random; variants 4, 2 and 3 each pick by where they stand in the room (func_005D9440, func_005D9490, func_005D95D0);
-   any other variant walks its route (step 1). Enemy_StepIdle and Enemy_StepFollowRoute call it when their time runs
-   out.
+   random; variants 4, 2 and 3 each pick by where they stand in the room (func_005D9440, func_005D9490,
+   Enemy32_ChooseNearStep); any other variant walks its route (step 1). Enemy_StepIdle and Enemy_StepFollowRoute call
+   it when their time runs out.
    In: a, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -513,7 +513,7 @@ void func_005D8C20(ActorD *a) {
         func_005D9490(a);
         break;
     case 3:
-        func_005D95D0(a);
+        Enemy32_ChooseNearStep(a);
         break;
     default:
         Actor_SetAction(a, 1, 1);
@@ -586,7 +586,7 @@ void Enemy_PickAttackStep(ActorD *a) {
         Actor_SetAction(a, 1, 7);
         return;
     }
-    if (a->unkBEC < 600.0f) {
+    if (a->targetDist < 600.0f) {
         steps = D_249ADC;
         Actor_SetAction(a, 1, steps.v[random_number(1) & 1]);
     } else {
@@ -646,7 +646,7 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start) {
 
 /* Sends a roaming monster on to its next room, on the machine that runs its group (Room_ActorIsOurs). The monster's
    route through the rooms (D_00753180) gives where it goes: in room 4 when unhurt (top flag byte 0) its route position
-   is looked up from the room, else moved on one stop. Then func_0057B590 (not named yet) moves it to the room, with its
+   is looked up from the room, else moved on one stop. Then EnemySet_SendToRoom moves it to the room, with its
    route's room for its number (unkBC4 byte 1), and its "waiting for another machine" byte (unkBC4 byte 3) is cleared.
    On any other machine that byte is set. Nothing names this function in the C yet.
    In: a, the monster. Out: nothing.
@@ -660,7 +660,7 @@ void func_005DA620(ActorD *a) {
         } else {
             EnemySet_AdvanceRouteCursor(&gEnemySets[a->set], D_00753180);
         }
-        func_0057B590(a, D_007530B1[a->unkBC4.byte[1]][0], a->unkBC4.byte[1], 0x23);
+        EnemySet_SendToRoom(a, D_007530B1[a->unkBC4.byte[1]][0], a->unkBC4.byte[1], 0x23);
         a->unkBC4.byte[3] = 0;
     } else {
         a->unkBC4.byte[3] = 1;
@@ -895,7 +895,7 @@ void Scissortail_StepFadeOut(ActorD *a) {
 
 /* Picks a new moving step for the scissortail (action 1), keeping the old action and step: from steps 0 to 3 it takes a
    new one at random (step 2 thirteen times in 16, else 0, 1 or 3); from any other step, step 0. Coming from action 1,
-   step 5 it starts at piece 0xA (its animation 6 first). Then func_0062E560 (not named yet) runs and the change is
+   step 5 it starts at piece 0xA (its animation 6 first). Then Scissortail_SetStepTimersF2 runs and the change is
    marked to send to the other machines (message 7).
    In: a, the scissortail. Out: nothing.
    Name: worked out from what it does.
@@ -931,7 +931,7 @@ void reroll_actor_step(ActorD *a) {
             a->act[2] = 0xA;
         }
     }
-    func_0062E560(a);
+    Scissortail_SetStepTimersF2(a);
     a->unkC54 = 7;
 }
 
@@ -970,7 +970,7 @@ s32 choose_response_action(ActorD *a) {
     case 3:
         if ((random_number(1) & 0xF) < 0xA && !(t->unkBB8.word & 0x8DC8) && a->unkBFC != 2) {
             Scissortail_ChooseTargetActionF2(a);
-        } else if (a->unkBEC <= a->unkBD4) {
+        } else if (a->targetDist <= a->unkBD4) {
             a->act[0] = 1;
             a->act[1] = 5;
         } else {
@@ -1151,7 +1151,7 @@ void choose_actor_gauge_flag(ActorD *a) {
     a->unkBBC.word |= 0x800000;
 }
 
-/* Asks func_0063A470 (not named yet) about each other player in turn, passing the reach (range, game units, shrunk by
+/* Asks Char_TakeIfNearer about each other player in turn, passing the reach (range, game units, shrunk by
    each answer), and gives the last answer that was not 0. Char_PickAimTarget (choosing whom to aim at) and
    Player_PutAwayHandItem use it.
    In: a, the character; x, passed on; range, the reach. Out: the last answer that was not 0.
@@ -1167,7 +1167,7 @@ s32 func_0063A6B0(ActorD *a, s32 x, f32 range) {
         ActorD *e = &gPlayers[i];
 
         if (a->kind != e->kind) {
-            s32 hit = func_0063A470(a, e, &r, x);
+            s32 hit = (s32)Char_TakeIfNearer((DrawObjFull *)a, (DrawObjFull *)e, &r, x);
 
             if (hit != 0) {
                 result = hit;
@@ -1191,7 +1191,7 @@ s32 func_0063A750(ActorD *a, s32 x, f32 range) {
     for (i = 0; i < gCharacterCount; i++) {
         e = &gPlayers[i];
         if (a->kind != e->kind) {
-            s32 hit = func_0063A470(a, e, &r, x);
+            s32 hit = (s32)Char_TakeIfNearer((DrawObjFull *)a, (DrawObjFull *)e, &r, x);
 
             if (hit != 0) {
                 result = hit;
@@ -1199,7 +1199,7 @@ s32 func_0063A750(ActorD *a, s32 x, f32 range) {
         }
     }
     for (e = gNpcList; e != NULL; e = e->next) {
-        s32 hit = func_0063A470(a, e, &r, x);
+        s32 hit = (s32)Char_TakeIfNearer((DrawObjFull *)a, (DrawObjFull *)e, &r, x);
 
         if (hit != 0) {
             result = hit;
@@ -1542,7 +1542,7 @@ void reset_player_frame_and_step(ActorD *a) {
 
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_0065A490(s32 id, ActorF2 *a) {
+s8 func_0065A490(s32 id, ActorF2 *a) {
     if (Char_CannotBeDisturbed(a) & 0xFF) {
         return 1;
     }
@@ -1804,7 +1804,7 @@ void func_0070D200(ActorF2 *a) {
 }
 
 /* Starts a new action and step for a monster: it keeps the old action and step, starts the new one from its first
-   piece, sets its timers (func_0070DE90, not named yet) and marks message 1 to send to the other machines. Its steps
+   piece, sets its timers (Enemy44_SetStepTimer) and marks message 1 to send to the other machines. Its steps
    call it (Enemy_CheckDeathOrHit and others).
    In: a, the monster; act, step: the new action and step. Out: nothing.
 
@@ -1817,7 +1817,7 @@ void func_0070DE40(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_0070DE90(a);
+    Enemy44_SetStepTimer(a);
     a->unkC54 = 1;
 }
 
@@ -1827,9 +1827,10 @@ void func_0070DE40(ActorF2 *a, u8 act, u8 step) {
 
    Games: File 2 only.
    Versions: Japanese. */
-s8 func_0070FA20(ActorF2 *a) {
+s32 func_0070FA20(ActorF2 *a) {
     f32 x = a->pos[0];
     f32 z;
+    s8 inside;
 
     if (x < 6250.0f) {
         return 0;
@@ -1841,7 +1842,8 @@ s8 func_0070FA20(ActorF2 *a) {
     if (z < 6550.0f) {
         return 0;
     }
-    return !(z > 7150.0f);
+    inside = !(z > 7150.0f);
+    return inside;
 }
 
 /* Entry 0x2C of gEnemySlideStarts (what a monster does after an online glide): action 1, step 8, from the first piece.

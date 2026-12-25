@@ -187,7 +187,7 @@ void Room_UpdateDoorsAndSwitches(void) {
    shows text line 0 and plays the character's voice line for the item (from D_007198F0 by character; NPC models other
    than 0x5B say line 0xBD; which NPC model 0x5B is is not known yet). It ends, taking the item's model away, when the
    character leaves that step or gets mark 0x2000000 (its flags). The step's own code
-   (actor_action_one_state24_request_wait_and_motion_candidate) starts it. (The name's "nine" is a fan label's guess;
+   (Char_StepUseHandItem) starts it. (The name's "nine" is a fan label's guess;
    the code shows step 0x24.)
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.

@@ -428,11 +428,11 @@ s32 script_op_if_counter_unsigned_compare(u32 *args) {
    model's place again on every pass of its loop, as the original does. */
 #pragma push
 #pragma opt_loop_invariants off
-/* A room model task (started by a File 2 room job, func_006E07A0): ties the room model to the task's own copy of its
-   place, so the task moves it; plays sound 1, and lifts the model by the heights of a fixed list of keys (game units,
-   against curve frames that count 60 a second, so two curve frames go by each game frame in normal play). When the
-   keys end it saves the new place as the model's resting place and ends. Runs every frame while it moves; you see a
-   piece of the room rise.
+/* A room model task (started by a File 2 room job, Job_RaiseModelWithCamera): ties the room model to the task's own
+   copy of its place, so the task moves it; plays sound 1, and lifts the model by the heights of a fixed list of keys
+   (game units, against curve frames that count 60 a second, so two curve frames go by each game frame in normal play).
+   When the keys end it saves the new place as the model's resting place and ends. Runs every frame while it moves; you
+   see a piece of the room rise.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -483,7 +483,7 @@ void Task_StepModelRiseA(SlotTask *t) {
    model's place again on every pass of its loop, as the original does. */
 #pragma push
 #pragma opt_loop_invariants off
-/* As Task_StepModelRiseA, with sound 4 and its own list of keys; started by a File 2 room job (func_006E1080).
+/* As Task_StepModelRiseA, with sound 4 and its own list of keys; started by a File 2 room job (Job_SwapRoomModels).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -534,7 +534,8 @@ void Task_StepModelRiseB(SlotTask *t) {
    model's place again on every pass of its loop, as the original does. */
 #pragma push
 #pragma opt_loop_invariants off
-/* As Task_StepModelRiseA, with sound 1 and its own list of keys; started by a File 2 room job (func_006E3600).
+/* As Task_StepModelRiseA, with sound 1 and its own list of keys; started by a File 2 room job
+   (Job_RaiseModelAsEventRuns).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

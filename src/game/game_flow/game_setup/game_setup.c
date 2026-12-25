@@ -54,7 +54,6 @@ void Char_DataLoadHook(DrawObjFull *obj, u8 kind);
 #endif
 #ifdef VERSION_F2
 void func_1B2B20(void);
-void func_00662DC0(void);
 void func_34AC40(void);
 void func_1B8E30(void);
 void func_1DABC0(DrawObjFull *o);
@@ -345,7 +344,7 @@ void Room_FinishLoading(void) {
     /* The computer-run characters. */
     load_room_npc_models();
 #ifdef VERSION_F2
-    func_00662DC0();
+    Npc_PlaceFromScenario();
 #else
     Npc_PlaceFromScenario();
 #endif

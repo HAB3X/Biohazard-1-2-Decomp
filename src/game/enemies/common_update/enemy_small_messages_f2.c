@@ -95,7 +95,7 @@ ActorF2 *Enemy_ApplyActionTimersMsg55(EnemySet *set, ActionMsg *msg) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplySetTimerMsg73(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetTimerMsg73(EnemySet *set, u8 *msg) {
     gEnemySetTimer[set->index] = *msg;
-    return 0;
+    return NULL;
 }

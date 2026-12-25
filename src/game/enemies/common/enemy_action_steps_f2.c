@@ -33,7 +33,7 @@
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_GoToNearestItem(ActorF2 *a) {
+s8 Enemy_GoToNearestItem(ActorF2 *a) {
     f32 dist;
 
     if (a->unk5 != 0) {
@@ -60,8 +60,8 @@ s32 Enemy_GoToNearestItem(ActorF2 *a) {
 /* Runs action 5, the enemy hidden and waiting to come back, for one frame. Its steps (a table in the game's data,
    D_007201D0) are: 0 waits hidden until it may come back (Enemy_HiddenWaitForRespawn), 1 comes back to life
    (Enemy_Revive), 2 shows itself again (Enemy_Reappear), 3 a hidden step (Enemy_StepHidden), 4 not turned into C yet
-   (func_00658700). The name (ours) says only that it runs an action; it runs only action 5, for the enemies whose
-   table of actions (game_ptr_tables_f2.c) lists it there.
+   (Enemy18_StepComeBackIn). The name (ours) says only that it runs an action; it runs only action 5, for the enemies
+   whose table of actions (game_ptr_tables_f2.c) lists it there.
 
    When the game runs it: once a frame while the enemy is in action 5.
    In: a, the enemy. Out: nothing.
@@ -85,7 +85,7 @@ void Enemy_RunAction(ActorF2 *a) {
         a->motion = -1;   /* no animation chosen yet */
         a->unkCE7 = 0xFF; /* not known yet */
         size = Enemy_GetScale(a);
-        a->unkB4 = a->unkB8 = a->unkBC = size; /* its drawn size across, up and along */
+        a->scaleX = a->scaleY = a->scaleZ = size; /* its drawn size across, up and along */
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
         }

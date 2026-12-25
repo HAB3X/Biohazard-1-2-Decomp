@@ -50,9 +50,10 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
     }
 }
 
-/* Gives each bone of an enemy's model back the number of the model part it belongs to, from the table D_006D7330 (36
-   bones, or 73 when the enemy's form is 1). Model_ClearBonePartsForMotion below clears those numbers for one animation;
-   this puts them back.
+#ifdef VERSION_F1
+/* Gives each bone of an enemy's model back the number of the model part it belongs to, from the table gBonePartNumbers
+   (36 bones, or 73 when the enemy's form is 1). Model_ClearBonePartsForMotion below clears those numbers for one
+   animation; this puts them back.
 
    When the game runs it: from player_25_f1.c, right after Model_ClearBonePartsForMotion. What the player sees is not
    known yet (the bones' part numbers decide which model part each bone carries).
@@ -60,7 +61,7 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
    into the model), and each bone's part number from its own record (EmBone.id, 0xC6 into it), by those places.
 
    Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void Model_RestoreBoneParts(Thing *t) {
     u32 i;
@@ -75,11 +76,13 @@ void Model_RestoreBoneParts(Thing *t) {
     for (i = 0; i < n; i++) {
         p = parts[i];
         if (p != NULL) {
-            FIELD(p, u16, 0xC6) = D_006D7330[t->form][i];
+            FIELD(p, u16, 0xC6) = gBonePartNumbers[t->form][i];
         }
     }
 }
+#endif
 
+#ifdef VERSION_F1
 /* Clears the part number (EmBone.id, at 0xC6) of each bone of the model that one animation moves, so those bones are
    no longer tied to their model part (Model_RestoreBoneParts above puts the numbers back). advance_motion_with_temp_
    track_ids (player_25_f1.c) clears them, moves one animation on, then restores them, so that animation is moved on
@@ -90,7 +93,7 @@ void Model_RestoreBoneParts(Thing *t) {
    data (mflRetrieve), and clears as many bones as the animation moves (a count kept near the start of that data).
 
    Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
     u8 *m = t->motions[0];
@@ -103,6 +106,7 @@ void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
         FIELD(parts[i], s16, 0xC6) = 0;
     }
 }
+#endif
 
 /* Keeps an enemy playing one animation: starts it (fading over 10 frames from the old one) if another is playing,
    otherwise moves it on by one frame.

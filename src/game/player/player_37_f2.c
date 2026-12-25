@@ -36,9 +36,9 @@
 #include "player_37_f2_decls.h"
 
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
-void func_005D8CF0(Thing *t);
-void func_0070E6D0(Thing *t, s32 a, s32 b);
-s8 func_0070E890(Thing *t, f32 speed);
+void Enemy32_ChooseNextAction(Thing *t);
+void Enemy44_PickMotion();
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 
 /* A character's start position: whole-unit coordinates and heading. */
 
@@ -92,7 +92,7 @@ void Enemy_StartMotion1(Thing *t) {
 }
 
 /* Step 3 of the same table D_0071C400: the monster stands with animation 0 until its wait (timer1, frames, set before
-   the step) runs out, then func_005D8CF0 (not named yet) picks what it does next. Runs once a frame while the step
+   the step) runs out, then Enemy32_ChooseNextAction picks what it does next. Runs once a frame while the step
    lasts.
    In: t, the monster. Out: nothing.
    Name: worked out from what it does (the "finish" is the end of the wait).
@@ -108,7 +108,7 @@ void Enemy_WaitThenFinish(Thing *t) {
         break;
     case 1:
         if (--t->timer1 < 0) {
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         break;
@@ -139,7 +139,7 @@ void Enemy_StartMotionC(Thing *t) {
 }
 
 /* A monster gets up after being knocked down: its knock-down count goes back to 0, it plays animation 0x15 once, and
-   then func_005D8CF0 (not named yet) picks what it does next. Runs once a frame while the step lasts; nothing names
+   then Enemy32_ChooseNextAction picks what it does next. Runs once a frame while the step lasts; nothing names
    this function in the code yet.
    In: t, the monster. Out: nothing.
    Name: worked out from what it does.
@@ -155,7 +155,7 @@ void Enemy_GetUpFromKnockdown(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }
@@ -261,7 +261,7 @@ void Enemy_FlyChaseA(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
             }
-            func_0062FA30(t);
+            Scissortail_SteerOffSurface(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
         break;
@@ -310,7 +310,7 @@ void Enemy_FlyChaseB(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
             }
-            func_0062FA30(t);
+            Scissortail_SteerOffSurface(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].speed); /* move the animation on by one frame */
         break;
@@ -641,8 +641,9 @@ void Enemy_StartMotionBlended(Thing *t, s32 motion) {
 }
 
 /* Wild Things' own enemy-group operation (EnemySet_RunScenarioOp calls it for that scenario): runs one of two kinds of
-   route for a group of monsters. Kind x 0 or 1; y 0 starts the route (EnemySet_InitRouteWorkPhase or func_006F2270), y
-   1 moves it on (func_006B2460 or func_006F23F0). Other kinds do nothing.
+   route for a group of monsters. Kind x 0 or 1; y 0 starts the route (EnemySet_InitRouteWorkPhase or
+   EnemySet_StartOnFixedRoute), y
+   1 moves it on (func_006B2460 or EnemySet_WalkFixedRoute). Other kinds do nothing.
    In: a, b, the group's records; x, the route kind; y, start (0) or move on (1). Out: the route step's answer, or 0.
    Code note: y is read as one byte, as the original does.
 
@@ -657,7 +658,7 @@ s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
             r = EnemySet_InitRouteWorkPhase(a, b);
             break;
         case 1:
-            r = func_006F2270(a, b);
+            r = EnemySet_StartOnFixedRoute(a, b);
             break;
         }
     }
@@ -667,7 +668,7 @@ s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
             r = func_006B2460(a, b);
             break;
         case 1:
-            r = func_006F23F0(a, b);
+            r = EnemySet_WalkFixedRoute(a, b);
             break;
         }
     }
@@ -1143,9 +1144,9 @@ void func_007039B0(void *arg0) {
     }
 }
 
-/* Step 2 of the table D_007507F0 (a File 2 monster not worked out yet): it starts its first animation (func_0070E6D0)
-   and plays it until its wait (timer1, frames, set before the step) runs out; then func_0070DA60 (not named yet) picks
-   what it does next. Runs once a frame while the step lasts.
+/* Step 2 of the table D_007507F0 (a File 2 monster not worked out yet): it starts its first animation
+   (Enemy44_PickMotion) and plays it until its wait (timer1, frames, set before the step) runs out; then
+   Enemy44_ChooseStep picks what it does next. Runs once a frame while the step lasts.
    In: t, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -1155,13 +1156,13 @@ void Enemy_PlayThenFinish(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        func_0070E6D0(t, 0, 0);
+        Enemy44_PickMotion(t, 0, 0);
         break;
     case 1:
         if (--t->timer1 < 0) {
-            func_0070DA60(t);
+            Enemy44_ChooseStep(t);
         }
-        func_0070E890(t, 1.0f);
+        Enemy44_AdvanceMotions(t, 1.0f);
         break;
     }
 }

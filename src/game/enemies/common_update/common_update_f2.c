@@ -442,14 +442,14 @@ void Enemy_WriteSetTimerMsg9(ActorD *a, EnemySet *set) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplySetTimerMsg9(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetTimerMsg9(EnemySet *set, u8 *msg) {
     gEnemySetTimer[set->index] = msg[0];
     gEnemySetTimer[set->index]++;
     if (gEnemySetTimer[set->index] == 0xFF) {
         gEnemySetTimer[set->index] = 0xFE;
     }
     set->unk21 = msg[1];
-    return 0;
+    return NULL;
 }
 
 /* Writes the enemy's whole state: its position, heading, posture and health go to its set; its action and step, two
@@ -495,7 +495,7 @@ void Enemy_WriteAllFieldsMsg(ActorF2 *a, EnemySet *set) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
+ActorF2 *Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
     ActorF2 *a = Enemy_FindActiveOfSet(set);
 
     if (a != NULL) {
@@ -507,6 +507,7 @@ void Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
         a->unkC55 = 1;
         a->contactFlags |= 1;
     }
+    return a;
 }
 
 /* Message 28, write: puts the enemy's position and heading in its set, and its step of moving about (action 1), its
@@ -583,7 +584,7 @@ ActorF2 *Enemy_ApplyHurtStartMsg29(EnemySet *set, PlaceMsg *msg) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
     s32 v[3];
     u8 flag = 0;
 
@@ -592,7 +593,7 @@ s32 Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
     set->pos[1] = v[1];
     set->pos[2] = v[2];
     set->hiddenStep = src[7];
-    return 0;
+    return NULL;
 }
 
 /* Writes the enemy's whole state for the other players' machines, as Enemy_WriteAllFieldsMsg does, with three
@@ -704,7 +705,7 @@ void Enemy_WritePlaceByteFullMsg41(Thing *t, EnemySet *set) {
     Enemy_WriteInterestStepMsg44(t, set);
 }
 
-/* Message 42, write: puts the enemy's position and heading in its set, then writes the message with func_006ECD30
+/* Message 42, write: puts the enemy's position and heading in its set, then writes the message with Enemy_WriteHitMsg
    (still machine code: it writes a packed position and clears the set's follow mark). It keeps the other machines'
    copy of the enemy where this one is.
    Runs online on the machine that runs the enemy, when it changes.
@@ -716,7 +717,7 @@ void Enemy_WritePlaceFullMsg42(Thing *t, EnemySet *set) {
     set->pos[1] = (s32)t->pos[1];
     set->pos[2] = (s32)t->pos[2];
     set->rot[1] = t->rot[1];
-    func_006ECD30(t, set);
+    Enemy_WriteHitMsg(t, set);
 }
 
 /* Message 46, write: puts the enemy's position and heading in its set, then writes the rest as message 47 does
@@ -763,9 +764,9 @@ void Enemy_WriteSetByteMsg52(ActorD *a, EnemySet *set) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplySetByteMsg52(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetByteMsg52(EnemySet *set, u8 *msg) {
     set->unk39 = msg[1];
-    return 0;
+    return NULL;
 }
 
 /* Message 53, apply: gives a set the place in the message (a packed position) and sets its script count back to 0.
@@ -773,7 +774,7 @@ s32 Enemy_ApplySetByteMsg52(EnemySet *set, u8 *msg) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplyPlaceMsg53(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyPlaceMsg53(EnemySet *set, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
 
@@ -782,7 +783,7 @@ s32 Enemy_ApplyPlaceMsg53(EnemySet *set, u8 *src) {
     set->pos[1] = pos[1];
     set->pos[2] = pos[2];
     set->unk39 = 0;
-    return 0;
+    return NULL;
 }
 
 /* Message 54, apply: puts a set's enemy in action 2 (for most enemies, attacking) with no health left (health -1, the
@@ -853,9 +854,9 @@ void Enemy_WriteSetFlagsMsg57(ActorF2 *a) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplySetFlagsMsg57(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetFlagsMsg57(EnemySet *set, u8 *msg) {
     set->unk3B[5] = *msg;
-    return 0;
+    return NULL;
 }
 
 /* Message 63, apply: gives a set and its enemy the health of the message, the enemy the hit details, and sets a mark
@@ -997,7 +998,7 @@ ActorF2 *Enemy_ApplyDeadStartToSet(EnemySet *set, u8 *msg) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplyGoalMsg76(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyGoalMsg76(EnemySet *set, u8 *src) {
     s32 v[3];
     u8 flag = 0;
 
@@ -1006,7 +1007,7 @@ s32 Enemy_ApplyGoalMsg76(EnemySet *set, u8 *src) {
     set->pos[1] = v[1];
     set->pos[2] = v[2];
     set->hiddenStep = src[7];
-    return 0;
+    return NULL;
 }
 
 /* Message 89, write: writes what Enemy_WriteDeadStartBytes writes: the place, the step of dying and the hit details of
@@ -1025,7 +1026,7 @@ void Enemy_WriteDeadStartMsg89(ActorF2 *a, EnemySet *set) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplyGoalStepMsg90(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyGoalStepMsg90(EnemySet *set, u8 *src) {
     s32 v[3];
     u8 flag = 0;
 
@@ -1034,7 +1035,7 @@ s32 Enemy_ApplyGoalStepMsg90(EnemySet *set, u8 *src) {
     set->pos[1] = v[1];
     set->pos[2] = v[2];
     set->hiddenStep = src[7];
-    return 0;
+    return NULL;
 }
 
 /* Writes the enemy's interest in a given number of players or NPCs (one row of its interest table) into a message,

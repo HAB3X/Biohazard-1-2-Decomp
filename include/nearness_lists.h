@@ -26,7 +26,7 @@ extern Thing gEnemyPool[50];
 s32 is_session_offline(void);
 f32 flvecCalcDistance(const void *lpvec1, const void *lpvec2);
 s16 Geom_HeadingTo(f32 *from, f32 *to);
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
 s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip);
 void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids);
 

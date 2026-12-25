@@ -7,6 +7,7 @@
 #include "object.h"
 #include "item.h"
 #include "thing.h"
+#include "npc.h"
 #include "gamedecl.h"
 #include "actord.h"
 #include "vu0.h"
@@ -27,7 +28,6 @@
 #ifdef VERSION_F2
 #define evaluate_curve_matrix Curve_SetOwnerMatrixF2
 #define select_actor_resource_pose_motion_and_secondary_channel_pair_candidate func_005A7050
-#define Char_StepDirectionalPose func_005A7530
 #define Player_PutAwayHandItem func_00631C50
 #define Char_EndItemUse func_00557680
 #endif
@@ -89,11 +89,11 @@ static inline void lower_weapon(DrawObjFull *o, s16 idle, f32 blend) {
    Both games. */
 static inline void pick_aim_height(DrawObjFull *o) {
     if (flAbs(AIM_PITCH(o)) <= 0x1555) {
-        o->unkBCA[3] = 1;
+        o->aimHeight = 1;
     } else if (AIM_PITCH(o) > 0) {
-        o->unkBCA[3] = 0;
+        o->aimHeight = 0;
     } else {
-        o->unkBCA[3] = 2;
+        o->aimHeight = 2;
     }
 }
 
@@ -103,11 +103,11 @@ static inline void pick_exact_height(DrawObjFull *o) {
     s32 pitch = AIM_PITCH(o);
 
     if (pitch == 0) {
-        o->unkBCA[3] = 1;
+        o->aimHeight = 1;
     } else if (pitch > 0) {
-        o->unkBCA[3] = 0;
+        o->aimHeight = 0;
     } else {
-        o->unkBCA[3] = 2;
+        o->aimHeight = 2;
     }
 }
 
@@ -219,15 +219,15 @@ void Char_StepAim(DrawObjFull *o) {
     o->weaponKind = Char_GetHeldWeaponKind(o);
     style = HOLD_STYLE(o);
     flags = gWeapons[(u16)o->weaponKind][0] & 2;
-    height = o->unkBCA[3];
+    height = o->aimHeight;
     if (flags) {
         pitch = AIM_PITCH(o);
         if (pitch == 0) {
-            o->unkBCA[3] = 1;
+            o->aimHeight = 1;
         } else if (pitch > 0) {
-            o->unkBCA[3] = 0;
+            o->aimHeight = 0;
         } else {
-            o->unkBCA[3] = 2;
+            o->aimHeight = 2;
         }
     } else {
         pick_aim_height(o);
@@ -236,7 +236,7 @@ void Char_StepAim(DrawObjFull *o) {
 #ifdef VERSION_F2
         o->character != CHARACTER_MARK &&
 #endif
-        o->unkBCA[3] != 1) {
+        o->aimHeight != 1) {
         o->flags &= ~0x800;
     }
     switch (o->act[2]) {
@@ -258,13 +258,13 @@ void Char_StepAim(DrawObjFull *o) {
         if (flags) {
             select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 0);
         } else {
-            Char_StartMotion(o, D_006F17B2[style][o->unkBCA[3]], 0.0f, 10.0f);
+            Char_StartMotion(o, D_006F17B2[style][o->aimHeight], 0.0f, 10.0f);
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->act[2]++; /* on to the next piece */
         break;
     case AIM_STEP(0xB):
-        if (o->unkBCA[3] != height) {
+        if (o->aimHeight != height) {
             o->act[2] = AIM_STEP(0xA);
         } else if (flags) {
             Char_StepDirectionalPose(o, 1.0f);
@@ -319,7 +319,7 @@ void Char_StepAim(DrawObjFull *o) {
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
 #ifndef VERSION_F2
-        if (o->unkBCA[3] != 1) {
+        if (o->aimHeight != 1) {
             o->act[2] = 0;
         }
 #endif
@@ -327,7 +327,7 @@ void Char_StepAim(DrawObjFull *o) {
     case AIM_STEP(0x10):
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
 #ifndef VERSION_F2
-        if (o->unkBCA[3] != 1) {
+        if (o->aimHeight != 1) {
             o->act[2] = 0;
         }
 #endif
@@ -435,7 +435,7 @@ void Char_StepFire(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         if ((s8)o->unk204[0x211 - 0x204] == 0x40) {
             o->aimPitch = 0;
-            o->unkBCA[3] = 1;
+            o->aimHeight = 1;
             Char_EndItemUse(o);
         }
         break;
@@ -506,7 +506,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC478);
             break;
         default:
-            Char_StartMotion(o, D_006F17BA[style][o->unkBCA[3]], 0.0f, 4.0f);
+            Char_StartMotion(o, D_006F17BA[style][o->aimHeight], 0.0f, 4.0f);
             break;
         }
         o->act[3] = 0;
@@ -518,7 +518,7 @@ void Char_StepStyleShot(DrawObjFull *o) {
         event = take_motion_event(o);
         switch (style) {
         case 0:
-            if (event && o->unkBCA[3] != 2) {
+            if (event && o->aimHeight != 2) {
                 Char_StartMotion(o, 0x3089, 0.0f, 10.0f);
             }
             break;
@@ -593,13 +593,13 @@ void Char_StepStyleShot(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         switch (style) {
         case 1:
-            Char_StartMotion(o, o->unkBCA[3] + 0x300B, 0.0f, 6.0f);
+            Char_StartMotion(o, o->aimHeight + 0x300B, 0.0f, 6.0f);
             break;
         case 4:
-            Char_StartMotion(o, o->unkBCA[3] + 0x302E, 0.0f, 6.0f);
+            Char_StartMotion(o, o->aimHeight + 0x302E, 0.0f, 6.0f);
             break;
         case 5:
-            Char_StartMotion(o, o->unkBCA[3] + 0x303C, 0.0f, 6.0f);
+            Char_StartMotion(o, o->aimHeight + 0x303C, 0.0f, 6.0f);
             break;
         }
         break;
@@ -654,10 +654,10 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         switch (o->act[1]) {
         case 0xE:
-            Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DC440[(o->unkBCA[3] + 7) * 8]);
+            Char_StartMotionRef(o, 0.0f, 10.0f, &D_006DC440[(o->aimHeight + 7) * 8]);
             break;
         default:
-            Char_StartMotion(o, D_006F17BA[style][o->unkBCA[3]], 0.0f, 4.0f);
+            Char_StartMotion(o, D_006F17BA[style][o->aimHeight], 0.0f, 4.0f);
             break;
         }
         o->act[3] = 0;
@@ -672,7 +672,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
         event = take_motion_event(o);
         switch (style) {
         case 0:
-            if (event && o->unkBCA[3] != 2 && (o->character != CHARACTER_KEVIN || o->motionTracks[0].frame < 40.0f)) {
+            if (event && o->aimHeight != 2 && (o->character != CHARACTER_KEVIN || o->motionTracks[0].frame < 40.0f)) {
                 if (o->character == CHARACTER_KEVIN && o->motionTracks[0].frame < 32.0f) {
                     request_class0_actor_sound(o, (random_number(1) & 1) + 3);
                 }
@@ -731,7 +731,7 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
             switch (style) {
             case 0:
                 if (o->type == ACTOR_TYPE_PLAYER) {
-                    if (o->character == CHARACTER_KEVIN && o->unkBCA[3] != 2) {
+                    if (o->character == CHARACTER_KEVIN && o->aimHeight != 2) {
                         Char_StartMotionRef(o, 0.0f, 0.0f, D_0071DF78);
                         o->act[2] = 0x19;
                         break;
@@ -761,13 +761,13 @@ void Char_StepStyleShotF2(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         switch (style) {
         case 1:
-            Char_StartMotion(o, o->unkBCA[3] + 0x300B, 0.0f, 6.0f);
+            Char_StartMotion(o, o->aimHeight + 0x300B, 0.0f, 6.0f);
             break;
         case 4:
-            Char_StartMotion(o, o->unkBCA[3] + 0x302E, 0.0f, 6.0f);
+            Char_StartMotion(o, o->aimHeight + 0x302E, 0.0f, 6.0f);
             break;
         case 5:
-            Char_StartMotion(o, o->unkBCA[3] + 0x303C, 0.0f, 6.0f);
+            Char_StartMotion(o, o->aimHeight + 0x303C, 0.0f, 6.0f);
             break;
         }
         break;
@@ -960,7 +960,7 @@ void Char_StepUseItem(DrawObjFull *o) {
             o->startingMotion = 1; /* 1 while a special animation is being started */
             Char_SaveStart(o); /* remember where it stands as this begins */
             o->motionSpeed = 1.0f; /* animations play at normal speed */
-            o->unkBCA[3] = 1;
+            o->aimHeight = 1;
 #ifdef VERSION_F2
             o->useItem = 0;
 #endif
@@ -977,8 +977,7 @@ void Char_StepUseItem(DrawObjFull *o) {
             case 4:
             case 5:
             case 0:
-                if (Motion_PassesFrame(
-                        o, 0, (u8)o->motionGroup == 0 ? 32.0f : 36.0f, o->motionSpeed)) {
+                if (Motion_PassesFrame(o, 0, (u8)o->motionGroup == 0 ? 32.0f : 36.0f, o->motionSpeed)) {
                     Char_ThrowHeldItem(o, 0);
                 }
             }
@@ -1025,7 +1024,7 @@ void Char_StepAimTurnNeg(DrawObjFull *o) {
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->aimPitch = 0;
-        o->unkBCA[3] = 1;
+        o->aimHeight = 1;
     case 0x32:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -1080,7 +1079,7 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         o->aimPitch = 0;
-        o->unkBCA[3] = 1;
+        o->aimHeight = 1;
     case 0x3C:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -1116,6 +1115,139 @@ void Char_StepAimTurnPos(DrawObjFull *o) {
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
             break;
+        }
+        break;
+    }
+}
+
+/* Action 2, the weapon: sets the flag of someone who holds a weapon and runs the step.
+   Both games. */
+void Char_RunWeaponAction(DrawObjFull *o) {
+#ifdef VERSION_F2
+    o->status &= ~0x400;
+#endif
+    o->flags |= 0x100;
+    VER(jtbl_006DF100, jtbl_0071FFB0)[o->act[1]](o);
+}
+
+/* Action 2, step 0: takes the weapon up while it turns to who it was told to aim at (or, for a partner told to shoot
+   at a place, to that place), with the sound of the weapon, and goes on to aiming. A change of motion ends it.
+   Both games. */
+void Char_StepRaiseWeapon(DrawObjFull *o) {
+    s16 ang[3];
+    DrawObjFull *to;
+    u16 style;
+
+    o->weaponKind = Char_GetHeldWeaponKind(o);
+    style = HOLD_STYLE(o);
+    if (Char_TakeMotionChange(o)) {
+        lower_weapon(o, MOTION_IDLE, 10.0f);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2] = 10;
+        o->motionKind = 0x80;
+        o->startingMotion = 1;
+        Char_SaveStart(o);
+        o->motionSpeed = 1.0f;
+        o->unkBC8 = 0;
+    case 10:
+        o->motionKind = 0x80;
+        o->act[2]++;
+        switch (o->type) {
+        case ACTOR_TYPE_PLAYER:
+            if (o->aimedAt != 0xFF) {
+#ifdef VERSION_F2
+                to = Actor_FindByNumber(o->aimedAt);
+                if (to == NULL) {
+                    o->aimedAt = 0xFF;
+                    *(s16 *)o->unkC4E = 0;
+                    o->timer0 = 0;
+                    break;
+                }
+                get_angles_between_bones(o, 0, to, to->unk550[1], ang);
+#else
+                get_angles_between_characters(o, &gEnemyPool[gEnemySets[o->aimedAt].obj], ang);
+#endif
+                o->timer0 = gOptions.halfRate ? 5 : 10;
+                *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->rot[1]) / o->timer0;
+            } else {
+                *(s16 *)o->unkC4E = 0;
+                o->timer0 = 0;
+            }
+            break;
+        case ACTOR_TYPE_NPC:
+            switch (((Npc *)o)->way) {
+            case 0xC:
+                if (o->aimedAt != 0xFF) {
+#ifdef VERSION_F2
+                    to = Actor_FindByNumber(o->aimedAt);
+                    if (to == NULL) {
+                        o->aimedAt = 0xFF;
+                        *(s16 *)o->unkC4E = 0;
+                        o->timer0 = 0;
+                        break;
+                    }
+                    get_angles_between_bones(o, 0, to, to->unk550[1], ang);
+#else
+                    get_angles_between_characters(o, &gEnemyPool[gEnemySets[o->aimedAt].obj], ang);
+#endif
+                    o->timer0 = gOptions.halfRate ? 5 : 10;
+                    *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->rot[1]) / o->timer0;
+                } else {
+                    *(s16 *)o->unkC4E = 0;
+                    o->timer0 = 0;
+                }
+                break;
+            case 0xE:
+                Geom_PitchAndHeadingTo(ang, o->pos, ((Npc *)o)->walkGoal);
+                o->timer0 = gOptions.halfRate ? 5 : 10;
+                *(s16 *)o->unkC4E = (s16)((u16)ang[1] - (u16)o->rot[1]) / o->timer0;
+                break;
+            }
+            break;
+        }
+        o->motionSpeed = 1.0f;
+        Char_StartMotion(o, D_006F17B0[style][0], 0.0f, 10.0f);
+        if (HOLD_STYLE(o) == 0xC) {
+#ifdef VERSION_F2
+            o->actionFlags |= 2;
+#endif
+            evaluate_curve_matrix(gRoomItems[o->handItem].obj,
+                                  VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], 0.0f);
+        }
+        break;
+    case 11:
+        if (o->timer0 != 0) {
+            o->timer0--;
+            o->rot[1] += *(s16 *)o->unkC4E;
+        }
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
+            request_actor_sound_or_class1_remap(o, 0x18);
+            o->act[2]++;
+        }
+        if (HOLD_STYLE(o) == 0xC) {
+#ifdef VERSION_F2
+            o->actionFlags |= 2;
+#endif
+            evaluate_curve_matrix(gRoomItems[o->handItem].obj,
+                                  VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], *(f32 *)o->unk204);
+        }
+        break;
+    case 12:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotion(o, D_006F17B0[HOLD_STYLE(o)][2], 0.0f, -10.0f);
+        break;
+    case 13:
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        if ((o->motionTracks[1].event & 0x10) == 0) {
+            o->act[0] = 2;
+            o->act[1] = 1;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
         }
         break;
     }
@@ -1161,7 +1293,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
             o->actionFlags |= 2;
 #endif
             evaluate_curve_matrix(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup],
-                    *(f32 *)o->unk204);
+                                  *(f32 *)o->unk204);
         }
         switch (HOLD_STYLE(o)) {
         case 1:
@@ -1202,7 +1334,7 @@ void Char_StepAimMotion(DrawObjFull *o) {
         if (flags & 2) {
             select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
         } else {
-            Char_StartMotion(o, D_006F17C4[(u16)style][o->unkBCA[3]], 0.0f, 4.0f);
+            Char_StartMotion(o, D_006F17C4[(u16)style][o->aimHeight], 0.0f, 4.0f);
         }
         break;
     case 2:
@@ -1251,7 +1383,7 @@ void Char_StepAimBlend(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotion(o, D_006F17B2[(u16)style][o->unkBCA[3]], 0.0f, 14.0f);
+        Char_StartMotion(o, D_006F17B2[(u16)style][o->aimHeight], 0.0f, 14.0f);
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
@@ -1264,7 +1396,7 @@ void Char_StepAimBlend(DrawObjFull *o) {
     }
 }
 
-/* Not decompiled yet for File 2: func_006502D0 (times the status by a setting and reads event byte 0x116). */
+/* Not decompiled yet for File 2: Char_StepSingleShot (times the status by a setting and reads event byte 0x116). */
 
 /* A shot with a follow-up: fires at the aim's height, puts the hand item away if it was our own, then plays the
    recovery (the first weapon adds one more motion before lowering).
@@ -1289,7 +1421,7 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
     case 0x14:
         o->fired = 1;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        Char_StartMotion(o, D_006F17BA[HOLD_STYLE(o)][o->unkBCA[3]], 0.0f, 4.0f);
+        Char_StartMotion(o, D_006F17BA[HOLD_STYLE(o)][o->aimHeight], 0.0f, 4.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->act[2]++; /* on to the next piece */
         break;
@@ -1305,7 +1437,7 @@ void Char_StepShotFollowUp(DrawObjFull *o) {
     case 0x16:
         o->act[2]++; /* on to the next piece */
         o->unkF4[0x115 - 0xF4] |= 1;
-        Char_StartMotion(o, D_006F1884[o->unkBCA[3]], 0.0f, 10.0f);
+        Char_StartMotion(o, D_006F1884[o->aimHeight], 0.0f, 10.0f);
         break;
     case 0x17:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
@@ -1346,11 +1478,11 @@ void Char_StepBurstFire(DrawObjFull *o) {
     pitch = o->aimPitchAdd + o->aimPitch;
 #endif
     if (pitch == 0) {
-        o->unkBCA[3] = 1;
+        o->aimHeight = 1;
     } else if (pitch > 0) {
-        o->unkBCA[3] = 0;
+        o->aimHeight = 0;
     } else {
-        o->unkBCA[3] = 2;
+        o->aimHeight = 2;
     }
     switch (o->act[2]) {
     case 0:
@@ -1395,7 +1527,7 @@ void Char_StepBurstFire(DrawObjFull *o) {
     }
 }
 
-/* Not decompiled yet for File 2: func_00650B80 (also looks up a per-character table and runs to 0x14 steps). */
+/* Not decompiled yet for File 2: Char_StepRowOfBlows (also looks up a per-character table and runs to 0x14 steps). */
 
 /* Up to three shots in a row, each counted; the motion's event byte (0x116) cuts it over to the last part.
    File 1 only. */
@@ -1441,7 +1573,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
         o->fired = 1;
     case 1:
         o->act[2]++; /* on to the next piece */
-        row = o->unkBCA[3];
+        row = o->aimHeight;
         switch (row) {
         case 1:
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4B8);
@@ -1509,7 +1641,7 @@ void Char_StepMultiShot(DrawObjFull *o) {
         break;
     case 0x14:
         o->act[2]++; /* on to the next piece */
-        Char_StartMotion(o, o->unkBCA[3] + 0x300B, 0.0f, 6.0f);
+        Char_StartMotion(o, o->aimHeight + 0x300B, 0.0f, 6.0f);
         break;
     case 0x15:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {

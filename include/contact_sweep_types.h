@@ -29,6 +29,19 @@ typedef struct {
     u16 bone;           /* 0x1A */
 } SegDef;
 
+/* The hit shape a segment belongs to. */
+typedef struct {
+    s32 kind;           /* 0x00 */
+    SegDef *seg;        /* 0x04 */
+} SegHitDefHolder;
+
+/* A line to draw, a colour at each end. */
+typedef struct {
+    Vec3 v0;
+    Vec3 v1;
+    u32 color[2];
+} SegLine;
+
 typedef struct {
     u8 unk0[2];
     u8 kind;            /* 0x02 */

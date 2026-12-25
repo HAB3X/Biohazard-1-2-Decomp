@@ -130,3 +130,38 @@ void select_demo_streams_for_messages(void) {
     restart_stream_backend(VER(1, 0));
     pause_ADXT_channel(VER(1, 0));
 }
+#ifdef VERSION_F2
+
+/* Which demo stream of this scenario belongs to a message key (its first five letters count): its place in the list, or
+   -1 when there is none. The first argument is not used.
+   File 2 only. */
+s32 Msg_FindDemoStreamIndex(s32 unused, char *key) {
+    char name[8];
+    DemoRoom *r;
+    DemoName *n;
+    u16 room;
+    s32 i;
+
+    room = gOptions.scenario;
+    if (room == 0) {
+        return -1;
+    }
+    for (r = D_006FE340, n = NULL; r->room >= 0; r++) {
+        if (r->room == (room & 0xFFFF)) {
+            n = r->names;
+            break;
+        }
+    }
+    if (n == NULL) {
+        return -1;
+    }
+    for (i = 0; n->key != NULL; n++, i++) {
+        memset(name, 0, 8);
+        strncpy(name, n->key, 5);
+        if (strcmp(name, key) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif

@@ -43,7 +43,7 @@ void GiantSpider_Init(Thing *t);
 #else
 
 /* Actions. */
-void func_006ACEC0(Thing *t);
+void GiantSpider_StartF2();
 #endif
 
 /* Hurt. */

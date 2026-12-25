@@ -26,7 +26,7 @@
 
 void reroll_actor_step(Thing *t);
 s32 choose_response_action(Thing *t);
-void func_0062E560(Thing *t);
+void Scissortail_SetStepTimersF2();
 u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
 
 /* Whether monster t notices character p and may go for it. Monsters' choose-an-action steps call it (the dog, the
@@ -102,7 +102,7 @@ s32 Npc_MayInteractWith(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far) {
 }
 
 /* Answers 1 when the character cannot start item action `what` now, else 0. The item actions ask it first: 3 loading
-   or combining (item_pair_action_f1.c, Char_DrawItemForUse), 6 using an item at a room spot (Item_UseAtSpotWithServer),
+   or combining (item_pair_action.c, Char_DrawItemForUse), 6 using an item at a room spot (Item_UseAtSpotWithServer),
    7 using the item picked on the item menu (ItemMenu_UseSelected), and 1 and 9 two more (Char_StartItemStep2F and
    player.c; player_3.c). Action 2 is the only one allowed while dying (status bit 8).
    Blocked when: status bits 0x1C0 or 0x20 are on (out of play: down, dead and the like), it is not in action 1
@@ -165,7 +165,8 @@ s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what) {
    (reroll_actor_step). Otherwise it remembers its old action and lets choose_response_action pick: before an attack it
    first runs (action 1, step 5, piece 5); while running it turns (step 8) when the target is more than 0x800 (about 11
    degrees; 0x10000 a full turn) to either side; leaving the run for another step it starts that step at piece 10.
-   Then func_0062E560 (not turned into words yet) runs, and event code 7 is set to be sent to the other players'
+   Then Scissortail_SetStepTimersF2 (not turned into words yet) runs, and event code 7 is set to be sent
+   to the other players'
    machines (tellOthers, the online message the monster sends next). Runs from the scissortail's steps as it walks,
    waits, attacks or is hit (Scissortail_WalkRoute, Scissortail_AttackTarget, Scissortail_ReactToHit and others).
    Name: worked out from what it does.
@@ -206,7 +207,7 @@ void Scissortail_ReactToTarget(Thing *t) {
     } else if (t->prevAct[0] == 1 && t->prevAct[1] == 5 && t->act[0] == 1 && t->act[1] != 5) {
         t->act[2] = 10;
     }
-    func_0062E560(t);
+    Scissortail_SetStepTimersF2(t);
     t->tellOthers = 7;
 }
 

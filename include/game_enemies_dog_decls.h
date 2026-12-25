@@ -25,7 +25,7 @@ extern Vec4f *D_0023ACA0[];
 extern Vec3 gDogSlopeProbe;
 void Dog_PickIdleStepF2();
 
-s32 func_0058D7B0(Thing *t);
+s32 Enemy16_TakeHit();
 void Enemy16_StayAtWaterSurface();
 void Char_RotatedDisplacement(DrawObjFull *o);
 void Enemy16_SetStepTimer();

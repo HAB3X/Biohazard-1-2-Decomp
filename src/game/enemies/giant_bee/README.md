@@ -180,6 +180,12 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 | `GiantBee_SteerTowardPoint` | Flies the bee forward 20 game units a frame (gGiantBeeForwardStep) along its flight heading and turns that heading toward a point, by at most 0x3D7 a frame ... |
 | `GiantBee_Bob` | Bobs the bee up and down in the air |
 
+### [giant_bee_update.c](giant_bee_update.c)
+
+| Function | What it does |
+|---|---|
+| `GiantBee_Update` | Runs one frame of the giant bee |
+
 ### [giant_bee_wall_falls_f2.c](giant_bee_wall_falls_f2.c)
 
 **File 2 only.**
@@ -215,8 +221,7 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 
 | Function | What it does |
 |---|---|
-| `GiantBee_Update` | Runs one frame of the giant bee |
-| `GiantBee_Init` | Sets up a giant bee when the room places it (action 0) |
+| `GiantBee_Init` | Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or ceilings, or dead/hidden state from its ... |
 
 ### [wander_in_air.c](wander_in_air.c)
 

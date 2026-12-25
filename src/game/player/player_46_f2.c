@@ -130,10 +130,10 @@ void Enemy_TriggerHelperAtFrame(s32 frame, CharActor *o, s32 kind, s32 second, f
         checks not turned into words yet (func_0063A420, func_0063AAE0, func_0063E180, func_0063CA10); the virus gauge
         change (Char_ChangeVirusGauge); the virus meter shown on this machine.
      6. A strong hit (hurt step 0x80 and up) starts action 5 at that step less 0x80 (a hold), unless
-        status bit 0x2000 or 0x68, or func_00634500, stops it. Any other hit shakes the controller (only when it does
-        damage, or when the hurt step is not 0xA), takes the damage, keeps 1 health point when the damage took it all
-        but it had more than 1, and starts action 3 (the hurt action) at the hurt step; on Easy the game may cancel
-        the hurt animation (Char_CancelHitReactionOnEasy).
+        status bit 0x2000 or 0x68, or Char_AnswerHitByMotion, stops it. Any other hit shakes the controller (only when
+        it does damage, or when the hurt step is not 0xA), takes the damage, keeps 1 health point when the damage took
+        it all but it had more than 1, and starts action 3 (the hurt action) at the hurt step; on Easy the game may
+        cancel the hurt animation (Char_CancelHitReactionOnEasy).
      7. Online, a computer character's hit is sent to the others.
    Name: worked out from what it does (File 1's copy has the same name).
    Code note: match: (kept this way to rebuild the original exactly) the hit's bytes are read by name through HitView,
@@ -299,7 +299,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         if (o->status & 0x68) {
             return;
         }
-        if (func_00634500(o) != 0) {
+        if (Char_AnswerHitByMotion(o) != 0) {
             return;
         }
         o->act[0] = 5;
@@ -323,7 +323,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         }
         if (Char_ChangeHealthIfOurs(o, (s16)hit->damage, 0) != 0) {
             o->hp = 0; /* no health left */
-            if (func_00634500(o) != 0) {
+            if (Char_AnswerHitByMotion(o) != 0) {
                 return;
             }
             Char_CancelHitReactionOnEasy(o);
@@ -337,7 +337,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
             Char_SaveStart(o); /* remember where it stands as this begins */
             Char_SendUpdate(o, 5); /* (online) tell the other players' machines (update kind 5) */
         } else {
-            if (func_00634500(o) != 0) {
+            if (Char_AnswerHitByMotion(o) != 0) {
                 return;
             }
             Char_CancelHitReactionOnEasy(o);

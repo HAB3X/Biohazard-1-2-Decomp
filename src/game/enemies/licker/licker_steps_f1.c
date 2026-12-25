@@ -31,6 +31,7 @@
 #include "game_enemies_licker_types.h"
 
 /* The licker's own fields, which thing.h does not have yet. */
+#include "licker_hold_target_step_decls.h"
 
 typedef struct {
     f32 speed;
@@ -55,7 +56,6 @@ extern EnemySet gEnemySets[];
 
 void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
-void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 RelocRecord *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
 void Char_BounceHeadingOffWall(Actor *t, f32 *v);
 void Licker_StartFall(Thing *t, f32 height, f32 speed);
@@ -63,17 +63,11 @@ void Licker_StartFall(Thing *t, f32 height, f32 speed);
 void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
 s32 get_first_room_owner(s32 room);
-s16 Licker_GetFacingAngle(Thing *t);
 s32 Licker_PickResponseAction(Thing *t);
 void flQuatMul(f32 *a, f32 *b, f32 *out);
-void Licker_SetMotion(Thing *t, s32 motion,
-                                                                                     f32 start);
 s16 S16_ClampAbs(s16 v, s16 limit);
 void Licker_PickIdleStep(Thing *t);
-void Task_CopyMatricesScaledByFrame();
 void Licker_LeaveRestingPoseStep(Thing *t);
-void Licker_ChangeAction(Thing *t, s32 act, s32 step);
-
 /* Answers whether one yes/no mark (bit number `bit`, 0 to 31) of a number holding 32 such marks (word) is set. The
    licker's goal steps use it on the story's event flags.
    Code note: passing the number in as a parameter makes the compiler test it in the original's order, so the rebuilt
@@ -353,166 +347,10 @@ void Licker_RestWhileFlagStep(Thing *t) {
 #pragma optimization_level 4
 #pragma optimize_for_size on
 
-/* Action 2 (attacking), step 3: the licker holds the character it caught. You see it pin them and strike (its holding
-   motion, 0x1D) up to four times, its body stretched to the height between the two, until they break free. Then it
-   lets go (motion 0x1E) and crouches, or falls (action 3 step 4, Licker_FallFromSurfaceStep) when it has no health.
-   Runs every frame it is in action 2 (Licker_RunAttackAction), step 3.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Licker_HoldTargetStep(Thing *t) {
-    Licker *licker = (Licker *)t;
-    DrawObjFull *target = t->target;
-    Vec3 off = D_006DBCD8;
-    void *task;
-    f32 factor;
-
-    if (target == NULL) {
-        return;
-    }
-    switch (t->act[2]) {
-    case 0: /* start the hold (motion 0x1D, four loops at most), placed beside the target by its facing */
-        t->act[2]++; /* on to the next piece */
-        Licker_SetMotion(t, 0x1D, 0.0f);
-        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        t->timer1 = 4;
-        flvecRotY(&off.x, kTwoPi * (f32)(Licker_GetFacingAngle(t) & 0xFFFF) / 65536.0f);
-        t->pos[0] = target->pos[0] + off.x;
-        t->pos[2] = target->pos[2] + off.z;
-        licker->unkD32 = 1; /* a mark at 0xD32: 1 now, 0 once the carrying job starts (use not known yet) */
-        break;
-    case 1: /* hold until the target breaks free (grabAnswer 4), is no longer held (motionKind 0xB0), or 4 loops pass */
-        if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
-            t->act[2]++; /* on to the next piece */
-            Licker_SetMotion(t, 0x1E, 0.0f);
-        } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
-            if (--t->timer1 <= 0) {
-                t->act[2]++; /* on to the next piece */
-                target->unkB1C[2] = 0x63; /* the held character's grab answer (0xB1E): 0x63 (99), the hold is over,
-                                             as the zombies' grabs also set it */
-                Licker_SetMotion(t, 0x1E, 0.0f);
-            }
-        }
-        /* At animation frame 18: start a job (a small task the game runs each frame) that copies the held
-           character's place onto the licker's model (Task_CopyMatricesScaledByFrame); 0x24 goes in the job's
-           fourth byte (use not known yet). */
-        if (t->layers[0].frame == 18.0f) {
-            task = create_callback_task(t, Task_CopyMatricesScaledByFrame);
-            if (task != NULL) {
-                licker->unkD32 = 0;
-                ((u8 *)task)[3] = 0x24;
-            }
-        }
-        /* Stretch one bone of its body (the second in its model's list at 0x890) along its length so it reaches the
-           target: unkC40 is the height between a bone of the licker (at 0x860) and one of the target (at 0x870),
-           over 50 game units, over the licker's height scale. */
-        t->unkC40 =
-            (((ModelBones *)t->model)->unk860->m[3][1] - ((ModelBones *)target->model)->unk870->m[3][1]) / 50.0f /
-            t->scale[1];
-        flmatScaleFactor33(((ModelBones *)t->model)->unk890 + 1, 1.0f, 1.0f, t->unkC40);
-        break;
-    case 2: /* let go (motion 0x1E), shrinking the stretch back; then crouch (step 13), or fall with no health */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            if (t->hp > 0) {
-                Licker_ChangeAction(t, 1, 0xD);
-                t->act[2] = 2;
-            } else {
-                Licker_ChangeAction(t, 3, 4); /* to Licker_FallFromSurfaceStep */
-            }
-        }
-        if (10.0f == t->layers[0].frame) {
-            licker->unkD32 = 1; /* animation frame 10: the mark at 0xD32 back to 1 */
-        }
-        /* The stretch shrinks back to its own size over the let-go motion (unk1E8: its length in animation frames). */
-        factor = t->unkC40 - (t->unkC40 - 1.0f) / licker->unk1E8 * t->layers[0].frame;
-        factor /= t->scale[2];
-        flmatScaleFactor33(((ModelBones *)t->model)->unk890 + 1, 1.0f, 1.0f, factor);
-        break;
-    case 12: /* piece 12 (asked for from another pose): start the step again at piece 0 */
-        t->act[2] = 0;
-        break;
-    }
-}
 #pragma pop
 
-/* Action 3 (hurt), step 3: a hit knocks the licker off the wall or ceiling it holds on to. You see it jerk (motion
-   0x24), fly off the surface turning face down, then drop (motion 0x25) to the floor, where it is down.
-   Runs every frame it is in action 3 (Licker_RunHurtAction), step 3.
-   Code note: this copy is not yet the same as the original (one machine instruction more: the original loads 5.0
-   before it counts act[2] up), so the build uses the original code here; the game plays the same.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-#ifdef NON_MATCHING /* 192 instructions, not 191: the original loads 5.0 before it counts act[2] up */
-void Licker_KnockedOffSurfaceStep(Thing *t) {
-    Licker *licker = (Licker *)t;
-
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++; /* on to the next piece */
-        Licker_SetMotion(t, 0x24, 0.0f);
-        break;
-    case 1: /* at frame 8 it is pushed off, straight out from the surface */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if (!(t->layers[0].frame < 8.0f)) {
-            t->act[2]++; /* on to the next piece */
-            /* For 16 60ths of a second (a quarter of a second; a count at 0xC, divided by gFrameStep) it flies
-               straight out from the surface at 5 game units a 60th; gravity (unkD0) pulls gFrameStep units a frame
-               more each frame. */
-            *(s16 *)t->unkC = 16 / gFrameStep;
-            Vec3_Scale(licker->fall, licker->normal, 5.0f * (f32)(u32)gFrameStep);
-            licker->fall[1] = 0.0f;
-            t->unkD0 = (f32)(u32)gFrameStep;
-        }
-        break;
-    case 2: /* flies off, turning to face down, then starts falling to the floor (motion 0x25) */
-        licker->fall[1] -= t->unkD0;
-        Vec3_Add(t->pos, t->pos, licker->fall);
-        /* While the count runs: tip its up direction down a little each frame (by the constant D_00239CF0), turning it
-           face down; when it ends: stop flying sideways and face fully down. */
-        if (--*(s16 *)t->unkC > 0) {
-            licker->normal[1] -= D_00239CF0;
-            flvecNormalize(licker->normal);
-            Quat_AlignToAxis(licker->tilt, licker->normal, 1);
-        } else if (*(s16 *)t->unkC == 0) {
-            licker->fall[2] = 0;
-            licker->fall[0] = 0;
-            licker->normal[1] = -2.0f;
-            flvecNormalize(licker->normal);
-            Quat_AlignToAxis(licker->tilt, licker->normal, 1);
-        }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++; /* on to the next piece */
-            t->noFloor = 1; /* it is not put on the floor */
-            Licker_SetMotion(t, 0x25, 0.0f);
-            Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-            /* The height to fall (unkC40): down to a little above the floor (the constant D_00239E80); never 0
-               (then the tiny constant D_00239E14). */
-            t->unkC40 = t->pos[1] - (D_00239E80 + licker->floorY);
-            if (t->unkC40 == 0.0f) {
-                t->unkC40 = D_00239E14;
-            }
-            t->posture = 0;
-            Char_BounceHeadingOffWall(&t->actor, licker->normal);
-            Licker_StartFall(t, t->unkC40, -10.0f); /* falling at 10 game units a frame to start */
-        }
-        break;
-    case 3: /* falls until it reaches the floor, then is down (action 4, step 0) */
-        t->noFloor = 1; /* it is not put on the floor */
-        licker->fall[1] -= t->unkD0;
-        t->pos[1] += licker->fall[1];
-        if (--t->timer1 < 0 || t->pos[1] <= D_00239E80 + licker->floorY) {
-            Licker_ChangeAction(t, 4, 0); /* to Licker_FallDownStep */
-        }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        break;
-    }
-}
-#endif
-
-/* Action 5 (hidden), step 1: a licker that died and comes back later. It stays hidden, with its health back, until its
-   enemy set's timer has run out; you then see it walk in at the room's respawn point for it (step 3), or drop in from
-   400 game units above the floor where it died (step 2).
+/* Action 5, step 1. Stays hidden after it died, with its health back, until its set's timer has run out. Then it
+   comes back: at the room's place for it (step 3) or 400 above the floor it died on (step 2).
    Runs every frame it is in action 5 (Licker_RunHiddenAction), step 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -710,7 +548,7 @@ void Licker_RestoreStepMotion(Thing *t, s8 kind) {
 
 /* Returns the direction (0x10000 a full turn) from the licker to a point, as the licker sees it on the surface it
    holds on to, so it can turn toward where it is going on a wall or ceiling too.
-   Called by Licker_SteerOffSurface and Licker_Update (both still in machine code, not decompiled yet).
+   Called by Licker_SteerOffSurface and Licker_Update (not decompiled yet).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

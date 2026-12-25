@@ -153,10 +153,10 @@ void Licker_ChaseWalkStep(Thing *t) {
         } else if (t->targetDist < 130.0f) {
             Licker_ChooseNextAction(t);
         } else {
-            /* func_005FE090 (File 2's copy of the steering round edges and walls, still in machine code) answers 0
+            /* Licker_SteerOffSurface (File 2's copy of the steering round edges and walls) answers 0
                when it did not steer; then the licker turns toward its route point, at most turnSpeed a frame, and
                moves its route on. */
-            if (func_005FE090(t) == 0) {
+            if (Licker_SteerOffSurface(t) == 0) {
                 t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, ((Licker *)t)->route) - t->rot[1], t->turnSpeed);
                 Enemy_UpdateChaseGoal(t, 1);
             }
@@ -198,8 +198,8 @@ void Licker_ChaseRunStep(Thing *t) {
         } else if (t->targetDist < 130.0f) {
             Licker_ChooseNextAction(t);
         } else {
-            /* Not steered round an edge or wall (func_005FE090 answers 0): turn toward the route point. */
-            if (func_005FE090(t) == 0) {
+            /* Not steered round an edge or wall (Licker_SteerOffSurface answers 0): turn toward the route point. */
+            if (Licker_SteerOffSurface(t) == 0) {
                 t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, ((Licker *)t)->route) - t->rot[1], t->turnSpeed2);
                 Enemy_UpdateChaseGoal(t, 1);
             }

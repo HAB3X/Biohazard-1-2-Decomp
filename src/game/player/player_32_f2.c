@@ -52,7 +52,7 @@ void Scissortail_BuildMatrixAndMove(Actor6c *a);
 void *Npc_FindInUseByModel(s32 n, s32 a);
 void Char_SaveStart(ActorF2 *a);
 void Char_SendUpdate(ActorF2 *a, s32 kind);
-void func_00659200(ActorF2 *a);
+void Enemy18_SetStepTimer(ActorF2 *a);
 
 
 void Scissortail_PickNextStep(DrawObjFull *o);
@@ -95,7 +95,7 @@ void Enemy_StepThrown(Thing *t);
 void Enemy_StepKnockedBack(Thing *t);
 extern void (*jtbl_0074ECB0[])(Thing *);
 extern void (*jtbl_0074FFD0[])(Thing *);
-void func_005B29C0(Thing *t, s32 a);
+void Effect_SpawnForEnemy();
 extern void (*jtbl_24A408[2])(Thing *t);
 extern void (*jtbl_007501B0[])(Thing *t);
 extern void (*jtbl_0074ECD0[])(Thing *t);
@@ -249,8 +249,7 @@ void func_0058C3C0(DrawObjFull *o) {
     }
 }
 
-/* The same as func_005625B0 for the water monster (its waits from Enemy16_SetStepTimer, not named yet; message 1
-   marked for
+/* The same as func_005625B0 for the water monster (its waits from Enemy16_SetStepTimer; message 1 marked for
    the other machines). Its step func_0058D080 calls it.
    In: a, the monster; act, step: the new action and step. Out: nothing.
 
@@ -329,7 +328,21 @@ void Scissortail_RecoilThenRecover(DrawObjFull *o) {
 }
 /* Scissortail_ReactToHit below is not built from C yet (NON_MATCHING): the original places its chance numbers
    differently; 54 words differ. */
-#ifdef NON_MATCHING
+
+/* The chance in per cent, by how much health is left: 4, 8, 20 or 80.
+   File 2 only. */
+static inline u16 Health_GetReactChance(f32 ratio) {
+    if (ratio >= D_249238) {
+        return 4;
+    }
+    if (ratio >= D_2492C8) {
+        return 8;
+    }
+    if (ratio >= D_2491B0) {
+        return 20;
+    }
+    return 80;
+}
 
 /* What the scissortail does after a hit (Scissortail_PickNextStep and func_0062D0A0 hand over to it). When unkC56 bit 1
    is set and the top byte of its flag word is 0 (what these two mark is not known yet), it takes a chance by how much
@@ -350,25 +363,13 @@ void Scissortail_ReactToHit(ActorD *a) {
 
     if ((a->unkC56 & 1) && a->unkBB8.byte[3] == 0) {
         ratio = (f32)a->hp / (f32)a->maxHp;
-        if (!(ratio < D_249238)) {
-            chance = 4;
-        } else if (!(ratio < D_2492C8)) {
-            chance = 8;
-        } else {
-            chance = 0x50;
-            if (!(ratio < D_2491B0)) {
-                chance = 0x14;
-            }
-        }
+        chance = Health_GetReactChance(ratio);
         if (random_number(1) % 100 < chance) {
             owner = *(u8 *)0x4912BD;
             if (owner == get_first_room_owner(a->room)) {
                 Scissortail_SetAction((Enemy *)a, 1, 9);
-                switch (a->motion) {
-                case 0x1F:
-                case 0x1E:
+                if (a->motion == 0x1E || a->motion == 0x1F) {
                     a->act[2] = 2;
-                    break;
                 }
             } else {
                 Scissortail_SetAction((Enemy *)a, 1, 4);
@@ -378,7 +379,6 @@ void Scissortail_ReactToHit(ActorD *a) {
     }
     Scissortail_ReactToTarget((Enemy *)a);
 }
-#endif
 
 /* While the scissortail clings to a wall or ceiling (Scissortail_FollowSurfaceEdge), looks to one side of it for an
    edge: a quarter turn left (side 0) or right of the way it faces (yaw), as far as D_006DE7B0 scaled by its size. When
@@ -792,7 +792,7 @@ void func_00653E60(ActorF2 *a) {
 }
 
 /* Starts a new action and step for a monster: it keeps the old action and step, starts the new one from its first
-   piece, sets the waits that go with it (func_00659200, not named yet), and marks message 1 to send to the other
+   piece, sets the waits that go with it (Enemy18_SetStepTimer), and marks message 1 to send to the other
    players' machines. Many monsters' steps call it.
    In: a, the monster; act, step: the new action and step. Out: nothing.
    Name: worked out from what it does.
@@ -806,7 +806,7 @@ void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_00659200(a);
+    Enemy18_SetStepTimer(a);
     a->unkC54 = 1;
 }
 
@@ -1138,7 +1138,7 @@ void func_006F5A10(Thing *t) {
 }
 
 /* A falling monster lands: once its fall is under way (timer0 set) and it has come down to its landing height (0xD40),
-   its landing runs (func_005B29C0, not named yet) and the timer is cleared. Nothing names this function in the C yet.
+   its landing runs (Effect_SpawnForEnemy) and the timer is cleared. Nothing names this function in the C yet.
    In: t, the monster. Out: nothing.
    Code note: match: (kept this way to rebuild the original exactly) the height is read through a field at a fixed place
    so the store does not share its base.
@@ -1148,7 +1148,7 @@ void func_006F5A10(Thing *t) {
 void func_006F64C0(Thing *t) {
     /* landed: run the landing once */
     if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
-        func_005B29C0(t, 0);
+        Effect_SpawnForEnemy(t, 0);
         t->timer0 = 0;
     }
 }

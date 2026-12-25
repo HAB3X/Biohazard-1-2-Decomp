@@ -23,12 +23,15 @@
 #include "src/game/game_flow/room_change/game_phases.h"
 #include "game_game_flow_messages_decls.h"
 #include "message_play_decls.h"
+#ifdef VERSION_F2
+#include "message_play_f2_names.h"
+#endif
 
 extern u32 gCtrl[];        /* buttons pressed this frame (unsized: not $gp-relative) */
 s32 Movie_GetState(void);
 #ifdef VERSION_F2
 void func_005C10C0(void);
-void func_005C1F60(void);   /* File 2's own Msg_Play */
+void Msg_Play(void);   /* File 2's own Msg_Play */
 s32 func_1BB080(void);       /* File 2's LevelFade_IsDone */
 #endif
 void Item_SendAck(s16 *m);
@@ -70,7 +73,7 @@ void Msg_CheckSkipRequest(void) {
 
 /* Plays a message, one step per call: (0) starts the stream or movie, (1) waits for the stream, (2) waits for the
    movie to start, (3) runs each frame until the message ends or is skipped.
-   File 1 only. */
+   Both games. */
 void Msg_Play(void) {
     s32 end;
     s32 i;
@@ -79,30 +82,30 @@ void Msg_Play(void) {
     case 0:
         if (gMsgWorkPtr->kind == 1) {
             if (gGame.msgCount == 1) {
-                prepare_message_demo_stream();
+                VER(prepare_message_demo_stream, prepare_message_demo_stream_f2)();
             } else {
                 select_demo_streams_for_messages();
             }
         } else {
-            prepare_message_demo_stream();
+            VER(prepare_message_demo_stream, prepare_message_demo_stream_f2)();
         }
         gMsgWorkPtr->sub++;
         break;
     case 1:
         if (gMsgWorkPtr->kind == 1) {
-            if (gGame.msgCount == 1 && query_stream_channel_start_ready(1) == 0) {
+            if (gGame.msgCount == 1 && query_stream_channel_start_ready(VER(1, 0)) == 0) {
                 break;
             }
-        } else if (query_stream_channel_start_ready(1) == 0) {
+        } else if (query_stream_channel_start_ready(VER(1, 0)) == 0) {
             break;
         }
         if (gMsgWorkPtr->kind == 0) {
             gMsgWorkPtr->sub = 3;
-            conditionally_release_stream_start_wait(1);
+            conditionally_release_stream_start_wait(VER(1, 0));
             LevelFade_FromColour(1, 0xFF000000);
             Backdrop_Init(0xFF000000);
         } else {
-            Movie_PlayMessageMovies();
+            VER(Movie_PlayMessageMovies, func_34D220)();
             gMsgWorkPtr->sub++;
         }
         gMsgWorkPtr->frames = 0;
@@ -111,13 +114,13 @@ void Msg_Play(void) {
         gMsgWorkPtr->ended = 0;
         break;
     case 2:
-        if (Movie_GetState() == 2) {
+        if (VER(Movie_GetState, func_34D9D0)() == 2) {
             gMsgWorkPtr->sub++;
             if (gGame.msgCount == 1) {
-                conditionally_release_stream_start_wait(1);
+                conditionally_release_stream_start_wait(VER(1, 0));
             }
             if (gGame.msgCount > 1) {
-                Msg_ResumeStream();
+                VER(Msg_ResumeStream, StreamChannel0_Resume)();
             }
             Backdrop_Init(0xFF000000);
             LevelFade_FromColour(1, 0xFF000000);
@@ -126,40 +129,43 @@ void Msg_Play(void) {
     case 3:
         end = 0;
         if (gMsgWorkPtr->kind != 0) {
-            if (Movie_IsRunning() == 0) {
+            if (VER(Movie_IsRunning, func_34DA30)() == 0) {
                 end = 1;
             }
         } else {
             end |= gMsgWorkPtr->done;
         }
+#ifdef VERSION_F2
+        Msg_LoadAckFlags();
+#endif
         if (Msg_AllSeenToEnd() != 0) {
             gMsgWorkPtr->step++;
             gMsgWorkPtr->sub = 0;
             gMsgWorkPtr->sub2 = 0;
             gGame.unk3D[1] = 0;
             clear_message_queue();
-            stop_stream_channel(1);
-            stop_stream_channel(2);
+            stop_stream_channel(VER(1, 0));
+            stop_stream_channel(VER(2, 1));
             flSndAllStop();
             if (gMsgWorkPtr->kind != 0) {
-                Movie_StopPlayback();
-                Movie_Destroy();
-                Msg_StopStream();
+                VER(Movie_StopPlayback, func_34D520)();
+                VER(Movie_Destroy, func_34D560)();
+                VER(Msg_StopStream, StreamChannel0_Stop)();
             }
             if (is_session_submode_1_or_2() == 1) {
-                Msg_RunNothing();
+                VER(Msg_RunNothing, func_005C5670)();
             }
         } else if (end != 0) {
             if (gMsgWorkPtr->kind != 0) {
-                Movie_StopPlayback();
-                Msg_StopStream();
+                VER(Movie_StopPlayback, func_34D520)();
+                VER(Msg_StopStream, StreamChannel0_Stop)();
             }
             gMsgWorkPtr->step++;
             gMsgWorkPtr->sub = 0;
             gMsgWorkPtr->sub2 = 0;
             gGame.unk3D[1] = 0;
-            stop_stream_channel(1);
-            stop_stream_channel(2);
+            stop_stream_channel(VER(1, 0));
+            stop_stream_channel(VER(2, 1));
             flSndAllStop();
             clear_message_queue();
         } else {
@@ -168,7 +174,7 @@ void Msg_Play(void) {
             }
             MsgCam_UpdateKeys();
             for (i = 0; i < gMsgWork.unk1C; i++) {
-                LightKey_Interpolate(i);
+                VER(LightKey_Interpolate, func_0068F4A0)(i);
             }
             MsgCam_UpdateCut();
             Backdrop_UpdateColour();
@@ -203,7 +209,7 @@ s32 Msg_PlayQueued(void) {
         gMsgWorkPtr->step++;
         break;
     case 1:
-        VER(Msg_Play, func_005C1F60)();
+        VER(Msg_Play, Msg_Play)();
         break;
     case 2:
         if (gMsgQueueReadPos == gMsgQueueWritePos) {
@@ -252,13 +258,14 @@ s32 Msg_PlayQueued(void) {
 
 /* Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all),
    loads it and starts the fade.
-   File 1 only. */
-#ifdef NON_MATCHING   /* regalloc in the player loop (11 differ) */
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_BeginNext(void) {
     s32 i;
     s32 n;
     s32 cnt;
     s32 st;
+    s32 room;
     DrawObjFull *o;
 
     gGame.unk3A = 0;
@@ -267,12 +274,12 @@ void Msg_BeginNext(void) {
     memset(&gMsgWork, 0, sizeof(gMsgWork));
     if (gMsgQueueReadPos == gMsgQueueWritePos) {
         gGame.msgPlaying = 0;
-        gGame.unkCA = 0;
+        VER(gGame.unkCA, D_0048C02A[0]) = 0;
         return;
     }
     Msg_ShowNext(gMsgQueueReadPos);
     gGame.msgPlaying = 1;
-    gGame.unkCA = 1;
+    VER(gGame.unkCA, D_0048C02A[0]) = 1;
     Msg_ClearActors();
     if (gMsgWork.item == 0) {
         gMsgWork.owner = 0;
@@ -285,14 +292,15 @@ void Msg_BeginNext(void) {
         o = &gPlayers[i];
         o->visible = 0; /* not drawn */
         st = o->status;
-        if (st & 0x5E0) {
+        if (st & VER(0x5E0, 0x1F0)) {
             continue;
         }
         if (gMsgWork.who2 == 4 || gMsgWork.who2 == 5) {
             if (gMsgWork.owner == 0) {
                 continue;
             }
-            if (gPlayers[gMsgWork.owner - 1].room != o->room) {
+            room = gPlayers[gMsgWork.owner - 1].room;
+            if (room != o->room) {
                 continue;
             }
         } else if (gMsgWork.who2 == 6) {
@@ -328,10 +336,9 @@ void Msg_BeginNext(void) {
     D_003AEF70[0] = -1;
     if (Msg_LoadResources() != 0) {
         gGame.msgPlaying = 0;
-        gGame.unkCA = 0;
+        VER(gGame.unkCA, D_0048C02A[0]) = 0;
     }
     LevelFade_FromColour(1, 0xFF000000);
     Letterbox_Start(1, 0);
     select_font6_reset_text_workspace();
 }
-#endif

@@ -34,7 +34,7 @@
 extern ResultSceneWork *gResultWork;
 
 void ResultScreen_LoadPictures(void);
-void func_005D2B60(void);
+void ResultScreen_DrawEventList(void);
 void ResultScreen_DrawNote(void);
 char *ResultScreen_DecodeNote(s32 n);
 s32 get_first_screen_pack(void);
@@ -104,8 +104,8 @@ void ResultScreen_LoadPictures(void) {
 
 /* Draws the results screen once a frame while it is open: ResultScreen_RunOnline hands it to the drawing code to run
    each frame. In mode 1 (the pages) it draws the page of the current step: 0 the players and the difficulty, 1 the
-   stats page and 2 the events list (File 2's copies of those two pages, func_005D2710 and func_005D2B60, are not
-   named yet). In mode 2 (the notes) it draws a new-fact note instead.
+   stats page and 2 the events list (File 2's copies of those two pages, ResultScreen_DrawStatsPage and
+   ResultScreen_DrawEventList, are not named yet). In mode 2 (the notes) it draws a new-fact note instead.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -119,10 +119,10 @@ void ResultScreen_Update(void) {
                 ResultScreen_DrawPlayersDifficulty();
                 return;
             case 1:
-                func_005D2710();
+                ResultScreen_DrawStatsPage();
                 return;
             case 2:
-                func_005D2B60();
+                ResultScreen_DrawEventList();
                 return;
             default:
                 return;

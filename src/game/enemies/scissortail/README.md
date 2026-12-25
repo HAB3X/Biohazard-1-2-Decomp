@@ -89,8 +89,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 
 | Function | What it does |
 |---|---|
-| `Scissortail_Update` | The scissortail's frame: runs once a frame for each scissortail in the room |
-| `Scissortail_FadeOut` | Action 4 (down), step 4: a dead scissortail that comes back later fades away |
+| `Scissortail_FadeOut` | Fades it out over a second, with sound 0x11; then starts action 5, step 6, notes 7 in its enemy set and tells the others |
 | `Scissortail_Respawn` | Action 5 (coming back), step 6: a scissortail that died waits to come back |
 | `Scissortail_ChooseActionFromResponse` | Picks the next action from what it can do to its target |
 | `Scissortail_MaybeHide` | On the floor with its byte at 0xC38 set (the enemy's pickup member; for the scissortail what sets it is not known yet), one that this console runs (the room's ... |
@@ -152,6 +151,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 |---|---|
 | `start_surface_turn` | Remembers what the scissortail was doing and starts turning onto another surface, at the given piece of its surface-turn step (Scissortail_StepSurfaceTurn) |
 | `Scissortail_FollowSurfaceEdge` | Follows the wall the scissortail clings to round a corner, or goes back to the last place that held it, so you see it crawl over walls and round their edges ... |
+| `Scissortail_TurnOntoWallAhead` | Turns the scissortail onto the wall it walks into: straight up it, or by an eighth to one side first when it meets the wall at a slant and that side has room |
 
 ### [scissortail_init_hit_and_walls.c](scissortail_init_hit_and_walls.c)
 
@@ -210,6 +210,13 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | Function | What it does |
 |---|---|
 | `Scissortail_SnapToSurfaceAndPlayMotion8` | Action 1 (moving about), step 16: right after it appears (Scissortail_AppearWhenTargeted), the scissortail grabs onto the nearest wall beside it ... |
+
+### [scissortail_update.c](scissortail_update.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_Update` | The scissortail's frame: runs once a frame for each scissortail in the room |
+| `Scissortail_TakeHit` | The scissortail takes a hit: the damage, what it lets go of, and the action it goes to by what it was doing |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

@@ -12,7 +12,7 @@ extern u8 D_006DBCB0[];
 extern Vec3 D_006DBDA0;
 
 extern Vec3 gEnemySpeedsColumn1[];
-s8 Licker_SteerOffSurface(Thing *t);
+s8 Licker_SteerOffSurface();
 extern void (*gLickerMoveSteps[])(Thing *t);
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);
 extern u32 D_0048ADA0[];
@@ -36,7 +36,7 @@ extern Vec3 D_0071D9F0;
 extern Vec3 D_0071DA00;
 extern f32 kWheelTwoPi;
 extern void (*gLickerMoveSteps[])(Thing *);
-s8 func_005FE090(Thing *t);
+s8 Licker_SteerOffSurface();
 void Licker_BuildMatrixAndMove(Thing *t);
 extern Vec3 D_006DBCD8;
 extern Vec3 D_006DBD80;

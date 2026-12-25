@@ -7,8 +7,8 @@
 
 /* End of the Road */
 ScenarioTask D_0074ECF0[4] = {
-    func_006F7A10,
-    func_006F7B90,
+    Task_FadeKindEffects,
+    ModelTask_MoveByCurvesHere,
     func_006F7F80,
     Task_StartRoomSoundA,
 };
@@ -16,19 +16,19 @@ ScenarioTask D_0074ECF0[4] = {
 /* Underbelly */
 ScenarioTask D_00750ED0[3] = {
     (ScenarioTask)start_room_scenario_sound,
-    func_00713770,
+    Room_TurnModelByFlag,
     task_announce_when_flag_22F_up,
 };
 
 /* Desperate Times */
 ScenarioTask D_0074FDC0[4] = {
-    func_006FD720,
-    func_006FD9D0,
+    ModelTask_SwingByKeys,
+    ModelTask_MoveWhenSwitched,
     (ScenarioTask)Task_StartTableEffect,
     Task_StartRoomSoundB,
 };
 
 /* Flashback */
 ScenarioTask D_00750440[1] = {
-    func_0070B170,
+    Task_StartRoomSounds,
 };

@@ -136,7 +136,7 @@ void Crow_AttackTurnAway(TurnView *t) {
 
 /* Keeps the crow from sinking below its floor, then looks for a water surface (floor kind 0x81, water) below a point
    500 game units above the crow. When the crow has dropped through that surface this frame, it starts
-   func_005B29C0 (still machine code; with the water test before it, most likely the splash). The same as
+   Effect_SpawnForEnemy (still machine code; with the water test before it, most likely the splash). The same as
    Actor_CheckSpecialFloor in player_36_f2.c.
    Runs once a frame while the crow tumbles at the end of a dive (Crow_AttackSpinFall, Crow_AttackTurnAway).
    Games: File 2 only.
@@ -155,13 +155,13 @@ void func_005B8020(ActorF2 *a) {
     a->unkD40 = Coll_GetFloorHeight(&probe.x, &kind, 0x81);
     if (kind == 0x81) {
         if (!(a->prevPos[1] <= a->unkD40) && a->pos[1] <= a->unkD40) {
-            func_005B29C0((Enemy *)a, 0);
+            Effect_SpawnForEnemy((Enemy *)a, 0);
         }
     }
 }
 
 /* When the crow's first timer is not 0 and it has come down to the water surface that func_005B8020 found, it starts
-   func_005B29C0 (still machine code; most likely the splash) and sets the timer back to 0, so it happens once.
+   Effect_SpawnForEnemy (still machine code; most likely the splash) and sets the timer back to 0, so it happens once.
    No C code calls it; the game reaches it from code still in machine code.
    Name: worked out from what it does ("land" is a guess from the height test).
    Games: File 2 only.
@@ -170,7 +170,7 @@ void Crow_LandWhenOnFloor(Thing *t) {
     /* Code note: the water height is read through a raw memory place, as the original did, so that the rebuilt game
        matches byte for byte; the game plays the same. */
     if (t->timer0 != 0 && t->pos[1] <= FIELD(t, f32, 0xD40)) {
-        func_005B29C0(t, 0);
+        Effect_SpawnForEnemy(t, 0);
         t->timer0 = 0;
     }
 }

@@ -32,6 +32,9 @@
 #include "player_npc_pool_decls.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "player_npc_pool_f2_names.h"
+#endif
 
 /* An NPC record (0x78 bytes): who appears where, with what (room data). */
 typedef struct {
@@ -83,7 +86,7 @@ Npc *Npc_NewFromModel(u16 model);
 s32 Npc_PlaceFromScenario(void);
 void Zone_CheckFloorSwitches(Npc *n);
 void Char_UpdateHeldItem(Npc *n);
-void Char_RemapStep(Npc *n);
+void VER(Char_RemapStep, Char_SwapWadingWalkF2)(Npc *n);
 void Char_UpdateFace(Npc *n);
 void Char_LinkFace(Person *n);
 void Zone_Trigger(f32 r, f32 *pos, void *o, s32 a);
@@ -322,7 +325,7 @@ s32 Npc_IsRecordModelLoaded(s32 i, s32 scenario) {
    Code note: match: (kept this way to rebuild the original exactly) the "no update" case comes last, and the record
    number is passed to Room_RegisterActor as it is, without widening it first.
 
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 s32 Npc_PlaceFromScenario(void) {
     Npc *n;
@@ -355,12 +358,12 @@ s32 Npc_PlaceFromScenario(void) {
         n->way = 0x10;
         flMemcpy(n->items, r->unk4C, 4);
         put_item_in_hand((DrawObjFull *)n, r->item);
-        n->unk1162 = 0;
+        VER(n->unk1162, n->unk_115D[4]) = 0;
         if (r->flags2 & 0x10) {
             r->flags |= 0x10;
         }
         if (r->flags & 8) {
-            n->status |= 0x1000000;
+            n->status |= VER(0x1000000, 0x4000);
         }
         if (r->unk30 < 0) {
             n->state = 0;
@@ -371,7 +374,7 @@ s32 Npc_PlaceFromScenario(void) {
         n->room = r->scenario;
         /* settings kept in the record for this NPC's own code (what each number does is not known yet) */
         n->unk102C = 0;
-        n->unkFD6 = 0xFF;
+        VER(n->unkFD6, n->f2_unkFF4Byte) = 0xFF;
         n->unk1040[0] = r->unk38[0];
         n->unk1040[1] = r->unk38[1];
         n->unk1040[2] = r->unk38[2];
@@ -379,23 +382,97 @@ s32 Npc_PlaceFromScenario(void) {
         n->unk1134[1] = r->unk48[1];
         n->unk1134[2] = r->unk48[2];
         n->unk1134[3] = r->unk48[3];
-        n->unk1020 = r->unk24;
-        n->unk1154 = r->unk21;
+        VER(n->unk1020, n->unk1022) = r->unk24;
+        VER(n->unk1154, n->f2_doorTarget) = r->unk21;
         if (n->room == gOptions.room) {
             n->visible = 1; /* drawn */
         } else {
             n->visible = 0; /* not drawn */
         }
         /* Its update, by model (model 0x64's phase from its record). */
+#ifdef VERSION_F2
+        n->update = NULL;
         switch (n->npcModel) {
-        case 0xC:
-            n->update = Npc0C_Update;
+        case 0x11:
+            if (r->unk2[1] == 1) {
+                n->update = func_00703560;
+            }
             break;
-        case 0x1D:
-            n->update = ScriptedNpc_Update;
+        case 0x2F:
+            n->update = func_00712D10;
+            break;
+        case 0x37:
+            if (r->unk2[1] == 0 || r->unk2[1] == 4) {
+                n->update = func_006F80B0;
+            }
+            break;
+        case 0x12:
+        case 0x66:
+            if (r->unk2[1] == 0) {
+                n->update = func_006A07D0;
+            }
+            break;
+        case 0x6A:
+            n->update = func_006A07D0;
+            break;
+        case 0x67:
+            n->update = Npc67_Update;
+            break;
+        case 0x79:
+        case 0x7C:
+        case 0x84:
+            n->update = func_006A54C0;
+            break;
+        case 0x81:
+            n->update = func_00713AC0;
+            break;
+        case 0xCC:
+            n->update = func_006A44C0;
+            break;
+        case 0xCD:
+            if (r->unk2[1] == 1) {
+                n->update = func_006A4A10;
+            }
+            break;
+        case 0x49:
+            n->unk5 = 0;
+            n->update = Npc65_Update;
+            break;
+        case 0x50:
+            n->unk5 = 3;
+            n->update = Npc65_Update;
+            break;
+        case 0x51:
+            n->unk5 = 2;
+            n->update = Npc65_Update;
+            break;
+        case 0x53:
+            n->unk5 = 3;
+            n->update = Npc65_Update;
+            break;
+        case 0x56:
+            n->unk5 = 2;
+            n->update = Npc65_Update;
             break;
         case 0x64:
-            n->update = Npc64_Update;
+        case 0x65:
+            n->unk5 = 1;
+            n->update = Npc65_Update;
+            break;
+        default:
+            n->update = NULL;
+            break;
+        }
+#else
+        switch (n->npcModel) {
+        case 0xC:
+            n->update = VER(Npc0C_Update, func_00703560);
+            break;
+        case 0x1D:
+            n->update = VER(ScriptedNpc_Update, func_00712D10);
+            break;
+        case 0x64:
+            n->update = VER(Npc64_Update, func_006A07D0);
             switch (r->unk38[0]) {
             default:
             case 3:
@@ -410,7 +487,7 @@ s32 Npc_PlaceFromScenario(void) {
             }
             break;
         case 0x6A:
-            n->update = Npc64_Update;
+            n->update = VER(Npc64_Update, func_006A07D0);
             break;
         case 0x65:
             n->update = Npc65_Update;
@@ -422,18 +499,19 @@ s32 Npc_PlaceFromScenario(void) {
         case 0x79:
         case 0x7C:
         case 0x84:
-            n->update = Npc26_Update;
+            n->update = VER(Npc26_Update, func_006A54C0);
             break;
         case 0xCB:
-            n->update = NpcCB_Update;
+            n->update = VER(NpcCB_Update, func_00713AC0);
             break;
         case 0xCE:
-            n->update = NpcCE_Update;
+            n->update = VER(NpcCE_Update, func_006A44C0);
             break;
         default:
             n->update = NULL;
             break;
         }
+#endif
         n->scriptStep[0] = 0;
         n->scriptStep[1] = 0;
         n->scriptStep[2] = 0;
@@ -441,7 +519,7 @@ s32 Npc_PlaceFromScenario(void) {
         /* Its first state: hidden for records in state 1 or 2; the dead start in state 4 or 2. */
         if (n->hp > 0) {
             if (r->state == 2) {
-                n->unk1154 = r->unk21;
+                VER(n->unk1154, n->f2_doorTarget) = r->unk21;
                 n->visible = 0; /* not drawn */
                 n->state = 5;
             } else if (r->state == 1) {
@@ -464,7 +542,7 @@ s32 Npc_PlaceFromScenario(void) {
         Character_LoadDataBlock(n, 0, k);
         k++;
     }
-    load_s01_npc00_sound_bank_slot13(0); /* the NPCs' sounds */
+    VER(load_s01_npc00_sound_bank_slot13, load_scenario_sound_bank)(0); /* the NPCs' sounds */
     return 0;
 }
 
@@ -497,7 +575,7 @@ void Actors_UpdateInOurRoom(void) {
         if (n->status & 0x80000000) {
             Char_UpdateHeldItem(n);
         }
-        Char_RemapStep(n);
+        VER(Char_RemapStep, Char_SwapWadingWalkF2)(n);
         Char_UpdateFace(n);
         n = n->next;
     }
@@ -754,6 +832,42 @@ s32 Npc_PlaceModel(s32 model, s32 x, s32 y, s32 z) {
     return 0;
 }
 
+#ifdef VERSION_F2
+/* Places the NPC whose record has this model and variant, with nothing asked of it; one that only comes at times is
+   left out by chance. Returns 0.
+   File 2 only. */
+s32 Npc_PlaceModelVariant(s32 model, s32 variant) {
+    u8 i;
+    s32 ok;
+    NpcRecord *r;
+
+    for (i = 0; i < 64; i++) {
+        r = &gNpcRecords[i];
+        ok = 1;
+        if (r->only != 0 && (s8)(s32)r->only - 1 != (random_number(2) & 3)) {
+            ok = 0;
+        }
+        if (variant == r->unk2[1] && model == r->model && ok) {
+            gNpcRecords[i].flags |= 1;
+            gNpcRecords[i].unk38[0] = 0;
+            gNpcRecords[i].unk38[1] = 0;
+            gNpcRecords[i].unk38[2] = 0;
+            gNpcRecords[i].state = 0;
+            gNpcRecords[i].unk28 = 0;
+            if (gNpcRecords[i].model == 100) {
+                if (gOptions.scenario != SCENARIO_OUTBREAK && gNpcRecords[i].mark != 0) {
+                    Room_RegisterActor(1, i);
+                }
+            } else if (gNpcRecords[i].mark != 0) {
+                Room_RegisterActor(1, i);
+            }
+            break;
+        }
+    }
+    return 0;
+}
+#endif
+
 #pragma pop
 
 #pragma push
@@ -914,7 +1028,7 @@ void Npc_DispatchCommandStep(Npc *n) {
     }
     /* Then the short form of its step (unless unkFF7 is set), its messages to the other machines, and the empty
        update. */
-    if (n->unkFF7[VER(0, 4)] == 0) {
+    if (n->unkFF7[0] == 0) {
         Player_StepReduced((DrawObjFull *)n);
     }
     send_periodic_actions_to_others(n);

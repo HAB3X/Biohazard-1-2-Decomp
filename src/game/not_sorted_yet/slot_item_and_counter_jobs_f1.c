@@ -32,7 +32,6 @@
 #include "game_player_decls.h"
 #include "char_motion_and_held_item_f1_decls.h"
 
-void Effect_SpawnTurned5CAndBurst(Vec3 *pos, s32 yaw);
 /* A Task_SlideModelSlotKeyframes task as the job that starts it sees it. */
 typedef struct {
     u8 pad0[6];
@@ -316,26 +315,4 @@ void Job_WatchRoomCounterAlarm(CounterJob *j) {
         Job_Clear((Job *)j);
         break;
     }
-}
-
-/* Decisions, Decisions (job 18 of its list, D_00708230): starts an effect at a set spot (D_00708420) for each of the
-   script's five numbers that is not 0 (each counts from 1). Each is effect 0x5C with a burst
-   (Effect_SpawnTurned5CAndBurst); what it looks like is not known yet. It then plays sound 165 (0xA5) of sound table 2
-   and ends the same frame.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Job_SpawnEffectListThenSound(Job *j) {
-    s32 i;
-
-    for (i = 0; i < 5; i++) {
-        s32 n = j->args[i];
-
-        if (n != 0) {
-            n--;
-            Effect_SpawnTurned5CAndBurst(&D_00708420[n], D_0023B378[n]);
-        }
-    }
-    request_bank2_sound_remapped(NULL, 0xA5);
-    Job_Clear(j);
 }

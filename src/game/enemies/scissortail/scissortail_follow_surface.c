@@ -244,3 +244,85 @@ align:
     *(Vec3 *)v->surfaceNormal = normal;
     t->tellOthers = 7;
 }
+
+#ifdef VERSION_F2
+/* Turns the scissortail onto the wall it walks into: straight up it, or by an eighth to one side first when it meets
+   the wall at a slant and that side has room.
+   File 2 only. */
+void Scissortail_TurnOntoWallAhead(Thing *t) {
+    ScissortailWork *v = (ScissortailWork *)t;
+    s32 kind;
+    Vec3 hit;
+    Vec3 normal;
+    Vec3 end;
+    Vec3 step;
+    Vec3 origin = {0};
+    Vec3 away;
+    f32 length;
+    f32 radius;
+    s16 yaw;
+    s16 turn;
+    s8 way;
+
+    if (t->pickup & 2) {
+        return;
+    }
+    if (D_0071A069[t->set][0] != 0) {
+        return;
+    }
+    length = flvecCalcLength(t->vel);
+    if (length <= 0.0f) {
+        return;
+    }
+    radius = 101.0f * t->scale[2];
+    Vec3_Scale(&step.x, t->vel, radius / length);
+    Vec3_Add(&end.x, &step.x, t->pos);
+    if (Grid_ShortenSegment(t->pos, &end.x, &hit.x, &normal.x, -1, 0, &kind) == 0) {
+        return;
+    }
+    if (!(kind & 1)) {
+        return;
+    }
+    if (!(kind & 0x100000)) {
+        return;
+    }
+    yaw = Geom_HeadingTo(&normal.x, &origin.x);
+    turn = yaw - t->rot[1];
+    away = normal;
+    if (turn >= -0x1000 && turn <= 0x1000) {
+        t->rot[1] = yaw;
+        way = 0;
+        t->pos[0] = hit.x + away.x * radius;
+        t->pos[1] = hit.y + away.y * radius;
+        t->pos[2] = hit.z + away.z * radius;
+    } else if (turn > -0x3000 && turn < -0x1000) {
+        if (Scissortail_CheckSideWall(t, yaw, 0) != 0) {
+            return;
+        }
+        t->rot[1] = yaw + 0x2000;
+        flvecRotY(&away.x, 0.785398185253143310546875f);
+        way = 10;
+        t->pos[0] = hit.x + away.x * radius;
+        t->pos[1] = hit.y + away.y * radius;
+        t->pos[2] = hit.z + away.z * radius;
+    } else if (turn > 0x1000 && turn < 0x3000) {
+        if (Scissortail_CheckSideWall(t, yaw, 1) != 0) {
+            return;
+        }
+        t->rot[1] = yaw - 0x2000;
+        flvecRotY(&away.x, 5.4977874755859375f);
+        way = 20;
+        t->pos[0] = hit.x + away.x * radius;
+        t->pos[1] = hit.y + away.y * radius;
+        t->pos[2] = hit.z + away.z * radius;
+    } else {
+        return;
+    }
+    start_surface_turn(t, way + 2);
+    t->moveFlags |= 1;
+    Scissortail_BuildMatrixAndMove(t);
+    t->tellOthers = 7;
+    *(Vec3 *)v->surfacePoint = hit;
+    *(Vec3 *)v->surfaceNormal = normal;
+}
+#endif

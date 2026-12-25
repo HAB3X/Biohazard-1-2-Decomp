@@ -22,6 +22,9 @@
 #include "neptune_shark.h"
 #include "game_enemies_thanatos_file_types.h"
 #include "enums/condition.h"
+#ifdef VERSION_F2
+#include "thanatos_pick_calm_action_f2_names.h"
+#endif
 
 extern u8 gFrameStep;
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
@@ -200,6 +203,69 @@ s32 Thanatos_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
     }
     return 0;
 }
+
+#ifdef VERSION_F2
+/* The caterpillar's Thanatos_SlideToSpot: goes to `to` over `frames` frames and turns to `yaw`; the root motion a frame
+   is worked out from a quarter of the time. Returns 1 at the end.
+   File 2 only. */
+s32 Caterpillar_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
+    Vec3 p = *to;
+    s16 ang[4];
+    u32 y;
+    u32 cur;
+    u32 d;
+    s32 n;
+
+    switch (t->act[3]) {
+    case 0:
+        gCaterpillarIsSliding = 1;
+        t->act[3]++;
+        D_24B1EC = t->pos[0] - p.x;
+        D_24B1E8 = t->pos[2] - p.z;
+        gCaterpillarGoalDistance = Math_SafeSqrt(D_24B1EC * D_24B1EC + D_24B1E8 * D_24B1E8);
+        t->rootMove[0] = 0.0f;
+        t->rootMove[1] = 0.0f;
+        CATERPILLAR_SLIDE(t) = t->rootMove[2] = gCaterpillarGoalDistance / (f32)((s32)((u32)frames >> 2) / gFrameStep);
+        n = frames / gFrameStep;
+        t->timer0 = n;
+        y = yaw;
+        cur = (u16)t->rot[1];
+        if (cur < y) {
+            d = y - cur;
+        } else {
+            d = cur - y;
+        }
+        if (d > 0x8000) {
+            d = 0x10000 - d;
+        }
+        if (y < cur) {
+            y += 0x10000;
+        }
+        y -= cur;
+        if (y > 0x8000) {
+            t->spin[1] = -(d / n);
+        } else {
+            t->spin[1] = d / n;
+        }
+        Geom_PitchAndHeadingTo(ang, t->pos, &p.x);
+        t->unk96 = ang[1];
+        break;
+    case 1:
+        gCaterpillarIsSliding = 1;
+        if (--t->timer0 <= 0) {
+            t->act[3]++;
+            t->rot[1] = yaw;
+            return 1;
+        }
+        t->rootMove[2] = CATERPILLAR_SLIDE(t);
+        t->rot[1] += t->spin[1];
+        break;
+    default:
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifdef VERSION_F1
 /* Action 9, step 2: after coming into the room, Thanatos stands for 3 seconds (0xB4, 180 sixtieths), then chooses

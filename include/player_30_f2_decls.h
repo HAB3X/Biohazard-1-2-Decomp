@@ -30,14 +30,14 @@ void Job_Clear(Job *job);
 void Char_StartDoorOrPose(u8 mode, s32 b, DrawObjFull *player);
 void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
-void func_0070DE90(ActorF2 *a);
+void Enemy44_SetStepTimer(ActorF2 *a);
 typedef struct Bytes2 {
     u8 v[2];
 } Bytes2;
 extern Bytes2 D_249ADC;
 
 void Enemy_ResetToIdle(Thing *t);
-void func_0058D2D0(Thing *t);
+void Enemy16_ChooseStep();
 void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start);
 void request_spatial_actor_sound_bank12(DrawObjFull *t, s32 sound, s32 a);
 
@@ -49,5 +49,7 @@ typedef struct {
 extern Times16 D_0074EF10;
 extern s32 gScriptCounters[];
 s32 is_session_offline(void);
+
+DrawObjFull *Char_TakeIfNearer(DrawObjFull *o, DrawObjFull *p, f32 *best, s32 how);
 
 #endif

@@ -42,9 +42,10 @@ typedef struct {
     s8 restart;         /* 0x0C: start it over (set_animation_layer_flags) */
     s8 event;           /* 0x0D: the event its frame carries */
     u16 motion;         /* 0x0E: which motion */
-    u8 unk10[4];
+    s32 unk10;          /* 0x10 */
     f32 weight;         /* 0x14 */
-    u8 unk18[3];
+    s16 unk18;          /* 0x18 */
+    u8 unk1A;
     s8 unk1B;           /* 0x1B */
     u8 unk1C[4];
 } MotionTrack;          /* 0x20 */

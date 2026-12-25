@@ -57,7 +57,7 @@ typedef struct {
     RoomSlotView *slot; /* 0x2C */
 } RoomGridView;
 void Grid_GetPos(f32 *out, RoomGridView *o);
-void func_00689620(RoomGridView *o);
+void Grid_RefreshAreas();
 
 /* The four update functions a room object's model can run, one per kind (D_00726E30). */
 typedef struct {
@@ -121,7 +121,7 @@ void func_00688950(RoomGridView *o) {
         o->slot->pos = pos;
         Coll_GetFloorSubKind(&o->pos.x, o->slot->sub, 0xFF);
     }
-    func_00689620(o);
+    Grid_RefreshAreas(o);
 }
 
 /* Sets up the room objects as the player's room loads: every record forgets its model, areas and push; each placed
@@ -495,7 +495,6 @@ void Grid_ReleaseMover(u8 idx, u8 bit) {
         }
     }
 }
-#ifdef NON_MATCHING
 
 /* May player a push room object id from the side it faces? Out: 0 yes; 1 not (not in use, mark 0x10, or the side is
    not free: Grid_IsSideFree, as File 1's copy says); 4 it is moving (flag 2); 3 mark 0x20 (a second mark that stops
@@ -513,8 +512,8 @@ s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     s32 heading;
     u8 sides;
 
-    rec = &gRoomObjects[(u8)id & 0x1F];
     result = 1;
+    rec = &gRoomObjects[(u8)id & 0x1F];
     if (rec->used == 0) {
         return result;
     }
@@ -532,13 +531,10 @@ s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     heading = (u16)a->rot[1] + 0x2000;
     sides = (1 << (heading / 0x4000 & 3)) & rec->unk18;
     if (Grid_IsSideFree(id, sides) != 0) {
-        result = 0;
-        if (rec->unk27 != 0) {
-            if (rec->unk1B == 0 || rec->unk1B == sides) {
-                result = 0;
-            } else {
-                return 2;
-            }
+        if (rec->unk27 == 0 || rec->unk1B == 0 || rec->unk1B == sides) {
+            result = 0;
+        } else {
+            return 2;
         }
         if (Grid_PusherCountWithinMax(rec, (s8)a->kind) == 0) {
             return 6;
@@ -549,7 +545,6 @@ s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     }
     return result;
 }
-#endif
 
 /* Player a starts pushing room object id: the side it faces (rounded to a quarter turn, only a side the object can be
    pushed from) becomes the push direction (byte 0x1B), and the player's mark joins the pushers (byte 0x27). Nothing

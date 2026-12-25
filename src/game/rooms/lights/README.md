@@ -35,6 +35,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `allocate_lighting_primary_record` | Makes a light of the second set (Light_AllocSlot): def, when given, fills it from its colour on (0x34 bytes: its colours, place, falloff and reach), and the ... |
 | `score_light_payload` | How bright light l is at point p: the brightest of its red, green and blue, divided by the distance times the light's falloff (l[11], its range); at a distance ... |
 | `evaluate_cosine_radial_light_weight` | How bright light l is at point p: its brightest of red, green and blue, times a share that falls smoothly from 1 at the light to 0 at its reach (l[12]): the ... |
+| `select_top_two_eligible_lights` | Picks the two strongest lights of the second set (D_007123A0) at point p and makes them the renderer's second and third lights (b[1] and b[2]), then sends ... |
 | `add_rgb_vectors` | Adds two colours, a and b (three numbers each: red, green, blue, 0 to 1), into out, and keeps each part within 0 to 1 |
 | `publish_global_light_parameter_blocks` | Hands the renderer the scene's own lights, those that are on: the first light (render state 0x5A) is b[0] with unk304 added to its two colours (as in ... |
 | `publish_base_lighting_block` | Gives the renderer its first light again (render state 0x5A): b[0] with unk304 added to its two colours (a colour shift, red, green and blue; what sets it is ... |
@@ -42,7 +43,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `allocate_lighting_auxiliary_record` | Makes a light of the room's own list (Light_AllocRecord: one of the 64 lights of D_007131A0, which light the scenery): src, when given, fills it from its ... |
 | `Weapon_SelectMotionSet` | Starts one of the held gun's own animations (its moving parts, from the weapon's motion file, loaded into the player's 0x800-byte area D_00713FC0) and sets it ... |
 
-Drafts that do not match the game yet: `Lights_Init`, `select_top_two_eligible_lights`.
+Drafts that do not match the game yet: `Lights_Init`.
 
 ### [lights_f1.c](lights_f1.c)
 
@@ -123,5 +124,14 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 | Function | What it does |
 |---|---|
 | `Light_SpawnWhiteAt` | Lights a short white flash at pos (File 2's copy of File 1's Light_SpawnWhiteAt): the preset D_0072D9C0 (a light's colours, falloff and reach kept in the ... |
+
+### [room_light_colour_f2.c](room_light_colour_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Identity_S32` | The number itself; it goes second in a sum then |
+| `ColorProg_TickGlobal` | Runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise |
 
 Made by `tools/signs.py`.

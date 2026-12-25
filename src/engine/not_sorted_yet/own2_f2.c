@@ -326,7 +326,7 @@ void clear_four_option_pairs(void) {
 
 /* Empties each of the 32 records of the table D_002F7450 (140 bytes each) in use (first 2-byte value not 0) whose
    number 11 bytes in is above limit. What the records are is not known yet, so what this changes in the game is not
-   known either; a GAME.BIN function not identified yet calls it (func_0058FA30).
+   known either; a GAME.BIN function not identified yet calls it (Job_AskToResetSetCounter).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -352,7 +352,7 @@ void load_save_sections_from_block(char *base) {
 }
 
 /* Loads the sound set (bank) of the scenario being played into sound slot 13. The file name comes from the scenario
-   number. A GAME.BIN function not identified yet calls it (func_00662DC0); you then hear the scenario's sounds.
+   number. A GAME.BIN function not identified yet calls it (Npc_PlaceFromScenario); you then hear the scenario's sounds.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1141,7 +1141,7 @@ void load_character_voice_bank(u8 *obj) {
 void *flFindGroupRoot(void *g);
 
 /* Blends one animation layer of a model's bones between its current pose (weight t) and the pose kept before (1 minus
-   t). Always 1. Two GAME.BIN functions not identified yet call it (func_005A7050, func_005A7530); you see a
+   t). Always 1. Two GAME.BIN functions not identified yet call it (func_005A7050, Char_StepDirectionalPose); you see a
    character's motion change smoothly instead of jumping.
    Name: worked out from what it does.
    Games: File 2 only.

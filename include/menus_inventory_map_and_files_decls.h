@@ -72,7 +72,7 @@ void MapData_SaveSnapshot(void *buf);
 u8 * SpecialItem_CopyName(s32 n);
 void func_006B4C70(void);
 void func_006B5B60(s32 player, s32 slot);
-s16 func_006BBCB0(void);
+s32 func_006BBCB0(void);
 u8 * get_first_screen_pack(void);
 u8 * get_item_cell_text(s32 a);
 void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
@@ -192,8 +192,8 @@ void Camera_SetFixedView(void);
 void RoomItem_DrawF2(void *obj);
 void ItemNotice_SendOrShow();
 void ItemNotice_ShowCharacterLine();
-void func_006C5F60(void);
-void func_006C6850(u8 *out, u8 *src, s32 flag, s32 c);
+void FileReader_DrawTextPageF2(void);
+void ItemScreen_SetUpItemModel();
 s32 update_item_prompt(DrawObjFull *o, s32 a);
 extern u8 D_0038AE31[];
 extern u8 D_0038AE33[];
@@ -280,7 +280,7 @@ extern SpritePic gMenuIcons[];
 s32 Sprite2D_DrawTexRectScreen();
 
 #ifdef VERSION_F2
-void func_0063DA40(void *player);
+void Player_BecomeZombie();
 s32 func_1B3820(s32 a);
 #endif
 

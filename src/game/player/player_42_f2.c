@@ -180,8 +180,7 @@ void Enemy_TurnToward(ActorF2 *a) {
 
 /* A second File 2 monster family's turn round (entry 1 of the step list D_00750140; not identified yet; its animations
    start through func_00708360). The same pieces as Enemy_TurnAroundAndReturn up to piece 3; then it waits 1 second
-   (60 divided by gFrameStep: 30 frames at 30 a second) and lets Enemy_ResetShapesAndDecide (not turned into C yet)
-   choose what it
+   (60 divided by gFrameStep: 30 frames at 30 a second) and lets Enemy_ResetShapesAndDecide choose what it
    does next. Runs every frame while the turn lasts.
    Name: worked out from what it does.
 

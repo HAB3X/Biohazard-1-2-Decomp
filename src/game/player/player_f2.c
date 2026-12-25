@@ -36,7 +36,7 @@
 #include "enums/actor_type.h"
 
 void Actor_ChangeMotionSlow(DrawObjFull *o, s32 motion, f32 start);
-void func_005D8CF0(DrawObjFull *o);
+void Enemy32_ChooseNextAction(DrawObjFull *o);
 s32 Char_StepReadyWeapon(DrawObjFull *o);
 
 #define ENTER_ACTION_ONE(o, kind) \
@@ -60,7 +60,7 @@ s32 Door_ChooseSoundCode(u8 sel, u8 kind) {
     return kind | gScenarioSoundBanks[gOptions.scenario][D_00472F10[sel]];
 }
 
-/* Does nothing and answers 0: the empty entry of File 2's action 2 steps (func_00554C20 runs it for steps that need
+/* Does nothing and answers 0: the empty entry of File 2's action 2 steps (Char_CheckAimStep runs it for steps that need
    no check).
 
    Games: File 2 only.
@@ -69,7 +69,7 @@ s32 func_00554C10(void) {
     return 0;
 }
 
-/* One of File 2's checks for action 2 (readying and using weapons and items; func_00554C20 runs one by the step):
+/* One of File 2's checks for action 2 (readying and using weapons and items; Char_CheckAimStep runs one by the step):
    answers 1 when the character breaks off what it is doing. A player does when the zone and standing checks start
    something else (Char_CheckZonesAndIdle: a door, a room zone, or leaning on a pushable object). Any character does
    once its animation has passed its break-off point (motionPassed bit 0x80) and one of the controls in the mask 0xB3F
@@ -93,12 +93,12 @@ s32 Player_CheckIdleOrReadyWeapon(DrawObjFull *o) {
     return 0;
 }
 
-/* Another of File 2's action 2 checks (func_00554C20 runs it by the step): answers 1 when the character breaks off what
-   it is doing. A player does when the zone and standing checks or the reload check (Char_CheckReload) start something
-   else. Any character does once its animation has passed its break-off point (motionPassed bit 0x80) and one of the
-   controls in the mask 0xF3F is held (as 0xB3F, plus aim): it marks that it broke off (motionPassed bit 0x20), stands
-   again at once (action 1, step 0, the standing animation 0x2050), tells the others, and runs the new action straight
-   away this frame (Char_RunAction). Else 0.
+/* Another of File 2's action 2 checks (Char_CheckAimStep runs it by the step): answers 1 when the character breaks off
+   what it is doing. A player does when the zone and standing checks or the reload check (Char_CheckReload) start
+   something else. Any character does once its animation has passed its break-off point (motionPassed bit 0x80) and one
+   of the controls in the mask 0xF3F is held (as 0xB3F, plus aim): it marks that it broke off (motionPassed bit 0x20),
+   stands again at once (action 1, step 0, the standing animation 0x2050), tells the others, and runs the new action
+   straight away this frame (Char_RunAction). Else 0.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -130,8 +130,8 @@ s32 func_00555E80(DrawObjFull *o) {
     return 0;
 }
 
-/* One of File 2's action 2 checks (func_00554C20 runs it by the step): for a player, runs the zone and standing checks
-   (Char_CheckZonesAndIdle: a door, a room zone, or leaning on a pushable object) and answers 1 when they start
+/* One of File 2's action 2 checks (Char_CheckAimStep runs it by the step): for a player, runs the zone and standing
+   checks (Char_CheckZonesAndIdle: a door, a room zone, or leaning on a pushable object) and answers 1 when they start
    something else; computer characters and others get 0. Player_CheckIdleOrReadyWeapon is the same with the button test
    added.
    Name: worked out from what it does.
@@ -408,7 +408,7 @@ void Actor_StartTrackMotionSet1(DrawObjFull *o, s32 motion, u16 layer, f32 start
 
 /* The same as Actor_StartTrackMotionSet1 with the character's third animation set: starts one animation on one layer
    and notes its number in that layer's record. Runs in two File 2 monster or NPC steps not turned into C yet
-   (func_00709C60, func_00709E40).
+   (func_00709C60, Enemy_AdvanceTracksAndLoop).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -470,7 +470,7 @@ void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start) {
 }
 
 /* A step of a File 2 monster not identified yet (entry 5 of its step list D_0071C400): it plays its animation 2 once,
-   then chooses its next move (func_005D8CF0, not turned into C yet). Runs every frame while the step lasts.
+   then chooses its next move (Enemy32_ChooseNextAction). Runs every frame while the step lasts.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -482,7 +482,7 @@ void func_005D5510(DrawObjFull *o) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
         }
         break;
     }
