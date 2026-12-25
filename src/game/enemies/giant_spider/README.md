@@ -113,6 +113,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_ChaseStep` | Action 1, step 4: chases its target with its walking motion, turning at most a fixed angle a frame, until the wait ends or the target is near enough; a blocked ... |
 | `GiantSpider_TurnToTargetStep` | Action 1, step 5: turns on the spot toward its target until it nearly faces it or its wait ends |
 
+### [giant_spider_start_f2.c](giant_spider_start_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GiantSpider_StartF2` | Sets up a giant spider: its shapes, the wall it is on, and its first step, or its death when its set was dead |
+
 ### [giant_spider_walk_and_die_f2.c](giant_spider_walk_and_die_f2.c)
 
 **File 2 only.**

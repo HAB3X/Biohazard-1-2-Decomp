@@ -10,35 +10,35 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 122 |
-| [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 78 |
+| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 124 |
+| [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 79 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
 | [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 148 |
-| [crow/](crow) | Crow (type 5) | 84 |
+| [crow/](crow) | Crow (type 5) | 88 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 101 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
-| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 61 |
+| [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 62 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
 | [giant_moth/](giant_moth) | Giant moth (type 9) | 36 |
-| [giant_spider/](giant_spider) | Giant spider (type 7) | 89 |
+| [giant_spider/](giant_spider) | Giant spider (type 7) | 90 |
 | [leechman/](leechman) | Leechman (type 27) | 63 |
 | [licker/](licker) | Licker (type 0) | 129 |
 | [neptune_shark/](neptune_shark) | Mutant shark Neptune (type 26) | 22 |
-| [placement/](placement) | Placing the room's enemies, and running them every frame | 22 |
+| [placement/](placement) | Placing the room's enemies, and running them every frame | 23 |
 | [queen_leech/](queen_leech) | Queen leech (type 19) | 41 |
 | [regis_licker/](regis_licker) | Regis Licker (type 20) | 37 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 80 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
-| [targeting/](targeting) | Angles, distances and choosing who to attack | 49 |
+| [targeting/](targeting) | Angles, distances and choosing who to attack | 50 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 63 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 64 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 20 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 648 |
+| [zombie/](zombie) | Zombie (type 1) | 650 |
 
 ## Files here
 
@@ -311,6 +311,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_StepStand` | Stands in the motion of its step until its time is up, then roars, dodges or attacks |
 | `Licker_SetStepTimers` | Sets how long the licker's step lasts, from a random number and, when it lies, from the difficulty, and picks its variant |
 
+### [enemy_stretch_on_target_f2.c](enemy_stretch_on_target_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy44_StepShrinkAndGrow` | Grows thin, waits with splashes over its target, and comes back to its own size |
+
 ### [enemy_type_13_actions_f2.c](enemy_type_13_actions_f2.c)
 
 **File 2 only.**
@@ -331,6 +339,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Geom_FlatDistance` | How far apart two places are, without the height |
 | `Enemy16_StepBiteHeldTarget` | Holds its target and bites it until that one gets free or dies, then goes back into the water |
 | `Enemy18_StepGoToItem` | Goes to the nearest item in the room, by the nav points on the way, to eat it |
+
+### [enemy_type_16_choose_f2.c](enemy_type_16_choose_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy16_StepTurnRound` | Turns until it faces its target or its time is up, ends the turn with a motion, waits, and goes to the next step |
+| `Enemy16_ChooseStep` | Chooses the next step by where its target is and what that one does; without a target it goes back to idling |
 
 ### [enemy_type_18_cling_to_wall_f2.c](enemy_type_18_cling_to_wall_f2.c)
 
@@ -387,6 +404,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy32_ChooseNearStep` | Chooses its next step by where the target is: over the edge, behind it or near; a flag of the scenario sends it away |
 | `Enemy32_StepWalkToSpot` | Walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for |
 
+### [enemy_type_32_update_f2.c](enemy_type_32_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy32_Update` | Runs one frame: a hit it takes, the action, its movement, the event flags that go with the room, and what the others are told |
+
 ### [enemy_type_32_wait_and_appear_f2.c](enemy_type_32_wait_and_appear_f2.c)
 
 **File 2 only.**
@@ -399,6 +424,36 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy32_StepLieInWaitForFlag` | Enemy32_StepLieInWait for 15 seconds, facing one of two spots: it comes out when that spot's event flag is set or when somebody is within 350 units |
 | `Enemy32_StepShowItself` | Shows itself at one of four spots: fades in unless it was seen there already, goes through its motion, and fades out again |
 
+### [enemy_type_35_idle_f2.c](enemy_type_35_idle_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy35_StepIdle` | Waits with a second motion that comes and goes over the first, with a sound now and then, and grabs a target that comes near on its left |
+
+### [enemy_type_41_attack_and_chase_f2.c](enemy_type_41_attack_and_chase_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy41_Update` | Runs one frame: its target and how far it is, a hit it takes, the action, its movement and its head, and what the others are told |
+| `Enemy41_StepChase` | Chases its target, by the nav points when something is between them, until it is close enough for an attack or has lost it |
+| `Enemy41_StepChaseB` | As Enemy41_StepChase, for the other one |
+| `Enemy41_StepAttack` | Plays an attack, turning to its target from a set frame on; one of them is a leap, one ends turned round |
+| `Enemy41_StepAttackB` | As Enemy41_StepAttack, for the other one, without the leap |
+
+### [enemy_type_41_die_f2.c](enemy_type_41_die_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Scenario_IsOneOfLast` | Whether this is one of scenarios 21 to 23 |
+| `Enemy41_StepDie` | Falls down dead with a splash, throws those near it back as it lands, and splashes once more when an event flag asks for it |
+| `Enemy41_StepDieB` | As Enemy41_StepDie, for the other one, without throwing anyone back |
+
 ### [enemy_type_41_take_hit_f2.c](enemy_type_41_take_hit_f2.c)
 
 **File 2 only.**
@@ -407,6 +462,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy41_TakeHit` | Takes a hit: who did it, from which of eight sides, its effect and the damage |
 | `Enemy41_TakeHitB` | Enemy41_TakeHit of the other copy, which sets one of two event flags when it dies, by its kind |
+
+### [enemy_type_44_hold_and_hurt_f2.c](enemy_type_44_hold_and_hurt_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy44_StepHoldTarget` | Holds its target until that one gets free, is let go, or the time is up |
+| `Enemy44_RunHurtAction` | The action of being hurt: at its start it gets its own shape back, then the step runs |
+| `Enemy44_StepHurt` | Is hurt: plays the motion, loses a part when it was hit hard, tells the others, and goes on after a while |
+| `Enemy44_ChooseStep` | Chooses the next step by where its target is; without one it goes back or looks for another |
+| `Enemy44_StepDie` | Dies: falls, sets its flag, and lies there |
 
 ### [enemy_type_44_spot_and_turn_f2.c](enemy_type_44_spot_and_turn_f2.c)
 
@@ -529,5 +596,15 @@ Low-detail zombie (type 37).
 | `Crowd_TakeRecord` | Takes the next of the crowd's 32 records, clears it and puts an id in it |
 | `Crowd_PickRandomPointAhead` | Sets out to a random distance, 0.3 to 0.99 of radius, in the direction heading |
 | `LowZombie_UpdateCrowd` | Allocates and places the group's low-detail zombies on its first frame, then steps their curves and wandering |
+
+### [surface_steering_f2.c](surface_steering_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `F32_Times` | The product, the first one first |
+| `Scissortail_SteerOffSurface` | Turns away from a wall, or from the lower end of the one it is on, along it |
+| `Licker_SteerOffSurface` | Turns away from a wall, or from an end of the one it is on |
 
 Made by `tools/signs.py`.

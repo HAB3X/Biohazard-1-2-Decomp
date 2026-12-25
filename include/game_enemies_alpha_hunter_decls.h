@@ -22,7 +22,7 @@ void Effect_SpawnCeilingDebris();
 void AlphaHunter_SetStepTimers(Thing *t);
 void AlphaHunter_ChangeMotionNoBlendF2();
 extern f32 kTwoPi;
-void func_005F1A50(ActorD *a, s32 x, s32 y);
+void AlphaHunter_LeanWithFloor();
 extern u8 gEnemySetsStartDelay[];
 extern void (*jtbl_0071CEE0[])(ActorD *a);
 extern void (*jtbl_0071CF00[])(ActorD *a);

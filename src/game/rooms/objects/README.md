@@ -142,6 +142,14 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 |---|---|
 | `Grid_UpdatePositionRecord` | Updates a room grid object's position record |
 
+### [grid_rebuild_occupancy_f2.c](grid_rebuild_occupancy_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_RebuildOccupancyF2` | Marks afresh the cells of the grid that players, NPCs and enemies stand on, by floor |
+
 ### [grid_reset_request_f1.c](grid_reset_request_f1.c)
 
 **File 1 only.**

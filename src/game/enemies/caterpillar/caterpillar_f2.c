@@ -132,7 +132,7 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
-            func_0069E9E0(a, 0);
+            Caterpillar_ChooseNextF2(a, 0);
         }
         break;
     }
@@ -319,7 +319,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
             a->act[2]++;
             if (Caterpillar_IsPlayerNearAfterFrame(a, 56.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
-                func_0069E9E0(a, 1);
+                Caterpillar_ChooseNextF2(a, 1);
             } else {
                 a->timer1 = 0x3C / gFrameStep;
                 Caterpillar_SetMotion(a, 0, 0, 0.0f, 10.0f);
@@ -332,7 +332,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
         a->timer1 = left;
         if (left <= 0) {
             ((ActorAltF2 *)a)->unkD80 = 0x3C;
-            func_0069E9E0(a, 1);
+            Caterpillar_ChooseNextF2(a, 1);
         }
         break;
     }
@@ -367,7 +367,7 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
             a->act[2]++;
             if (Caterpillar_IsPlayerNearAfterFrame(a, 54.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
-                func_0069E9E0(a, 1);
+                Caterpillar_ChooseNextF2(a, 1);
             } else {
                 a->timer1 = 0x3C / gFrameStep;
                 Caterpillar_SetMotion(a, 0, 0, 0.0f, 10.0f);
@@ -380,7 +380,7 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
         a->timer1 = left;
         if (left <= 0) {
             ((ActorAltF2 *)a)->unkD80 = 0x3C;
-            func_0069E9E0(a, 1);
+            Caterpillar_ChooseNextF2(a, 1);
         }
         break;
     }
@@ -491,7 +491,7 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
     case 3:
         Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
-            func_0069E9E0(a, 0);
+            Caterpillar_ChooseNextF2(a, 0);
         }
         break;
     }

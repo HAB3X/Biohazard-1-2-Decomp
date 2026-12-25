@@ -84,6 +84,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_Update` | The tentacle tip's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves it and tells ... |
 | `TentacleTip_Init` | Sets up the tentacle tip's matrix, collision spheres, scale, visibility, and starting action (hidden in action 5 or active in action 1) |
 
+### [crow_drop_f2.c](crow_drop_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Crow_DropToFloorF2` | Falls from the air after a hit, to the floor or far below it, and goes to action 4 there |
+| `Crow_DropToFloorCopyF2` | As Crow_DropToFloorF2, for the second kind of crow |
+
 ### [crow_forward_probe_f2.c](crow_forward_probe_f2.c)
 
 **File 2 only.**
@@ -156,6 +165,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_DescendAndLand2` | The second copy of Crow_DescendAndLand |
 | `Crow_DiveAndLand2` | The second copy of Crow_DiveAndLand |
 | `Crow_WaitReleaseTakeOff2` | The second copy of Crow_WaitReleaseTakeOff |
+
+### [crow_start_f2.c](crow_start_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Crow_StartF2` | Sets up a crow: its shapes and its first step: sitting, in the air, or dead when its set was |
+| `Crow_StartCopyF2` | As Crow_StartF2, for the second kind of crow |
 
 ### [perch_and_landing.c](perch_and_landing.c)
 

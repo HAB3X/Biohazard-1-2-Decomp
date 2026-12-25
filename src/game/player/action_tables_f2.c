@@ -206,7 +206,7 @@ CharStep jtbl_006DED10[226] = {
     func_006098B0,
     func_006098B0,
     func_006098B0,
-    func_00609F20,
+    Char_StepComeOffShoulder,
     Char_HoldAtGrid,
     Char_StepTakeHoldToPush,
     /* 0xB0 to 0xBF */

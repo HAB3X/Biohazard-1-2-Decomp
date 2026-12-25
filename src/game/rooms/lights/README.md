@@ -114,4 +114,13 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 |---|---|
 | `Light_SpawnWhiteAt` | Creates the white transient light at pos from the preset at D_0072D9C0, unless feature 0xAE is switched off |
 
+### [room_light_colour_f2.c](room_light_colour_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Identity_S32` | The number itself; it goes second in a sum then |
+| `RoomLight_SetColours` | Runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise |
+
 Made by `tools/signs.py`.

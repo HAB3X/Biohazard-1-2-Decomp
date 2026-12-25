@@ -37,7 +37,7 @@ typedef struct Bytes2 {
 extern Bytes2 D_249ADC;
 
 void Enemy_ResetToIdle(Thing *t);
-void func_0058D2D0(Thing *t);
+void Enemy16_ChooseStep();
 void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 start);
 void request_spatial_actor_sound_bank12(DrawObjFull *t, s32 sound, s32 a);
 

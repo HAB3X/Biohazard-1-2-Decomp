@@ -27,7 +27,7 @@ void Task_PlaySoundAtFollowedPart(ActorTask *task);
 #include "actor_steps_f2.h"
 
 void func_006F7A10(void *task);
-void func_006F7B90(void *task);
+void ModelTask_MoveByCurvesHere();
 void func_006F7F80(void *task);
 void Task_StartRoomSoundA(void *task);
 void Room_TurnModelByFlag();

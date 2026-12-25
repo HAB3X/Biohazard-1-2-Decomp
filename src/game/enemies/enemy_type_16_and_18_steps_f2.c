@@ -27,7 +27,7 @@ void Enemy16_StepBiteHeldTarget(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         if (who->motionKind != 0xB0) {
-            func_0058D2D0(o);
+            Enemy16_ChooseStep(o);
             return;
         }
         o->act[2]++;

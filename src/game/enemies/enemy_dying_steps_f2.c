@@ -152,7 +152,7 @@ void AlphaHunter_StepFallAndLie(ActorF2 *o) {
                 AlphaHunter_ChangeMotionF2(o, 0x21);
             }
         } else if (o->floorKind == 1 && o->motionTracks > 100.0f) {
-            func_005F1A50(o, o->timer2 & 1, 0);
+            AlphaHunter_LeanWithFloor(o, (s8)(o->timer2 & 1), 0);
         }
         break;
     case 2:

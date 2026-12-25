@@ -101,6 +101,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `next_route_node` | Goes on to the next node of the route to its target |
 | `measure_goal_distance` | How far it is from the next place of its route, on the floor |
 
+### [caterpillar_choose_next_f2.c](caterpillar_choose_next_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_ChooseNextF2` | Gives it its shapes back and has it choose: going away when it lost much health, an attack to the side its target is on, or the next move of its pattern |
+
 ### [caterpillar_crawl_f1.c](caterpillar_crawl_f1.c)
 
 **File 1 only.**

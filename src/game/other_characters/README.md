@@ -33,6 +33,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `set_way` | Gives the character a way to go, from its first step, unless it is being moved by a script |
 
+### [npc_run_room_steps_f2.c](npc_run_room_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_ShowInStep` | Shows an NPC, and has it begin its action afresh when `n` is a new step |
+| `Npc_RunRoomStep` | Runs the step an NPC is in: following, waiting, being shown when an event flag is set, or leaving |
+
 ### [npc_send_action_f2.c](npc_send_action_f2.c)
 
 **File 2 only.**

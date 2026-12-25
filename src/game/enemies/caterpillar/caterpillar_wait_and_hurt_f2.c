@@ -70,7 +70,7 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 34.0f) != 0) {
-            func_0069E9E0(a, 0);
+            Caterpillar_ChooseNextF2(a, 0);
         }
         break;
     }
@@ -119,7 +119,7 @@ void Caterpillar_WaitBeforeNextMove(ActorF2 *a) {
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
-            func_0069E9E0(a, 3);
+            Caterpillar_ChooseNextF2(a, 3);
         }
         break;
     }
@@ -170,7 +170,7 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
                 if (a->enemyFlags & 0x20) {
                     a->unkC54 = 0x58;
                 }
-                func_0069E9E0(a, 0);
+                Caterpillar_ChooseNextF2(a, 0);
             }
         }
         break;

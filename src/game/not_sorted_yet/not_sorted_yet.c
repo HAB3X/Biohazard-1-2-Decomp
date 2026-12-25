@@ -738,7 +738,7 @@ void Room_StartColourEffects(void) {
     s32 k;
 
     for (i = 0, f = D_003632F0; i < D_003639A4[0]; i++, f++) {
-        p = Effect_SpawnWithOwner(NULL, func_00547680, 0, 1);
+        p = Effect_SpawnWithOwner(NULL, RoomLight_SetColours, 0, 1);
         if (p != NULL) {
             u8 *q = (u8 *)p;
 

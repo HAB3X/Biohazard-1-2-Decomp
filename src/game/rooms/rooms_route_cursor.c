@@ -108,7 +108,7 @@ extern u8 D_006ED780[][2];
 extern SwitchKey *D_006ED8D0[];
 extern SwitchEv *D_006EDD70[];
 void *Zone_FindDoor(u8 id);
-void set_door_slot_pose_from_first_key(RoomSwitch *e, u8 *anim);
+void Door_PlaceModelByFirstKeys();
 void Switch_RunAnimation(u8 i);
 
 /* Sets an entry's route cursor: the route point of its room nearest to its position, an end point sampled near it,
@@ -543,7 +543,7 @@ void Switch_StartFromZone(u8 n) {
     e->step++;
     e->unk1 = D_006ED780[a[e->step]][0];
     e->unk9 = a[e->step] << 2;
-    set_door_slot_pose_from_first_key(e, a);
+    Door_PlaceModelByFirstKeys(e, a);
 }
 #endif
 

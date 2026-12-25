@@ -91,7 +91,6 @@ Room_StartColourEffects = 0x005469A0; // type:func guess
 RoomLight_UpdateEffect = 0x00546A70; // type:func guess
 // src: BEHAVIOUR Flips a material's texture through a run of pictures, holding each picture for a set number of frames (blind reading round 4)
 Material_AnimateFrames = 0x00546EF0; // type:func
-func_00547680 = 0x00547040; // type:func
 // src: BEHAVIOUR Makes the effects of room 23 (kind 0) or room 20 (kind 1) of scenario 1 (blind reading round 4)
 Room_StartEffectSet = 0x00547380; // type:func
 // src: BEHAVIOUR Sends every effect that carries the end flag to step 2 (blind reading round 4)
@@ -1497,7 +1496,6 @@ Effect_StartContactEffect0 = 0x006120E0; // type:func
 Enemy_PickTarget = 0x00612150; // type:func
 // src: BEHAVIOUR body: updates how well the enemy knows its target player
 Enemy_UpdatePlayerInterest = 0x006129C0; // type:func
-func_00604870 = 0x00612AE0; // type:func
 // src: BEHAVIOUR body: clears the enemy's interest in every player and NPC
 Enemy_ForgetTargets = 0x00613780; // type:func
 func_00605140 = 0x006137F0; // type:func
@@ -2501,8 +2499,6 @@ interpolate_key_pairs_and_mark_end = 0x00690520; // type:func
 // src: BEHAVIOUR empty body; a function table points at it
 Overlay_EmptyStub = 0x00690670; // type:func guess
 Switch_RunAnimation = 0x00690680; // type:func guess
-// src: BEHAVIOUR BEHAVIOUR: sets a slot's pose from the first segment of its curve without advancing it; only the drafts call it
-set_door_slot_pose_from_first_key = 0x00690B30; // type:func
 // src: BEHAVIOUR BEHAVIOUR: File 2 draft: picks the program from the door zone (kinds 0 and 2), binds the model, marks the slot busy and starts the first move, like start_door_slot_program does for a character; caller
 start_door_slot_program_from_zone = 0x00691260; // type:func
 Switch_SetUpFromZone = 0x00691420; // type:func

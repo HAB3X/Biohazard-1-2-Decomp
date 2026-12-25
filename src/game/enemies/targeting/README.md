@@ -10,6 +10,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [distance_score.c](distance_score.c)
 
+### [enemy_score_all_f2.c](enemy_score_all_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_ScoreAll` | Weighs players, NPCs and other enemies as targets, as its kind asks for, from where part `part` of it is; while its mind is made up it wants one player only |
+
 ### [enemy_score_players_f2.c](enemy_score_players_f2.c)
 
 **File 2 only.**
@@ -150,7 +158,7 @@ Drafts that do not match the game yet: `Angle_TurnStepToward`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_UpdatePlayerInterest` | Runs func_00604870, which works out how well t knows each player (unkBF8) |
+| `Enemy_UpdatePlayerInterest` | Runs Enemy_ScoreAll, which works out how well t knows each player (unkBF8) |
 | `Enemy_RollWaitFrames` | One of kind's eight frame counts (D_006F7840) at random, in game frames (at least 1) |
 | `Enemy_RandomWaitFrames` | One of D_006F78D0's frame counts at random, in game frames (at least 1) |
 | `start_motion_on_unmarked_tracks` | Starts motion from frame start on every layer of t that isn't held (byte 0x1B of the layer), blending by blend |

@@ -178,7 +178,7 @@ void Enemy44_StepGrabMotion(ActorF2 *o) {
     case 1:
         if (func_0070E890((Thing *)o, 1.0f) > 0) {
             o->contactFlags |= 1;
-            func_0070DA60(o);
+            Enemy44_ChooseStep(o);
         } else if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {
             o->enemyFlags |= 0x2000;
             func_0070DE40(o, 2, 2);

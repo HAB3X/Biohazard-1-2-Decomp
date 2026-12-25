@@ -205,7 +205,7 @@ void Enemy_FlyChaseA(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
             }
-            func_0062FA30(t);
+            Scissortail_SteerOffSurface(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         break;
@@ -251,7 +251,7 @@ void Enemy_FlyChaseB(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
             }
-            func_0062FA30(t);
+            Scissortail_SteerOffSurface(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].speed);
         break;
@@ -540,7 +540,7 @@ s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
             r = func_006B2460(a, b);
             break;
         case 1:
-            r = func_006F23F0(a, b);
+            r = EnemySet_WalkFixedRoute(a, b);
             break;
         }
     }
@@ -958,7 +958,7 @@ void Enemy_PlayThenFinish(Thing *t) {
         break;
     case 1:
         if (--t->timer1 < 0) {
-            func_0070DA60(t);
+            Enemy44_ChooseStep(t);
         }
         func_0070E890(t, 1.0f);
         break;

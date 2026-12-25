@@ -40,8 +40,8 @@ void Enemy11_Update(ActorF2 *o) {
         if (o->unk4 == 3) {
             o->rot[2] = 0xE38;
         }
-        Char_StartMotionOnTrack((f32)(u32)start.byVariant[o->unk4], (DrawObjFull *)o, motion.byVariant[o->unk4], 0, 0);
-        Char_StartMotionOnTrack(0.0f, (DrawObjFull *)o, idle.any[random_number(1) & 7], 0, 1);
+        Char_StartMotionOnTrack((DrawObjFull *)o, motion.byVariant[o->unk4], 0, 0, (f32)(u32)start.byVariant[o->unk4]);
+        Char_StartMotionOnTrack((DrawObjFull *)o, idle.any[random_number(1) & 7], 0, 1, 0.0f);
         o->unkC5C = 0.001f;
         o->unkC58 = 1.0f - o->unkC5C;
         Actor_BlendTracks((DrawObjFull *)o, 0, o->moveScale, 0.0f);
@@ -50,7 +50,7 @@ void Enemy11_Update(ActorF2 *o) {
     case 1:
         Actor_AdvanceTrackAndEvaluate((DrawObjFull *)o, 0, o->moveScale, 0);
         if (Actor_AdvanceTrackAndEvaluate((DrawObjFull *)o, 0, o->moveScale, 1)) {
-            Char_StartMotionOnTrack(0.0f, (DrawObjFull *)o, idle.any[random_number(1) & 7], 0, 1);
+            Char_StartMotionOnTrack((DrawObjFull *)o, idle.any[random_number(1) & 7], 0, 1, 0.0f);
             Actor_BlendTracks((DrawObjFull *)o, 0, o->unkC58, 1.0f - o->unkC58);
             break;
         }
@@ -72,7 +72,7 @@ void Thanatos_Update(ActorF2 *o) {
     BreathWait *w = (BreathWait *)o;
 
     if (o->unkBD2 != 0) {
-        func_006D9E50(o);
+        Thanatos_UpdateB(o);
         return;
     }
     if (o->room != D_0071A052[o->set].v) {
@@ -217,7 +217,7 @@ void Enemy16_StepLungeToBank(ActorF2 *o) {
             o->unkD20[0] = z1;
             o->act[3] = 1;
         } else {
-            func_0058D2D0(o);
+            Enemy16_ChooseStep(o);
             break;
         }
         Char_StartMotionIfNew((DrawObjFull *)o, 10, 0.0f);
@@ -445,7 +445,7 @@ void Caterpillar_StepRise(ActorF2 *o) {
     case 3:
         o->noHitTimer = 0xFF;
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(o, 24.0f) != 0) {
-            func_0069E9E0(o, 0);
+            Caterpillar_ChooseNextF2(o, 0);
         }
         break;
     }

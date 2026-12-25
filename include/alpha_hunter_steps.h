@@ -109,7 +109,7 @@ void AlphaHunter_AttackStep5(ActorD *a);
 
 /* After a hit. */
 void AlphaHunter_FlinchF2(ActorD *a);
-void func_005EC680(ActorD *a);
+void AlphaHunter_KnockBackStepF2();
 void AlphaHunter_HopFromHit();
 void AlphaHunter_KnockedDownF2(ActorD *a);
 void AlphaHunter_StepFallAndLie();

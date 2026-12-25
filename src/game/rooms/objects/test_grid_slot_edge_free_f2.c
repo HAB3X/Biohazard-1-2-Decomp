@@ -32,7 +32,7 @@ s8 Grid_IsSideFree(s32 id, s32 sides) {
     if (r->unk25 <= 0) {
         return 0;
     }
-    func_00689A90();
+    Grid_RebuildOccupancyF2();
     switch (r->unk18 & mask) {
     case 1:
         free = Grid_IsFrontFree(r);

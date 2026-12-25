@@ -31,7 +31,7 @@ extern Vec3 D_0071D9F0;
 extern Vec3 D_0071DA00;
 extern f32 kWheelTwoPi;
 extern void (*D_0071D880[])(Thing *);
-s8 func_005FE090(Thing *t);
+s8 Licker_SteerOffSurface();
 void Licker_BuildMatrixAndMove(Thing *t);
 extern Vec3 D_006DBCD8;
 extern Vec3 D_006DBD80;

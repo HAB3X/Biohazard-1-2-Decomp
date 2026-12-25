@@ -728,7 +728,7 @@ s32 tick_track_frame(void *model, MotionFrames *track, f32 speed) {
 
 /* Starts a motion of the character's own set (motions[2]) on a layer, from frame start.
    Both games. */
-void Char_StartMotionOnTrack(f32 start, DrawObjFull *o, s32 motion, s32 layer, s32 d) {
+void Char_StartMotionOnTrack(DrawObjFull *o, s32 motion, s32 layer, s32 d, f32 start) {
     Actor_StartTrackOfBank(start, o, o->motions[2], motion, layer, d);
 }
 

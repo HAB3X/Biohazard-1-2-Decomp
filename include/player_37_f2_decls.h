@@ -8,13 +8,13 @@
 
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 s32 Enemy_PickIdleMotion(Thing *t);
-void func_0070DA60(Thing *t);
+void Enemy44_ChooseStep();
 extern ActorD gPlayers[];
 extern u32 gCharacterCount;
 void request_class0_actor_sound();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Scissortail_PlayMotion6(Thing *t);
-void func_0062FA30(Thing *t);
+void Scissortail_SteerOffSurface();
 void Scissortail_StartMotion(Thing *t, s32 motion);
 void Scissortail_ReactToTarget(Thing *t);
 extern Thing *D_0023BE00;
@@ -42,6 +42,6 @@ typedef struct SpawnPoint {
 extern SpawnPoint D_48EC70[];
 
 s32 EnemySet_StartOnFixedRoute();
-s32 func_006F23F0(void *set, void *work);
+s32 EnemySet_WalkFixedRoute();
 
 #endif

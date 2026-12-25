@@ -16,7 +16,7 @@ void request_spatial_actor_sound_bank12();
 void TentacleTip_StartActionSavingOld();
 void AlphaHunter_ChangeMotionF2();
 void AlphaHunter_ChangeAction();
-void func_005F1A50(ActorF2 *a, s8 x, s32 y);
+void AlphaHunter_LeanWithFloor();
 void Licker_SetMotionF2(Thing *t, s32 motion, f32 start);
 void Licker_StartActionSavingOld(Thing *t, u8 act, u8 step);
 void Enemy_ForgetTargets();

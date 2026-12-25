@@ -60,7 +60,7 @@ void Dog_ChangeMotion(Thing *, s32, f32);
 void Sound_StartFromBank();
 void Dog_ChooseNextStep();
 s32 Enemy_HasTouchedCharacter();
-void func_0058D2D0();
+void Enemy16_ChooseStep();
 void func_0058D5F0();
 s32 func_00701F00();
 s16 Enemy_PickRandomWait(u8 row);

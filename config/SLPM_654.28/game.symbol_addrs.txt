@@ -5701,8 +5701,6 @@ Item_StepWeaponParts = 0x00682230; // type:func guess
 interpolate_key_pairs_and_mark_end = 0x006826A0; // type:func
 // src: COMMUNITY unverified community label (high)
 Switch_RunAnimation = 0x00682810; // type:func guess
-// src: BEHAVIOUR BEHAVIOUR: sets a slot's pose from the first segment of its curve without advancing it; only the drafts call it
-set_door_slot_pose_from_first_key = 0x00682CC0; // type:func
 // src: BEHAVIOUR BEHAVIOUR: claims the door's model slot for the character and picks the program from the character's door action (a draft; File 1 only; player_*.c call sites) (renamed from start_door_slot_program so 
 start_door_slot_program_for_character = 0x00682FC0; // type:func
 // src: BEHAVIOUR BEHAVIOUR: File 2 draft: picks the program from the door zone (kinds 0 and 2), binds the model, marks the slot busy and starts the first move, like start_door_slot_program does for a character; caller
@@ -9543,3 +9541,9 @@ Char_StepRaiseWeapon = 0x006465A0; // type:func
 Char_RunWeaponAction = 0x00646570; // type:func
 // src: BEHAVIOUR finds the point at which a ball is met by a segment
 Hit_FindPointOnBall = 0x00549BB0; // type:func
+// src: TWIN f2 Enemy_ScoreAll
+Enemy_ScoreAll = 0x00604870; // type:func
+// src: TWIN f2 Door_PlaceModelByFirstKeys
+Door_PlaceModelByFirstKeys = 0x00682CC0; // type:func
+// src: TWIN f2 RoomLight_SetColours
+RoomLight_SetColours = 0x00547680; // type:func

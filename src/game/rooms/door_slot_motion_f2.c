@@ -37,7 +37,7 @@ void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
    slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode says.
    File 2 only. */
 #ifdef NON_MATCHING   /* 120 instructions against 192: the original copies the matrix in every arm */
-void set_door_slot_pose_from_first_key(DoorSlot *t) {
+void Door_PlaceModelByFirstKeys(DoorSlot *t) {
     Mat44 *saved = &D_00470090.partMtx[t->model];
     DoorCurveKey *key = D_006ED8D0[t->curve];
     f32 value;

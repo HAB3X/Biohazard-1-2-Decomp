@@ -11,10 +11,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 18 |
-| [lights/](lights) | Room lighting and fog | 49 |
-| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 114 |
+| [lights/](lights) | Room lighting and fog | 51 |
+| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 115 |
 
 ## Files here
+
+### [ask_to_use_item_jobs_f2.c](ask_to_use_item_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_AskToUseItemHere` | Asks a player who has item 0x2D1E whether to use it here, and for a yes uses it up and sets its flags; one without it is told what is missing |
+| `Job_AskThenSetFlag` | Asks the player in front of a camera, and for a yes sets its event flag with a sound |
 
 ### [bone_tree_setup_f2.c](bone_tree_setup_f2.c)
 
@@ -35,6 +45,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Door_TakeDamage` | Takes damage off a door, or off one of the other things that can break: a door that is through opens, with its effect, when it is in the room that is shown |
 | `Zone_ContainsCharacter` | Whether a zone has a point in it for this character: each kind of zone has a test of its own, such as whom it is for, whether its door is closed, or what is ... |
 
+### [door_first_pose_f2.c](door_first_pose_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `F32_Sum` | The sum, the first one first |
+| `Door_PlaceModelByFirstKeys` | Puts the model of a door where the first two keys of its curve have it, turned, moved along either side, or raised |
+
 ### [door_init_slot_program.c](door_init_slot_program.c)
 
 | Function | What it does |
@@ -51,7 +70,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `task_swing_door_slot` | Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the curve's sounds as the frames pass |
 | `task_slide_door_slot_in_two_moves` | Slides the door's model along x by a keyframed curve (the second pair of the move lists), tells the task that started it when each part is done, and lets go of ... |
 
-Drafts that do not match the game yet: `start_door_slot_program_for_character`, `task_slide_door_slot_along_z`, `set_door_slot_pose_from_first_key`.
+Drafts that do not match the game yet: `start_door_slot_program_for_character`, `task_slide_door_slot_along_z`, `Door_PlaceModelByFirstKeys`.
 
 ### [door_slot_motion_f2.c](door_slot_motion_f2.c)
 
@@ -62,7 +81,7 @@ Drafts that do not match the game yet: `start_door_slot_program_for_character`, 
 | `start_door_slide_along_z_task` | For a player (type 0), starts the task that slides door model `model` along its own z; `set` picks the curve |
 | `task_swing_door_slot` | Swings the door's model about the vertical axis by the curve of the character's motion group, asking for the curve's sounds as the frames pass |
 
-Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `start_door_slot_program_from_zone`.
+Drafts that do not match the game yet: `Door_PlaceModelByFirstKeys`, `start_door_slot_program_from_zone`.
 
 ### [enemy_action_dispatch_f2.c](enemy_action_dispatch_f2.c)
 
@@ -111,6 +130,14 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `run_underbelly_enemy_set_operation` | The enemy set operation of Underbelly (scenario 10): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1) and ... |
 | `run_desperate_times_enemy_set_operation` | The enemy set operation of Desperate Times (scenario 15): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1), ... |
 
+### [model_curve_while_room_f2.c](model_curve_while_room_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ModelTask_MoveByCurvesHere` | Moves a model of the room by the ten curves of its row in the room's file (three angles, a place and a sound), and puts it back where that is asked for |
+
 ### [model_keys_f1.c](model_keys_f1.c)
 
 **File 1 only.**
@@ -145,6 +172,14 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `EvFlag_IsSet` | Whether event flag n is set |
 | `Job_AskThenShowTwoCameras` | Asks the player; for a yes sets a flag, shows a camera for a second and another for two |
 | `Job_HoldPlayerWithCamera` | Keeps the player where it is for a second with a camera of the room on, and a prompt until its flag is set |
+
+### [raise_model_job_f2.c](raise_model_job_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RaiseModelAsEventRuns` | Raises a model of the room in front of a camera while the player is held; at once when its event was over before |
 
 ### [room_camera_and_door_jobs_f2.c](room_camera_and_door_jobs_f2.c)
 
@@ -420,6 +455,14 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 | Function | What it does |
 |---|---|
 | `RoomData_CopyThreeTables` | Copies the room block as one piece, then points at the three tables in the copy |
+
+### [turn_two_and_move_job_f2.c](turn_two_and_move_job_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_ShowModelsTurnAndMove` | Shows two models turn, and then a third one move, through two cameras; the player is held for as long |
 
 ### [variant_yaw_tables_f1.c](variant_yaw_tables_f1.c)
 

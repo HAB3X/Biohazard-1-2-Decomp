@@ -7,9 +7,10 @@
 
 /* Scores the four players for an enemy: 0 for one who is out, hidden, held or fading; one in view by distance and
    angle; one in another room fades from its mind when the enemy is hurt.
+   @bug: the place of its eyes is a pointer, and it passes on where that pointer is instead of the pointer.
    File 2 only. */
 /* match: Char_IsOutOfGame is not declared here, so that the call gives an int, which the original tests whole. */
-void Enemy_ScorePlayers(ActorF2 *o, u32 a, s32 bone, f32 c, f32 d) {
+void Enemy_ScorePlayers(ActorF2 *o, u32 a, f32 c, f32 *bone, f32 d) {
     DrawObjFull *p;
     s8 i;
 

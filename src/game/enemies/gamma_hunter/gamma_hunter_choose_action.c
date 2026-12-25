@@ -39,7 +39,7 @@ void GammaHunter_ChooseAction(Thing *t) {
         return;
     }
 #ifdef VERSION_F2
-    if (func_00583150(t)) {
+    if (GammaHunter_TryStepByWater(t)) {
         return;
     }
 #else

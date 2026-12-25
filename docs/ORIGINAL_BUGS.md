@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-146 bugs are marked so far.
+148 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -57,6 +57,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/enemies/low_detail_zombie_f1.c:25`](../src/game/enemies/low_detail_zombie_f1.c#L25) | `Crowd_PickRandomPointAhead` | File 1 | v[1] is never set, so out gets whatever was on the stack. |
 | [`game/enemies/queen_leech/queen_leech_helpers_f1.c:31`](../src/game/enemies/queen_leech/queen_leech_helpers_f1.c#L31) | `QueenLeech_FindNearestPlayer` | File 1 | the status 8 test looks at the closest player so far, not at the one being tested; until one is found it reads player 0xFF, far past the four players. File 1 only. |
 | [`game/enemies/queen_leech/queen_leech_helpers_f2.c:64`](../src/game/enemies/queen_leech/queen_leech_helpers_f2.c#L64) | `QueenLeech_FindNearestPlayer` | File 2 | the flag 8 test reads the best player so far instead of the one being looked at; until one is found that is entry 0xFF, past the table. |
+| [`game/enemies/targeting/enemy_score_players_f2.c:10`](../src/game/enemies/targeting/enemy_score_players_f2.c#L10) | `Enemy_ScorePlayers` | File 2 | the place of its eyes is a pointer, and it passes on where that pointer is instead of the pointer. File 2 only. |
 | [`game/enemies/tentacle_tip/shared_actions.c:365`](../src/game/enemies/tentacle_tip/shared_actions.c#L365) | `TentacleTip_PickAttachNode` | both | checks t->act[1] == 1 instead of other->act[1] == 1 when scanning other tentacle tips. |
 | [`game/enemies/thanatos/thanatos_pick_calm_action.c:50`](../src/game/enemies/thanatos/thanatos_pick_calm_action.c#L50) | `Thanatos_SetTurnToPoint` | both | turning back takes 0x10000 - d, not d - 0x8000, so the count is right only for a quarter turn. |
 | [`game/enemies/zombie/zombie_walk_and_grab_f1.c:370`](../src/game/enemies/zombie/zombie_walk_and_grab_f1.c#L370) | `Zombie_GoToTargetNodeLoop` | File 1 | keeps bit 0 and clears the rest; the same step elsewhere (Zombie_ApproachObstacleNext) clears bit 0. |
@@ -89,6 +90,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/rooms/door_init_slot_program.c:46`](../src/game/rooms/door_init_slot_program.c#L46) | `start_door_slot_program_from_zone` | both | leaves model and var uninitialized unless z->kind is 0 or 2, and s->prog unchanged for var 2. |
 | [`game/rooms/door_slot_motion_f1.c:30`](../src/game/rooms/door_slot_motion_f1.c#L30) | `start_door_slot_program_for_character` | File 1 | a door action that no case lists leaves the slot's program as it was and the script then runs from it; the draft's switch has no default, as the original's seems not to (not checked in the assembly). File 1 only. |
 | [`game/rooms/door_slot_motion_f2.c:90`](../src/game/rooms/door_slot_motion_f2.c#L90) | `start_door_slot_program_from_zone` | File 2 | for any other kind of zone the original does not stop; it goes on with whatever the model and set registers held (this draft returns instead). File 2 only. |
+| [`game/rooms/model_curve_while_room_f2.c:10`](../src/game/rooms/model_curve_while_room_f2.c#L10) | `ModelTask_MoveByCurvesHere` | File 2 | the matrix is set, and the time goes on, once for each curve instead of once a frame. File 2 only. |
 | [`game/rooms/objects/grid_setup_and_placement.c:156`](../src/game/rooms/objects/grid_setup_and_placement.c#L156) | `Grid_New` | both | it returns nothing when the loop finds no free one. File 1 only. |
 | [`game/rooms/objects/objects_f1.c:236`](../src/game/rooms/objects/objects_f1.c#L236) | `Grid_ExitHalfHeight` | File 1 | id is unsigned, so this never catches the 0xFF of "no object found"; entry 0x1F is used instead. |
 | [`game/rooms/objects/objects_f2.c:75`](../src/game/rooms/objects/objects_f2.c#L75) | `Grid_Alloc` | File 2 | nothing is returned when the count is below 15 but no record is free. |

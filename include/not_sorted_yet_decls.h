@@ -15,6 +15,6 @@ extern s32 D_003639A0[]; /* [0]: lights */
 extern s32 D_0036399C[];
 extern s32 D_003639A4[];
 void Material_AnimateFrames(DrawObjFull *p);
-void func_00547680(Obj250L *p);
+void RoomLight_SetColours(Obj250L *p);
 
 #endif

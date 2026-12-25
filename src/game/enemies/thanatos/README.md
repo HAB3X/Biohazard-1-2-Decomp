@@ -174,6 +174,14 @@ Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 | `Enemy41_TurnHeadToTarget` | Enemy type 41: turns its head to its target, no more than 0x380 a frame and not when the target is hidden or behind a wall, hardly wanted, or while its motion ... |
 | `Enemy41_TurnHeadToTargetB` | The second kind of enemy type 41: as Enemy41_TurnHeadToTarget |
 
+### [thanatos_update_f2.c](thanatos_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_UpdateB` | Runs one frame: its target and how far it is, a hit it takes, the action, its movement, its sounds and its head, and what the others are told |
+
 ### [thanatos_walk_to_door.c](thanatos_walk_to_door.c)
 
 | Function | What it does |

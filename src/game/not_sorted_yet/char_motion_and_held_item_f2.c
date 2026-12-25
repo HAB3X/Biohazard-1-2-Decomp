@@ -157,14 +157,14 @@ void func_005A39E0(Thing *t) {
     case 1:
         switch (t->act[1]) {
         case 0xBA:
-            func_005A36D0(t);
+            Char_PlaceOnHoldingEnemy(t);
             break;
         }
         break;
     case 4:
         switch (t->act[1]) {
         case 9:
-            func_005A36D0(t);
+            Char_PlaceOnHoldingEnemy(t);
             break;
         }
         break;

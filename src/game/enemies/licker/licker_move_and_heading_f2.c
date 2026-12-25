@@ -124,7 +124,7 @@ void Licker_ChaseWalkStep(Thing *t) {
         } else if (t->targetDist < 130.0f) {
             Licker_ChooseNextAction(t);
         } else {
-            if (func_005FE090(t) == 0) {
+            if (Licker_SteerOffSurface(t) == 0) {
                 t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, ((Licker *)t)->route) - t->rot[1], t->turnSpeed);
                 Enemy_UpdateChaseGoal(t, 1);
             }
@@ -163,7 +163,7 @@ void Licker_ChaseRunStep(Thing *t) {
         } else if (t->targetDist < 130.0f) {
             Licker_ChooseNextAction(t);
         } else {
-            if (func_005FE090(t) == 0) {
+            if (Licker_SteerOffSurface(t) == 0) {
                 t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, ((Licker *)t)->route) - t->rot[1], t->turnSpeed2);
                 Enemy_UpdateChaseGoal(t, 1);
             }

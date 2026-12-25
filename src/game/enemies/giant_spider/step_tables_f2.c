@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_0073E030[5] = {
-    func_006ACEC0,
+    GiantSpider_StartF2,
     GiantSpider_Move,
     GiantSpider_Attack,
     GiantSpider_Hurt,

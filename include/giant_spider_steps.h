@@ -43,7 +43,7 @@ void initialize_actor_6cf0c0_alignment_material_and_status_candidate(Thing *t);
 #else
 
 /* Actions. */
-void func_006ACEC0(Thing *t);
+void GiantSpider_StartF2();
 #endif
 
 /* Hurt. */

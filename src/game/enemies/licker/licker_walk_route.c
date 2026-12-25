@@ -17,7 +17,7 @@
 #ifdef VERSION_F2
 #define Licker_SetMotion \
     Licker_SetMotionF2
-s8 func_005FE090(Thing *t);   /* File 2's version of the steering below */
+s8 Licker_SteerOffSurface();   /* File 2's version of the steering below */
 #endif
 
 
@@ -57,7 +57,7 @@ void Licker_WalkRouteStep(Thing *t) {
             }
 #ifdef VERSION_F2
             /* File 2 does not steer in the frame it reacts to a target */
-            else if (func_005FE090(t) == 0) {
+            else if (Licker_SteerOffSurface(t) == 0) {
 #else
             if (steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(t) == 0) {
 #endif

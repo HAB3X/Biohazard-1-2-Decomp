@@ -62,7 +62,7 @@ void (*D_007186C0[8])() = {
 };
 
 void (*D_007186E0[8])() = {
-    func_0058BA50, func_0058BB30, func_0058BCD0, Enemy16_StepChase, func_0058BF60,
+    func_0058BA50, func_0058BB30, func_0058BCD0, Enemy16_StepChase, Enemy16_StepTurnRound,
     Enemy_StepSubmerge, func_0058C310, func_0058C3C0,
 };
 
@@ -170,7 +170,7 @@ u32 D_0071A090[4] = {
 u32 D_0071A1E0[8] = {
     0x005B8520U, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_RecoilAndFlyOff,
                   (u32)Crow_DiveAndLand,
-    (u32)Crow_DiveAndLand, (u32)func_005B8B20, (u32)func_005B8C80,
+    (u32)Crow_DiveAndLand, (u32)func_005B8B20, (u32)Crow_DropToFloorF2,
 };
 
 u32 D_0071A200[4] = {
@@ -199,7 +199,7 @@ u32 D_0071ABB0[12] = {
 u32 D_006D8B30[8] = {
     (u32)func_005C6CD0,
     (u32)Char_StartItemStep2F,
-    (u32)func_005C6DD0, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
+    (u32)Item_UsePickedSlot, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
     (u32)Item_UseAtSpotWithServer,
     (u32)func_005C8220,
 };
@@ -371,12 +371,12 @@ u32 D_0071FFB0[20] = {
     (u32)Char_StepAimTurnNeg, (u32)Char_StepAimTurnPos, (u32)Char_StepShotEnd, (u32)Char_StepAimMotion,
     (u32)Char_StepAimBlend, (u32)Char_StepAimAtTarget, (u32)func_006502D0, (u32)Char_StepBurstFire,
     (u32)func_00650B80, (u32)Char_StepStyleShotF2, (u32)Player_DuckOrCrouchReact, (u32)Player_DuckOrCrouchReact,
-    (u32)actor_action_two_step11, (u32)func_006502D0, (u32)func_006516C0,
+    (u32)actor_action_two_step11, (u32)func_006502D0, (u32)Char_StepWaitForTouchF2,
 };
 
 u32 f2_D_00720000[36] = {
-    (u32)func_006516C0,
-    (u32)func_00652080,
+    (u32)Char_StepWaitForTouchF2,
+    (u32)Char_StepSixShotsF2,
     0x006408A0U,
     0x006408A0U,
     0x006408A0U,
@@ -959,7 +959,7 @@ u32 D_00740980[36] = {
 u32 D_006FFEB0[8] = {
     (u32)func_005C6CD0,
     (u32)Char_StartItemStep2F,
-    (u32)func_005C6DD0, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
+    (u32)Item_UsePickedSlot, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
     (u32)Item_UseAtSpotWithServer, 0x00000000U,
 };
 
@@ -1441,16 +1441,16 @@ void (*D_0074DE40[24])() = {
     func_006DF220,
     Job_ShowCameraWithTwoSounds,
     func_006DF8C0,
-    func_006DFFC0,
+    Job_AskThenSetFlag,
     func_006E0340,
     Job_RaiseModelWithCamera,
     Job_ShowCameraForASecond,
     func_006E0C20,
     Job_SwapRoomModels,
     Job_HoldPlayerWithCamera,
-    func_006E14B0,
+    Job_ShowModelsTurnAndMove,
     Job_RunCountdownPuzzle,
-    func_006E3600,
+    Job_RaiseModelAsEventRuns,
     Job_ShowDoorBlowsB,
     func_006E3B50,
     Job_TurnTwoModelsUntilRoll,
@@ -1502,7 +1502,7 @@ u32 D_0074EC50[24] = {
 
 void (*D_0074ECB0[8])() = {
     func_006F5A60, Crow_ThreePartMotion, Crow_ThreePartMotion, Enemy_StepLunge, Crow_DiveAndLand2,
-    Crow_DiveAndLand2, Enemy_ThreePartMotion, func_006F61C0,
+    Crow_DiveAndLand2, Enemy_ThreePartMotion, Crow_DropToFloorCopyF2,
 };
 
 void (*D_0074ECD0[4])() = {
@@ -1511,7 +1511,7 @@ void (*D_0074ECD0[4])() = {
 
 void (*D_0074EE20[20])() = {
     func_006FA250, Job_AskWithCameraOnce, Job_ShowCameraUntilFlag, func_006FADD0, func_006FB020,
-    func_006FB080, func_006FB410, Job_AskWithCameraAndLine, func_006FB9F0, func_006FBAE0,
+    Job_AskToUseItemHere, func_006FB410, Job_AskWithCameraAndLine, func_006FB9F0, func_006FBAE0,
     Job_PlayTwoChanceSounds, PoseJob_Run, Job_TurnToNextFlag, Job_AskWithCamera,
     Job_FlickerModelByFlag, Job_RunFourDigitLock, Job_AlternateTwoSounds, func_006FCFF0, tick_message64_then_flag60,
     Job_SpawnFourEffects,
@@ -1688,11 +1688,11 @@ void (*D_0074FF70[4])() = {
 };
 
 void (*D_0074FF80[4])() = {
-    func_006FF7F0, func_006FFD50, func_007000E0, NULL,
+    func_006FF7F0, Enemy41_StepChase, func_007000E0, NULL,
 };
 
 void (*D_0074FF90[8])() = {
-    func_006FF250, func_006FF250, func_006FF250, func_006FF250, func_006FF250,
+    Enemy41_StepAttack, Enemy41_StepAttack, Enemy41_StepAttack, Enemy41_StepAttack, Enemy41_StepAttack,
     NULL, NULL, NULL,
 };
 
@@ -1720,11 +1720,11 @@ void (*D_00750150[4])() = {
 };
 
 void (*D_00750160[4])() = {
-    func_007056D0, func_00705BD0, func_00705BD0, NULL,
+    func_007056D0, Enemy41_StepChaseB, Enemy41_StepChaseB, NULL,
 };
 
 void (*D_00750170[8])() = {
-    func_00705080, func_00705080, func_00705080, func_00705080, func_00705080,
+    Enemy41_StepAttackB, Enemy41_StepAttackB, Enemy41_StepAttackB, Enemy41_StepAttackB, Enemy41_StepAttackB,
     func_00705370, NULL, NULL,
 };
 
@@ -1738,7 +1738,7 @@ void (*D_007501B0[4])() = {
 };
 
 void (*D_007502E0[8])() = {
-    Enemy_StartOnType44, Actor_PlayThenHide, func_00709870, func_00709BF0, func_00709C00,
+    Enemy_StartOnType44, Actor_PlayThenHide, Enemy44_StepShrinkAndGrow, func_00709BF0, func_00709C00,
     NULL, NULL, NULL,
 };
 
@@ -1748,7 +1748,7 @@ void (*D_00750340[8])() = {
 };
 
 void (*D_007507D0[8])() = {
-    Enemy44_Start, Enemy_RunStepAndCountDown, func_0070C740, func_0070D200, func_0070D230,
+    Enemy44_Start, Enemy_RunStepAndCountDown, func_0070C740, func_0070D200, Enemy44_RunHurtAction,
     NULL, NULL, NULL,
 };
 
@@ -1759,11 +1759,11 @@ void (*D_007507F0[12])() = {
 };
 
 u32 D_00750820[4] = {
-    0x0070C7D0U, (u32)Enemy44_StepGrabMotion, (u32)func_0070CA10, (u32)func_0070CD70,
+    0x0070C7D0U, (u32)Enemy44_StepGrabMotion, (u32)Enemy44_StepHoldTarget, (u32)func_0070CD70,
 };
 
 u32 D_00750830[4] = {
-    0x0070D2D0U, (u32)Enemy_StepGetUpAgain, (u32)func_0070D670, 0x00000000U,
+    0x0070D2D0U, (u32)Enemy_StepGetUpAgain, (u32)Enemy44_StepDie, 0x00000000U,
 };
 
 void (*D_00750AF0[16])() = {
@@ -1829,10 +1829,6 @@ u32 D_00751610[12] = {
 
 u32 D_00751770[8] = {
     0x00589C5CU, 0x00589CECU, 0x00589D7CU, 0x00589E44U, 0x00589F04U, 0x00589FC4U, 0x00589FD8U, 0x0058A068U,
-};
-
-u32 D_007517D0[8] = {
-    0x0058BF98U, 0x0058C034U, 0x0058C0C0U, 0x0058C158U, 0x0058C188U, 0x0058C220U, 0x00000000U, 0x00000000U,
 };
 
 u32 D_00751830[12] = {
@@ -1904,11 +1900,6 @@ u32 D_007528F0[8] = {
     0x005E4B28U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U,
 };
 
-u32 D_00752910[12] = {
-    0x005E836CU, 0x005E86ACU, 0x005E8708U, 0x005E8748U, 0x005E8778U, 0x005E87FCU, 0x005E8840U, 0x005E8874U,
-    0x005E88A4U, 0x005E8924U, 0x005E8950U, 0x00000000U,
-};
-
 /* The table at 0x00752960 is the jump table of AlphaHunter_AppearAfterDelay, built from C. */
 
 u32 D_00752C40[8] = {
@@ -1957,10 +1948,6 @@ u32 D_00753040[12] = {
     0x0060F4F0U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00753090[8] = {
-    0x00612D8CU, 0x00612D74U, 0x00612D74U, 0x00612DC4U, 0x00612D24U, 0x00612DACU, 0x00000000U, 0x00000000U,
-};
-
 u32 D_007531B0[8] = {
     0x006293E8U, 0x006292E4U, 0x006292F4U, 0x0062936CU, 0x00629384U, 0x00629390U, 0x006293D4U, 0x00629300U,
 };
@@ -1991,11 +1978,6 @@ u32 D_00753520[24] = {
     0x00650D58U, 0x00650D84U, 0x00650E5CU, 0x00650E8CU, 0x00650EC8U, 0x00650F94U, 0x00651010U, 0x0065104CU,
     0x00651118U, 0x00651148U, 0x00651184U, 0x006511E4U, 0x00650E5CU, 0x00650F94U, 0x00651118U, 0x00651270U,
     0x00651270U, 0x00651270U, 0x00651270U, 0x00651270U, 0x00651214U, 0x00651248U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00753580[12] = {
-    0x0065175CU, 0x006517A4U, 0x006517ECU, 0x006517ECU, 0x00651968U, 0x006517ECU, 0x00651A40U, 0x00651A40U,
-    0x00651A40U, 0x00651A40U, 0x0065199CU, 0x006519D0U,
 };
 
 u32 D_007536C0[12] = {
@@ -2042,14 +2024,6 @@ u32 D_007553D0[8] = {
     0x006DF954U, 0x006DFA40U, 0x006DFAACU, 0x006DFACCU, 0x006DFB7CU, 0x006DFC14U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_007553F0[8] = {
-    0x006E156CU, 0x006E15F4U, 0x006E166CU, 0x006E16C0U, 0x006E172CU, 0x006E1754U, 0x006E17D8U, 0x00000000U,
-};
-
-u32 D_00755440[8] = {
-    0x006E36CCU, 0x006E3740U, 0x006E3780U, 0x006E3800U, 0x006E3828U, 0x006E38A0U, 0x00000000U, 0x00000000U,
-};
-
 u32 D_00755460[8] = {
     0x006E6660U, 0x006E66FCU, 0x006E6764U, 0x006E68C4U, 0x006E6984U, 0x006E69A0U, 0x00000000U, 0x00000000U,
 };
@@ -2069,17 +2043,8 @@ u32 D_00755480[92] = {
     0x006E88F8U, 0x006E8908U, 0x006E8918U, 0x00000000U,
 };
 
-u32 D_00755650[16] = {
-    0x006F846CU, 0x006F8484U, 0x006F849CU, 0x006F8558U, 0x006F8568U, 0x006F8578U, 0x006F8588U, 0x006F8718U,
-    0x006F8718U, 0x006F8718U, 0x006F8598U, 0x006F85A8U, 0x006F85B8U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
 u32 D_00755690[8] = {
     0x006FA2E8U, 0x006FA3DCU, 0x006FA44CU, 0x006FA46CU, 0x006FA530U, 0x006FA5B8U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_007556B0[8] = {
-    0x006FB104U, 0x006FB224U, 0x006FB274U, 0x006FB29CU, 0x006FB30CU, 0x006FB34CU, 0x00000000U, 0x00000000U,
 };
 
 u32 D_007556D0[8] = {
@@ -2088,10 +2053,6 @@ u32 D_007556D0[8] = {
 
 u32 D_00755710[8] = {
     0x00707D78U, 0x00707D18U, 0x00707C9CU, 0x00707C9CU, 0x00707C9CU, 0x00707CD8U, 0x00707CD8U, 0x00000000U,
-};
-
-u32 D_00755730[8] = {
-    0x0070CA5CU, 0x0070CB04U, 0x0070CB5CU, 0x0070CC40U, 0x0070CCD8U, 0x0070CD08U, 0x00000000U, 0x00000000U,
 };
 
 u32 D_00755810[8] = {

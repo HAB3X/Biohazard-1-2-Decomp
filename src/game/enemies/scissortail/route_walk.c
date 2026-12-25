@@ -7,9 +7,9 @@
 /* File 2's scissortail has its own routines for these three steps. */
 s32 Enemy_LookForTarget(Thing *t);
 void reroll_actor_step(Thing *t);
-void func_0062FA30(Thing *t);
+void Scissortail_SteerOffSurface();
 #define Scissortail_StartIdle reroll_actor_step
-#define func_0062A8A0 func_0062FA30
+#define func_0062A8A0 Scissortail_SteerOffSurface
 #endif
 
 /* Walks along the scissortail's route in motion 8, steering toward the next route node or switching to step 3 on a wall

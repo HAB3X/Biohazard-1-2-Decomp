@@ -116,6 +116,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepToSpotAndPlay` | Motion kind 0x33: goes to the spot of a door or thing and plays the motion of the action, the second set for a condition of 2 |
 | `Char_StartPickUpItem` | Starts picking an item up, by hand height or from another's hands |
 
+### [char_hang_on_enemy_f2.c](char_hang_on_enemy_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_PlaceOnHoldingEnemy` | Puts a character where the enemy that holds it carries it: on another part, and another way from it, for each player |
+
 ### [char_hits_bleeding_and_head_turn_f2.c](char_hits_bleeding_and_head_turn_f2.c)
 
 **File 2 only.**
@@ -127,6 +135,32 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_UpdateBleedPoison` | Updates bleeding, poison and what a room does to a character: they take health now and then, and poison ends by itself |
 | `Char_TurnHead` | Turns the head bone by the angles, a step a frame, within limits that are wider upwards for character 5 (Alyssa) |
 | `classify_actor_action_A2` | What a request for a new action does to steps 0xA2, 0xA3 and 0xAD: 3 it is refused, 1 it is taken, 0 it is about something else |
+
+### [char_hold_fire_step_f2.c](char_hold_fire_step_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepHoldFire` | While a weapon of hold style 9 is fired: stops when it is empty or the button is let go, and sets an event flag when enemies of two types were close for long ... |
+
+### [char_leave_shoulder_f2.c](char_leave_shoulder_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StandUp` | Has the character stand again |
+| `Char_StepComeOffShoulder` | Comes down from the shoulder of the one who carried it, with some health when it had none, and stands |
+
+### [char_pick_near_enemy_f2.c](char_pick_near_enemy_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_GetMiddle` | Where an enemy's middle is: its part of that name, or its own place |
+| `Char_PickEnemyInReach` | The nearest enemy within `range` that the character sees, near enough in height and to the front, and keeps its set; NULL when there is none |
 
 ### [char_place_at_door_f2.c](char_place_at_door_f2.c)
 
@@ -837,11 +871,11 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Enemy_StartMotionF2` | Starts motion id of the thing's kind on each layer of its bank that is not marked (byte 0x1FF of the layer), each at its start frame; a marked layer is only ... |
 | `func_0058B9D0` | Tracks the actor's target, picks a new one in the chase substates and runs the handler for its current substate |
 | `func_0058BA50` | Starts motion 0, then moves the actor on when the animation ends or reacts to a target, with a sound for some actors |
-| `func_0058BCD0` | Plays motion 0 until the actor's timer runs out, then runs func_0058D2D0 |
+| `func_0058BCD0` | Plays motion 0 until the actor's timer runs out, then runs Enemy16_ChooseStep |
 | `Enemy_StepSubmerge` | Starts motion 8 with the actor 108 below the height at 0x184, then runs its next step when the animation ends |
 | `func_0058C310` | Starts motion 7 with the actor 108 below the height at 0x184, then runs its next step when the animation ends |
 | `func_0058CFA0` | Action 3 (hurt): cannot be hit once its health is gone, raises the hurt flag of its set and runs the step from jtbl_249798 (func_0058D000, func_0058D080) |
-| `func_0058D000` | Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to func_0058D2D0 when it ends |
+| `func_0058D000` | Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to Enemy16_ChooseStep when it ends |
 | `func_0058C570` | Action 2: runs its step from D_00718700 (func_0058C590, Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget, Enemy16_StepLungeToBank, Enemy16_StepBiteHeldTarget) |
 | `func_0058C590` | Step 0 of action 2: plays motion 9 with two sounds and hides part 0 meanwhile, then comes up out of the water (158 below the water line) with motion 2, ... |
 | `func_0058D080` | Starts motion 0xF with the actor flagged, then moves it to action 4 when the animation ends |

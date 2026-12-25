@@ -181,7 +181,7 @@ void Caterpillar_StepStunned(ActorF2 *o) {
     case 4:
         Actor_AdvanceMotionTracks(o, 1.0f);
         if (o->unk1F1 & 0x40) {
-            func_0069E9E0(o, 0);
+            Caterpillar_ChooseNextF2(o, 0);
         }
         break;
     }

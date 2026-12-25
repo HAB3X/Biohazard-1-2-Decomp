@@ -54,7 +54,7 @@ void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start, f
 s16 Geom_HeadingTo();
 s16 S16_ClampAbs(s16 v, s16 lim);
 void Char_StartMotionIfNew(DrawObjFull *, s32, f32);
-void func_0058D2D0();
+void Enemy16_ChooseStep();
 void func_0058DBF0();
 void Enemy_UpdateChaseGoal();
 void Enemy16_SetStepTimer(ActorF2 *o);

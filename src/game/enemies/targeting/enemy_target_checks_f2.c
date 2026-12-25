@@ -83,7 +83,7 @@ void Enemy_ScoreNpcTargets(ActorF2 *o, f32 far, u32 view, f32 near, f32 *bone) {
 
 /* Takes an alpha hunter or an enemy of type 41 that it sees, or that is near enough, as its target.
    File 2 only. */
-void Enemy_LookForRival(ActorF2 *o, f32 unused, f32 near) {
+void Enemy_LookForRival(ActorF2 *o, f32 unused, u32 unused2, f32 near, f32 *unused3) {
     ActorF2 *e = gEnemyList;
     s32 hit;
     f32 d;

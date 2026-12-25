@@ -21,7 +21,7 @@ void Char_StepStruckF2();
 void Effect_UpdateSimple(Obj250L *e);
 void Job_FinishPose(Job *j, void *a);
 extern char D_00751880[];
-void func_005A36D0(Thing *t);
+void Char_PlaceOnHoldingEnemy();
 void Actor_BlendTracks(DrawObjFull *o, u16 layer, f32 w, f32 inv);
 void Item_FollowBoneBasis(DrawObjFull *o, void *fx, s32 bone);
 void Actor_RunMotionEvents(DrawObjFull *o, f32 speed);

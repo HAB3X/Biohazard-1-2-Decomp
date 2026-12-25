@@ -106,7 +106,7 @@ game	00546EB0	74	Room_StartTextureEffects	C	620BE0
 game	00546FE0	51	Room_StartColourEffects	C	620BE0
 game	005470B0	288	RoomLight_UpdateEffect	C	55FBF0 5906C0 55FB20
 game	00547530	84	Material_AnimateFrames	C	
-game	00547680	207	func_00547680	left	55FBF0
+game	00547680	207	RoomLight_SetColours	left	55FBF0
 game	005479C0	17	Room_StartEffectSet	C	558620 55D6D0
 game	00547A10	14	Effects_EndFlaggedEffects	C	
 game	00547A50	8	Effect_RunStepByType	C	
@@ -2227,7 +2227,7 @@ game	00604220	190	Enemy_PickBestPlayer	C	604690 5794A0
 game	00604520	92	Enemy_PickNpcTarget	C	634640 579870
 game	00604690	48	Enemy_CanTargetPlayer	C	634640 636F60
 game	00604750	69	Enemy_UpdatePlayerInterest	C	688C10 604870
-game	00604870	305	func_00604870	left	634640 5794A0 6054B0 604D40 579870
+game	00604870	305	Enemy_ScoreAll	left	634640 5794A0 6054B0 604D40 579870
 game	00604D40	228	Enemy_ScoreTargetInView	C	5794A0 5797A0 636F60 602F10 605140 6054B0
 game	006050D0	26	Enemy_ForgetTargets	C	
 game	00605140	211	func_00605140	left	605490
@@ -3646,7 +3646,7 @@ game	006826A0	42	interpolate_key_pairs_and_mark_end	C
 game	00682750	41	func_00682750	C	
 game	00682800	2	Overlay_EmptyStub	C	
 game	00682810	297	Switch_RunAnimation	left	683D50
-game	00682CC0	192	set_door_slot_pose_from_first_key	left	
+game	00682CC0	192	Door_PlaceModelByFirstKeys	left	
 game	00682FC0	257	start_door_slot_program_for_character	left	551600 5A79E0
 game	006833D0	109	start_door_slot_program_from_zone	C	551820 5A79E0
 game	00683590	100	Switch_SetUpFromZone	C	551820 5A79E0

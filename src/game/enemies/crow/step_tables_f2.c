@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_0071A160[11] = {
-    func_005B5900,
+    Crow_StartF2,
     Enemy_StepWithInterest10,
     Crow_AttackF2,
     Crow_RunHurtAction,

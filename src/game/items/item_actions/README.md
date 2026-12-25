@@ -112,6 +112,14 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 |---|---|
 | `Job_StepStoryFlagQuestion` | Shows the question until the player answers: yes sets the story flag, no shows the "nothing happened" line; either way our player is released |
 
+### [item_use_selected_f2.c](item_use_selected_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_UsePickedSlot` | Uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to it first |
+
 ### [use_at_spot_and_swing_f2.c](use_at_spot_and_swing_f2.c)
 
 **File 2 only.**

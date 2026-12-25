@@ -156,7 +156,7 @@ void func_00608D70(DrawObjFull *o);
 void Char_ShoulderPartner(DrawObjFull *o);
 void Char_StepReleasePair(DrawObjFull *o);
 void func_006098B0(DrawObjFull *o);
-void func_00609F20(DrawObjFull *o);
+void Char_StepComeOffShoulder();
 void Char_HoldAtGrid(DrawObjFull *o);
 void Char_StepTakeHoldToPush(DrawObjFull *o);
 void Char_PushGridWithSound(DrawObjFull *o);

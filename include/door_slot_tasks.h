@@ -145,7 +145,7 @@ void task_swing_door_slot(DoorCurveTask *t);
 void task_slide_door_slot_along_z(DoorCurveTask *t);
 void task_slide_door_slot_along_z(DoorCurveTask *t);
 void task_slide_door_slot_in_two_moves(DoorSlideTask *t);
-void set_door_slot_pose_from_first_key(DoorSlot *t);
+void Door_PlaceModelByFirstKeys(DoorSlot *t);
 void start_door_slot_program_for_character(Character *o, s8 model);
 void start_door_slot_program_from_zone(u8 id);
 

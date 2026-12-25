@@ -59,7 +59,7 @@ void Scissortail_SetAction();
 void Quat_FromDirections();
 void Enemy_RunHitReaction();
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-void func_0069E9E0();
+void Caterpillar_ChooseNextF2();
 s32 Enemy_IsRunHere();
 s32 func_006D0CA0();
 s32 Thanatos_PickRoomNode();

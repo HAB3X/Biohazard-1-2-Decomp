@@ -205,8 +205,8 @@ void Enemy_StepFollowRoute(ActorD *a) {
 }
 
 /* Enemy_StepFollowRoute's walk step for another enemy: step 0 starts motion 1 (unless it is already playing) and sets
-   its route goal; step 1 hands over to Enemy_ResetToIdle when the timer at 0xE runs out, or to func_0058D2D0 once a
-   target is picked (with sound 4 or 5 when it stands), and otherwise turns toward the goal at 0xC60.
+   its route goal; step 1 hands over to Enemy_ResetToIdle when the timer at 0xE runs out, or to Enemy16_ChooseStep
+   once a target is picked (with sound 4 or 5 when it stands), and otherwise turns toward the goal at 0xC60.
    File 2 only. */
 void func_0058BB30(ActorD *a) {
     s16 left;
@@ -230,7 +230,7 @@ void func_0058BB30(ActorD *a) {
         if (left <= 0) {
             Enemy_ResetToIdle((Thing *)a);
         } else if (Enemy_PickTarget(a, 0xFA) != 0) {
-            func_0058D2D0((Thing *)a);
+            Enemy16_ChooseStep((Thing *)a);
             if (a->unkBB8.byte[3] == 0) {
                 request_spatial_actor_sound_bank12((DrawObjFull *)a, (random_number(1) & 1) + 4, 0);
             }

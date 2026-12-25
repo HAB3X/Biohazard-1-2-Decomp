@@ -60,7 +60,7 @@ void RegisLicker_Update(Thing *t);
 void GammaHunter_UpdateF2();
 void func_00666FE0(Thing *t);
 void Enemy30_UpdateF2(ActorD *a);
-void func_005D4540(Thing *t);
+void Enemy32_Update();
 void func_006985B0(Thing *t);
 void Enemy_RunFrameByAction(Thing *t);
 void Enemy35_Update();

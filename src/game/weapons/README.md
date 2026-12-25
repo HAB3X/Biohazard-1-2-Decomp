@@ -60,6 +60,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [repeat_shot_f2.c](repeat_shot_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_LowerWeapon` | Has the character stand again with its weapon down |
+| `Char_PickAimHeight` | Picks the row of motions for the aim's height: up, level or down |
+| `Char_GetLastFrame` | The frame at which the motion before the last one may end |
+| `Char_StepSixShotsF2` | Action 2: fires again and again, up to six times, with a motion between two shots, and stops when the weapon meets something or the last one is out |
+| `Char_StepWaitForTouchF2` | Action 1: holds a pose until something touches the character; then it goes to action 2, step 0x24, or, when that is too early, plays one more motion and stands ... |
+
 ### [shot_offsets.c](shot_offsets.c)
 
 ### [weapon_motion_tables_f1.c](weapon_motion_tables_f1.c)

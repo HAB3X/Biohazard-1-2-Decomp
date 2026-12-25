@@ -14,6 +14,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `ScriptedEnemy_Update` | Runs an actor owned by a cutscene: shows it on step 1, switches to action 0x23 when flagged, steps its scripted translation and yaw over moveFrames, and ... |
 
+### [enemy_set_route_walk_f2.c](enemy_set_route_walk_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EnemySet_WalkFixedRoute` | Once in a while: takes a set to the next point of its room, or to the next room of the route when there is none left |
+
 ### [placement.c](placement.c)
 
 | Function | What it does |

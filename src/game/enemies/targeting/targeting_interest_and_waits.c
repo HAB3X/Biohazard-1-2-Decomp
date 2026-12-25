@@ -19,7 +19,7 @@ extern s8 D_0023BF84[4];        /* per player, times t got close */
 void Actor_StartMotionTrack(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
 s32 Session_IsOfflineGame(Thing *t);
 
-/* Runs func_00604870, which works out how well t knows each player (unkBF8). Offline, a zombie (type 1) gets to know
+/* Runs Enemy_ScoreAll, which works out how well t knows each player (unkBF8). Offline, a zombie (type 1) gets to know
    player unkC26 well (4000 or more) three times at most; after that it forgets the player each time.
    Both games. */
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b) {
@@ -29,18 +29,18 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b) {
             if (D_0023BF84[t->targetIndex] >= 3) {
                 t->interest[0][t->targetIndex] = 0;
             } else {
-                func_00604870(t, c, a, d, b);
+                Enemy_ScoreAll(t, c, a, d, b);
                 if (t->interest[0][t->targetIndex] >= 4000) {
                     D_0023BF84[t->targetIndex]++;
                 }
             }
             break;
         default:
-            func_00604870(t, c, a, d, b);
+            Enemy_ScoreAll(t, c, a, d, b);
             break;
         }
     } else {
-        func_00604870(t, c, a, d, b);
+        Enemy_ScoreAll(t, c, a, d, b);
     }
 }
 

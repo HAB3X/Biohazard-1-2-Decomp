@@ -421,7 +421,7 @@ void func_0058BA50(Thing *t) {
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             Enemy_ResetToIdle(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
             if (t->posture == 0) {
                 request_spatial_actor_sound_bank12(t, (random_number(1) & 1) + 4, 0);
             }
@@ -430,7 +430,7 @@ void func_0058BA50(Thing *t) {
     }
 }
 
-/* Plays motion 0 until the actor's timer runs out, then runs func_0058D2D0.
+/* Plays motion 0 until the actor's timer runs out, then runs Enemy16_ChooseStep.
    File 2 only. */
 void func_0058BCD0(Thing *t) {
     switch (t->act[2]) {
@@ -441,7 +441,7 @@ void func_0058BCD0(Thing *t) {
         break;
     case 1:
         if (--t->timer1 <= 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         Actor_AdvanceMotionTracks(t, 1.0f);
         break;
@@ -463,7 +463,7 @@ void Enemy_StepSubmerge(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         break;
     }
@@ -484,7 +484,7 @@ void func_0058C310(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         break;
     }
@@ -501,7 +501,7 @@ void func_0058CFA0(Thing *t) {
     jtbl_249798[t->act[1]](t);
 }
 
-/* Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to func_0058D2D0 when it ends.
+/* Hurt step 0: starts motion 0xE (unless already playing) standing, then hands over to Enemy16_ChooseStep when it ends.
    File 2 only. */
 void func_0058D000(Thing *t) {
     switch (t->act[2]) {
@@ -512,7 +512,7 @@ void func_0058D000(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         break;
     }
@@ -555,7 +555,7 @@ void func_0058C590(Thing *t) {
         break;
     case 3:
         if (--t->timer1 < 0) {
-            func_0058D2D0(t);
+            Enemy16_ChooseStep(t);
         }
         Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]);
         break;
@@ -1637,9 +1637,9 @@ void func_0070BA50(Thing *t) {
         if (func_0070E890(t, 1.0f) > 0) {
             func_0070D990(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
-            func_0070DA60(t);
+            Enemy44_ChooseStep(t);
         } else if (t->params[6] > 0) {
-            func_0070DA60(t);
+            Enemy44_ChooseStep(t);
         }
         break;
     }

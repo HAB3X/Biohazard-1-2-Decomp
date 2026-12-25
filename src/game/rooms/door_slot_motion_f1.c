@@ -272,7 +272,7 @@ void task_swing_door_slot(DoorCurveTask *t) {
    slot's matrix is turned, slid or lifted by the curve's value, as the slot's mode says.
    File 1 only. */
 #ifdef NON_MATCHING   /* 206 instructions against 192: the original unrolls the matrix copies (try 8-byte moves) */
-void set_door_slot_pose_from_first_key(DoorSlot *t) {
+void Door_PlaceModelByFirstKeys(DoorSlot *t) {
     DoorCurveKey *key;
     f32 v;
     Mat44 rot;

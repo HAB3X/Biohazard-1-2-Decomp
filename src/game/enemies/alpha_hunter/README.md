@@ -154,6 +154,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `AlphaHunter_HopForward` | Action 1, step 6 |
 
+### [alpha_hunter_knock_back_step_f2.c](alpha_hunter_knock_back_step_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_KnockBackStepF2` | Is thrown on its back or its front, with dust where it comes down, leans with the floor, and then gets up or lies dead |
+
+### [alpha_hunter_lean_f2.c](alpha_hunter_lean_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_LeanWithFloor` | Leans two parts of it with the floor under them, some way each frame, or at once with `snap`; `from` tells which way it lies |
+
 ### [alpha_hunter_motion_f2.c](alpha_hunter_motion_f2.c)
 
 **File 2 only.**

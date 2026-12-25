@@ -52,7 +52,7 @@ ActorDStep jtbl_0071CCC8[3] = {
 ActorDStep jtbl_0071CCE0[6] = {
     func_005E68C0,
     (ActorDStep)Zombie_RunUnhittablePhase,
-    func_005E6D50,
+    Enemy45_StepWalkUpToDoor,
     Enemy45_StepLieAtSpot,
     Enemy45_StepComeBack,
     (ActorDStep)Enemy45_StayDownHidden,
@@ -70,7 +70,7 @@ EnemyStep D_006E4B60[4] = {
 ActorDStep jtbl_0071CD10[4] = {
     dispatch_step_5E77B0,
     Enemy45_GoThroughDoor,
-    func_005E8310,
+    Enemy45_ComeThroughDoor,
     Enemy45_ComeOutOfDoor,
 };
 

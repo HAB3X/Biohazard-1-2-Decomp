@@ -2271,20 +2271,20 @@ f1	game	func_00546210	476	twin	1	f2:game:Item_RunTextTask	0.13	shape 0.07 (125 i
 f1	game	func_00546210	476	twin	2	f1:game:update_item_text_task	0.13	shape 0.07 (131 instructions); calls 0.22; consts 0.55
 f1	game	func_00546210	476	twin	3	f1:game:Job_ReturnPlayerFromZone	0.12	shape 0.16 (122 instructions); calls 0.21
 f1	game	func_00546210	476	other game	1	f2:game:func_0058FA30 (not C)	0.15	shape 0.09 (182 instructions); calls 0.26; consts 0.55
-f1	game	func_00547680	207	MH	1	MH2 mh2-decomp/src/sub_main/quest.c:QuestGoal_ClearAll	0.08	shape 0.16 (16/37 instructions)
-f1	game	func_00547680	207	MH	2	MH1 mh1-xbox/src/main/quest/qstb03.c:Quest_init	0.05	shape 0.09 (57/61 instructions)
-f1	game	func_00547680	207	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ae.c:lb_pl_mv088	0.05	shape 0.09 (209/214 instructions)
-f1	game	func_00547680	207	MH	4	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_FillNames	0.04	shape 0.09 (76/85 instructions)
-f1	game	func_00547680	207	MH	5	MH1 mh1-xbox/src/main/quest/f_quest.c:Quest_start	0.04	shape 0.08 (264/284 instructions)
-f1	game	func_00547680	207	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE8F0.c:func_001AE9B0	0.04	shape 0.09 (44 instructions)
-f1	game	func_00547680	207	Capcom	2	DMC3 dmc3-decomp/src/game/EmShl01.c:func_0030B4C0	0.04	shape 0.09 (156/170 instructions)
-f1	game	func_00547680	207	Capcom	3	DMC3 dmc3-decomp/src/game/camera/CameraMotion.c:func_00210850	0.04	shape 0.09 (76/89 instructions)
-f1	game	func_00547680	207	Capcom	4	DMC3 dmc3-decomp/src/game/Draw.c:func_0027A760	0.04	shape 0.09 (90/101 instructions)
-f1	game	func_00547680	207	Capcom	5	DMC3 dmc3-decomp/src/game/Draw.c:func_0027A900	0.04	shape 0.09 (91/101 instructions)
-f1	game	func_00547680	207	twin	1	f1:game:RoomLight_UpdateEffect	0.28	shape 0.16 (288 instructions); calls 1.00
-f1	game	func_00547680	207	twin	2	f2:game:RoomLight_UpdateEffect	0.28	shape 0.16 (288 instructions); calls 1.00
-f1	game	func_00547680	207	twin	3	f1:game:Effect_UpdateStandard	0.06	shape 0.13 (110 instructions)
-f1	game	func_00547680	207	other game	1	f2:game:func_00547680 (not C)	0.70	shape 1.00 (207 instructions); calls 1.00
+f1	game	RoomLight_SetColours	207	MH	1	MH2 mh2-decomp/src/sub_main/quest.c:QuestGoal_ClearAll	0.08	shape 0.16 (16/37 instructions)
+f1	game	RoomLight_SetColours	207	MH	2	MH1 mh1-xbox/src/main/quest/qstb03.c:Quest_init	0.05	shape 0.09 (57/61 instructions)
+f1	game	RoomLight_SetColours	207	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ae.c:lb_pl_mv088	0.05	shape 0.09 (209/214 instructions)
+f1	game	RoomLight_SetColours	207	MH	4	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_FillNames	0.04	shape 0.09 (76/85 instructions)
+f1	game	RoomLight_SetColours	207	MH	5	MH1 mh1-xbox/src/main/quest/f_quest.c:Quest_start	0.04	shape 0.08 (264/284 instructions)
+f1	game	RoomLight_SetColours	207	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE8F0.c:func_001AE9B0	0.04	shape 0.09 (44 instructions)
+f1	game	RoomLight_SetColours	207	Capcom	2	DMC3 dmc3-decomp/src/game/EmShl01.c:func_0030B4C0	0.04	shape 0.09 (156/170 instructions)
+f1	game	RoomLight_SetColours	207	Capcom	3	DMC3 dmc3-decomp/src/game/camera/CameraMotion.c:func_00210850	0.04	shape 0.09 (76/89 instructions)
+f1	game	RoomLight_SetColours	207	Capcom	4	DMC3 dmc3-decomp/src/game/Draw.c:func_0027A760	0.04	shape 0.09 (90/101 instructions)
+f1	game	RoomLight_SetColours	207	Capcom	5	DMC3 dmc3-decomp/src/game/Draw.c:func_0027A900	0.04	shape 0.09 (91/101 instructions)
+f1	game	RoomLight_SetColours	207	twin	1	f1:game:RoomLight_UpdateEffect	0.28	shape 0.16 (288 instructions); calls 1.00
+f1	game	RoomLight_SetColours	207	twin	2	f2:game:RoomLight_UpdateEffect	0.28	shape 0.16 (288 instructions); calls 1.00
+f1	game	RoomLight_SetColours	207	twin	3	f1:game:Effect_UpdateStandard	0.06	shape 0.13 (110 instructions)
+f1	game	RoomLight_SetColours	207	other game	1	f2:game:RoomLight_SetColours (not C)	0.70	shape 1.00 (207 instructions); calls 1.00
 f1	game	func_00547AA0	208	MH	1	MH1 mh1-xbox/src/lobby/b/lb_vs02.c:lb_npc_item_trans	0.11	shape 0.14 (196/214 instructions); calls 0.18
 f1	game	func_00547AA0	208	MH	2	MH2 mh2-decomp/src/sub_main/sprite_queue.c:Sprite_Queue	0.09	shape 0.19 (493/520 instructions)
 f1	game	func_00547AA0	208	MH	3	MH1 mh1-xbox/src/game/eft/eft22_nm.c:eft22_sao_pos	0.09	shape 0.11 (201/222 instructions); calls 0.18
@@ -2844,20 +2844,20 @@ f1	game	func_00601530	275	twin	1	f1:game:Effect_SpawnThreeAtSpot	0.16	shape 0.06
 f1	game	func_00601530	275	twin	2	f2:game:Effect_UpdateTumblingFragment	0.14	shape 0.09 (107 instructions); calls 0.47
 f1	game	func_00601530	275	twin	3	f1:game:Effect_UpdateTumblingFragment	0.14	shape 0.09 (109 instructions); calls 0.47
 f1	game	func_00601530	275	other game	1	f2:game:func_0060F300 (not C)	0.69	shape 0.97 (276 instructions); calls 1.00
-f1	game	func_00604870	305	MH	1	MH2 mh2-decomp/src/game/ambient_life.c:AmbientLife_SetupSpawner	0.07	shape 0.14 (108/120 instructions)
-f1	game	func_00604870	305	MH	2	MH1 mh1-xbox/src/game/set/set09.c:set09_i00	0.06	shape 0.13 (133/140 instructions)
-f1	game	func_00604870	305	MH	3	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_NextDustKickStep	0.06	shape 0.02 (78/82 instructions); consts 0.55
-f1	game	func_00604870	305	MH	4	MH2 mh2-decomp/src/game/area_objects.c:AreaDrop_RunDrip	0.06	shape 0.06 (318/338 instructions); consts 0.31
-f1	game	func_00604870	305	MH	5	MH2 mh2-decomp/src/lobby/menu_widgets.c:Menu_DrawMailIcon	0.06	shape 0.12 (213/218 instructions)
-f1	game	func_00604870	305	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A4460	0.06	shape 0.12 (84 instructions)
-f1	game	func_00604870	305	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A4880	0.06	shape 0.12 (82 instructions)
-f1	game	func_00604870	305	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A3F10	0.06	shape 0.11 (78 instructions)
-f1	game	func_00604870	305	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A3BD0	0.06	shape 0.11 (80 instructions)
-f1	game	func_00604870	305	Capcom	5	DMC3 dmc3-decomp/src/game/effect/Effect.c:func_001EEC40	0.05	shape 0.10 (164/166 instructions)
-f1	game	func_00604870	305	twin	1	f2:game:Enemy_ScoreTargetInView	0.19	shape 0.14 (227 instructions); calls 0.41; consts 0.36
-f1	game	func_00604870	305	twin	2	f1:game:Enemy_ScoreTargetInView	0.19	shape 0.14 (228 instructions); calls 0.41; consts 0.36
-f1	game	func_00604870	305	twin	3	f2:game:Npc_MayInteractWith	0.14	shape 0.07 (124 instructions); calls 0.53
-f1	game	func_00604870	305	other game	1	f2:game:func_00612FE0 (not C)	0.35	shape 0.38 (101 instructions); calls 0.81
+f1	game	Enemy_ScoreAll	305	MH	1	MH2 mh2-decomp/src/game/ambient_life.c:AmbientLife_SetupSpawner	0.07	shape 0.14 (108/120 instructions)
+f1	game	Enemy_ScoreAll	305	MH	2	MH1 mh1-xbox/src/game/set/set09.c:set09_i00	0.06	shape 0.13 (133/140 instructions)
+f1	game	Enemy_ScoreAll	305	MH	3	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_NextDustKickStep	0.06	shape 0.02 (78/82 instructions); consts 0.55
+f1	game	Enemy_ScoreAll	305	MH	4	MH2 mh2-decomp/src/game/area_objects.c:AreaDrop_RunDrip	0.06	shape 0.06 (318/338 instructions); consts 0.31
+f1	game	Enemy_ScoreAll	305	MH	5	MH2 mh2-decomp/src/lobby/menu_widgets.c:Menu_DrawMailIcon	0.06	shape 0.12 (213/218 instructions)
+f1	game	Enemy_ScoreAll	305	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A4460	0.06	shape 0.12 (84 instructions)
+f1	game	Enemy_ScoreAll	305	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A4880	0.06	shape 0.12 (82 instructions)
+f1	game	Enemy_ScoreAll	305	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A3F10	0.06	shape 0.11 (78 instructions)
+f1	game	Enemy_ScoreAll	305	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_001A3BD0	0.06	shape 0.11 (80 instructions)
+f1	game	Enemy_ScoreAll	305	Capcom	5	DMC3 dmc3-decomp/src/game/effect/Effect.c:func_001EEC40	0.05	shape 0.10 (164/166 instructions)
+f1	game	Enemy_ScoreAll	305	twin	1	f2:game:Enemy_ScoreTargetInView	0.19	shape 0.14 (227 instructions); calls 0.41; consts 0.36
+f1	game	Enemy_ScoreAll	305	twin	2	f1:game:Enemy_ScoreTargetInView	0.19	shape 0.14 (228 instructions); calls 0.41; consts 0.36
+f1	game	Enemy_ScoreAll	305	twin	3	f2:game:Npc_MayInteractWith	0.14	shape 0.07 (124 instructions); calls 0.53
+f1	game	Enemy_ScoreAll	305	other game	1	f2:game:func_00612FE0 (not C)	0.35	shape 0.38 (101 instructions); calls 0.81
 f1	game	func_00605140	211	MH	1	MH2 mh2-decomp/src/game/bowgun_shot.c:BowgunShot_Deflect	0.10	shape 0.09 (248/263 instructions); consts 0.61
 f1	game	func_00605140	211	MH	2	MH2 mh2-decomp/src/game/attack_objects.c:ItemAttack_Deflect	0.10	shape 0.08 (230/244 instructions); consts 0.61
 f1	game	func_00605140	211	MH	3	MH2 mh2-decomp/src/game/dust_flash_effects.c:MashDebris_Setup	0.09	shape 0.06 (488/518 instructions); consts 0.61
@@ -4576,20 +4576,20 @@ f1	game	service_record_route_substates_waits_point_progress_and_pose_transitions
 f1	game	service_record_route_substates_waits_point_progress_and_pose_transitions	257	twin	2	f2:main:prot_00	0.14	shape 0.09 (659 instructions); consts 1.00
 f1	game	service_record_route_substates_waits_point_progress_and_pose_transitions	257	twin	3	f1:demo:HddInstall_RunPage	0.14	shape 0.08 (526 instructions); consts 1.00
 f1	game	service_record_route_substates_waits_point_progress_and_pose_transitions	257	other game	1	f2:game:func_006B2460 (not C)	0.48	shape 0.54 (297 instructions); calls 0.54; consts 1.00
-f1	game	set_door_slot_pose_from_first_key	192	MH	1	MH1 mh1-xbox/src/main/weapon/weapon.c:SetPartsTrans	0.09	shape 0.04 (90/91 instructions); calls 0.36
-f1	game	set_door_slot_pose_from_first_key	192	MH	2	MH1 mh1-xbox/src/main/cp/cp02.c:RotateX	0.08	shape 0.01 (20 instructions); calls 0.36
-f1	game	set_door_slot_pose_from_first_key	192	MH	3	MH1 mh1-xbox/src/main/cp/cp02.c:RotateY	0.08	shape 0.01 (20 instructions); calls 0.36
-f1	game	set_door_slot_pose_from_first_key	192	MH	4	MH1 mh1-xbox/src/main/cp/cp02.c:RotateZ	0.08	shape 0.01 (20 instructions); calls 0.36
-f1	game	set_door_slot_pose_from_first_key	192	MH	5	MH1 mh1-xbox/src/main/cp/cpmath_nm.c:RotateX	0.08	shape 0.01 (20 instructions); calls 0.36
-f1	game	set_door_slot_pose_from_first_key	192	Capcom	1	DMC3 dmc3-decomp/src/game/AfterImage.c:func_003002D0	0.09	shape 0.17 (20/90 instructions)
-f1	game	set_door_slot_pose_from_first_key	192	Capcom	2	DMC3 dmc3-decomp/src/game/AfterImage.c:func_00300A90	0.08	shape 0.17 (22/80 instructions)
-f1	game	set_door_slot_pose_from_first_key	192	Capcom	3	DMC3 dmc3-decomp/src/game/camera/CameraMotion.c:func_00210850	0.04	shape 0.09 (76/89 instructions)
-f1	game	set_door_slot_pose_from_first_key	192	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00207E90.c:func_002088E0	0.04	shape 0.08 (53/54 instructions)
-f1	game	set_door_slot_pose_from_first_key	192	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em000Shl01.c:func_0036DBC0	0.04	shape 0.08 (91/94 instructions)
-f1	game	set_door_slot_pose_from_first_key	192	twin	1	f1:game:ModelSlot_TurnYByFixedCurve	0.34	shape 0.35 (159 instructions); calls 0.82
-f1	game	set_door_slot_pose_from_first_key	192	twin	2	f1:game:Task_TurnRoomModelByCurve	0.34	shape 0.34 (159 instructions); calls 0.82
-f1	game	set_door_slot_pose_from_first_key	192	twin	3	f1:game:ModelSlot_TurnYByCurve	0.34	shape 0.34 (160 instructions); calls 0.82
-f1	game	set_door_slot_pose_from_first_key	192	other game	1	f2:game:set_door_slot_pose_from_first_key (not C)	1.00	shape 1.00 (192 instructions); calls 1.00; same name
+f1	game	Door_PlaceModelByFirstKeys	192	MH	1	MH1 mh1-xbox/src/main/weapon/weapon.c:SetPartsTrans	0.09	shape 0.04 (90/91 instructions); calls 0.36
+f1	game	Door_PlaceModelByFirstKeys	192	MH	2	MH1 mh1-xbox/src/main/cp/cp02.c:RotateX	0.08	shape 0.01 (20 instructions); calls 0.36
+f1	game	Door_PlaceModelByFirstKeys	192	MH	3	MH1 mh1-xbox/src/main/cp/cp02.c:RotateY	0.08	shape 0.01 (20 instructions); calls 0.36
+f1	game	Door_PlaceModelByFirstKeys	192	MH	4	MH1 mh1-xbox/src/main/cp/cp02.c:RotateZ	0.08	shape 0.01 (20 instructions); calls 0.36
+f1	game	Door_PlaceModelByFirstKeys	192	MH	5	MH1 mh1-xbox/src/main/cp/cpmath_nm.c:RotateX	0.08	shape 0.01 (20 instructions); calls 0.36
+f1	game	Door_PlaceModelByFirstKeys	192	Capcom	1	DMC3 dmc3-decomp/src/game/AfterImage.c:func_003002D0	0.09	shape 0.17 (20/90 instructions)
+f1	game	Door_PlaceModelByFirstKeys	192	Capcom	2	DMC3 dmc3-decomp/src/game/AfterImage.c:func_00300A90	0.08	shape 0.17 (22/80 instructions)
+f1	game	Door_PlaceModelByFirstKeys	192	Capcom	3	DMC3 dmc3-decomp/src/game/camera/CameraMotion.c:func_00210850	0.04	shape 0.09 (76/89 instructions)
+f1	game	Door_PlaceModelByFirstKeys	192	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00207E90.c:func_002088E0	0.04	shape 0.08 (53/54 instructions)
+f1	game	Door_PlaceModelByFirstKeys	192	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em000Shl01.c:func_0036DBC0	0.04	shape 0.08 (91/94 instructions)
+f1	game	Door_PlaceModelByFirstKeys	192	twin	1	f1:game:ModelSlot_TurnYByFixedCurve	0.34	shape 0.35 (159 instructions); calls 0.82
+f1	game	Door_PlaceModelByFirstKeys	192	twin	2	f1:game:Task_TurnRoomModelByCurve	0.34	shape 0.34 (159 instructions); calls 0.82
+f1	game	Door_PlaceModelByFirstKeys	192	twin	3	f1:game:ModelSlot_TurnYByCurve	0.34	shape 0.34 (160 instructions); calls 0.82
+f1	game	Door_PlaceModelByFirstKeys	192	other game	1	f2:game:Door_PlaceModelByFirstKeys (not C)	1.00	shape 1.00 (192 instructions); calls 1.00; same name
 f1	game	solve_two_link_model_constraint	239	MH	1	MH1 mh1-xbox/src/main/cam/cam_nm.c:cam_sub_pchngr	0.10	shape 0.11 (276/305 instructions); calls 0.25
 f1	game	solve_two_link_model_constraint	239	MH	2	MH1 mh1-xbox/src/main/cam/camp.c:cam_sub_pchngr	0.10	shape 0.11 (276/305 instructions); calls 0.25
 f1	game	solve_two_link_model_constraint	239	MH	3	MH1 mh1-xbox/src/main/weapon/weapon3_nm.c:pl_item_trans	0.10	shape 0.10 (865/929 instructions); calls 0.26

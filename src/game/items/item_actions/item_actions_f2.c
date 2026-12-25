@@ -76,7 +76,7 @@ s32 func_005C6CD0(void) {
 }
 
 /* 1 when blocking test 7 applies to the actor, or when the item slot holds item 0x2CF4 and the bit of the actor's room
-   (room + 0x40) is clear in gWorldState; otherwise whatever func_005C6DD0 says.
+   (room + 0x40) is clear in gWorldState; otherwise whatever Item_UsePickedSlot says.
    File 2 only. */
 s32 func_005C8220(ActorD *a, u8 *p) {
     s32 bit;
@@ -90,7 +90,7 @@ s32 func_005C8220(ActorD *a, u8 *p) {
             return 1;
         }
     }
-    return func_005C6DD0(a, p);
+    return Item_UsePickedSlot(a, p);
 }
 
 /* Does nothing for this kind of actor.

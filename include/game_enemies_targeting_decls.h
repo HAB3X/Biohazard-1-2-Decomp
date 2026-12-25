@@ -25,6 +25,6 @@ extern s16 D_006F78D0[8];       /* frame counts to pick from */
 extern s16 D_006F7840[][8];
 extern u8 D_006F7740[4][8][8];
 extern u8 D_006F79E0[];
-void func_00604870(Thing *t, f32 c, s32 a, f32 d, s32 b);
+void Enemy_ScoreAll(Thing *t, f32 c, s32 a, f32 d, s32 b);
 
 #endif

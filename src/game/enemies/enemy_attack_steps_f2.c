@@ -28,7 +28,7 @@ void Enemy16_StepHoldTarget(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         if (who->motionKind != 0xB0) {
-            func_0058D2D0(o);
+            Enemy16_ChooseStep(o);
         } else {
             o->act[2]++;
             o->timer1 = 14 / gFrameStep;

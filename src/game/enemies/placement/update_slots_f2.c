@@ -76,7 +76,7 @@ EnemyStep D_00719220[47] = {
     /* Gamma hunter */ GammaHunter_UpdateF2,
     /* G mutant */ func_00666FE0,
     /* Type 30 */ (EnemyStep)Enemy30_UpdateF2,
-    /* Type 32 */ func_005D4540,
+    /* Type 32 */ Enemy32_Update,
     /* Type 33 */ func_006985B0,
     /* Type 34 */ Enemy_RunFrameByAction,
     /* Type 35 */ Enemy35_Update,

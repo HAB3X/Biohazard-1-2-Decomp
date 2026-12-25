@@ -32,10 +32,10 @@ void Enemy44_StepRouteWalk(ActorF2 *o) {
             if (o->timer1 < 0) {
                 func_0070D990(o);
             } else if (Enemy_PickTarget(o, 0xFA) != 0) {
-                func_0070DA60(o);
+                Enemy44_ChooseStep(o);
             }
         } else if (o->unkBCA > 0) {
-            func_0070DA60(o);
+            Enemy44_ChooseStep(o);
         } else if (gNavNodeCount > 0) {
             Enemy_UpdateRouteGoal(o, 1, o->unkBB5);
             o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF6);
@@ -66,9 +66,9 @@ void Enemy44_StepChase(ActorF2 *o) {
         break;
     case 1:
         if ((--o->timer1 < 0 || o->targetDist < 400.0f) && (s8)func_0070F8F0(o) != 0) {
-            func_0070DA60(o);
+            Enemy44_ChooseStep(o);
         } else if (o->unkBCA > 0) {
-            func_0070DA60(o);
+            Enemy44_ChooseStep(o);
         } else if (o->rootMove[2] > 0.0f && gNavNodeCount > 0) {
             o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF6);
             Enemy_UpdateChaseGoal(o, 1);

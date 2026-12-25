@@ -148,7 +148,7 @@ void Enemy16_StepChase(ActorF2 *o) {
         break;
     case 1:
         if (--o->timer1 < 0 || o->targetDist < 250.0f) {
-            func_0058D2D0(o);
+            Enemy16_ChooseStep(o);
         } else {
             if (gNavNodeCount > 0) {
                 o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);

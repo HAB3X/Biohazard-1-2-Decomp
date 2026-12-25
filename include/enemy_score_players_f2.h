@@ -12,6 +12,6 @@ f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
 void Enemy_DecayInterest(Thing *t, s32 unused, u8 divisorIdx, u8 group, u8 slot);
 void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 c, u32 a, f32 d, f32 *bonePos, u8 group, u8 slot);
 
-void Enemy_ScorePlayers(ActorF2 *o, u32 a, s32 bone, f32 c, f32 d);
+void Enemy_ScorePlayers(ActorF2 *o, u32 a, f32 c, f32 *bone, f32 d);
 
 #endif

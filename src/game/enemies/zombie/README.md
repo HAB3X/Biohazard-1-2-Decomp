@@ -90,6 +90,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy45_StepWalkToDoor` | Walks to the next door of its route, by a nav point when something is in the way, and opens it when it is there |
 | `Zombie_EaseHeadLook` | Eases the head round to the angles in `ang`, a quarter of the way at a time and never past 67 degrees, and turns its bone |
 
+### [type_45_come_through_door_f2.c](type_45_come_through_door_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy45_ComeThroughDoor` | Comes into the room through its door, or at the place the room has for it |
+
 ### [type_45_door_data_f2.c](type_45_door_data_f2.c)
 
 **File 2 only.**
@@ -127,6 +135,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy45_Update` | Updates an enemy of type 45 for one frame: hits, the step of its action, movement, knockbacks and the message of the frame; when its set belongs in another ... |
 | `Enemy45_StepAttackFromAhead` | Goes to the point 50 units ahead of its target and turns round to it while its attack plays |
 | `Enemy45_StepLieAtSpot` | Walks to its spot, turns as it wants and lies down there; then its set's flag says whether it is gone |
+
+### [type_45_walk_to_door_f2.c](type_45_walk_to_door_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy45_StepWalkUpToDoor` | Turns to the door, walks up to it, and goes on to the step that opens it, or gives up |
 
 ### [zombie.c](zombie.c)
 

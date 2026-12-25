@@ -36,7 +36,7 @@ void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend)
 s32 Caterpillar_PickByMotionFrameKind(ActorF2 *a, s32 kind);
 s32 Caterpillar_IsRoomOwner(Thing *t);
 s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node);
-void func_0069E9E0(ActorF2 *a, s32 x);
+void Caterpillar_ChooseNextF2(ActorF2 *a, s32 x);
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 b);
 s8 Nav_NeighbourToward(f32 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);

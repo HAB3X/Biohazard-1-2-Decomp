@@ -96,7 +96,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
     case 0xFF:
         t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, D_24B1DC, t->rot[1]);
         if (t->nextNode == 0xFF) {
-            func_0069E9E0((ActorF2 *)t, 0);
+            Caterpillar_ChooseNextF2((ActorF2 *)t, 0);
             return;
         }
         s->framesChasing = 0;
@@ -127,7 +127,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
                 Actor_ClearTrackRestartMarks((Actor *)t);
                 return;
             }
-            func_0069E9E0((ActorF2 *)t, 0);
+            Caterpillar_ChooseNextF2((ActorF2 *)t, 0);
             return;
         }
         break;

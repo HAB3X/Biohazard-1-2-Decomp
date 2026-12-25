@@ -31,7 +31,7 @@ s8 func_0070E890(Thing *t, f32 speed);
 void Sound_StartFromBank();
 void Enemy44_PickMotion();
 s32 func_0070FA20();
-void func_0070DA60();
+void Enemy44_ChooseStep();
 s32 Enemy_TakeCachedTarget();
 void func_0070DE40();
 /* match: Enemy44_GetTurnTo has no prototype here, as its caller saw it */

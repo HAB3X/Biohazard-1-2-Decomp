@@ -32,7 +32,7 @@ s32 Enemy_IsRunByThisMachine();
 
 s32 Enemy_CanSeeWithin(ActorF2 *o, ActorF2 *who, u32 view, s32 unused, f32 far);
 void Enemy_ScoreNpcTargets(ActorF2 *o, f32 far, u32 view, f32 near, f32 *bone);
-void Enemy_LookForRival(ActorF2 *o, f32 unused, f32 near);
+void Enemy_LookForRival(ActorF2 *o, f32 unused, u32 unused2, f32 near, f32 *unused3);
 s32 Enemy18_ClaimTargetSide(ActorF2 *o);
 u8 Enemy_PickFarthestSeenPlayer(ActorF2 *o);
 

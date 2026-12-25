@@ -22,6 +22,9 @@
 #include "game_not_sorted_yet_decls.h"
 #include "character_common_work_decls.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "actor_f2.h"
+#endif
 
 /* A character's skeleton: its bones by number (0x14 the neck, 0x15 the head); none when [0] is. */
 #define ACTOR_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))
@@ -241,7 +244,7 @@ void Player_PutAwayHandItem(DrawObjFull *o) {
 
 #ifdef VERSION_F2
 u8 *func_0063A6B0(DrawObjFull *o, s32 kind, f32 range);
-s32 func_00632420(DrawObjFull *o, f32 range);
+ActorF2 *Char_PickEnemyInReach(ActorF2 *o, f32 range);
 
 /* Picks what to aim at: the nearest enemy within the weapon's range (its byte 0xA, times 100). For items 0xF to 0x12
    and 0x135 File 2 looks its own way, and keeps the target's kind with bit 7 set (0xFF: none).
@@ -265,7 +268,7 @@ s32 Char_PickAimTarget(DrawObjFull *o) {
             return (s32)t;
         }
     }
-    return func_00632420(o, 100.0f * gWeapons[(u16)o->weaponKind].unk6[4]);
+    return (s32)Char_PickEnemyInReach((ActorF2 *)o, 100.0f * gWeapons[(u16)o->weaponKind].unk6[4]);
 }
 #else
 /* Picks what to aim at: the nearest enemy within the weapon's range (its byte 0xA, times 100).

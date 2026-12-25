@@ -35,7 +35,7 @@ s32 Npc_GetLifeStatus(Npc *n);
 s32 Npc_StepConversationTurn(Npc *n, void *turn);
 void queue_actor_message_with_zero_payload(u8 slot);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
-void func_006F8410(Npc *n);
+void Npc_RunRoomStep();
 
 /* File 2 tests flag 0x8000000 where File 1 tests 0x80000. */
 #define NPC_MODE2(n, m)                     \
@@ -95,7 +95,7 @@ void func_006F8380(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
-        func_006F8410(n);
+        Npc_RunRoomStep(n);
         Npc_StepConversationTurn(n, (u8 *)n + 0x10C0);
     } else {
         if (life == 1) {

@@ -47,7 +47,7 @@ ActorDStep jtbl_0071CEE0[6] = {
 ActorDStep jtbl_0071CF00[10] = {
     AlphaHunter_FlinchF2,
     (ActorDStep)AlphaHunter_StaggerFromHit,
-    func_005EC680,
+    AlphaHunter_KnockBackStepF2,
     AlphaHunter_HopFromHit,
     (ActorDStep)AlphaHunter_FallAfterHit,
     AlphaHunter_KnockedDownF2,

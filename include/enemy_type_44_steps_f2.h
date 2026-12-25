@@ -28,7 +28,7 @@ void Enemy_UpdateChaseGoal();
 s16 Enemy44_GetTurnTo();
 s8 func_0070E890(Thing *t, f32 speed);
 s32 func_0070F8F0();
-void func_0070DA60();
+void Enemy44_ChooseStep();
 void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start);
 void func_0070D990();
 void Enemy_UpdateRouteGoal();

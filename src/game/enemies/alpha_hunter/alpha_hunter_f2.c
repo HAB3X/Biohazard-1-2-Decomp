@@ -532,7 +532,7 @@ void AlphaHunter_KnockedDownF2(ActorD *a) {
             break;
         }
         if (a->floorKind == 1 && !(a->unk1E4 <= 100.0f)) {
-            func_005F1A50(a, 1, 0);
+            AlphaHunter_LeanWithFloor(a, 1, 0);
         }
         break;
     case 2:
@@ -581,7 +581,7 @@ void AlphaHunter_LieDownPosture2F2(ActorD *a) {
         a->act[2] = 1;
         AlphaHunter_ChangeMotionF2(a, 0xF);
         a->unkBB8.byte[3] = 2;
-        func_005F1A50(a, 0, 1);
+        AlphaHunter_LeanWithFloor(a, 0, 1);
         a->floorKind = 1;
         break;
     }
@@ -653,7 +653,7 @@ void AlphaHunter_LieDownPosture1F2(ActorD *a) {
         a->act[2] = 1;
         AlphaHunter_ChangeMotionF2(a, 0xE);
         a->unkBB8.byte[3] = 1;
-        func_005F1A50(a, 1, 1);
+        AlphaHunter_LeanWithFloor(a, 1, 1);
         a->floorKind = 1;
         break;
     }

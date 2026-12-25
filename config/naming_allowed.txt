@@ -2523,7 +2523,6 @@ set_debug_text_color
 set_debug_text_cursor
 set_default_flag_bits
 set_device_no
-set_door_slot_pose_from_first_key
 set_env_map_texture_matrix
 set_env_map_texture_matrix_at
 set_files_background_draw_list
