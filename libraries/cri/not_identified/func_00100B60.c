@@ -8,8 +8,10 @@
 #include "libgcc/types_7.h"
 typedef void (*FuncListFn)(void);
 
-/* Runs every start-up function in a list, in order. C++ programs use this to set up their global objects before the
-   program proper starts. In: `begin`, `end`, the list.
+/* Runs every start-up function in a list, in order. Programs written in C++ (a later form of the C language) keep such
+   a list, to set up their shared data before the program proper starts. Runs as an overlay (a part of the game loaded
+   into memory when needed) starts up (MWo3_Init). In: `begin`, `end`, the list.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/main/func_00100B60.c FunctionList_CallEach (the same bytes as this function, under the donor's name)

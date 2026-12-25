@@ -11,7 +11,9 @@ void sfhds_SetHdrSeek(SfdPly *hn);
 void sfhds_SetMvInf(SfdPly *hn);
 
 /* Stores a movie's header in the decoder the first time one is seen: copies up to 2,048 bytes, reads the values out,
-   and passes them on. Out: 1 when stored, 0 when the decoder already had one.
+   copies the track counts into the decoder's movie details and keeps a copy for jumping. Out: 1 when stored, 0 when the
+   decoder already had one. SFHDS_SetHdr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhdr_SetHdr

@@ -21,8 +21,11 @@ void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply);
 int MWSFTAG_ClearUsrSj(MwsfdPly *ply);
 int mwsftag_IsPlayM1V(MwsfdPly *ply);
 
-/* Makes the pipe a movie's extra tagged information is collected in, when the player uses it. Out: the pipe, or 0
-   when not used. If it cannot be made, the error is reported and the whole player is freed.
+/* Makes the pipe (a queue of bytes) a movie's extra data is collected in, when the player uses it. (CRI calls this
+   extra data "tag" information: data a movie can carry besides pictures and sound, such as a depth movie's range.)
+   Out: the pipe, or 0 when not used. If it cannot be made, the error is reported and the whole player is freed.
+   mwPlyCreateSofdec calls it when the game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_CreateAinfSj
@@ -41,7 +44,8 @@ SfdSj *MWSFTAG_CreateAinfSj(MwsfdPly *ply) {
     return sj;
 }
 
-/* Frees the pipe for extra tagged information.
+/* Frees the pipe for the movie's extra data. mwSfdDestroy calls it when the game removes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_DestroyAinfSj
@@ -53,8 +57,11 @@ void MWSFTAG_DestroyAinfSj(MwsfdPly *ply) {
     }
 }
 
-/* Connects the tagged-information pipe to the decoder, so that part of the movie file flows into it. Out: 0 (also
-   when there is nothing to connect), or -1 when the decoder refuses.
+/* Connects the extra-data pipe to the decoder (as its pipe number 2, the decoder's place for a caller's pipe), so
+   that part of the movie file flows into it. Out: 0 (also when there is nothing to connect), or -1 when the decoder
+   refuses. mwPlyCreateSofdec calls it when the game makes a movie player, and mw_sfd_start_ex each time a movie
+   starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_SetAinfSj
@@ -74,7 +81,8 @@ int MWSFTAG_SetAinfSj(MwsfdPly *ply) {
     return 0;
 }
 
-/* Empties the pipe for extra tagged information.
+/* Empties the pipe for the movie's extra data. mw_sfd_start_ex calls it each time a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_ResetAinfSj
@@ -86,7 +94,9 @@ void MWSFTAG_ResetAinfSj(MwsfdPly *ply) {
     }
 }
 
-/* Reads a movie's block of tagged information and the picture converter's part of it, if not read yet.
+/* Reads a movie's block of extra data and the picture converter's part of it, if not read yet. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_SetTagInf
@@ -99,7 +109,9 @@ void MWSFTAG_SetTagInf(MwsfdPly *ply) {
     }
 }
 
-/* Reads a movie's block of tagged information and the picture converter's part of it again.
+/* Reads a movie's block of extra data and the picture converter's part of it again. mwsffrm_CheckAinf calls it when
+   a picture is the first of a later file in an end-to-end run.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfsfx_UpdateAddInf (the same bytes as this function, under the donor's name)
@@ -113,7 +125,9 @@ void MWSFTAG_UpdateTagInf(MwsfdPly *ply) {
 
 /* Finds a movie's block of tagged information in what has been collected: the stretch between the words "CRITAGS"
    and "CRITAGE". With an area of the game's attached, the block is copied there and the pipe emptied; otherwise it
-   is used where it lies and the pipe is taken off the decoder. Nothing found is noted as "no block".
+   is used where it lies and the pipe is taken off the decoder. Nothing found is noted as "no block". MWSFTAG_SetTagInf
+   and MWSFTAG_UpdateTagInf call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsfd_GetCriTags (the same bytes as this function, under the donor's name)
@@ -147,6 +161,7 @@ void mwsftag_GetAinfFromSj(MwsfdPly *ply) {
         inf->addr = ub->buf;
         inf->size = out.len;
         inf->valid = 1;
+        /* Take all the data out of the pipe (0x7FFFFFFF bytes, more than it can hold) and hand it back as free room. */
         sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, &chunk);
         sj->vtbl->putChunk(sj, 0, &chunk);
         sj->vtbl->reset(sj);
@@ -158,8 +173,9 @@ void mwsftag_GetAinfFromSj(MwsfdPly *ply) {
     MWSFTAG_ClearUsrSj(ply);
 }
 
-/* Gives a player an area of the game's to keep the tagged-information block in. An area under 131,072 bytes draws a
-   warning but is still used.
+/* Gives a player an area of the game's to keep the extra-data block in. An area under 131,072 bytes (0x20000, 128 KB)
+   draws a warning but is still used. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwPlyAttachAddInfBuf
@@ -173,8 +189,9 @@ void mwPlyAttachAddInfBuf(MwsfdPly *ply, char *buf, int size) {
     ub->size = size;
 }
 
-/* Hands the picture converter its part of the tagged-information block (the stretch between "SFXINFS" and
-   "SFXINFE"), or nothing when there is none.
+/* Hands the picture converter its part of the extra-data block (the stretch between "SFXINFS" and "SFXINFE"), or
+   nothing when there is none. MWSFTAG_SetTagInf and MWSFTAG_UpdateTagInf call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c mwsftag_GetSFXinfFromAinf
@@ -197,7 +214,9 @@ void mwsftag_GetSFXinfFromAinf(MwsfdPly *ply) {
     SFX_SetTagInf(sfx, out.data, out.len);
 }
 
-/* Takes the tagged-information pipe off the decoder. Out: 0, or -1 when the decoder refuses.
+/* Takes the extra-data pipe off the decoder (its pipe number 2). Out: 0, or -1 when the decoder refuses.
+   mwsftag_GetAinfFromSj calls it once the block has been found.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFTAG_ClearUsrSj
@@ -214,7 +233,9 @@ int MWSFTAG_ClearUsrSj(MwsfdPly *ply) {
     return 0;
 }
 
-/* Gives the tagged information the picture converter is using: where it is and how long.
+/* Gives the extra data the picture converter is using: where it is and its length in bytes. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_GetAinfFx
@@ -226,7 +247,9 @@ void MWSFD_GetAinfFx(MwsfdPly *ply, char **data, int *size) {
     *size = zinf.len;
 }
 
-/* Forgets a player's tagged-information block.
+/* Forgets a player's extra-data block, and sets its count of files seen to -1, so the first file of a movie counts as
+   new. mwPlyCreateSofdec calls it when the game makes a movie player, and mw_sfd_start_ex each time a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void MWSFTAG_InitTagInf(MwsfdPly *ply) {

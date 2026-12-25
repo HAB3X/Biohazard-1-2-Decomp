@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* The input stage's round: its output area is always counted as ready. Out: 0.
+/* The input stage's (stage 0) turn of work: its output area is always counted as ready. Out: 0.
+   Runs over and over while a movie plays, through stage 0's table of steps.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsup.c sfsup_ExecServer
@@ -15,7 +17,9 @@ int sfsup_ExecServer(SfdPly *hn) {
     return 0;
 }
 
-/* The input stage's "this much was written": passes it to the movie's input area.
+/* The input stage's "this much was written": it passes the count of bytes just written to the movie's input area.
+   Runs each time the disc has read more of the movie into memory (SFD_AddWritePtr, through stage 0's table of steps).
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsup.c sfsup_AddWrite

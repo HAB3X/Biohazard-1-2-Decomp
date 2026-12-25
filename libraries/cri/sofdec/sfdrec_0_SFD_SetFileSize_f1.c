@@ -13,8 +13,10 @@
 
 int sfsee_UpdateEByteRate(SfdPly *hn);
 
-/* Stores the movie's file size in the jump record, and works out again the rate used for jumping. Out: 0. An invalid
-   decoder record is an error.
+/* Stores the movie's file size (bytes) in the jump record, and works out again the rate used for jumping. Out: 0. An
+   invalid decoder record is reported as CRI's error 0xFF000159.
+   Nothing in File 1 calls it; the game never starts a movie part-way.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_SetFileSize

@@ -10,7 +10,10 @@ extern struct suio_00124C58 { struct siov_00124C58* uio_iov; int uio_iovcnt; int
 extern int __sfvwrite(void* fp, struct suio_00124C58* uio);
 
 /* Writes a number of items of a given size from memory to a file (the C library's fwrite). In: `buf`, the data;
-   `size`, `count`; `fp`, the file. Out: how many whole items were written.
+   `size`, `count`; `fp`, the file. Out: how many whole items were written. It hands the bytes to the library's
+   writer (__sfvwrite) as a one-piece list: `iov` says where the bytes are and how many, `uio` holds the list.
+   Name: from Syphon Filter's decomp; the C library's name is fwrite. The online code's security library (SSL) writes
+   its files with it (file_write).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_124C58.c Libc_Fwrite

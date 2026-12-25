@@ -15,7 +15,10 @@ extern int Libc_Open(int fd, void* buf, unsigned int cnt);
 extern struct reent_00127298 { int _errno; };
 
 /* Opens a file for the C library, and stores the system's error number in the library's working record if it failed
-   (newlib's _open_r). Out: the file number, or -1.
+   (newlib's _open_r). In: `ptr`, the working record; then the file's name, how to open it (read, write ...) and the
+   access rights for a new file, in the three places the donor names fd, buf and cnt. Out: the file number, or -1.
+   Name: newlib's own name, the symbol it is linked under (Syphon Filter's decomp calls the same bytes Newlib_OpenR).
+   fopen's worker (Newlib_FopenR) calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_127228.c Newlib_OpenR (the same bytes as this function, under the donor's name)

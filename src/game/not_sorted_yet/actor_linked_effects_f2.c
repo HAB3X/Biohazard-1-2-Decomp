@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > not sorted yet > actor_linked_effects_f2.c */
-/* File 2's effects started on or linked to an actor: a scaled effect, one on the floor below a point, one under an
-   actor, and two linked to another actor. */
+/* File 2's effects started on or tied to an actor: a scaled effect, one on the floor below a point, one below an
+   actor, and two tied to two actors.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enums/scenario.h"
@@ -41,8 +43,11 @@ extern f32 D_00239CCC;
    starter with a full integer for `life`; a halfword prototype adds a sign extension. */
 Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s32 life);
 
-/* Starts an effect and, unless `scale` is 1, gives it that scale.
-   File 2 only. */
+/* Starts an effect (Effect_SpawnWithDelay, life frames late) and, unless scale is 1, gives it that size. The code at
+   0x00548B10 and 0x0056B5B0 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_SpawnScaled(s32 id, void *m, f32 *ofs, s32 life, f32 scale) {
     Obj250L *e = Effect_SpawnWithDelay(id, m, ofs, life);
 
@@ -54,8 +59,11 @@ void Effect_SpawnScaled(s32 id, void *m, f32 *ofs, s32 life, f32 scale) {
     }
 }
 
-/* Starts effect 7 three units above the floor under a point, lasting 90 frames.
-   File 2 only. */
+/* Starts effect 7 3 game units above the floor below a point; it stays 90 frames (3 seconds at 30 a second), then
+   fades. The code at 0x0069F6D0 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_SpawnAtFloorBelow(f32 *pos) {
     f32 at[3];
     u8 kind;
@@ -71,8 +79,11 @@ void Effect_SpawnAtFloorBelow(f32 *pos) {
     }
 }
 
-/* Starts effect 0x5F 424 units under an actor and clears one flag of its first part.
-   File 2 only. */
+/* Starts effect 0x5F 424 game units below an actor and clears flag 0x10000 of its first part. func_00553FE0 (a shot
+   that drops) calls it on its first frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_StartBelowActor(DrawObjFull *o) {
     f32 at[3];
     Obj250L *fx;
@@ -89,8 +100,11 @@ void Effect_StartBelowActor(DrawObjFull *o) {
     }
 }
 
-/* Starts effect 0x24 or 0x25, picked at random, at the other actor's point and links it to both actors.
-   File 2 only. */
+/* Starts effect 0x24 or 0x25, picked at random, at the other actor's point (bytes 0x200), and ties it to both actors
+   so it follows their pose. Task_MoveItemAlongKeyCurves calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_LinkRandomPairToActor(void *self, DrawObjFull *other) {
     Obj250L *fx;
 
@@ -104,8 +118,11 @@ void Effect_LinkRandomPairToActor(void *self, DrawObjFull *other) {
     }
 }
 
-/* Starts effect 0x8B at one actor's position, turned to the other actor's heading, and links it to both actors.
-   File 2 only. */
+/* Starts effect 0x8B at one actor's position, turned to the other actor's heading, and ties it to both. The code at
+   0x00553F40 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_LinkTurnedToActor(DrawObjFull *self, DrawObjFull *other) {
     Mat44 m;
     Obj250L *fx;

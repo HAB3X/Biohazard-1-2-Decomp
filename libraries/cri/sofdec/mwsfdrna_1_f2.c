@@ -15,7 +15,9 @@ typedef struct {
 
 Sint32 SFD_GetMvInf(void *sfd, void *inf);
 
-/* Reads what a movie is: its tracks, picture size, rates.
+/* Reads what a movie is: its tracks, picture size and rates. mwPlyGetNumAudioCh and mwPlyGetNumVideoCh call it.
+   Name: from Monster Hunter's symbol table (CRI's own name); Resident Evil 4's decomp has the same bytes under
+   another name.
    Games: File 2 only.
    Versions: Japanese. */
 // src: RE4CRI src/lib/mwsfdrna.c MWSFRNA_GetOutPan

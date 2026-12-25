@@ -22,11 +22,15 @@ struct AdxfPtInfo {
 };
 
 extern AdxfPtInfo *adxf_ptinfo[256];
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BEB8[];
 extern char D_0021BEE0[];
 
 /* Checks an archive number and a file number before a look-up: the archive must be loaded (numbers 0 to 255) and the
    file within it. Out: 0, or -3 after an error report.
+   ADXF_GetFnameRangeEx checks with it first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ChkPrmGfr

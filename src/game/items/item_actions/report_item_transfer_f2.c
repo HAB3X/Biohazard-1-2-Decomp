@@ -24,6 +24,7 @@
         up and event 0xA is written. Each event names the item and the other character.
         from nobody: event 0x20, if the receiver is played on this machine.
 
+   Name: worked out from what it does.
    How the games differ: File 2's player records are 0x1100 bytes long and it tests status bits 0x3F0; the VER() pairs
    keep File 1's numbers beside them.
 

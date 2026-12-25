@@ -8,7 +8,9 @@
 
 int sfset_IsCondValid(SfdPly *hn, int index, int value);
 
-/* Stores one numbered setting in a decoder's working set, if the value is allowed.
+/* Stores one numbered setting in a decoder's working set, if sfset_IsCondValid allows the value. SFD_SetCond,
+   SFD_SetAudioCh, SFD_SetVideoCh and the sound stage call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFSET_SetCond
@@ -19,8 +21,11 @@ void SFSET_SetCond(void *sfd, int index, int value) {
     }
 }
 
-/* Gives the record of how long a decoder's rounds took, with the first entry made to cover the next three as well
-   (sum, shortest, longest, count). Out: 0. An invalid decoder record is an error.
+/* Copies a decoder's record of how long its rounds took (for each of 6 kinds of round: the total, shortest and longest
+   time and the count, in ticks of CRI's running clock, UTY_GetTmr), with the first entry made to cover the next three
+   as well. Out: 0; error 0xFF00011A (part 0x00, the movie decoder) for a decoder record that is not real or not in use,
+   recorded and given back. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFD_GetTmrInf
@@ -40,7 +45,9 @@ int SFD_GetTmrInf(SfdPly *hn, SfdTmrInf *inf) {
     return 0;
 }
 
-/* Gives the record of the library underneath one of a decoder's stages; 0 when the stage has none.
+/* Gives the record of the library underneath one of a decoder's stages; 0 when the stage has none. SFD_GetTrHn calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdcond.c SFSET_GetTrHn

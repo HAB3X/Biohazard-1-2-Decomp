@@ -12,8 +12,11 @@ int MWSFSVM_Unlock(int *flag);
 void mwsfsvr_ExecCbFnDecSvrTop(void);
 void mwsfsvr_ExecCbFnDecSvrEnd(void);
 
-/* One round of the movie library: every player's round, between the game's two registered functions. Does nothing
-   when the library is not started or a round is already running. Out: whether any decoder has more to do right away.
+/* One round of the movie library: every movie player's round in turn, between the game's two registered functions (none
+   in Outbreak). It does nothing when the library is not started or a round is already running (its lock test fails).
+   Out: 1 when any decoder has more to do straight away, else 0. MWSFSVR_IdleThrdProc or MWSFSVR_MainThrdProc runs it
+   while a movie plays, depending on where the game chose to decode.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_DecodeServer

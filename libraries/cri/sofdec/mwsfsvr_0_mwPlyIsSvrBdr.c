@@ -7,7 +7,9 @@
 
 int MWSFSVR_GetMwsfdSvrFlg(void);
 
-/* Says whether the movie library's round is not running right now.
+/* Says whether the movie library's round (its regular work over all players) is not running right now: 1 when it is
+   not. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwPlyIsSvrBdr

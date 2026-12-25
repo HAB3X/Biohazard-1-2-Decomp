@@ -9,8 +9,10 @@
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* Sets the function a picture decoder calls on an error, and a value handed to it. A record that is not a valid
-   decoder is reported as error 0xFF030203.
+/* Sets the function a picture decoder calls on an error, and a value handed to it. Runs when the game makes its movie
+   player, before a movie plays (SFMPV_Create). A record that is not a valid decoder is reported as error 0xFF030203.
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp calls the same code
+   MPV_EntryErrFunc.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_EntryErrFunc (the same bytes as this function, under the donor's name)
@@ -26,8 +28,10 @@ void MPV_SetErrFunc(MpvHn *mpv, int (*fn)(void *arg), void *arg) {
     err->arg = arg;
 }
 
-/* Copies out a picture decoder's error record. Out: 0, or error 0xFF030204.
-   likely: MPV_GetErrInf (high; m2v_GetErrInf's code on the MPV handle)
+/* Copies out a picture decoder's error record (its last error number and error function). Nothing in the game calls
+   it. Out: 0, or error 0xFF030204 when the record is not a decoder in use.
+   Name: worked out from what it does (first given by a fan's label list). CRI's own name is likely MPV_GetErrInf: its
+   code is the same as the MPEG-2 decoder's m2v_GetErrInf.
    Games: Both games.
    Versions: Japanese. */
 int MPV_copy_error_record(MpvHn *mpv, MpvErrObj *inf) {

@@ -24,6 +24,8 @@ typedef struct SfxLib {
 extern SfxLib sfx_libwork;
 
 /* Counts a picture converter error and passes its message to the registered error function, if any.
+   Name: CRI's, from Monster Hunter's symbol list. Every part of the picture converter calls it when something goes
+   wrong while a movie opens or plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFXLIB_Error

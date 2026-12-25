@@ -9,8 +9,10 @@ int SFSET_GetCond(void *sfd, int index);
 void sftim_CntupHnVbIn(void *sfd);
 int sftim_UpdateTime(void *sfd);
 
-/* Runs once on every screen refresh for a movie: counts the refresh and, when the movie's setting 71 is on, brings its
-   playing time up to date.
+/* Runs once on every TV refresh (60 a second) for a movie, from SFTIM_VbIn: counts the refresh and, when the movie's
+   setting 71 is 1, brings its playing time up to date. (A movie decoder keeps a numbered list of settings; what CRI
+   calls number 71 is not known yet.) Out: sftim_UpdateTime's answer, or the setting's value when it is not 1.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0018D9D0.gcc.c func_0018D9D0 (the same bytes as this function, under the donor's name)

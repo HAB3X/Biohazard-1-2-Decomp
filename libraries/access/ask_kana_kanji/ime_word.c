@@ -21,12 +21,14 @@ int to_ucode(int c);
 int dic_touroku(WD *w);
 int dic_delete(WD *w);
 
-/* Adds a word to the user dictionary or removes one, for the game (requests 30 and 31). In: `a`, the request's values
+/* Adds a word to the user dictionary or removes one (engine requests 30 and 31). None of the game's request helpers
+   (imed.c) sends 30 or 31, so the game never adds or removes a word this way. In: `a`, the request's values
    in order: a 0 or 1 (any other value is refused; the code does not use it otherwise); the reading, in full-width kana
    (the square forms); the word; its part of speech (noun, verb and so on, in the game's numbering). The request
-   number just before them (a[-1]) says which: 30 (0x1E) adds, 31 (0x1F) removes. Out: 0 done; 1 the first value is
+   number, kept just before the values, says which: 30 (0x1E) adds, 31 (0x1F) removes. Out: 0 done; 1 the first value is
    not 0 or 1; 2 unknown part of speech; 3 the reading is not kana; 4 the engine is busy or the dictionary refused;
    -1 word not found when removing.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c api_touroku (the name; the C is written from Outbreak's code)
@@ -42,7 +44,8 @@ int api_touroku(int *a) {
     u8 kana;
     int result;
 
-    /* Step 1. Not while typing or a conversion is in progress (im_state, func_mode). */
+    /* Step 1. Not while typing or a conversion is in progress (im_state, the engine's typing state, 2 and up;
+       func_mode, what the engine is doing, 2 and up). */
     if (im_state >= 2 || func_mode >= 2) {
         return 4;
     }

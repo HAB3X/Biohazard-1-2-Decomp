@@ -9,7 +9,9 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/bn/bn_lcl_2.h"
 
-/* Clears a big number that lives inside another record or on the stack.
+/* Clears a big number that lives inside another record or in a function's own short-lived working memory.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_MONT_CTX_set_word and other
+   key sums call it for their working numbers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_lib_free.c BN_init

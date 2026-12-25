@@ -518,7 +518,7 @@ void Scissortail_BuildMatrixAndMove(Thing *t);
 /* Turns it to the surface it clings to (its normal at 0xD00, the quaternion at 0xD18) and rebuilds its matrix. In
    action 1 step 15 the matrix's place is set from its position first.
    Called by Enemy_AlignToFloorByType.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Scissortail_AlignToSurfaceAndMove(Thing *t) {

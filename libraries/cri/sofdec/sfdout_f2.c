@@ -12,8 +12,10 @@
 int sfvom_IsTerm(SfdPly *hn);
 int sfvom_IsPrepEnd(SfdPly *hn);
 
-/* Marks the picture-output stage as ended once its input area has had its last data and the last picture's time has
-   passed.
+/* Marks the picture-output stage (stage 6) as ended, once its input area has had its last data and the last picture's
+   time has passed. A stage already marked is left alone. SFVOM_ExecServer runs it at the start of each of the stage's
+   rounds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkTermFlg
@@ -24,7 +26,9 @@ void sfvom_ChkTermFlg(SfdPly *hn) {
     }
 }
 
-/* Marks the picture-output stage as ready once its input area is.
+/* Marks the picture-output stage (stage 6) as ready, once its input area is ready and the stage itself has nothing to
+   wait for. A stage already marked is left alone. SFVOM_ExecServer runs it at the end of each of the stage's rounds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkPrepFlg

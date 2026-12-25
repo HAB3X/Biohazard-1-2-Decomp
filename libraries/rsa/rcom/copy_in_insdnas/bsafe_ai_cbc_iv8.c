@@ -13,6 +13,9 @@
 
 /* Hands back the descriptor for "the usual chaining rule with an 8-byte starting value". (An algorithm is chosen in
    this library by passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Name: RCOM's own name, from its published source (bsafe_ai_cbc_iv8.c of RCOM 1.1.0), whose code has the same
+   bytes. File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc
+   check (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_CBC_IV8(void **info)
@@ -23,6 +26,9 @@ int AI_CBC_IV8(void **info)
 
 /* Copies an 8-byte starting value into an algorithm record that is already set up. Out: 0, or an error when it is
    not.
+   Name: RCOM's own name, from its published source (bsafe_ai_cbc_iv8.c of RCOM 1.1.0), whose code has the same
+   bytes. File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc
+   check (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AIT_CBC_IV8AddInfo(void *unused, BsafeAlgorithmObj *obj, void *iv)

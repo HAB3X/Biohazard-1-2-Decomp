@@ -26,9 +26,10 @@ void add_prevwd();
 KH *take_kouho();
 
 /* Stores the word being collected from confirmed clauses in the short-term word list (the words the player picked
-   lately), with the grammar class (part of speech) and form of the last clause's word, or the engine's class
-   CLS_KANJI when it has none. Nothing is stored when nothing has been collected. In: `kh`, the last clause's
-   candidate.
+   lately), with the grammar class (part of speech) and form of the last clause's word, or the engine's kind
+   CLS_KANJI (the kind for a word no dictionary entry fits) when it has none. Nothing is stored when nothing has been
+   collected. In: `kh`, the last clause's candidate. wd_learn runs it when the player confirms the line.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023EB50
@@ -53,7 +54,8 @@ void prev_learn(KH *kh) {
 }
 
 /* Teaches the dictionary every clause the player has just confirmed, so the same choices come first next time
-   (api_allfix runs it). In: `pos`, `end`, the stretch of typed text.
+   (api_allfix runs it when the player confirms the whole line). In: `pos`, `end`, the stretch of typed text.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void wd_learn(int pos, int end) {
@@ -70,16 +72,18 @@ void wd_learn(int pos, int end) {
             kh = take_kouho(h->kh, 0);
         }
         /* In ordinary conversion, learn the clause by itself.
-           match: a note for programmers: the goto into this block is the original's form; other forms give shorter
-           code than the game's. */
+           Code note: the jump back into this block from below is written only so the code rebuilds the game's exact
+           bytes; the game works the same. The test: im_state, the engine's typing state, is not 3 (converting as the
+           player types) and func_mode, what the engine is doing, is below FUNC_CONVERTING (a line converted, words
+           being chosen). */
         if (im_state != 3 && func_mode < FUNC_CONVERTING) {
 learn:
             kh_learn(pos, len, kh, h->bs);
             pos += len;
         /* When converting as the player types: a clause whose length the player changed starts a collected word and is
            learned. Another clause, when nothing has been collected yet, is learned by itself as above; otherwise it is
-           added to the collected word, which is then stored as one word. (The casts are needed for the game's
-           code.) */
+           added to the collected word, which is then stored as one word. (The clause length is read in an
+           odd way only so the code rebuilds the game's exact bytes.) */
         } else if (h->first_len != 0 && (s8)(s32)h->first_len != h->clause_len) {
             add_prevwd(pos, len, kh, 1);
             kh_learn(pos, len, kh, h->bs);

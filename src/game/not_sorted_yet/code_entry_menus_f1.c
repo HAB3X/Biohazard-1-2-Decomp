@@ -1,8 +1,9 @@
 /* FILE 1 ONLY | game > not sorted yet > code_entry_menus_f1.c */
-/* GAME.BIN: the two four-character code entry menus (a task of the job list, run by the job runner each frame).
-   Phase (j->step): 0 start, 1 confirm, 2 edit the digits, 3 compare with the codes, 4 wait after success,
-   5 and 6 clean up. args[1] is the event flag a correct code sets, args[3] the notification id, args[4] the first
-   message. */
+/* File 1's two four-character code entry menus, jobs of Below Freezing Point that run every frame. Steps (j->step):
+   0 start, 1 confirm, 2 edit the characters, 3 compare with the codes, 4 wait after success, 5 and 6 clean up.
+   args[1] is the event flag a right code sets, args[3] the room camera to show, args[4] the first message.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -25,8 +26,9 @@ typedef struct {
     s32 args[5];        /* 0x60 */
 } CodeJob;
 
-/* Is event flag n set? (The word is read into a local first: that is the original's operand order.)
-   File 1 only. */
+/* Is flag n set? (The word is read into a local first: that is the original's operand order.)
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline u32 FlagTest(u32 *flags, u32 n) {
     u32 w = flags[n >> 5];
     return w & (1 << (n & 0x1F));
@@ -58,8 +60,13 @@ extern struct {
 #define OUR_ACTOR (&gPlayers[gGame.playerNo])
 
 /* The menu of a four digit number: confirm, edit, compare with the code of the game's mode; the right code sets the
-   event flag. It ends the same way when the flag is set meanwhile.
-   File 1 only. */
+   event flag. It ends the same way when the flag is set meanwhile. Which of three codes is right (D_006D6570)
+   depends on flag bits 29 and 30 of flag word 0. After a right code (bank-2 sound 0x4F) it waits 120 frames (4
+   seconds at 30 a second); a wrong one shows the next message for 60 frames (2 seconds). It is row 0 of D_006D65A0,
+   the job table of Below Freezing Point (scenario 35); run_active_jobs runs it every frame while the job lives.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_four_decimal_digit_code_menu(CodeJob *j) {
     s32 kind;
     s32 flags;
@@ -148,9 +155,12 @@ void tick_four_decimal_digit_code_menu(CodeJob *j) {
     }
 }
 
-/* The menu of a four character code: each of three codes sets its own event flag (args[0] to args[2]), the third only
-   after flag 0x13; message args[4] + n tells what happened.
-   File 1 only. */
+/* The menu of a four character code: each of three codes sets its own event flag (args[0] to args[2]), the third
+   only after flag 0x13; message args[4] + n tells what happened. It is row 15 of D_006D65A0, the job table of Below
+   Freezing Point (scenario 35); run_active_jobs runs it every frame while the job lives.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_four_alphanumeric_code_menu(CodeJob *j) {
     s32 kind;
     s32 flags;

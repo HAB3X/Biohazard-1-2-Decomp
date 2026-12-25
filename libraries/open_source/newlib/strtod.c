@@ -19,6 +19,8 @@ _strtod_r(struct _reent *ptr ,
 
 /* Reads a decimal number written as text, in double precision (the C library's strtod). In: `s00`, the text; `se`,
    where to put the place the number ended. Out: the number.
+   Name: the C library's own name, as Digimon World 4's decomp has it. atof calls it; atof serves the C library's
+   text reader (sscanf).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/strtod.c strtod
@@ -26,8 +28,10 @@ double strtod(const char *s00, char **se)  {
     return _strtod_r(_REENT, s00, se);
 }
 
-/* Reads a decimal number written as text, in single precision. In: `s00`, the text; `se`, where to put the place the
-   number ended. Out: the number.
+/* Reads a decimal number written as text, as a float (4 bytes, about 7 digits). In: `s00`, the text; `se`, where to
+   put the place the number ended. Out: the number.
+   Name: newlib's own name, as Digimon World 4's decomp has it. Who calls it: no C in the tree yet; parts of the game
+   still in assembly may.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/strtod.c strtodf

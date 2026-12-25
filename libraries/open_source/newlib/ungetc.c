@@ -12,13 +12,15 @@
 
 /* Makes more room for characters pushed back onto a file with ungetc. In: `fp`, the file. Out: 0, or -1 when there is
    no memory.
+   Name: newlib's own name, as Digimon World 4's decomp has it. ungetc calls it; the C library's text reader
+   (__svfscanf) pushes characters back with ungetc.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/ungetc.c __submore
 int __submore(register FILE *fp) {
   register int i;
   register unsigned char *p;
-  /* The first time, the few bytes inside the file record are in use: move to 1,024 bytes of got memory. Pushed-back
+  /* The first time, the few bytes inside the file record are in use: move to 1,024 bytes from the pool. Pushed-back
      characters sit at the end of the area, so they are copied to its end. */
   if (fp->_ub._base == fp->_ubuf)
     {

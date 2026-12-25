@@ -8,7 +8,9 @@
 
 int sfpts_WritePtsQueSub(SfdRing *ring, SfdItem *item);
 
-/* Sets a ring area up with no list of time stamps.
+/* Sets a ring area up with no list of time stamps (a time stamp says when the data after it should be shown).
+   Runs when a movie decoder's data areas are set up (sfbuf_SetSupSj), as the game sets up a movie player.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c SFPTS_InitPtsQue
@@ -21,8 +23,10 @@ void SFPTS_InitPtsQue(void *ringp) {
     ring->rd = 0;
 }
 
-/* Adds a time stamp to a ring area's list, if there is a stamp and the area has a list. Out: 0; an error when the
-   list is full.
+/* Adds a time stamp to a ring area's list. A stamp whose place is below 0 is "no stamp" and is left out, as is any
+   stamp when the area has no list. Out: 0; CRI's error 0xFF000421 when the list is full.
+   No C code calls it; one function still in assembly in the game calls it.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdring.c SFPTS_WritePtsQue

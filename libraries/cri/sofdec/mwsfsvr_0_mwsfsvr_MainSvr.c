@@ -10,8 +10,11 @@ int MWSFSVR_GetDecSvrFromIprm(void);
 int MWSFSVR_TimeServer(void *obj);
 int MWSFSVR_DecodeServer(void *obj);
 
-/* The movie library's main round. With the library's own background jobs set up, it decodes here only if the game
-   chose that; without them it does everything here: the screen-refresh tick and the decoding.
+/* The movie library's main-loop function (run by CRI's job runner each time the game's main loop hands over). When the
+   sound manager has its own threads set up, it decodes here only if the game chose that (the other threads do the
+   rest); without those threads it does everything here: the refresh tick and the decoding. Out: what the decoding round
+   gives (1 when more is waiting), else 0. mwsflib_SetSvrFunc hands it to the job runner when the movie library starts.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_MainThrdProc

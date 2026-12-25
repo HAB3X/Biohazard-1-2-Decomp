@@ -12,8 +12,11 @@
 int ADX_DecodeInfoWav(unsigned char *buf, int len, short *hdrlen, signed char *hdrtype, signed char *fmtbps,
                     signed char *blklen, signed char *nch, int *sfreq, int *nsmpl, int *blksmpl, short *pcmfmt);
 
-/* Reads a WAV file's header and sets the unpacker up for it, with no loop. Out: where the sound data starts, or 0
-   for a bad header.
+/* Reads a WAV file's header (the short description at the front of a sound file) and sets the unpacker (the part that
+   turns packed sound into plain sound values) up for it, with no loop. In: `adxb`, the unpacker; `hdr`, the header;
+   `size`, its length in bytes. Out: where the sound data starts, in bytes from the front, or 0 for a bad header.
+   ADXB_DecodeHeader calls it for a WAV sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxwav.c ADXB_DecodeHeaderWav

@@ -11,8 +11,11 @@ extern char mwsfd_err_msg[256];
 
 void mwl_callErrCb(const char *msg);
 
-/* Reports a movie library error: builds the message from a pattern and values, printf-style, and hands it to the
-   game's registered error function.
+/* Reports a movie library error. `format` is a message with gaps marked by % signs, filled in from the values that
+   follow it (C's usual way of building text). The finished message goes to the game's error function. Every part of the
+   movie library calls it when something goes wrong; the text only shows on a developer's debug screen, never to a
+   player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_Error

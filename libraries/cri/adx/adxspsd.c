@@ -27,6 +27,8 @@ extern char D_0021B838[];
 /* Reads the header of a sound in the SPSD format into the common set of values the unpacker wants. Whatever kind of
    sound values the header names, the last lines set the layout to plain 16-bit; only the kind itself is passed back
    separately. In: `hdr`, the header; then where to put each value. Out: 0.
+   ADXB_DecodeHeaderSpsd calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADX_DecodeInfoSpsd
@@ -47,7 +49,7 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
     case 1:
         *bits = 8;
         {
-            int ch = *nch; /* match: here and below, *blklen = *nch takes other registers */
+            int ch = *nch; /* match: here and below, the plainer *blklen = *nch does not rebuild the original bytes */
             *blklen = ch;
         }
         *blksmpl = 1;
@@ -76,6 +78,8 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
 
 /* Does one round of "unpacking" 16-bit SPSD sound, which only needs copying. Two-channel sound is split into its
    left and right areas.
+   ADXB_ExecHndl runs it in each round of unpacking for SPSD sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_ExecOneSpsd
@@ -126,7 +130,10 @@ void ADXB_ExecOneSpsd(AdxbObj *obj) {
     }
 }
 
-/* Says whether data starts the way an SPSD sound file does. Out: 1 when it does.
+/* Says whether data starts the way an SPSD sound file does: with the four letters "SPSD" (D_0021B838 is the place in
+   the program's data where that text sits). Out: 1 when it does.
+   ADXB_DecodeHeader calls it to tell an SPSD sound from the other kinds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_CheckSpsd

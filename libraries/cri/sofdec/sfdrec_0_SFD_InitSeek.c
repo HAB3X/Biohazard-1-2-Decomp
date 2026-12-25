@@ -8,7 +8,9 @@
 
 void sfsee_InitSeekInf(SfdRec *rec);
 
-/* Clears a number of jump records.
+/* Clears `count` jump records, one after another.
+   Nothing in either game calls it; neither game starts a movie part-way.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_InitSeek

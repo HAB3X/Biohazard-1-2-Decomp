@@ -9,6 +9,7 @@
 void sfxzmv_InitLibWork(void);
 
 /* Starts the depth part of the converter library.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the picture converter starts (SFX_Init).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_Init (the same bytes as this function, under the donor's name)

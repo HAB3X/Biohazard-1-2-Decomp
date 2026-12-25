@@ -7,7 +7,10 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Gives how many bytes are free in a movie player's input area.
+/* Gives how many bytes are free in a movie player's input area. The area is used round and round (after its end,
+   writing goes on from its start), so the free room can be two pieces: up to the end and back at the start. It adds
+   them up. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumIbufRoom

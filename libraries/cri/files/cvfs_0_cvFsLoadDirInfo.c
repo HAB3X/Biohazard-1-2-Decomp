@@ -9,7 +9,8 @@
 extern char cvFsIsExistFile_2_illegal_device_name[];
 
 /* Has a device read the list of files in a folder. In: `path`, the folder; `work`, where to put the entries; `nfile`,
-   the most to read. Out: how many it read, 0 when there is no device.
+   the most to read. Out: how many it read, 0 when there is no device. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsLoadDirInfo
@@ -24,7 +25,7 @@ int cvFsLoadDirInfo(const char *path, void *work, int nfile) {
     if (devname[0] == 0) {
         getDefDev(devname);
         if (devname[0] == 0) {
-            /* @bug: the error text is cvFsIsExistFile's, not this function's (CRI copied the step). */
+            /* A mistake in CRI's code: the error text is cvFsIsExistFile's, not this one's (the step was copied). */
             cvFsError(cvFsIsExistFile_2_illegal_device_name);
             return 0;
         }

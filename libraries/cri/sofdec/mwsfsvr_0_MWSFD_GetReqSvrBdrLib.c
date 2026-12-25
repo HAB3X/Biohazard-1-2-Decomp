@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Says whether the decoding job has been asked to stay out of every player.
+/* Says whether the decoding job has been asked to stay out of every player: 1 when it has. mwPlyExecSvrHndl checks it
+   before each player's round.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFD_GetReqSvrBdrLib

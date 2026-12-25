@@ -9,7 +9,8 @@
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
-/* Gives how low the queue's stock of data may fall before reading carries on.
+/* Gives, in bytes, how low the queue's stock of data may fall before reading carries on. No code in File 1 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c MWSFLSC_GetFlowLimit

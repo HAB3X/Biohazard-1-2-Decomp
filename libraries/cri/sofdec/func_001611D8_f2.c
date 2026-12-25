@@ -17,8 +17,9 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 Sint32 SFX_GetCompoMode(SFX sfx);
 
-/* Gives how a movie's pictures are combined with see-through (plain, see-through by brightness, and so on). 0 with
-   an error report for an invalid player.
+/* Gives how a movie's pictures are combined with what is behind them (plain, see-through by brightness, and so on).
+   0 with an error report for an invalid player. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset (the same bytes as this function, under the donor's name)

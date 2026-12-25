@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA4890.c */
 /* netdnas: reads big-endian bytes into a big number, making one when none is given. Adapted from OpenSSL 0.9.4,
    crypto/bn/bn_lib.c (BN_bin2bn). licence: ssleay (see THIRD_PARTY.md)
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -68,9 +69,11 @@
 
 #include "http/bignum.h"
 
-/* likely: BN_bin2bn (high; same instructions as nethttp's BN_bin2bn; name held: already a symbol of the game) */
 /* Reads a number stored as bytes, highest byte first, into a big number, making one if none is given. Out: the big
-   number, or 0 when memory runs out.
+   number, or 0 when memory runs out. SSL-C's BN_bin2bn: the disc check's list of names it shares with the secure web
+   program (netdnas.lib.txt) gives BN_bin2bn this address. That list already holds the name, so the C keeps the address
+   name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4890.c func_00BA4890

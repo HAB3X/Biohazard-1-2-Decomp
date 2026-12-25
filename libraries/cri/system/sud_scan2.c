@@ -24,6 +24,8 @@ int sud_GetSudDatSize(char *header);
 
 /* Gives the size of a small block of user data in a movie's header: 21 bytes when there is a header, 0 when there is
    none.
+   Name: from Digimon World 4's decomp. SUD_SearchSudDat and SUD_AnalyTypeInterlace call it for each picture while a
+   movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sud.c sud_GetSudDatSize
@@ -32,6 +34,7 @@ int sud_GetSudDatSize(char *header)  {
 }
 
 /* Turns a count of CRI's clock into whole seconds.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sud.c UTY_TmrToSec

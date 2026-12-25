@@ -15,7 +15,10 @@ enum {
 
 extern int mwsfsvr_main_svr_id;
 
-/* Removes the movie library's main round from the job system.
+/* Takes the movie library's main-loop function off CRI's job runner (SVM: it calls each registered function at its set
+   time; this kind runs once each time the game's main loop hands over). mwPlyFinishSfdFx calls it when the movie
+   library shuts down, after a movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_DeleteMainFunc

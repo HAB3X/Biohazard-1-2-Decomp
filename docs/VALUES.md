@@ -551,9 +551,9 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x6E | 110 | `play_resource_release_descriptors2d7_26e` | same | Plays motion D_006DC120 with the door's model moving along and the top flag of the item in hand's object cleared, turns half round with motion D_006DC140 and stands. |
 | 0x6F | 111 | `play_descriptor_2d6_with_task` | same | Plays the motion reference of descriptor 0x2D6 with the actor flags set and binds a callback task, waits for the animation and then returns to the base action with motion 0x2050. |
 | 0x70 | 112 | `snap_saved_target_and_loop_descriptor2d4` | same | Puts o at the door's spot and heading at once and holds motion D_006DC130 there. |
-| 0x71 | 113 | `align_states71_72` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
-| 0x72 | 114 | `align_states71_72` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
-| 0x73 | 115 | `align_states71_72` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
+| 0x71 | 113 | `Char_GoToDoorAndStartModel` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
+| 0x72 | 114 | `Char_GoToDoorAndStartModel` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
+| 0x73 | 115 | `Char_GoToDoorAndStartModel` | `Char_GoToDoorAndStartModelF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
 | 0x74 | 116 | `Char_PlayAction2DMotion` | `func_00606390` | File 1: Plays the motion D_006DC170 of action 0x2D and stays in it. File 2: Plays the looping motion of action 0x2D and ticks its animation. |
 | 0x75 | 117 | `Char_SteerWhileTurningInPlace` | same | Turns the actor by its turn speed, one way in step 0x75 and the other in step 0x76, while it holds motion 0x2DE; goes to action 1 step 0x74 when the motion set changes. |
 | 0x76 | 118 | `Char_SteerWhileTurningInPlace` | same | Turns the actor by its turn speed, one way in step 0x75 and the other in step 0x76, while it holds motion 0x2DE; goes to action 1 step 0x74 when the motion set changes. |
@@ -565,7 +565,7 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x7C | 124 | `steer_states7a_7b_7c` | same | As steer_states77_78_79, for steps 0x7A to 0x7C and motion D_006DC190. |
 | 0x7D | 125 | `play_descriptor_2dd_then_step_74` | same | Plays the motion reference of descriptor 0x2DD, waits for the animation and switches to action 1 step 0x74. |
 | 0x7E | 126 | `play_descriptor_2e1_then_return` | same | Plays the motion reference of descriptor 0x2E1, waits for the animation and then returns to the base action with motion 0x2050. |
-| 0x7F | 127 | `align_then_play_descriptor399` | `Char_GoToSpotThenPlayMotionF2` | File 1: Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81. File 2: The character goes to a spot, plays one animation there (with no shadow) and goes on to step 0x81. |
+| 0x7F | 127 | `Char_GoToSpotThenPlayMotion` | `Char_GoToSpotThenPlayMotionF2` | File 1: Goes to a spot, plays motion D_006DC1D0 without a shadow and goes on to step 0x81. File 2: The character goes to a spot, plays one animation there (with no shadow) and goes on to step 0x81. |
 | 0x80 | 128 | `play_descriptors39c_39e_clear_mask2` | same | Plays motions D_006DC1F0 and D_006DC200 without a shadow, then stands. |
 | 0x81 | 129 | `initialize_visual31_and_loop` | `func_00607050` | File 1: Plays the motion D_006DC1D8 of action 0x31 and stays in it. File 2: Plays the looping motion of action 0x31 and ticks its animation. |
 | 0x82 | 130 | `play_side_motion_and_classify_collision` | `Char_EdgeSideways` | File 1: Moves sideways (step 0x82 to one side, others to the other) without a shadow; what the probe to that side finds stops the movement or sends o on to step 0x80. File 2: Normal action, step 0x82 and its twin: the character moves sideways, one way or the other, with no shadow. |
@@ -575,15 +575,15 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x86 | 134 | `Char_StepStand` | same | Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0x87 | 135 | `Char_StepStand` | same | Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0x88 | 136 | `Char_WalkToSpotThenPlayDoorEntry` | same | Starts a character's work at a door: it walks to the door's spot and plays the getting-into-place animation. |
-| 0x89 | 137 | `finish_interaction_then_loop_ab9_pair` | `Char_EndInteractionAndWaitF2` | File 1: Ends an interaction and holds its waiting motion, one for door type 0x18 and one for the others. File 2: Ends a character's work at a door and holds its waiting animation (one for door type 0x18, one for the others). |
-| 0x8A | 138 | `clear_interaction_flags_play_ab9_pair` | same | Leaves the zone it was using, plays the second motion of finish_interaction_then_loop_ab9_pair's two sets and stands. |
+| 0x89 | 137 | `Char_EndInteractionAndWait` | `Char_EndInteractionAndWaitF2` | File 1: Ends an interaction and holds its waiting motion, one for door type 0x18 and one for the others. File 2: Ends a character's work at a door and holds its waiting animation (one for door type 0x18, one for the others). |
+| 0x8A | 138 | `clear_interaction_flags_play_ab9_pair` | same | Leaves the zone it was using, plays the second motion of Char_EndInteractionAndWait's two sets and stands. |
 | 0x8B | 139 | `loop_ab9_pair_descriptor_plus_three` | same | Holds the third motion of the same two sets. |
 | 0x8C | 140 | `play_ab9_pair_descriptor_plus_four` | same | Plays the fourth motion of the same two sets, then stands. |
 | 0x8D | 141 | `func_005FABC0` | same | Plays motion D_0023AC48, then stands. |
 | 0x8E | 142 | `align_states8e_8f` | `func_00607DE0` | Walks to the door spot, then plays the motion for the alignment and starts the next state. File 2: no C yet. |
 | 0x8F | 143 | `align_states8e_8f` | `func_00607DE0` | Walks to the door spot, then plays the motion for the alignment and starts the next state. File 2: no C yet. |
-| 0x90 | 144 | `complete_interaction_and_wait_timed` | `Char_EndInteractionAndHoldF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
-| 0x91 | 145 | `complete_interaction_and_wait_timed` | `Char_EndInteractionAndHoldF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
+| 0x90 | 144 | `Char_EndInteractionAndHold` | `Char_EndInteractionAndHoldF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
+| 0x91 | 145 | `Char_EndInteractionAndHold` | `Char_EndInteractionAndHoldF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Written this way so it rebuilds the original exactly; the game plays the same. |
 | 0x92 | 146 | `play_visual33_exit_descriptors` | same | Plays the motion that ends an interaction (steps 0x92 to 0x95, another one when in danger), then stands; the first two also make a sound (kind 0 in File 1, 3 in File 2) and log event 0x12 for our player. |
 | 0x93 | 147 | `play_visual33_exit_descriptors` | same | Plays the motion that ends an interaction (steps 0x92 to 0x95, another one when in danger), then stands; the first two also make a sound (kind 0 in File 1, 3 in File 2) and log event 0x12 for our player. |
 | 0x94 | 148 | `play_visual33_exit_descriptors` | same | Plays the motion that ends an interaction (steps 0x92 to 0x95, another one when in danger), then stands; the first two also make a sound (kind 0 in File 1, 3 in File 2) and log event 0x12 for our player. |
@@ -613,12 +613,12 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0xAC | 172 | `Char_StepBeingRevived` | `func_006098B0` | Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another. File 2: no C yet. |
 | 0xAD | 173 | `restore_pair_partner_class_then_play_descriptorbc_and_return_candidate` | same | no C yet |
 | 0xAE | 174 | `Char_HoldAtGrid` | same | Turns o square to the grid and holds motion D_006DC360 at a room grid object; when the object is gone o stands. |
-| 0xAF | 175 | `Char_PlayMotionAtGrid` | `Char_PlayAtPushBoxF2` | File 1: Plays motion D_006DC368 at a room grid object; when the object is gone o stands. File 2: The character plays one animation (D_0071DE98) at a thing in the room that can be pushed; if the thing is gone, it stands. |
-| 0xB0 | 176 | `Char_PushGridWithSound` | `Char_PushBoxWithSoundF2` | File 1: Plays the room grid object's sound and motion D_006DC370, sends request 4 about the object, then stands. File 2: The character plays a pushable thing's sound and the animation D_0071DEA0, sends "request 4" about the thing to the other players, then stands. |
-| 0xB1 | 177 | `Char_SendGridRequest4AndPlay` | `Char_SendPushRequestAndStandF2` | File 1: Sends request 4 about the room grid object o uses, plays motion D_006DC378, then stands. File 2: The character sends "request 4" about the pushable thing it is using, plays the animation D_0071DEA8, then stands. |
+| 0xAF | 175 | `Char_PlayAtPushBox` | `Char_PlayAtPushBoxF2` | File 1: Plays motion D_006DC368 at a room grid object; when the object is gone o stands. File 2: The character plays one animation (D_0071DE98) at a thing in the room that can be pushed; if the thing is gone, it stands. |
+| 0xB0 | 176 | `Char_PushBoxWithSound` | `Char_PushBoxWithSoundF2` | File 1: Plays the room grid object's sound and motion D_006DC370, sends request 4 about the object, then stands. File 2: The character plays a pushable thing's sound and the animation D_0071DEA0, sends "request 4" about the thing to the other players, then stands. |
+| 0xB1 | 177 | `Char_SendPushRequestAndStand` | `Char_SendPushRequestAndStandF2` | File 1: Sends request 4 about the room grid object o uses, plays motion D_006DC378, then stands. File 2: The character sends "request 4" about the pushable thing it is using, plays the animation D_0071DEA8, then stands. |
 | 0xB2 | 178 | `Char_PushTogether` | `func_0060ABC0` | Pushes an object of the room, together with whoever pushes it too: more hands push faster. File 2: no C yet. |
 | 0xB3 | 179 | `Char_StepStand` | `func_0060EAF0` | Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. File 2: no C yet. |
-| 0xB4 | 180 | `Char_EndGridPush` | `Char_EndPushF2` | File 1: Ends o's push of a room grid object: turns o square to the grid and holds motion D_006DC388; when the object is gone o stands. File 2: Ends a character's push of a thing in the room: the character is turned square to the room's grid and holds the animation D_0071DEB0; when the thing is gone it stands. |
+| 0xB4 | 180 | `Char_EndPush` | `Char_EndPushF2` | File 1: Ends o's push of a room grid object: turns o square to the grid and holds motion D_006DC388; when the object is gone o stands. File 2: Ends a character's push of a thing in the room: the character is turned square to the room's grid and holds the animation D_0071DEB0; when the thing is gone it stands. |
 | 0xB5 | 181 | `Char_StepReleasePair` | same | Releases a paired actor: plays the release motion and clears the hold flag on both characters. |
 | 0xB6 | 182 | `play_visual36_descriptors125_126` | same | Plays motions D_006DC3B0 and D_006DC3B8 one after the other, then stands. |
 | 0xB7 | 183 | `play_visual37_descriptorf6` | same | Plays visual 0x37 at the global animation speed: starts its motion reference, waits for the animation and then returns to the base action with motion 0x2050. |
@@ -717,14 +717,14 @@ set them, which say which moves use them.
 | 0x29 | 41 | not named yet | 2 | `Char_PlayConditionMotion`, `Player_ConditionChangeMotion` | none found |
 | 0x2A | 42 | not named yet | 5 | `Char_PlayMotion2AThenNext`, `Char_PlayHoldMotion1` | none found |
 | 0x2B | 43 | not named yet | 9 | `play_descriptor_2d6_with_task`, `align_actor_then_play_descriptor2d3` | `play_footstep_sound`, `run_partner_go_to_place_step`, `Npc_StartAction1StepE0From6D` |
-| 0x2C | 44 | not named yet | 2 | `Char_GoToDoorAndStartModelF2`, `align_states71_72` | none found |
+| 0x2C | 44 | not named yet | 2 | `Char_GoToDoorAndStartModelF2`, `Char_GoToDoorAndStartModel` | none found |
 | 0x2D | 45 | not named yet | 10 | `Char_SteerWhileTurningInPlace`, `play_descriptor_2dd_then_step_74` | none found |
 | 0x2E | 46 | not named yet | 2 | `steer_states77_78_79` | none found |
 | 0x2F | 47 | not named yet | 2 | `steer_states7a_7b_7c` | none found |
 | 0x30 | 48 | not named yet | 17 | `Char_SlideIntoSpotThenEndAction`, `Char_StepSinkToDeath` | `Partner_ChooseGoal`, `Partner_StepFollowFirstPlayer`, `maintain_reference_interaction` |
-| 0x31 | 49 | not named yet | 11 | `Char_GoToSpotThenPlayMotionF2`, `align_then_play_descriptor399` | `GammaHunter_ChooseAction`, `run_single_waypoint_action_thirteen` |
+| 0x31 | 49 | not named yet | 11 | `Char_GoToSpotThenPlayMotionF2`, `Char_GoToSpotThenPlayMotion` | `GammaHunter_ChooseAction`, `run_single_waypoint_action_thirteen` |
 | 0x32 | 50 | not named yet | 6 | `Char_WalkToSpotThenPlayDoorEntry`, `Char_EndInteractionAndWaitF2` | none found |
-| 0x33 | 51 | not named yet | 4 | `Char_EndInteractionAndHoldF2`, `complete_interaction_and_wait_timed` | none found |
+| 0x33 | 51 | not named yet | 4 | `Char_EndInteractionAndHoldF2`, `Char_EndInteractionAndHold` | none found |
 | 0x34 | 52 | not named yet | 2 | `play_visual34_descriptor16d`, `play_visual34_descriptor16e` | none found |
 | 0x35 | 53 | not named yet | 2 | `Char_WalkToDoorSpotThenPlayMotionF2`, `Char_WalkToDoorSpotThenPlayMotion` | none found |
 | 0x36 | 54 | not named yet | 1 | `play_visual36_descriptors125_126` | none found |

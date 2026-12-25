@@ -40,6 +40,7 @@ int update_entid_rtime();
    player picked lately) together, and lists the grammar classes of the words found (a grammar class is which part of
    speech a word is). ch_check runs it during a conversion. In: `key`, `len`, the reading; `r`, where to put the
    result. Out: 1 when found; 0 when not; -3 when no dictionary is open.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240A60
@@ -57,14 +58,14 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
     }
     /* Step 1. Copy the reading and look it up in both places. */
     strncpy(buf, key, (s16)len);
-    buf[(int)(s16)len] = 0;   /* match: the (int) cast is needed for the game's code */
+    buf[(int)(s16)len] = 0;   /* Code note: the length is converted twice only to rebuild the game's exact bytes */
     n = main_getsyn(buf, len, &a);
     m = tmp_getsyn(buf, len, &b);
     if (n == 0 && m == 0) {
         return 0;
     }
     /* Step 2. Fill in the result: the word covers the whole reading (len, and the same as its partial length), and
-       collect the grammar classes from whichever entries were found. */
+       collect the grammar classes from whichever entries were found. x12 is set to 1 (its use is not known yet). */
     r->len = len;
     r->partial = len;
     r->x12 = 1;
@@ -88,7 +89,8 @@ int dic_getsyn(u8 *key, int len, SYNR *r) {
 /* Fetches the best word of a given grammar class from an entry found earlier: the one used most recently, looking in
    both the main dictionary and the short-term list. In: `id`, the entry's number from dic_getsyn; `a`, `b`, the class
    and form (which ending it takes) wanted; `out`, where to put the word. Out: 1 when there is one; 0 when not; -3 when
-   no dictionary is open.
+   no dictionary is open. first_kouho runs it to find the first kanji choice the player sees for a clause.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240D50
@@ -123,6 +125,7 @@ int dic_get1wd(s64 id, int a, int b, u8 *out) {
    short-term list: the choices the player steps through. In: `id`, the entry's number from dic_getsyn; `a`, `b`, the
    class and form wanted; `buf`, where to put the list; `out`, where to put how many. Out: 1 when there is at least one;
    0 when none; -3 when no dictionary is open.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240FE0
@@ -148,7 +151,7 @@ int dic_getallwd(s64 id, int a, int b, u8 *buf, int *out) {
     if (tmp != -1) {
         getallwd(load_temp(tmp), a & 0xFF, b & 0xFF, &cnt, &pos, buf, PLACE_SHORT_TERM);
     }
-    if ((*out = cnt) == 0) {   /* match: one statement, as the game's code needs */
+    if ((*out = cnt) == 0) {   /* Code note: written as one step only to rebuild the game's exact bytes */
         return 0;
     }
     return 1;
@@ -159,6 +162,7 @@ int dic_getallwd(s64 id, int a, int b, u8 *buf, int *out) {
    the entry's number (see set_entid_tab); `code`, the word's place in its entry, with PLACE_SHORT_TERM added for the
    short-term list; `list`, `n`, the entries that were on offer. Out: 3 when done (also when learning is off); 0 when
    the entry or word is gone; -3 when no dictionary is open.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241390
@@ -171,7 +175,8 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
     u8 *base;
     u8 *p;
 
-    /* Step 1. Learning must be on and a dictionary open. */
+    /* Step 1. Learning must be on (gaku_mode, the engine's learning switch; "gaku" is from the Japanese word for
+       learning) and a dictionary open. */
     if (gaku_mode == 0) {
         return 3;
     }
@@ -212,7 +217,7 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
        moved into the page being filled (shift_temp), so it is kept longest. */
     rt = get_maxtime(list, n);
     p = base + (c & ~PLACE_SHORT_TERM) + 1;
-    if (*p != 0 && (*p & 0xFF) == rt) {   /* match: the & 0xFF is needed for the game's code */
+    if (*p != 0 && (*p & 0xFF) == rt) {   /* Code note: the extra & 0xFF only rebuilds the game's exact bytes */
         if (code != 0) {
             shift_temp(tmp);
             update_nowtmp();
@@ -237,7 +242,9 @@ int dic_learn(u64 id, int code, u64 *list, int n) {
 }
 
 /* Sets the "recently used" value of every word of a dictionary entry back to 0. In: `p`, the entry. Each word is its
-   class, its value, a form byte when the next byte is below 0xC, then its text (next_wd steps over it).
+   class, its value, a form byte when the next byte is below 0xC, then its text (next_wd steps over it). clear_allrtime
+   runs it for each entry it clears.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void clear_rtime(u8 *p) {

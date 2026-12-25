@@ -103,7 +103,8 @@ void SJRBF_Error(void* obj, Sint32 ecode);
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_Init
 void SJRBF_Init()  {
-    sj_build; /* reads the library's build text once, so the linker keeps it in the program */
+    sj_build; /* Reads the library's version text once and does nothing with it; the original program has this read, and
+                 it keeps the text in the finished program. */
 
     SJCRS_Lock();
 
@@ -193,6 +194,7 @@ void SJRBF_Destroy(SJRBF sjrbf)  {
 /* Gives the pipe's kind mark: a 16-byte number every ring pipe shares (sjrbf_uuid), which other pipe code checks to
    tell a ring pipe from the other kinds.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
+   Pipe code reaches it through the pipe's table of functions; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetUuid
@@ -255,6 +257,8 @@ Sint32 SJRBF_GetNumData(SJRBF sjrbf, Sint32 id)  {
    `ck`, where to put the stretch's start (its place in memory) and length in bytes. A bad line gives an empty stretch
    and an error.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
+   Pipe code reaches it through the pipe's table of functions (no code calls it by name), each time sound or movie data
+   moves through a ring pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_GetChunk
@@ -292,12 +296,14 @@ void SJRBF_GetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, SJCK* ck)  {
    data that has been used becomes free room (line 0). In: `id`, the line it goes onto; `ck`, the stretch. An empty
    stretch is ignored.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
+   Pipe code reaches it through the pipe's table of functions (no code calls it by name), each time sound or movie data
+   moves through a ring pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_PutChunk
 void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
-    ptrdiff_t temp_a2_4; /* bytes that ran past the ring's end into the tail */
-    ptrdiff_t temp_a3;   /* first the stretch's start, then its end, as places in the ring */
+    ptrdiff_t overrun; /* bytes that ran past the ring's end into the tail */
+    ptrdiff_t pos;     /* first the stretch's start, then its end, as places in the ring (in bytes) */
 
     if ((ck->len <= 0) || (ck->data == NULL)) {
         return;
@@ -308,18 +314,18 @@ void SJRBF_PutChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
     /* Filled room becomes data. Keep the tail and the ring's start as copies of each other: data written at the ring's
        start is copied into the tail, and data written into the tail is copied to the ring's start. */
     if (id == 1) {
-        temp_a3 = ck->data - sjrbf->buf;
+        pos = ck->data - sjrbf->buf;
         sjrbf->data_len += ck->len;
 
-        if (temp_a3 < sjrbf->xsize) {
-            memcpy(sjrbf->buf + (sjrbf->bsize + temp_a3), ck->data, MIN(ck->len, sjrbf->xsize - temp_a3));
+        if (pos < sjrbf->xsize) {
+            memcpy(sjrbf->buf + (sjrbf->bsize + pos), ck->data, MIN(ck->len, sjrbf->xsize - pos));
         }
 
-        temp_a3 = (ck->data - sjrbf->buf) + ck->len;
+        pos = (ck->data - sjrbf->buf) + ck->len;
 
-        if (sjrbf->bsize < temp_a3) {
-            temp_a2_4 = MIN(ck->len, temp_a3 - (ptrdiff_t)sjrbf->bsize);
-            memcpy(sjrbf->buf, sjrbf->buf + (temp_a3 - temp_a2_4), temp_a2_4);
+        if (sjrbf->bsize < pos) {
+            overrun = MIN(ck->len, pos - (ptrdiff_t)sjrbf->bsize);
+            memcpy(sjrbf->buf, sjrbf->buf + (pos - overrun), overrun);
         }
 
         sjrbf->data_put += ck->len;
@@ -406,32 +412,33 @@ void SJRBF_UngetChunk(SJRBF sjrbf, Sint32 id, SJCK* ck)  {
    taking it. In: `id`, the line; `nbyte`, the size; `rbyte`, where to put how much could be had. Out: 1 when the full
    size could. The same sums as SJRBF_GetChunk, with nothing moved.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
+   Pipe code reaches it through the pipe's table of functions; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_rbf.c SJRBF_IsGetChunk
 Sint32 SJRBF_IsGetChunk(SJRBF sjrbf, Sint32 id, Sint32 nbyte, Sint32* rbyte)  {
-    Sint32 unk; /* the bytes that could be had in one piece */
+    Sint32 avail; /* the bytes that could be had in one piece */
 
     SJCRS_Lock();
 
     /* As much as is on the line, fits before the end of the tail, and was asked for. A bad line gives 0 and an error. */
     if (id == 0) {
-        unk = MIN(sjrbf->free_len, sjrbf->bsize - sjrbf->free_pos + sjrbf->xsize);
-        unk = MIN(unk, nbyte);
+        avail = MIN(sjrbf->free_len, sjrbf->bsize - sjrbf->free_pos + sjrbf->xsize);
+        avail = MIN(avail, nbyte);
     } else if (id == 1) {
-        unk = MIN(sjrbf->data_len, sjrbf->bsize - sjrbf->data_pos + sjrbf->xsize);
-        unk = MIN(unk, nbyte);
+        avail = MIN(sjrbf->data_len, sjrbf->bsize - sjrbf->data_pos + sjrbf->xsize);
+        avail = MIN(avail, nbyte);
     } else {
-        unk = 0;
+        avail = 0;
 
         if (sjrbf->err_func != NULL) {
             sjrbf->err_func(sjrbf->err_obj, SJ_ERR_PRM);
         }
     }
 
-    *rbyte = unk;
+    *rbyte = avail;
     SJCRS_Unlock();
-    return unk == nbyte;
+    return avail == nbyte;
 }
 
 /* Gives where a ring pipe's memory starts. The ADX decoder (adxsjd.c) and the movie code
@@ -445,8 +452,6 @@ void* SJRBF_GetBufPtr(SJ sj)  {
     return sjrbf->buf;
 }
 
-extern ;
-
 /* Gives the size of a ring pipe's ring in bytes (the spare tail not counted), for the same callers as SJRBF_GetBufPtr.
    Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Games: Both games.
@@ -456,5 +461,3 @@ Sint32 SJRBF_GetBufSize(SJ sj)  {
     SJRBF sjrbf = (SJRBF)sj;
     return sjrbf->bsize;
 }
-
-extern ;

@@ -8,6 +8,8 @@
 #include "sdk/libkernl.h"
 
 /* Throws away the processor's fast copy of a stretch of memory, so that what a disc read puts there is seen fresh.
+   ADXF_ReadNw32 and adxf_CloseSjStm run it around each read into memory.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Ocbi

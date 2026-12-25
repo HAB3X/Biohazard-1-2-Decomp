@@ -484,7 +484,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `draw_id_and_handle_windows` | Draws the windows for choosing and confirming the player's ID and handle name: their rows of text ("ID:", "HN:", and 未登録, "not registered", for an empty one), ... |
 | `func_0054DA20` | A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8) and puts the new one first |
 | `RoomMember_Leave` | A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at 0xD8588 of the data gScreenWorkMem points to, ... |
-| `Raised` | Gives y moved by d (the callers pass -20: a text line drawn 20 pixels above its place in the table) |
+| `Raised` | Gives y moved by d (the callers pass -20: a text line drawn 20 dots above its place in the table) |
 | `draw_message_box_text` | Draws the text of message box number modal on a lobby web page's dialog: its lines from D_005DD390 (each in its colour, 20 pixels above its place), then what ... |
 | `func_005511B0` | A message box's text, as a widget task |
 
@@ -670,11 +670,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `_cnet_RecvFromLbs_NoticeUserId` | The server's notice 0x6131, with the account's users: event 1 for the login's callback |
-| `LobbyNotify_LoginDone` | The server's notice 0x6104: the login is over |
-| `__cnet_Login_Return` | Ends the login, with event 0 for its callback |
-| `_cnet_RecvFromLbs_AnswerTopInformation` | The answer to request 0x614C: gathers its parts (up to 1,536 bytes each; the last is marked) and, once it is whole, takes a byte and a string out of it |
-| `_cnet_RecvFromLbs_RequestWarningMessage` | The server's request 0x6105 during the login: gathers its parts as above and, once it is whole, takes a byte, a halfword and two strings out of it, the second ... |
+| `_cnet_RecvFromLbs_NoticeUserId` | Handles the server's notice 0x6131, the account's user IDs and handles (the names other players see): reads them and gives event 1 to the login's callback |
+| `LobbyNotify_LoginDone` | Handles the server's notice 0x6104, the login is over: ends the login (__cnet_Login_Return) when one is running |
+| `__cnet_Login_Return` | Ends the login job and gives event 0 to its callback, when a login is running |
+| `_cnet_RecvFromLbs_AnswerTopInformation` | Handles the server's answer to request 0x614C, the top information: adds each part to the buffer and, when the last part is in, reads who is shown it (a byte) ... |
+| `_cnet_RecvFromLbs_RequestWarningMessage` | Handles the server's message 0x6105 during the login, a warning to the player: gathers its parts as above and, when the last is in, reads how serious it is (a ... |
 
 ### [net_party.c](net_party.c)
 

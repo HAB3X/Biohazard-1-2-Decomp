@@ -6,8 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Says where the data waiting in one of a movie decoder's ring areas lies, as up to two pieces. The name here does
-   not fit what the code does; it is kept until the right one is proven.
+/* Gives the largest see-through value (how solid a dot can be) that the colour converter writes; it only passes on
+   CFT_GetMaxAlpha's answer.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it through MWSFD_GetMaxAlpha.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetMaxAlpha

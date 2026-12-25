@@ -10,6 +10,8 @@
 extern int adxps2_server_busy;
 
 /* Runs the sound round and the file round once, unless they are already running. Out: 0.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ExecServerEx

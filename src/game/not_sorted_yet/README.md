@@ -12,12 +12,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `create_periodic_effect_task` | Creates a periodic-effect task for the zone and copies the zone's source position into it |
-| `Zone_RunPeriodicEffect` | Spawns a random effect at the zone's point at a steady interval until the flag the zone names is set |
-| `Effect_SpawnGlint` | Spawns one of the three glint sparkles (effects 0x24 to 0x26) at pos, and sets \*wait for the next one: its top bits count 0, 1, 2 round, its low 12 bits hold ... |
-| `Effect_Spawn41AtActor` | Effect 0x41 at bone 10 of the actor, at the actor's own height (Effect_Spawn41AtBone does it) |
-| `Effect_SpawnBurst72To75` | Bursts effects from a bone of an enemy (type 1: bone 14 or 20 by its variant, others bone 2): effects 0x72 and 0x73 on the bone, a fading effect 0x74 3 units ... |
-| `Effect_NewFollowing1A` | Makes a hidden effect of kind 0x1A that starts at o's matrix and follows o, adding effect 0x10 as it goes |
+| `create_periodic_effect_task` | Starts the task that makes a zone's repeating sparkle (Zone_RunPeriodicEffect) at the zone's point |
+| `Zone_RunPeriodicEffect` | A task, run every frame, that makes a sparkle at a zone's point again and again (Effect_SpawnGlint), waiting the frames the last sparkle asked for plus 4 ... |
+| `Effect_SpawnGlint` | Starts one of the three sparkles (effects 0x24 to 0x26, picked at random) at pos and sets \*wait for the next: its top bits count 0, 1, 2 round, and its low 12 ... |
+| `Effect_Spawn41AtActor` | Starts effect 0x41 under bone 10 of an actor, at the actor's own height (Effect_Spawn41AtBone) |
+| `Effect_SpawnBurst72To75` | Bursts effects from a bone of an enemy (thing kind 1: bone 14 or 20 by its form; others bone 2): effects 0x72 and 0x73 on the bone, effect 0x74 lying flat 3 ... |
+| `Effect_NewFollowing1A` | Starts a hidden effect (0x12, kind 0x1A) that begins at an actor's matrix and follows it, leaving a trail (Effect_UpdateTrailAfterParent) |
 
 ### [actor_linked_effects_f2.c](actor_linked_effects_f2.c)
 
@@ -25,31 +25,31 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_SpawnScaled` | Starts an effect and, unless `scale` is 1, gives it that scale |
-| `Effect_SpawnAtFloorBelow` | Starts effect 7 three units above the floor under a point, lasting 90 frames |
-| `Effect_StartBelowActor` | Starts effect 0x5F 424 units under an actor and clears one flag of its first part |
-| `Effect_LinkRandomPairToActor` | Starts effect 0x24 or 0x25, picked at random, at the other actor's point and links it to both actors |
-| `Effect_LinkTurnedToActor` | Starts effect 0x8B at one actor's position, turned to the other actor's heading, and links it to both actors |
+| `Effect_SpawnScaled` | Starts an effect (Effect_SpawnWithDelay, life frames late) and, unless scale is 1, gives it that size |
+| `Effect_SpawnAtFloorBelow` | Starts effect 7 3 game units above the floor below a point; it stays 90 frames (3 seconds at 30 a second), then fades |
+| `Effect_StartBelowActor` | Starts effect 0x5F 424 game units below an actor and clears flag 0x10000 of its first part |
+| `Effect_LinkRandomPairToActor` | Starts effect 0x24 or 0x25, picked at random, at the other actor's point (bytes 0x200), and ties it to both actors so it follows their pose |
+| `Effect_LinkTurnedToActor` | Starts effect 0x8B at one actor's position, turned to the other actor's heading, and ties it to both |
 
 ### [actor_model_works_and_particles.c](actor_model_works_and_particles.c)
 
 | Function | What it does |
 |---|---|
-| `Identity_S32` | Returns its argument unchanged; keeps the compiler from folding the value away |
-| `spawn_effect_b9_burst` | Spawns three to six small effects (id 0xB9) at a point, each with a random start of 0 to 7 frames, hanging 5 units above the source's height and following the ... |
-| `spawn_linked_effects_72_73_74` | Puts three linked effects at 5 units above an actor: 0x74 turned a quarter turn from its heading and bound to the actor, and 0x72 and 0x73 unturned, numbered ... |
-| `create_three_model_works` | Creates three effects on an actor (resources 0x70, 0x6E and 0x6F) |
-| `Effect_StartColourParticle` | Step 0 of the coloured particle (Effect_SpawnRandomColourParticle): shortens its life by a random even amount, puts it within 15 units of its bone on the ... |
-| `integrate_local_effect_motion` | Moves an effect's local offset by its speed (which accelerates), places the effect at its position plus the offset turned by its own angle, and when it falls ... |
-| `init_model_bound_effect` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Effect_UpdateModelWork` | Steps one of the three model works create_three_model_works makes |
+| `Identity_S32` | Gives back v unchanged |
+| `spawn_effect_b9_burst` | Starts three to six small particles (effect 0xB9) at a point on an enemy: each waits 0 to 7 frames (30 a second) before it shows, sits 5 game units above the ... |
+| `spawn_linked_effects_72_73_74` | Starts three effects 5 game units above an actor: 0x74, lying flat (a quarter turn, 0x4000 of 0x10000) along its heading and following it ... |
+| `create_three_model_works` | Starts the three effects that tint an actor's model (0x70, 0x6E and 0x6F), and sets the model to its start colour (D_00239D14, D_00239D18) |
+| `Effect_StartColourParticle` | Step 0 of the coloured particle that Effect_SpawnRandomColourParticle starts (row 0 of the effect step table jtbl_006D4F10): it shortens the particle's life by ... |
+| `integrate_local_effect_motion` | Step 1 of the coloured particle (row 1 of jtbl_006D4F10), run every frame: it moves the particle's offset by its speed (which grows by its pull), places it at ... |
+| `init_model_bound_effect` | Step 0 of a model-tint effect (row 0 of the effect step table D_006D5680): it shows the effect on the bone it follows with a copy of that bone's matrix, raises ... |
+| `Effect_UpdateModelWork` | Step 1 of the three model-tint effects create_three_model_works starts (row 1 of D_006D5680), run every frame |
 
 ### [actor_shots.c](actor_shots.c)
 
 | Function | What it does |
 |---|---|
-| `Shot_CreateFromItem` | Creates a shot of weapon `item` for an owner at a position, with the matrix it flies by and no end of life: its kind, one byte at 0x30 and the contact ... |
-| `create_shot` | Creates a shot of the given kind and weapon item for an owner, with the optional position and matrix to start from and a life in frames, and attaches its ... |
+| `Shot_CreateFromItem` | Makes a shot (type 9, run by Shot_Update every frame) for an owner at a position, with the matrix it moves by and no end to its life: row item of the shot ... |
+| `create_shot` | Makes a shot (type 9, run by Shot_Update every frame) of the given kind for an owner, from an optional position and matrix, living life frames (30 a second), ... |
 
 ### [bone_follow_effects_f2.c](bone_follow_effects_f2.c)
 
@@ -71,21 +71,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Hive_SetRoomFlag` | In scenario 0x1C, room 0x21, sets the event flag that goes with object 0 or 1 of kind 0x13 |
-| `release_room_gated_effect_resources` | Releases an effect's matrix records and returns its slot to the pool |
-| `Job_StartKind6AAndFree` | Sends the first live kind-0x6A entity its command, then frees the calling task |
-| `draw_choice_cursor` | When hook 0 is set, draws one of two boxes by its job's halfword at 0xC, and clears the hook |
-| `Camera_StopAndCancelInteraction` | Stops camera n when it is the one in use and takes back our player's pending interaction |
-| `Camera_FovFromZoom` | The full angle of view for x (0 counts as 1): twice the arc tangent of D_00239EA4 / (D_00239EA0 \* x), times D_00239EA8 |
-| `Effect_SpawnTurned5CAndBurst` | Puts effect 0x5C at pos, turned to yaw, and a burst of effect 0x19 the same way |
-| `Eff_SpawnTurned5cPairs` | Spawns effect 0x5C at pos turned by yaw, three rotated pairs of effects 0x3C and 0x3D, and optional sound sfx |
+| `Hive_SetRoomFlag` | In The Hive (SCENARIO_THE_HIVE), room 0x21 only: sets, as ours, the event flag that goes with thing i (0 or 1) of kind 0x13 (the two flags in D_0023A7B4) |
+| `release_room_gated_effect_resources` | An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back (Effect_Free) |
+| `Job_StartKind6AAndFree` | A room job that gives the first active computer-run character of model 0x6A command 1 (Npc_QueueCommandSelector), then ends |
+| `draw_choice_cursor` | Draws the cursor box of a two-way choice on the screen: when draw hook 0 is set, the left box (0x188, 0x198) if its job's choice (bytes 0xC) is 0, else the ... |
+| `Camera_StopAndCancelInteraction` | Stops room camera n when it is the one in use (its forced time goes to 0 and it is marked free) and puts our player's reaction back to 0 |
+| `Camera_FovFromZoom` | Answers the camera's full angle of view for zoom x (0 counts as 1): twice the arc tangent of D_00239EA4 / (D_00239EA0 times x), times D_00239EA8 |
+| `Effect_SpawnTurned5CAndBurst` | Starts effect 0x5C at pos, turned to yaw (0x10000 a full turn), and a burst of five effects 0x19 the same way |
+| `Eff_SpawnTurned5cPairs` | Starts effect 0x5C at pos, turned to yaw (0x10000 a full turn) and at half size, and three pairs of effects 0x3C and 0x3D at the offsets D_006D7D70 turned the ... |
 
 ### [char_blend_two_motions.c](char_blend_two_motions.c)
 
 | Function | What it does |
 |---|---|
-| `Char_BlendTwoMotions` | Applies motion ref1 on the primary channel, unpacks ref2 across the secondary channels, and blends both by w |
-| `Enemy_DripBlood` | Counts down a signed byte timer on enemy o and spawns blood-drip effect 0x69 on one of its bones when negative |
+| `Char_BlendTwoMotions` | Starts motion ref1 on a character's main tracks, starts motion ref2 (its set and two frames) on the other tracks, and blends the two by weight w |
+| `Enemy_DripBlood` | File 1's copy: counts down a timer (a signed byte, one a frame) on an enemy and, when it passes 0, starts a drip of blood (effect 0x69) on one of its bones: ... |
 
 ### [char_motion_and_held_item_f1.c](char_motion_and_held_item_f1.c)
 
@@ -108,19 +108,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_ChooseNoActionInStepD9` | Step 0xD9 of action 1 never chooses a new action: it always returns 0 |
-| `Char_ChooseNoActionInStepDA` | Step 0xDA of action 1 never chooses a new action: it always returns 0 |
-| `Char_EndSlot7Job` | Ends the character's kind-1 job in slot 7 |
-| `Char_KillAndDropItems` | Kills a character: puts it down (action 4), makes it drop what it holds and tells the other players |
-| `Char_ForwardSetModel` | Runs the step of a character that is hit (Char_StepStruckF2); the number is not used |
-| `func_005A39E0` | Runs one helper in two steps of a character: action 1 step 0xBA and action 4 step 9 |
-| `Char_CancelHitReactionOnEasy` | Makes a hit harmless when the character holds the charm, or when the difficulty is the lowest and a game option is off |
-| `advance_four_tracks_then_blend` | Moves the four motion tracks of an actor on by one step, blends them by the weight given and, for a character, notes whether its motion has passed its marked ... |
-| `Char_ClassifyFloorSlope` | Tells which way the floor ahead slopes against the character's heading: 0xFF when there is no suitable floor ahead, otherwise 2, 0 or 1 by the turn between them |
-| `Char_TakeStepMove` | Limits the character's forward step to 10 units |
-| `Char_ShowHeldItem` | Shows the item a character holds in its hand |
-| `Char_RunActionOneChecks` | Runs the step check of the character's action 1 step, unless a status bit that blocks it is set |
-| `Char_IsAvailableToEnemy` | Tells whether a character is still in play for the enemy that asks: not in status 8 or 0x400, not out of the game and not in one special state |
+| `Char_ChooseNoActionInStepD9` | A step check that never starts a new action: it always answers 0 |
+| `Char_ChooseNoActionInStepDA` | A step check that never starts a new action: it always answers 0 |
+| `Char_EndSlot7Job` | Finishes the character's pose job: when job slot 7 holds an active job of kind 1 for this character, it sets its count to 1 and ends it (Job_FinishPose) |
+| `Char_KillAndDropItems` | Kills a character at once: on its first frame it sets health to 0, drops everything it holds, starts action 4 (down) with what others see set to 0xA0 (dying), ... |
+| `Char_ForwardSetModel` | Runs the step of a character that is hit (Char_StepStruckF2); the second number is not used |
+| `func_005A39E0` | Runs func_005A36D0 for a character that is in action 1 step 0xBA or in action 4 step 9; nothing in any other step |
+| `Char_CancelHitReactionOnEasy` | Softens a hit the character is about to answer: when it carries the charm, or when the difficulty is Easy and game option bit 8 (gGame.unkC6) is off, six heavy ... |
+| `advance_four_tracks_then_blend` | Moves a character's four motion tracks on by one frame at the given speed, blends them by weight w (w for the new motion, 1 - w for the old) and, for a player, ... |
+| `Char_ClassifyFloorSlope` | Tells which way the slope ahead of the character runs against its heading: 0xFF when there is no floor of kind 1 ahead; otherwise 2, 0 or 1 as the turn between ... |
+| `Char_TakeStepMove` | Limits a walking or running character's forward step (0x4EC, game units a frame) to 10 game units |
+| `Char_ShowHeldItem` | A task that shows the item a character is putting in its hand: it finds the item's model (kind 0xC), waits 3 frames (0.1 seconds at 30 a second; 6 in 60ths of ... |
+| `Char_RunActionOneChecks` | Runs the step check of the character's action 1 step (gActionOneStepChecks, by step number) every frame, unless status bit 4 (unkBBC) holds it back |
+| `Char_IsAvailableToEnemy` | Tells an enemy whether a character can still be picked: 0 when the character has status bit 0x400 or 8, is out of the game, or is in motion 0x41; otherwise 1 |
 
 ### [char_walk_to_spot_steps.c](char_walk_to_spot_steps.c)
 
@@ -136,14 +136,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_StepCollSphere` | Keeps last frame's collision sphere (0x1AC), then moves it towards the one it is changing to (0xCB8) over the frames left in 0xCB2 |
-| `Actor_QueueTagged` | Queues the character for this frame's later work, unless bit 2 of 0x54A or the game state's unk28 says not: request (1, 0) for an NPC or, online, another ... |
-| `Char_RotatedDisplacement` | likely: Char_ApplyVelocity (high; it only does what the line above says) |
-| `Char_UpdateMatrix` | The character's world matrix (at 0x50) from its angles and position, its facing (0xA8), and the frame's pushes (0xD8 in its own frame, 0xE4 in the world's) ... |
-| `Char_UpdateHeldItem` | Uses the item in hand, as bit 31 of status asked |
-| `Char_IsInFrontOf` | Whether p's heading (how 0) or the direction to p (how 1) is within 90 degrees of o's heading |
-| `Player_PutAwayHandItem` | Our own player puts the item in hand away: it is remembered in unkC7F, and item event 0x20 (unkD92) is raised |
-| `Char_PickAimTarget` | Picks what to aim at: the nearest enemy within the weapon's range (its byte 0xA, times 100) |
+| `Char_StepCollSphere` | Keeps last frame's collision sphere (0x1AC) and, while a change is under way, moves the sphere one step toward the new one (0xCB8) each frame for the frames ... |
+| `Actor_QueueTagged` | Puts a player or NPC on this frame's hit list (register_hit_entry, group 1): an NPC, or online another player, with tag 0; our own player with tag 3 |
+| `Char_RotatedDisplacement` | Moves a character by its velocity (0x4E4, game units a frame in its own frame): turned by its angles, scaled by its width and depth unless move flag 8 says not ... |
+| `Char_UpdateMatrix` | Builds a character's world matrix (0x50) from its angles and position and its facing direction (0xA8), after it adds this frame's pushes (0xD8 in its own ... |
+| `Char_UpdateHeldItem` | Uses the item in hand when status bit 31 asks (the bit is cleared first) |
+| `Char_IsInFrontOf` | Answers 1 when, with how 0, p faces within a quarter turn (0x4000; 0x10000 a full turn) of o's heading, or with how 1, the direction from o to p is within a ... |
+| `Player_PutAwayHandItem` | For our own player only: records the item in hand as the item in use (useItem, with the player's number in itemA) and raises item event 0x20 |
+| `Char_PickAimTarget` | Picks what a character aims at: the nearest enemy within its weapon's range (the weapon table's byte 0xA times 100 game units) |
 
 Drafts that do not match the game yet: `Char_FindEnemyInView`.
 
@@ -151,22 +151,22 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 
 | Function | What it does |
 |---|---|
-| `Characters_StepMoveAll` | Steps all 8 players and then every NPC along the floor with the movement flag set, then puts the enemies back on the floor |
-| `update_active_player_contacts` | For each of the eight players that is active, clears its contacts and queues its shape, then updates its contact spheres |
-| `Npcs_UpdateContacts` | For every NPC, clears its contacts and queues its shape, then updates its contact spheres |
-| `Enemies_UpdateContacts` | For every enemy, clears its contacts and queues its shape, then updates its contact spheres (by the enemy kind's own routine where its flag 2 is set) |
+| `Characters_StepMoveAll` | Moves all 8 player slots and then every NPC along the floor for this frame (Char_StepMove, with the room grid's floors on while they move), then puts the ... |
+| `update_active_player_contacts` | For each of the 8 player slots in use: clears what it touched last frame, puts its body shape on the list for the hit tests, and moves its contact spheres (the ... |
+| `Npcs_UpdateContacts` | The same for every NPC: clears what it touched, lists its body shape and moves its contact spheres |
+| `Enemies_UpdateContacts` | The same for every enemy; an enemy whose flag 2 is set moves its contact spheres its own way (Actor_UpdateContactSpheres) |
 
 ### [character_steps_and_update_lists.c](character_steps_and_update_lists.c)
 
 | Function | What it does |
 |---|---|
-| `func_005437C0` | Calls the update function of every object on one linked list |
-| `run_four_active_large_callbacks` | Calls the update function of each of the four large actors that is active |
-| `actor_phase_sequence_motion02fc` | Plays the motion D_006D54B0 of action 0x25 and stays in it |
-| `actor_phase_sequence_motion02fd` | Plays the motion D_006D54B8 of action 0x25 and stays in it |
-| `func_00551FF0` | Calls the update function of every object on one linked list |
+| `func_005437C0` | Runs every task for this frame: calls the update of each one on the task list (gTaskFirst) |
+| `run_four_active_large_callbacks` | Runs the update of each of the four large actors that is in use |
+| `actor_phase_sequence_motion02fc` | Plays motion D_006D54B0 of action 0x25 and stays in it |
+| `actor_phase_sequence_motion02fd` | Plays motion D_006D54B8 of action 0x25 and stays in it |
+| `func_00551FF0` | Runs every shot for this frame: calls the update of each one on the shot list (gShotFirst) |
 | `Char_StepAimCheck` | Breaks off the actor's action: for a zone, for a pressed 0x20 or 0x10, and (to action 2, substate 9) once control 8 or both controls of 0x440 are let go; ... |
-| `Npc_BreakOffAction4` | As Char_StepAimCheck, with control 4 |
+| `Npc_BreakOffAction4` | The same as Char_StepAimCheck, but it watches control 4 |
 | `Mat_GetHeading` | The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above |
 | `initialize_sliding_wait_phase` | Moves an action on to step 1 with its speeds and its timer cleared |
 | `Actor_HasItem` | Whether o holds item id (Char_FindItemSlot finds a slot) |
@@ -181,7 +181,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 
 | Function | What it does |
 |---|---|
-| `FlagTest` | Is event flag n set? (The word is read into a local first: that is the original's operand order.) |
+| `FlagTest` | Is flag n set? (The word is read into a local first: that is the original's operand order.) |
 | `tick_four_decimal_digit_code_menu` | The menu of a four digit number: confirm, edit, compare with the code of the game's mode; the right code sets the event flag |
 | `tick_four_alphanumeric_code_menu` | The menu of a four character code: each of three codes sets its own event flag (args[0] to args[2]), the third only after flag 0x13; message args[4] + n tells ... |
 
@@ -191,12 +191,12 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 
 | Function | What it does |
 |---|---|
-| `Char_StartCollapseA` | Starts a character that has no health left: sets its flags, stops its motion, announces that it left the room and plays its death sound for the machine that ... |
-| `Char_StartCollapseB` | Starts a character that has no health left: sets its flags, stops its motion, announces that it left the room and plays its death sound for the machine that ... |
-| `Task_StartRoomSoundA` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Task_StartRoomSoundB` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Enemy_RunFrameUnhittable` | Runs one frame of this enemy: sets its movement and enemy flags, makes it unhittable and runs the handler for its action |
-| `Job_ResetAndAskOtherToWait` | A job step: resets the actor to type 3 and asks the other actor to wait for an interaction (reaction 5) |
+| `Char_StartCollapseA` | A character step for a character whose health has run out: on its first frame it sets health to 0, shows the dying state (0xA0) to the other players, tells ... |
+| `Char_StartCollapseB` | A character step for a character whose health has run out: on its first frame it sets health to 0, shows the dying state (0xA0) to the other players, tells ... |
+| `Task_StartRoomSoundA` | A room task of End of the Road (row 3 of its scenario task table D_0074ECF0): in room 6 it starts the room's sound tasks (func_005AAE20 with D_0074ED10), then ... |
+| `Task_StartRoomSoundB` | A room task of Desperate Times (row 3 of its scenario task table D_0074FDC0): in room 0xE it starts the room's sound tasks (func_005AAE20 with D_0074FF10), ... |
+| `Enemy_RunFrameUnhittable` | The every-frame update of two kinds of enemy (rows 12 and 27 of the enemy update table D_006D7110): nothing can hit it, it is not put on the floor, players and ... |
+| `Job_ResetAndAskOtherToWait` | A job step (kind 0 of the job table D_00750FA0): it sets the job back to kind 3 at its first step and puts the other character in reaction 5 (waiting for the ... |
 
 ### [collision_and_npc_movement.c](collision_and_npc_movement.c)
 
@@ -252,9 +252,9 @@ Drafts that do not match the game yet: `Npc_WayStand`, `Char_GetStrideFrame`, `Z
 
 | Function | What it does |
 |---|---|
-| `CollisionProxy_ClearTouch` | The touch handler of collision proxy type 12: clears the zone's active flag |
-| `Zone_StepShutterHitF2` | Steps a shutter or breakable lock zone hit by a player, updating its lock durability, flags, and stand pose |
-| `CollisionProxy_StartJobOnTouch` | When a character we control touches the zone, starts job 9 in slot 8 with the zone's values |
+| `CollisionProxy_ClearTouch` | Clears the touched zone's active byte (0x3C) |
+| `Zone_StepShutterHitF2` | What a player does at a shutter or a lock zone they touch (row 13 of D_006D6D00): at a shutter (kind 2) the player starts door action 0x2A and the shutter's ... |
+| `CollisionProxy_StartJobOnTouch` | When a player this machine controls touches the zone (row 6 of D_006D6D40), it starts job kind 9 in slot 8 with function func_0058FA30 (D_00718824) and gives ... |
 
 Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
@@ -276,10 +276,10 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 | Function | What it does |
 |---|---|
-| `Identity_S32` | Returns its argument unchanged; keeps the compiler from folding the value away |
-| `Identity_F32` | Returns its argument unchanged; keeps the compiler from folding the value away |
-| `Contact_SweepTrackedPoint` | Sweeps the point `ref` (on the actor's skeleton, or its own bone) from where the record last saw it to where it is now: against the actor grid (kind 1, twice ... |
-| `Contact_SweepSegmentWithMargin` | As Contact_SweepSegment, with the segment's margin passed to the test against the characters, and without the debug line |
+| `Identity_S32` | Gives back v unchanged |
+| `Identity_F32` | Gives back v unchanged |
+| `Contact_SweepTrackedPoint` | Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame to where it is now, and tests that path: ... |
+| `Contact_SweepSegmentWithMargin` | Tests one hit line of an attack (a line of len game units from a point on the actor's body or a bone) against the room grid, the room's triangles and then the ... |
 
 ### [effect_and_shot_tasks_f1.c](effect_and_shot_tasks_f1.c)
 
@@ -306,18 +306,18 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 | Function | What it does |
 |---|---|
-| `func_00553FE0` | A task that drops an effect 51 units a frame |
-| `func_005540D0` | A task that plays a sound each time it is triggered, at most once every quarter of a second, and ends when its event flag is set |
-| `func_005541A0` | A task that plays one of two sounds, picked at random, each time it is triggered and ends when its time is up |
-| `Task_SoundWhenEffectDrops` | A task that follows an effect and, the first time its height falls to the watched level, plays one of two sounds where it is |
-| `Task_SoundAtEffectStage` | A task that follows an effect and plays one of two sounds when the effect's stage counter reaches the watched number |
-| `Effect_Spawn41AtBone` | Starts effect 0x41 at a bone of the actor at the actor's own height, scaled by `scale` unless that is 1 |
-| `spawn_surface_effect89` | Puts effect 0x89 just above the floor below a point, but only where that floor is of kind 0x81 |
-| `Effect_SpawnTintedAtSurface` | Puts a tinted effect (0x1E, 300 frames) just above the floor of kind 0x81 below a point, when the character stands at or below that floor |
-| `Effect_StartScaledAndTinted` | Starts an effect like Effect_SpawnWithDelay and then scales it and tints it, each only when asked |
-| `Effect_SpawnWithDelay` | Starts effect `id` at an offset from a matrix, or at the origin |
-| `Effect_StartPairAtPoint` | Starts effect 0x6D at a point and, with it, a second effect that waits a random 0 to 9 frames |
-| `Effect_StartThreeAroundPoint` | Starts three effects around a point: one 30 units above it and two at it, the second held back for 3 frames |
+| `func_00553FE0` | Drops a thing straight down 51 game units a frame from below its owner (Effect_StartBelowActor sets it there on its first frame) |
+| `func_005540D0` | Plays bank-2 sound 0x36 at its place each time something triggers it, at most once every 15 frames (half a second at 30 a second), and ends when its event flag ... |
+| `func_005541A0` | Plays bank-2 sound 0x88 or 0x89, picked at random, at its place each time something triggers it, and ends when its timer (frames, 30 a second) runs out |
+| `Task_SoundWhenEffectDrops` | A room sound task that follows an effect (found by its kind): each time the effect's height falls through the watched level, it plays one of two bank-2 sounds ... |
+| `Task_SoundAtEffectStage` | A room sound task that follows an effect (found by its kind): while the effect's stage counter (bytes 0xF6) equals the watched number, it plays one of two ... |
+| `Effect_Spawn41AtBone` | Starts effect 0x41 under a bone of an actor: at the bone's place across the floor, at the actor's own height, scaled by scale unless that is 1 |
+| `spawn_surface_effect89` | Starts effect 0x89 on the water below a point: it looks down from 300 game units above the point for a floor of kind 0x81 (water) and, only if it finds water, ... |
+| `Effect_SpawnTintedAtSurface` | Starts a tinted effect 0x1E on the water below a point, when the character stands no higher than the water: it looks down from 200 game units above the point ... |
+| `Effect_StartScaledAndTinted` | Starts an effect as Effect_SpawnWithDelay does, then scales it when scale is not 1, and tints it when a tint is given (its fourth number, when not 1, sets the ... |
+| `Effect_SpawnWithDelay` | Starts effect id at an offset from a matrix's place (no offset when ofs is NULL) |
+| `Effect_StartPairAtPoint` | Starts effect 0x6D at a point and, with it, effect 0x75 (kind 0x35, run by func_00563A60), which waits a random 0 to 9 frames |
+| `Effect_StartThreeAroundPoint` | Starts three effects at a point: 0x87 30 game units above it and two of 0x92 at it, the second held back for 3 frames (0.1 seconds) |
 
 ### [effect_starters_and_model_slot_raise_f2.c](effect_starters_and_model_slot_raise_f2.c)
 
@@ -325,15 +325,15 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 | Function | What it does |
 |---|---|
-| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Char_StepScriptedMotionD9` | Step 0xD9 of action 1: plays one scripted motion of the character once, then returns it to its standing action and motion |
-| `Char_PlayShortMotionThenStandF2` | Plays a short motion from a table without a blend, waits for it to end, then makes the character stand |
-| `Char_WalkToDoorSpotThenPlayMotionF2` | Walks a character to the spot in front of a door, plays a short motion there and then makes it stand |
-| `Effect_StartTurnedDelayed` | Starts effect 0x62 at a point with a random turn about the vertical axis, after `life` frames, and scales it unless `scale` is 1 |
-| `Effect_SpawnFromRequest` | Starts the effect group a request names: kind 0 a flame group, kind 1 effects 0x81 and 0xC2 (the second held for 3 frames), kind 2 effect 0x41 with a 26-frame ... |
-| `Effect_StartNearMatrixTowardCamera` | Starts effect 0x62 at a random point near an actor's matrix, moved 30 units toward the camera |
-| `Effect_StartThreeGroundEffects` | Starts three ground effects (0x28 with a random spin, 0x29 and 0x2A) just above the floor under a point, all turned a quarter turn |
-| `ModelSlot_RaiseAlongCurve` | A task that raises a model slot along a keyframed curve, with a sound at the start, and unbinds the slot when the curve ends |
+| `Raised` | Adds rise to height |
+| `Char_StepScriptedMotionD9` | Plays one scripted motion of a character once (the motion D_007173A0 names, blended in over 10 frames) |
+| `Char_PlayShortMotionThenStandF2` | Plays a short motion of a character (D_0023A7D0) with no blend and starts a counter of 15 frames (half a second at 30 a second; 30 in 60ths of a second) on ... |
+| `Char_WalkToDoorSpotThenPlayMotionF2` | Walks a character to its standing spot in front of a door (Char_StepToDoorSpot), then plays a short motion there (D_0023A7D8), blended in from 16 frames back ... |
+| `Effect_StartTurnedDelayed` | Starts effect 0x62 at a point, turned a random amount about the vertical axis, after life frames (30 a second), and scales it unless scale is 1 |
+| `Effect_SpawnFromRequest` | Starts the effects a request names at its point: kind 0 the effect group func_005B2C80 starts (for life frames), kind 1 effects 0x81 and 0xC2 (the second 3 ... |
+| `Effect_StartNearMatrixTowardCamera` | Starts effect 0x62 at a random point near a matrix (42 to 57 game units across, 109 to 140 up, turned with it), moved 30 game units toward the camera |
+| `Effect_StartThreeGroundEffects` | Starts three effects 1 game unit above the floor below a point near a character (0x28 with a random spin, 0x29 and 0x2A), all lying flat (turned a quarter ... |
+| `ModelSlot_RaiseAlongCurve` | A task that lifts one of the room's models (a model slot) along a curve of keys (D_0024A5F0, heights in game units against times in 60ths of a second, so two ... |
 
 ### [effects_npc_walk_and_room_cells_f2.c](effects_npc_walk_and_room_cells_f2.c)
 
@@ -341,23 +341,23 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 | Function | What it does |
 |---|---|
-| `Identity_U32` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Identity_S32` | Returns its argument unchanged; keeps the compiler from folding the value away |
-| `Identity_F32` | Returns its argument unchanged; keeps the compiler from folding the value away |
-| `Effect_StartSplashOnFloorHit` | Plays the effect's start sound once, then casts a short segment downward |
-| `Effect_UpdateSpinParticle` | Moves a spinning particle: its rotation, its offset (turned by the spin angle) around the base position, the offset's speed and its acceleration; once its ... |
-| `update_camera_adjusted_effect` | Updates an effect that has several parts: the first frame takes the owner's value; each frame it samples every part, pushes the ones that were sampled toward ... |
-| `Enemy_RaiseEventFlagWhenTimeUp` | Keeps the enemy from being hit and counts its timer down |
-| `Enemy_ResetKindBAndEDelays` | Resets the delay of every active enemy of type 0xB or 0xE in the room's pool to one second |
-| `Pose_LaunchArc` | An effect that is thrown in an arc toward the chosen target |
-| `func_005542A0` | A task that waits a number of frames and then ends as soon as its event flag is set |
-| `Enemy_IsTypeAllowed` | Tells whether an enemy type may appear: its bit is set in the allowed table |
-| `DoorZone_TouchPrompt` | A character stands on a door's zone |
-| `Model_AdjustRootY` | While the head bone is higher above the feet than a limit, lowers the model's root bone by the excess, scaled by the character's size, so that tall poses stay ... |
-| `Room_ClearUnusedScratch` | Clears a 12-byte local buffer that nothing reads afterwards, so it does nothing the game can see |
-| `Room_FillCellsByDifficulty` | Fills the 128 by 32 cells of the room work area with the value the difficulty table gives for the current difficulty |
+| `Identity_U32` | Gives back v unchanged |
+| `Identity_S32` | Gives back v unchanged, so the compiler keeps the order of loads the original has |
+| `Identity_F32` | Gives back v unchanged, so the compiler keeps the order of loads the original has |
+| `Effect_StartSplashOnFloorHit` | Part of an effect that falls (func_00547AA0 calls it each frame): on its first frame it plays its start sound once (timer3, a bank-12 sound); until it lands it ... |
+| `Effect_UpdateSpinParticle` | Moves a spinning particle one frame: it turns, its offset from its base point turns with the spin angle, moves by its speed and speeds up |
+| `update_camera_adjusted_effect` | The every-frame update of an effect whose parts lean toward the camera: on its first frame it shows at its offset; each frame it places its parts from their ... |
+| `Enemy_RaiseEventFlagWhenTimeUp` | An enemy step (row 3 of D_007173F0) run every frame: nothing can hit the enemy, and its timer counts down (frames, 30 a second); once it has passed 0 it sets ... |
+| `Enemy_ResetKindBAndEDelays` | Gives every enemy of type 0xB or 0xE in the room's pool (50 places) a delay of one second (60 divided by the frame step) |
+| `Pose_LaunchArc` | An effect thrown in an arc at the target D_00476E08 (Shot_Update runs it each frame): on its first frame it faces the target, starts upward at 15 game units a ... |
+| `func_005542A0` | A shot step (Shot_Update runs it each frame) that waits: after its wait (frames, 30 a second) it ends as soon as flag index of gWorldState.flags is set |
+| `Enemy_IsTypeAllowed` | Whether enemy type id may appear in this scenario: its bit in D_00718200 |
+| `DoorZone_TouchPrompt` | Runs when a character touches a door's zone (kind 4 of the zone table D_006D6D40) |
+| `Model_AdjustRootY` | Keeps tall poses on the floor: when a character's head bone is higher above their feet than a limit (D_00239E8C), it lowers the model's root bone by the ... |
+| `Room_ClearUnusedScratch` | Clears 12 bytes of its own that nothing reads, so it changes nothing in the game |
+| `Room_FillCellsByDifficulty` | Fills the 128 by 32 cells of the room work area (D_00470090.cell) with the value the difficulty table D_007253B0 gives for the current difficulty |
 | `Contact_SweepTrackedPoint` | Sweeps a point on an actor's skeleton from where the contact record last saw it to where it is now, against the other actors and then the room |
-| `Effect_SpawnSurfaceEffectAtBone` | Spawns the surface effect of an actor at a bone of its model, if the floor under that point is of kind 0x81 (or any kind in mode 1) |
+| `Effect_SpawnSurfaceEffectAtBone` | Starts surface effect kind on the floor under bone node of a character's model: mode 0 only on a floor of collision kind 0x81, mode 1 on any floor |
 
 ### [effects_pools_and_room_camera.c](effects_pools_and_room_camera.c)
 
@@ -430,15 +430,15 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 
 | Function | What it does |
 |---|---|
-| `Job_EndAtOnceA` | Ends this job at once |
-| `Job_EndAtOnceB` | Ends this job at once |
-| `Job_EndAtOnceC` | Ends this job at once |
-| `EffectJob_EndAtOnce` | Ends this effect job at once |
-| `ScenarioTask_RunTypeHandlerA` | Runs the handler for the task's type from a table (one of the scenario tasks) |
-| `Job_EndAtOnceD` | Ends this job at once |
-| `Job_EndAtOnceE` | Ends this job at once |
-| `ScenarioTask_RunTypeHandlerB` | Runs the handler for the task's type from a second table (scenario tasks of types 27, 29 and 30) |
-| `Job_DoNothing` | Does nothing: the handler of the job slots that need none |
+| `Job_EndAtOnceA` | Ends the job at once (Job_Clear), so a job of this kind does nothing |
+| `Job_EndAtOnceB` | Ends the job at once (Job_Clear), so a job of this kind does nothing |
+| `Job_EndAtOnceC` | Ends the job at once (Job_Clear), so a job of this kind does nothing |
+| `EffectJob_EndAtOnce` | Ends the job at once (Job_Clear), so a job of this kind does nothing |
+| `ScenarioTask_RunTypeHandlerA` | Runs the function for the task's type from jtbl_0074EE20 |
+| `Job_EndAtOnceD` | Ends the job at once (Job_Clear), so a job of this kind does nothing |
+| `Job_EndAtOnceE` | Ends the job at once (Job_Clear), so a job of this kind does nothing |
+| `ScenarioTask_RunTypeHandlerB` | Runs the function for the task's type from jtbl_00750F80 |
+| `Job_DoNothing` | Does nothing: the function of job kinds that need none (kind 0 of D_00751090 and kinds 0 to 5 of D_007510B0, which Job_DispatchC runs) |
 
 ### [enemy_frames_and_small_tasks_f2.c](enemy_frames_and_small_tasks_f2.c)
 
@@ -446,17 +446,17 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_RunFrameByAction` | Runs one frame of this enemy: finds the distance and angle to its target, runs the handler for its current action, marks it as down once its health is gone and ... |
-| `func_00548D70` | Switches the enemy to a new action and remembers the old one |
-| `Enemy_TickWaitAsRoomOwner` | Counts down this enemy's idle wait on the machine that owns its room |
-| `Item_RunTextTask` | The task of a special item's text |
-| `func_00590380` | Finds the job of this character that runs the function in the table slot D_00718828, marks it and steps it once |
-| `CollisionProxy_DoNothingForType10` | Does nothing: it is the handler of collision proxy type 10 |
-| `func_005A90B0` | Passes the task on to the cleanup function for tasks |
-| `OwnerTimer_Task` | A task that counts down the allowance of its owner's kind and ends one frame after it runs out |
-| `Enemy41_PlayMotionEventsF2` | Plays the sounds, footsteps and attacks that go with each motion of enemy type 41 as its listed frames pass |
-| `Enemy_IsRoomOwnedHere` | Tells whether this machine owns the enemy's room, where the session asks for an owner |
-| `Enemy_HideAtStart` | In step 0 hides the enemy, stops its shadow and starts motion 0x66 on all tracks |
+| `Enemy_RunFrameByAction` | The every-frame update of one kind of enemy (row 23 of the enemy update table D_006D7110, which Placement gives it by type): it measures the distance and angle ... |
+| `func_00548D70` | Switches an enemy to a new action (state), remembers the old one and clears the steps |
+| `Enemy_TickWaitAsRoomOwner` | Action 2 of one kind of enemy (row 2 of D_007173F0, which Enemy_RunActionTableAndTell runs every frame): nothing can hit it; only the machine that owns its ... |
+| `Item_RunTextTask` | The job of a special item's text (D_00718820): while it runs it waits when the player is busy and keeps the player in reaction 5 |
+| `func_00590380` | Finds the character's job that runs func_0058FD90 (the job function in D_00718828), marks it (unk7) and runs one more step of it (func_00590010) |
+| `CollisionProxy_DoNothingForType10` | Does nothing: it is the handler of collision stand-in type 10 (row 10 of D_006D6D00) |
+| `func_005A90B0` | Runs Task_FlickerThenFadeLight on the task it is given |
+| `OwnerTimer_Task` | A task that counts down the allowance of its owner's kind (D_3134E4, one count a frame) and ends one frame after it runs out |
+| `Enemy41_PlayMotionEventsF2` | Plays what goes with each motion of enemy type 41 (caprado's notes call it the Tyrant; not confirmed) as the listed frames of the motion pass: sounds, varied ... |
+| `Enemy_IsRoomOwnedHere` | Tells whether this machine runs the enemy (Enemy_IsRunByThisMachine) |
+| `Enemy_HideAtStart` | Action 1 of one kind of enemy (row 1 of D_00750340, which Enemy_RunFrameSavingPlace runs every frame): on its first frame it hides the enemy, turns off its ... |
 
 ### [enemy_messages_knockback_and_motions.c](enemy_messages_knockback_and_motions.c)
 
@@ -466,17 +466,17 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 | `EnemySet_MoveThroughLinkAndTell` | Moves an enemy's set entry to the room and place a door link leads to (a point of that room's route, or where it was when there is none) and tells the other ... |
 | `Enemy_TellOthersFlag` | In an online game, queues a four-byte message (3, m) about an enemy set for this machine's player, unless the enemy is scripted |
 | `Enemy_SendScenarioMessageOnce` | Once for each enemy (when its enemy set is run by this machine), tells the other players one of four messages (0 to 3) taken from a table for the scenario |
-| `Knockback_StartRandomPair` | Sets up an enemy's two knockbacks to wait 2 frames, with arguments from one of four pairs picked at random (0xFF is none) |
+| `Knockback_StartRandomPair` | Sets up an enemy's two knockbacks (a push that fades out) to start in 2 frames (divided by the frame step), with arguments from one of the four pairs in args ... |
 | `Quat_AlignToAxis` | Builds the turn that lines a direction up with a fixed axis: kind 1 is one turn, kind 2 two turns multiplied together, any other kind is no turn |
 | `Quat_FromDirections` | Builds the turn that carries direction a onto direction b (from the normalised sum of the two, their outer and inner products) |
 | `Enemy_HasTouchedCharacter` | Tells whether the character that an enemy has touched still exists (the second one it touched, or the first when there is no second) |
-| `Enemy_StartMotion` | Starts a motion on all of an enemy's motion tracks, from the motion table of its type |
-| `Enemy_StartMotionOnTrack` | Starts a motion on one motion track of an enemy, from the motion table of its type |
+| `Enemy_StartMotion` | Starts row motion of an enemy type's motion table on every animation layer: the row gives the motion set and the motion each layer plays (one for layer 0, one ... |
+| `Enemy_StartMotionOnTrack` | The same as Enemy_StartMotion, but on one animation layer only (layer) |
 | `Enemy_StartAction1ByOnline` |  |
 | `Npc_MayInteractWith` | Tells whether enemy t notices victim p: not while t is in action 2 or p is out of the fight (when p is down it forgets p), nor while p is in some motions; ... |
 | `Enemy_GetScale` | Gives an enemy's size, the scale of its variant |
 | `Enemy_StartReactionTimer` | Starts the timer of an enemy's reaction: online, when another player runs the enemy, its enemy set's timer restarts by difficulty (plus 2 up to 255); otherwise ... |
-| `Enemy_StartReactionTimerAtStep` | The same as the function before it, but keeps the given step instead of the current one |
+| `Enemy_StartReactionTimerAtStep` | The same as Enemy_StartReactionTimer, but it keeps the given step instead of the current one |
 
 Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
@@ -533,11 +533,11 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 | Function | What it does |
 |---|---|
-| `Job_EnemyInZoneEvent` | Event job: sets its event flag when an enemy of kind 1 stands in the zone (kind 3) with the flag's id, then ends |
-| `Job_RandomSoundEvent` | Event job: once its event flag is set, one time in 16 plays sound 0x85 or 0x86 and sets player flag 0x32 or 0x33 (by args[4]) |
-| `Job_SoundPairEvent` | Event job: once event flag 0x2000 of word 3 is set, plays sound 0x35 and 20 frames later 0x36 |
-| `run_active_jobs` | Calls every active job of bank 0; when the session is offline, also those of banks 1 and 2, each with the player number set to its bank |
-| `install_job` | Start job `slot` of the given kind for `player` (offline) or for us |
+| `Job_EnemyInZoneEvent` | A room job that waits for the room's zones, then looks once: when an enemy of thing kind 1 stands in the zone of kind 3 whose number is the job's event flag, ... |
+| `Job_RandomSoundEvent` | A room job: once its flag (args[1], in gWorldState.flags) is set, one time in 16 it plays bank-2 sound 0x85 or 0x86 and sets player flag 0x32 (when args[4] is ... |
+| `Job_SoundPairEvent` | A room job: once event flag 0x6D is set (flag bank 6, word 3, bit 0x2000) it plays bank-2 sound 0x35, then 20 frames later (two thirds of a second) sound 0x36, ... |
+| `run_active_jobs` | Runs every active job once: the 10 job slots of list 0 and, offline, those of lists 1 and 2 too, with gGame.playerNo set to the list's player while they run (0 ... |
+| `install_job` | Starts job slot slot with function fn and kind kind: offline in the given player's list, online in ours (list 0, our player number) |
 
 ### [fall_stand_and_motion_steps_f2.c](fall_stand_and_motion_steps_f2.c)
 
@@ -545,27 +545,27 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 | Function | What it does |
 |---|---|
-| `Pose_FallForward` | A falling effect: it starts a fall at speed -2, moves forward by one and a half times its facing and down by the fall speed, and when it reaches the floor ... |
-| `Char_StartStanding` | Puts the character in action 1, step 0 and starts its standing motion |
-| `Sound_StepPositional` | A task for a sound that follows a place: it starts the sound at the volume and pan the listener's position gives and, each update, eases them toward the new ... |
-| `Variant_KeepOrPickMotion` | Starts a motion from the given frame, blended over 10 frames in action 1, unless it is playing already, in which case the animation just goes on |
-| `Enemy_PlayMotion2Step` | Step that starts motion 2 in its first phase and keeps the animation going in its second |
-| `Enemy_PlayOrContinueMotion` | Starts the given motion (blended, unless the enemy is in action 0) or lets it go on when it is playing already |
-| `Enemy_RunFrameSavingPlace` | Runs one frame of this enemy: saves its previous position and angles, then runs the handler for its action |
+| `Pose_FallForward` | A thing that tumbles forward and falls to the floor (a shot step: Shot_Update runs it every frame) |
+| `Char_StartStanding` | Puts a character back to standing: action 1, step 0, with the standing motion (0x2050) blended in over 10 frames (a third of a second) |
+| `Sound_StepPositional` | A task for a sound that sits at a place: on its first frame it starts bank-2 sound id at the loudness and left-right balance that place gives for the listener; ... |
+| `Variant_KeepOrPickMotion` | Starts a motion from frame start, blended over 10 frames when the enemy is in action 1 (none otherwise), or, when that motion is already playing, moves it on ... |
+| `Enemy_PlayMotion2Step` | An enemy step: on its first frame it starts motion 2 (Enemy_PlayOrContinueMotion), then moves the motion on one frame each frame |
+| `Enemy_PlayOrContinueMotion` | Starts a motion for an enemy, blended in over 10 frames times gFrameStep (none in action 0), or, when that motion is already playing, moves it on one frame |
+| `Enemy_RunFrameSavingPlace` | The every-frame update of one kind of enemy (row 43 of the enemy update table D_006D7110): nothing can hit it and it is not put on the floor; it saves where it ... |
 
 ### [floor_effects_and_bone_points.c](floor_effects_and_bone_points.c)
 
 | Function | What it does |
 |---|---|
-| `spawn_surface_effect89` | Puts effect 0x89 on the floor under a point when that floor, looked for from 300 units above, is of kind 0x81: 2 units above it, with a random heading |
-| `spawn_surface_effect1e` | Puts effect 0x1E on the floor under a point when that floor, looked for from 200 units above, is of kind 0x81: 3 units above it, with its own colour override ... |
-| `spawn_scaled_effect_by_table` | Starts the effect the table D_006D7D08 names for index at a point, scaled unless scale is 1, and plays the sound beside it in the table (-1: none) |
-| `spawn_fade_effect51` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `camera_halfspace_ramp` | 0 for a point behind the camera or nearer than `near`, 1 beyond `far`, and in between a ramp from 0 to 1 over the distance |
-| `spawn_yaw_effects_72_73_74` | Puts three effects 2 units above an actor's position, turned to its heading: 0x72, 0x73, and 0x74, which is also turned a quarter turn about x and lasts 300 ... |
-| `create_random_surface_mark` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `set_head_node_height_by_mode` | Sets the height (local y) of the model's bones 24 and 26 by mode: 0 and 3 the table's first value, 2 its third, 1 halfway between; mode 3 also shows the second ... |
-| `average_joint_points` | The average of up to two points fixed to joints: each offset is turned by its joint's matrix and moved to the joint; joints below 0 are skipped |
+| `spawn_surface_effect89` | Starts effect 0x89 on the water below a point: it looks down from 300 game units above the point for a floor of kind 0x81 (water) and, only if it finds water, ... |
+| `spawn_surface_effect1e` | Starts a tinted effect 0x1E on the water below a point: it looks down from 200 game units above the point for a floor of kind 0x81 (water), starts the effect 3 ... |
+| `spawn_scaled_effect_by_table` | Starts the effect that row index of D_006D7D08 names at a point, scaled unless scale is 1, and plays the bank-2 sound beside it in the row (-1: none) |
+| `spawn_fade_effect51` | Starts effect 0x51 at a fixed offset (D_006D7DF0) from a room model, which fades away once event flag flag is set (Effect_UpdateThenFadeOnEventFlag), and plays ... |
+| `camera_halfspace_ramp` | Answers how strongly to show something at a point by its distance from the camera: 0 when the point is behind the camera or nearer than near, 1 beyond far, and ... |
+| `spawn_yaw_effects_72_73_74` | Starts three effects 2 game units above an actor, turned to its heading: 0x72, 0x73, and 0x74, which lies flat (a quarter turn about x, 0x4000 of 0x10000) and ... |
+| `create_random_surface_mark` | Lays a mark on the floor (effect 6) where an actor stands, turned by a random number of quarter turns, unless the actor is below a water surface ... |
+| `set_head_node_height_by_mode` | Sets the height of bones 24 and 26 of a character's model by mode, from its height table (Kevin's D_006D75A0, everyone else's D_006D75D0): 0 and 3 the first ... |
+| `average_joint_points` | Finds the middle of up to two points fixed to a character's bones: each offset is turned by its bone's matrix and moved to the bone; a bone number below 0 is ... |
 
 ### [follow_tasks_f1.c](follow_tasks_f1.c)
 
@@ -582,7 +582,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 | Function | What it does |
 |---|---|
-| `AlphaHunter_ResetStep` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `AlphaHunter_ResetStep` | On its first step resets an enemy with its first motion: white, on the route node nearest to it, its enemy set's bytes set again, the others told; then starts ... |
 | `AlphaHunter_TakeHit` | Answers a hit on the alpha hunter: notes the attacker and the side the hit came from (turning round first when it was in motion 0x1C and high enough), plays ... |
 
 ### [hide_actor.c](hide_actor.c)
@@ -601,19 +601,19 @@ Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereO
 
 | Function | What it does |
 |---|---|
-| `Effect_NewPoisonEffect` | (A poisoned player) its effect |
-| `Item_SpawnPickUpEffect` | The effects some items carry (a glow and the like), started on their thing o |
-| `Actor_StartFollowEffect` | Starts t's effect n (a kind 0x32 effect following t), except for type 1's flagged variants |
-| `Effect_InitOwnerEffect` | Sets effect p up as kind 0xF, entry k of D_006D5660 (with b), for owner |
-| `Effect_HoldThenFree` | An effect's update: step 0 takes its owner's position as its offset and waits 10 frames in step 1, then Shot_HideAndFree |
-| `Effect_OffsetThenCountdown` | An effect's update: step 0 lowers its z by 400; step 1 counts unkC down while unk116 is clear |
-| `Effect_StepOrangeLight` | An effect's update: step 0 hides it, makes effect 0x55 at its position and tells its owner (create_orange_light_task); after 0x4B frames it sets bit 0 of ... |
+| `Effect_NewPoisonEffect` | Starts the effect a poisoned player carries (effect 7, kind 0x15): it waits 0 to 15 frames, then Effect_SpawnUnderOwnerPeriodically runs it every frame |
+| `Item_SpawnPickUpEffect` | Starts the effect that some items carry where they lie, on the item's model: the Firebomb (ITEM_FIREBOMB), thing 0x3200, the Pesticide Spray, the Flame Spray ... |
+| `Actor_StartFollowEffect` | Starts effect n that follows an actor (kind 0x32, run by Effect_SpawnCharacterSplashes), except for the forms of thing kind 1 flagged in their table |
+| `Effect_InitOwnerEffect` | Sets an effect up as one of an owner's model-tint effects (kind 0xF): row k of D_006D5660 gives the effect and its flags, b is its form, and JointEffect_Update ... |
+| `Effect_HoldThenFree` | On its first frame it takes its owner's position as its own, then after 10 frames (a third of a second) it ends |
+| `Effect_OffsetThenCountdown` | On its first frame it moves 400 game units back along z; after that its timer goes down one a frame while byte 0x116 is clear |
+| `Effect_StepOrangeLight` | On its first frame it hides itself, starts effect 0x55 at its place and the orange light task there for its owner (create_orange_light_task); 75 frames later ... |
 
 ### [item_follow_bone_basis.c](item_follow_bone_basis.c)
 
 | Function | What it does |
 |---|---|
-| `Item_FollowBoneBasis` | Aligns an attached item's matrix and position to a normalized bone basis and scaled offset on character o |
+| `Item_FollowBoneBasis` | Keeps an item's model in a character's hand: it takes the bone's matrix (with its size taken out), adds a fixed offset (D_006D7918) scaled by the character's ... |
 | `Task_MoveItemAlongKeyCurves` | Callback task of a motion of character 2 (action 1, step 0xB6 or 0x40, motion 0x125): creates item object 0x193 at an offset turned to the character's facing, ... |
 
 ### [item_use_and_interaction_jobs.c](item_use_and_interaction_jobs.c)
@@ -691,10 +691,10 @@ Drafts that do not match the game yet: `Map_AddTileSprite`, `CodeInput_EditDigit
 
 | Function | What it does |
 |---|---|
-| `Char_StartAction1Step37` | Puts the character in action 1, step 37 and clears its next step |
-| `Job_ClearViaTableEntry` | Ends the job: a table entry that only calls Job_Clear |
-| `Job_BlinkModelPairs` | Job: args[2] pairs of room models, numbered from args[3] (two each), resolved to model slots (kept in args[0x13]) |
-| `Job_RunLightPuzzle` | Runs the 4 by 4 light puzzle: pad presses move a cursor over the grid and flip a pattern of lights around it; when all 16 are lit it sets an event flag |
+| `Char_StartAction1Step37` | Puts a character in action 1, step 0x25, from its first piece |
+| `Job_ClearViaTableEntry` | Ends the job at once (Job_Clear) |
+| `Job_BlinkModelPairs` | A room job for args[2] pairs of room models (numbered from args[3], two each) |
+| `Job_RunLightPuzzle` | The 4 by 4 light puzzle: 16 lights on a room model (style slots 3 to 18) |
 
 ### [linked_sequence_actor_f1.c](linked_sequence_actor_f1.c)
 
@@ -702,18 +702,18 @@ Drafts that do not match the game yet: `Map_AddTileSprite`, `CodeInput_EditDigit
 
 | Function | What it does |
 |---|---|
-| `follow_linked_sequence_actor` | A linked sequence actor that follows the actor in unk24 |
+| `follow_linked_sequence_actor` | A cocoon's part that follows the actor in unk24 (Cocoon_RunEventAction runs it every frame) |
 
 ### [model_bones_and_leg_chains.c](model_bones_and_leg_chains.c)
 
 | Function | What it does |
 |---|---|
-| `compose_model_node_matrix` | A bone's world matrix from its parent's (whose scale px, py, pz it takes back out): its own scale (0x104, also into scale for its children), turn (0x40) and ... |
-| `update_model_hierarchy` | Updates the skeleton from its root bone under the world matrix m |
-| `walk_model_node_child` | Updates bone and its children and siblings from parent: each with an IK chain on it runs its callback (0x178; compose_model_node_matrix also gets the scale and ... |
-| `IkMiddleBone_NoOp` | The chain's middle bone: posed with its first (solve_two_link_model_constraint) |
-| `Char_PoseSkeletonWithFootIk` | The feet on the floor: with any chain on, each leg's chain (0x560, 0x620) aims at its foot and lifts it to the floor under it (0xAA0, 0xAA4), then the skeleton ... |
-| `Char_SetupLegIk` | Fits two-link constraint frames to the actor's model bones |
+| `compose_model_node_matrix` | Works out where one bone of a model is in the world (its matrix: the numbers that place, turn and size it) from its parent bone's: its own size (bytes 0x104 ... |
+| `update_model_hierarchy` | Places every bone of a skeleton again, from its root bone under the model's world matrix m (walk_model_node_child) |
+| `walk_model_node_child` | Places a bone, then its children (under it) and its brothers (beside it), one after another |
+| `IkMiddleBone_NoOp` | Does nothing: a leg chain's middle bone (the knee) is placed by the chain's first bone (solve_two_link_model_constraint) |
+| `Char_PoseSkeletonWithFootIk` | Places a character's skeleton every frame and keeps its feet on the floor: it poses the skeleton; when a leg chain is on (0x560 left, 0x620 right) it aims each ... |
+| `Char_SetupLegIk` | Sets up the two leg chains of a character's model (bones 7 to 9 and 4 to 6), so the feet can follow the floor |
 
 Drafts that do not match the game yet: `solve_two_link_model_constraint`, `construct_two_link_constraint_frames`.
 
@@ -730,12 +730,12 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | Function | What it does |
 |---|---|
 | `Cond_Differs` | Whether a condition's result is not the one its record expects |
-| `MotionEvents_Set9` | Plays the sounds, footsteps and effects for the characters whose motion set is 9: motions 0x65 to 0x68, 0x125 and 0x12C, at their frames |
-| `Script_CheckCharacterCondition` | Runs one condition of a script against a character: mode 1 or 2 compares its player number or its character with the value (the result must equal what the ... |
-| `Room_UpdateDoorsAndSwitches` | Runs the room's 16 interaction records once a frame |
-| `tick_item_action_nine_task` | A task that follows a character using an item |
-| `TentacleTip_SetStepTimers` | Starts the timers of the tentacle tip's step: a random time scaled by the frame rate that depends on the step |
-| `TentacleTip_HandleHit` | Answers a hit: takes the damage it was dealt and, when that kills the tip, marks its enemy set as dead, starts the step of action 4 that suits how it was hit ... |
+| `MotionEvents_Set9` | Plays the footstep sounds, sounds and effects that go with the motions of characters whose motion set is 9 (motions 0x65 to 0x68, 0x125 and 0x12C), as the ... |
+| `Script_CheckCharacterCondition` | Tests one condition of a zone's record against a character; answers 1 when it holds |
+| `Room_UpdateDoorsAndSwitches` | Runs the room's 16 door and switch records once a frame (records of 0x60 bytes in the room work area, D_00470090): it applies a style override to the 128 model ... |
+| `tick_item_action_nine_task` | A task that follows a character using an item (action 1 step 0x24): on its first frame it puts the item on the character and, for a character this machine does ... |
+| `TentacleTip_SetStepTimers` | Sets the wait of the tentacle tip's new step, at random by step: in action 1, 5 to 10 seconds for steps 1 and 4, half a second to 1.5 seconds for 2 and 6, 1 to ... |
+| `TentacleTip_HandleHit` | Answers a hit on the tentacle tip: it shows the hit effect, plays bank-12 sound 6 and takes the damage |
 
 ### [motions_shots_and_room_part_tasks.c](motions_shots_and_room_part_tasks.c)
 
@@ -942,17 +942,17 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | Function | What it does |
 |---|---|
 | `Char_GetAimTarget` | The character o aims at, or NULL |
-| `Char_LeanToAim` | Turns the character's gun elevation toward its aim target, within +-0x2000 |
-| `Npc_WayRunTo` | Way 2: turns the character toward its point, then runs to it (step 6) until it is within 20 units |
-| `run_step_0f_until_within_50` | Steps the actor toward its goal in substate 0xF until it is within 50 units, then holds |
-| `run_step_10_until_within_50` | Steps the actor toward its goal in substate 0x10 until it is within 50 units, then holds |
-| `Npc_WayUseZone` | Way 6: uses the zone the character stands in (Char_DoZoneAction), then runs its step until it is back in step 0 or in step 0x34 |
-| `Npc_WayBackAwayTo` | Way 7: turns the character's back to its point, then backs away to it (step 9) until it is within 20 units |
-| `Npc_WayStep48Or49` | Way 8: puts the character in action 1, step 0x48 or 0x49 (by a flag), then runs its after-step |
-| `Npc_WayStartAiming` | Way 9: raises the gun (from action 1 to aiming, action 2) and runs the aim's after-step once |
-| `Npc_WayAimAndFire` | Way 10: aims (action 2) if the character is not aiming yet, fires once (the shot the fire button would start), and ends the way when the shot is over |
-| `Npc_WayLowerGun` | Way 11: lowers the gun (aiming, action 2, step 7) and runs it until the character is back in action 1 |
-| `Npc_WayFireRepeatedly` | Ways 12 and 14: aims and fires at the target as many times as the count at 0x113C says, then lowers the gun (step 7); File 2 also keeps the gun turned toward ... |
+| `Char_LeanToAim` | Tilts the character's gun up or down toward its aim target, at most 0x2000 (an eighth of a full turn, 0x10000) either way |
+| `Npc_WayRunTo` | Way 2: turns the character toward its point, then runs to it (step 6) until it is within 20 game units |
+| `run_step_0f_until_within_50` | Ways 3 and 4: runs the character's step 0xF toward its goal until it is within 50 game units, then holds |
+| `run_step_10_until_within_50` | Way 5: runs the character's step 0x10 toward its goal until it is within 50 game units, then holds |
+| `Npc_WayUseZone` | Way 6: uses the zone the character stands in (Char_DoZoneAction), then runs its step until it is back at step 0 or at step 0x34 |
+| `Npc_WayBackAwayTo` | Way 7: turns the character's back to its point, then backs away to it (step 9) until it is within 20 game units |
+| `Npc_WayStep48Or49` | Way 8: puts the character in action 1, step 0x48 or 0x49 (by a flag), then runs that step |
+| `Npc_WayStartAiming` | Way 9: raises the gun (from action 1 to aiming, action 2) and runs the aim's step once |
+| `Npc_WayAimAndFire` | Way 10: aims (action 2) when the character is not aiming yet, fires once (the shot the fire button would start), and ends the way when the shot is over |
+| `Npc_WayLowerGun` | Way 11: lowers the gun (aiming, action 2, step 7) and runs that until the character is back in action 1 |
+| `Npc_WayFireRepeatedly` | Ways 12 and 14: aims and fires at the target as many times as the count at 0x113C says, then lowers the gun (step 7) |
 | `Npc_WayTurnToFacing` | Way 13: turns the character to the facing it is given, then stands and ends the way |
 | `Npc_WayTurnThenRun` | Way 15: turns the character to the facing it is given, then runs on (step 6) while it turns toward its point |
 
@@ -960,9 +960,9 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 
 | Function | What it does |
 |---|---|
-| `Npc_StepBeingPushed` | An NPC being pushed (0xD80 a frame for 0xD90 frames, ending at 0xD74): 2 while it lasts, 1 on its last frame, 0 when there's none (or it can't be pushed now, ... |
-| `send_periodic_actions_to_others` | Every 30 (2-frame) ticks, in its kind's slot: the NPC's idle Npc_SendActionToOthers requests (3 in the slot 15 later; 5 when 0xBA0 has 0x80000, else 7 in ... |
-| `Npc_ClassifyTargetYaw` | Where the direction ang lies from o's heading: 3 within w either side, 1 behind-left (from 0xA000), 2 right (below 0x6000), 0x15 straight behind |
+| `Npc_StepBeingPushed` | Moves an NPC that another player is pushing, in online play only: each frame it moves by the push step (pushStep, game units a frame) for pushTime frames, ... |
+| `send_periodic_actions_to_others` | Online, tells the other players' machines what an NPC is doing, once a second, each NPC in its own frame of the second (by its number): action request 3 half a ... |
+| `Npc_ClassifyTargetYaw` | Tells where direction ang lies from a character's heading (0x10000 a full turn): 3 within w either side, 1 behind on one side (from 0xA000), 2 on the other ... |
 
 ### [owned_effects_and_particles_f1.c](owned_effects_and_particles_f1.c)
 
@@ -970,19 +970,19 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 
 | Function | What it does |
 |---|---|
-| `Effect_UpdateSpinParticle` | Moves a spinning particle: its rotation, its offset (turned by the spin angle) around the base position, the offset's speed and its acceleration; once its ... |
-| `Effect_FreePartsAndSlotB` | Releases an effect's matrix records and returns its slot to the pool |
-| `Effect_FreePartsAndSlotA` | Releases an effect's matrix records and returns its slot to the pool |
-| `Effect_FreePartsAndSlotC` | Releases an effect's matrix records and returns its slot to the pool |
-| `Effect_FreePartsAndSlotD` | Releases an effect's matrix records and returns its slot to the pool |
-| `Effect_SpawnRandomColourParticle` | Starts a particle on a character: its colour is picked at random from a table by kind (flag 0x80 adds 5), its height is 5 above the character's, and its delay ... |
-| `Effect_StartLocalFlight` | Starts a flying effect (kind 7) for an owner from a table by style, at the matrix's position and turned to face where the matrix faces; does nothing when the ... |
-| `Effect_PlaceAtWeaponMuzzle` | Places an effect at its weapon's muzzle: the offset and matrix follow the weapon the holder has in hand |
-| `Leechman_SpawnLeechEffects` | Puts the leeches on a leech man (kind 0x1B) in scenario 0x1C: the burst controller 0xB9 (Effect_RunOwnerParticleBursts) and 25 leech effects (27 for its def 8) ... |
-| `Effect_RunOwnedBurst` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Effect_CreateOwnedByMode` | Creates an effect owned by a character, picked from a table by its mode and variant, at an offset and optional matrix |
-| `Effect_SpawnThreeAtSpot` | Makes three effects at a spot: ids 60 and 61 at the spot turned by a yaw, and id 62 on the floor under a turned offset (it fades out); plays a sound when one ... |
-| `Effect_RunOwnerParticleBursts` | Runs an effect's bursts of particles on its owner: one every 15 to 30 frames, and six or ten every frame, as the owner's flags ask; ends the effect when the ... |
+| `Effect_UpdateSpinParticle` | Moves a spinning particle on by one frame: it turns, its offset from its base point turns with the spin angle and moves by its speed, and the speed grows by ... |
+| `Effect_FreePartsAndSlotB` | An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back (Effect_Free) |
+| `Effect_FreePartsAndSlotA` | An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back (Effect_Free) |
+| `Effect_FreePartsAndSlotC` | An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back (Effect_Free) |
+| `Effect_FreePartsAndSlotD` | An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back (Effect_Free) |
+| `Effect_SpawnRandomColourParticle` | Starts one small particle on a character (effect 0xB9): its colour is picked at random from 16 in the colour list of its kind (D_006D4F00; flag 0x80 adds 5 to ... |
+| `Effect_StartLocalFlight` | Starts a flying effect (kind 7) for an owner: the style picks a row of D_006D5B20, which gives the effect (D_006D5A98) and an offset (D_006D5AB0) |
+| `Effect_PlaceAtWeaponMuzzle` | Moves an effect to the muzzle of the weapon its holder has in hand: the weapon's muzzle offset (gWeapons, bytes 0x38 on) is turned by the gun model's matrix ... |
+| `Leechman_SpawnLeechEffects` | Puts the leeches on a leech man in The Hive (SCENARIO_THE_HIVE, 0x1C) only: one particle controller (effect 0xB9, run by Effect_RunOwnerParticleBursts) and 25 ... |
+| `Effect_RunOwnedBurst` | The every-frame update of an effect made by Effect_CreateOwnedByMode |
+| `Effect_CreateOwnedByMode` | Starts an effect owned by a character (kind 9): the mode plus the variant number in sel picks a row of D_006D4D00 (the effect and its form) |
+| `Effect_SpawnThreeAtSpot` | Starts three effects at a spot: 0x3C and 0x3D there, turned by yaw (0x10000 a full turn), and 0x3E on the floor below an offset from it (D_006D7D98, turned the ... |
+| `Effect_RunOwnerParticleBursts` | The every-frame update of a leech man's particle controller (Leechman_SpawnLeechEffects starts it) |
 
 ### [place_actor_from_scene_record.c](place_actor_from_scene_record.c)
 
@@ -1019,10 +1019,10 @@ Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_W
 
 | Function | What it does |
 |---|---|
-| `tick_rising_pose_work` | Lifts a pose work for 3 seconds (or until it is hit) with a growing speed, then releases it |
-| `Vec3_StepTowardIfClose` | When the target is within step + slack of the start, writes the step vector toward it (the unit direction times step) and returns 1; otherwise returns 0 |
-| `tick_falling_pose_work` | Throws a pose work out turned by its own number of quarter turns and lets it fall with a growing speed until it reaches the floor, where it settles and is ... |
-| `tick_upward_falling_pose_work` | The second falling pose work: like the first but thrown more upward (4 and 8), and it tells its owner at the start |
+| `tick_rising_pose_work` | A thing that rises: it starts moving at -0.8 game units a frame and its speed grows by D_00239D58 each frame; after 3 seconds (90 frames at 30 a second), or as ... |
+| `Vec3_StepTowardIfClose` | When to is no further from from than step + slack (game units), writes into out a step of length step toward it and answers 1; otherwise answers 0 |
+| `tick_falling_pose_work` | A thing that is thrown and falls: it turns by its own number of quarter turns, starts moving 8 game units a frame up and 4 back, slows by its pulls each frame ... |
+| `tick_upward_falling_pose_work` | Like tick_falling_pose_work but thrown 4 game units a frame up and 8 forward, with its own pull (D_00239D7C), and it starts two trails on its owner at the ... |
 
 ### [prompt_jobs_and_helpers.c](prompt_jobs_and_helpers.c)
 
@@ -1068,9 +1068,9 @@ Drafts that do not match the game yet: `Job_AskThenSwapCameras`, `Job_AskYesNoSe
 
 | Function | What it does |
 |---|---|
-| `initialize_128_room_shared_counter_rows` | Fills every room's 0x18 entries from the difficulty's table |
-| `set_remapped_model_slot_style_word` | Sets the script variable that entry i of the script's variable map (its header word 0x8004) names |
-| `Model_ClearSlotFlag` | Clears flag n and its value |
+| `initialize_128_room_shared_counter_rows` | Fills the 24 counters of each of the 128 rooms with the starting value the difficulty's row of D_006E36D0 gives |
+| `set_remapped_model_slot_style_word` | Sets the room script variable that entry i of the script's variable map names (the map's offset is the script header's word at 0x8004) to v |
+| `Model_ClearSlotFlag` | Lets room model n follow the room again: it clears the model's bound bit and the place it was bound to, which bind_model_slot_to_pose set |
 
 ### [room_jobs_f1.c](room_jobs_f1.c)
 
@@ -1078,7 +1078,7 @@ Drafts that do not match the game yet: `Job_AskThenSwapCameras`, `Job_AskYesNoSe
 
 | Function | What it does |
 |---|---|
-| `Job_SpawnShotAndEffectsFromTables` | Places the job's first pose shot and its four optional effects from fixed tables (0xFF: none), then ends the job |
+| `Job_SpawnShotAndEffectsFromTables` | Places the job's thing (a shot, Shot_CreateFromItem) at one of two fixed points and up to four sets of three effects at fixed spots (Effect_SpawnThreeAtSpot) ... |
 | `Job_SlideTwoDoorSlots` | A job that slides two room models (door slots) in two moves each: it starts one child task per model, waits for each move to end (with a render-mask bit set ... |
 | `Job_ReturnPlayerFromZone` | A job for six rooms: it takes the room's kind-1 zone, remembers the zone's facing, position and scale as the character's return spot (reaction 29); once the ... |
 
@@ -1088,8 +1088,8 @@ Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 
 | Function | What it does |
 |---|---|
-| `Raised` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Task_LiftRoomModelWithSound` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Raised` | Adds rise to height |
+| `Task_LiftRoomModelWithSound` | A task, run every frame, that lifts a room model along a fixed curve of keys (D_0023B330: heights in game units against times in 60ths of a second, so two ... |
 
 ### [room_puzzle_jobs_f1.c](room_puzzle_jobs_f1.c)
 
@@ -1130,10 +1130,10 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 
 | Function | What it does |
 |---|---|
-| `update_saved_target_band` | Updates the turn error toward the saved target and whether it is in the near band (within 200) or the far band (within 500); tells whether the target is within ... |
-| `spawn_job_effects` | Spawns the table effect for each of the job's five selected entries, then clears the job |
-| `signal_category_nine_variant` | Sets one of four completion flags of the job's player by a random pick, then the common flag, and ends the job |
-| `Job_StepPairVerticalCurve` | Spawns two vertical-curve slot tasks once flag 0x2000 in gWorldState.flagBanks[6][5] is set, waits 30 frames, and sets flag 0x83 |
+| `update_saved_target_band` | For a character with a saved target of kind 0 to 21 (not 9; File 1 also 22): works out the way and the turn to it, and answers 1 when it is nearer than 500 ... |
+| `spawn_job_effects` | Starts up to five sets of effects listed in the job (a 0 entry is none): each one effect 0x5C with three pairs at its row's spot and turn, and its sound ... |
+| `signal_category_nine_variant` | Sets one of four player flags (0x26 to 0x29), picked at random, then player flag 0x59, for the job's player, and ends |
+| `Job_StepPairVerticalCurve` | Once event flag 0xAD is set (flag bank 6, word 5, bit 0x2000) it starts two tasks that lift room models 11 and 13 with a sound (Task_LiftRoomModelWithSound), ... |
 
 ### [scripted_motion_steps_d7_d8_f2.c](scripted_motion_steps_d7_d8_f2.c)
 
@@ -1141,8 +1141,8 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepScriptedMotionD7` | Step 0xD7 of action 1: plays one scripted motion of the character (motion class 0x25), frozen in place without a shadow, and keeps the animation going |
-| `Char_StepScriptedMotionD8` | Step 0xD8 of action 1: plays the next scripted motion of the character (motion class 0x25) and keeps the animation going |
+| `Char_StepScriptedMotionD7` | Plays one scripted motion of a character (the motion D_00717390 names, blended in over 10 frames, a third of a second) with no shadow, then keeps it playing; ... |
+| `Char_StepScriptedMotionD8` | The same with the motion D_00717398 names |
 
 ### [shot_step_drop_below_floor.c](shot_step_drop_below_floor.c)
 
@@ -1253,7 +1253,7 @@ Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_prox
 
 | Function | What it does |
 |---|---|
-| `tick_variant_e_stand_sequence` | A variant E actor's chain of three motions (0x11, 0x14, 0x17): each one starts the next when its animation ends, and the last one changes the actor's action to ... |
+| `tick_variant_e_stand_sequence` | A crow step: it plays three motions one after another (0x11, 0x14, 0x17), each starting when the last one ends, then starts action 4 |
 | `apply_variant_e_deltas` | Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder unless its first state byte is 2), moves the ... |
 | `probe_variant_e_forward` | Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus yawOffset, against the room; when it hits, ... |
 
@@ -1263,7 +1263,7 @@ Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_prox
 
 | Function | What it does |
 |---|---|
-| `wait_for_player_action_d7_d8_then_link` | Waits until a player enters step 0xD7 or 0xD8 and takes hold of them (action 2 step 0); without one, event flag 0x8000000 starts action 2 step 1 |
+| `wait_for_player_action_d7_d8_then_link` | A cocoon's wait (row 1 of the action table D_006D57B0, run every frame): it is shown only while flag bit 0x4000000 of D_0048AC18 is clear |
 
 ### [weapon_load_and_gun_elevation.c](weapon_load_and_gun_elevation.c)
 
@@ -1281,13 +1281,13 @@ Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_prox
 | `Job_RunKind1ZoneForLocalPlayer` | Hands the kind-1 zone with id 0 to this machine's player (stores the player in it), runs the zone's function and ends the job |
 | `DigitCode` | The two-byte character code step places after the pair's first one |
 | `CodeEntry_WriteCellsWithLetters` | Fills the four cells of the code line: the selected one in the highlight style, each with the glyph code of its digit (digits from 10 up use the second table) |
-| `Job_GiveEventToPlayer` | A job that decides which player an event belongs to and sets the event and player flags for that player; then, if another player is still in the game in room ... |
+| `Job_GiveEventToPlayer` | Decides which player an event belongs to and sets its flags: with first argument 0x18, player 0 gets it 3 times in 4 (event flag args[3], player flags args[4] ... |
 
 ### [zone_proxy_and_fixed_pose.c](zone_proxy_and_fixed_pose.c)
 
 | Function | What it does |
 |---|---|
 | `dispatch_first_proxy_outside_polygon` | Finds the first live zone of kind 0x83 and the given sub-kind and, if the point is outside its outline, notes who set it off and runs its function; the search ... |
-| `find_fixed_interaction_pose` | Looks up the last kind 1 zone with the given id |
+| `find_fixed_interaction_pose` | Looks up the last zone of kind 1 with the given id; answers 1 when there is one, else 0 |
 
 Made by `tools/signs.py`.

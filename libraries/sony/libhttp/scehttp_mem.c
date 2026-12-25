@@ -5,8 +5,6 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/* the donor headers' and sources' names for these */
-#define pool_free lfree
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -106,7 +104,7 @@ int WaitSema(int id);
 
 int SignalSema(int id);
 
-int pool_free(void *p);
+int lfree(void *p);
 
 /* Sets up the web library's own memory pool in a block of memory the game hands over. The block is cut into pages of
    4,096 bytes. The first pages hold a table with one 16-byte entry for each page; the rest are handed out.
@@ -159,7 +157,7 @@ void *lmalloc(size_t size);
 
 void *lrealloc(void *p, size_t size);
 
-int pool_free(void *p);
+int lfree(void *p);
 
 /* Makes the web library take its memory from a block the game hands over, managed by the library's own pool. In:
    `pool`, `size`, the block (0 leaves things as they are). Out: 0, or -1 when the block is too small.
@@ -176,7 +174,7 @@ int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
     }
     sceHTTPLibMallocFunction = lmalloc;
     sceHTTPLibReallocFunction = lrealloc;
-    sceHTTPLibFreeFunction = (void (*)(void *))pool_free;
+    sceHTTPLibFreeFunction = (void (*)(void *))lfree;
     return 0;
 }
 
@@ -325,7 +323,7 @@ void *lrealloc(void *p, size_t size) {
         return lmalloc(size);
     }
     if (size == 0) {
-        pool_free(p);
+        lfree(p);
         return 0;
     }
     /* Find the block's page and check it is in use. */
@@ -354,7 +352,7 @@ void *lrealloc(void *p, size_t size) {
     q = lmalloc(size);
     if (q) {
         memcpy(q, p, old);
-        pool_free(p);
+        lfree(p);
     }
     return q;
 }
@@ -364,11 +362,11 @@ void *lrealloc(void *p, size_t size) {
    piece of a page is free, the page itself becomes free. A free page or run of pages is joined to free neighbours on
    either side, so large runs form again.
    In: `p`, the block. Out: 0, or -1 when `p` is not a block in use.
-   Name: worked out from what it does (first given by the PAL server project's labels).
+   Name: Sony's, from Monster Hunter's symbol list (open-bn's source calls it pool_free).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp_mem.c pool_free
-int pool_free(void *p) {
+int lfree(void *p) {
     unsigned int i, next, prev, link, j, head;
     size_t size = 0;
     char *page;

@@ -3,6 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_init.c).
    pk_rsa_sslc_init: builds the RSA implementation record from the value list: the factors and their exponentiation
    contexts for the private key, and the modulus and public exponent.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* the donor headers' and sources' names for these */
@@ -17,19 +18,15 @@ extern int g_rsa_full_types[8];
 
 extern int g_rsa_min_types[3];
 
-/* The initFn of the RSA method: allocates the RsaImpl (92 bytes; an existing one goes through
- * pk_rsa_sslc_cleanup) and takes the padding methods of the method table. Two R_EITEMS_check_list
- * calls set the flags of the context: 4 when the multi-prime private key is complete, 1 when n and e
- * are there. With a private key it loads n, the factors (p, the CRT exponent and, from the second
- * factor on, the CRT coefficient) and d, and builds a modular exponentiation context per factor;
- * then it always loads n and, with flag 1, e and the context of the whole modulus. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_init.c pk_rsa_sslc_init
 #line 25
 
 /* Sets a PK record up for RSA from a list of named values: the modulus, the exponents and, for a private key, each
    secret prime with its helpers; a power-sum working record is prepared for each. Out: 0, or an error.
-   @bug: when the context array cannot be allocated, the factor array is leaked, and several values are used without
-   checking that they were found.
+   @bug: when there is no memory for the list of working records, the memory already taken for the primes is never
+   freed; and several values are used without checking that they were found.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_init.c pk_rsa_sslc_init

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Notes that the "playing" state is wanted; the decoder's round moves towards it. Out: 0.
+/* Notes that the playing state (decoder state 4) is wanted; the decoder's rounds move the movie there once it is ready.
+   Out: always 0. SFD_Start calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_Start

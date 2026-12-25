@@ -23,8 +23,10 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* Finds a free file record (the "host" device's notes on one open file; the device reads from a developer's
-   computer in place of the disc). Out: the record, or 0 when all 13 are in use. It gives the last free one it finds.
+/* Finds a free file record (the "host" device's notes on one open file; the device reads from a developer's computer in
+   place of the disc). Out: the record, or 0 when all 13 are in use. It gives the last free one it finds. htCiOpen calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_alloc

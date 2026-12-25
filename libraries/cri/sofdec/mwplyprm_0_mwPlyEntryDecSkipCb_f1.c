@@ -9,9 +9,11 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Registers a function the decoder calls when it skips a picture (decoder setting 37).
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. as mwPlyEntryDecExecCb.
+/* Stores a function for the decoder to call when it skips a picture (decoder setting 37). Like its partner for each
+   decoded picture, it reads the player's decoder before it checks that there is a player at all (`ply` not 0). No code
+   in File 1 calls it.
+   match: only this order (read first, then check) rebuilds the game's exact machine code.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyEntryDecSkipCb

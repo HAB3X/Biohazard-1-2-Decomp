@@ -7,7 +7,9 @@
 
 void SVM_LockSync(void);
 
-/* Takes the job system's lock around time-keeping. Out: 1.
+/* Takes CRI's library lock of the "sync" kind (SVM_LockSync), so the movie's clock is not read while another job
+   changes it. Out: 1. MWSFSVR_TimeServer calls it at each screen-refresh tick, before it moves the movie clock on.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34C84 (the same bytes as this function, under the donor's name)

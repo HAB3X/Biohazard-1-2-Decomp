@@ -49,6 +49,7 @@ void trans_roman();
 
 /* Says whether a character is punctuation: space, "!", ",", ".", ":", ";", "?" and three Japanese marks. Out: 1 when
    it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245C20
@@ -79,6 +80,7 @@ int is_kuten(int c) {
    with the same length, one for each dictionary word that fits; the first candidate is the word that ranks highest
    among them (kh_priority: words used recently rank first). A clause with no dictionary word is shown as typed. In:
    `pos`, `len`, where the clause starts and its length.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245CC0
@@ -109,7 +111,7 @@ none:
                     if (b->pw == 0) {
                         p = 0;
                     } else {
-                        /* match: the & 0xFFFF is needed for the game's code. */
+                        /* Code note: the extra & 0xFFFF only rebuilds the game's exact bytes. */
                         p = kh_priority(b, ((CH *)b->pw)->recent) & 0xFFFF;
                     }
                     if (p > (pri & 0xFFFF) || best == 0) {
@@ -144,7 +146,10 @@ none:
 
 /* Opens the candidate list on the clause the player is working on, at a given candidate. The list is shown a group at
    a time, as many candidates as fit the window. In: `idx`, which candidate to start on; `flag`, 1 to first collect
-   every candidate and then draw the window, 0 just to move.
+   every candidate and, when no dictionary is open (func_mode, what the engine is doing, is FUNC_CLOSED), draw the
+   window; 0 just to move. It runs whenever the player converts, picks a word, steps through the list or moves to
+   another clause.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245E70
@@ -156,13 +161,13 @@ void init_kouho(int idx, int flag) {
         all_kouho();
     }
     k = hchar[cur_pos].kh;
-    /* Step 1. The window's width in half-width characters: 80 while func_mode is above 0 (the dictionary open or a
-       conversion going on), otherwise 72 (kwin_length). */
+    /* Step 1. The window's width in half-width characters: 80 while func_mode is above 0 (FUNC_CLOSED, 0, is no
+       dictionary open; above it, a dictionary is open or a conversion is going on), otherwise 72 (kwin_length). */
     if (func_mode > 0) {
         kwin_len = 0x50;
     } else {
-        /* The two values (the clause's place in hchar in bytes, and its place) are passed as in the original;
-           kwin_length does not use them. */
+        /* The two values (how far into the table of typed kana the clause's record sits, at 28 bytes a kana, and the
+           clause's place) are passed as in the original; kwin_length does not use them. */
         kwin_len = kwin_length(cur_pos * 0x1C, cur_pos);
     }
     /* Step 2. Step through the groups to the one that holds candidate `idx`. Past the last group: start again at the
@@ -192,6 +197,7 @@ done:
    are collected. In: `l`, the list.
    @bug: only the first record of each candidate list goes back (free_khmemlist would give back the whole list), so
    the other records stay taken until the engine's memory is reset.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246280
@@ -202,9 +208,11 @@ void free_kouholists(KL *l) {
     }
 }
 
-/* Makes the candidate that shows the typed characters as they are, with no dictionary word: flag 0x80 marks it, and
-   place 0xFFFF says no word stands behind it. In: `len`, how many typed kana it covers. Out: the candidate, or 0 when
+/* Makes the candidate that shows the typed characters as they are, with no dictionary word: its flag is set to 0x80
+   (the mark for "as typed") and its place to 0xFFFF (the mark for "no word behind it"). first_kouho and get_kouholist
+   run it for a clause no dictionary word fits. In: `len`, how many typed kana it covers. Out: the candidate, or 0 when
    memory ran out.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002462D0
@@ -226,9 +234,10 @@ KH *null_kouho(int len) {
 
 /* Makes a candidate (a word the player can pick) from a word fetched from the dictionary. A candidate record (KH)
    holds only a few bytes of text, so a long word runs on into more records, each pointing to the next. In: `buf`, the
-   fetched word: five bytes that describe it (its place in its entry, its "recently used" value, one more byte), then
+   fetched word: five bytes that describe it (its place in its entry, its "recently used" value, a byte always 0), then
    its text; `pw`, the dictionary word it came from; `len`, how many typed kana it covers; `out`, `tail`, where to put
    the first and last record. Out: the first record, or 0 when memory ran out.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246320
@@ -279,6 +288,7 @@ KH *create_kouho(u8 *buf, PW *pw, int len, KH **out, KH **tail) {
 
 /* Copies up to `n` bytes of text without cutting a kanji or other two-byte character in half, and puts a 0 byte at
    the end (where the text stops). Out: how many bytes were copied.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246460
@@ -305,6 +315,7 @@ int kstrncpy(u8 *dst, u8 *src, int n) {
 /* Makes a candidate from the typed characters themselves, written in a chosen form (hiragana, katakana, half-width and
    so on, written by trans_roman). Its describing bytes are 0xFFFF (no word), 0 and 0. In: `pos`, `len`, the
    characters; `mode`, the form.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246520
@@ -324,6 +335,7 @@ KH *raw_kouho(int pos, int len, int mode) {
 /* Takes the best candidate still waiting on any of several lists: it compares the first candidate of each list and
    takes the one ranked highest. Run again and again, it hands out every candidate of all the lists in order of rank.
    In: `list`, the lists. Out: the candidate, or 0 when all are empty.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002466C0
@@ -352,6 +364,7 @@ KH *kh_merge_getone(KL *list) {
 
 /* Takes one candidate off the front of its list, with the records its text runs on into (see create_kouho). In: `k`,
    the candidate. Out: the candidate that came after it.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246A10
@@ -367,6 +380,7 @@ KH *kh_skip(KH *k) {
 }
 
 /* Gives the candidate after candidate `k`, stepping over the records `k`'s text runs on into (see create_kouho).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246A50
@@ -379,6 +393,7 @@ KH *kh_followed(KH *k) {
 
 /* Gives the last record of a candidate list (the one with no next), or 0 for an empty list, so more can be added
    after it.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246A90
@@ -399,6 +414,7 @@ KH *kh_endof(KH *k) {
 }
 
 /* Counts the candidates in a list; a candidate whose text runs on into more records counts once.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246AD0
@@ -414,6 +430,7 @@ int kh_count(KH *k) {
 }
 
 /* Gives the candidate `n` places after candidate `k` in a list.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246BB0
@@ -424,9 +441,11 @@ KH *take_kouho(KH *k, int n) {
     return k;
 }
 
-/* Builds the display codes (the 16-bit numbers the typing screen draws from, see setmean) for the candidate window:
+/* Builds the display codes (the numbers from 0 to 0xFFFF that the typing screen draws from, see setmean) for the
+   candidate window, each time init_kouho opens it or the player steps to another group (next_gun, back_gun):
    how many candidates are still to come, then each candidate of the current group with its number (1, 2, 3 ...), the
    chosen one highlighted. The rest of the line is filled with spaces.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246C10
@@ -457,7 +476,7 @@ void disp_kouho() {
             break;
         }
     }
-    /* Fill the rest of the window with spaces (lit_485_0036E088, MH1's name for the text " "). */
+    /* Fill the rest of the window with spaces (lit_485_0036E088, MH1's name for the text " ", a single space). */
     while (pos < kwin_len) {
         sstrtom(meanbuf + pos, lit_485_0036E088, 0);
         pos++;

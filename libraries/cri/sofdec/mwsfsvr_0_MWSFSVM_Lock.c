@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
-/* Takes the job system's lock. Out: 1.
+/* Takes CRI's library lock (a marker only one job can hold at a time, so two jobs never change the library's shared
+   records at once). Out: always 1. mwlSfdExecDecSvrPrep and mwsfsvr_StartStream call it around starting a movie; they
+   give it back with mwsfsvr_UnlockEtc.
+   Name: from Auto Modellista's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_Lock

@@ -15,7 +15,9 @@
 #include "http/scehttp_2.h"
 
 /* Empties the reply record of a web connection: frees the headers, the status words and the body, and zeroes the
-   counts. In: `conn`. Out: 0.
+   counts. In: `conn`. Out: 0. transaction (http_client.c) calls it before each new reply, and sceHTTPCleanUpResponse
+   when the game is done with a reply.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_cleanup_response_impl

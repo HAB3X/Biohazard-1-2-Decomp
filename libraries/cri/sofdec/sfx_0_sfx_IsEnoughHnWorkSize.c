@@ -5,6 +5,8 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* Says whether a work memory is big enough for a picture converter (6,175 bytes or more).
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and the movie player makes its picture
+   converter (SFX_Create).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c sfx_IsEnoughHnWorkSize

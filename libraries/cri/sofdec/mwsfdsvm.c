@@ -10,7 +10,10 @@
 extern void fn_800597F4(void);
 extern void fn_800599E4(void);
 
-/* Takes the lock that guards the movie library's shared values. Out: 1.
+/* Takes CRI's library lock for changing shared values (SVM_LockVar), so no other job changes the movie library's
+   shared values at the same time. (A lock lets only one job at a time into a piece of work; the others wait.) Out: 1.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34CC8 (the same bytes as this function, under the donor's name)
@@ -19,7 +22,9 @@ int MWSFSVM_LockVar(void) {
     return 1;
 }
 
-/* Gives the lock that guards the movie library's shared values back.
+/* Gives back the shared-values lock MWSFSVM_LockVar took (SVM_UnlockVar). `state` is not used. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34CA8 (the same bytes as this function, under the donor's name)
@@ -29,10 +34,13 @@ void MWSFSVM_UnlockVar(int state) {
 
 void SVM_LockSync(void);
 
-/* Takes the job system's lock around time-keeping. Out: 1.
-   Games: Both games; File 2 also has its own copy in mwsfdsvm_f2.c.
+/* Takes CRI's library lock of the "sync" kind (SVM_LockSync), so the movie's clock is not read while another job
+   changes it. Out: 1. MWSFSVR_TimeServer calls it at each screen-refresh tick, before it moves the movie clock on.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsfdsvm_f2.c.
+   Games: Both games.
    Versions: Japanese. */
-// src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34CA8 (the same bytes as this function, under the donor's name)
+// src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34C84 (the same bytes as this function, under the donor's name)
 int MWSFSVM_LockSync(void) {
     SVM_LockSync();
     return 1;

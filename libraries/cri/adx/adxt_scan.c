@@ -12,9 +12,12 @@
 extern char E02080839_ADXT_SetReloadSct_parameter_error[];
 extern char E02080838_ADXT_SetReloadTime_parameter_error[];
 
-/* Sets how low a sound player lets its stock of packed sound fall before reading more from the disc, given as
-   seconds of sound. In: `adxt`; `time`; `nch`, `sfreq`, the sound's channels and sampling rate. The limit is the
-   whole input area at most. A missing player is reported as an error.
+/* Sets how low a sound player lets its stock of packed sound fall before it reads more from the disc, given as seconds
+   of sound. In: `adxt`, the sound player; `time`, the seconds; `nch`, `sfreq`, the sound's channels (1 mono, 2 stereo)
+   and its rate in sound values (samples) a second. The seconds become whole 2,048-byte blocks (an ADX block holds 32
+   sound values of one channel in 18 bytes); the limit is the whole input area at most. A missing player is reported as
+   an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void ADXT_SetReloadTime(AdxtObj *adxt, float time, int nch, int sfreq) {

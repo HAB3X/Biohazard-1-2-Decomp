@@ -26,7 +26,12 @@
 
 int sfuo_IsPrepEnd(SfdPly *hn);
 
-/* Marks the extra-output stage as ready once its input area is.
+/* Marks the extra-output stage (stage 8) as ended, once its input area has ended and the stage itself has nothing left
+   to finish (sfuo_IsTerm). A stage already marked is left alone. Despite the name, this is the "end" twin of
+   sfdainf_1.c's sfuo_ChkPrepFlg: the lines at the top of this file swap each "ready" test and mark for its "ended" one,
+   so CRI's name for it would be sfuo_ChkTermFlg. SFUO_ExecServer runs it at the start of each of the stage's rounds.
+   Name: worked out from what it does; the spelling sfuo_ChkPrepFlg is its twin's (CRI's, from Capcom Fighting
+   Evolution's symbol table), borrowed through the lines at the top.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_ChkPrepFlg

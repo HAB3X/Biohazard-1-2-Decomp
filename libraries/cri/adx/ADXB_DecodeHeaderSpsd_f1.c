@@ -81,8 +81,11 @@ typedef ADX_BASIC *ADXB;
 Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps, Sint8 *blksize,
                           Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl, Sint32 *nsmpl_blk, Sint16 *cdc);
 
-/* Reads the header of a sound in the SPSD format and sets the unpacker up for it, with no loop.
-   In: `adxb`, the unpacker; the data and its length. Out: the header's length, or 0 when it cannot be read.
+/* Reads the header of a sound in the SPSD format (another sound file layout CRI's library can read, named by the
+   letters at its start) and sets the unpacker up for it, with no loop. ADXB_DecodeHeader runs it when a sound starts
+   playing and turns out to be SPSD. In: `adxb`, the unpacker; the data and its length. Out: the header's length in
+   bytes (the sound data starts right after it), or 0 when it cannot be read.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME kZjx1.c ADXB_DecodeHeaderSpsd
@@ -97,8 +100,10 @@ Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
     if (err < 0) {
         return 0;
     }
-    /* Step 2. No loop and no frequency setting; pass the layout on to the working record, and start from the
-       beginning. */
+    /* Step 2. No filter setting (cof, the value the decoder's sound filter is worked out from) and no loop (the lp_
+       values: the loop's kind, count, start and end); pass the layout on to the working record (dp: channels, block
+       size, values a block, and where the plain sound goes, its size and spacing), and start from the beginning. The
+       format becomes 2, ADXB_FORMAT_SPSD. */
     adxb->cof = 0;
     adxb->nloop = adxb->lp_type = 0;
     adxb->lp_ins_nsmpl = adxb->lp_spos = adxb->lp_sofst = adxb->lp_epos = adxb->lp_eofst = 0;

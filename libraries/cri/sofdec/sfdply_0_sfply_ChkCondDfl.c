@@ -17,8 +17,11 @@ int SFPLY_cond_dfl[73] = {
 };
 extern int SFPLY_cond_dfl_guard[];
 
-/* Checks that the guard value stored after the table of starting settings is still there; if not, memory has been
-   overwritten and an error is reported.
+/* Checks that the guard value stored just after the table of starting settings is still 0x5A5A5A5A (a pattern of
+   alternating bits, chosen because it is unlikely to appear by chance). If it has changed, something has written past
+   the end of the table, and error 0xFF000201 (part 0x00, the movie decoder) is reported. SFPLY_Init calls it when the
+   movie library starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ChkCondDfl

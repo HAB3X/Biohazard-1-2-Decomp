@@ -22,6 +22,7 @@ typedef union { double value; struct { unsigned int lsw; unsigned int msw; } par
 /* Says whether a double-precision number is infinity. It does what the C library's isinf does. Out: 1 when it is, 0
    when not.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The libgcc double sums (dp_bit.c) use it to spot infinity.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c isinf
@@ -44,6 +45,7 @@ int Double_IsNaN(double x) __asm__("isnan");
 
 /* Says whether a double-precision number is "not a number" (the C library's isnan). Out: 1 when it is, 0 when not.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The libgcc double sums (dp_bit.c) use it to spot "not a number".
    Games: File 2 only.
    Versions: Japanese. */
 int Double_IsNaN(double x)  {
@@ -74,6 +76,7 @@ float Libc_Atanf(float x) __asm__("atanf");
 /* Works out the arc tangent: the angle whose slope is the given number (the C library's atanf). In: `x`. Out: the
    angle in radians, between minus and plus a quarter turn.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The game's angle helper (mathf.c) and the arc tangent and arc cosine routines (libgcc_2.c) call it.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Atanf(float x)  {
@@ -133,6 +136,7 @@ float Libc_Atanf(float x)  {
 
 /* Gives the first number with the sign of the second. It does what the C library's copysignf does. In: `x`, `y`.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   Who calls it: no C in the tree yet; parts of the game still in assembly may.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c copysignf
@@ -155,6 +159,7 @@ float Libc_Cosf(float x) __asm__("cosf");
 
 /* Works out the cosine of an angle in radians (the C library's cosf). In: `x`. Out: the cosine.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The web browser's page code (back_forward_and_reload.c) and CRI's sound code (ADX_GetCoefficient.c) use cosf.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Cosf(float x)  {
@@ -182,6 +187,7 @@ float Libc_Cosf(float x)  {
 /* Gives a single-precision number without its sign (the C library's fabsf), by clearing the sign bit (the top bit,
    0x80000000, which says plus or minus) in its stored form.
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The angle routines (Math_RemPio2, __ieee754_atan2f) call it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Fabsf
@@ -192,12 +198,12 @@ float Libc_Fabsf(float x)  {
 	return x;
 }
 
-/* floorf in Outbreak: the largest whole number not above x. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floorf
 float Libc_Floorf(float x) __asm__("floorf");
 
 /* Rounds a single-precision decimal number down to the whole number at or below it (the C library's floorf).
    Name: the C library's (newlib's, from Sun's fdlibm); Syphon Filter's decomp has the same code.
+   The game's maths helpers (mathf.c) call it.
    Games: File 2 only.
    Versions: Japanese. */
 float Libc_Floorf(float x)  {
@@ -209,7 +215,7 @@ float Libc_Floorf(float x)  {
     j0 = (ix >> 23) - 0x7f;
     if (j0 < 23) {
         /* Under 1 in size: the answer is 0, or -1 (stored as 0xbf800000) for a negative number. The `huge + x > 0`
-           test is always true; fdlibm uses it to raise the processor's "not exact" signal. */
+           test is always true; fdlibm uses it only to set the processor's note that an answer was rounded. */
         if (j0 < 0) {
             if (huge + x > (float)0.0) {
                 if (i0 >= 0) { i0 = 0; }

@@ -9,8 +9,11 @@
 
 extern char D_00221020[];
 
-/* Sets whether in-between pictures may be skipped when time is short (mode 1 allows it). An invalid player is
-   reported as an error.
+/* Sets whether in-between pictures ("B pictures", stored as changes from their neighbours) may be skipped when time
+   is short. By CRI's names mode 1 allows it; the decoder's setting 4 is given "mode is not 1" (0 for mode 1, else 1),
+   so the decoder counts the other way round. An invalid player is reported as an error. No code in either game calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetBpicSkip

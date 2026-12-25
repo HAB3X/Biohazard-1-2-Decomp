@@ -1,6 +1,6 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > adx > adxps2_0_adxm_goto_mwidle_border.c */
-/* CRI ADX on the PS2: waiting for the middleware idle thread.
+/* CRI ADX on the PS2: waiting for the library's own idle job.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxps2.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
@@ -14,6 +14,8 @@ extern volatile int adxm_mwidle_thid;
 void adxm_goto_svr_border(int threadId, int priority);
 
 /* Lets the library's idle job run up to its next handover point.
+   ADXM_SetupThrd and ADXM_SetupThrdEx store it as the library's handover function for the idle job (SVM_SetCbBdr).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_goto_mwidle_border

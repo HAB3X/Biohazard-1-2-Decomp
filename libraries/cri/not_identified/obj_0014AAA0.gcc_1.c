@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Puts an ADX sound decoder back to the state it saved earlier (a snapshot), by asking its unpacker (ADXB) to
-   go back. In: `sjd`, the decoder.
+/* Puts an ADX sound decoder back to the state it saved earlier with ADXSJD_TakeSnapshot, by asking its unpacker (ADXB)
+   to go back; the ADX player does this when looping music goes back to its loop's start. The game calls it only from
+   code we have not turned into C yet. In: `sjd`, the decoder.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014AAA0.gcc.c func_0014AC28 (the same bytes as this function, under the donor's name)

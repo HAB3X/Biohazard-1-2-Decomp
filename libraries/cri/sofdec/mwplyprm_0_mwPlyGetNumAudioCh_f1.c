@@ -13,7 +13,8 @@ void MWSFD_GetMvInf(MwsfdPly *ply, SfdMvInf *inf);
 
 extern char D_002210A8[];
 
-/* Gives how many sound tracks a movie has. -1 with an error report for an invalid player.
+/* Gives how many sound tracks a movie has. -1 with an error report for an invalid player. No code in File 1 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumAudioCh

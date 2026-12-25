@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > effects > effect_sample_part_channel11.c */
-/* Effects: releasing them, starting a spinning particle, placing one at a character and the effect that follows its
-   owner in some rooms. */
+/* Effects: starting a spinning particle, freeing an effect, reading a piece's size channel, and the effect a
+   character's motion starts on it.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -105,9 +107,13 @@ void Effect_ReleaseParts(Obj250L *p);
 void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
 
 
-/* Sets up a spinning particle: random spin speeds, a delay of 5, and a random drift direction and push.
-   File 2 drifts only for modes below 5.
-   Both games. */
+/* Starts a spinning particle (action 0 of its update): shown, with random spin speeds, 5 frames before it fades, and
+   a drift: variant 0 sideways 5 game units a frame (left or right at random), others backwards and up a little at
+   random, unless mode is 5. It sits in an effect's action table, so nothing in the C calls it by name.
+   Name: worked out from what it does.
+   How the games differ: File 2 drifts only for modes below 5, and reads its own copy of the fade constant.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_InitSpinningParticle(SpinFx *e) {
     f32 t;
 
@@ -154,27 +160,36 @@ void Effect_InitSpinningParticle(SpinFx *e) {
 
 #ifdef VERSION_F1
 
-/* Releases an effect's matrix records and returns its slot to the pool. The game has three identical copies of this
-   function (Effect_Release, Effect_ReleaseCopyB, Effect_ReleaseCopyC), each its own address, so the three stay apart.
-   File 1 only. */
+/* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action). The game
+   has three copies of the same code at three addresses (Effect_Release, Effect_ReleaseCopyB and
+   Effect_ReleaseCopyC), so all three are kept.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
 void Effect_Release(Obj250L *p) {
     Effect_ReleaseParts(p);
     Effect_Free(p);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. The game has three identical copies of this
-   function (Effect_Release, Effect_ReleaseCopyB, Effect_ReleaseCopyC), each its own address, so the three stay apart.
-   File 1 only. */
+/* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action). The game
+   has three copies of the same code at three addresses (Effect_Release, Effect_ReleaseCopyB and
+   Effect_ReleaseCopyC), so all three are kept.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
 void Effect_ReleaseCopyB(Obj250L *p) {
     Effect_ReleaseParts(p);
     Effect_Free(p);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. The game has three identical copies of this
-   function (Effect_Release, Effect_ReleaseCopyB, Effect_ReleaseCopyC), each its own address, so the three stay apart.
-   File 1 only. */
+/* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action). The game
+   has three copies of the same code at three addresses (Effect_Release, Effect_ReleaseCopyB and
+   Effect_ReleaseCopyC), so all three are kept.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
 void Effect_ReleaseCopyC(Obj250L *p) {
     Effect_ReleaseParts(p);
@@ -182,8 +197,11 @@ void Effect_ReleaseCopyC(Obj250L *p) {
 }
 #endif
 
-/* Samples each type-11 channel of a piece and stores one minus its value over 16, times scale.
-   Both games. */
+/* Reads every type-11 channel of an effect piece at the owner's frame and keeps one minus its value over 16, times
+   scale, as the piece's size. Eff_SampleChildTrack calls it for each part, once a frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
     PieceSets *sets = o->sets;
     u8 *b = sets->b;
@@ -207,8 +225,15 @@ void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
 }
 
 #ifdef VERSION_F1
-/* Starts effect 0x23 on an owner, unless global flag 0x40000 is set or the current room has no height for it.
-   File 1 only. */
+/* Starts effect 0x23 on a character when its motion's effect event says so (MotEvent_Effect). Mode bit 0x40 starts
+   nothing. With bit 0x80 the effect's unk5 is 0 and its step 5 for mode 0x81, else 8; otherwise unk5 is 1 and the
+   step 8 (the test for 0x41 there can never be true, as bit 0x40 has already returned). In File 1 it starts only
+   while event flag 0x40000 of bank 7 is clear and the room has a height listed in D_006D8190.
+   Name: worked out from what it does.
+   How the games differ: File 2 has no flag or room test, and its update is func_005BD7D0 (File 1:
+   Effect_RunOwnerEffectStep).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_StartOwnerEffect(void *owner, s32 mode) {
     Obj250L *fx;
     void *out[2];
@@ -238,8 +263,9 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
     }
 }
 #else
-/* Starts effect 0x23 on an owner (File 2 has no flag or room test; its step is func_005BD7D0).
-   File 2 only. */
+/* File 2's copy of Effect_StartOwnerEffect (see the opening above the #ifdef).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_StartOwnerEffect(void *owner, s32 mode) {
     Obj250L *fx;
     void *out[2];

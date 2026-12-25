@@ -14,7 +14,9 @@
 #endif
 #include "cri/adx_rna.h"
 
-/* Passes the bits for each sound value on to this console's sound output.
+/* Passes on to this console's sound output how many bits (on-off values) make each sound value. A sound player
+   runs it when a sound starts (adxt_stat_decinfo).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in adx_rnaa_3_f2.c.
    Versions: Japanese. */
 // src: SHADOWCRI src/CRI/adx_rnaa.c ADXRNA_SetBitPerSmpl

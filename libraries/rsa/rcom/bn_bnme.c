@@ -19,6 +19,7 @@ extern int g_bnme_count;
 
 /* Gives one entry of the table of ways to do the "raise to a power and take the remainder" sum that RSA scrambling
    is built on; 0 past the end of the table.
+   Name: RCOM's own name, from its published source (bn_bnme.c of RCOM 1.1.0). Who calls it: no C in the tree yet.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_get_info
@@ -31,6 +32,8 @@ void *BN_bnme_get_info(int idx) {
 }
 
 /* Takes one entry out of the table of power-sum methods, closing the gap. Out: 0, or 1 when there is no such entry.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_bnme_set calls it. The
+   table has 16-byte entries.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_delete
@@ -50,6 +53,8 @@ int BN_bnme_delete(int idx) {
 }
 
 /* Empties the table of power-sum methods.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Who calls it: no C in the tree
+   yet.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_clear
@@ -61,6 +66,8 @@ void BN_bnme_clear(void) {
    a range of number sizes. The table is kept in order of size; a method marked "soft" gives way to others, and
    entries the new one covers are cut back or removed. In: the method; the smallest and largest size (in 64-bit
    pieces, or in bits when flag 2 is set; -1 for the method's own size); the flags. Out: 0, or an error.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_library_init calls it once
+   for each method, when the security library starts.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_bnme_set (the word size here is 64 bits, not 32; the soft loop is a while)
@@ -146,6 +153,8 @@ int BN_bnme_set(void *getMeth, int minBits, int maxBits, int flags) {
 }
 
 /* Sets the big-number part up by registering every power-sum method in a table the caller supplies. Out: 0.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_default_init calls it once,
+   when the online code's security library starts.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_bnme.c BN_library_init

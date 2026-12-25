@@ -11,8 +11,9 @@
 #define ADXRNA_GetOutMode func_0012C630
 #include "cri/adxrna.h"
 
-/* Says whether every sound player is paused. In this version it only asks func_0012C630 (a sound-output function
-   that always answers 0), so the answer is always 0: not paused.
+/* Says whether every sound player is paused. In this version it only asks the sound output's ADXRNA_GetOutMode (a
+   function that always answers 0), so the answer is always 0: not paused. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutMode (the same bytes: a function that only calls another)

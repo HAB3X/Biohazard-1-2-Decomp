@@ -1316,8 +1316,8 @@ int SFVOM_GetRead();
 int SetResult_GetInfo();
 void SetResult_GetLocation();
 int SetResult_Read();
-void Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate();
-void Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate();
+void SFADXT_Create();
+void SFADXT_Destroy();
 void Sofdec_bind_component_eight_child_workspace_and_three_descriptors_candidate();
 void Sofdec_peek_selected_backend_SJ_channel_zero_candidate();
 void Sofdec_publish_audio_child_interface_pointer_under_property6_candidate();
@@ -3077,8 +3077,8 @@ char D_002221C8[40] = "E1071901 mwPlyExecSvrHndl: NULL handle.";
 
 unsigned int sfadx_handler[14] = {
     (unsigned int)SFADXT_Init, (unsigned int)SFADXT_Finish, (unsigned int)SFADXT_ExecServer,
-    (unsigned int)Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate,
-    (unsigned int)Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate,
+    (unsigned int)SFADXT_Create,
+    (unsigned int)SFADXT_Destroy,
     (unsigned int)SFADXT_Standby, (unsigned int)SFADXT_Start, (unsigned int)SFADXT_Stop,
     (unsigned int)SFADXT_Pause, (unsigned int)SFADXT_GetWrite, (unsigned int)SFADXT_AddWrite,
     (unsigned int)SFADXT_GetRead, (unsigned int)SFADXT_AddRead, (unsigned int)SFADXT_Seek,

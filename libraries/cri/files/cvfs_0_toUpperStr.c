@@ -27,7 +27,9 @@ void toUpperStr(char *str) {
 
 /* Splits a path of the form "device:file" into its two parts, the device name in capitals. A path with no colon is all
    file name. A single letter before the colon (a PC drive letter) is not treated as a device: the whole path stays as
-   the file name. In: `devname`, `fname`, where to put the parts; `path`.
+   the file name. A device name longer than the space for it is cut short. In: `devname`, `fname`, where to put the
+   parts; `path`, the path. Every file-layer function that takes a path calls it first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c getDevName

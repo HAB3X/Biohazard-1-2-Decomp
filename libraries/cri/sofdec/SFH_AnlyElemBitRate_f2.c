@@ -41,9 +41,12 @@ typedef struct {
 SFD_VIDEO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
-/* Reads the data rate (0 when the header leaves it open, shown there as 0xFFFF) of one picture track from a movie
-   file's header. In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
-   when the header has no such track or it is not a picture track.
+/* Reads the data rate of one picture track from a movie file's header, as the header states it (its unit is not known
+   yet); 0 when the header leaves it open, which it stores as 0xFFFF, the largest two-byte number. Runs as a movie
+   starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
+   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a picture
+   track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME sGXlo.c SFH_AnlyElemBitRate
@@ -55,6 +58,7 @@ Sint32 SFH_AnlyElemBitRate(Sfh sfh, Uint8 stream_id, Sint32 *elem_bit_rate)  {
             return FALSE;
         }
         bit_rate = stream_hdr->bit_rate;
+        /* A stored 0xFFFF (the largest two-byte number) is the header's "left open": it gives 0. */
         *elem_bit_rate = ((bit_rate ^ 0xFFFF) == 0) ? 0 : bit_rate;
         return TRUE;
     }

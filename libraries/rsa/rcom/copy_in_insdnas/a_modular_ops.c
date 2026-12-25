@@ -15,6 +15,9 @@
 /* Fills in a table of the seven big-number sums the scramblers use (the power sum and its faster forms, inverse,
    remainder, common divisor, multiply). Each place takes the function the caller gives or, when none is given, the
    library's own.
+   Name: RCOM's own name, from its published source (a_modular_ops.c of RCOM 1.1.0), whose code has the same bytes.
+   File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
+   (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void A_SetModularOperations(AModOpFn *ops, AModOpFn modExp, AModOpFn modExpCRT,

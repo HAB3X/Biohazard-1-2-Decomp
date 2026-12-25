@@ -28,6 +28,7 @@ int bytesin_kana_buf();
    one byte each). In: `s`, the text in the game's Shift-JIS code (a Latin letter or half-width kana is one byte, a
    kanji or full-width kana two). Out: how many characters are typed now; -1 when the typing line is full: 36
    characters (0x24) or 78 columns (0x4E, 0x4F for a one-byte character).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249120
@@ -95,6 +96,7 @@ int add_kana_buf(u8 *s) {
 /* Counts the columns a stretch of typed characters takes on the typing line: 2 for a full-width character (the square
    forms), 1 for a half-width one (the narrow forms); one column is one byte of text, hence MH1's name. In: `a`, the
    first character; `b`, the place just after the last. Out: the count.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002492C0
@@ -112,7 +114,8 @@ int bytesin_kana_buf(KANA *a, KANA *b) {
 }
 
 /* Adds up the widths (1 or 2 columns, noted with each typed character) of `n` typed characters, starting from
-   character number `a`. Out: the total, in columns.
+   character number `a`. Out: the total, in columns. api_select runs it when the player picks a word.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249310
@@ -132,6 +135,7 @@ int count_byte_kana_buf(int a, int n) {
    which request it is (1 to 63; the apiask_ functions send them), the rest are its values. The request number picks
    the function to run from a table (api_func, MH1's name). In: `req`, the list. Out: the function's answer, or -1 for
    a number out of range.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249350

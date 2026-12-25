@@ -6,7 +6,10 @@
    Games: File 2 only. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Marks `len` bytes of the splitter's input area as used up.
+/* Marks `len` bytes of the splitter's input area (the area that feeds stage 1, the splitter) as used up. Out: 0, or an
+   error.
+   Runs while a movie plays, after each piece of the file is sorted (sfmps_DecodeSomeUnit).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_RingAddRead

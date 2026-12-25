@@ -35,8 +35,9 @@ typedef struct {
 typedef SfhObj *Sfh;
 
 /* Copies the name of the file one track was made from out of a movie file's header, with an ending zero byte added.
-   In: the header reader's record; the track's number; where to put the answer. Out: 1 when copied; 0 when the header
-   has no such track.
+   Nothing in the game calls it. In: the header reader's record; the track's number; where to put the answer. Out: 1
+   when copied; 0 when the header has no such track.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME 69UDq.c SFH_AnlyElemFname

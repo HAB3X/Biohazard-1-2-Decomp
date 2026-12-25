@@ -8,7 +8,8 @@
 #include "cri/cri_mwsfd.h"
 
 /* Says whether a disc read is under way for a movie player right now, through its own reader or its file queue's; 0
-   when it has neither.
+   when it has neither. No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetStatRead

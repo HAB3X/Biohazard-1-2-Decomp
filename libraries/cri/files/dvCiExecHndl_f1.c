@@ -31,8 +31,10 @@ Sint32 SRD_GetStat(SRD srd);
 void SVM_LockVar();
 void SVM_UnlockVar();
 
-/* Does one round of work for an open file on the game disc: looks at how its read is getting on and updates the file's
-   state. In: `dvg_ci`, the file.
+/* Does one pass of work for an open file on the game disc: looks at how its read is getting on and updates the file's
+   state (0 idle, 1 read finished, 3 read failed). In: `dvg_ci`, the file. The disc device's server (dvCiExecServer)
+   runs it for each open file each time it runs.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME w9xhE.c dvCiExecHndl
@@ -44,6 +46,7 @@ void dvCiExecHndl(DVG_CI dvg_ci) {
     SVM_LockVar();
 
     switch (SRD_GetStat(dvg_ci->srd)) {
+    /* Still reading (the disc reader's states 1, 2 and 4 to 8): nothing changes yet. */
     case 1:
     case 2:
     case 4:

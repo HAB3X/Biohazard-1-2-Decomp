@@ -10,9 +10,12 @@
 
 extern char E02080823_ADXT_SetOutVol_parameter_error[];
 
-/* Sets a sound player's volume. The game calls it for fades and for the volume options. The value is added to the
-   volume the sound's own header asks for. In: `adxt`; `vol`, in tenths of a decibel (0 is full volume; negative is
-   quieter). A missing player is reported as an error.
+/* Sets a sound player's volume. The game's sound code calls it every frame (30 a second) while it fades a music or
+   voice stream, and when the volume options change; the movie player's sound part calls it too. The value is added to
+   the volume the sound's own header (the description at the front of the sound file) asks for. In: `adxt`, the sound
+   player; `vol`, the volume in tenths of a decibel (0 is full volume; -100 is 10 decibels quieter). A missing player is
+   reported as an error.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutVol

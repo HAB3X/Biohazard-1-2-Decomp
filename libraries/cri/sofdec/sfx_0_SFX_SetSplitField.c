@@ -8,6 +8,7 @@
 
 /* Sets whether a converter writes pictures out as whole images. It writes the same stored value as
    SFX_SetSplitField.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player sets it through MWSFD_SetProgOut.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetSplitField (the same bytes as this function, under the donor's name)

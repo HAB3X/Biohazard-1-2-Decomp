@@ -380,7 +380,7 @@ void Thanatos_BurstIntoRoom(Thing *t) {
 /* Between frames 240 and 770 of the motion D_0070950A[0], turns it a quarter turn and clears the turn of bone 1.
    It takes the five arguments its caller passes (Thanatos_SetMotion) and reads only t.
    Called by Thanatos_SetMotion.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void turn_yaw_quarter_in_frame_window(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
@@ -395,7 +395,7 @@ void turn_yaw_quarter_in_frame_window(Thing *t, s32 motion, u8 set, f32 start, f
 
 /* Online, tells the others about this frame's event (unkC36).
    Called by Thanatos_Update.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void forward_actor_6f18a0_one(Thing *t) {
@@ -436,7 +436,7 @@ s32 func_006C4DA0(Thing *t) {
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: both arms test the same
    actions, as the original has two copies.
    Called by test_actor_6f18a0_cached_target_range.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 test_actor_6f18a0_target_class_is_one(Thing *t) {

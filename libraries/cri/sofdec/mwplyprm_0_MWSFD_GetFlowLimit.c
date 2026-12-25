@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Gives how low a movie player's stock of data may fall before reading carries on, and the upper limit set with it.
+/* Gives, in bytes, how low a movie player's stock of data may fall before its file reader reads more, and the most
+   one read takes. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetFlowLimit

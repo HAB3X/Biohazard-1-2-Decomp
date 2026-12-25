@@ -23,6 +23,9 @@ extern int adxf_log_pos;
 
 /* Notes a call in the file part's history of the last 16 calls, for developers finding faults: which function,
    whether this is its start or its end, three of its values, and how often it has been called.
+   Most file functions call it at their start and their end (ADXF_Open, ADXF_Close, ADXF_ReadNw32, ADXF_Seek, ADXF_Stop
+   and others).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_SetCmdHstry

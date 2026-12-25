@@ -192,6 +192,7 @@ s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder) {
 
 /* Ends the map screen's request for character o: when D_0048BF7E[0] holds o's player number + 1 (1-4) and
    func_006AC490 says it is done, the request is cleared. D_0023BB98 1 skips that.
+   When it runs: once a frame for each character this machine runs (Player_Step).
 
    Games: File 1 only.
    Versions: Japanese. */

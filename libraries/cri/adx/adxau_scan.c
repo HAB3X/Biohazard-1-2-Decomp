@@ -14,6 +14,8 @@ int ADX_DecodeInfoAu(unsigned char *buf, int len, short *hdrlen, signed char *hd
 
 /* Reads an AU sound's header and sets the unpacker up for it, with no loop. Out: where the sound data starts, or 0
    for a bad header.
+   ADXB_DecodeHeader calls it when a sound's header is an AU one.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_DecodeHeaderAu

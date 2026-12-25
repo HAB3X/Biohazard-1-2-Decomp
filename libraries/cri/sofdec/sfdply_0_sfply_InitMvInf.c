@@ -7,7 +7,10 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
-/* Clears what a decoder knows about its movie; the track counts start as "not known" (-1).
+/* Clears what a decoder knows about its movie (picture size, data rates and the rest): the track counts start as "not
+   known" (-1), and the "fixed rate" mark starts at 1 until the file's own header says otherwise. sfply_InitHn calls it
+   when a decoder is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_InitMvInf
@@ -27,7 +30,9 @@ void sfply_InitMvInf(SfdMvInf *rec) {
     rec->privateBound = -1;
 }
 
-/* Clears a decoder's running counts for a movie.
+/* Clears a decoder's running counts for a movie: pictures decoded and skipped, the pause-for-data marks, the "short of
+   data" and "no free picture store" marks, and pictures held by the game. sfply_InitHn calls it when a decoder is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void sfply_InitPlyInf(SfdPlyInf *inf) {

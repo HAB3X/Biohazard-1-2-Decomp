@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | game > effects > effect_sampled_update_f2.c */
-/* Effects: the one that waits out a delay and then samples its parts every frame. */
+/* Effects (File 2): the standard update, which waits out a delay and then places the effect's parts every frame.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "rwork.h"
@@ -14,9 +16,13 @@ typedef struct EffectEffectPartTab {
     RenderChild *parts[16];
 } EffectEffectPartTab;
 
-/* A delayed effect that samples the transform of each of its parts every frame: waits out its delay, then runs until
-   its timer ends, when it restarts, holds or releases itself by its completion mode.
-   File 2 only. */
+/* The standard every-frame update of an effect: hidden for its delay (frames, 30 a second), then each frame it
+   places its parts from their tracks. When its time (60ths of a second, 2 off each frame) runs out, its end mode
+   decides: 2 holds the last pose, 1 ends the effect, anything else starts it over. Many effects use it
+   (Effect_SpawnInZone and others).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateStandard(RenderWork *e) {
     EffectEffectPartTab *tab;
     s16 delay;

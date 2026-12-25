@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define setD4_CHCR write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate
+#define setD4_CHCR setD4_CHCR_IpuInit
 #include "sdk/libipu.h"
 #include "sdk/libkernl.h"
 #define D4_CHCR (*(volatile unsigned int *)0x1000b400)
@@ -16,7 +16,11 @@
 #define D_ENABLE_CPND 0x10000
 
 /* Sets the control value of the data channel that feeds packed movie data into the movie chip. All copying is held for
-   a moment and interruptions are off while it is changed. In: `chcr`, the new value.
+   a moment and interruptions are off while it is changed. In: `chcr`, the new value. sceIpuInit (ipu_init.c) calls it
+   when the movie chip starts, before a movie plays.
+   Name: Sony's setD4_CHCR, from Monster Hunter's symbol list. Sony's library has a private copy of it in each of its
+   parts, and the movie library has a third (sfmpvps2.c, which holds the plain name), so the symbol lists call this
+   copy, the one beside sceIpuInit, setD4_CHCR_IpuInit.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR

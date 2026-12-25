@@ -4,9 +4,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* File 2's copy of SFMEM_Init (File 1's is at 0x00169C38): the "Init" step of the movie player's memory input
-   (movies played from memory) (in other parts this step starts the part up). Here it does nothing and answers 0
-   (done). The movie player calls it through the part's table of steps while a movie plays.
+/* File 2's copy of SFMEM_Init: step 0 ("Init", start up) of stage 0, the movie's input from memory. Here it does
+   nothing and answers 0 (done).
+   Runs once at start-up, when the game starts the movie library (SFTRN_Init, through init_movie_player).
+   Name: File 1's name for the same function at the same place in the stage's table of steps (in File 1 it is CRI's
+   name, from Monster Hunter's symbol list). The // src line credits only the code: an empty function of another game
+   with the same bytes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)

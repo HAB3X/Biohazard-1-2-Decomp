@@ -10,8 +10,7 @@
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 #include "cri/string_2.h"
-
-typedef unsigned long u_long;
+#include "sdk/libkernl/timer_counter.h"
 
 #define T2_COUNT (*(volatile unsigned int *)0x10001000)
 #define T2_MODE (*(volatile unsigned int *)0x10001010)
@@ -25,56 +24,14 @@ typedef unsigned long u_long;
 #define T_MODE_EQUF 0x400U
 #define T_MODE_OVFF 0x800U
 #define INTC_TIM2 11
-#define TIMER_COUNTERS 128
-#define TIMER_ID_KEY_MASK 0x3ff
-#define BUS_CLOCK 147456000
 #define BUS_CLOCKS_200_USEC (BUS_CLOCK * 200UL / 1000000)
 #define PRESCALED(clocks, mode) ((clocks) >> (((mode) & T_MODE_CLKS) << 2))
-#define KE_OK 0
-#define KE_BUSY 0x80000010
-#define KE_ERROR 0x80008001
-#define KE_ILLEGAL_ID 0x80008002
-#define KE_NO_COUNTER 0x80008005
-#define KE_NO_HANDLER 0x80009021
-#define COUNTER_RUNNING 1
-#define COUNTER_HANDLER 2
-
-typedef u_long (*TimerHandler)(int id, u_long schedule, u_long actual, void *arg, void *addr);
-
-typedef struct Counter {
-    struct Counter *next;
-    struct Counter *prev;
-    volatile int key;
-    unsigned int flags;
-    u_long base;
-    u_long count;
-    u_long schedule;
-    TimerHandler handler;
-    void *gp;
-    void *arg;
-    int pad[3];
-} Counter;
-
-typedef struct {
-    volatile u_long overflows;
-    int intcHandler;
-    volatile unsigned int uniqueKey;
-    volatile int usedCounters;
-    Counter *freeList;
-    Counter *alarms;
-    volatile int current;
-} TimerState;
-
-#define COUNTER_OF(id) ((Counter *)(((unsigned int)(id) >> 10) << 6))
-#define COUNTER_ID(c) (((int)(c) << 4) | (c)->key)
 
 int AddIntcHandler2(int cause, int (*handler)(int), int next, void *arg);
 
 void SetT2(unsigned int addr, unsigned int value);
 
 int cbTimerHandler(int cause, void *arg, void *addr);
-
-extern TimerState g_Timer;
 
 extern Counter timerCounters[TIMER_COUNTERS];
 
@@ -248,10 +205,6 @@ int GetTimerPreScaleFactor(void)  {
     /* The speed is kept in the lowest two switches of the chip's settings. */
     return T2_MODE & T_MODE_CLKS;
 }
-
-u_long iGetTimerSystemTime(void);
-
-void SetNextComp(u_long now);
 
 /* Sets the game's master clock running. The master clock is the stopwatch service's count of time since the game
    started; everything that measures time or sets a time limit reads it. The start-up code calls this once, right after
@@ -906,7 +859,6 @@ u_long GetTimerCount(int id)  {
     return result;
 }
 
-int iSetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg);
 
 /* Sets an alarm on a borrowed stopwatch: when the stopwatch's reading reaches `schedule`, the service calls `handler`,
    giving it `arg`. This is how time limits are made. Form for ordinary code; iSetTimerHandler does the work. Out:

@@ -10,7 +10,11 @@
 
 int SFD_SetCond__as_SFSET_SetCond(void *sfd, int index, int value) __asm__("SFSET_SetCond");
 
-/* Chooses which of a movie's sound tracks plays. Out: 0, or an error for an invalid decoder record.
+/* Chooses which of a movie's sound tracks plays (`value`, counted from 0): stores it as the decoder's setting 30
+   ("sound track"). SFD_SetCond__as_SFSET_SetCond is SFSET_SetCond under a second spelling, declared at the top of the
+   file with an int answer. Out: 0; error 0xFF000145 (part 0x00, the movie decoder) for a decoder record that is not
+   real or not in use, recorded and given back. mwPlySetAudioCh passes the game's choice on.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_SetAudioCh

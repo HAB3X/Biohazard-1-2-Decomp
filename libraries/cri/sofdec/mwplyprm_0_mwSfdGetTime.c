@@ -10,8 +10,11 @@
 extern char D_002212E0[];
 extern char D_00221310[];
 
-/* Says how far a movie has played, as a count and how many of that count make a second. An invalid player, a failed
-   reading or a negative count gives 0 and 1.
+/* Says how far a movie has played, as a count and how many of that count make a second (count / unit is the time in
+   seconds). An invalid player, a failed reading or a negative count gives 0 and 1. A failed reading also stores error
+   code -309 (the time could not be read). update_movie would ask it through the player's table of functions, but only
+   behind a debug check that always answers 0, so the game never does.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetTime

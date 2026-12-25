@@ -14,6 +14,8 @@
 extern AdxSjdObj adxsjd_objs[ADXSJD_MAX_OBJ];
 
 /* Starts the sound decoders: the unpackers underneath, and all decoder records cleared.
+   ADXT_Init calls it when the sound library starts, at start-up.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Init

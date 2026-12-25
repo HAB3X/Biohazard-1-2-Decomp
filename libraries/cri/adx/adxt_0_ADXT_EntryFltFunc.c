@@ -8,6 +8,8 @@
 #include "cri/cri_adxt.h"
 
 /* Stores a function that is shown each stretch of unpacked sound before it is played.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_EntryFltFunc

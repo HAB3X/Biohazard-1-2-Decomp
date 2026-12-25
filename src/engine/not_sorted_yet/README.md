@@ -76,7 +76,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Options_SetFrameWait` | Sets the game's frame rate and keeps it in the options (gOptions.halfRate): 0 is 60 frames a second, 1 is 30 |
 | `set_starting_flag_bits` | Sets the flag bits listed in three byte lists |
 | `pad0_is_dualshock2` | Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73) |
-| `func_001B2A80` | Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds with 0xFF |
+| `func_001B2A80` | Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds with 0xFF. Nothing in the C or the asm calls ... |
 | `f2_func_001B2B50` | Collects the enemy kinds and models one enemy group of the room's enemy sets has now |
 | `func_001B2B20` | File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three enemy groups |
 | `free_image_buffer` | Frees the image buffer, if there is one |
@@ -184,11 +184,11 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `load_cockpit_pictures` | Loads the cockpit pictures (the on-screen status pictures) from data\rom\scene\pit_tex\cockpit.tex as pictures 0x2600 to 0x2603, then, unless it is cached ... |
-| `load_init_tex_pictures` | Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA. Name: worked out from what it does |
+| `load_init_tex_pictures` | Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA. Runs when the front end's transition screen is ... |
 | `load_demo_common_pictures` | The same bundle read for the ids 1 up: each picture's cache entry is stored in the array given |
 | `Profile_DecodeInPlace` | Decodes a profile container in place: each halfword after the 16-byte header is xored with a running key (the key starts at the halfword at 2 and steps by x \* ... |
 | `update_flagged_player_objects` | Once the game is idle, updates each player object that is flagged and clears its flag |
-| `update_following_room_sound` | Keeps a bank 2 sound on its source: starts it at the source's position (or with none, and stops following), then every 5 frames sets its volume and pan again ... |
+| `update_following_room_sound` | Keeps a bank 2 sound on its source: starts it at the source's position (or with none, and stops following), then every 5 frames (6 times a second) sets its ... |
 | `request_bank0_event_sound` | Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the player's first counter is under 40 percent of the ... |
 | `load_npc_motion_table_if_allowed` | Loads the motion table of the character with this id (one of the ids listed in D_00247710, ended by -1) into the roster grid, from the file named after the id ... |
 | `count_text_cells` | Counts the cells a text takes on screen: a two-byte (Japanese) letter counts 2, a line break none, the two three-letter tags &lt;p> and &lt;c> (the strings at ... |

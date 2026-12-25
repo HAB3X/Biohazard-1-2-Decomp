@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > game flow > room change > game_phases_f1.c */
-/* File 1's phases for a door to the next room (3), back in the room (8) and leaving the game (15). */
+/* File 1's game phases for coming back to the room (8) and leaving the game (15).
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -27,8 +29,12 @@
 
 s32 load_item_message_text_table(u8 *buf);
 
-/* Phase 8: puts the players back in the room: reloads the scene, fades in and goes to phase 2.
-   File 1 only. */
+/* Phase 8, back in the room (after a movie or a load): it reloads the room, puts the saved state back, finishes
+   loading, sets the camera up, fades in from black over 16 sixtieths of a second (about a quarter of a second) and
+   goes on to the playing phase (2). GameTask_RunPhase runs it, once, when the game is in phase 8.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GamePhase_ReturnToRoom(void) {
     gOptions.unk10[2] = 1;
     gGame.unk64 = 1;
@@ -46,9 +52,11 @@ void GamePhase_ReturnToRoom(void) {
     gOptions.unk10[2] = 0;
 }
 
-/* Loads the item message lists and the map file into the message buffer one after the other, each starting at a
-   multiple of 64 bytes.
-   File 1 only. */
+/* Loads the item message lists and then the map file into the main load buffer, one after the other, each starting
+   at a multiple of 64 bytes. GamePhase_LeaveGame calls it before the network screens.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Game_LoadItemMessagesAndMap(void) {
     u8 *buf = gMainLoadBuffer[0];
 
@@ -58,9 +66,12 @@ void Game_LoadItemMessagesAndMap(void) {
     Map_LoadFile(buf);
 }
 
-/* Phase 15: clears the screen after the scenario; online it loads the item messages and the map and goes to the
-   network screens, offline it releases the shell's work and goes to the front end.
-   File 1 only. */
+/* Phase 15, leaving the game after a scenario: it stops the fades, clears the screen and the game's tasks; online it
+   loads the item messages and the map and goes to the network screens, offline it frees the front end's work and
+   goes to the front end. GameTask_RunPhase runs it, and go_to_network_screens starts it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GamePhase_LeaveGame(void) {
     clear_session_byte_3243CD();
     LevelFade_Stop();

@@ -17,9 +17,12 @@ extern struct DEVENT { void *dev; char name[12]; };
 extern struct DEVENT cvfs_devices[32];
 
 
-/* Adds a device to the file layer's list of 32. In: `name`, its name (turned to capitals in place); `openfn`, the
-   function that gives its table of file functions. Out: the table; also when the name is already listed, in which case
-   nothing is added; 0 when the list is full.
+/* Adds a device (a place files can be read from: the disc, or a developer's PC) to the list of 32 kept by CRI's file
+   layer (CVFS, the part that opens and reads files for the ADX and movie libraries). Runs from cvFsAddDev, each time
+   a device is added. In: `name`, its name (turned to capitals in place); `openfn`, the function
+   that gives its table of file functions. Out: the table; also when the name is already listed, in which case nothing
+   is added; 0 when the list is full.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/003303a8.c addDevice
@@ -38,6 +41,8 @@ void *addDevice(char *name, void *(*openfn)(void)) {
     if (i == 32) return 0;
     cvfs_devices[i].dev = d;
     dst = cvfs_devices[i].name;
+    /* Copy the name in, with its closing zero. func_003A5148__as_memcpy is the C library's memcpy ("copy these
+       bytes"), named by God Hand's decomp after its own address for it. */
     func_003A5148__as_memcpy(dst, name, strlen(name) + 1);
     return d;
 }

@@ -9,6 +9,9 @@
 extern char D_00221F10[];
 
 /* Ends end-to-end play: the movie stops when the present file is done. An invalid player is reported as an error.
+   The game's movie code calls it straight after each mwPlyStartSeamless, so a queued movie plays its files once and
+   then ends (the opening, ending, game-over, continue and message movies).
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyReleaseSeamless

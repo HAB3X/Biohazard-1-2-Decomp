@@ -7,8 +7,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Would decode one picture from a block of memory, by wrapping the block in a temporary pipe. In this build the
-   decoding itself always fails. In: `buf`, the block; `used`, where to put the bytes taken. Out: -1.
+/* Would decode one picture from a block of memory, by wrapping the block in a pipe (a queue of data) made just for
+   this call and thrown away after. In this build the decoding itself always fails. Nothing in the game calls it. In:
+   `buf`, the block; `used`, where to put the bytes taken. Out: -1.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_DecodeFrm

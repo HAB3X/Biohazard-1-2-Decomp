@@ -29,6 +29,11 @@ typedef unsigned int u32;
    docs/KNOWN_GAPS.md. */
 /* Copies bytes from one place to another, safely even when the two areas overlap (the C library's memmove). In: `dst`,
    `src`, `n`. Out: `dst`.
+   Code note: this C does the same job as the game's memmove but does not build to the game's exact bytes, so the
+   build uses the game's own machine code instead; the note above says why, for programmers.
+   Name: the C library's own name, as Dark Ages of the Rose's decomp has it. The online code calls it: the web
+   address code (addresses.c), the message queues (packet_queue_send_receive.c) and the memory block resizer
+   (resizing_a_memory_block.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DOTR src/sdk/newlib_2.c memmove

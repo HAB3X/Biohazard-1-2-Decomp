@@ -7,7 +7,9 @@
 
 void MPV_Finish(void);
 
-/* Shuts the picture decoder library down. Out: 0.
+/* The picture-decoding stage's "Finish" step: shuts CRI's MPEG picture decoder (MPV) down. Out: always 0. SFTRN_Finish
+   calls step 1 of every stage once, when the movie library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684 (the same bytes as this function, under the donor's name)

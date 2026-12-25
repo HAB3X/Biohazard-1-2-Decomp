@@ -9,6 +9,8 @@
 #include "cri/adx_ps2.h"
 
 /* Runs the library's screen-refresh round once.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecSvrVsync

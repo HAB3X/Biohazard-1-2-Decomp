@@ -7,8 +7,10 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* Gives the copy of the movie's header kept for jumping about in the movie; 0 when there is no such record, or once
-   play has moved on to a file joined on after the first.
-   Games: Both games; File 2 also has its own copy in sfdhdr_f2.c.
+   play has moved on to a file joined on after the first. sfhds_SetHdrSeek and SFHDS_ReprocessHdr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in sfdhdr_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_GetHd
 SfdHdrInf *sfhds_GetHd(SfdPly *hn) {

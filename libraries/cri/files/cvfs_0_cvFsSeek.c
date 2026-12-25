@@ -9,8 +9,10 @@
 extern char cvFsSeek_1_handle_error[];
 extern char cvFsSeek_2_vtbl_error[];
 
-/* Moves an open file's read position. In: `hdl`; `offset`; `origin`, what the offset counts from. Out: the new
-   position, or 0 on an error (reported).
+/* Moves an open file's read position. In: `hdl`, the file; `offset`, how far, in the device's blocks (2,048 bytes on
+   the disc); `origin`, what the offset counts from (for the disc: 0 the start, 1 the present position, 2 the end). The
+   device does the move. Out: the new position, or 0 on an error (reported). The sound library's file reader calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsSeek

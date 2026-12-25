@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | game > effects > pool > pool_place_part_f2.c */
-/* The pool of effects: placing a part of an effect. */
+/* The effect pool (File 2): working out where an effect's part is drawn.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "effect.h"
 #include "vu0.h"
@@ -13,9 +15,13 @@ extern f32 gViewMatrix[];
 void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
 void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
 
-/* Builds the matrix of an effect's part from its scale, angles and position, turned by the matrix the effect follows
-   (or, with flag 0x800, to face the camera) and moved to where that matrix is.
-   File 2 only. */
+/* Works out where one part of an effect is drawn: a matrix from the part's size, angles and position, turned by the
+   matrix the effect follows (or, with flag 0x800, to face the camera), then moved to where that matrix is. Effects
+   of kind 0x12 turn in the other order (z, y, x). The effect drawing code (engine/drawing/ingame.c) calls it for
+   every part it draws.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags,
                                                                       f32 *out) {
     f32 m[16];

@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Takes the sound library's lock.
+/* Takes the sound library's lock: a marker only one job can hold at a time (see libraries/README.md). While a job
+   holds it, no other job changes the sound and file records, so none of them is ever seen half-changed.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_Lock

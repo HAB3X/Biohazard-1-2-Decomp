@@ -20,6 +20,7 @@ int CngNet_MSG_Init();
 
 /* CngIsHost: Cng stands for in-game network library.
    Answers whether this console hosts the online game (s->isHost). CngNetAQIsHost asks it.
+   Called during an online game when the code needs to know who hosts it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -30,6 +31,7 @@ s8 CngIsHost(CNGP2P *s) {
 
 /* CngGetConnectID: Cng stands for in-game network library.
    Answers this console's number in the session (s->me). CngNetAQConnectIdGet asks it.
+   Called during an online game when the code needs this console's number.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -39,6 +41,7 @@ int CngGetConnectID(CNGP2P *s) {
 }
 
 /* Answers where the session's join count is (s->num), for CngNetAQJoinNumGet.
+   Called during an online game when the code counts the players.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -59,6 +62,7 @@ void CngHostIPSet(CNGP2P *s, char *ip) {
 
 /* CngSessionTimeGet: Cng stands for in-game network library.
    Answers the session's clock in seconds (s->elapsed). CngNetAQNetTimeGet asks it.
+   Called every frame of an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

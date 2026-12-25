@@ -446,6 +446,7 @@ s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n) {
    C function calls it yet (its callers are still assembly).
    Out: 0 the slot is empty; 2 charges are left (or the option bit gGame.unkC6 bit 0 keeps them); 1 the last one is
    gone.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

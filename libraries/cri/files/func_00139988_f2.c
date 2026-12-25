@@ -43,7 +43,9 @@ extern char D_0021E868[];
 
 void dvci_call_errfn(void *obj, const Char8 *msg);
 
-/* Gives a disc file's read position in blocks; 0 without a record (reported).
+/* Gives a disc file's read position, counted in 2,048-byte blocks from the file's start; 0 without a record (reported).
+   The file layer reaches it through the disc device's table of functions.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 5BGpS.c dvCiTell

@@ -31,6 +31,7 @@ s64 yn_netcnf_get_num(YnNetcnf *n);
 
 /* Leaves the network settings screens: sets the font back and unloads the network configuration work. Name: worked out
    from what it does.
+   Runs when the player leaves the network settings.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void end_settings_screens(void) {
@@ -40,6 +41,7 @@ void end_settings_screens(void) {
 
 /* Goes to settings screen v, remembering the screen it came from (for going back), clears the answer, shows message 1
    and plays the confirm sound. Name: worked out from what it does.
+   Runs when the player picks a settings screen in the list.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void go_to_settings_screen(s8 v) {
@@ -70,6 +72,7 @@ s32 is_card_slot_lost(void) {
 
 /* Draws the picture of the current screen's button set (the buttons shown at the bottom: set 1 to 5, 0 none). Name:
    worked out from what it does.
+   Called every frame of the network settings screens.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_step_part(void) {

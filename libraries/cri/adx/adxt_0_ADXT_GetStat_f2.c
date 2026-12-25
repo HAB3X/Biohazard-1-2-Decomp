@@ -12,7 +12,9 @@
 extern char E02080814_ADXT_GetStat_parameter_error[];
 
 /* Gives a sound player's state: stopped, reading the header, getting ready, playing, finishing or ended, or failed. The
-   game checks it to know when a voice line or tune is over. -1 with an error report when no player is given.
+   game checks it to know when a voice line or tune is over. -1 with an error report when no player is given. The game's
+   sound code calls it every frame (30 a second) while it fades its music and voice streams.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetStat

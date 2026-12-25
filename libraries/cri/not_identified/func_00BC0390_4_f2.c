@@ -6,7 +6,9 @@
 
 extern int dvg_ci_dbg_out_lv;
 
-/* Gives how much the game disc device prints for developers.
+/* Gives the game disc device's message setting (dvg_ci_dbg_out_lv): a number that says how much it prints on the debug
+   console, a developer's screen no player sees. The disc device leaves out its "file not found" messages when the
+   number is 2 and prints them otherwise. Nothing in the game calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390 (the same bytes as this function, under the donor's name)

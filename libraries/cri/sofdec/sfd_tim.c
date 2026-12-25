@@ -6,8 +6,8 @@
 #define fn_12_2E9E4 Sofdec_store_audio_synchronization_position_pair_candidate
 #include "cri/sfd_handle.h"
 
-/* Sets the movie clock's starting time, as a count and how many of that count make a second. (CRI's name for it is
-   SFTIM_SetStartTime.)
+/* Sets the movie clock's starting time, as a count (`value`) and how many of that count make a second (`scale`). CRI's
+   name for it is SFTIM_SetStartTime. No code in either game names it.
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_tim.c fn_12_2E9E4

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
 
-/* Takes the next `size` bytes of a player's work area. Out: the block, or 0 when it does not fit.
+/* Takes the next `size` bytes of a player's work area. Out: the block, or 0 when it does not fit. MWSFD_Malloc calls
+   it when the player has a work area of its own.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_OrgMalloc

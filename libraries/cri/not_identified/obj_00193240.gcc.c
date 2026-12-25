@@ -28,14 +28,13 @@ void SFXSET_SetTblPtn(SfxHn *hn, int ptn) {
     hn->tblPtn = ptn;
 }
 
-/* Gives which kind of colour table the picture-conversion part holds (see the file top). It carries a sound
-   decoder's name (AHX is CRI's other sound format) because that symbol table has the name for the same bytes; here
-   it is the getter that goes with SFXSET_SetTblPtn.
-   Name: from another Capcom game's symbol table (MMX-SYM), for identical code only (it reads a field at the same
-   place).
+/* Gives which kind of colour table the picture-conversion part holds (see the file top). Nothing in the game calls it.
+   Name: worked out from what it does: the getter that goes with SFXSET_SetTblPtn. Another Capcom game's symbol table
+   (MMX-SYM) calls the same 8 bytes AHXSJD_GetTrapDtLen, a sound decoder's function (AHX is CRI's other sound format);
+   identical bytes alone do not make it that function, so that name is not used.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193428 (the same bytes as this function, under the donor's name)
-int AHXSJD_GetTrapDtLen(SfxHn *hn) {
+int SFXSET_GetTblPtn(SfxHn *hn) {
     return hn->tblPtn;
 }

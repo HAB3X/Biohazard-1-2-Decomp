@@ -19,6 +19,9 @@
 /* Hands back the descriptor for "the usual chaining rule (each block is mixed with the scrambled block before it)".
    (An algorithm is chosen in this library by passing one of these descriptors, with its settings, to an algorithm
    record.) Out: 0.
+   Name: RCOM's own name, from its published source (bsafe_ai_cbc.c of RCOM 1.1.0), whose code has the same bytes.
+   File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
+   (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_CBC(void **info)
@@ -29,6 +32,9 @@ int AI_CBC(void **info)
 
 /* Stores the usual chaining rule's setting, its starting value, with a copy kept where "change the starting value"
    can find it.
+   Name: RCOM's own name, from its published source (bsafe_ai_cbc.c of RCOM 1.1.0), whose code has the same bytes.
+   File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
+   (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AIT_CBCAddInfo(void *key, BsafeInfoCache *cache, void **header)

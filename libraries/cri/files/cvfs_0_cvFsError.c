@@ -8,7 +8,10 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Reports a file-layer error message to the game's error function.
+/* Reports an error message of CRI's file system (CVFS: the part that lets the sound and movie players read files from
+   any device, such as the disc or a developer's computer) to the game's error function, if the game stored one. Every
+   file system call here uses it for each error it finds, so the game can show or log it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsError
@@ -20,8 +23,10 @@ extern char cvFsGetFileSize_1_illegal_file_name[];
 extern char cvFsGetFileSize_3_device_not_found[];
 extern char cvFsGetFileSize_4_vtbl_error[];
 
-/* Asks how big a file is. The path may start with a device name; the device answers. In: `path`. Out: the size in
-   bytes, or 0 on an error (reported).
+/* Asks how big a file is. The path may start with a device name ("CDV:" for the disc, as the ADX library names it);
+   that device answers through its list of functions. In: `path`. Out: the size in bytes, or 0 on an error (reported).
+   The ADX file reader asks it (ADXF_GetFileSize, ADXSTM_GetFsizeSct).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSize
@@ -44,7 +49,7 @@ int cvFsGetFileSize(const char *path) {
     /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
-        /* @bug: a missing device is reported, but its table is read all the same. */
+        /* A mistake in CRI's code: a missing device is reported, but its list is read all the same (from address 0). */
         cvFsError(cvFsGetFileSize_3_device_not_found);
     }
     /* Step 3. Ask the device. */
@@ -61,8 +66,9 @@ extern char cvFsGetFileSizeEx_1_illegal_file_name[];
 extern char cvFsGetFileSizeEx_3_device_not_found[];
 extern char cvFsGetFileSizeEx_4_vtbl_error[];
 
-/* Asks how big a file is, with one extra value passed on to the device. In: `path`; `arg`. Out: the size in bytes, or
-   0 on an error (reported).
+/* Asks how big a file is, with one extra value (`arg`) handed on to the device unchanged; what it does is up to the
+   device. In: `path`; `arg`. Out: the size in bytes, or 0 on an error (reported). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeEx
@@ -85,7 +91,7 @@ int cvFsGetFileSizeEx(const char *path, int arg) {
     /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
-        /* @bug: a missing device is reported, but its table is read all the same. */
+        /* A mistake in CRI's code: a missing device is reported, but its list is read all the same (from address 0). */
         cvFsError(cvFsGetFileSizeEx_3_device_not_found);
     }
     /* Step 3. Ask the device. */
@@ -102,7 +108,9 @@ extern char cvFsGetFreeSize_5_device_not_found[];
 extern char cvFsGetFreeSize_6_vtbl_error[];
 
 /* Asks how much free space a device has. In: `devname`, the device, or nothing for the usual one. Out: the free bytes,
-   or 0 on an error or when the device cannot say.
+   or 0 on an error or when the device cannot say. The search runs through every device and does not stop at the first
+   whose name fits, so the last one that fits answers. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFreeSize
@@ -150,8 +158,9 @@ extern char cvFsChangeDir_1_illegal_directory_name[];
 extern char cvFsChangeDir_3_device_not_found[];
 extern char cvFsChangeDir_4_vtbl_error[];
 
-/* Changes the current folder on the device named in a path. In: `path`. Out: the device's result, or -1 on an error
-   (reported).
+/* Changes the current folder on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error
+   (reported). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsChangeDir
@@ -174,7 +183,7 @@ int cvFsChangeDir(const char *path) {
     /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
-        /* @bug: a missing device is reported, but its table is read all the same. */
+        /* A mistake in CRI's code: a missing device is reported, but its list is read all the same (from address 0). */
         cvFsError(cvFsChangeDir_3_device_not_found);
     }
     /* Step 3. Ask the device. */
@@ -191,12 +200,15 @@ extern char cvFsMakeDir_1_illegal_directory_name[];
 extern char cvFsMakeDir_3_device_not_found[];
 extern char cvFsMakeDir_4_vtbl_error[];
 
-/* Makes a folder on the device named in a path. In: `path`. Out: the device's result, or -1 on an error (reported).
+/* Makes a folder on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error (reported). No
+   code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsMakeDir
 int cvFsMakeDir(const char *path) {
-    /* @bug: room for 48 bytes only, where getDevName writes up to CVFS_PATH_SIZE - 7, as in the calls above. */
+    /* A mistake in CRI's code: room for 48 bytes only, but getDevName can write a device name of up to 297
+       bytes (CVFS_PATH_SIZE, 304, less 7), as the calls above allow for. */
     char devname[48];
     char fname[48];
     CvFsVtbl *vtbl;
@@ -215,7 +227,7 @@ int cvFsMakeDir(const char *path) {
     /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
-        /* @bug: a missing device is reported, but its table is read all the same. */
+        /* A mistake in CRI's code: a missing device is reported, but its list is read all the same (from address 0). */
         cvFsError(cvFsMakeDir_3_device_not_found);
     }
     /* Step 3. Ask the device. */
@@ -232,7 +244,9 @@ extern char cvFsRemoveDir_1_illegal_directory_name[];
 extern char cvFsRemoveDir_3_device_not_found[];
 extern char cvFsRemoveDir_4_vtbl_error[];
 
-/* Removes a folder on the device named in a path. In: `path`. Out: the device's result, or -1 on an error (reported).
+/* Removes a folder on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error (reported).
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsRemoveDir
@@ -255,7 +269,7 @@ int cvFsRemoveDir(const char *path) {
     /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
-        /* @bug: a missing device is reported, but its table is read all the same. */
+        /* A mistake in CRI's code: a missing device is reported, but its list is read all the same (from address 0). */
         cvFsError(cvFsRemoveDir_3_device_not_found);
     }
     /* Step 3. Ask the device. */
@@ -272,7 +286,9 @@ extern char cvFsDeleteFile_1_illegal_file_name[];
 extern char cvFsDeleteFile_3_device_not_found[];
 extern char cvFsDeleteFile_4_vtbl_error[];
 
-/* Deletes a file on the device named in a path. In: `path`. Out: the device's result, or -1 on an error (reported).
+/* Deletes a file on the device named in a path. In: `path`. Out: the device's answer, or -1 on an error (reported). No
+   code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsDeleteFile
@@ -295,7 +311,7 @@ int cvFsDeleteFile(const char *path) {
     /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
-        /* @bug: a missing device is reported, but its table is read all the same. */
+        /* A mistake in CRI's code: a missing device is reported, but its list is read all the same (from address 0). */
         cvFsError(cvFsDeleteFile_3_device_not_found);
     }
     /* Step 3. Ask the device. */

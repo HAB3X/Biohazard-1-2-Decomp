@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Would add a volume to a device; in this build it does nothing. Out: 0.
+/* Would add a volume (a part of a disc or drive with files of its own; not loudness) to a device; in this build it does
+   nothing. Out: 0. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsAddVolume

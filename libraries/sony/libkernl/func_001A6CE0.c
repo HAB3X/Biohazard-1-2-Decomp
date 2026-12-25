@@ -46,7 +46,7 @@ unsigned int tlbsrc[204] = {
 };
 extern int _kExecArg;
 extern void setup(int, int);
-extern void Copy_kernel_wrapper_candidate_0011CBE0(unsigned int, void *, int);
+extern void Copy(unsigned int, void *, int);
 extern void FlushCache(int);
 extern int GetEntryAddress(int);
 
@@ -62,7 +62,7 @@ void InitTLBFunctions(void) {
     /* Step 1. Install the small routine that lets this code write into the built-in program's memory. */
     setup(base[0].reg, base[0].value);
     /* Step 2. Copy 0x330 bytes of replacement code to its place there. */
-    Copy_kernel_wrapper_candidate_0011CBE0(0x80075000U, tlbsrc, 0x330);
+    Copy(0x80075000U, tlbsrc, 0x330);
     /* Step 3. Empty the processor's fast copies of memory, so the new code is the one that runs. */
     FlushCache(0);
     FlushCache(2);

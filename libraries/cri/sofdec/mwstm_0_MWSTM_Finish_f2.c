@@ -4,9 +4,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* File 2's copy of MWSTM_Finish (File 1's is at 0x00164150): the "Finish" step of CRI's middleware stream reader
-   (in other parts this step shuts the part down). Here it does nothing and answers 0 (done). The stream reader runs
-   it when it shuts down.
+/* The movie file reader's "Finish" step. In this version it has nothing to do. Out: always 0 (done). No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)

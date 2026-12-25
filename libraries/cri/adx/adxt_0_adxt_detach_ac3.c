@@ -10,10 +10,12 @@
 
 extern AdxtHookFunc adxt_detach_mpa;
 
-/* Takes the AC-3 part (a Dolby surround sound format) off a sound player, when a remover for it is installed. The
-   sound player's shut-down runs it.
-   @bug: it runs the remover kept in adxt_detach_mpa, the MPEG sound part's, as CRI's own code does (DW4's copy is the
-   same). In File 2 that remover is empty (0), so nothing runs.
+/* Takes the AC-3 part (a Dolby surround sound format) off a sound player, when a remover for it is installed.
+   ADXT_Destroy runs it when a sound player is freed.
+   A mistake in CRI's code, kept as it is (DW4's copy is the same): it checks and runs the remover stored for the MPEG
+   sound part (adxt_detach_mpa), not the AC-3 one. Neither game installs that remover (it stays 0), so in both games
+   nothing runs.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_detach_ac3

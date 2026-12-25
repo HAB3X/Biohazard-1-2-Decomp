@@ -666,7 +666,7 @@ int inflateInit_(z_streamp z, const char *version, int stream_size) {
 #define NEXTBYTE (z->avail_in--,z->total_in++,*z->next_in++)
 
 /* Licence note for the code below, which is zlib 1.1.4's inflate() (inflate.c), named inflate_blocks_statemachine
- * in the game's symbol lists.
+ * in our symbol lists (a label first given by the PAL server project).
  * Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib licence in zlib.h
  * (https://zlib.net/zlib_license.html). Altered: ANSI parameter list, the messages named by their data symbols,
  * and the types and mode names (I_DONE, I_BAD) of include/capcom/zlib.h. */
@@ -688,7 +688,8 @@ char D_005FADB0[] = "incorrect data check";
    CHECK1 (the checksum) -> I_DONE. A header asking for a preset dictionary goes FLAG -> DICT4 to DICT0 instead.
    `sub.marker` is left for zlib's inflateSync (a search for the next good block, which this game does not have): 0
    after an error inside the data, 5 after a bad header or checksum.
-   Name: worked out from what it does (zlib's own name for it is inflate).
+   Name: worked out from what it does (first given by the PAL server project's labels); zlib's own name for it is
+   inflate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: zlib-1.1.4 inflate.c
@@ -840,9 +841,9 @@ int inflate_blocks_statemachine(z_streamp z, int f) {
    a code or the memory is too small; -5 when the code is incomplete.
    Step map: 1 count the values of each length; 2 shortest and longest; 3 check the lengths can form a code; 4 sort the
    values by length; 5 make each code and fill the table entries.
-   Code note (match): it is `static` (local to this file) and placed above its callers, as in zlib; only then does
-   the compiler lay out inflate_trees_dynamic's second call to it the way the game has it.
-   Called by the three table builders below while a block's tables are read.
+   Code note: it is kept private to this file and placed above its callers, as in zlib; only then does it build to
+   the game's exact bytes.
+   Called by the two table builders below (inflate_trees_bits, inflate_trees_dynamic) while a block's tables are read.
    Name: from Monster Hunter 2's decomp (zlib's own name).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

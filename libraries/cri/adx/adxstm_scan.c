@@ -17,7 +17,9 @@ AdxStmObj adxstmf_obj[ADXSTM_MAX_OBJ] = {0};
 void adxstm_start_sub(AdxStmObj *stm);
 void ADXSTMF_ExecHndl(AdxStmObj *stm);
 
-/* Starts the file readers: clears all the records. Out: 1.
+/* Starts the file readers: clears all their records (each reader's notes on its file and read), so all are free. Out:
+   always 1 (done). The sound player's start-up calls it (ADXT_Init).
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Init
@@ -26,7 +28,9 @@ int ADXSTM_Init(void) {
     return 1;
 }
 
-/* Stops a file reader, lets its file go, and frees the record.
+/* Stops a file reader, lets its file go, and frees the record. The sound player, the movie player and the ADX file
+   reader call it when they free a player or close a file (ADXT_Destroy, MWSTM_Destroy, ADXF_Close).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Destroy
@@ -39,7 +43,10 @@ void ADXSTM_Destroy(AdxStmObj *stm) {
     }
 }
 
-/* Ties a file reader to a stretch of a file, and waits until the file has been opened.
+/* Points a file reader at a stretch of a file (`ofst`, `nsct`: where it starts and how long it is, in blocks of 2,048
+   bytes), and waits until the file has been opened, running the file system's round (ADXT_ExecFsSvr) meanwhile. The ADX
+   file reader calls it when it opens a file (adxf_SetFileInfoEx, adxf_SetAfsFileInfo).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_BindFile
@@ -50,7 +57,11 @@ void ADXSTM_BindFile(AdxStmObj *stm, const char *fname, void *dir, int ofst, int
     } while (stm->open_req != 0);
 }
 
-/* Starts a file reader reading from its position to the end of its stretch. Out: 1.
+/* Starts a file reader reading from its position to the end of its stretch, with no limit on the blocks
+   (ADXSTM_NO_MAXSCT). It holds the pipes' lock (ADXCRS_Lock: no other thread changes the reader meanwhile) while it
+   sets the reader going. Out: always 1 (done). The sound player, the file queue and the movie player call it when a
+   sound or movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Start
@@ -62,7 +73,9 @@ int ADXSTM_Start(AdxStmObj *stm) {
     return 1;
 }
 
-/* Starts a file reader reading at most `maxsct` blocks. Out: 1.
+/* Starts a file reader reading at most `maxsct` blocks (2,048 bytes each), holding the pipes' lock as ADXSTM_Start
+   does. Out: always 1 (done). The ADX file reader calls it (adxf_read_sj32).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Start2
@@ -74,7 +87,9 @@ int ADXSTM_Start2(AdxStmObj *stm, int maxsct) {
     return 1;
 }
 
-/* Stops a file reader and waits until it has stopped and holds no half-finished read.
+/* Stops a file reader and waits until it has stopped and holds no half-finished read, running the file system's round
+   (ADXT_ExecFsSvr) meanwhile. The sound player, the ADX file reader and the movie player call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_Stop
@@ -85,7 +100,10 @@ void ADXSTM_Stop(AdxStmObj *stm) {
     } while (stm->stat != ADXSTM_STAT_STOP || stm->rdck.data != 0);
 }
 
-/* Does one round of work for every file reader in use, unless a round is already running.
+/* Does one round of work for every file reader in use (each reader's next step of opening, reading or closing), unless
+   a round is already running: SVM_TestAndSet takes the busy mark only if it is free. The file system's round runs it
+   (ADXT_ExecFsSvr).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_ExecServer
@@ -102,8 +120,10 @@ void ADXSTM_ExecServer(void) {
     }
 }
 
-/* Opens a reader's file now, if it has a name but is not open yet, by running the reader's round until the open is
-   done.
+/* Opens a reader's file now, if it has a name but is not open yet, by running the reader's own round (ADXSTMF_ExecHndl,
+   each time the busy mark can be taken with SVM_TestAndSet) until the open is done. The ADX file reader calls it to ask
+   a file's size (ADXF_GetFsizeSct).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_OpenCvfs

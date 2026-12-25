@@ -17,6 +17,7 @@
    frames (30 a second). FrontEnd_WaitTimers counts it down once a frame, starts it again on any button press, and
    leaves the lobby (screen 3) when it runs out. In: arg0, where to put it. File 2's copy gives the value the lobby set
    (D_0062E348); File 1's always gives 30 minutes.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_GetTimeLimit(s32 *arg0) {
@@ -27,6 +28,7 @@ void Lobby_GetTimeLimit(s32 *arg0) {
    frames (30 a second). FrontEnd_WaitTimers counts it down once a frame, starts it again on any button press, and
    leaves the lobby (screen 3) when it runs out. In: arg0, where to put it. File 1's copy always gives 54,000 frames
    (0xD2F0: 30 minutes); File 2's gives the value the lobby set.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Lobby_GetTimeLimit(s32 *arg0) {
@@ -43,6 +45,8 @@ void Lobby_GetTimeLimit(s32 *arg0) {
    gMatchEntrySub: the values the login sends as the player's id, kind and sub) and the room's rule (gMatchRule). In: w,
    the lobby's notes. func_823FD0 and func_823FF0 are the game-side functions that clear the list and add a player.
 
+   Runs when the lobby leaves for a game, just before the game starts.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Match_TakeRoomMembers(u8 *w) {
@@ -61,6 +65,7 @@ void Match_TakeRoomMembers(u8 *w) {
 
 /* func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not. What the
    settings are is not known, so the function keeps its address name.
+   Called when a game starts from the lobby.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s8 func_005BE100(void) {
@@ -73,6 +78,7 @@ s8 func_005BE100(void) {
 #ifndef VERSION_F2
 /* func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address
    name.
+   Called when a game starts from the lobby.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s8 func_005BE130(void) {

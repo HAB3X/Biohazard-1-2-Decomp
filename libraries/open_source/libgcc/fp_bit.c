@@ -9,8 +9,13 @@
 #include "libgcc/fp_bit.h"
 #include "libgcc/softfloat.h"
 
-/* Packs a single-precision number from its parts (sign, exponent, digits) into the 4-byte form the processor stores.
-   In: `src`, the parts. Out: the packed number.
+/* Packs a float (a decimal number stored in 4 bytes, about 7 digits) from its parts (sign, exponent, digits) into the
+   form the processor stores. In: `src`, the parts. Out: the packed number. The float sums of libgcc end with it; the
+   game never calls it by name.
+   Words: EXPBIAS (127) is the amount added to a stored exponent; NORMAL_EXPMIN (-126) is the smallest exponent an
+   ordinary float may have; NGARDS (7) is how many spare low digits are kept for rounding; IMPLICIT_2 is the digit a
+   sum that carries reaches, one place above the leading 1.
+   Name: libgcc's own name, as Digimon World 4's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/fp_bit.c __pack_f
@@ -24,6 +29,7 @@ FLO_type __pack_f(fp_number_type *src)  {
     if (iszero(src)) {
         exp = 0;
         fraction = 0;
+    /* Marked as an ordinary number but with no digits: stored with zero's exponent, 0 (as libgcc's source has it). */
     } else if (fraction == 0) {
         exp = 0;
     } else {

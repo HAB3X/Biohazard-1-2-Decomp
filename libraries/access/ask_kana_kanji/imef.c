@@ -199,7 +199,9 @@ int FAskRom_Write();
 
 int FAskRom_Open(u8 *name, s32 mode);
 
-/* "Closes" the built-in dictionary. It is held in memory, so there is nothing to close. Out: 0.
+/* "Closes" the built-in dictionary. It is held in memory, so there is nothing to close. Out: 0. d_close runs it when
+   the engine closes the dictionary.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F910
@@ -210,6 +212,7 @@ int FAskRom_Close(void) {
 /* Reads bytes from the built-in dictionary, which is held in memory and treated like a file (see d_open). In: `fd`,
    the file number (not used); `buf`, where to put the bytes; `n`, how many. Out: how many were copied, fewer at the
    end.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F920
@@ -233,6 +236,7 @@ int n; {
    `fd`, the file number (not used); `buf`, the bytes; `n`, how many. Out: how many are counted as written (no more
    than the room left). All `n` bytes are copied even when less room is left; only the count and the position are held
    to the room.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F9A0
@@ -253,9 +257,10 @@ int n; {
 }
 
 /* Moves the current position (where the next read or write starts) in the in-memory dictionary. In: `fd`, the file
-   number (not used); `off`, how many bytes to move; `whence`, what it counts from: 0 the start, 1 the current
-   position, 2 the end. Out: the new position, counted in bytes from the dictionary's start, or -1 for a move that
-   leaves the dictionary.
+   number (not used); `off`, how many bytes to move; `whence` (the usual name for this value), what it counts from: 0
+   the start, 1 the current position, 2 the end. d_seek runs it each time the engine goes to a dictionary page. Out: the
+   new position, counted in bytes from the dictionary's start, or -1 for a move that leaves the dictionary.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FA20
@@ -296,9 +301,10 @@ int whence;
 }
 
 /* Turns a half-width character (the narrow letters and kana a one-byte code gives) into its full-width form (the
-   square forms Japanese text uses), from a table (asc2jis). Kana come out as hiragana unless `c` has 0x100 added,
-   which asks for katakana. In: `c`, the character. Out: the full-width character's number in the Japanese standard
-   table (JIS).
+   square forms Japanese text uses), from a table (asc2jis, the list of full-width forms by one-byte code). Kana come
+   out as hiragana unless `c` has 0x100 added, which asks for katakana. In: `c`, the character. Out: the full-width
+   character's number in the Japanese standard table (JIS).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FB40
@@ -314,9 +320,12 @@ u16 c; {
     return r;
 }
 
-/* Turns one of the special half-width signs listed in a small table (spec_key_19, with their full-width forms in
-   spec_tran_20) into its full-width form; to_roman uses it in place of to_zenkaku when roman_japan is on. In: `c`, the
-   character, with 0x100 added to ask for katakana. Out: the full-width character, or 0 when `c` is not in the table.
+/* Turns one of the special half-width signs listed in a small table (spec_key_19, the signs; spec_tran_20, their
+   full-width forms) into its full-width form. to_roman uses it in place of to_zenkaku for a sign (letter kind 9) when
+   roman_japan is on; the engine's reset (reset_typing_engine) always turns it on, so in the game it is always used. In:
+   `c`, the character, with 0x100 added to ask for katakana. Out: the full-width character, or 0 when `c` is not in the
+   table.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FB90
@@ -344,6 +353,7 @@ u16 to_zenkaku_spec(int c) {
 /* Makes a kana's JIS number from its place in the kana table: hiragana are numbered 0x2400 plus the place, katakana
    0x2500 plus the place. In: `c`, the place; `hi`, any value with 0x100 added when katakana is wanted (to_roman
    passes the letter typed). Out: the kana's JIS number.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FC20
@@ -355,6 +365,7 @@ int ext_jis(int c, u16 hi) {
    taken as hiragana, as both have the same half-width form. A voiced kana takes two bytes: the plain kana and a
    voicing mark (0xDE for "ga", 0xDF for "pa"). In: `out`, where to write; `code`, the character's JIS number. Out:
    how many bytes were written (1 or 2). A character with no half-width form gives a space.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FC40
@@ -374,8 +385,9 @@ int code; {
         code = (u16)(code & 0x24FF);
     case 0x2400:
     case 0x2100:
-        /* The engine's own one-byte code for it. Codes 0x98 to 0xF6 go through the table from place 0x78 on, where
-           0x8000 marks a voiced kana (written with the mark 0xDE after it) and 0x4000 a half-voiced one (0xDF). */
+        /* The engine's own one-byte code for it. Most codes are the half-width character itself. Codes 0x98 to 0xF6
+           are kana that need a mark: the table (asc2jis, from its place 0x78 on) gives the plain kana with a note
+           saying whether the voicing mark ("ga", written 0xDE) or the round mark ("pa", written 0xDF) follows it. */
         u = to_ucode(code) & 0xFF;
         if (u < 0x98 || u >= 0xF7) {
             out[0] = u;
@@ -401,8 +413,9 @@ int code; {
 }
 
 /* Says whether a kana can take the voicing mark: the two small strokes that turn "ka" into "ga". The kana's half-width
-   form must have letter kind 0xA in rmtype (see to_roman). In: `c`, the kana. Out: 1 when it
-   can.
+   form must have letter kind 0xA in rmtype (the engine's table of letter kinds, see to_roman). In: `c`, the kana. Out:
+   1 when it can.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FD60
@@ -421,6 +434,7 @@ int can_daku(int c) {
 
 /* Says whether a kana can take the half-voicing mark: the small circle that turns "ha" into "pa". Its half-width form
    must have letter kind 0xB in rmtype (see to_roman). In: `c`, the kana. Out: 1 when it can.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FDE0
@@ -437,8 +451,10 @@ int can_handaku(int c) {
     return (rmtype[buf[0]] & 0xF) == 0xB;
 }
 
-/* Looks a full-width character up in a small sorted table (45 entries, btoudata) and gives the engine's own one-byte
-   code stored with it (the engine keeps typed text one byte a character). In: `code`, the character. Out: the code, or 0 when the character is not in the table.
+/* Looks a full-width character up in a small sorted table (45 entries, btoudata, the engine's list of signs) and gives
+   the engine's own one-byte code stored with it (the engine keeps typed text one byte a character). In: `code`, the
+   character. Out: the code, or 0 when the character is not in the table.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FE60
@@ -458,6 +474,7 @@ int srch_ucode(int code) {
 
 /* Reads one on-off mark (a bit: eight of them make a byte) from the engine's table of which grammar classes may join
    (bitpool, see goku_connect). In: `n`, the mark's number. Out: not 0 when it is set (may join), 0 when not.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FED0
@@ -467,6 +484,7 @@ static int getbit(s16 n) {
 
 /* Turns a word's grammar class from 1 to 13 (a word that changes its ending) into the class of its ending, which the
    join tables are kept by: class + 0x7F, so 1 becomes 0x80 and 13 becomes 0x8C. Anything else gives 0.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FF10
@@ -482,6 +500,7 @@ static int g2jodo(int c) {
    engine's table of allowed joins: one on-off mark for each pair, set when they may join. pword_list runs it to chain
    endings. In: `a`, `b`, the grammar class and form of the first part; `c`, the class of the second. Out: not 0 when
    they may join, 0 when not.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023FF50
@@ -493,15 +512,17 @@ int goku_connect(int a, int b, int c) {
     if ((u8)c < 0x80) {
         return 0;
     }
-    /* A word's class below CLS_FIRST_WITH_FORM that has a form is first turned into its ending's class (g2jodo). */
+    /* A word's kind below 0x2D (CLS_FIRST_WITH_FORM: kinds from 0x2D up always store a spelling) that comes with a
+       spelling is first turned into its ending's kind (g2jodo). */
     if ((u8)a < CLS_FIRST_WITH_FORM && b != 0) {
         a = g2jodo(a) & 0xFF;
         if (a == 0) {
             return 0;
         }
     }
-    /* Find the first part's column in the table (offsetmap: 0xFF for a class with none), and the second part's row
-       (cntab: one row for each class from 0x41 to 0x7F and from 0xC0 up). */
+    /* Find the first part's column in the table (offsetmap: 0xFF for a kind with none), and the second part's row in
+       cntab. Only kinds from 0x80 up get here (step 1): kinds 0xC0 and up use row (kind - 0xC0); kinds 0x80 to 0xBF
+       use row (kind - 0x41), rows 0x3F to 0x7E. */
     om = offsetmap[a & 0xFF];
     if (om == 0xFF) {
         return 0;
@@ -511,7 +532,7 @@ int goku_connect(int a, int b, int c) {
     } else {
         cn = &cntab[(u8)c - 0x41];
     }
-    /* Read the bit. For classes that have several forms, the form picks the bit within the column. */
+    /* Read the on-off mark. For kinds that have several spellings, the spelling picks the mark within the column. */
     if ((u8)a < 0x80 || (u8)a >= 0xC0) {
         return getbit(cn->a + (s16)om);
     }
@@ -522,6 +543,7 @@ int goku_connect(int a, int b, int c) {
    index (the list of each page's first reading). The lobby's typing screen runs it through api_dicopen. In: `name`.
    Out: 3 when open; -4 already open; -1 no name; -7 or -8 cannot open; -2 cannot read; -6 open but read-only (open
    mode 0x8000: learning cannot be saved). Each answer is passed back to api_dicopen.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
@@ -561,10 +583,12 @@ int dic_open(char *name)
 
 /* Says whether a word part of a given grammar class and form may end a clause (one unit of a sentence), so a clause
    can be cut there. pword_list runs it for each ending it tries. In: `a0`, the class; `flag`, the form. Out: 1 when it
-   may, 0 when not. The class and form numbers are the dictionary's own; nothing in the game or in MH1 names them.
-   match: a note for programmers on spelling that only rebuilds the game's code this way. Every case group that
-   answers 0 breaks to one `return 0` after the switch, and each test is written in the one form (`>= 5`, `<= 8`,
-   `>= 10`, `(u32)(f - 7) <= 1`) that gives the game's code.
+   may, 0 when not. The kind and spelling numbers are the dictionary's own; nothing in the game or in MH1 names them.
+   The kinds fall in three bands: up to 0x7F, word kinds (1 to 13 are words whose ending changes); 0x80 to 0xBF,
+   ending kinds; 0xC0 and up, kinds that may always end a clause.
+   Code note: the tests are written in one exact shape only so the code rebuilds the game's exact bytes; the game
+   works the same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c setu_end
@@ -613,6 +637,7 @@ int setu_end(int a0, int flag)
         if ((flag & 0xFF) == 8) {
             return 0;
         }
+        /* Falls through: kind 0x97 with any other spelling is judged with the group below. */
     case 0x8E:
     case 0x92:
     case 0x94:

@@ -18,7 +18,8 @@ extern int lock_owner;
 extern int lock_count;
 
 /* Takes the lock on the C library's memory pool, so two jobs cannot change it at once. The job that already holds it
-   may take it again; the lock counts how many times.
+   may take it again; the lock counts how many times. WaitSema is the system's call to wait until a lock is free.
+   Name: newlib's own name, as SOCOM II's decomp has it. Every malloc, free, realloc and memalign takes it first.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_lock
@@ -35,7 +36,9 @@ void __malloc_lock(struct _reent *ptr) {
 }
 
 /* Lets go of the lock on the C library's memory pool. The lock is free again once the job has let go as many times as
-   it took it.
+   it took it. SignalSema is the system's call that frees a lock.
+   Name: newlib's own name, as SOCOM II's decomp has it. Every malloc, free, realloc and memalign lets go with it
+   when done.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/mlock.c __malloc_unlock

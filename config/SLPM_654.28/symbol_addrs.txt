@@ -7400,8 +7400,8 @@ SFX_SetCnvTable = 0x0017CFC8; // type:func
 SFX_GetCnvTable = 0x0017D018; // type:func
 // src: MH1-SYM 0x001F1E50
 SFXSET_SetTblPtn = 0x0017D028; // type:func
-// src: MMX-SYM identical code (f1 main 0017D030, f2 main 0017CFB0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name SFXSET_GetTblPtn
-AHXSJD_GetTrapDtLen = 0x0017D030; // type:func
+// src: BEHAVIOUR the getter that pairs with SFXSET_SetTblPtn (it reads the tblPtn word that one stores); MMX-SYM names the identical 8 bytes AHXSJD_GetTrapDtLen, a sound decoder's function, not used (lead ruling rp-A13)
+SFXSET_GetTblPtn = 0x0017D030; // type:func
 // src: MH1-SYM 0x001F1E60
 SFX_SetTagInf = 0x0017D038; // type:func
 // src: MH1-SYM 0x001F1EF8
@@ -10802,34 +10802,34 @@ read_VIF1_ERR = 0x00102CC8; // type:func
 classify_VIF1_status = 0x00102CD8; // type:func
 // src: SOR-SYM identical code (f1 main 00102D28, f2 main 00102C90; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name snapshot_VIF1_registers
 sceDevVif1GetCnd = 0x00102D28; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate = 0x00113960; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate = 0x00113C78; // type:func
+// src: MH1-SYM main 0x001A9F70 setD4_CHCR (by place: File 1 + 0x96610, after setD3_CHCR); Sony's private copy in libipu's DMA part, suffixed because sfmpvps2.c's copy holds the plain name
+setD4_CHCR_IpuDma = 0x00113960; // type:func
+// src: MH1-SYM main 0x001AA288 setD4_CHCR (by place: File 1 + 0x96610, before sceIpuInit); Sony's private copy beside sceIpuInit, suffixed because sfmpvps2.c's copy holds the plain name
+setD4_CHCR_IpuInit = 0x00113C78; // type:func
 // src: COMMUNITY unverified community label (probable)
 interrupt_wakeup_thread_or_defer_current_thread_candidate = 0x00115210; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 enqueue_deferred_ready_queue_rotation_for_priority_below_128 = 0x001152A8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 suspend_other_thread_immediately_or_defer_current_thread_suspend = 0x00115328; // type:func
-// src: COMMUNITY unverified community label (probable)
-Copy_kernel_wrapper_candidate_0011CBE0 = 0x0011CBE0; // type:func
-// src: COMMUNITY unverified community label (probable)
-Copy_kernel_wrapper_candidate_0011D468 = 0x0011D468; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_whole_words_for_kernel_syscall_table_discovery = 0x0011D478; // type:func
-// src: COMMUNITY unverified community label (probable)
-SetSyscall_kernel_wrapper_candidate_0011D638 = 0x0011D638; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_whole_words_for_optional_ee_osd_compatibility_patch = 0x0011D6C0; // type:func
-// src: COMMUNITY unverified community label (probable)
-Copy_kernel_wrapper_candidate_0011D820 = 0x0011D820; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_bytes_forward_for_original_exec_argument_service = 0x0011D830; // type:func
-// src: COMMUNITY unverified community label (probable)
-SetSyscall_kernel_wrapper_candidate_0011D860 = 0x0011D860; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_whole_words_for_timer_mode_gated_kernel_patch_service = 0x0011DAE0; // type:func
+// src: CFE-SYM main 0x00112E20 Copy (by place: File 1 - 0x9DC0, before kCopy and setup); Syphon Filter's decomp calls this first copy Copy_void
+Copy = 0x0011CBE0; // type:func
+// src: SYPHON Copy_void_2 (Sony's Copy, the second private copy: CFE-SYM main 0x001136A8 Copy at the same place)
+Copy_void_2 = 0x0011D468; // type:func
+// src: SYPHON kCopy_void_2 (Sony's kCopy, the second private copy: CFE-SYM main 0x001136B8 kCopy at the same place)
+kCopy_void_2 = 0x0011D478; // type:func
+// src: SYPHON setup_void_2 (Sony's setup, the second private copy: CFE-SYM main 0x00113878 setup at the same place)
+setup_void_2 = 0x0011D638; // type:func
+// src: SYPHON kCopy_void_3 (Sony's kCopy, the third private copy: CFE-SYM main 0x00113900 kCopy at the same place)
+kCopy_void_3 = 0x0011D6C0; // type:func
+// src: SYPHON Copy_void_4 (Sony's Copy, the fourth private copy, in exit.o: CFE-SYM main 0x00113A60 Copy at the same place)
+Copy_void_4 = 0x0011D820; // type:func
+// src: SYPHON kCopy_void_4 (Sony's kCopy, the fourth private copy, in exit.o: CFE-SYM main 0x00113A70 kCopy at the same place)
+kCopy_void_4 = 0x0011D830; // type:func
+// src: SYPHON setup_void_4 (Sony's setup, the fourth private copy, in exit.o: CFE-SYM main 0x00113AA0 setup at the same place)
+setup_void_4 = 0x0011D860; // type:func
+// src: SYPHON kCopy_void_5 (Sony's kCopy, the fifth private copy: CFE-SYM main 0x00113D20 kCopy at the same place)
+kCopy_void_5 = 0x0011DAE0; // type:func
 // src: MH1-SYM 0x001F53B8
 SKG_EntryErrFunc = 0x00124208; // type:func
 // src: MH1-SYM 0x001F53D0
@@ -10930,20 +10930,20 @@ mwPlyDetachMpa = 0x00160820; // type:func
 MWSFD_SetElementOutSjd = 0x00160828; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 MWSFD_GetCcirFx = 0x00161EC0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_set_child_ADXT_output_pan_adapter_candidate = 0x00164520; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_get_child_ADXT_output_pan_adapter_candidate = 0x00164540; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_set_child_ADXT_output_volume_adapter_candidate = 0x00164560; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MWSFD_get_child_ADXT_output_volume_adapter_candidate = 0x00164580; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate = 0x00164D08; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate = 0x001654B8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate = 0x001659F0; // type:func
+// src: MH1-SYM main 0x001D9278 (by place: File 1 + 0x74D58, the same order and sizes); DW4's sfadx.c has the same name and code
+SFADXT_SetOutPan = 0x00164520; // type:func
+// src: MH1-SYM main 0x001D9298 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_GetOutPan = 0x00164540; // type:func
+// src: MH1-SYM main 0x001D92B8 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_SetOutVol = 0x00164560; // type:func
+// src: MH1-SYM main 0x001D92D8 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_GetOutVol = 0x00164580; // type:func
+// src: MH1-SYM main 0x001D9A60 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+sfadxt_InsertSilence = 0x00164D08; // type:func
+// src: MH1-SYM main 0x001DA210 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_Create = 0x001654B8; // type:func
+// src: MH1-SYM main 0x001DA748 (by place: File 1 + 0x74D58); DW4's sfadx.c has the same name and code
+SFADXT_Destroy = 0x001659F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_publish_audio_child_interface_pointer_under_property6_candidate = 0x00166248; // type:func
 // src: COMMUNITY unverified community label (confirmed)

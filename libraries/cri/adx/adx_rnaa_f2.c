@@ -13,6 +13,7 @@ extern void scePrintf(const Char8 *msg, ...);
 
 /* Stands in for a sound-output call (PS2RNA_GetStartSmpl) this console's output does not have: prints that for
    developers. Out: 0.
+   No function in File 2 calls it by name, so the game never runs it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: RE4CRI src/lib/adx_rnaa.c ADXRNA_GetStat

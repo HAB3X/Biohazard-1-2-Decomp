@@ -3,14 +3,20 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
    op_call: the coder opcode that calls the installed callback with three operands, in mode 1 past the current item's
    first value byte.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
 /* The script step "call the caller's function": hands the present item and three values to the function installed in
-   the runner. Out: its answer; 2 when there is no item or function.
-   @bug: in mode 1 with no current item the null item is dereferenced.
+   the runner. In mode 1 the function sees the item without its first value byte. (A script is a list of steps the
+   library's packer runs to write or read keys and certificates in their standard packed form. Registers are the script
+   runner's numbered slots for values; the present item is the packed value the script is at.) Out: the function's
+   answer; 2 when no function is installed; 3 in mode 1 when the item is empty.
+   @bug: in mode 1 with no present item it reads the item at memory address 0, which is not a real item.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op.c op_call

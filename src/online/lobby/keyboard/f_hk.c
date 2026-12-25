@@ -249,6 +249,7 @@ void cmd_delete(void) {
 /* Answers 1 when a letter typed on the USB keyboard may go into a name, else 0: a one-byte letter (its second byte a
    space) when it is printable ASCII (space to ~) but not the comma, or a two-byte one when yn_spell_tbl lists it.
    hk_kbd_input_sub asks it for each key in a name.
+   Called each time the player types a letter on the USB keyboard.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

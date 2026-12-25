@@ -6,7 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 
-/* Says whether the decoding job is inside the decoder's part of a player's round right now.
+/* Says whether the decoding job is inside the decoder's part of a player's round right now: 1 when it is. No code in
+   either game calls it. Digimon World 4's decomp has the same bytes under the name MWSFSVR_GetHnMwplySvrFlg, because
+   its player record keeps a different value at this place; here the value is the one set around the decoder's part
+   (SFD_ExecOne), so the name says "Sfd".
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_GetHnMwplySvrFlg (the same bytes as this function, under the donor's name)

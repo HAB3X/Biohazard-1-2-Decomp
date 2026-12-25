@@ -4,8 +4,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* File 2's copy of MWSTM_Init (File 1's is at 0x00164140): the "Init" step of CRI's middleware stream reader (in
-   other parts this step starts the part up). Here it does nothing and answers 0 (done).
+/* The movie file reader's "Init" step, File 2's copy (File 1 has its own at another place). In this version it has
+   nothing to do. Out: always 0 (done). No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)

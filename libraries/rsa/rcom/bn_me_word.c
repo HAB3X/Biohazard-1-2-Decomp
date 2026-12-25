@@ -16,6 +16,8 @@
 extern BN_ME_METH g_bn_me_meth_word;
 
 /* Gives the built-in power-sum method that works on 64-bit pieces.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Who calls it: no C in the tree
+   yet; BN_library_init registers what it gives.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_word.c BN_ME_METH_word

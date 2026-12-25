@@ -77,7 +77,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `ConnEnded_RunSteps` | The connection ended steps for reasons 0 to 2: fades out, plays the reason's sound, leaves the lobby and closes the socket, then shows the account page ... |
 | `ConnError_RunSteps` | The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits for the confirm button (reason 7 waits 90 ... |
 | `reset_wait_overlay_state` | Restarts the leave steps of ConnectionEnded_RunLeaveSteps |
-| `ConnectionEnded_RunLeaveSteps` | Leaves the lobby from the screen's "leave" question (in steps): logs out (kind 0, 2 and 7) or leaves the lobby (1 to 5), waits up to 900 frames, then shows the ... |
+| `ConnectionEnded_RunLeaveSteps` | Leaves the lobby from the screen's "leave" question (in steps): logs out (kind 0, 2 and 7) or leaves the lobby (1 to 5), waits up to 900 frames (30 seconds), ... |
 | `poll_lobby_network_down` | Returns 1 once the network connection has been taken down (InetDisconnectAll), 0 while it is still closing |
 | `close_lobby_socket` | Closes the socket and returns 2 |
 | `InetDisconnect_ClearState` | Clears the two values that InetDisconnect_Poll uses |
@@ -210,7 +210,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `select_preview_icon` | A widget task: shows the picture for the room's entry at the bottom of the room's detail page |
 | `reset_frontend_phases_and_set_mode_two` | Switches the front end to its second screen 2 (the user search) and clears its four step bytes |
 | `set_screen_page_1` | Switches the front end to its second screen 1 (the member page) and clears its four step bytes |
-| `MemberMark_Place` | A widget task: places the mark beside panel w[2] of the room's detail page (D_0023B7E8 gives each place, in pixels) |
+| `MemberMark_Place` | A widget task: places the mark beside panel w[2] of the room's detail page (D_0023B7E8 gives each place, in screen dots) |
 | `RoomDetail_DrawText` | A widget task: draws the text of the room's detail page each frame: the title with the room's player count, the heading, the two name lines with the names ... |
 
 ### [list_line.c](list_line.c)
@@ -313,7 +313,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `PlazaList_TakeEntryAnswer` | Takes the server's answer to entering a plaza: goes on to the lobby list (init_dir3_room_frontend), or, when refused, keeps the server's message and goes to ... |
 | `LobbyList_TakeAnswerTexts` | Takes the server's answer with the lobbies: numbers each lobby from 1 and reads its status, player count and explanation into gLobbyRecords, then moves the ... |
 | `PersonalData_Open` | Goes to the personal data screen (front end screen 7, where you edit your own details), at its first step |
-| `PlazaScreen_Open` | Goes back to the plaza screen (front end screen 2) with the cursor on the plaza you were in (D_0062EE36), fading in over 10 frames with lobby music 3 |
+| `PlazaScreen_Open` | Goes back to the plaza screen (front end screen 2) with the cursor on the plaza you were in (D_0062EE36), fading in over 10 frames (a third of a second) with ... |
 | `PlazaExplain_Draw` | Draws the explanation of the plaza the cursor is on, at 40, 350 on the screen (dots); the plaza screen's widget runs it each frame |
 | `PlazaList_Restart` | Puts the plaza screen (front end screen 2) back to its first step: resets the background and empties the lobby list and the cursor's choices |
 | `LobbyList_TakeAnswer` | Takes the server's answer with the lobbies: numbers each lobby from 1 and reads its status, player count and name into gLobbyRecords, then moves the screen's ... |
@@ -399,13 +399,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `UserSearch_Close` | Closes the user search and restarts the page it was opened from: from its first step (how 0) or at its step 6 (how 1) |
-| `RoomEntry_Restart` | Goes back into the room screen at its third step, or at its fourth when how is 0 |
-| `Room_RunWaiting` | Runs the step of the wait in a room: reading the members, the start choice, going back to the plaza, leaving |
-| `func_005D2B80` | Does nothing: an empty function the game keeps |
-| `func_005D2B90` | Does nothing: an empty function the game keeps |
-| `Room_TakeEnterLevelsAnswer` | Takes the server's answer to a room request: moves on and records whether it worked |
-| `Room_UiBuildTasks` | Makes the room screen's widgets for owner: one, then two numbered ones |
+| `UserSearch_Close` | Closes the user search and goes back to the page it was opened from: from that page's start (how 0) or at its step 6 (how 1) |
+| `RoomEntry_Restart` | Takes the player back into the room entry at step 3: part 3 when how is 0, else part 2 with two marks set (unk443, unk4AF) |
+| `Room_RunWaiting` | Runs the part of waiting in a room that w->step2 says: 0 read the room's members from the server, 1 the start choice (only when busy is 0), 2 go back to the ... |
+| `func_005D2B80` | Does nothing (empty in the original) |
+| `func_005D2B90` | Does nothing (empty in the original) |
+| `Room_TakeEnterLevelsAnswer` | Takes the server's answer to the request to go back to the plaza (request 0x23, sent by Room_StepReturnToPlaza): the step moves on and unk98F notes 1 when it ... |
+| `Room_UiBuildTasks` | Makes the room screen's widgets (small tasks that draw a part of the screen each frame) for owner: the chosen member's heading and name (picture 0x121, ... |
 
 ### [room_header_f2.c](room_header_f2.c)
 

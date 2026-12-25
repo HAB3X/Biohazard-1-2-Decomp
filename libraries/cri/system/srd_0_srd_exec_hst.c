@@ -35,6 +35,8 @@ extern volatile int srd_debug_rded_cnt;
 void srd_wait_hst(SrdObj *srd);
 
 /* Does one round of work on a read from a file on the developer's computer. In: `srd`, the request record.
+   Name: CRI's, from Monster Hunter's symbol list. The file reader's regular work calls it (SRD_ExecServer) while a read
+   from the developer's computer is going on.
    Games: Both games; File 1 also has its own copy in srd_exec_hst_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_exec_hst

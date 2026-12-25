@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > time_mi_import_mi_import.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi_import.c).
    time_mi_import: reads UTCTime, GeneralizedTime, a colon-separated date or raw big-endian seconds into a time.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -14,8 +15,8 @@
 
 #include "nethttp/rcom-1.1.0/time_mi.h"
 
-/* newlib's ctype table, named by the entry the code reads (_ctype_ + 1), so the build doesn't take it
-   for the place of this function's read-only data */
+/* The C library's table of character kinds (digit, letter, space), named by the entry the code reads, one past its
+   start. Code note: named that way so the build does not take it for this function's own data. */
 extern const char D_002193E9[];
 #define _ctype_ (D_002193E9 - 1)
 
@@ -28,9 +29,11 @@ typedef struct {
 int time_mi_scan();
 
 /* Reads a time in one of several formats (the date texts used in certificates, or raw seconds) into a time record,
-   turning year, month, day, hour, minute and second into seconds with big-number sums. Out: 0, or an error for bad
-   data or format.
-   @bug: the error returns after BN_new leave the scratch numbers allocated.
+   turning year, month, day, hour, minute and second into seconds with big-number sums. Out: 0, or an error for bad data
+   or format.
+   @bug: the error returns after the first big number is made leave the working numbers' memory taken.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/time_mi_import.c time_mi_import
@@ -47,7 +50,7 @@ int inLen;
     char zone;
     int ret;
     R_TimeMiPayload *t;
-    struct R_TimeGlobal *global = get_common_global(); /* match: RCOM keeps the tables there */
+    struct R_TimeGlobal *global = get_common_global(); /* the month tables; code note: RCOM keeps them there */
 
     frac = 0;
     tzHour = 0;
@@ -187,7 +190,7 @@ int inLen;
         nbytes = (BN_num_bits(&bn) + 7) / 8;
         BN_bn2bin(&bn, &buf[sizeof(buf) - nbytes]);
         BN_free(&bn);
-        /* match: the bytes are combined in 64 bits */
+        /* Joins the bytes into the seconds' two halves. Code note: the sums are done in 64 bits. */
         t->secLo = buf[7] | ((long)buf[6] << 8) | ((long)buf[5] << 16) | ((long)buf[4] << 24);
         t->secHi = buf[3] | ((long)buf[2] << 8) | ((long)buf[1] << 16) | ((long)buf[0] << 24);
         if (seconds->neg) {

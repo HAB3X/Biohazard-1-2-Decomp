@@ -15,12 +15,14 @@
 
 extern const char crlf[3];
 
-/* Takes one line out of received data and adds it to the line being built. A line ends at a carriage return and line
-   feed together, or at a line feed alone. In: `pbuf`, the line so far (0 to start one); `len`, its length; `data`,
-   `datalen`, the received data; `consumed`, where to put how much data was used; `cont`, set when the last data ended
-   on a carriage return.
+/* Takes one line out of received data and adds it to the line being built. A line ends at the two end-of-line
+   characters together (carriage return then line feed, crlf), or at a line feed alone. In: `pbuf`, the line so far
+   (0 to start one); `len`, its length; `data`, `datalen`, the received data; `consumed`, where to put how much data
+   was used; `cont` ("continued"), set when the last data ended on a carriage return.
    Out: 1 for a complete line; 2 for a complete, empty line; 3 when the data ran out before the line's end (call again
-   with more); -1 when memory ran out.
+   with more); -1 when memory ran out. read_response, process_header and hashed_recv (scehttp.c) call it for each
+   line of a server's reply.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_line_accum
@@ -31,7 +33,8 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
     int n;
     int start = len;
 
-    /* The line's end was split across two receives: this data starts with the line feed. */
+    /* The line's end was split across two receives: this data starts with the line feed. The carriage return was
+       already added to the line, so the length drops by one to take it off again. */
     if (*pbuf != 0 && cont != 0 && data[0] == crlf[1]) {
         *consumed = 1;
         len--;

@@ -24,6 +24,9 @@ typedef struct {
 
 /* Hands back the descriptor for "the chaining rule that turns a block scrambler into a stream". (An algorithm is
    chosen in this library by passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Name: RCOM's own name, from its published source (bsafe_ai_cfb.c of RCOM 1.1.0), whose code has the same bytes.
+   File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
+   (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_CFB(void **info)
@@ -33,6 +36,9 @@ int AI_CFB(void **info)
 }
 
 /* Stores the stream-style chaining rule's settings: its starting value and how many bits it handles at a step.
+   Name: RCOM's own name, from its published source (bsafe_ai_cfb.c of RCOM 1.1.0), whose code has the same bytes.
+   File 2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check
+   (DNAS), before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AIT_CFBAddInfo(void *key, BsafeInfoCache *cache, unsigned int *header)

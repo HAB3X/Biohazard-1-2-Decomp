@@ -16,6 +16,8 @@ typedef union { double value; struct { unsigned int lsw; unsigned int msw; } par
 double Libc_Fabs(double x) __asm__("fabs");
 
 /* Gives a number without its sign (the C library's fabs), by clearing the sign bit in the number's stored form.
+   Name: from Syphon Filter's decomp; the C library's name is fabs. Who calls it: no C in the tree yet; parts of the
+   game still in assembly may.
    Games: Both games.
    Versions: Japanese. */
 double Libc_Fabs(double x)  {
@@ -38,9 +40,13 @@ extern const double D_0021AF30;
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
 double Libc_Floor(double x) __asm__("floor");
 
-/* Rounds a decimal number down to the whole number at or below it (the C library's floor). It works on the number's
-   stored bits: it finds how many bits lie after the decimal point and clears them, first adding one when the number is
-   negative and has a fraction.
+/* Rounds a decimal number down to the whole number at or below it (the C library's floor): 2.7 gives 2, -2.3 gives
+   -3. It works on the number's stored binary digits (bits): it finds how many lie after the point and clears them.
+   A negative number with a fraction is first made one bigger in size (one further below zero), so that clearing the
+   fraction steps it down, not up. The stored form keeps the exponent in 11 bits (0x7ff picks them out) with 1023
+   (0x3ff) added.
+   Name: from Syphon Filter's decomp; the C library's name is floor. Who calls it: no C in the tree yet; parts of the
+   game still in assembly may.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_3.c Libc_Floor
@@ -69,6 +75,7 @@ double Libc_Floor(double x)  {
 	    }
 	/* Case B. Too big to have any fraction bits: already whole. */
 	} else if (j0>51) {
+	    /* 0x400 is the exponent of infinity and "not a number": hand it back (x + x keeps it as it is). */
 	    if(j0==0x400) return x+x;
 	    else return x;
 	/* Case C. The fraction bits lie only in the low half: the same, with a carry into the high half when needed. */

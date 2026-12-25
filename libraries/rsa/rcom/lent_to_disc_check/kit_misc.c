@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_misc.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_misc.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -15,6 +16,7 @@
 extern unsigned char kit_misc_DES_WEAK_KEYS[16][8];
 
 /* Says whether a DES key is one of the 16 known weak keys, which scramble badly. Out: 0, or the "weak key" error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int DESIsWeakKey(void *key)
@@ -30,8 +32,8 @@ int DESIsWeakKey(void *key)
     return 0;
 }
 
-/* Sets the check bit of each byte of a DES key: the lowest bit is set so that every byte has an odd number of set
-   bits.
+/* Sets the check bit of each byte of a DES key: the lowest bit is set so that every byte has an odd number of 1 bits.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void SetDESParity(void *key)
@@ -55,6 +57,7 @@ void SetDESParity(void *key)
 }
 
 /* Checks that every byte of a DES key has its check bit right. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CheckDESParity(void *key)

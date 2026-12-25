@@ -4,6 +4,7 @@
    rollback detection), the SSL-C rsa_ssl.c in the conventions of the fork: an extra first argument (the random object
    to pad, to to check), the length returned through outlen, 0 ok / 1 too large / 2 error, and a last flags argument
    whose bit 0x800 selects SSLv23; without it the PKCS #1 type 2 padding is used, with flags & ~0x800.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -11,9 +12,11 @@
 #include "rcom/r_rand.h"
 #include "rcom/pk_rsa_impl.h"
 
-/* Fills data out to a full RSA block with scrambling-style filling whose last eight bytes are all 03, a mark that
-   lets the other side notice an attempt to force an older, weaker version of the secure connection. Out: 0, or an
-   error.
+/* Fills data out to a full RSA block with scrambling-style filling whose last eight bytes are all 3, a mark that lets
+   the other side notice an attempt to force an older, weaker version of the secure connection. Without the mark's flag
+   (0x800) it uses the plain scrambling-style filling instead. Out: 0, or an error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/rsa_ssl.c rsa_padding_add_SSLv23

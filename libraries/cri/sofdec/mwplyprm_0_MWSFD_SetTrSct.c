@@ -9,7 +9,10 @@
 #endif
 #include "cri/cri_mwsfd.h"
 
-/* Passes a setting on to the movie player's reader, which has no use for it. Out: 0.
+/* Asks the movie player's file reader to set how many disc blocks it moves at a time. It takes no number: it only
+   hands over the reader, and the reader's own version does nothing with it. Out: 0. No code in either game calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_SetTrSct

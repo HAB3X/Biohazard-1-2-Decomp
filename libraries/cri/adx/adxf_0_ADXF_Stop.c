@@ -34,6 +34,8 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BCD8[];
 extern char D_0021BD00[];
 
@@ -42,6 +44,8 @@ void adxf_CloseSjStm(AdxfHandle *adxf);
 
 /* Stops the read on an open file and waits until it has stopped. Out: the file's read position; -3 without a file,
    -1 without a disc reader (both reported).
+   ADXF_Close, ADXF_Seek and ADXF_StopPtLd call it, and so does one game function not named yet.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Stop

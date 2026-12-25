@@ -104,6 +104,8 @@ struct AdxEnc {
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
 /* Sets the key a packer scrambles its sound with, made from a text.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetExtString

@@ -100,7 +100,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `reset_input_record` | Clears &lt;INPUT>'s attributes to their starting values: 256 letters at the most, 30 by 30 dots |
 | `tagAct_133` | &lt;FORM ...>: ends the line before the form and clears the form's attributes |
 | `tagAct_130` | &lt;FORM ACTION=...>: keeps the address the form is sent to |
-| `read_form_method_attribute` | &lt;FORM METHOD=...>: the form sends its fields by POST (inside the request, not in its address) when the value starts with POST. Name: worked out from what it ... |
+| `read_form_method_attribute` | &lt;FORM METHOD=...>: the form sends its fields by POST (inside the request, not in its address) when the value starts with POST. Runs when the lobby's web ... |
 | `tagAct_141` | &lt;INPUT TYPE=...>: looks the kind of field up in the table of 72 kinds (text, password, button, radio and so on) |
 | `tagAct_142` | &lt;INPUT NAME=...>: keeps the field's name, which is sent with its value |
 | `tagAct_1401` | &lt;INPUT SRC=...>: keeps the name of an image button's picture |
@@ -137,8 +137,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `tagAct_044` | &lt;/CENTER>: lays out the text so far and takes one &lt;CENTER> back |
 | `start_definition_list_tag` | &lt;DL>: ends the text before it, with an empty line unless the line above is one |
 | `start_paragraph_tag` | &lt;P>: as &lt;DL>, unless a paragraph is open; opens one |
-| `end_paragraph_tag` | &lt;/P>: closes the paragraph, then as &lt;DL>. Name: worked out from what it does |
-| `end_definition_list_tag` | &lt;/DL>: ends the text before it and the indent of &lt;DD>. Name: worked out from what it does |
+| `end_paragraph_tag` | &lt;/P>: closes the paragraph, then as &lt;DL>. Runs when the lobby's web browser reads that tag in a page |
+| `end_definition_list_tag` | &lt;/DL>: ends the text before it and the indent of &lt;DD>. Runs when the lobby's web browser reads that tag in a page |
 | `start_definition_tag` | &lt;DD>: ends the text before it and indents what follows by 60 dots |
 | `start_term_tag` | &lt;DT>: ends the indent of &lt;DD> and the text before it |
 | `start_rule_tag` | &lt;HR>: a rule 4 dots thick across the page |
@@ -146,8 +146,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `finish_rule_tag` | &lt;HR ...>'s ">": draws the rule, centred when a WIDTH was given |
 | `read_rule_size_attribute` | &lt;HR SIZE=...>: 4 dots at the least |
 | `tagAct_182` | &lt;HR WIDTH=...>: 2 dots at the least |
-| `Html_TagPre` | &lt;PRE> Name: from Monster Hunter 2's decomp |
-| `Html_TagEndPre` | &lt;/PRE> Name: from Monster Hunter 2's decomp |
+| `Html_TagPre` | &lt;PRE> Runs when the lobby's web browser reads that tag in a page |
+| `Html_TagEndPre` | &lt;/PRE> Runs when the lobby's web browser reads that tag in a page |
 | `tagAct_604` | &lt;DIV>: one deeper, with no ALIGN yet; the text so far is laid out |
 | `Html_AttrDivAlign` | The ALIGN setting of &lt;DIV>: keeps the division's alignment (up to HTML_DIV_DEPTH_MAX divisions inside each other), and for CENTER adds one to the centring ... |
 | `Html_TagEndDiv` | &lt;/DIV>: closes the innermost division; when it was centred, takes one off the centring count of the table cell or the page |

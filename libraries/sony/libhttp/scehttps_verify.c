@@ -46,10 +46,13 @@ const char D_0071B160[] = "Could not match cert's commonName to it's hostname.\n
 const char D_0071B198[] = "X509 verification failed.\n";
 
 /* Decides whether to trust the server at the other end of a secure connection. The SSL library calls it with the
-   certificates the server sent. This is what stops the game talking to a server that only pretends to be the lobby.
+   certificates the server sent; sceHTTPSOpen hands it over when a secure connection opens. This is what stops the game talking to a server that only pretends to be the lobby.
    In: `certs`, `ncert`, the server's certificates; `conn`, the connection; `out`, where to put a reason number. Out: 1
-   to trust, 0 to refuse; on refusal the connection's SSL error says why (-2006 no trusted authority signed it, -2007
-   the name is not the server's, -2001 the signature is wrong, or a date error).
+   to trust, 0 to refuse; on refusal the connection's SSL error says why (the library's internal error when no
+   certificate came at all, -2006 no trusted authority signed it, -2007 the name is not the server's, -2001 the
+   signature is wrong, or a date error). The connection's ssl_flags pick the checks: 0x04 the server's name, 0x08
+   and 0x10 (0x18) the dates, 0x40 print the certificates for developers.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *conn, long *out) {
@@ -60,7 +63,8 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
     EVP_PKEY *pkey;
     int r;
 
-    /* Step 1. No certificate at all: refuse. */
+    /* Step 1. No certificate at all: refuse. (The empty first branch is how Sony's code is written: at least one
+       certificate goes straight on.) */
     if (ncert > 0) {
     } else {
         scePrintf(D_0071B0B8 /* "No Certificate!!\n" */);
@@ -117,7 +121,8 @@ int ssl_verify_cb(void *unused, X509 **certs, int ncert, struct sceHTTPClient *c
     err = -2006;
     goto out;
 verify:
-    /* Step 5. Check that the authority's key really made the certificate's signature. */
+    /* Step 5. Check the certificate's signature with the authority's key: only the real authority could have made
+       that signature, so a forged certificate fails here. */
     if (X509_verify(certs[i], pkey) != 0) {
         return 1;
     }

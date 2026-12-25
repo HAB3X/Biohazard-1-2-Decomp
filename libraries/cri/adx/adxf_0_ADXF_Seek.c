@@ -31,6 +31,8 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BD88[];
 extern char D_0021BDB0[];
 
@@ -39,6 +41,8 @@ void adxf_SetCmdHstry(int id, int kind, int prm0, int prm1, int prm2);
 /* Moves an open file's read position, counted in blocks. A read still going on is stopped first. In: `adxf`; `ofst`;
    `whence`, what the offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new position, kept
    within the file; -3 with an error report for a missing file or a bad `whence`.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Seek

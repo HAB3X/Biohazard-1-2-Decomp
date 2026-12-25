@@ -18,6 +18,7 @@ int roman_makedisp();
 /* Writes a number as three characters with spaces in place of leading zeros: the count of candidates still to come. A
    negative number shows as 0. disp_kouho runs it for the candidate window. In: `n`, the number; `out`, where to write
    the three characters.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246DA0
@@ -45,10 +46,12 @@ void kouho_set_num(int n, u8 *out) {
     *out = n + 0x30;
 }
 
-/* Builds the display codes (the 16-bit numbers the typing screen draws from, see setmean) for a clause shown with one
-   candidate: the candidate's word, then the typed kana the word does not cover (the endings). A clause with no word
-   (flag 0x80, see null_kouho) is shown as typed. In: `pos`, `len`, where the clause starts and its length; `k`, the
-   candidate (word choice); `buf`, where to write. Out: how many codes.
+/* Builds the display codes (the numbers from 0 to 0xFFFF that the typing screen draws from, see setmean) for a clause
+   shown with one candidate, each time the converted line or the candidate window is redrawn: the candidate's word, then
+   the typed kana the word does not cover (the endings). A clause with no word (flag 0x80, see null_kouho) is shown as
+   typed. In: `pos`, `len`, where the clause starts and its length; `k`, the candidate (word choice); `buf`, where to
+   write. Out: how many codes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246E90
@@ -68,6 +71,7 @@ int kouho_makedisp(int pos, int len, KH *k, u16 *buf) {
 /* Builds the display codes for a candidate's word (drawing kind 6), gathering its text from the records it runs on
    into (see create_kouho). MH1's name: "jiritu" is the word itself, without its endings. In: `k`, the candidate;
    `buf`, where to write. Out: how many codes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246F50
@@ -87,6 +91,7 @@ int jiritu_makedisp(KH *k, u16 *buf) {
 
 /* Says whether a character number is in the Japanese standard table (JIS), where every character is a row and a cell,
    each from 0x21 to 0x7E. In: `c`, the number (row times 256 plus cell). Out: 1 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247200
@@ -118,6 +123,7 @@ int is_jis(u16 c) {
 
 /* Says whether a byte starts a two-byte character in the game's Shift-JIS code (a kanji, full-width kana or sign; the
    name says kanji, but the test is for any two-byte character): 0x81 to 0x9F or 0xE0 to 0xFC. Out: 1 when it does.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247270
@@ -131,6 +137,7 @@ int is_kanji(int c) {
 
 /* Says whether a number is a two-byte character in the game's Shift-JIS code: a proper first byte (see is_kanji)
    times 256, plus a proper second byte (0x40 to 0xFC, not 0x7F). In: `c`, the number. Out: 1 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002472B0

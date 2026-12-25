@@ -136,6 +136,7 @@ void FrontEnd_Setup(void) {
 
 /* Sets the online front end up again when the lobby page is reloaded (LobbyPage_Reload): the same as FrontEnd_Setup,
    but first it clears the lobby's records (LobbyRecord_Clear), and it keeps the friend list and the connection's data.
+   Runs when the lobby page is reloaded.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -231,6 +232,7 @@ void FrontEnd_OpenGameStart(void) {
 
 /* Answers the low byte of the main program's start-up state (get_boot_state). The login and connection-lost screens ask
    it.
+   Called by the login and connection-lost screens.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

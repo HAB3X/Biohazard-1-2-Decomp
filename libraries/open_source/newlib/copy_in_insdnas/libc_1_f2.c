@@ -4,8 +4,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* Does nothing.
-   likely: __env_unlock (low; Syphon Filter's decomp names these bytes so; nothing here shows a use)
+/* Does nothing. An empty stand-in the C library keeps so code that locks and unlocks the settings list has something
+   to call. Nothing in our C calls it.
+   Maybe newlib's __env_unlock (a guess: Syphon Filter's decomp names these bytes so; nothing here shows a use).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc.c Newlib_EnvUnlock

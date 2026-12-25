@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_mem_ctrl.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_mem.c).
    R_mem_ctrl: reads and changes the memory debugging mode bits.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -12,7 +13,10 @@
 
 extern int mh_mode;
 
-/* Changes or reads the developers' memory-check setting. Out: the setting as it was.
+/* Changes or reads the developers' memory-check setting: 1 turns it on, 0 off; 2 turns its second mark on (only when it
+   is on), 3 off; 8 only reads. Out: the setting as it was. Nothing in the tree calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_mem.c R_mem_ctrl

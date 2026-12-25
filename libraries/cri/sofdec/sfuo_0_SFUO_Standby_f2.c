@@ -4,9 +4,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* File 2's copy of SFUO_Standby (File 1's is at 0x001789C0): the "Standby" step of the movie player's user-data
-   output (in other parts this step gets a record ready to play). Here it does nothing and answers 0 (done). The
-   movie player calls it through the part's table of steps while a movie plays.
+/* File 2's copy of SFUO_Standby: the "Standby" step of the movie player's user-data output (in other parts this step
+   gets a record ready to play). Here it does nothing and answers 0 (done). The movie player reaches it only through the
+   part's table of steps; no code calls it by name.
+   Name: CRI's, from Monster Hunter's symbol list, which names File 1's copy (at 0x001789C0 in File 1's program; File
+   2's sits 0x80 bytes earlier). The src line below names a Syphon Filter function only because that one is also empty:
+   the same bytes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)

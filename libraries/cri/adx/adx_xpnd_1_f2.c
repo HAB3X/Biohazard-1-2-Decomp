@@ -34,6 +34,7 @@ extern AdxXpnd adxpd_obj[16];
 extern void *memset(void *destination, int value, unsigned long size);
 
 /* Shuts down the workers that expand packed ADX data: clears all 16 records.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_xpnd.c fn_8004E4AC (the same bytes as this function, under the donor's name)

@@ -340,7 +340,7 @@ void TentacleTip_DropFromCeiling(Thing *t) {
    When the game runs it: once a frame in that step. In: t, the tentacle tip; act[3] holds the item's number.
    Out: nothing.
    Runs every frame it is in action 5 (TentacleTip_RunHiddenAction), step 5 in File 1.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

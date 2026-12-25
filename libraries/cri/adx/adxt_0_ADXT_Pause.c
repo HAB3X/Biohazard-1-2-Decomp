@@ -19,9 +19,11 @@ extern int adxt_time_mode;
 extern int adxt_time_unit;
 extern char E02080846_ADXT_Pause_parameter_error[];
 
-/* Pauses a sound player or lets it carry on. The game calls it when the sound player opens the pause menu. In:
-   `adxt`; `sw`, 1 to pause, 0 to carry on. The sound output is switched and the sound player's clock is held where
-   it stood. A missing player is reported as an error.
+/* Pauses a sound player (one of CRI's players, each playing one music or voice stream) or lets it carry on. The game's
+   sound code calls it when it pauses or starts one of its music and voice streams. In: `adxt`, the sound player; `sw`,
+   1 to pause, 0 to carry on. Pausing turns the sound output off; carrying on turns it back on. The player's clock is
+   held where it stood. A missing player is reported as an error.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Pause

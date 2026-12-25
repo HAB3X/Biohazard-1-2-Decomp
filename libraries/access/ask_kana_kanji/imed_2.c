@@ -18,6 +18,8 @@ extern u8 *e_ustr, *p_ustr;
 extern int kana_len;
 
 /* Gives the width of the typing line: 72 (0x48) half-width characters (the narrow forms; a kanji takes two).
+   into_editing asks for it when the engine gets ready for a new text.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F1B0
@@ -25,8 +27,11 @@ int nwin_length() {
     return 0x48;
 }
 
-/* Empties the typing areas: the letters typed (inpc_buf) and the kana formed from them (kana_buf). Each area has
-   markers for where typing is, where the cursor is and where it ends; every marker goes back to the area's start.
+/* Empties the typing areas: the area of letters typed (inpc_buf) and the area of kana formed from them (kana_buf).
+   init_edit0 runs it when the engine gets ready for a new text, accepts a line, converts, or closes the dictionary.
+   Each area has markers for where typing is, where the cursor is and where it ends; every marker goes back to the
+   area's start.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F1C0

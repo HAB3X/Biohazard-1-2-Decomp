@@ -27,6 +27,7 @@ extern Sint64 adxm_safe_cnt;
 #endif
 
 /* Counts one turn of the guard job.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_safe_trap

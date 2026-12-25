@@ -16,6 +16,8 @@ void bn_fix_top(BIGNUM *a);
 
 /* Takes a big number out of Montgomery form, the speed-up form used inside the power sum. Out: 1, or 0 when memory
    runs out.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The power sums call it at
+   their end, while the game sets up a secure connection to the online servers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_frommont2.c BN_from_montgomery

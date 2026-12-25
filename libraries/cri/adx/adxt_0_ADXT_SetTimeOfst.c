@@ -9,7 +9,9 @@
 #define ADXT_SetLnkSw set_ADXT_seamless_next_header_scan_flag
 #include "cri/cri_adxt.h"
 
-/* Sets a number that is added to a sound player's reported playing time.
+/* Sets a number that is added to a sound player's reported playing time, in sound values (samples). The movie player's
+   sound part sets it when a movie jumps to a new place (SFADXT_Seek).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetTimeOfst
@@ -17,7 +19,8 @@ void ADXT_SetTimeOfst(AdxtObj *adxt, int ofst) {
     adxt->time_ofst = ofst;
 }
 
-/* Sets a sound player's "play files end to end without a gap" switch.
+/* Sets a sound player's "play files end to end without a gap" switch. No code in either game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetLnkSw

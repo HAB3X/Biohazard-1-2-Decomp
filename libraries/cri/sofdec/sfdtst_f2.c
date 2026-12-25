@@ -10,6 +10,8 @@ extern int sftst_debout_siz;
 extern char *sftst_debout_buf;
 
 /* Sets the memory the clock smoother writes its record for developers into.
+   Nothing in File 2 calls it, so the developers' record is never written.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdtst.c SFDEB_InitTst

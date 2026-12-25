@@ -7,6 +7,7 @@
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 /* Makes one part of a picture start `x` points to the right and `y` lines down.
+   Name: CRI's, from Monster Hunter's symbol list. SFX_ShiftYccPtrByPix calls it for each of a picture's three parts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c sfxset_ShiftBufInfByPix

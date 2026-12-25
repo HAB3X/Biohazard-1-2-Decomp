@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define kCopy copy_whole_words_for_kernel_syscall_table_discovery
+#define kCopy kCopy_void_2
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 

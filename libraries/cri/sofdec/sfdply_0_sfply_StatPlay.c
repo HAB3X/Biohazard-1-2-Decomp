@@ -9,8 +9,11 @@
 int sfply_ChkBpa(SfdPly *h);
 int sfply_ChkFin(SfdPly *h);
 
-/* A decoder's round for a playing movie: looks for the movie's end and for data running short. Out: the state to be
-   in next.
+/* A decoder's round for a playing movie (state 4): looks for the movie's end (sfply_ChkFin) and for data running short
+   (sfply_ChkBpa); if either acted, the state stays as it is for this round. Otherwise it stays playing while states 2
+   to 4 are asked for, and moves to ended (state 6) when that was asked for. Out: the state to be in next. sfply_ExecOne
+   runs it on each round while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_StatPlay

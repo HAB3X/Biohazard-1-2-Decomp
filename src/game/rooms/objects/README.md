@@ -28,9 +28,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Grid_IncrementCount` | Adds one to a room grid object's count while it is below its type's capacity |
-| `Grid_DecrementCount` | Takes one off a room grid object's count while it is above zero |
-| `Grid_HasCapacity` | Tells whether a room grid object is active, not changing and below its type's capacity |
+| `Grid_IncrementCount` | Counts one more character on room object id, up to the number its type allows |
+| `Grid_DecrementCount` | Counts one character fewer on room object id, not below 0 |
+| `Grid_HasCapacity` | Says whether room object id can take one more character: 1 when it is in use, not moving (flag 2 clear) and below its type's limit, else 0 |
 
 Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision`.
 
@@ -127,21 +127,20 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 | Function | What it does |
 |---|---|
-| `Grid_TurnedCells` | The cells object o takes for its turn: Grid_ResolveRotatedCells by another view of the record, for the drafts here |
-| `Grid_ClearAll` | Clears the room objects, their types and the grid |
-| `Grid_Place` | Makes the room object of placement s: its cell, heading, size (the type's, or with flag 4 its own, as type 0x1F) and flags |
-| `Grid_SetUpRoom` | The room's objects when the room starts |
-| `RoomObjects_InitScenario` | Resets the room's objects, loads their types for the current room and loads their placements |
-| `Grid_LoadPlacements` | Loads the room's placements (r%03d.sto: {2, n, n spots of 0x10}) |
-| `Grid_LoadTypes` | Types: {?, n, offset of n types, offset of n s16} |
-| `Grid_NewActor` | A new thing for a room object of type |
-| `Grid_MakeActor` | Makes room object o's thing, turned and set up |
-| `Grid_GetSideAreaQuads` | Works out a grid object's two side areas: for each of the four corners of its footprint, turned by its heading, one quad pushed out sideways and one pushed out ... |
-| `Grid_MoveChar` | A character moved from object prev onto now (-1: none): counts it off the one and onto the other (up to the type's limit) |
-| `Grid_FindUnder` | The object (area) under pos, when pos is on top of one |
-| `Grid_GetLift` | How high the object (area) i lifts who stands on it |
-| `Grid_ProbeGrid` | Tells where a position is on the room grid: 0 outside the grid on the floor's own level, 1 on a free grid cell, 2 on a blocked cell, 3 outside the grid on ... |
-| `Grid_ProbeGridFor` | Grid_ProbeGrid, where a cell (1) taken by an object other than skip that is full (as many characters on it as its type allows) counts as 2 |
+| `Grid_ClearAll` | Clears every room object, their types, the grid and the counts, as a scenario's room objects are set up (RoomObjects_InitScenario) |
+| `Grid_Place` | Makes the room object of placement s as a scenario starts (Grid_LoadPlacements): its cell, which quarter turn it faces, its size (its type's, or with flag 4 ... |
+| `Grid_SetUpRoom` | Puts this room's objects (things characters can stand on) into the room as it finishes loading (Room_FinishLoading): each one placed in this room gets its ... |
+| `RoomObjects_InitScenario` | Gets a scenario's room objects ready as the scenario's resources load (Scenario_LoadAllResources): clears them, loads their types (objSSS.dat) and their ... |
+| `Grid_LoadPlacements` | Loads the scenario's room object placements from rSSS.sto (from single files or the room archive) and makes an object for each |
+| `Grid_LoadTypes` | Loads the scenario's object kinds file, obj%03d.dat (the number is the scenario passed in), into gRoomObjTypes |
+| `Grid_NewActor` | Makes a new thing (a drawn, updated object) for a room object of this type: its update by the type's kind, the room object draw function and the type's model, ... |
+| `Grid_MakeActor` | Makes room object r's thing as its room loads (Grid_SetUpRoom) or when a script turns the object on (Grid_EnableById): turned by its quarter turns (0x4000 ... |
+| `Grid_GetSideAreaQuads` | Works out two strips beside room object o, as four corners (x, z) each in whole game units: strip A runs along the object's two x sides, 5 game units out and ... |
+| `Grid_MoveChar` | Counts a character moving from room object prev onto room object now (-1: none): one more on now (up to the number its type allows) and one fewer on prev |
+| `Grid_FindUnder` | Finds the room object a character stands on: when pos is at least 50 game units above the grid, gives the object at its cell in out |
+| `Grid_GetLift` | Gives how high room object i lifts a character standing on it, in game units: 50 for each step of its height, 0 for a flag-4 object or one not in use |
+| `Grid_ProbeGrid` | Says where pos is on the room objects' grid, for a character's move (Grid_ConstrainMove): 0 outside the grid on the floor's own level, 1 on a free cell, 2 on a ... |
+| `Grid_ProbeGridFor` | The same as Grid_ProbeGrid, but a cell taken by a room object other than skip that is full (as many characters on it as its type allows) counts as blocked (2) |
 
 ### [grid_type_reads_f1.c](grid_type_reads_f1.c)
 

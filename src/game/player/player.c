@@ -370,7 +370,8 @@ void Char_ReadHeadTurn(DrawObjFull *o) {
      5  by the left stick
      6  at the room's middle (0, 0, 0), 170 units up
    The head does not look while hurt or knocked (status 0x8000 or 0x38), and an animation that turns the head itself
-   (its flags 0x18) wins. Frames: 60 a second; lookFrames and the waits are halved at 30.
+   (its flags 0x18) wins. Frames: 30 a second; lookFrames and the waits are given in sixtieths and halved
+   under gOptions.halfRate.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1682,7 +1683,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
    random), then the poison wears off.
    When the game runs it: once a frame for each player character (Player_Step, Player_UpdateStatusEffects).
    In: o, the character. Status bit 1 is bleeding, bit 2 poison. Out: nothing.
-   Frames: 60 a second; the counts are halved at 30.
+   Frames: 30 a second; the counts are given in sixtieths and halved under gOptions.halfRate.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1770,7 +1771,7 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
    0x41) 10 times as fast; the virus meter shows meanwhile. A character in another's model grows at its own rate
    (D_006E6BF0). Three timers hold it back: flags 8, 0x10 and 0x20 start them (90, 180 and 30 seconds) and while one
    runs the gauge does not grow. Status bits 0x1E0 stop it and clear the timers.
-   Frames: 60 a second, 30 with gOptions.halfRate.
+   Frames: 30 a second (gOptions.halfRate set).
    Name: worked out from what it does.
 
    How the games differ: File 2 can switch it off (disabled_feature_query_zero 8), uses other status bits, its own
@@ -2235,8 +2236,8 @@ void Char_TickAuxiliary(DrawObjFull *o) {
 /* A character infected for good (flag 0x1000): its virus gauge stays at 0, and once it is down (status bits 0x18; File
    2 0x8) a timer of 6 minutes starts; when it runs out the character drops what it holds and goes to the "dying"
    action (action 4, step 0).
-   When the game runs it: once a frame for each player character. In: o. Out: nothing. Frames: 21600 at 60 a second
-   (10800 at 30), 6 minutes.
+   When the game runs it: once a frame for each player character. In: o. Out: nothing. Frames: 10800 at 30 a second
+   (6 minutes; 21600 sixtieths).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -5155,7 +5156,7 @@ void Char_StepScriptedOffset(Character *o) {
    Name: worked out from what it does.
 
    Pieces (act[2]):
-     0-2  the wait for the answer set (timer1: 1800 frames, 30 seconds at 60 a second; half a second for an offline
+     0-2  the wait for the answer set (timer1: 900 frames, 30 seconds at 30 a second; half a second for an offline
           computer partner) and the animation started: by height (D_006E77E0), or 0x2036 when another character holds
           the item (act[3] keeps which); computer characters go straight to piece 6
      3    plays until the frame it is taken (D_006E76F0 by motion set, condition and height); online this machine's
@@ -5371,7 +5372,7 @@ void Char_StepPickUp(DrawObjFull *o) {
 
    Pieces (act[2]):
      0  the animations 0x2051 and 0x2055; the item into the hand (owned by it, shown, its weapon kind), and a task
-        (Task_HideTakenItem) told 26 frames (34 in danger; halved at 30 a second); online, only this machine's own
+        (Task_HideTakenItem) told 13 frames (17 in danger; at 30 a second); online, only this machine's own
         player changes the item
      1  when the animation reaches its end frame: standing (blend 20 frames), or step 0x40 (File 2 also 0x3E)
    Code note (match): the put-away part sits after the case body (goto), and the end is a switch.
@@ -5487,7 +5488,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
            frames); a player leaving its room tells the others; status bit 0x10000
      5, 6  the animation plays, its root moves gathered and given to the bones (DOOR_ROOT); at the door's frame (by
            motion set) the door model's program starts (the door opens); at the "open" frame a player gets its stop
-           status; when it ends, the character is moved by the gathered move and fades over 30 frames (at 60 a
+           status; when it ends, the character is moved by the gathered move and fades over 15 frames (at 30 a
            second)
      7     offline, a player waits for the fade and takes its partner through (Npc_TakePartnerThroughDoor); else it
            stands (blend 20 frames)
@@ -5604,7 +5605,7 @@ void Char_StepDoor(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Gets the character to a door's spot by sliding it there smoothly while it turns to the door's heading. With status
-   bit 0x80 it walks there over 16 frames (at 60 a second). Within 40 game units it plays the door's animation and
+   bit 0x80 it walks there over 8 frames (at 30 a second). Within 40 game units it plays the door's animation and
    slides there over 16 frames; further away it side-steps (animation 0x201B or 0x201C, by which side the spot is on;
    some door actions the other way round) with the door's start animation, sliding over that animation's length.
    Runs every frame from Char_StepToDoorSpot (its way 1) while a character goes to a door (Char_StepDoor). In: o, the

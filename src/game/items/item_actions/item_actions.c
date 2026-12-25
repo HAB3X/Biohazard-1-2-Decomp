@@ -334,7 +334,7 @@ s32 func_005C2370(void) {
     return 1;
 }
 
-/* The item screen's "check" action: shows the item's description text for 120 frames (2 seconds at 60 frames a
+/* The item screen's "check" action: shows the item's description text for 120 frames (4 seconds at 30 a
    second).
    In: p, the item's slot. Out: 1 (done).
    Runs when the player picks this action on the item screen (from the action table).
@@ -353,7 +353,7 @@ s32 ItemAction_ShowText(void *unused, u8 *p) {
 /* Using an item on something in the room in an online game of File 1, where the server decides whether the use counts.
 
    What the player sees: the character puts its weapon away and plays the "use item" pose (action 1, step 0x24); the
-   player presses the run button to confirm; online, the game then waits up to 1200 frames (20 seconds at 60 frames a
+   player presses the run button to confirm; online, the game then waits up to 1200 frames (40 seconds at 30 frames a
    second) for the server's yes or no. On a yes the item leaves the room. Then the character steps out of the pose
    (step 0x25).
    When the game runs it: once a frame while this item screen action runs.

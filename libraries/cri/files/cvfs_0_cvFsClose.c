@@ -10,7 +10,8 @@ extern char cvFsClose_1_handle_error[];
 extern char cvFsClose_2_vtbl_error[];
 
 /* Closes a file through its device and gives its record back. A missing record, or a device with no close function, is
-   reported as an error.
+   reported as an error. The sound library's file reader (ADXSTMF_ExecHndl) calls it when it closes a sound file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsClose

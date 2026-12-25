@@ -8,12 +8,15 @@
 
 int SUD_AnalyTypeInterlace(char *data, int size);
 
-/* Says whether the present picture's extra data marks it as two woven half-images.
+/* Says whether the present picture's extra data marks it as two woven half-images (odd and even lines taken a moment
+   apart, as a TV shows them).
+   Name: CRI's, from Monster Hunter's symbol list, which names File 1's copy. The movie player asks it for each picture
+   while a movie plays (MWSFD_IsFrmInterlace).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeInterlace(SfxHn *hn) {
-    /* match: a pointer to the pair, so that both words are read from its address */
+    /* Code note: both words are read from one place, as the original program does. */
     int *sud = hn->sud;
     return SUD_AnalyTypeInterlace((char *)sud[0], sud[1]);
 }

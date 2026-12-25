@@ -26,9 +26,9 @@
 /* This file reads the headers of a movie for the picture decoder (MPV). A movie is a run of headers and pictures;
    each header starts with a marker, the bytes 0, 0, 1 and one byte saying which header it is. Headers come in three
    levels: the movie's main header, a group of pictures, and one picture. MPEG-1 is the older movie format and is read
-   here; MPEG-2, the newer one, adds extension headers and is handed to the M2V reader (m2vhdec_scan.c). User data is
-   the movie maker's own data between headers. Movie data comes through a pipe (CRI's SJ, a queue of data between
-   parts of the library). */
+   here; MPEG-2, the newer one, adds extension headers and is handed to the MPEG-2 decoder, M2V (m2vhdec_scan.c).
+   User data is the movie maker's own data between headers. Movie data comes through a pipe (CRI's SJ, a queue of
+   data between parts of the library). */
 
 /* The marker kinds MPV_CheckDelim and mpvhdec_GetCurDelim give (as in include/cri/MpvHandle.h). */
 #ifndef MPV_DLM_PSC
@@ -65,7 +65,10 @@ extern char mpv_tag_stccode[]; /* "STCCODE" */
 
 /* Sets where the movie maker's own data (user data) found at one header level goes: into the pipe `sj`, with `fn`
    called after each block (and handed `obj`, a value of the caller's own). In: `mpv`, the picture decoder's record;
-   `index`, the level (1 the main header, 2 a group, 3 a picture).
+   `index`, the level (1 the main header, 2 a group, 3 a picture; 0 has no header of its own, and the decoder never
+   fills it). Runs when the game makes its movie player (mpvlib_InitHn clears all four levels) and when the movie
+   decoder sets where a movie's user data goes (SFD_SetVideoUsrSj).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_SetUsrSj
@@ -78,7 +81,9 @@ void MPV_SetUsrSj(MpvHn *mpv, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
 }
 
 /* Gives the memory that holds the last picture's user data (the movie maker's own data), and how many bytes it holds.
-   In: `buf`, `len`, where to put the two answers; either may be 0 when that answer is not wanted.
+   Runs while a movie plays, as the movie decoder reads each picture's details (sfmpv_DecodePicAtr). In: `buf`, `len`,
+   where to put the two answers; either may be 0 when that answer is not wanted.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_GetPicUsr
@@ -102,9 +107,12 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj);
 int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type);
 int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type);
 
-/* Reads a movie's headers up to where the next picture's own data begins. An MPEG-2 movie is handed to the M2V reader
-   (when the game has set it up); an MPEG-1 movie is read here. The movie player runs it before each picture. In:
-   `mpv`, the picture decoder's record; `sj`, the pipe the movie data comes through. Out: 0, or an error number.
+/* Reads a movie's headers up to where the next picture's own data begins. An MPEG-2 movie is handed to the MPEG-2
+   decoder (when its table of functions has been filled at start-up); an MPEG-1 movie is read here. The movie player
+   runs it before each picture, while a movie plays. In: `mpv`, the picture decoder's record; `sj`, the pipe the
+   movie data comes through. Out: 0; error
+   0xFF03020C when the record is not a decoder in use; or the error mpvhdec_RecoverSj gives.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtrSj
@@ -165,7 +173,8 @@ int MPV_DecodePicAtrSj(MpvHn *mpv, SfdSj *sj) {
 
 /* Decides, once for each movie, which format it is in (the "codec", the way its pictures are packed): the older
    MPEG-1 (1) or MPEG-2 (2). It is MPEG-2 when an extension header follows straight after the main header. Out: the
-   format, 0 while there is not enough data to tell.
+   format, 0 while there is not enough data to tell. Runs before each picture, as MPV_DecodePicAtrSj starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_GetCodec
@@ -199,7 +208,9 @@ int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size);
 
 /* Handles one block of user data (the movie maker's own data) from an MPEG-1 movie's headers. In: `mpv`, the picture
    decoder's record; `data`, the block; `len`, the bytes in hand. Out: 0, or -1 when the block's end was not found in
-   the data. (The result of reading CRI's settings is also passed on, but mpvhdec_DecSeqUdsc always gives 0.)
+   the data. (The result of reading CRI's settings is also passed on, but mpvhdec_DecSeqUdsc always gives 0.) Runs
+   while a movie plays, for each block of user data (mpvhdec_DecUdscSj).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_AnalyUd
@@ -261,9 +272,12 @@ int mpvhdec_AnalyUd(MpvHn *mpv, char *data, int len) {
 }
 
 /* Looks through the user data at a movie's main header for two settings CRI's movie tools leave there as text: after
-   "IDCPREC", the precision of each block's average brightness (any value but 0 sets precision 3, the finest, else 0);
-   after "STCCODE", three numbers of a time code. Each value sits 16 bytes after the start of its name, and the time
-   code's three numbers 8 bytes apart. Out: 0.
+   "IDCPREC", how exactly each block's average brightness was stored (any value but 0 sets the decoder's precision to
+   3, the finest of MPEG's four steps, for the smoothest shading; else 0, the coarsest); after "STCCODE", three numbers
+   of a time code. Each value sits 16 bytes after the start of its name, and the time code's three numbers 8 bytes
+   apart. Runs while a movie plays, when user data follows the main header (mpvhdec_AnalyUd). Out: 0.
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp calls the same code
+   mpv_ScanUsrTags.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_ScanUsrTags (DW4's name; Outbreak's symbol list names this function mpvhdec_DecSeqUdsc)
@@ -295,7 +309,8 @@ int mpvhdec_DecSeqUdsc(MpvHn *mpv, char *buf, int size) {
    `mask`, the marker kinds wanted, added together (-1 for any); `sj`, the pipe. Out: 0 when such a marker was reached;
    otherwise -2 when the decoder's setting 1 is off, -3 when it is on (what the setting is called is not known yet).
    If the game has asked for a picture to be skipped, the request is counted first; with setting 1 off, the function
-   then gives -2 at once without moving on.
+   then gives -2 at once without moving on. Runs while a movie plays, before each header MPV_DecodePicAtrSj reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_RecoverSj
@@ -329,7 +344,9 @@ int mpvhdec_RecoverSj(MpvHn *mpv, int mask, SfdSj *sj) {
 }
 
 /* Steps over one extension header found in a movie read as MPEG-1, without reading it, and moves on to the next
-   marker. In: `type`, the kind of the last header (not used). Out: 0.
+   marker. Runs while a movie plays, when MPV_DecodePicAtrSj meets an extension header. In: `type`, the kind of the
+   last header (not used). Out: 0.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecEscSj
@@ -340,9 +357,9 @@ int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
     char *end;
     int bits;
 
-    /* Take all the data in hand. Work out the place 4 bytes on from the marker's start, the way the bit reader does:
-       from the 4-byte boundary at or before it, 8 bytes on (the two words the reader fetches at once), less the 4
-       the reader has not used. */
+    /* Take all the data in hand and work out where the 4-byte marker ends. The library's reader of binary digits
+       works on memory in steps of 4 bytes, starting at a place that is a multiple of 4, and always has the next 8
+       bytes fetched; these lines repeat its sum to find the place just after the marker. */
     sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, ck);
     base = (char *)((int)ck->data & ~3);
     bits = (ck->data - base) * 8;
@@ -364,7 +381,9 @@ int mpvhdec_DecEscSj(MpvHn *mpv, SfdSj *sj, int type) {
 
 /* Handles one block of user data (the movie maker's own data) in the movie data: passes it on to where the game asked
    for it (mpvhdec_AnalyUd), marks it as used, and moves on to the next marker. In: `type`, the kind of the last
-   header (not used). Out: 0, or -1 when the block's end was not in the data in hand.
+   header (not used). Runs while a movie plays, when MPV_DecodePicAtrSj meets user data. Out: 0, or -1 when the
+   block's end was not in the data in hand.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecUdscSj
@@ -376,7 +395,7 @@ int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type) {
     int bits;
     int ret;
 
-    /* Take all the data in hand and work out the place 4 bytes on from the marker's start, as in mpvhdec_DecEscSj. */
+    /* Take all the data in hand and work out where the 4-byte marker ends (the same sum as in mpvhdec_DecEscSj). */
     sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, ck);
     base = (char *)((int)ck->data & ~3);
     bits = (ck->data - base) * 8;
@@ -399,9 +418,11 @@ int mpvhdec_DecUdscSj(MpvHn *mpv, SfdSj *sj, int type) {
 
 void mpv_GetLowerInf(MpvHn *hn);
 
-/* For an MPEG-2 movie: has the M2V reader (set up by the game through the "hook" calls, mpvhook.c) read the headers
-   up to the next picture, and copies what it found into the picture decoder's record. Out: 0, or -1 when the game has
-   not set the M2V reader up.
+/* For an MPEG-2 movie: has the MPEG-2 decoder (M2V) read the headers up to the next picture, and copies what it found
+   into the picture decoder's record. The picture decoder reaches M2V through a table of M2V's functions filled at
+   start-up (mpv_InstallHooks; a "hook" is CRI's word for one entry of that table). Runs before each picture of an
+   MPEG-2 movie, from MPV_DecodePicAtrSj. Out: 0, or -1 when the table has not been filled.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_StartLower (the same bytes as this function, under the donor's name)
@@ -425,9 +446,11 @@ int MPVM2V_DecodePicAtr(MpvHn *hn, SfdSj *sj) {
     return -1;
 }
 
-/* Copies what the M2V reader found into the picture decoder's record: the picture's details, the data rate, the
+/* Copies what the MPEG-2 decoder found into the picture decoder's record: the picture's details, the data rate, the
    size of the decoder's waiting area (the VBV buffer, how much data must arrive before a picture can be shown; kept
    in units of 2,048 bytes) and how long the picture waits there, and the group's two marks (see mpvhdec_DecGscSj).
+   Runs before each picture of an MPEG-2 movie, from MPVM2V_DecodePicAtr.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf
@@ -441,7 +464,7 @@ void mpv_GetLowerInf(MpvHn *hn) {
     M2V_GetBitRate(hn->lower, &bitRate);
     M2V_GetVbvBufSiz(hn->lower, &vbvSize, &vbvDelay, &reserved);
     M2V_GetLinkFlg(hn->lower, &closedGop, &brokenLink);
-    /* Copy the picture's details one by one. match: copying the whole record at once changes the game's code. */
+    /* Copy the picture's details one by one. (Copying the whole record in one go would change the game's code.) */
     hn->picInf.horizontal_size = inf.horizontal_size;
     hn->picInf.vertical_size = inf.vertical_size;
     hn->picInf.mb_width = inf.mb_width;
@@ -472,7 +495,9 @@ void mpv_GetLowerInf(MpvHn *hn) {
 
 /* Reads the header of a group of pictures (a run of pictures that starts with a whole one) in an MPEG-1 movie: its
    time code and two marks: "closed" (its pictures need no picture from the group before) and "broken link" (an edit
-   cut off the pictures they were built from). The header is then marked as used. Out: 0.
+   cut off the pictures they were built from). The header is then marked as used. Runs while a movie plays, at each
+   group of pictures (MPV_DecodePicAtrSj). Out: 0.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_DecGscSj
@@ -491,8 +516,8 @@ int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
     sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, ck);
     BITS_INIT_HDR(ck->data, cur, nxt, bit, rp);
     BITS_GET32(val, cur, nxt, bit, rp);
-    /* The time code's 25 bits, read at once and then taken apart from the bottom: pictures (6 bits), seconds (6),
-       a marker bit (skipped by shifting 7), minutes (6), hours (5), and on top the "drop frame" mark. */
+    /* The time code: 25 binary digits read at once and then taken apart from the low end: pictures (6 digits),
+       seconds (6), one check digit (passed over), minutes (6), hours (5), and on top the "drop frame" mark. */
     BITS_GET(val, 25, cur, nxt, bit, rp);
     inf->time_code_pictures = val & 0x3F;
     val >>= 6;
@@ -504,7 +529,8 @@ int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
     inf->drop_frame_flag = val >> 5;
     BITS_GET1(mpv->closedGop, cur, nxt, bit, rp);
     BITS_GET1(mpv->brokenLink, cur, nxt, bit, rp);
-    /* Mark the header as used: the place after the bits read, rounded up to a whole byte (rp is 8 bytes ahead). */
+    /* Mark the header as used: the place after the last digit read, rounded up to a whole byte (the reader always
+       has 8 bytes fetched ahead, so 8 come off). */
     mpv->bitOfs = bit & 7;
     end = rp + ((bit - (bit & 7) + 7) >> 3) - 8;
     SJ_SplitChunk(ck, end - mpv->chunk.data, ck, &rest);
@@ -513,10 +539,13 @@ int mpvhdec_DecGscSj(MpvHn *mpv, SfdSj *sj) {
     return 0;
 }
 
-/* Reads the main header of an MPEG-1 movie: picture size, shape code (the shape of one dot), frame rate, data rate
-   and the size of the decoder's waiting area (the VBV buffer). The two detail tables it may carry (quantiser
-   matrices: how finely each part of a block was stored) are read past. It works out the size in macroblocks (16 by
-   16 dots) and the number of the last macroblock. The header is then marked as used. Out: 0.
+/* Reads the main header of an MPEG-1 movie: picture size in dots, the dot shape code (MPEG's number for how wide each
+   dot is against its height), frame rate code, data rate and the size of the decoder's waiting area (the VBV buffer).
+   The two detail tables it may carry (quantiser matrices: how finely each part of a block was stored) are read past.
+   It works out the size in macroblocks (16 by 16 dots) and the number of the last macroblock. The header is then
+   marked as used. Runs while a movie plays, at each main header (MPV_DecodePicAtrSj). Out: 0.
+   Name: from Digimon World 4's decomp; the game's symbol list calls the same code mpvhdec_DecShcSj (the #define line
+   at the top of the file swaps that name in).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecSeqHdr
@@ -534,7 +563,8 @@ int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
     mpv->usrDatLevel = MPV_UDLVL_SEQ;
     inf->shc_count++;
     sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, ck);
-    /* Step 1. Read the marker, then the values (the number is how many bits each takes; one marker bit is skipped). */
+    /* Step 1. Read the marker, then the values (the number in each line is how many binary digits the value takes;
+       one check digit is passed over). */
     BITS_INIT_HDR(ck->data, cur, nxt, bit, rp);
     BITS_GET32(val, cur, nxt, bit, rp);
     BITS_GET(inf->horizontal_size, 12, cur, nxt, bit, rp);
@@ -546,7 +576,8 @@ int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
     BITS_SKIP(1, cur, nxt, bit, rp);
     BITS_GET(mpv->vbvBufferSize, 10, cur, nxt, bit, rp);
     BITS_GET1(mpv->constrainedParams, cur, nxt, bit, rp);
-    /* Step 2. Each detail table present (a 1 bit before it) is 64 values of 8 bits, read and thrown away. */
+    /* Step 2. Each detail table present (marked by the digit 1 before it) is 64 values of one byte each, read and
+       thrown away. */
     BITS_GET1(val, cur, nxt, bit, rp);
     if (val != 0) {
         for (i = 63; i >= 0; i--) {
@@ -574,8 +605,10 @@ int mpv_DecSeqHdr(MpvHn *mpv, SfdSj *sj) {
 
 /* Reads a picture's header in an MPEG-1 movie: its number in display order; its kind: I (stored whole), P (built from
    an earlier picture) or B (built from an earlier and a later one); how long it waits in the decoder before it is
-   shown; and, for P and B pictures, how far the parts taken from other pictures may move. Out: 0, or -3 when the
-   header runs past the data in hand.
+   shown; and, for P and B pictures, how far the parts taken from other pictures may move. Runs while a movie plays,
+   at each picture (MPV_DecodePicAtrSj). Out: 0, or -3 when the header runs past the data in hand.
+   Name: from Digimon World 4's decomp; the game's symbol list calls the same code mpvhdec_DecPscSj (the #define line
+   at the top of the file swaps that name in).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpv_DecPicHdr
@@ -604,8 +637,9 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj) {
     BITS_GET(mpv->vbvDelay, 16, cur, nxt, bit, rp);
     type = inf->picture_coding_type;
     /* Step 2. The movement range from the earlier picture (P and B), and for B pictures from the later one too. The
-       header gives a size code; the decoder keeps it less 1, a shift count of 27 less that, and the scale 2 to the
-       power of it, for working out movements later. */
+       header gives a size code from 1 to 7; the larger it is, the further a part may move. The decoder keeps three
+       numbers made from it, ready for working out movements later: the code less 1, 27 less that, and the scale (2
+       multiplied by itself that many times: 1, 2, 4 ... 64). */
     if (type == M2V_PICTYPE_P || type == M2V_PICTYPE_B) {
         range = &mpv->fwd;
         BITS_GET1(range->fullPel, cur, nxt, bit, rp);
@@ -622,8 +656,8 @@ int mpv_DecPicHdr(MpvHn *mpv, SfdSj *sj) {
         range->shift = 27 - rSize;
         range->f = 1 << rSize;
     }
-    /* Copy the third of the decoder's movement functions into the first slot (which picture kind each slot serves is
-       not known yet). */
+    /* The decoder keeps a short list of functions that move parts of earlier pictures into place; copy the third into
+       the first place of the list (which picture kind each place serves is not known yet). */
     mpv->mcFunc[0] = mpv->mcFunc[2];
     /* Step 3. Skip optional extra bytes. */
     for (;;) {

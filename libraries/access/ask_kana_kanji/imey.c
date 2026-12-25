@@ -18,7 +18,9 @@ u8 dic_name[128] = "ask3.dic";
 int strcpy();
 
 /* Turns a part of speech as the game numbers it (1 to 30) into the engine's own grammar class, from a table. Out: the
-   class, or -1 for a number out of range.
+   class, or -1 for a number out of range. api_touroku runs it for a word it is asked to add (a request the game never
+   sends).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249D20
@@ -30,7 +32,9 @@ int syn_2to3(int n) {
     return tab_2to3[n];
 }
 
-/* Request: set the file name of the dictionary to open. In: `a`: a[0] the name. Out: 0.
+/* Request 32: set the file name of the dictionary to open. None of the game's request helpers sends it, so the game
+   never runs this. In: `a`, the request's values: the first is the name. Out: 0.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00249D60

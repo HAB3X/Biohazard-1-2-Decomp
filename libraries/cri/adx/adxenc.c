@@ -75,7 +75,11 @@ PredictFilt *pflt_create(int nsmpl);
 
 /* Shuts the sound packers down: the key part, and all 8 packer records. (A packer turns plain sound into ADX; the
    game itself has no use for it.)
-   Games: Both games; File 2 also has its own copy in adxenc_f2.c.
+   ADXT_InsertHdrSfa calls it when it has written a movie sound track's header; that is the packer's only use in the
+   game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxenc_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
 void ADXSJE_Finish(void) {
@@ -86,6 +90,8 @@ void ADXSJE_Finish(void) {
 /* Makes a sound packer with the usual settings: 4-bit ADX at 44,100 values a second in 18-byte blocks. In: `nch`,
    the channels; `in`, the pipes the plain sound comes from; `out`, the pipe the ADX goes to. Out: the packer, or 0
    when all 8 are in use.
+   ADXT_InsertHdrSfa makes one to write a movie sound track's header.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Create
@@ -145,7 +151,10 @@ AdxEnc *ADXSJE_Create(int nch, SfdSj **in, SfdSj *out) {
 }
 
 /* Does one round of work for every sound packer in use.
-   Games: Both games; File 2 also has its own copy in adxenc_f2.c.
+   ADXT_InsertHdrSfa runs it until the header is written.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxenc_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer
 void ADXSJE_ExecServer(void) {

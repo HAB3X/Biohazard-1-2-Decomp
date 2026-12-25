@@ -11,6 +11,8 @@
 
 /* Works out where in an ADX file the data for a given sound value lies, in bytes: 18-byte blocks of 32 values for
    each channel, after the header.
+   ADXSJE_CalcLpInfo calls it, and no code in either game calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_nsmpl_to_ofst

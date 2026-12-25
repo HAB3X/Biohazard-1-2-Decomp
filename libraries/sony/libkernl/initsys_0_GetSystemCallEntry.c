@@ -11,7 +11,7 @@
 
 extern int *_SyscallEntry;
 
-int Copy_kernel_wrapper_candidate_0011D468(void *dst, void *src, int size);
+int Copy_void_2(void *dst, void *src, int size);
 
 /* Reads, from the console's built-in program, the address of the routine that handles one of its numbered requests.
    The start-up repairs use it. In: `number`, the request. Out: the routine's address.
@@ -20,6 +20,6 @@ int Copy_kernel_wrapper_candidate_0011D468(void *dst, void *src, int size);
 // src: DW4 src/sony/libkernl/initsys.c GetSystemCallEntry
 void *GetSystemCallEntry(int number)  {
     void *entry;
-    Copy_kernel_wrapper_candidate_0011D468(&entry, _SyscallEntry + number, 4);
+    Copy_void_2(&entry, _SyscallEntry + number, 4);
     return entry;
 }

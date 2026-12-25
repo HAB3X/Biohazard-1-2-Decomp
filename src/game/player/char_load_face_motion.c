@@ -40,6 +40,7 @@
         next 0xC00-byte slot, unless this character and kind are loaded already
         the lip file for this scenario, room, cut and face, into the next of 32 slots; each slot starts where
         the one before ends
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

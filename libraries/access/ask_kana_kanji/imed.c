@@ -30,6 +30,7 @@ void init_roman();
 /* Empties the word being collected from confirmed clauses. (A clause is one unit of a sentence that is converted on
    its own, such as a word and the particles after it.) The engine collects the clauses the player accepts so it can
    learn them as one word.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023ED70
@@ -41,6 +42,7 @@ void clear_prevwd(void) {
    (the kanji chosen). In: `pos`, `len`, where the clause starts in the typed text and its length; `kh`, the candidate
    (word choice) the player accepted; `cont`, 0 to add after what is there, using the candidate's own length in place
    of `len`; any other value to start afresh with `len`. A reading that is not all kana empties the collection.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023ED80
@@ -67,7 +69,9 @@ void add_prevwd(int pos, int len, KH *kh, int cont) {
 /* Makes a word record (WD: a reading, a word and its grammar) from a clause the dictionary does not know, so the
    engine can learn it: the kana typed as the reading, and the text the candidate shows as the word, with the engine's
    class CLS_PLAIN. In: `pos`, `len`, where the clause starts and its length; `kh`, its candidate. Out: the record
-   (newwd_219, one fixed record reused each time).
+   (newwd_219, one fixed record in memory, reused each time). kh_learn runs it when the player confirms a clause the
+   dictionary does not know.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023EE70
@@ -90,6 +94,7 @@ WD *raw_newwd(int pos, int len, KH *kh) {
    packs its request number and values into a list (req) and hands the list to api_funcent, the one function every
    request to the engine goes through. It gives no answer of its own; the lobby reads api_funcent's answer, which is
    still in place when it returns.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023EF50
@@ -104,7 +109,9 @@ void apiask_19_Henkan(int kana, int clause, int clauseAfter) {
 }
 
 /* Request 20 (0x14): shows the previous candidate (word choice) for the clause at the cursor and writes the texts
-   into `clause` and `clauseAfter` (api_movekh). (Packed and handed on as in apiask_19_Henkan.)
+   into `clause` and `clauseAfter` (api_movekh). The lobby's typing screen sends it as the player steps back through the
+   list of kanji choices. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023EF80
@@ -118,7 +125,9 @@ void apiask_20_PrevKouho(int clause, int clauseAfter) {
 }
 
 /* Request 21 (0x15): shows the next candidate for the clause at the cursor and writes the texts into `clause` and
-   `clauseAfter` (api_movekh). (Packed and handed on as in apiask_19_Henkan.)
+   `clauseAfter` (api_movekh). The lobby's typing screen sends it as the player steps forward through the list of
+   kanji choices, or presses convert again. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023EFB0
@@ -132,7 +141,9 @@ void apiask_21_NextKouho(int clause, int clauseAfter) {
 }
 
 /* Request 24 (0x18), accept all (kakutei is Japanese for settle): accepts the whole conversion as it stands and
-   writes the finished text into `out` (api_allfix). (Packed and handed on as in apiask_19_Henkan.)
+   writes the finished text into `out` (api_allfix). The lobby's keyboard sends it when the player accepts the line
+   while choosing kanji. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023EFE0
@@ -146,8 +157,10 @@ void apiask_24_AllKakutei(int out) {
 
 /* Request 25 (0x19): accepts candidate number `value` for the clause at the cursor and moves on. The engine writes
    the accepted text into `settled`, the next clause's text and the text after it into `clause` and `clauseAfter`,
-   and how many candidates the next clause has into `outCount` (api_select). (Packed and handed on as in
+   and how many candidates the next clause has into `outCount` (api_select). The lobby's typing screen sends it when the
+   player moves to the clause before or after (left or right with the clause button held). (Packed and handed on as in
    apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F010
@@ -165,6 +178,7 @@ void apiask_25_FirstKakutei(int value, int settled, int clause, int clauseAfter,
 
 /* Request 28 (0x1C): opens the dictionary and gets the engine ready for typing (api_dicopen). The lobby's keyboard
    code (kbd.c) runs it. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F050
@@ -176,7 +190,9 @@ void apiask_28_OpenDic(void) {
 }
 
 /* Request 33 (0x21): makes the clause at the cursor one kana longer, converts again and writes the texts into
-   `clause` and `clauseAfter` (api_khlong). (Packed and handed on as in apiask_19_Henkan.)
+   `clause` and `clauseAfter` (api_khlong). The lobby's keyboard sends it when the player presses right with the
+   cursor on the clause, and for the F6 and F7 keys. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F080
@@ -190,7 +206,9 @@ void apiask_33_LongerKouho(int clause, int clauseAfter) {
 }
 
 /* Request 34 (0x22): makes the clause at the cursor one kana shorter, converts again and writes the texts into
-   `clause` and `clauseAfter` (api_khshort). (Packed and handed on as in apiask_19_Henkan.)
+   `clause` and `clauseAfter` (api_khshort). The lobby's keyboard sends it when the player presses left with the
+   cursor on the clause. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F0B0
@@ -204,7 +222,10 @@ void apiask_34_ShorterKouho(int clause, int clauseAfter) {
 }
 
 /* Request 35 (0x23): moves the cursor to the clause before (bunsetu is Japanese for clause) and writes the texts
-   into `clause` and `clauseAfter` (api_backbunsetu). (Packed and handed on as in apiask_19_Henkan.)
+   into `clause` and `clauseAfter` (api_backbunsetu). The lobby's typing screen sends it when the player moves to
+   the clause before or after (left or right with the clause button held). (Packed and handed on as in
+   apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F0E0
@@ -218,7 +239,9 @@ void apiask_35_PrevBunsetu(int clause, int clauseAfter) {
 }
 
 /* Request 36 (0x24): moves the cursor to the clause after and writes the texts into `clause` and `clauseAfter`
-   (api_nextbunsetu). (Packed and handed on as in apiask_19_Henkan.)
+   (api_nextbunsetu). The lobby's typing screen sends it when the player moves to the clause after (right with the
+   clause button held). (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F110
@@ -232,7 +255,9 @@ void apiask_36_NextBunsetu(int clause, int clauseAfter) {
 }
 
 /* Request 37 (0x25): writes the clause at the cursor in katakana (the angular kana used for foreign words) and the
-   texts into `clause` and `clauseAfter`. (Packed and handed on as in apiask_19_Henkan.)
+   texts into `clause` and `clauseAfter`. The lobby's keyboard sends it for the F7 key and when it lists the katakana
+   choice. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F140
@@ -246,7 +271,9 @@ void apiask_37_FirstHenkanToKata(int clause, int clauseAfter) {
 }
 
 /* Request 38 (0x26): writes the clause at the cursor in hiragana (the rounded kana of everyday Japanese) and the
-   texts into `clause` and `clauseAfter`. (Packed and handed on as in apiask_19_Henkan.)
+   texts into `clause` and `clauseAfter`. The lobby's keyboard sends it when the player presses the no-conversion
+   key or asks for hiragana. (Packed and handed on as in apiask_19_Henkan.)
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F170
@@ -260,7 +287,9 @@ void apiask_38_FirstHenkanToHira(int clause, int clauseAfter) {
 }
 
 /* Clears everything typed: the typing areas, the word and clause lists kept for each of the 80 typed kana (hchar), and
-   the word being collected. The engine runs it before a new line of typing, after the line is accepted and when the dictionary closes.
+   the word being collected. The engine runs it before a new line of typing, after the line is accepted and when the
+   dictionary closes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F200

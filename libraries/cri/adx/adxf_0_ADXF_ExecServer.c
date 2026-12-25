@@ -38,6 +38,8 @@ extern AdxfHandle adxf_obj[ADXF_HANDLE_COUNT];
 void adxf_ExecOne(AdxfHandle *adxf);
 
 /* Does one round of work for every open file, with the library's lock held.
+   The library's file round runs it (ADXT_ExecFsSvr), up to 60 times a second while files are read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ExecServer

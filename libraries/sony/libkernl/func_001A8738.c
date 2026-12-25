@@ -32,6 +32,7 @@ extern const float PIo2[];
    the count's last three bits are kept); the remainder goes to `y`.
    Step map: (1) pick the digits needed; (2) multiply; (3) split off the whole quarter turns; (4) if the remainder is
    too close to zero to trust, take more digits and do it again; (5) turn what is left into the answer.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/__kernel_rem_pio2f.c __kernel_rem_pio2f

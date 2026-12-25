@@ -26,6 +26,8 @@ int _printf_r(struct _reent *ptr, const char *fmt, ...) {
 
 /* Writes formatted text to the standard output, which on this console is the developers' console. A player never sees
    it. In: `fmt`, the text with places for values; then the values. Out: how many characters were written.
+   Name: the C library's own name, as Digimon World 4's decomp has it. Many parts of the game print developer
+   messages with it (start-up, settings, file systems).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/printf.c printf

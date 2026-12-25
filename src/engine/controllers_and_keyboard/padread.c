@@ -20,6 +20,7 @@ static s32 scale_stick_axis(u32 v);
 
 /* Updates a pad's buttons for the frame: last frame's, this frame's, the ones pressed just now, released just now, and
    either. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Runs every frame for the first controller (poll_port0_pad).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018EFD0
@@ -31,8 +32,9 @@ void flupdate_pad_button_data(Input *in, u32 buttons) {
     in->changed = in->pressed | in->released;
 }
 
-/* Counts how many frames each of the 24 buttons has been held (up to 255), and puts a released one back to 0. Name:
-   worked out from what it does.
+/* Counts how many frames each of the 24 buttons has been held (up to 255 frames, about 8.5 seconds at 30 a second), and
+   puts a released one back to 0. Name: worked out from what it does.
+   Runs every frame for the first controller.
    Games: Both games.
    Versions: Japanese. */
 void count_button_hold_frames(Input *in) {
@@ -85,6 +87,7 @@ void poll_port0_pad(void) {
 
 /* Turns a stick axis (0 to 255) into -127 to 127, scaled by D_00239CAC: values 88 to 167 give 0 (the dead zone, so a
    stick resting near the middle does not move you). Name: worked out from what it does.
+   Runs every frame for each stick of the first controller.
    Games: Both games.
    Versions: Japanese. */
 static s32 scale_stick_axis(u32 v) {
@@ -112,6 +115,7 @@ static s32 scale_stick_axis(u32 v) {
 
    match: needs `#pragma opt_propagation off` (set when matched; not re-tried in the review).
 
+   Runs every frame for each stick of the first controller.
    Games: Both games.
    Versions: Japanese. */
 void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
@@ -147,6 +151,7 @@ void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
 /* Answers the direction bits of a stick pushed past 37 (of 127), from the 16 slices of its angle (22.5 degrees each),
    so the stick can act as the direction buttons; 0 near the middle. Name: from the game's symbols (Monster Hunter 1's
    symbol table).
+   Runs every frame for each stick of the first controller.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00195670
@@ -166,6 +171,7 @@ u8 lever_analog_to_digital(PadStick *s) {
 
    match: needs `#pragma opt_propagation off` (set when matched; not re-tried in the review).
 
+   Runs every frame (poll_port0_pad).
    Games: Both games.
    Versions: Japanese. */
 void read_pad_port0(void) {
@@ -357,6 +363,7 @@ void read_pad_socket(s32 port) {
 
    match: optimization level 4, as read_pad_socket (MH2 builds its pad code so).
 
+   Runs every frame for the first controller.
    Games: Both games.
    Versions: Japanese. */
 s32 decode_controller_packet(s32 port) {
@@ -421,6 +428,7 @@ s32 decode_controller_packet(s32 port) {
 #pragma pop
 
 /* Keeps the switch that locks the pads to analog mode (v 1 locked). Name: from Monster Hunter G's symbols.
+   Called by flPADFixedAnalogSelectSwitch (File 2: forward_analog_select_switch).
    Games: Both games.
    Versions: Japanese. */
 // src: MHG 0x00157870
@@ -431,6 +439,7 @@ void tarPADFixedAnalogSelectSwitch(u8 v) {
 /* flPADFixedAnalogSelectSwitch: fl stands for Capcom's low-level library, PAD for controller.
    Sets the analog lock, as tarPADFixedAnalogSelectSwitch does. File 2's twin is forward_analog_select_switch
    (own1_f2.c). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called when the game checks what controller is in the first port (poll_pad_identify).
    Games: File 1 only.
    Versions: Japanese. */
 void flPADFixedAnalogSelectSwitch(u8 v) {
@@ -439,6 +448,7 @@ void flPADFixedAnalogSelectSwitch(u8 v) {
 
 /* Answers 1 when a controller of a known type is in port 0, else 0. Name: worked out from what it does (Capcom's own
    name for it, get_analog_mode in Monster Hunter G's symbols, says something it does not do).
+   Called when the game checks the controller, and when a save's summary is written.
    Games: Both games.
    Versions: Japanese. */
 // src: MHG 0x00151CB0

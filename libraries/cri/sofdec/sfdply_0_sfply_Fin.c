@@ -8,7 +8,9 @@
 
 int sfply_TrStop(SfdPly *h);
 
-/* Ends a movie: stops the stages and notes that the "ended" state is wanted. Out: 0, or the stages' error.
+/* Ends a movie: stops the stages and, when that worked, notes that the ended state (decoder state 6) is wanted. Out: 0,
+   or the stages' error. sfply_ChkFin calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_Fin

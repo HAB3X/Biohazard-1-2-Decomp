@@ -34,6 +34,7 @@ void adxm_safe_trap();
 
 /* The whole life of the library's guard job. It runs at a low priority and only counts; its being there keeps the
    system from having nothing to run while the lock is held. It ends when told to.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_safe_proc

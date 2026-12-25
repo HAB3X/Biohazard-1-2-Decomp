@@ -10,8 +10,10 @@
 
 extern char D_00221168[];
 
-/* Sets a movie player's time limit in seconds; the decoder takes it in thousandths of a second. An invalid player is
-   reported as an error.
+/* Sets a movie player's time limit in seconds; the decoder takes it in thousandths of a second. CRI's name says only
+   "limit time"; what the decoder does with it is not known yet. An invalid player is reported as an error. No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetLimitTime

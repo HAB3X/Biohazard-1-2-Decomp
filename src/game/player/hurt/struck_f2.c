@@ -38,6 +38,7 @@
         5, 6    hit the floor and slide to a stop; then 0xFF
         10-12   slump against the wall; then action 1, step 0x81 (sitting against a wall)
         0xFF    lie knocked down (Char_KnockDownF2)
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -75,7 +76,7 @@ void Char_StepStruckF2(DrawObjFull *o) {
         o->motionKind = 0x90; /* what others see it doing: being shoved or knocked over (0x90) */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
-        /* A hit of strength 0: safe from hits for 10 frames of game time only. */
+        /* A hit of strength 0: safe from hits for only a sixth of a second (5 frames at 30 a second). */
         if (o->hitStrength == 0) {
             o->noHitTimer = gOptions.halfRate ? 5 : 10;
         }

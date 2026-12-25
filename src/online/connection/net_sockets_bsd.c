@@ -146,6 +146,7 @@ s32 *__sceNetGlueErrnoLoc(void) {
 
 /* Gives where the last name lookup's error number is kept. Name: from the game's symbols (Monster Hunter 1's symbol
    table).
+   Called when a connection opens (open_connection).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00236B60
@@ -155,6 +156,7 @@ s32 *__sceNetGlueHErrnoLoc(void) {
 
 /* Does nothing and answers -1: stopping a name lookup this way is not supported (sceNetGlueAbort does it). Name: from
    the game's symbols (Monster Hunter 1's symbol table).
+   Called when a web request is stopped (sceHTTPAbort).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00236C50
@@ -164,6 +166,7 @@ s32 sceNetGlueAbortResolver(void) {
 
 /* Does nothing and answers 0: these sockets need no set-up per job. Name: from the game's symbols (Monster Hunter 1's
    symbol table).
+   Called when a web connection or job starts.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00237790
@@ -172,6 +175,7 @@ s32 sceNetGlueThreadInit(void) {
 }
 
 /* Does nothing and answers 0. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Called when a web connection or job ends.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002377A0
@@ -399,6 +403,7 @@ fail:
    connection. Answers the count (0 when the other side closed with nothing left), or -1 with the error "bad socket",
    "connection aborted" (sceNetGlueAbort) or "connection reset". Sony's web library, the disc check and the secure
    connections read pages and answers through it. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Called each time the web code reads from the network.
    Games: Both games.
    Versions: Japanese. */
 s32 sceNetGlueRecv(s32 fd, void *buf, u32 len) {

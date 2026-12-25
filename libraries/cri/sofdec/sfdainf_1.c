@@ -21,7 +21,10 @@
 
 int sfuo_IsPrepEnd(SfdPly *hn);
 
-/* Marks the extra-output stage as ready once its input area is.
+/* Marks the extra-output stage (stage 8) as ready, once its input area is ready and the stage itself has nothing to
+   wait for (sfuo_IsPrepEnd). A stage already marked is left alone. SFUO_ExecServer runs it at the end of each of the
+   stage's rounds.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c sfuo_ChkPrepFlg

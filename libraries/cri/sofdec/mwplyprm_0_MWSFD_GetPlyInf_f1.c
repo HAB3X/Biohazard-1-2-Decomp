@@ -9,7 +9,9 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Reads a movie player's running counts: pictures decoded, skipped and so on.
+/* Reads a movie player's running counts: pictures decoded, skipped and so on. mwPlyGetNumSkipEmptyB and
+   mwPlyGetNumTotalDec call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetPlyInf

@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > player > struggle > struggle_f2.c */
-/* Breaking free of a grab (button mashing). */
+/* Breaking free of a grab by mashing buttons, File 2's side: the control checks of the held steps (action 5) that
+   Struggle_RunStepF2 (struggle_first_two_grabs.c) runs. Each loads the character's mash count from its own table,
+   lowers it as the player presses, and moves the held step on (a "piece", o->act[2]) when the count is used up. Most
+   are copies of File 1's checks in struggle.c with File 2's own tables. Frames: 30 a second.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -23,22 +29,38 @@
     (o)->act[2] = 0; \
     (o)->act[3] = 0
 
-/* Returns 0.
-   File 2 only. */
+/* File 2's empty control check: does nothing and answers 0. Struggle_RunStepF2 runs it for held steps 3, 9, 10, 12 and
+   any step it does not list, and File 2's hurt-step runner (func_00567840) for most hurt steps.
+   How the games differ: File 1 has actor_action_three_default_zero_stub for the hurt steps.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00567830(void) {
     return 0;
 }
 
-/* Returns 0.
-   File 2 only. */
+/* File 2's empty control check of hurt step 0x14 (action 3; func_00567840 runs it every frame of that step): does
+   nothing and answers 0.
+   How the games differ: File 1's is actor_action_three_step20_zero_stub.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568030(void) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1), and at step 7 back to the
-   standing action once both end bits of unkCE2 are set (returns 1).
-   File 2 only. */
+/* Action 5, step 0's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 0. Piece
+   0 loads the button-mash count (struggle) for the character from D_006E7840 (the table File 1 uses too), and flag
+   0x200 notes whether it had only 1 health left; pieces 2 to 4 each lower the count as the player mashes
+   (Player_ReduceMashCount). Unless flag 0x200 is on, once the count is used up in piece 4, a character with more than 1
+   health breaks free (piece 5, told to the other players' machines).
+   In piece 7, once the animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for
+   1 second (30 frames at 30 a second) and is back to moving normally (action 1, step 0) at once.
+   Out: 1 when it changed the piece or ended the hold, else 0.
+   How the games differ: File 1's step 0 check is service_struggle_table_006E7840.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568080(DrawObjFull *o) {
     u8 flags;
 
@@ -83,10 +105,18 @@ s32 func_00568080(DrawObjFull *o) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1), and at step 8 back to the
-   standing action once both end bits of unkCE2 are set (returns 1).
-   File 2 only. */
+/* Action 5, step 6's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 6. Piece
+   0 loads the button-mash count (struggle) for the character from D_00728FF8, and flag 0x200 notes whether it had only
+   1 health left; pieces 2 to 4 each lower the count as the player mashes (Player_ReduceMashCount). Unless flag 0x200 is
+   on, once the count is used up in piece 4, a character with more than 1 health breaks free (piece 5, told to the other
+   players' machines).
+   In piece 8, once the animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for
+   1 second (30 frames at 30 a second) and is back to moving normally (action 1, step 0) at once.
+   Out: 1 when it changed the piece or ended the hold, else 0.
+   How the games differ: File 1's step 6 check is service_struggle_table_006E7868.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568830(DrawObjFull *o) {
     u8 flags;
 
@@ -131,10 +161,18 @@ s32 func_00568830(DrawObjFull *o) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1), and at step 7 back to the
-   standing action once both end bits of unkCE2 are set (returns 1).
-   File 2 only. */
+/* Action 5, step 4's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 4. Piece
+   0 loads the button-mash count (struggle) for the character from D_00729000, and flag 0x200 notes whether it had only
+   1 health left; pieces 2 to 4 each lower the count as the player mashes (Player_ReduceMashCount). Unless flag 0x200 is
+   on, once the count is used up in piece 4, a character with more than 1 health breaks free (piece 5, told to the other
+   players' machines).
+   In piece 7, once the animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for
+   1 second (30 frames at 30 a second) and is back to moving normally (action 1, step 0) at once.
+   Out: 1 when it changed the piece or ended the hold, else 0.
+   How the games differ: File 1's step 4 check is service_struggle_table_006E7870.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_005689B0(DrawObjFull *o) {
     u8 flags;
 
@@ -179,10 +217,14 @@ s32 func_005689B0(DrawObjFull *o) {
     return 0;
 }
 
-/* The button mashing of a held character: step 0 sets the count unkCDD from D_00729008 by character and marks one with
-   1 health left (flag 0x200), steps 3 and 4 take its presses off, and at 0 step 4 goes on to step 5 unless it has 1
-   health left.
-   File 2 only. */
+/* Action 5, step 13's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 13.
+   Piece 0 loads the button-mash count (struggle) for the character from D_00729008, and flag 0x200 notes whether it had
+   only 1 health left; pieces 3 and 4 each lower the count. Unless flag 0x200 is on, once the count is used up in piece
+   4, a character with more than 1 health breaks free (piece 5, told to the other players' machines). Out: 0.
+   How the games differ: File 1's step 13 check (init_action_five_metric_71b9c8) only loads the count.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568B30(DrawObjFull *t) {
     switch (t->act[2]) {
     case 0:
@@ -211,10 +253,12 @@ s32 func_00568B30(DrawObjFull *t) {
     return 0;
 }
 
-/* The button mashing of a held character: step 0 sets the count unkCDD from D_00729010 by character and marks one with
-   1 health left (flag 0x200), steps 3 and 4 take its presses off, and at 0 step 4 goes on to step 5 unless it has 1
-   health left.
-   File 2 only. */
+/* Action 5, step 14's control check (Struggle_RunStepF2): the same as step 13's (func_00568B30), with the count from
+   D_00729010. Out: 0.
+   How the games differ: File 1's step 14 check (init_action_five_metric_71b9d0) only loads the count.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568C40(DrawObjFull *t) {
     switch (t->act[2]) {
     case 0:
@@ -243,9 +287,16 @@ s32 func_00568C40(DrawObjFull *t) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1).
-   File 2 only. */
+/* Action 5, step 15's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 15.
+   Piece 0 loads the button-mash count (struggle) for the character from D_00729018, and flag 0x200 notes whether it had
+   only 1 health left; pieces 2 to 4 each lower the count as the player mashes (Player_ReduceMashCount). Unless flag
+   0x200 is on, once the count is used up in piece 4, a character with more than 1 health breaks free (piece 5, told to
+   the other players' machines).
+   Out: 1 when it changed the piece, else 0.
+   How the games differ: File 1's step 15 check is service_struggle_table_006E78A0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568D50(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -276,8 +327,13 @@ s32 func_00568D50(DrawObjFull *o) {
     return 0;
 }
 
-/* At step 0 sets the actor's gauge unkCDD from a table by character and notes whether its health is 1.
-   File 2 only. */
+/* Action 5, step 18's control check (Struggle_RunStepF2): on the held step's first piece it loads the button-mash count
+   for the character from D_00729020 and notes (flag 0x200) whether it had only 1 health left. Nothing lowers the count
+   here. Out: 0.
+   How the games differ: File 1's step 18 check is init_action_five_metric_71b9f8.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568E70(DrawObjFull *o) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
        the original's beq-over-jump layout; an if gives a short branch. */
@@ -295,9 +351,16 @@ s32 func_00568E70(DrawObjFull *o) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1).
-   File 2 only. */
+/* Action 5, step 19's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 19.
+   Piece 0 loads the button-mash count (struggle) for the character from D_00729028, and flag 0x200 notes whether it had
+   only 1 health left; pieces 2 to 4 each lower the count as the player mashes (Player_ReduceMashCount). Unless flag
+   0x200 is on, once the count is used up in piece 4, a character with more than 1 health breaks free (piece 5, told to
+   the other players' machines).
+   Out: 1 when it changed the piece, else 0.
+   How the games differ: File 1's step 19 check is service_struggle_table_006E78B0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00568EF0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -328,9 +391,16 @@ s32 func_00568EF0(DrawObjFull *o) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1).
-   File 2 only. */
+/* Action 5, step 20's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 20.
+   Piece 0 loads the button-mash count (struggle) for the character from D_00729030, and flag 0x200 notes whether it had
+   only 1 health left; pieces 2 to 4 each lower the count as the player mashes (Player_ReduceMashCount). Unless flag
+   0x200 is on, once the count is used up in piece 4, a character with more than 1 health breaks free (piece 5, told to
+   the other players' machines).
+   Out: 1 when it changed the piece, else 0.
+   How the games differ: File 1's step 20 check is service_struggle_table_006E78B8.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00569010(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -361,10 +431,18 @@ s32 func_00569010(DrawObjFull *o) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1), and at step 6 back to the
-   standing action once both end bits of unkCE2 are set (returns 1).
-   File 2 only. */
+/* Action 5, step 5's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 5. Piece
+   0 loads the button-mash count (struggle) for the character from D_00729040, and flag 0x200 notes whether it had only
+   1 health left; pieces 2 to 4 each lower the count as the player mashes (Player_ReduceMashCount). Unless flag 0x200 is
+   on, once the count is used up in piece 4, a character with more than 1 health breaks free (piece 5, told to the other
+   players' machines).
+   In piece 6, once the animation passes its two end marks (motionPassed 0x80 and 0x40), the character cannot be hit for
+   1 second (30 frames at 30 a second) and is back to moving normally (action 1, step 0) at once.
+   Out: 1 when it changed the piece or ended the hold, else 0.
+   How the games differ: File 1's step 5 check is service_struggle_table_006E78C8.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00569130(DrawObjFull *o) {
     u8 flags;
 
@@ -409,9 +487,13 @@ s32 func_00569130(DrawObjFull *o) {
     return 0;
 }
 
-/* The button mashing of a held character: step 0 sets the count unkCDD from D_00729050 by character, steps 2 and 3 take
-   its presses off and, at 0, go on to step 0xA when it has more than 1 health left.
-   File 2 only. */
+/* Action 5, step 22's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 22.
+   Piece 0 loads the button-mash count for the character from D_00729050; pieces 2 and 3 each lower it. Once it is used
+   up there, a character with more than 1 health goes on to piece 10 (told to the other players' machines). Out: 0.
+   How the games differ: File 1 has no step 22 check.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00569450(DrawObjFull *t) {
     switch (t->act[2]) {
     case 0:
@@ -436,9 +518,16 @@ s32 func_00569450(DrawObjFull *t) {
     return 0;
 }
 
-/* Steps the gauge unkCDD of a struggling actor: set from a table by character at step 0, counted down at steps 2 to 4
-   (at 4, with the gauge empty and health above 1, on to step 5 and returns 1).
-   File 2 only. */
+/* Action 5, step 17's control check (Struggle_RunStepF2): runs once a frame while the character is held in step 17.
+   Piece 0 loads the button-mash count (struggle) for the character from D_00729058, and flag 0x200 notes whether it had
+   only 1 health left; pieces 2 to 4 each lower the count as the player mashes (Player_ReduceMashCount). Unless flag
+   0x200 is on, once the count is used up in piece 4, a character with more than 1 health breaks free (piece 5, told to
+   the other players' machines).
+   Out: 1 when it changed the piece, else 0.
+   How the games differ: File 1's step 17 check is service_struggle_table_006E78D8.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00569530(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

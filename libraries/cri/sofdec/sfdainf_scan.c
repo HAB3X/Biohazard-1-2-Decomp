@@ -10,8 +10,11 @@
 
 void sfuo_SetUoch(SfainfOut *out, int kind, void *sj, void *buf, int size);
 
-/* Sends one of a movie's extra outputs to a memory area the library supplies. In: the decoder; which output; its
-   kind; the area and its size. Out: 0, or an error for an invalid decoder record or when the stage has no input.
+/* Sends one of a movie's 3 extra outputs (`index`, 0 to 2) into a memory area the caller gives (`buf`, `size` bytes)
+   rather than a pipe. `kind` says what sort of data the output carries. Out: 0; error 0xFF000192 (part 0x00, the movie
+   decoder) for a decoder record that is not real or not in use; error 0xFF000602 when the extra-output stage has no
+   input area. Each error is recorded and given back. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFD_SetSystemUsrSj
@@ -36,9 +39,12 @@ int SFD_SetSystemUsrSj(SfdPly *hn, int index, int kind, void *buf, int size) {
     return 0;
 }
 
-/* Sends one of a movie's extra outputs to a pipe. The movie player uses it to collect a movie's tagged information.
-   In: the decoder; which output; its kind; the pipe. Out: 0, or an error for an invalid decoder record or when the
-   stage has no input.
+/* Sends one of a movie's 3 extra outputs (`index`, 0 to 2) into a pipe (`sj`). `kind` says what sort of data the output
+   carries. Out: 0; error 0xFF000191 (part 0x00, the movie decoder) for a decoder record that is not real or not in use;
+   error 0xFF000602 when the extra-output stage has no input area. Each error is recorded and given back.
+   MWSFTAG_SetAinfSj and MWSFTAG_ClearUsrSj call it when the movie player starts or stops collecting a movie's tagged
+   information.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdainf.c SFD_SetUsrSj

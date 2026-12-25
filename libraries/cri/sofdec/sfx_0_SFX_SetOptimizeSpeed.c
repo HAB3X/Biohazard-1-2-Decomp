@@ -7,6 +7,7 @@
 #include "cri/sud.h"
 
 /* Starts the part of the converter that reads the extra data stored with pictures.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the picture converter starts (SFX_Init).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetOptimizeSpeed (the same bytes as this function, under the donor's name)

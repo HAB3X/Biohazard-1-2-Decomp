@@ -426,6 +426,7 @@ int tmp_snssyn();
    (slots), and a small number worked out from the reading picks the slot to search. Each slot's entries are kept in
    order. The engine runs it during a conversion. In: `key`, `len`, the reading; `r`, where to put what was found.
    Out: 1 when found, 0 when not.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243E80
@@ -606,12 +607,15 @@ u8 pword[1536] = {
 extern s16 pwordmap[];       /* per first kana: the number of its group's first entry in pword */
 extern s16 pwordmap_next[];      /* the same list one place on: pwordmap_next[i] is the next group's first entry */
 void *srch_pword(u8 *key, int n, int *hit);
-/* Finds which ending the typed kana start with, in the engine's built-in table of endings (pword: particles and verb
-   endings, 4 bytes an entry: grammar class, form, where its kana are in pluswd, and a link).
-   The table is grouped by first kana; each group is searched from its last entry to its first. The engine runs it
-   during a conversion (fl_check). In: `key`, `n`, the typed kana and how many; `hit`, where to put how many kana
-   were compared at most. Out: the entry; 0 when none fits; -1 when the kana ran out part-way and henkan is converting
-   while the player types (HENKAN_AS_TYPED: more kana may still come).
+/* Finds which ending the typed kana start with, in the engine's built-in table of endings (pword: small words like
+   "wa" or "ni" and verb endings). Each entry is 4 bytes: its word kind (noun, verb and so on, as a number), which
+   spelling of that kind it is (a verb's past or plain ending, say), where its kana are in the list of ending kana
+   (pluswd), and a link to a longer ending that starts the same way.
+   The table is grouped by first kana; each group is searched from its last entry to its first. It runs while the
+   player turns typed kana into kanji: henkan (the conversion) calls it through fl_check. In: `key`, `n`, the typed
+   kana and how many; `hit`, where to put how many kana were compared at most. Out: the entry; 0 when none fits; -1
+   when the kana ran out part-way and the game converts as the player types (HENKAN_AS_TYPED: more kana may come).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *srch_pword(u8 *key, int n, int *hit) {
@@ -818,8 +822,10 @@ int get_kouhostr(u8 *a, u8 *b);
 int syn_2to3(int n);
 
 /* Puts a clause into a list that is kept in order of length, longest first, so the engine tries long clauses first.
+   hchar_addbsmem uses it each time the player converts.
    (A clause is one chunk of a sentence that is converted as a unit: a word with its endings.) MH1's name: "ins" is
    insert, "bsmem" a clause record. In: `list`, the list; `n`, the clause. Out: the list's first entry.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static BS *ins_bsmem(BS *list, BS *n)
@@ -847,11 +853,14 @@ static BS *ins_bsmem(BS *list, BS *n)
     return list;
 }
 
-/* Works out how far the clause at `pos` should stretch when it is joined with the clauses after it that found no word
-   (henkan, step 3). It walks clause by clause from `pos` towards `end` while each clause has no list of its own or
-   only the stand-in class CLS_KANJI. MH1's name: "concat" is join, "bslen" a clause length. Out: the joined length,
-   plus the next clause's length when the walk stopped at a real clause before `end` (that clause is swallowed too);
-   -1 when a place has no clause length yet.
+/* Works out how far the clause at `pos` should stretch when it is joined with the clauses after it that found no word.
+   The third step of henkan (the conversion of typed kana into kanji) uses it each time the player converts. It walks
+   clause by clause from `pos` towards `end` while each clause has no list of choices of its own or only the stand-in
+   kind CLS_KANJI (the kind given to a clause no dictionary word fits). MH1's name: "concat" is join, "bslen" a clause
+   length. Out: 0 when the first clause is a real one (nothing to join); the joined length when the walk reached
+   `end`; the joined length plus the next clause's length when the walk stopped at a real clause before `end` (that
+   clause is swallowed too); -1 when a place has no clause length yet.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int concat_bslen(int pos, int end)
@@ -881,9 +890,11 @@ int concat_bslen(int pos, int end)
     return n + c;
 }
 
-/* Finds the endings that can start at each typed kana from `pos` to `end` (srch_pword) and keeps the answer with
-   that kana, so pword_list can use it later. Kana already looked up are skipped. It is the first step of henkan.
-   It stops early when the search says more kana must be typed first.
+/* Finds the endings that can start at each typed kana from `pos` to `end` (srch_pword, the search of the table of
+   endings) and keeps the answer with that kana, so pword_list (which lists the endings found) can use it later. Kana
+   already looked up are skipped. It is the first step of henkan, the conversion of typed kana into kanji, so it runs
+   each time the player converts. It stops early when the search says more kana must be typed first.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void fl_check(int pos, int end)
@@ -913,17 +924,19 @@ void fl_check(int pos, int end)
 }
 
 /* Finds the words that could start at one place in the typed text, and files them with that place (hchar[pos].ch),
-   for henkan to build clauses from. Runs of digits, letters, symbols and already-converted text each count as one
-   ready-made word; kana are looked up in the dictionary at every possible length.
+   for henkan (the conversion of typed kana into kanji) to build clauses from. It runs each time the player converts.
+   Runs of digits, letters, symbols and already-converted text each count as one ready-made word; kana are looked up
+   in the dictionary at every possible length. Each ready-made word gets a word kind: CLS_NUMBER for digits,
+   CLS_PLAIN for letters, brackets and katakana, CLS_SYMBOL for a symbol, CLS_KANJI for converted text ending in a
+   kanji.
    In: `pos`, the place; `end`, where the typed text ends. Out: 1 when words were filed; 0 when nothing can be decided
-   yet (while the player types, HENKAN_AS_TYPED, a run that reaches the end may still grow); -1 when the dictionary has
-   nothing for these kana.
+   yet (in the conversion that runs as the player types, HENKAN_AS_TYPED, a run that reaches the end may still grow);
+   -1 when the dictionary has nothing for these kana.
    Step map: 1 what kind of character starts here; 2 ready-made words; 3 the first dictionary look-up; 4 look-ups at
    every shorter length.
-   match: a note for programmers on spelling that only rebuilds the game's code this way. The first byte is kept in a
-   plain `char` (c) and read again as unsigned for the 0xA0 test; kind and cls are bytes, as add_dummy_chmem takes
-   one; the dictionary's answers 0 to -3 are listed beside default (the original's switch covers -3 to 2); the counts
-   are n (unsigned: digit and letter runs), i (kana runs) and e (the reading's length, then the count down).
+   Code note: the sizes of some working values and the order the dictionary's answers are listed in are chosen only so
+   the code rebuilds the game's exact bytes; the game works the same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c ch_check
@@ -1101,6 +1114,7 @@ loop:
 /* Files every clause of a list with one place in the typed text (hchar[i].bs), keeping that place's list in order of
    length, longest first. bs_check runs it once for each word found at the place. In: `i`, the place; `n`, the
    clauses.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void hchar_addbsmem(s32 i, BS *n) {
@@ -1117,10 +1131,12 @@ void hchar_addbsmem(s32 i, BS *n) {
 
 int muhenkan(int pos, int end);
 
-/* Builds the list of clauses that could start at one place in the typed text (hchar[pos].bs), for henkan to choose
-   from: one set from each word found there, and one from the text left as it is. In: `pos`, the place; `end`, where
-   the text ends. Out: 1 when the list is built; 0 when it had to be thrown away because the endings after a word are
-   not known yet (more typing needed); -1 when memory ran out.
+/* Builds the list of clauses that could start at one place in the typed text (hchar[pos].bs), for henkan (the
+   conversion of typed kana into kanji, which runs each time the player converts) to choose from: one set from each word
+   found there, and one from the text left as it is. In: `pos`, the place; `end`, where the text ends. Out: 1 when the
+   list is built; 0 when it had to be thrown away because the endings after a word are not known yet (more typing
+   needed); -1 when memory ran out.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c bs_check
@@ -1164,8 +1180,8 @@ int bs_check(int pos, int end)
     if (r2 != 0) {
         hchar_addbsmem(pos, r2);
     }
-    /* Step 3. No clause at all: make one stand-in clause (class CLS_KANJI) covering the characters up to the next
-       place where a clause can start (muhenkan: "no conversion"). */
+    /* Step 3. No clause at all: make one stand-in clause (kind CLS_KANJI, the kind for a clause no word fits) covering
+       the characters up to the next place where a clause can start (muhenkan: "no conversion"). */
     if (h->bs == 0) {
         if ((b = alloc_bsmem()) == 0) {
             return -1;
@@ -1184,10 +1200,12 @@ int bs_check(int pos, int end)
 }
 
 /* Scores how well two neighbouring clauses go together when one of them is a joining word, for choosing between
-   possible conversions. setu_point runs it for each pair of clauses henkan weighs. A bonus of 15 or 20 (0xF and 0x14
+   possible conversions. setu_point (the scoring of a clause pair) runs it for each pair of clauses the conversion
+   weighs, each time the player converts. A bonus of 15 or 20 (0xF and 0x14
    below) is given when the other clause's grammar class suits the joining word's form. In: `a`, the joining word's
    form (0 to 8); `b`, the other clause's grammar class; `c`, its form, or 0xFF for none; `base`, the score so far;
    `extra`, an amount added only with a bonus. Out: `base` with no bonus, otherwise base + bonus + extra.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c setu_match
@@ -1263,9 +1281,12 @@ int extra;
     return extra + (base + r);
 }
 
-/* Adds a word to the typing engine's user dictionary, or updates the entry when its reading is already there. In: `w`,
+/* Adds a word to the typing engine's user dictionary, or updates the entry when its reading is already there. It runs
+   when the typing engine is asked to add a word (api_touroku, requests 30 and 31,
+   which the game never sends). In: `w`,
    the word and its reading. Out: 3 when stored; -3 when no dictionary is open; -6 when it was opened read-only (open
    mode 0x8000: it can be read but not changed); -5 when the dictionary page has no room left.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c dic_touroku
@@ -1318,8 +1339,8 @@ int dic_touroku(WD *w)
     if ((u32)(base + 0x3FE - need) < (u32)end) {
         return -5;
     }
-    /* Step 5. A new reading: open a gap and write a new entry; a short reading is also noted in a quick index. A known
-       reading: make room after it and update the entry, marking it as the most recently used. */
+    /* Step 5. A new reading: open a gap and write a new entry; a reading under 3 kana is also noted in a quick index. A
+       known reading: make room after it and update the entry, marking it as the most recently used. */
     if (isnew != 0) {
         shiftpage(e, end + 2, need);
         set_record(e, need, w, 0);
@@ -1336,10 +1357,12 @@ int dic_touroku(WD *w)
     return 3;
 }
 
-/* Packs one character of the text shown while typing into one or two display codes (16-bit numbers the typing screen
-   draws from). Each code holds the character, or half of it, with marks in its upper part: `kind` (how the character
-   is drawn, such as plain or highlighted) and a width mark. In: `out`, where to write; `c`, the character; `kind`.
+/* Packs one character of the text shown while typing into one or two display codes (numbers from 0 to 0xFFFF that
+   the typing screen draws from). It runs each time the typed line is redrawn (roman_makedisp, sstrtom). Each code holds
+   the character, or half of it, with marks in its upper part: `kind` (how the character is drawn, such as plain or
+   highlighted) and a width mark. In: `out`, where to write; `c`, the character; `kind`.
    Out: how many codes were written.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int setmean(u16 *out, u16 c, int kind) {
@@ -1382,9 +1405,10 @@ int setmean(u16 *out, u16 c, int kind) {
    reused, into free space in the current page, and makes the list's index point at the new copy. The engine runs it
    while it makes room in the list. In: `off`, the entry's place (its page number times 4,096 plus its place in the
    page).
-   match: a note for programmers on spelling that only rebuilds the game's code this way. The page number is set
-   inside the first test, so temp_page is read before the shift; pg is an int cut to 16 bits at both assignments, and
-   the local variables are declared in the original's order.
+   It runs when the engine learns a confirmed word (dic_learn) and needs room.
+   Code note: the order of the steps that work out the page number is chosen only so the code rebuilds the game's
+   exact bytes; the game works the same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c shift_temp
@@ -1426,8 +1450,11 @@ void shift_temp(s32 off)
 int ask_jis2sjis(u16 c);
 
 /* Turns a character's number in the Japanese standard table (JIS: a row and a cell, each 0x21 to 0x7E) into the
-   two-byte code used in the game's text (Shift-JIS), for the typed text shown on screen. In: `c`, the JIS number.
+   two-byte code used in the game's text (Shift-JIS), for the typed text shown on screen. (A byte is one
+   number from 0 to 0xFF; a JIS or Shift-JIS character takes two.) It runs as the typed kana are turned into text
+   (trans_roman, api_Rstrconv, meantosjis). In: `c`, the JIS number.
    Out: the Shift-JIS code, or 0 when `c` is outside the table.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ask_jis2sjis(u16 c)
@@ -1452,7 +1479,7 @@ int ask_jis2sjis(u16 c)
     /* Step 2. Shift-JIS packs two JIS rows into one first byte: odd rows use the lower half of the second byte's
        range, even rows the upper half. */
     a = lo + 0x1F;
-    /* match: the second (u8) is needed for the game's code. */
+    /* Code note: the row number is cut to one byte a second time only so the code rebuilds the game's exact bytes. */
     if ((u8)hi & 1) {
         b = hi >> 1;
     } else {
@@ -1474,8 +1501,9 @@ int ask_jis2sjis(u16 c)
 }
 
 /* Teaches the dictionary from a clause the player has just confirmed, so that the same choice comes first next time.
-   In: `pos`, `len`, where the clause is in the typed text; `kh`, the choice made; `list`, the other clauses that were
-   on offer.
+   It runs when the player confirms a word (wd_learn). In: `pos`, `len`, where the clause is in the typed text; `kh`,
+   the choice made; `list`, the other clauses that were on offer.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c kh_learn
@@ -1489,9 +1517,9 @@ void kh_learn(int pos, int len, KH *kh, BS *list)
 
     /* Step 1. Find the dictionary word behind the choice. The test is for a choice of typed text with no word (place
        0xFFFF), which step 3 would learn as a new word.
-       @bug: place is a 16-bit value from 0 to 0xFFFF, so it is never -1: the test always fails (the game's code
-       compares the loaded value with -1 too). A choice with no word therefore returns here, and step 3's dic_newlearn
-       is never reached: the engine never learns typed text as a new word. */
+       @bug: place is stored as a number from 0 to 0xFFFF (65,535), so it is never -1: the test always fails (the game's
+       code compares the loaded value with -1 too). A choice with no word therefore returns here, and step 3's
+       dic_newlearn is never reached: the engine never learns typed text as a new word. */
     if (kh->place == -1) {
         pw = 0;
     } else {
@@ -1500,8 +1528,8 @@ void kh_learn(int pos, int len, KH *kh, BS *list)
             return;
         }
     }
-    /* Step 2. Collect the dictionary numbers (each word's id) of the words that were on offer, skipping a number
-       that repeats the one just before it. */
+    /* Step 2. Collect the dictionary numbers (the number each word has in the dictionary, its id) of the words that
+       were on offer, skipping a number that repeats the one just before it. */
     out = wdsbuf;
     if (list == 0 || list == (BS *)-1) {
         if (pw != 0) {
@@ -1535,8 +1563,9 @@ void kh_learn(int pos, int len, KH *kh, BS *list)
    where to put the longest word found. Out: 1 when a word was found (its length and the longest partial match go in
    `r`); 2 when a learned word is exactly the typed kana, or the typed kana are only the start of a longer one, so the
    caller waits for more typing; 0 when nothing fits.
-   match: a note for programmers on spelling that only rebuilds the game's code this way. The function is written in
-   the old style, with the parameter types listed after the brackets, so `len` arrives as the caller left it.
+   Code note: it is written in C's oldest style only so the code rebuilds the game's exact bytes; the game works the
+   same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c tmp_snssyn
@@ -1559,7 +1588,7 @@ SRCH *r;
     r->partial = 0;
     r->len = 0;
     /* Step 1. Start at the slot for these kana: one of the 80 short lists of the list's index, picked by a number
-       worked out from the kana (hashfunc). */
+       worked out from the kana (hashfunc, which turns the kana into a slot number). */
     n = hash_tab[hashfunc(key)];
     /* Step 2. Walk the slot's entries, keeping the longest partial match and the longest whole word that the kana
        begin with. */
@@ -1602,6 +1631,7 @@ SRCH *r;
    half-width (3: the narrow forms), full-width (4: the square forms), the keys as typed in full-width letters (5) or
    as plain letters (6). The typing screen uses it for the "show it another way" keys. In: `out`, where to write the
    text (in the game's Shift-JIS code, with a 0 byte at the end); `start`, `cnt`, which kana; `mode`.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c trans_roman
@@ -1654,10 +1684,11 @@ void trans_roman(u8 *out, int start, int cnt, int mode) {
     prev = 0;
     for (; kana < last; kana++) {
         code = kana->ch;
-        /* Mode 1, hiragana. A voicing mark typed after a kana that can take it (0xDE, the half-width dakuten that turns
-           "ka" into "ga"; 0xDF, the handakuten that turns "ha" into "pa") is joined to that kana; "u" (JIS 0x2426)
-           with a dakuten becomes "vu" (0x2474). Half-width kana are widened; katakana (JIS row 0x25) become hiragana
-           (row 0x24). */
+        /* Mode 1, hiragana. A voicing mark typed after a kana that can take it (the two small marks that turn "ka" into
+           "ga" and "ha" into "pa") is joined to that kana, and "u" with the mark becomes "vu". Half-width kana are
+           widened, and katakana become hiragana. (The JIS table keeps hiragana in its row 0x24 and katakana in row
+           0x25, in the same order, so changing the row number swaps one for the other; the mark adds 1 or 2 to the
+           kana's number.) */
         if (mode == 1) {
             if ((code & 0xFF00) == 0) {
                 if (code == 0xDE && can_daku(prev)) {
@@ -1677,8 +1708,7 @@ void trans_roman(u8 *out, int start, int cnt, int mode) {
             if ((code & 0xFF00) == 0x2500) {
                 code &= 0x24FF;
             }
-        /* Mode 2, katakana: the same, with katakana "u" (0x2526) and "vu" (0x2574), ending with hiragana (row 0x24)
-           turned into katakana (row 0x25). */
+        /* Mode 2, katakana: the same, with katakana "u" and "vu", ending with hiragana turned into katakana. */
         } else if (mode == 2) {
             if ((code & 0xFF00) == 0) {
                 if (code == 0xDE && can_daku(prev)) {
@@ -1724,9 +1754,11 @@ void trans_roman(u8 *out, int start, int cnt, int mode) {
 
 /* Builds the display codes for a stretch of the typed text, for drawing on the typing screen. Kana already formed come
    from the kana list; the letters still being typed (not yet a whole kana) are slotted in at the place where typing is
-   going on. (A display code is a 16-bit number the typing screen draws from: see setmean.) In: `pos`, `n`, the
+   going on. (A display code is a number from 0 to 0xFFFF that the typing screen draws from: see setmean.) It runs each
+   time the typed line is redrawn (kouho_makedisp). In: `pos`, `n`, the
    stretch; `buf`, where to write; `flag`, 1 to highlight the character under the cursor, 0 not to. Out: how many codes
    were written. Drawing kinds handed to setmean: 4 for typed text, 8 for the highlighted character.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c roman_makedisp
@@ -1794,12 +1826,16 @@ u8 *getrda1(u16 *a, u16 *b);
 
 /* Turns the Latin letters at the start of what the player typed into kana: "ka" becomes one kana, "kya" two. Japanese
    is typed on a Western keyboard this way. In: `src`, `n`, the letters typed and how many; `out`, where to put the
-   kana; `cnt`, where to put how many kana (1 or 2). Out: how many letters were used up; 0 when more letters are
-   needed; -1 when the first letter is a consonant that can stand alone ("n") and nothing follows yet; -2 when the
-   letters cannot form a kana.
-   Letter kinds (rmtype, a table of 256 bytes, one per letter code; the low four bits are the kind): 1 to 5, the five
-   vowels a, i, u, e, o (kind - 1 picks the kana within a row); 6 to 9, signs and digits, which become their full-width
-   forms when typed first; 0xA to 0xF, consonants, 0xC being "n".
+   kana; `cnt`, where to put how many kana (1 or 2). It runs as the player types, each time the typed letters are
+   turned into kana (api_Rstrconv). Out: how many letters were used up; 0 when more letters are needed; -1 when only
+   one letter was typed and it already makes a kana by itself: "n" (kind 0xC), or a letter of kind 0xA or 0xB, which
+   may still take a voicing mark. That kana is already in `out`, with a count of 1. -2 when the letters cannot form a
+   kana.
+   Letter kinds come from rmtype, a table with one entry for each of the 256 one-byte characters; the last hex digit
+   of an entry is the kind: 1 to 5, the five vowels a, i, u, e, o (kind - 1 picks the kana within a row); 6 to 9,
+   signs and digits (6 and 7 are the two voicing marks), which become their full-width forms when typed first; 0xA
+   and 0xB, letters that can take a voicing mark (0xB the round one too); 0xC, "n"; 0xD to 0xF, other consonants.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c to_roman
@@ -1822,7 +1858,7 @@ int to_roman(u16 *src, int n, u16 *out, int *cnt)
     if (kind < 0xA) {
         if (kind < 6) {
             p = src;
-            e = D_005E6C91;
+            e = D_005E6C91; /* the vowels' row of the table of kana */
             goto got;
         }
         if (kind <= 8 || roman_japan == 0) {
@@ -1832,7 +1868,8 @@ int to_roman(u16 *src, int n, u16 *out, int *cnt)
         }
         return 1;
     }
-    /* A consonant. Some consonants can stand alone ("n") or take a voicing mark; note which. */
+    /* A letter of kind 0xA to 0xC already makes a kana: note which sort in v (1 "n", 2 takes the voicing mark, 3
+       takes both marks). Kinds 0xD to 0xF make nothing yet (v stays 0). */
     v = 0;
     if (kind < 0xD) {
         if (kind == 0xC) {
@@ -1846,8 +1883,8 @@ int to_roman(u16 *src, int n, u16 *out, int *cnt)
             }
         }
     }
-    /* Only one letter typed so far. A plain consonant answers 0: wait for more. A consonant that can stand alone
-       answers -1; the caller then deals with it by itself. */
+    /* Only one letter typed so far. Kinds 0xD to 0xF answer 0: wait for more. Kinds 0xA to 0xC answer -1: the kana
+       written above stands for now, and the caller writes it. */
     if (n == 1) {
         return -(v != 0);
     }
@@ -1921,13 +1958,14 @@ got:
     }
 }
 
-/* Asks the main dictionary whether any word starts with the typed kana. In: `key`, `len`, the kana (they may be
+/* Asks the main dictionary whether any word starts with the typed kana. dic_snssyn runs it, beside the search of the
+   words picked lately, each time the player converts. In: `key`, `len`, the kana (they may be
    shortened here); `r`, where to put the longest word found. Out: 1 when a word was found; 2 when the caller should
    wait for more typing (the dictionary page for the kana cannot be settled yet, a word is exactly the typed kana, or
    the kana are only the start of a longer word); 0 when nothing fits.
-   match: a note for programmers on spelling that only rebuilds the game's code this way. The function is written in
-   the old style, with the parameter types listed after the brackets, so `len` arrives as the caller left it; the
-   "found" step is written after the retry step.
+   Code note: it is written in C's oldest style, with the "found" step after the retry step, only so the code rebuilds
+   the game's exact bytes; the game works the same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c main_snssyn
@@ -2008,12 +2046,13 @@ SRCH *r;
     }
 }
 
-/* Lists the word endings (particles, verb endings and the like) that can follow a word at one place in the typed text,
-   for make_bsmem to build clauses from. An ending can itself be followed by more endings, so for each one it runs
-   itself again at the place after it, which builds chains of endings. In: `pos`, the place; `end`, where the text
-   ends; `cls`, `form`, the grammar class and form of what comes before (0 for nothing). Out: a list of chains, each
-   with its total length and grammar class; 0 for none; (PWM *)-1, a mark that is not a real list, when more typing is
-   needed to decide.
+/* Lists the word endings (small words like "wa" or "ni", verb endings and the like) that can follow a word at one
+   place in the typed text, for make_bsmem to build clauses from. It runs each time the player converts. An ending can
+   itself be followed by more endings, so for each one it runs itself again at the place after it, which builds chains
+   of endings. In: `pos`, the place; `end`, where the text ends; `cls`, `form`, the word kind and spelling of what comes
+   before (0 for nothing). Out: a list of chains, each with its total length and word kind; 0 for none; -1 (a mark, not
+   a real list) when more typing is needed to decide.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c pword_list
@@ -2041,7 +2080,7 @@ PWM *pword_list(int pos, int end, int cls, int form) {
     if (e == (u8 *)-1) {
         return (PWM *)-1;
     }
-    /* Step 3. A punctuation mark can close a clause by itself; its chain gets class CLS_END (the sentence ends). */
+    /* Step 3. A punctuation mark can close a clause by itself; its chain gets the kind CLS_END (the sentence ends). */
     if (e == 0 && is_kuten(kana_ustr[pos]) != 0) {
         if ((cls & 0xFF) == 0 || setu_end(cls, form) != 0) {
             n = alloc_pwmem();
@@ -2057,9 +2096,9 @@ PWM *pword_list(int pos, int end, int cls, int form) {
         }
     }
     /* Step 4. Each ending that can close a clause, and can follow what came before, goes on the list, unless the next
-       character is one that cannot start a clause. Each entry e of the ending table holds e[0], its grammar class;
-       e[1], its form; e[2], where its length is kept in pluswd; e[3], how many entries back the next one to try sits
-       (0: the last). */
+       character is one that cannot start a clause. Each entry of the ending table holds four numbers: its word kind;
+       its spelling; where its length is kept in the list of ending kana (pluswd); how many entries back the
+       next one to try sits (0: the last). */
     while (e != 0) {
         if (setu_end(e[0], e[1]) != 0) {
             if ((cls & 0xFF) == 0 || goku_connect(cls, form, e[0]) != 0) {
@@ -2122,6 +2161,7 @@ PWM *pword_list(int pos, int end, int cls, int form) {
    clause at the cursor longer or shorter (HENKAN_FIRST_LEN).
    In: `start`, `end`, the stretch of typed text; `mode`, how to convert (the HENKAN_ values in ime_types.h); `pref`,
    the given length of the first clause (-1 for none).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c henkan
@@ -2138,10 +2178,11 @@ void henkan(int start, int end, int mode, int pref) {
     s8 *mark;
 
     henkan_mode = mode;
-    /* Step 1. Throw away earlier results for this stretch that no longer hold. */
+    /* Step 1. Look up the endings that can start at each kana of this stretch not looked up yet (fl_check). */
     fl_check(start, end);
-    /* While the player types (HENKAN_AS_TYPED) with the "all at once" switch on (ikkatsu_mode), the clause-by-clause
-       work below is skipped altogether. */
+    /* When this is the conversion that runs as the player types (HENKAN_AS_TYPED) and the engine's "all at once"
+       setting is on (ikkatsu_mode not 0; "ikkatsu" is Japanese for "all at once"), the clause-by-clause work below
+       is skipped altogether. */
     if (henkan_mode != HENKAN_AS_TYPED || ikkatsu_mode == 0) {
         mark = &hchar[start].settled;
         pos = start;
@@ -2228,8 +2269,8 @@ prefer:
                 if (len == own) {
                     first->settled = 1;
                 } else {
-                    /* Joining: throw away the swallowed clauses' data and make one plain clause of the joined
-                       length. */
+                    /* Joining: throw away the swallowed clauses' lists of clause choices and kanji candidates, and
+                       make one plain clause of the joined length. */
                     while (own < len) {
                         if (h->bs != (BS *)-1) {
                             free_bsmemlist(h->bs);

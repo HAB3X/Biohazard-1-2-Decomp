@@ -7,7 +7,9 @@
 
 extern int sfply_reset_flg;
 
-/* Says whether a decoder is being rebuilt for its next movie right now.
+/* Says whether a decoder is being rebuilt for its next movie right now: 1 while it is. The sound and picture stages ask
+   it when they are made or freed, so a rebuild keeps what it can.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_GetResetFlg

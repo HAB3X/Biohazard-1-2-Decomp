@@ -44,6 +44,7 @@ int dic_getallwd();
    ending it takes) for one with the same class and form as a new record. If there is one, it keeps the higher of the
    two "recently used" values. set_synref runs it so each class is listed once. In: `p`, the list's start; `e`, the
    new record, which sits at the list's end. Out: 1 when found, 0 when not.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002409B0
@@ -61,7 +62,9 @@ int exist_synref(SYN *p, SYN *e) {
 
 /* Steps over a word's text in a dictionary entry to the start of the next word. The text is two bytes a character
    (see setkbuf) and no character starts with a byte below 0x39, so the first such byte starts the next word (its
-   grammar class). In: `p`, the place; `end`, the entry's end. Out: the next word's start.
+   grammar class). In: `p`, the place; `end`, the entry's end. Out: the next word's start. The engine uses it
+   whenever it walks an entry's words: to fetch, learn, clear or delete them.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 u8 *next_wd(u8 *p, u8 *end) {
@@ -77,6 +80,7 @@ u8 *next_wd(u8 *p, u8 *end) {
 /* Looks a reading (the kana typed for a word) up in the main dictionary, during a conversion. In: `key`, the reading;
    `len0`, how many kana; `r`, where to put what was found (the page, the entry's place in it, the entry). Out: 1 when
    found, 0 when not.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240BC0
@@ -128,7 +132,9 @@ int dic_get1wd(s64 id, int a, int b, u8 *out);
    out if it beats the best so far. An entry holds one reading and every word (kanji) for it. In: `ent`, the entry;
    `a`, `b`, the grammar class and form wanted; `best`, the best "recently used" value so far, updated; `out`, where to
    put the word; `tag`, 0 for the main dictionary or 0x8000 for the short-term list (the words the player picked
-   lately), added to the word's place so the candidate knows where it came from.
+   lately), added to the word's place so the candidate knows where it came from. dic_get1wd runs it while the engine
+   builds the list of kanji choices for a clause.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240E60
@@ -169,9 +175,11 @@ void get1wd(u8 *ent, int a, int b, int *best, int out, int tag) {
     }
 }
 
-/* Fills in one fetched word from a word in a dictionary entry, for create_kouho to make a candidate from: bytes 0 and
-   1, its place in the entry with `tag` added (see get1wd); 2 and 3, its "recently used" value; 4, a 0; from 5, its
-   text. In: `w0`, where to write; `rec`, the word in the entry; `end`, the entry's end; `tag`, its place and source.
+/* Fills in one fetched word from a word in a dictionary entry, for create_kouho (which makes the kanji choices shown to
+   the player) to make a candidate from: bytes 0 and 1, its place in the entry with `tag` added (see get1wd); 2 and 3,
+   its "recently used" value; 4, a 0; from 5, its text. In: `w0`, where to write; `rec`, the word in the entry; `end`,
+   the entry's end; `tag`, its place and source.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240FB0
@@ -198,6 +206,7 @@ int dic_getallwd(s64 id, int a, int b, int buf, int *out);
    through. The list is kept in order, most recently used first. In: `ent`, the entry; `a`, `b`, the grammar class and
    form wanted; `cnt`, `pos`, the count and size of the list so far, updated; `buf`, the list; `tag`, 0 for the main
    dictionary or 0x8000 for the short-term list (see get1wd).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241100
@@ -241,7 +250,8 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag) {
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
 
 /* Rounds a place in memory up to an even one. The fetched words in the list start at even places, so each word's
-   two-byte numbers can be read in one go.
+   two-byte numbers can be read in one go. ins_wds uses it each time it makes room for a word.
+   Name: worked out from what it does (a small helper the compiler builds into ins_wds, so no symbol list has it).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static inline u8 *EvenAddress(u8 *p) {
@@ -252,8 +262,10 @@ static inline u8 *EvenAddress(u8 *p) {
 }
 
 /* Makes room in the list of fetched words at the place a new word belongs, by moving the words after it along, so the
-   list stays in order, most recently used first. In: `p`, the list; `rt`, the new word's "recently used" value (the
-   same variable is used later to move the bytes); `len`, how much room; `total`, the list's size. Out: the room made.
+   list stays in order, most recently used first. In: `p`, the list; `rt`, where the new word's "recently used" value is
+   kept (the code also reuses this name while it moves the bytes); `len`, how much room; `total`, the list's size. Out:
+   the room made.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002415A0
@@ -288,8 +300,10 @@ int dic_learn(u64 id, int code, u64 *list, int n);
 void clear_rtime(u8 *ent);
 
 /* Clears the "recently used" marks of the words in a list of dictionary entries, in the main dictionary and the
-   short-term list alike, so old choices stop being preferred. dic_newlearn runs it when the values reach 255. In:
-   `list`, the entries' numbers (see set_entid_tab); `n`, how many.
+   short-term list alike, so old choices stop being preferred. dic_learn and dic_newlearn run it when the values reach
+   255, and dic_learn also runs it when a number's setting is learned. In: `list`, the entries' numbers (see
+   set_entid_tab); `n`, how many.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241630
@@ -321,7 +335,9 @@ int max_rtime(u8 *ent);
 u8 *next_wd(u8 *, u8 *);
 
 /* Gives the highest "recently used" value among the words of a dictionary entry. A word given a higher value than this
-   becomes the entry's first choice. In: `p`, the entry. Out: the value (0 to 254).
+   becomes the entry's first choice. In: `p`, the entry. Out: the value (0 to 254). dic_touroku runs it when it adds a
+   word to the user dictionary.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 max_rtime(u8 *p) {

@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00B9D700.c */
 /* netdnas: reads one DER object from a BIO into a growing buffer, then hands the bytes to the given decoder. PAL
    ASN1_d2i_bio, adapted from SSLeay 0.9.1b, crypto/asn1/a_d2i_fp.c. See THIRD_PARTY.md.
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -72,8 +73,11 @@ extern unsigned long func_006E3A58(void);                   /* ERR_peek_error */
 extern unsigned long func_006E3A28(void);                   /* ERR_get_error */
 
 /* Reads a whole packed record from a data channel: gathers the bytes into memory (reading on until the item's stated
-   length is in), then hands them to the given unpacking function. Out: the unpacked record, or 0 on failure.
-   likely: ASN1_d2i_bio (high; same instructions as nethttp's ASN1_d2i_bio; name held: already a symbol of the game)
+   length is in), then hands them to the given unpacking function. The first function it is given (create) is not used.
+   Out: the unpacked record, or 0 on failure. SSL-C's ASN1_d2i_bio: the disc check's list of names it shares with the
+   secure web program (netdnas.lib.txt) gives ASN1_d2i_bio this address. That list already holds the name, so the C
+   keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D700.c func_00B9D700

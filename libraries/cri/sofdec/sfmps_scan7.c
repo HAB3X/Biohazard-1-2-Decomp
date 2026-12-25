@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Switches off sound or pictures that none of the file's own headers announce, once the other of the two is ready.
+/* Switches off sound or pictures that none of the file's own headers announce, once the other of the two is ready:
+   sound is switched off when stage 6, the picture output, is ready; pictures when stage 7, the sound output, is.
+   Runs over and over while a movie gets ready (sfmps_ProcPrep).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c sfmps_AdjustAvPlay

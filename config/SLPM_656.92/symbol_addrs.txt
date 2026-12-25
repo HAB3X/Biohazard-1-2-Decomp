@@ -514,8 +514,8 @@ SFX_CnvFrmZ24 = 0x0017BDE0; // type:func
 SFX_CnvFrmZ32 = 0x0017BE00; // type:func
 // src: CFE-SYM exact
 SFX_GetCnvTable = 0x0017CF98; // type:func
-// src: MMX-SYM identical code (f1 main 0017D030, f2 main 0017CFB0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name SFXSET_GetTblPtn
-AHXSJD_GetTrapDtLen = 0x0017CFB0; // type:func
+// src: BEHAVIOUR the getter that pairs with SFXSET_SetTblPtn (it reads the tblPtn word that one stores); MMX-SYM names the identical 8 bytes AHXSJD_GetTrapDtLen, a sound decoder's function, not used (lead ruling rp-A13)
+SFXSET_GetTblPtn = 0x0017CFB0; // type:func
 // src: CFE-SYM exact
 SFX_GetProgOut = 0x0017D148; // type:func
 // src: CFE-SYM exact
@@ -1259,3 +1259,5 @@ sceDevVu0PutDBit = 0x00101F00; // type:func
 sceDevVu0PutTBit = 0x00101F30; // type:func
 // src: BEHAVIOUR (File 1's name for the same function: stops a movie file reader with ADXSTM_Stop, then ADXSTM_ReleaseFile)
 MWSTM_Stop = 0x001643C0; // type:func
+// src: TWIN File 1's PS2RNA_ClearBuf (obj_0015E830.gcc_g8.c): the same code, and it prints "PS2RNA_ClearBuf: not implemented"
+PS2RNA_ClearBuf = 0x0013E920; // type:func

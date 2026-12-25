@@ -161,6 +161,7 @@ void Browser_RunLobbyStep(void) {
 /* Page step 0: asks for the page. For a KDDI account page, posts the login to it when the account is kept
    (gBrowserKeepAccount 1 or 2); any other page is asked for by its address. Then moves to the step that waits for the
    page (To_BodyMain_RcvSrc).
+   Runs for one frame when the lobby's browser opens a page (gBrowserLobbySteps lists the steps).
    Name: worked out from what it does.
 
    How the games differ: File 2 also marks that it is waiting for an answer (gBrowserAwaitingAnswer).
@@ -191,6 +192,7 @@ void Page_RequestStep(void) {
 
 /* Page step 2: reads the page that came (its HTML, the text that describes a web page) and marks whether its address is
    one of the disc's or the game's own index pages. Then moves on to the next step.
+   Runs for one frame once the page has come.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -249,6 +251,7 @@ void run_shown_page(void) {
 /* End step 0, when the browser closes: marks every box around the page (background, page, status line, scroll bars,
    menu, keyboard, message box, pointer) to close, draws the frame's fade when the browser is not in its first mode, and
    moves to end step 1.
+   Runs for one frame when the player closes the browser.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

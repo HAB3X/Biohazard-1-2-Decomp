@@ -11,6 +11,7 @@
 extern int sfxcnv_forcesplit;
 
 /* Sets the "always handle the two half-images apart" switch.
+   Name: from Digimon World 4's decomp. Nothing in the game calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetForceSplit

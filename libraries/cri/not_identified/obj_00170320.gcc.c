@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* Gives a movie's picture width and height, from the movie's main header. In: `mpv`, the picture decoder; `width`,
-   `height`, where to put them.
+/* Gives two counts the picture decoder keeps, 24 and 28 bytes into its sequence record. CRI's name says they are DCT
+   counts (DCT is the sum that packs each 8 by 8 dot block of a picture); our C calls them width and height, which is
+   not proven. Runs while a movie plays, after each picture is decoded (sfmpv_DecodeFrm, which keeps them in two spare
+   places of its decode record). In: `mpv`, the picture decoder; `width`, `height`, where to put them.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -19,8 +21,8 @@ void MPV_GetDctCnt(MpvHn *mpv, int *width, int *height) {
     *height = seq->height;
 }
 
-/* Going by its name, the MPEG picture decoder's start-up step that sets aside a working area. This version of the
-   library needs none, so it is empty.
+/* Going by its name, sets aside a working area for the picture decoder. This version of the library needs none, so it
+   is empty. MPV_Create calls it when the game makes its movie player, and mpvlib_InitWork at start-up.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

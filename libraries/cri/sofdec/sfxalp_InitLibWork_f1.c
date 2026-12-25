@@ -37,6 +37,7 @@ typedef struct {
 extern SFXA_LIBWORK sfxa_work;
 
 /* Clears the see-through part's shared record, with room for 8 see-through records.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the see-through part starts (SFXA_Init).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME xA8Ur.c sfxalp_InitLibWork

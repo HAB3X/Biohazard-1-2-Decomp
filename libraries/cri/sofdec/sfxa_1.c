@@ -14,7 +14,9 @@ void CFT_Ycc420plnToYcc422pix2(void *src, void *dst);
 void CFT_Ycc420plnToArgb8888UserTable(void *src, void *dst, void *tbl);
 void CFT_Ycc420plnToArgb8888(void *src, void *dst);
 
-/* Converts a decoded picture into 32-bit colour.
+/* Converts a decoded picture into 32-bit colour (4 bytes a dot: see-through, red, green, blue).
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it for each picture while a movie plays
+   (mwPlyFxCnvFrmARGB8888).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_Init (the same bytes as this function, under the donor's name)
@@ -23,6 +25,7 @@ void SFX_CnvFrmARGB8888(SfxHn *hn, SfxFrame *frm, void *out) {
 }
 
 /* Would shut the depth part of the converter library down; nothing to do.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the picture converter shuts down (SFX_Finish).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c SFXA_Finish (the same bytes as this function, under the donor's name)
@@ -30,6 +33,7 @@ void SFXZ_Finish(void) {
 }
 
 /* Converts a decoded picture into the brightness-and-colour layout with colour at half width.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it through mwPlyFxCnvFrmYUV422.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *out) {
@@ -38,6 +42,8 @@ void SFX_CnvFrmYUV422(SfxHn *hn, SfxFrame *frm, void *out) {
 
 /* Calls the conversion from separate brightness and colour parts to the half-width-colour layout, with the game's
    table if there is one. In this build both conversions it can call are empty.
+   Name: CRI's, from Monster Hunter's symbol list. The half-width-colour copy step (sfxcnv_CnvYcc420plnToYuv422) calls
+   it for each picture.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CallYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *src, void *dst, void *tbl) {
@@ -58,6 +64,8 @@ void sfxcnv_CallYcc420plnToYuv422(SfxHn *hn, SfxFrame *frm, void *src, void *dst
 
 /* Calls the conversion from separate brightness and colour parts to 32-bit colour, with the game's table if there is
    one. In this build both conversions it can call are empty.
+   Name: CRI's, from Monster Hunter's symbol list. The 32-bit colour copy step (sfxcnv_CnvYcc420plnToArgb8888) calls it
+   for each picture.
    Games: Both games.
    Versions: Japanese. */
 void sfxcnv_CallYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *src, void *dst, void *tbl) {
@@ -78,6 +86,7 @@ void sfxcnv_CallYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *src, void *d
 
 /* Converts a rectangle cut out of a picture into 32-bit colour, with the combining mode set to "plain" for the
    duration.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it through MWSFD_CnvFrmClipARGB8888.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmClipARGB8888(SfxHn *hn, SfxFrame *frm, void *out, int x, int y, int w, int h) {
@@ -94,6 +103,7 @@ void SFX_CnvFrmClipARGB8888(SfxHn *hn, SfxFrame *frm, void *out, int x, int y, i
 
 /* Converts a rectangle cut out of a picture into the half-width-colour layout, with the combining mode set to
    "plain" for the duration.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it through MWSFD_CnvFrmClipYUV422.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmClipYUV422(SfxHn *hn, SfxFrame *frm, void *out, int x, int y, int w, int h) {

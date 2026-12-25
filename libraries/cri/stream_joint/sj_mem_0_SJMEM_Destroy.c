@@ -29,6 +29,8 @@ typedef SJMEM_OBJ* SJMEM;
 void SJMEM_Destroy(SJMEM sjmem);
 
 /* Gives a fixed-memory pipe's record back.
+   Name: CRI's, from Monster Hunter's symbol list. Pipe code reaches it through the pipe's table of functions (no code
+   calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Destroy

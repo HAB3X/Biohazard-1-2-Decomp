@@ -288,6 +288,7 @@ void CCnNetMsg_CnWriteU8(CCnNetMsg *m, int v) {
 
 /* Adds the network time (a 4-byte decimal number, the session's shared clock) to a message. The mcs session's clock
    sync (mcs_session_sync.c) sends it.
+   Called when a ping is sent during an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

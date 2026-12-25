@@ -9,7 +9,8 @@
 #define skg_err_func D_001F1F40
 #define skg_err_obj D_001F1F44
 
-/* Does nothing. Out: 0.
+/* Does nothing. Out: 0. CRI's key part keeps it as a do-nothing function; no code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_NopFunc
@@ -20,7 +21,9 @@ int SKG_NopFunc(void) {
 extern void (*skg_err_func)(void *obj, const char *msg);
 extern void *skg_err_obj;
 
-/* Stores the function the key part reports errors to, and a value handed to it. Out: 0.
+/* Stores the function the key part (the part that makes keys for scrambled sound) reports errors to, and a value handed
+   to it. Out: 0. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_EntryErrFunc

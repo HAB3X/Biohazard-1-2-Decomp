@@ -60,8 +60,11 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the size of the length field in each packet from a movie file's header. In: the header reader's record;
-   where to put the answer. Out: 1 when read; 0 when the header is not a version this library reads.
+/* Reads how many bytes each packet of the movie file uses to state its own length, from the file's header (the movie
+   decoder takes 2 when the header does not say). Runs as a movie starts, when the movie decoder reads the movie file's
+   header (SFHDS_ProcessHdr). In: the header reader's record; where to put the answer. Out: 1 when read; 0 when the
+   header is not a version this library reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME 1dODG.c SFH_AnlyPketSizLen

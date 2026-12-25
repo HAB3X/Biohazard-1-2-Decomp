@@ -10,8 +10,10 @@ int sfbuf_CreateSj(SfdBufInf *inf, char *data, int size, int extra);
 void sfbuf_InitBufData(SfdBufEnt *ent, int state, int flag);
 void sfbuf_SetSupSj(SfdBufRing *body, void *src, SfdBufEnt *ent, int flag);
 
-/* Sets up one ring area with its pipe. An area of size 0 gets no pipe and waits for the game to supply one. Out: 0,
-   or -1 when the pipe cannot be made.
+/* Sets up one ring area with its pipe. An area of size 0 gets no pipe and is marked kind 4 (waiting for the game to
+   supply one, through SFBUF_SetSupplySj); otherwise a pipe is made over its memory and it is marked kind 5 (its own
+   memory). Out: 0, or -1 when the pipe cannot be made. SFBUF_InitHn calls it for areas 0 to 2.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_InitRingSj

@@ -13,7 +13,9 @@ void mwPlySetLpFlg(MwsfdPly *ply, int loop);
 extern char D_00221E80[];
 extern char D_00221EB0[];
 
-/* Plays one movie file over and over. An invalid player or a missing name is reported.
+/* Plays one movie file, by name, over and over. An invalid player or a missing name is reported. No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyStartFnameLp

@@ -71,7 +71,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `LobbyConnect_ResetRetries` | Clears the game-server connection's step and retry counters (8 bytes), so the next connection starts from step 0 |
 | `LobbyConnect_StepStart` | Connection step 0: counts the attempt (on to step 1), resets the wait counters and closes any old socket |
 | `LobbyConnect_StepOpenSocket` | Connection step 1: when its wait runs out, opens a connection to the game server's address and waits 300 frames for it (step 2 watches it); after three tries ... |
-| `LobbyConnect_StepStartMessages` | Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames for the server's challenge |
+| `LobbyConnect_StepStartMessages` | Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames (1 minute) for the server's challenge |
 | `LobbyConnect_StepAnswerChallenge` | Connection step 4: waits for the server's challenge (message 0x1031) and answers it with the account's secret text, encoded with the number the server sent ... |
 | `LobbyConnect_StepAdvance` | Connection step 5: moves on to step 6 |
 | `LobbyConnect_StepStartGame` | Connection step 6: the connection is ready, so it starts the game from the lobby; the match begins |

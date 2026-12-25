@@ -34,9 +34,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Copies the date-and-time text of one track out of a movie file's header, with an ending zero byte added. In: the
-   header reader's record; the track's number; where to put the answer. Out: 1 when copied; 0 when the header has no
-   such track.
+/* Copies the date-and-time text of one track out of a movie file's header (the part at the start of the file that
+   lists its tracks), with an ending zero byte added. In: `sfh`, the record that holds the header being read; the
+   track's number; where to put the text (12 letters at most). Out: 1 when copied; 0 when the header has no such
+   track. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME qDzlI.c SFH_AnlyElemTimStmp

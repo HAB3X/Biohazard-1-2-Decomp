@@ -16,8 +16,12 @@ int mwsfsfx_CnvSfxChromaFormat(MwsfdHn *hn);
 int mwsfsfx_CnvSfxChromaPos(unsigned int flag);
 
 
-/* Fills in the picture converter's details for one movie picture from what the decoder reported: frame or field
-   layout, colour layout, three size values, and two marks.
+/* Fills in the picture converter's details for one movie picture from what the decoder reported: its layout (fmtA:
+   whole frame or one half-picture), its colour layout (fmtB), three size values (w08, w0C and w10, named by their place
+   in bytes; which size each holds is not known yet), and two marks (flagA and flagB: where the colour values sit
+   against the brightness values, turned into the converter's numbers). Runs while a movie plays, as each picture's
+   details are filled in (mwsfsfx_CnvFrmInfToSfx).
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00347008.c mwsfsfx_SetFrmDetail
@@ -36,8 +40,11 @@ void mwsfsfx_SetFrmDetail(MwsfdHn *hn, MwsfsfxFrm *sfx) {
 }
 
 
-/* Turns the decoder's picture layout number (1 top field, 2 bottom field, 3 whole frame) into the converter's. An
-   unknown number is reported as an error and treated as a whole frame.
+/* Turns the decoder's picture layout number (1 top half-picture, 2 bottom half-picture, 3 whole frame; a TV picture is
+   drawn as two halves, every other line each) into the converter's. Runs from mwsfsfx_SetFrmDetail, for each picture of
+   a movie. An unknown number is reported as an error (D_004588D8, the text "E301272 : picture_structure is invalid.")
+   and treated as a whole frame.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00347008.c func_00347080 (the same bytes as this function, under the donor's name)
@@ -63,7 +70,9 @@ int mwsfsfx_CnvPictureStructure(MwsfdHn *hn) {
 
 
 /* Turns the decoder's colour layout number (1, 2 or 3: how finely colour is stored next to brightness) into the
-   converter's. An unknown number is reported as an error and treated as 1.
+   converter's. Runs from mwsfsfx_SetFrmDetail, for each picture of a movie. An unknown number is reported as an error
+   (D_00458900, the text "E301273 : chroma_format is invalid.") and treated as 1.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00347008.c func_003470F0 (the same bytes as this function, under the donor's name)

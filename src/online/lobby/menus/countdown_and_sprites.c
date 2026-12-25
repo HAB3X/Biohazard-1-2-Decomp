@@ -540,6 +540,7 @@ static inline void emit_scaled_sprite(Sprite2D *s, s32 z, u32 *packet) {
 
 /* Draws a browser picture at depth z with the browser's own picture packet (gSpritePacket). Name: worked out from what
    it does.
+   Called every frame for each picture of the lobby's windows, the keyboard and the browser.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void emit_scaled_sprite_with_depth(Sprite2D *s, s32 z) {
@@ -602,6 +603,7 @@ typedef struct {
 
 /* Draws a triangle in one colour on the browser's screen at the far plane (zMax), x scaled to the screen's width. Out:
    always 1. Name: from Monster Hunter 2's decomp.
+   Called every frame for each plain box or triangle the browser draws.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 Prim_Tri(NetTriDesc *t) {
@@ -654,6 +656,7 @@ s32 Prim_Tri(NetTriDesc *t) {
 
 #ifndef VERSION_F2
 /* Draws a browser picture at depth z with the second picture packet (gSpritePacketAlt); only File 1 has this copy.
+   Called every frame of the network choice screen (NetSelect_DrawPictures).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

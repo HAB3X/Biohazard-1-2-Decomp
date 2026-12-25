@@ -2,10 +2,8 @@
 /* File 2's item placement when a scenario starts: the fixed list (offline) or a random roll from one of four lists
    (online), both read from the scenario's item files; and Desperate times' items that run out.
 
-   The raw addresses here are named elsewhere: *(u8 *)0x49135A is the difficulty (gGameDifficulty in scripts_f2.c),
-   *(s32 **)0x3137FC is gOptions.workMemory (the work area the file is read into), *(s8 *)0x3137B7 is
-   gOptions.useArchives (0: loose files) and *(u8 *)0x3137AC is gOptions.halfRate (1: the game runs at 30 frames a
-   second).
+   Names used: gGameDifficulty (the difficulty), gOptions.workMemory (the work area the file is read into),
+   gOptions.useArchives (0: loose files) and gOptions.halfRate (1: the game runs at 30 frames a second).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -61,11 +59,11 @@ s32 RoomItems_PlaceRandom(u16 room) {
     char name[64];
 
     /* Which of this difficulty's four lists, and the one roll (0-99) for every spot. */
-    table = *(u8 *)0x49135A * 4 + (random_number(2) & 3);
+    table = gGameDifficulty[0] * 4 + (random_number(2) & 3);
     r = random_number(0) % 100;
-    buf = *(s32 **)0x3137FC;
+    buf = (s32 *)gOptions.workMemory;
 
-    if (*(s8 *)0x3137B7 == 0) {
+    if (gOptions.useArchives == 0) {
         sprintf(name, D_007514B0, D_007514D0, room, table);
         if (gfx_decode_image_dispatch(name, buf, 1, 0) == 0) {
             return 0;
@@ -97,7 +95,7 @@ s32 RoomItems_PlaceRandom(u16 room) {
                         e->flags = 0x800;
                         /* A time bomb's 10-second fuse, in frames at the game's rate. */
                         if (e->itemId == ITEM_TIME_BOMB) {
-                            *(s16 *)e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
+                            *(s16 *)e->unk26 = gOptions.halfRate != 0 ? 0x12C : 0x258;
                         }
                     }
                 }
@@ -120,13 +118,13 @@ s32 RoomItems_PlaceRandom(u16 room) {
 s32 RoomItems_PlaceFixed(u16 room) {
     char name[64];
     ItemSlot *e;
-    s32 lang = *(u8 *)0x49135A + 0x10;
+    s32 lang = gGameDifficulty[0] + 0x10;
     s32 i;
     s32 n;
     u8 *spot;
-    s32 *buf = *(s32 **)0x3137FC;
+    s32 *buf = (s32 *)gOptions.workMemory;
 
-    if (*(s8 *)0x3137B7 == 0) {
+    if (gOptions.useArchives == 0) {
         sprintf(name, D_007514B0, D_007514D0, room, lang);
         if (gfx_decode_image_dispatch(name, buf, 1, 0) == 0) {
             return 0;
@@ -152,7 +150,7 @@ s32 RoomItems_PlaceFixed(u16 room) {
             e->count = spot[2];
             e->flags = 0x800;
             if (e->itemId == ITEM_TIME_BOMB) {
-                *(s16 *)e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
+                *(s16 *)e->unk26 = gOptions.halfRate != 0 ? 0x12C : 0x258;
             }
         }
     }

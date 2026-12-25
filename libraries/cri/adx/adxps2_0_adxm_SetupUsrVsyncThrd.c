@@ -21,8 +21,10 @@ extern int adxm_main_init_prio;
 void adxm_usrvsync_proc(void *arg);
 
 /* Makes and starts the job that runs the game's own screen-refresh functions, with 4,096 bytes of memory of its own,
-   and gives it its priority. The source tag below names a different function: the donor's function whose code is the
-   same as this one's.
+   and gives it its priority (which job the console runs first when several are ready). The source tag below names a
+   different function: the donor's function whose code is the same as this one's. Only ADXM_SetupThrdEx calls it, and no
+   code in either game calls that, so this job is never made.
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupFsThrd (the same bytes as this function, under the donor's name)
@@ -34,7 +36,7 @@ void adxm_SetupUsrVsyncThrd(void) {
     param.initPriority = adxm_main_init_prio;
     param.gpReg = _gp;
     adxm_usrvsync_thid = CreateThread(&param);
-    adxm_usrvsync_thid; /* match: the game reads the thread id once more here and does not use it */
+    adxm_usrvsync_thid; /* match: the game reads the job's number once more here and does not use it */
     _StartThread(adxm_usrvsync_thid, 0);
     ChangeThreadPriority(adxm_usrvsync_thid, adxm_tprm.usrVsyncPrio);
 }

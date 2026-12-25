@@ -16,6 +16,11 @@ int ber_header_write(unsigned char *buf, BER_ITEM *item);
    then its children or its contents, then moves to its next neighbour or back up to its parent. In: `root`; `buf`,
    `bufLen`, where to write; `outLen`, set to the bytes written. Out: 0; 2 when the memory is too small; 12 when an
    item's length has not been worked out.
+   The marks: state 0x8, the length still needs working out; state 0x4, the item keeps its first content byte apart
+   (the "prefix"); flags 0x8, the item is written as it is, with no header of its own; flags 0x20 (a container) or
+   0x04, the item holds child items.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. OP_CTX_encode calls it while
+   the online security code packs a certificate request or key.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c BER_ITEMS_encode
@@ -32,6 +37,7 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
     cur = root;
 
     for (;;) {
+        /* Coming down to an item: check it, write its header and its kept-apart first byte. */
         if (!goingUp) {
             if (cur->state & 0x8) {
                 return 12;
@@ -51,6 +57,8 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
                 len--;
             }
 
+            /* An item with children: go down to the first child. Otherwise copy its contents. (The 8-byte read from
+               `tag` takes in the flags byte: 0x2400000000 is flags 0x20 or 0x04.) */
             if (!(cur->flags & 0x8) &&
                 (*(unsigned long *)&cur->tag & 0x2400000000UL) /* match: both kinds of flag in one load */) {
                 if (cur->child != 0) {
@@ -65,6 +73,7 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
             }
         }
 
+        /* Then on to the next neighbour, or back up to the parent; the root's parent (none) ends the walk. */
         if (cur->next != 0) {
             goingUp = 0;
             cur = cur->next;
@@ -85,6 +94,11 @@ int BER_ITEMS_encode(BER_ITEM *root, char *buf, long *outLen, long bufLen) {
    length (one byte when under 128, otherwise a count byte and up to four length bytes). Out: the bytes written.
    @bug: the indefinite length is written as 80 (0x50) instead of 0x80, and multi-byte tags never get a continuation
    or end bit, so BER_read_item cannot read them back.
+   The numbers: flags 0xe0 are the class and container bits of the first byte; 0x1f in its low 5 bits says "the kind
+   number follows"; 0x7f takes 7 bits of the kind number; flag 0x2 marks an open-ended length; 0x80 added to the
+   count byte says "a count of length bytes follows".
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_ITEMS_encode calls it for
+   each item.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_item.c ber_header_write
@@ -96,6 +110,7 @@ int ber_header_write(unsigned char *buf, BER_ITEM *item) {
     unsigned char *lenPos;
     int n;
 
+    /* The first byte, and the kind number's extra bytes when it is 31 or more. */
     if (tag < 31) {
         *p++ = cls | tag;
     } else {
@@ -109,6 +124,7 @@ int ber_header_write(unsigned char *buf, BER_ITEM *item) {
         }
         *p++ = tag & 0x7f;
     }
+    /* The length: one byte, or a count byte and the length bytes, highest first. */
     len = item->len;
     if (item->flags & 0x2) {
         *p = 80;

@@ -15,7 +15,10 @@ enum {
 
 extern int mwsfsvr_mwidle_svr_id;
 
-/* Removes the movie library's idle-time round from the job system.
+/* Takes the movie library's spare-time function off CRI's job runner (SVM: it calls each registered function at its set
+   time; this kind runs on a low-priority thread whenever the game has nothing else to do). mwPlyFinishSfdFx calls it
+   when the movie library shuts down, after a movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_DeleteIdleFunc

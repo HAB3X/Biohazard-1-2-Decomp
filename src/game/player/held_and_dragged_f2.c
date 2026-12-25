@@ -27,7 +27,8 @@
 
    Animations (gHeldAndDraggedMotions, three per motion set, motionGroup), by where this code uses them: 0 held, 1
    dying, 2 getting up. Spots are in the enemy's own space (its matrix, mtx) in game units; 0x8000 is half a turn;
-   frames at 60 a second (the turn halved at 30).
+   frames at 30 a second (the turn's count is in sixtieths
+   of a second, halved under gOptions.halfRate).
 
    How the games differ: File 1's table has Char_StepPairedGrab17 at step 13.
 

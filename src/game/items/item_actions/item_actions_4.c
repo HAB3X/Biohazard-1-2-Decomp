@@ -32,8 +32,8 @@ s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
 s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot);
 
 /* The item screen's "use" on a character: character o uses the item in slot on character p (itself or a partner),
-   notes the use for the other players' machines (event 0x10) and shows a message for 120 frames (2 seconds at 60
-   frames a second).
+   notes the use for the other players' machines (event 0x10) and shows a message for 120 frames (4 seconds at 30
+   a second).
 
    In: slot, the item; o, the user; p, the one it is used on. Out: Item_UseOnCharacter's answer: 0 it could not be used
    (the message says why), 1 or 2 it worked (the message names the item, except for action 7 of the item's list).

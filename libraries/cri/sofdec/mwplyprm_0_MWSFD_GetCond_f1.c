@@ -9,7 +9,9 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Reads one numbered setting of a movie player's decoder; with no player, the library-wide default.
+/* Reads one numbered setting of a movie player's decoder into `value`; with no player (0), the library-wide default.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetCond

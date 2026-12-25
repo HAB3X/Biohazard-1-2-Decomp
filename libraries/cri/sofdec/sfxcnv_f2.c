@@ -17,6 +17,8 @@ struct SfxCnvTbl {
 };
 
 /* Builds the colour correction table for the half-width-colour layout.
+   Name: CRI's, from Monster Hunter's symbol list. sfxcnv_MakeTable calls it when a movie needs this table, before its
+   pictures are copied.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeYuv422ColAdjTbl

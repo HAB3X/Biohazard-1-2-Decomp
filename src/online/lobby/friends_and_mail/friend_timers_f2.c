@@ -25,6 +25,7 @@ s32 strncmp(const char *, const char *, u32);
    clears the 50 timers and the note of which friend to ask about next (gFriendCheckId), then switches a timer on for
    each friend in the list, noting the friend's 8-letter id. A new timer holds no time, so every friend is asked
    about soon.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -44,6 +45,8 @@ void FriendTimers_Fill(void) {
 
 /* FriendTimers_Find: finds a friend in a list of 50 entries by id. In: entry, the list (12 bytes an entry, the id
    first); name, the 8-letter id. Out: the entry's number; -1 when it is not there.
+   Called when the friends' marks are updated or their timers filled.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 FriendTimers_Find(char (*entry)[12], char *name) {
@@ -58,6 +61,7 @@ s32 FriendTimers_Find(char (*entry)[12], char *name) {
 }
 
 /* FriendTimers_CountDown: counts every running friend timer down by one frame.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void FriendTimers_CountDown(void) {
@@ -73,6 +77,8 @@ void FriendTimers_CountDown(void) {
 /* FriendCheck_SetNext: notes which friend the server is to be asked about next (gFriendCheckId, gFriendCheckSlot),
    and raises the mark that a question is waiting (gFriendCheckWaiting), so the asking job (FriendCheck_Run) sends
    it. In: id, the friend's id; slot, the friend's place in the list.
+   Called while the friend picker is up, when a friend's place needs asking again.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void FriendCheck_SetNext(void *id, s32 slot) {
@@ -83,6 +89,8 @@ void FriendCheck_SetNext(void *id, s32 slot) {
 
 /* FriendCheck_Reset: puts the "ask about a friend" job (FriendCheck_Run, message_dialogs_f2.c) back to its first
    step, by clearing its 12 bytes of state (gFriendCheckJob, its step and its timer among them).
+   Called when the friends page or a recipient's friend list opens.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void FriendCheck_Reset(void) {

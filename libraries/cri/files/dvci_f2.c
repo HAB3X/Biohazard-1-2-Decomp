@@ -25,7 +25,9 @@ extern Sint32 dvci_execserver_enter_flg;
 
 extern DVG_CI_OBJ dvg_ci_obj[DVG_CI_MAX_OBJ];
 
-/* Hands an error message from the game disc device to the registered error function, if there is one.
+/* Hands an error message from the game disc device to the registered error function, if there is one. The disc device's
+   functions call it on each error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_call_errfn
@@ -35,8 +37,8 @@ void dvci_call_errfn(void* obj, const Char8* msg)  {
     }
 }
 
-/* Does one round of work for every open file on the game disc. If it is called again while a round is running, the
-   second call does nothing.
+/* Does one pass of work for every open file on the game disc. If it is called again while a pass is running, the
+   second call does nothing. dvCiStopTr runs it while it waits for a read to stop.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiExecServer

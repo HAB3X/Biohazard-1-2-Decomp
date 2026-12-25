@@ -69,6 +69,8 @@ struct AdxEnc {
 
 /* Starts a packer: puts the silent sound values that go in front into every input pipe, clears the counts, and moves
    to "getting ready". If an input pipe has no room for the silence, it halts.
+   ADXT_InsertHdrSfa calls it to start writing a movie sound track's header.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Start

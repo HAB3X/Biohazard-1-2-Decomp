@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
-/* Hands an error message to the job system's error path, which calls the game's function.
+/* Hands an error message to CRI's job runner (SVM), whose error report calls the game's error function with it.
+   MWSFSVM_Error calls it for every movie library error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwl_callErrCb

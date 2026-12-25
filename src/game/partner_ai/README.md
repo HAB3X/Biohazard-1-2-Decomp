@@ -142,53 +142,53 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `run_nested_cond13_0feee004` | Thinking step 0xD (0x12C frames, 0x258 on normal) |
-| `run_nested_cond22_0efbd004` | Thinking step 0x16 |
-| `run_nested_alt_task2_random` | Thinking step 2 (as step 1) |
-| `run_nested_alt_task1_random` | Thinking step 1 |
-| `single_policy_optional_gate_always_false` | A step that never finishes |
-| `dispatch_single_policy_condition_by_id` | Runs step k of the table at 0x839C10 |
-| `dispatch_alt_task_with_status` | Runs step k of the table at 0x839C70; with flag 0x10, sets status bit 0x2000000 first |
-| `start_single_actor_action_three_behavior` | Ends the current step: clears flag 4, keeps v, and switches to step 3 |
-| `run_nested_cond1_0ef01004` | Thinking step 1 (needs single_target_within_descriptor_reach first, else task 200, moving reason 2) |
-| `run_nested_cond2_0ef3d004` | Thinking step 2 (needs single_target_within_descriptor_reach first, else task 200, moving reason 2) |
-| `run_nested_cond6_0efbd004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to its second stage |
-| `run_nested_cond6_0ef3d004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to its second stage |
-| `run_nested_cond6_0efff004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to its second stage |
-| `run_nested_cond10_0ef31004` | Thinking step 0xa |
-| `run_nested_cond10_0ef31004_alt` | Thinking step 0xa: set up, then once set up (stage 1) looks for its chance |
-| `run_nested_cond21_0ef0d004` | Thinking step 0x15: set up, then once set up (stage 1) looks for its chance |
-| `run_nested_cond10_0ef31004_alt2` | Thinking step 0xa: set up, then once set up (stage 1) looks for its chance |
-| `run_nested_desc_cond3_1` | Thinking step 3: set up, then stage 1 (a weapon that needs loading, flag 0x10) or 2 |
-| `run_nested_random_cond12_16` | Thinking step 0x10: when waiting (unkFF6 3 or 4) stage 1 half the time, stage 2 30%, else step 4 for 160 frames; otherwise stage 3 |
-| `run_nested_target_relation_conds` | Attack step: picks sub-step 1-4 by reach, the watched character and unk104C[4]; 1 when done |
-| `run_nested_desc_random_tasks` | Attack step: picks sub-step 1-5 by the weapon (flag 0x10), unk104C[4] and chance; 1 when done |
-| `run_nested_desc_random_tasks_alt` | The same with other odds |
-| `single_task_step_immediate_complete` | Nothing to do: done |
-| `task_step_action4_1_or_5_units` | Sub-step: one attack (five with a weapon of flag 8) through step 4 |
-| `task_step_action4_random_units` | The same with one to three attacks (times five with flag 8) |
-| `task_step_action4_3_or_15_units` | The same with three |
-| `task_step_action4_target_units` | Sub-step: attacks the watched thing 0x14 times (enemy type 0x2B with def 0), else 0x100 |
-| `single_task_step_route_request_kind_two` | Sub-step: send_partner_near_enemy kind 2 (when it takes over: task 200, moving reason 2), then wait for Partner_StepWalk |
-| `eft01_set` | The same with the caller's kind |
-| `single_task_step_route_kind_zero_thunk` | eft01_set kind 0 |
-| `single_task_step_route_kind_one_thunk` | eft01_set kind 1 |
-| `Partner_FightStepKind2` | eft01_set kind 2 |
-| `single_task_step_request_823040_and_wait` | Sub-step: Partner_StartWalkToLink, then wait for Partner_StepWalk |
-| `task_step_reference_target_action6` | Sub-step: watch the enemy that gEnemiesNearPlayer lists for the lead player's kind and attack it (step 6) once, or five times when the weapon has flag 8 |
-| `task_step_action4_1_or_5_units_alt` | Sub-step: one attack (five with flag 8) through step 4 |
-| `task_step_active_target_action6` | The same on the thing already watched, while it is there |
-| `task_step_route_request_kind3` | single_task_step_route_request_kind_two with kind 3 |
-| `task_step_route_kind5_thunk_a` | eft01_set kind 5 |
-| `task_step_route_kind5_thunk_b` | eft01_set kind 5 |
-| `single_task_step_route_kind_six_thunk` | eft01_set kind 6 |
-| `task_step_active_random_action6` | Sub-step: one to three attacks (times five with flag 8) on the watched thing (step 6) |
-| `task_step_active_target_action5` | Sub-step: step 5 on the watched thing, until its sub-step ends (flag 4) |
-| `task_step_action7_random_repeat` | Sub-step: one to three shots (times five with flag 8) through step 7, with a time limit by the room |
-| `single_alternate_task_immediate_complete` | Nothing to do: done |
-| `alt_task_resume_waypoint_a` | Sub-step: moving step 2 until Partner_StepWalk gives a result |
-| `alt_task_resume_waypoint_b` | The same |
-| `alt_task_resume_waypoint_c` | The same |
+| `run_nested_cond13_0feee004` | Fight task 100, the one every plan runs while the player is in action 5 |
+| `run_nested_cond22_0efbd004` | Fight task 60, the one every plan runs when the partner has nothing usable in hand |
+| `run_nested_alt_task2_random` | Fight tasks 150, 160, 200 and 210 of the class 0 plans: move about |
+| `run_nested_alt_task1_random` | Fight tasks 200 and 210 of every plan but class 0's: move about |
+| `single_policy_optional_gate_always_false` | Always answers 0, so the tasks' "and not this" test before stopping never holds them back |
+| `dispatch_single_policy_condition_by_id` | Runs fight action k (row k of jtbl_00839C10, listed at the file top) for one frame |
+| `dispatch_alt_task_with_status` | Runs move-about row k (jtbl_00839C70: rows 1 to 3 walk on to the spot already chosen; the others finish at once) for one frame |
+| `start_single_actor_action_three_behavior` | Starts the fight's moving step (moving step 3, Partner_RunMoveReason) on its row v (file top) |
+| `run_nested_cond1_0ef01004` | Fight task 50 of the class 0 plans: fire once |
+| `run_nested_cond2_0ef3d004` | Fight task 160 of the class 1, 2 and 3 plans: fire a few times |
+| `run_nested_cond6_0efbd004` | Fight task 50 of plan run_policy_cat1_bucket0: keep firing |
+| `run_nested_cond6_0ef3d004` | Fight task 150 of the class 1, 2 and 3 plans |
+| `run_nested_cond6_0efff004` | Fight task 50 or 51 of plans run_policy_cat1_bucket1, _cat1_random and _cat2_bucket1 |
+| `run_nested_cond10_0ef31004` | Fight task 52 of plan run_policy_cat1_random: back off to the middle distance |
+| `run_nested_cond10_0ef31004_alt` | Fight task 51 of plan run_policy_cat5_bucket2 |
+| `run_nested_cond21_0ef0d004` | Fight task 52 of plan run_policy_cat5_bucket2: walk up to the enemy until it is in the weapon's reach (fight action 21) |
+| `run_nested_cond10_0ef31004_alt2` | Fight task 53 of plan run_policy_cat5_bucket2 |
+| `run_nested_desc_cond3_1` | Fight tasks 50, 150 and 160 of plan run_policy_cat5_bucket2: fire |
+| `run_nested_random_cond12_16` | Fight task 50 of plan run_policy_cat3_bucket0 |
+| `run_nested_target_relation_conds` | Fight tasks 50, 150 and 160 of plans run_policy_cat5_bucket0 and _bucket1: fire, or keep a distance |
+| `run_nested_desc_random_tasks` | Fight tasks 50, 150 and 160 of plans run_policy_cat6_bucket0 and _bucket2 |
+| `run_nested_desc_random_tasks_alt` | Fight tasks 50, 150 and 160 of plan run_policy_cat6_bucket1 |
+| `single_task_step_immediate_complete` | Fight actions 0, 4, 5 and 7: nothing to do; answers 1 (finished) at once |
+| `task_step_action4_1_or_5_units` | Fight action 1: aim and fire once, five times with a flag-8 weapon (one Partner_StepFireWeapon holds the button down for) |
+| `task_step_action4_random_units` | Fight action 2: as action 1 (task_step_action4_1_or_5_units), but fires 1 to 3 times (five times as many with a flag-8 weapon) |
+| `task_step_action4_3_or_15_units` | Fight action 3: as action 1 (task_step_action4_1_or_5_units), but fires 3 times (15 with a flag-8 weapon) |
+| `task_step_action4_target_units` | Fight action 6: keep firing at the watched enemy (moving row 4 with 256 shots, 20 at a Thanatos whose def is 0), so in practice until the task stops it |
+| `single_task_step_route_request_kind_two` | Fight action 8: walk to a spot at the enemy's far danger distance, on the partner's side (send_partner_near_enemy kind 2) |
+| `eft01_set` | Walks the partner to the spot send_partner_near_enemy picks for `kind`: kinds 0 to 2 at the enemy's near, middle or far danger distance on the partner's side, ... |
+| `single_task_step_route_kind_zero_thunk` | Fight action 9: walk to the enemy's near danger distance (eft01_set kind 0) |
+| `single_task_step_route_kind_one_thunk` | Fight action 10: walk to the enemy's middle danger distance (eft01_set kind 1) |
+| `Partner_FightStepKind2` | Fight action 11: walk to the enemy's far danger distance (eft01_set kind 2; action 8 does the same) |
+| `single_task_step_request_823040_and_wait` | Fight action 12: walk to a doorway into another room (Partner_StartWalkToLink) |
+| `task_step_reference_target_action6` | Fight action 13: turn on the enemy nearest the player, walk up to it, aim and fire once (five times with a flag-8 weapon), through moving row 6 |
+| `task_step_action4_1_or_5_units_alt` | Fight action 14: the same as action 1 (task_step_action4_1_or_5_units), written another way: aim and fire once, five times with a flag-8 weapon |
+| `task_step_active_target_action6` | Fight action 15: as action 13 (task_step_reference_target_action6), but on the enemy already watched, and only while it is still active |
+| `task_step_route_request_kind3` | Fight action 16: walk to the player (send_partner_near_enemy kind 3) |
+| `task_step_route_kind5_thunk_a` | Fight action 17: walk to the enemy's middle danger distance, on the far side of the enemy (eft01_set kind 5) |
+| `task_step_route_kind5_thunk_b` | Fight action 18: the same as action 17 (eft01_set kind 5) |
+| `single_task_step_route_kind_six_thunk` | Fight action 19: walk to the enemy's far danger distance, on the far side of the enemy (eft01_set kind 6) |
+| `task_step_active_random_action6` | Fight action 20: walk up to the watched enemy, aim and fire 1 to 3 times (five times as many with a flag-8 weapon), through moving row 6 |
+| `task_step_active_target_action5` | Fight action 21: walk up to the watched enemy until it is in the weapon's reach (moving row 5) |
+| `task_step_action7_random_repeat` | Fight action 22: aim and press the use button until the enemy is in reach, waiting 3 seconds at most (unk1046), then fire 1 to 3 times (five times as many with ... |
+| `single_alternate_task_immediate_complete` | Move-about rows 0 and 4 to 9: nothing to do; answers 1 (finished) at once |
+| `alt_task_resume_waypoint_a` | Move-about row 1: walk on toward the spot already set (moving step 2) until Partner_StepWalk says the walk has ended; then answers 1 |
+| `alt_task_resume_waypoint_b` | Move-about row 2: the same code as row 1 (alt_task_resume_waypoint_a) |
+| `alt_task_resume_waypoint_c` | Move-about row 3: the same code as row 1 (alt_task_resume_waypoint_a) |
 
 ### [finding_the_way.c](finding_the_way.c)
 
@@ -439,22 +439,22 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `select_policy_task_random` | Picks the next thinking step by the character's odds (the facing row when mode is 1 and the watched character looks our way): task 50 (moving reason 1), or ... |
-| `Partner_StepFireWeapon` | The attack step (sub-step unk1008[2]): holds button 0x400, presses 0x800 when ready, then by what is in hand (Partner_ClassifyHeldItem) 0x20 or 0x10, and keeps ... |
-| `single_target_within_descriptor_reach` | Whether the watched character (unk1068) is within reach: 100 for Partner_ClassifyHeldItem's 1, else the weapon's reach (at least 200 for character kind 0x13; ... |
-| `Partner_ClassifyHeldItem` | What the partner can do with the item in hand: 0 nothing in hand, or one with a count (unk24) left; else 1 for characters 0 and 3, 2 for the others |
-| `select_single_empty_record_fallback_task` | When Partner_ClassifyHeldItem gives 2: task 200, moving reason 2 |
-| `Partner_FindReloadItem` | Which carried item reloads weapon w: the fullest ammunition that holds more than the weapon does, else the fullest box that combines with it; File 2 lets ... |
-| `get_single_inventory_priority_byte` | How good the item in slot is to the partner in hand (lower better, 0xFF never): breakable ones by what's left of them, others by D_00839D50's tables of id and ... |
-| `Partner_PickWeaponToReload` | With its enemy out of gPartnerKeepRange's range: the best (get_single_inventory_priority_byte) of the partner's other weapons that can be loaded ... |
-| `Partner_ChooseWeapon` | The weapon the partner should hold (the best get_single_inventory_priority_byte ranks of the weapons it has, not 0x135 or 0x20) into \*item: 1 to change to it, ... |
-| `get_single_item_signed_policy_score` | The bonus for the item in hand: by its class (ItemSlot_TestFlags 0xF000) and count; 5 with nothing |
-| `get_item_priority_no_actor` | get_single_inventory_priority_byte's score of weapon item (0xFF: none or no weapon) |
-| `sum_compatible_item_quantities` | The rounds the partner carries that go with item (Item_GetCombineKind 1 or 12) |
-| `select_index_by_compat_priority` | The best weapon among items (not 0x135, 0x20): those with weapon flag 0x10 first; -1 when none |
-| `select_single_mask_one_index_by_priority` | The best weapon among items (not 0x135, 0x20) by get_single_inventory_priority_byte; -1 when none |
-| `select_mask4_index_by_priority` | The best of items with flag 4 by get_single_inventory_priority_byte; -1 when none |
-| `select_single_nonempty_mask_c02_index` | The best loaded one of items with flags 0xC02 |
-| `select_single_mask_218_index_by_priority` | The best of items with flags 0x218 |
+| `select_policy_task_random` | A fight plan's task chooser, by chance |
+| `Partner_StepFireWeapon` | Moving row 2, fire: presses the buttons for one shot, as a player's pad would |
+| `single_target_within_descriptor_reach` | Whether the watched enemy is in the weapon's reach, measured from the partner's bone 11 to the enemy's aimed-at bone |
+| `Partner_ClassifyHeldItem` | What the partner can do with the item in hand: 0 when it holds nothing, or an item with a count left; for an item with a count of 0, 1 for Kevin and George ... |
+| `select_single_empty_record_fallback_task` | A fight plan's first task chooser: when Partner_ClassifyHeldItem gives 2 (a used-up item in hand, not Kevin or George), the plan takes task 200, move about ... |
+| `Partner_FindReloadItem` | Which item the partner carries that can reload weapon w |
+| `get_single_inventory_priority_byte` | How much the partner wants the item in slot, as a rank (lower is better; 0xFF never) |
+| `Partner_PickWeaponToReload` | Picks another weapon of the partner's to reload, when its enemy is farther than its character's keep range (gPartnerKeepRange) |
+| `Partner_ChooseWeapon` | Which weapon the partner should have in hand |
+| `get_single_item_signed_policy_score` | The fight bonus for the item in hand, from the weapon rank tables' last column (unk5) by its id and count: 5 with nothing in hand, 0 for anything that is not a ... |
+| `get_item_priority_no_actor` | The rank (get_single_inventory_priority_byte, for no particular character) of a weapon item; 0xFF for none or no weapon |
+| `sum_compatible_item_quantities` | How many rounds the partner carries for item: the counts of its other items of combine kind 1 or 12 with it |
+| `select_index_by_compat_priority` | Item-choosing rule 1 (row 0 of D_0083A1D0): of the n items, the best-ranked weapon that takes rounds (flag 0x10); else the best-ranked other weapon |
+| `select_single_mask_one_index_by_priority` | Item-choosing rule 2 (row 1 of D_0083A1D0): of the n items, the best-ranked weapon (item flag 1), leaving out the First Aid Spray and (File 1) the Ampoule ... |
+| `select_mask4_index_by_priority` | Item-choosing rule 3 (row 2 of D_0083A1D0): of the n items, the best-ranked medicine (item flag 4) |
+| `select_single_nonempty_mask_c02_index` | Item-choosing rule 4 (row 3 of D_0083A1D0): of the n items, the best-ranked ammunition (item flags 0xC02) that is not empty |
+| `select_single_mask_218_index_by_priority` | Item-choosing rule 5 (row 4 of D_0083A1D0): of the n items, the best-ranked one with item flags 0x218 |
 
 Made by `tools/signs.py`.

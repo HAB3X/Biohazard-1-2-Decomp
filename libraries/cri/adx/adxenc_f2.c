@@ -102,6 +102,8 @@ int ADXKEY_Init(void);
 int ADXKEY_Finish(void);
 
 /* Starts the sound packers: the key part, and all 8 packer records cleared.
+   ADXT_InsertHdrSfa calls it before it writes a movie sound track's header.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Init
@@ -112,6 +114,9 @@ void ADXSJE_Init(void) {
 
 /* Shuts the sound packers down: the key part, and all 8 packer records. (A packer turns plain sound into ADX; the
    game itself has no use for it.)
+   ADXT_InsertHdrSfa calls it when it has written a movie sound track's header; that is the packer's only use in the
+   game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Finish
@@ -121,6 +126,8 @@ void ADXSJE_Finish(void) {
 }
 
 /* Does one round of work for every sound packer in use.
+   ADXT_InsertHdrSfa runs it until the header is written.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecServer

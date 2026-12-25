@@ -49,7 +49,9 @@ extern LSC_OBJ lsc_obj[];
 
 void lsc_ExecHndl(LSC);
 
-/* Does one round of work for every file queue in use.
+/* Does one pass of work for every file queue in use (up to 16): each reads more of its files when its pipe runs low.
+   The sound library's main background job (adxt_exec_main_thrd) runs it each time that job runs.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME PEp1M.c LSC_ExecServer

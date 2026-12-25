@@ -35,7 +35,10 @@ typedef struct {
 
 typedef SFXZ_OBJ *SFXZ;
 
-/* Gives where a depth movie's tag information is and how long; nothing and 0 unless it has been set.
+/* Gives where a depth movie's tag information is and its length in bytes. (A depth movie stores how far away each
+   point is; its tag information is the extra data that comes with it, such as the range of depths.) It gives nothing
+   and 0 unless the record's status is 1, set when that data has been read in. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME G0aB2.c SFXZ_GetTagInf

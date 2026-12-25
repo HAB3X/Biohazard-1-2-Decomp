@@ -13,7 +13,10 @@ extern char f2_D_00229DB0[];
 int strncmp(const char *a, const char *b, unsigned int n);
 
 /* Says whether a picture's extra data carries the letter "D" at byte 18, the mark for a picture split into two
-   fields. Out: 1 when it does; 0 when not, or with no data.
+   fields. (A field is half a picture: every other line. A TV shows the two halves one after the other.) Out: 1 when it
+   does; 0 when not, or with no data. SFX_GetTypeDivField calls it when the movie player decides how to convert a
+   picture.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME NR0ku.c SUD_AnalyTypeDivField

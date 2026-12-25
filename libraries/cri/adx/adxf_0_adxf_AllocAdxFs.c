@@ -35,6 +35,8 @@ struct AdxfHandle {
 extern AdxfHandle adxf_obj[ADXF_HANDLE_COUNT];
 
 /* Finds a free open-file record. Out: the record, or 0.
+   adxf_CreateAdxFs and ADXF_GetPtStat call it when they open a file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_AllocAdxFs

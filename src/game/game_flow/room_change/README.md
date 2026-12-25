@@ -75,9 +75,9 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GamePhase_ReturnToRoom` | Phase 8: puts the players back in the room: reloads the scene, fades in and goes to phase 2 |
-| `Game_LoadItemMessagesAndMap` | Loads the item message lists and the map file into the message buffer one after the other, each starting at a multiple of 64 bytes |
-| `GamePhase_LeaveGame` | Phase 15: clears the screen after the scenario; online it loads the item messages and the map and goes to the network screens, offline it releases the shell's ... |
+| `GamePhase_ReturnToRoom` | Phase 8, back in the room (after a movie or a load): it reloads the room, puts the saved state back, finishes loading, sets the camera up, fades in from black ... |
+| `Game_LoadItemMessagesAndMap` | Loads the item message lists and then the map file into the main load buffer, one after the other, each starting at a multiple of 64 bytes |
+| `GamePhase_LeaveGame` | Phase 15, leaving the game after a scenario: it stops the fades, clears the screen and the game's tasks; online it loads the item messages and the map and goes ... |
 
 ### [game_phases_f2.c](game_phases_f2.c)
 
@@ -85,9 +85,9 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `Game_LoadMapAfterSpeech` | Passes the next multiple of 64 bytes after the speech data's block to the map loader |
-| `GamePhase_LeaveGame` | Phase 15: clears the screen after the scenario and goes to the network screens (online) or to the front end |
-| `ScenarioIntro_StartMusic` | Starts the opening music, on stream channel 0, of End of the Road, Wild Things, Underbelly, Desperate Times and Flashback, from a file named by the scenario ... |
+| `Game_LoadMapAfterSpeech` | Loads the map file (func_1D6FE0) at the next multiple of 64 bytes after the speech data's block |
+| `GamePhase_LeaveGame` | Phase 15, leaving the game after a scenario: it stops the fades, clears the screen and the game's tasks; online it loads the map and goes to the network ... |
+| `ScenarioIntro_StartMusic` | Starts the opening music of End of the Road, Wild Things, Underbelly, Desperate Times and Flashback on stream channel 0, from a file named by the scenario's ... |
 
 ### [game_task.c](game_task.c)
 

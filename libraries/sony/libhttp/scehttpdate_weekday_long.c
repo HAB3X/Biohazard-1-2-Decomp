@@ -10,7 +10,8 @@
 #include <string.h>
 #include "http/scehttp_2.h"
 
-/* match: the names' tails stay in the game's data */
+/* The weekday names without their first letters ("onday", "uesday" ...), kept in the game's data. The first letter is
+   tested on its own, so only the rest is compared. */
 extern char D_0071A618[];
 
 extern char D_0071A620[];
@@ -27,7 +28,9 @@ extern char D_0071A650[];
 
 /* Turns a weekday's full English name ("Sunday", "Monday" ...) into a number. Some servers write dates with the full
    name. In: `str`, `len`, the name and its length. Out: 0 for Sunday to 6 for Saturday, or -1 when it is not a
-   weekday's name.
+   weekday's name. asctime_date2time and rfc_date2time (scehttpdate_parse.c) call it when they read a server's date.
+   Sony's name is weekday; open-bn's source calls it http_parse_weekday_long.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday_long

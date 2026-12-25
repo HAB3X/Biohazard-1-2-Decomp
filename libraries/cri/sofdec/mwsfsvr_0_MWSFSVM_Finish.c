@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
-/* Shuts the job system's round-and-lock part down.
+/* Shuts CRI's job runner (SVM: the part that runs the library's registered functions at their set times and holds its
+   locks) down. mwPlyFinishSfdFx calls it when the movie library shuts down, after a movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_Finish

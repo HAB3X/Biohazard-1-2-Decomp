@@ -6,7 +6,8 @@
    Games: File 2 only. Versions: Japanese. */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
-/* Shuts the decoder's header part down.
+/* Shuts the decoder's header part down (SFHDS_Finish). SFD_Finish calls it when the movie library shuts down.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_FinishModules

@@ -54,6 +54,8 @@ void mpv_InitHw(MpvPool *pool);
 int mpvlib_ChkFatal(void);
 
 /* Gives the version text of the picture decoder (MPV, the part of CRI's movie library that unpacks the pictures).
+   Nothing in the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_GetVersionStr
@@ -61,10 +63,11 @@ char *MPV_GetVersionStr(void)  {
     return cri_mpv_version;
 }
 
-/* Checks the picture decoder was built properly, at start-up: its build record must hold the check value 0x5A5A5A5A,
-   and numbers must be stored in memory the way it was built for (the order of a number's bytes). Out: 0 when fine;
-   CRI's error 0xFF03FF02 for a bad check value. A wrong byte order stops the game dead (it calls the address -1 for
-   ever).
+/* Checks the picture decoder was built properly: its build record must hold the check value 0x5A5A5A5A, and numbers
+   must be stored in memory the way it was built for (the order of a number's bytes). Runs once at start-up, from
+   MPV_Init, when the game gets its movie player ready. Out: 0 when fine; CRI's error 0xFF03FF02 for a bad check
+   value. A wrong byte order stops the game dead: it jumps to the memory place -1, where there is no code, for ever.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_ChkFatal
@@ -81,7 +84,8 @@ int mpvlib_ChkFatal(void)  {
 }
 
 /* Would check how the processor's memory cache (a small fast copy of recently used memory) is set; empty in this
-   build.
+   build. MPV_Init calls it at start-up.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_ChkCacheMode
@@ -89,9 +93,10 @@ void mpvlib_ChkCacheMode(void)  {
 }
 
 /* Turns a memory address the picture decoder (MPV, the part of the movie player that unpacks the pictures) was given
-   into the form it works with: when the library's option switch (mpv_lib.optionFlag) is on, 0x02000000 is added to
-   it (one on-off mark, a bit, high in the number); otherwise it comes back unchanged. Nothing in the game calls it.
-   In: `flags`, the address. Out: the address to use.
+   into the form it works with: when the library's option switch is on (mpv_lib.optionFlag, a yes-or-no setting),
+   0x02000000 is added to the address; otherwise it comes back unchanged. Nothing in the game calls it. In: `flags`,
+   the address. Out: the address to use.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_ConvIix
@@ -104,8 +109,8 @@ int MPVLIB_ConvIix(int flags)  {
 
 /* The same as MPVLIB_ConvIix for the decoder's work memory, tested on another switch: when the library has been
    started (mpv_lib.initFlag is set), 0x02000000 is added to the address; otherwise it comes back unchanged. MPV_Init
-   runs it on the work memory it is given, when a movie starts playing. In: `flags`, the address. Out: the address to
-   use.
+   runs it on the work memory it is given, once at start-up. In: `flags`, the address. Out: the address to use.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_ConvOix
@@ -119,13 +124,16 @@ int MPVLIB_ConvOix(int flags)  {
 /* Builds the picture decoder's "keep in range" table and, when memory for it is given, copies the table there and
    uses that copy from then on (the caller chooses where the table lives). The table turns any worked-out brightness
    or colour value into one from 0 to 255.
+   Runs once at start-up, from MPV_Init.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip
 void mpvlib_InitClip(unsigned char *copy)  {
     mpvlib_InitClip0255();
     if (copy != 0) {
-        /* 256 four-byte words: the whole 1,024-byte table. Look-ups start at its middle (place 384, the value 0). */
+        /* 256 four-byte words: the whole 1,024-byte table. Look-ups start at place 384, where the values 0 to 255
+           begin (see mpvlib_InitClip0255). */
         UTY_MemcpyDword(copy, mpv_clamp_table, 256);
         mpv_clamp = copy + 384;
     }
@@ -134,6 +142,8 @@ void mpvlib_InitClip(unsigned char *copy)  {
 /* Fills the "keep in range" table: 384 zeros, then 0 to 255, then 384 times 255. Look-ups start at place 384 (the
    first of 0 to 255), so a value v reads place 384 + v: 0 for any v below 0, 255 for any v above 255, and v itself in
    between.
+   Runs once at start-up, from mpvlib_InitClip.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpvlib_InitClip0255
@@ -153,15 +163,19 @@ void mpvlib_InitClip0255(void)  {
     mpv_clamp = &mpv_clamp_table[384];
 }
 
-/* Would set up the console's picture-unpacking chip (the IPU) for the picture decoder; empty in this build.
+/* Would set up the console's picture-unpacking chip (the IPU) for the picture decoder; empty in this build. MPV_Init
+   calls it at start-up.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_InitHw
 void mpv_InitHw(MpvPool *pool)  {
 }
 
-/* Does nothing. It is the picture decoder's empty "macroblock" function (MbCb: macroblock callback), used when the
-   game gives none: the decoder can call a function after each macroblock (16 by 16 dots) of a picture.
+/* Does nothing. The picture decoder can call a function of the game's after each macroblock (each 16 by 16 dot square
+   of a picture); this empty one stands in when the game gives none (MbCb in the name: macroblock callback, CRI's word
+   for that function). Nothing in the game calls it directly.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_MbCbFn
@@ -169,7 +183,9 @@ void MPV_MbCbFn(void)  {
 }
 
 /* Checks that a record is a picture decoder in use (one record per movie being played). It also keeps the record in
-   mpv_cur_hn, the decoder last checked. Out: 0 when it is, -1 when not.
+   mpv_cur_hn, the decoder last checked. Runs at the start of most picture-decoder jobs while a movie plays, before
+   they touch the record. Out: 0 when it is, -1 when not.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_CheckHn
@@ -186,7 +202,8 @@ int MPVLIB_CheckHn(MpvHn *hn)  {
 
 /* Starts the MPEG-2 decoder (M2V, the part for MPEG-2 movies) for the picture decoder: fills the table of M2V
    functions the picture decoder calls (mpv_InstallHooks), then starts M2V with room for 8 decoder records in
-   mpv_lower_work (0x3840 bytes, 8 times 0x700).
+   mpv_lower_work, 0x3840 bytes (14,400) of memory. Runs once at start-up, from MPV_Init.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVM2V_Init
@@ -196,7 +213,8 @@ void MPVM2V_Init(void)  {
 }
 
 /* Works out a times b divided by c, through UTY_MulDiv, the movie library's shared sum (it keeps the in-between value
-   big enough not to overflow).
+   in a number big enough that it cannot run past the largest value a number holds). Nothing in the game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_MulDiv

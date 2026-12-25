@@ -26,8 +26,11 @@ void mpv_InitHw(MpvPool *pool);
 void mpvlib_InitWork(int nhn, char *work);
 int mpvlib_ChkFatal(void);
 
-/* Starts the picture decoder library. In: `count`, how many decoders; `work`, their memory. Out: 0; a failed
-   self-check halts the program, apart from the one that gives error 0xFF03FF05, which is returned.
+/* Starts the picture decoder library. Runs once at start-up, when the game gets its movie player ready
+   (init_movie_player, through the movie decoder's SFMPV_Init). In: `count`, how many decoders; `work`, their memory.
+   Out: 0. A failed self-check stops the game for good (a bad build record, error 0xFF03FF02, does); only error
+   0xFF03FF05 is passed back instead, and this build's self-check never gives that number.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_Init
@@ -46,7 +49,7 @@ int MPV_Init(int count, void *work) {
         return result;
     }
     /* Step 2. Lay out the work memory, clear the error record, build the "keep in range" table, mark all decoders
-       free, and start the header reader. */
+       free, and start the MPEG-2 decoder. */
     mpvlib_ChkCacheMode();
     mpvlib_InitWork(count, (char *)MPVLIB_ConvOix((int)work));
     pool = mpv_lib.pool;
@@ -58,7 +61,9 @@ int MPV_Init(int count, void *work) {
     return 0;
 }
 
-/* Points a picture decoder at the work areas all decoders share, and at the "keep in range" table.
+/* Points a picture decoder at the work areas all decoders share, and at the "keep in range" table. Runs from
+   mpvlib_InitHn, when the game makes its movie player.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c mpv_BindHnBuffers
@@ -73,13 +78,17 @@ void mpv_BindHnBuffers(MpvHn *hn) {
 }
 
 /* Sets one of a picture decoder's numbered settings. With no decoder given, the library's default and every decoder in
-   use are changed. Out: 0, or error 0xFF030202 for a record that is not a valid decoder.
+   use are changed. Runs when the game makes its movie player (SFMPV_Create) and when the movie decoder changes a
+   picture setting (SFD_SetMpvCond). Out: 0, or error 0xFF030202 for a record that is not a valid decoder.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPV_SetCond
 int MPV_SetCond(MpvHn *hn, int no, int value) {
     int *cond;
 
+    /* The setting that holds the function to call after each 16 by 16 dot square: when the game gives none, the empty
+       MPV_MbCbFn stands in. */
     if (no == MPV_COND_CBFN && value == 0) {
         value = (int)MPV_MbCbFn;
     }

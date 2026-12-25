@@ -14,7 +14,8 @@ int mwl_convBufFmtToSFD(unsigned int ptype);
 int mwl_convPtypeToSFD(unsigned int ptype);
 
 /* Turns the player's record of a picture back into the decoder's form: memory, layout, size, position in blocks,
-   type, time and counts.
+   type, time and counts. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwl_convFrmInfToSFD

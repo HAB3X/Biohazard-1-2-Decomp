@@ -54,6 +54,7 @@ s32 func_005870E0(void) {
    The time bomb (0xA0) not while ten placed bombs (0xA1) lie in the room; item 0x2B02 not while ten 0x2B01 do; item
    0x2CF4 not while one 0x2CF7 does; and none of the three while the character's status has bit 0x1000000. Any other
    item always can.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -90,7 +91,9 @@ s32 func_005871D0(void) {
 
 /* Turns a carried item into another item (ItemSlot_ChangeItem); item 0x72 (the firebomb) gets a count of 5.
 
+   When it runs: when File 2's player combines two items (Item_Combine).
    In: it, the item slot; unused, not read; id, the new item (below 0: no change). Out: 1 when it changed, 0 when not.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -113,6 +116,7 @@ s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
 
    In: slot, the item slot. Out: nothing.
    The holder is a player (owner 1-4) or a computer-run character (from 5).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -139,6 +143,7 @@ void RoomItem_PlaceOnOwner(u8 slot) {
    Char_ConsumeItemById). The other players' machines are told (operation 2) and the gap is closed up.
 
    In: o, the character; item, the item number. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -157,6 +162,8 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
 /* Gives byte 0xA of the item's row (for an item with flag 0x10; item 0x2D1E always gives 0x12); -1 for an empty
    slot or an item without the flag (File 2's copy of File 1's get_resource_template_signed_byte). What the byte stands
    for is not known yet.
+   When it runs: when another machine's update of a character arrives (Char_ReceiveUpdate).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */

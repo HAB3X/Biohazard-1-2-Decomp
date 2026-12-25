@@ -6,9 +6,13 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 /* Sets the brightness setting of a movie's picture conversion (SFX, the part of the movie player that turns decoded
-   pictures into what the screen shows): it hands the conversion's own part, held at entry 12 of its record, to
-   SFXA_SetLumiPrm. The other three values (CRI's header: the low and high brightness and the mode) pass on untouched in their
-   places, as the original does. In: `a0`, the record.
+   pictures into what the screen shows): it hands the conversion's see-through part (SFXA), kept in place 12 of its
+   record, to SFXA_SetLumiPrm. Runs when the game's movie player sets the brightness keys of a movie
+   (mwPlyFxSetLumiPrm). The C here takes only the record, but the caller hands three more values (the low and high
+   brightness and a mode); this code never touches them, so they reach SFXA_SetLumiPrm unchanged. In: `a0`, the
+   record.
+   Name: from Monster Hunter's symbol table (CRI's own name); God Hand's decomp calls the same code
+   Forward36CC80_35FD58.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/0035fd58.c Forward36CC80_35FD58 (God Hand's name for the same code)

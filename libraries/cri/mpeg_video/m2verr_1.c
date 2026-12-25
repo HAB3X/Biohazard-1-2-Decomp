@@ -12,14 +12,16 @@ extern M2vErrInf mpverrinf;
 
 // src: DW4 src/cri/m2verr.c M2VERR_Init
 
-/* Clears the picture decoder library's shared error record.
+/* Clears the picture decoder library's shared error record. Only code not yet turned into C calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void MPVERR_Init(void) {
     MPVERR_InitErrInf(&mpverrinf);
 }
 
-/* Empties an error record: no error function, no error number.
+/* Empties an error record: no error function, no error number. MPVERR_Init calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2verr.c M2VERR_InitErrInf (the same bytes as this function, under the donor's name)

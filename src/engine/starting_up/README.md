@@ -169,7 +169,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `draw_frame` | Draws the frame's picture: starts the render pass, sends the draw lists (every model and sprite queued this frame), draws the screen effects (fades) and ends ... |
 | `service_after_frame` | The work after each frame is sent: sound volume ramps (fades of the music), the first controller port, all the controllers, the sound bank queue and the ... |
 | `flFlip` | One frame, start to end: draws it (draw_frame), waits for the graphics data to finish sending and for the swap (flmwFlip), restarts timer 0 (it counts at the ... |
-| `read_vblank_counter` | Answers how many v-blanks have passed since the game started |
+| `read_vblank_counter` | Answers how many v-blanks (the TV's 60 pictures a second) have passed since the game started |
 | `func_001B97C0` | Does nothing: an empty step of draw_frame |
 | `func_001B28C0` | Does nothing: an empty step of draw_frame |
 | `flPS2DrawPreparation` | Starts the next picture: fills in the graphics chip's start packet (the drawing area, a full-screen box in the clear colour to wipe the last picture, the depth ... |

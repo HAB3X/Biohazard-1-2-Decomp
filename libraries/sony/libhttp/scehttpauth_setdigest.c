@@ -60,7 +60,9 @@ extern char D_0071A938[];
    one-time value, and writes it with the other details into an Authorization header. The password itself is never
    sent.
    In: `conn`; `au`, the login details; `proxy`, non-zero when the login is for a proxy. Out: 0, or -1 when a detail is
-   missing or memory ran out.
+   missing or memory ran out. A proxy is a go-between server that may ask for its own login. Only a test routine
+   (cp_http.c's http_test_08) calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetDigestAuth
@@ -75,7 +77,8 @@ int sceHTTPSetDigestAuth(struct sceHTTPClient *conn, struct sceHTTPDigest *au, i
     char resp[33];
     char ncbuf[9];
 
-    /* Step 1. The name, realm, password, one-time value and address must be there, and the two choices in range. */
+    /* Step 1. The name, realm, password, one-time value and address must be there, and the two choices (the form of
+       protection, qop, and the algorithm) must be 0, 1 or 2. */
     if (au->username == 0 || au->realm == 0 || au->password == 0 || au->nonce == 0 || au->uri == 0) {
         HTTP_SET_ERR(conn, SCE_HTTP_ERR_INVALID);
         return -1;

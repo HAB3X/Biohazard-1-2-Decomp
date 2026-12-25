@@ -16,6 +16,7 @@
 
 /* Switches interruptions back on after DIntr switched them off. Out: 1 when they were already on, 0 when this call
    switched them on.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/diei.c EIntr

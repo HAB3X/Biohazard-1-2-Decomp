@@ -72,10 +72,11 @@ extern int Math_RemPio2Kernel(float *x, float *y, int e0, int nx, int prec, cons
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
 int Math_RemPio2(float x, float *y) __asm__("__ieee754_rem_pio2f");
 
-/* Reduces an angle to within a quarter turn either side of zero and says which quarter it was in: the first step of
-   working out a sine or cosine. newlib's __ieee754_rem_pio2f. In: `x`, the angle in radians; `y`, where to put the
-   reduced angle, as a main part and a small correction. Out: the number of quarter turns taken off (negative for a
-   negative angle).
+/* Reduces an angle to within an eighth of a turn (pi/4) either side of zero by taking off whole quarter turns, and
+   says how many it took off: the first step of working out a sine or cosine. In: `x`, the angle in radians (a full
+   turn is 2 pi, about 6.28); `y`, where to put the reduced angle, as a main part and a small correction. Out: the
+   number of quarter turns taken off (negative for a negative angle). The C library's cosf and sinf call it.
+   Name: from Syphon Filter's decomp; newlib's own name for it is __ieee754_rem_pio2f.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_RemPio2
@@ -87,11 +88,11 @@ int Math_RemPio2(float x, float *y)  {
 
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
-	/* Already within a quarter turn: nothing to do. */
+	/* Already within an eighth of a turn (0x3f490fd8 is pi/4 as a stored float): nothing to do. */
 	if(ix<=0x3f490fd8)
 	    {y[0] = x; y[1] = 0; return 0;}
-	/* Up to three quarters of a turn: take off one quarter turn, using pi/2 held in two pieces for accuracy (three when
-	   the angle is very close to a quarter turn). */
+	/* Up to three eighths of a turn (0x4016cbe4 is 3 pi/4): take off one quarter turn, using pi/2 held in two pieces
+	   for accuracy (three when the angle is very close to a quarter turn). */
 	if(ix<0x4016cbe4) {
 	    if(hx>0) {
 		z = x - pio2_1;
@@ -154,8 +155,8 @@ int Math_RemPio2(float x, float *y)  {
 	    if(hx<0) 	{y[0] = -y[0]; y[1] = -y[1]; return -n;}
 	    else	 return n;
 	}
-	/* A very large angle: cut it into three chunks of 8 bits and hand them to the full routine, which uses many more
-	   digits of pi. */
+	/* A very large angle: cut its digits into three pieces of 8 binary digits (bits) each and hand them to the full
+	   routine, which uses many more digits of pi. */
 	e0 	= (int)((ix>>23)-134);
 	SET_FLOAT_WORD(z, ix - ((int)e0<<23));
 	for(i=0;i<2;i++) {

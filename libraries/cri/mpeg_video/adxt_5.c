@@ -9,8 +9,10 @@
 
 extern void (*m2vapi_GetPicUsr)(M2vObj *hn, char **buf, int *size);
 
-/* Gives the user data that came with the current movie picture, and its size. It only passes the call on to the MPEG-2
-   decoder (M2V), when the game has set it up; otherwise it does nothing.
+/* Gives the user data that came with the current movie picture (extra bytes a movie's maker can store with a picture),
+   and its size in bytes. It only passes the call on to the MPEG-2 decoder (M2V), when it is installed; otherwise it
+   does nothing. Only code not yet turned into C calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)

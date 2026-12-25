@@ -24,7 +24,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `ItemMenu_LoadActions` | Fills the item screen's action list (gItemCursor[8..15]) for the chosen item: its item row's field 0x10 (loadKind) picks one of the eight-action rows of ... |
 | `ItemMenu_RunSelected` | Runs the action the player chose on the item screen: its handler in D_006D8B30 gets character o and the chosen item's slot |
 | `func_005C2370` | An item screen action that does nothing and is over at once: always 1 |
-| `ItemAction_ShowText` | The item screen's "check" action: shows the item's description text for 120 frames (2 seconds at 60 frames a second) |
+| `ItemAction_ShowText` | The item screen's "check" action: shows the item's description text for 120 frames (4 seconds at 30 a second) |
 | `Item_UseAtSpotWithServer` | Using an item on something in the room in an online game of File 1, where the server decides whether the use counts |
 | `ItemMenu_UseSelected` | The item screen's "use" action: uses the chosen item on character o or on someone near, unless o is too busy to use an item now |
 | `func_005C3950` | An empty function: does nothing |

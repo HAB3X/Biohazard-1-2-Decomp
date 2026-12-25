@@ -8,11 +8,12 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfmpv.h"
 
-/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. built without instruction scheduling (this file's cc line), the two stores come in source order as
-   in the game. With scheduling the compiler's trace (-dS -fsched-verbose=6) shows the two constant loads tie and
-   0x700 goes first; 13 statement forms and types keep that. */
-/* Gives the sizes of two fixed areas every player needs (16,384 and 1,792 bytes). Out: their sum.
+/* match: this file is built with a compiler setting of its own (its first line), which keeps the two steps below in
+   the order the game has them; with the usual setting they swap. */
+/* Gives the sizes of two fixed areas every player needs: 16,384 bytes (0x4000) of working room for the movie decoder,
+   and 1,792 bytes (0x700) that mwsfcre_CreateSfd takes as well (its use is not shown there). Out: their sum.
+   mwPlyCalcWorkSfd and mwsfcre_CreateSfd ask it when the game makes a movie player.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkCtrl

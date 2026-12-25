@@ -18,7 +18,8 @@ extern int first_init_5;
 
 /* Sets up the typing engine's own memory pool: 3,000 equal blocks (CELL_SIZE, 24 bytes each) of mem. Each free block
    holds the place of the next free one, so the free blocks form one chain that alloc_mem takes from. It also clears
-   first_init_5 (MH1's name; nothing here reads it). It runs when the engine starts.
+   first_init_5 (MH1's name; nothing here reads it, so its use is not known yet). It runs when the engine starts.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002479D0
@@ -35,6 +36,7 @@ void init_univmem(void) {
 
 /* Takes one block (24 bytes of memory) off the chain of free blocks in the typing engine's pool. Every record the
    engine makes (words, clauses, candidates) is one block. Out: the block, or 0 when none is left.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247A90
@@ -51,6 +53,7 @@ void *alloc_mem(void) {
 
 /* Gives one block (24 bytes of memory) back to the typing engine's pool, at the front of the chain of free blocks.
    In: `p`, the block; 0 is ignored.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247AC0
@@ -63,6 +66,7 @@ void free_mem(void *p) {
 
 /* Takes a block (24 bytes of memory) from the engine's pool for one entry of a list of candidate lists (KL), which
    all_kouho uses while it collects every candidate of a clause. Out: the block, or 0 when the pool is full.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247BA0
@@ -78,6 +82,7 @@ KL *alloc_klmem(void) {
 
 /* Gives the memory of a list of candidate lists (KL) back to the pool. Only the list's own entries go back; the
    candidates they lead to stay.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247D30

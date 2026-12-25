@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Says whether the movie library's round is running.
+/* Says whether the movie library's round (its regular work over all players) is running right now: 1 when it is.
+   mwPlyIsSvrBdr asks it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_GetMwsfdSvrFlg

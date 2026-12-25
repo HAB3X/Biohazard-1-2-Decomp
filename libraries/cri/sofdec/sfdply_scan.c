@@ -13,21 +13,26 @@ int sfply_IsBpaOn(SfdPly *h);
 int sfply_IsBpaOff(SfdPly *h);
 int sfply_IsEtrg(SfdPly *h);
 
-/* Says whether a movie on standby may start now. It may start at once unless a setting makes the pictures wait for
-   the screen's rhythm; then it starts once that rhythm has been caught, a set number of refreshes has gone by, or
-   the movie is already over.
+/* Says whether a movie on standby may start now. Out: 1 to start, 0 to wait.
+   It starts at once when setting 14 (the pictures wait for the TV's beat) is off, or the movie has no pictures. Else it
+   waits until the pictures have caught the TV's beat (the TV shows a new picture 60 times a second), or until setting
+   45, a number of TV pictures, have gone by, or until the movie has already ended.
+   Runs while a movie gets ready or waits on standby (sfply_StatPrep, sfply_StatStby).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsStartSync
 int sfply_IsStartSync(SfdPly *h) {
     int *c = h->cond;
     SfdTim *d = &h->tim;
+    /* Setting 14 off: the pictures need not wait for the TV's beat. */
     if (c[14] == 0) {
         return 1;
     }
     if (c[SFD_COND_VIDEO] == 0) {
         return 1;
     }
+    /* The beat has been caught, or setting 45's number of TV pictures has gone by. */
     if (d->disp_sync_cnt != 0) {
         return 1;
     }
@@ -37,8 +42,11 @@ int sfply_IsStartSync(SfdPly *h) {
     return sfply_IsEtrg(h) != 0;
 }
 
-/* Pauses a playing movie by itself when the disc has not kept up, and lets it carry on when data is back. Each such
-   stall is counted. Out: 0, or an error from pausing.
+/* Pauses a playing movie by itself when the disc has not kept up, and lets it carry on when the data is back. The
+   player sees the movie hold still for a moment. Each such stall is counted. Out: 0, or an error from pausing. ("Bpa"
+   is CRI's short name for this automatic pause.)
+   Runs over and over while a movie plays (from sfply_StatPlay).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ChkBpa
@@ -46,6 +54,7 @@ int sfply_ChkBpa(SfdPly *h) {
     char lock[16];
     SfdPlyInf *t = &h->plyInf;
     int result;
+    /* Hold the library's lock (see libraries/README.md) so the movie's other job cannot change the pause meanwhile. */
     sfd_Lock(lock);
     result = 0;
     if (t->bpaActive == 0) {

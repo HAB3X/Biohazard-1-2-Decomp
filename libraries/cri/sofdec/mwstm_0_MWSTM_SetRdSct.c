@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Sets the most disc blocks a movie file reader asks for at a time. Out: 0.
+/* Sets the most disc blocks (2,048 bytes each) a movie file reader asks for in one read. With no reader it does
+   nothing. Out: always 0. MWSFD_SetRdSct passes the game's value on.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_SetRdSct

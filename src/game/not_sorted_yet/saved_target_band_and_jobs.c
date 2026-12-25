@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > saved_target_band_and_jobs.c */
-/* The turn toward a saved target and its near and far bands, and three jobs (table effects, a random completion
-   flag, two vertical-curve slot tasks). */
+/* The check of how near a saved target is, and three room jobs (sets of effects from a table, a random flag, two
+   room models lifted).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -15,9 +17,13 @@
 #include "saved_target_band_and_jobs_decls.h"
 
 
-/* Updates the turn error toward the saved target and whether it is in the near band (within 200) or the far band
-   (within 500); tells whether the target is within 500.
-   Both games. */
+/* For a character with a saved target of kind 0 to 21 (not 9; File 1 also 22): works out the way and the turn to it,
+   and answers 1 when it is nearer than 500 game units, with farBand 0 within 200 and 1 beyond; else 0. It is row 1
+   of the enemy pose-check table gEnemyPoseChecks.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 does not take kind 22.
+   Games: Both games.
+   Versions: Japanese. */
 s32 update_saved_target_band(SavedTargetThing *o) {
     f32 d;
     s32 r = 0;
@@ -71,8 +77,12 @@ typedef struct {
 } EffectRow;
 extern EffectRow D_00708450[];
 
-/* Spawns the table effect for each of the job's five selected entries, then clears the job.
-   File 1 only. */
+/* Starts up to five sets of effects listed in the job (a 0 entry is none): each one effect 0x5C with three pairs at
+   its row's spot and turn, and its sound (Eff_SpawnTurned5cPairs), then ends. It is row 19 of the job table
+   D_00708230; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void spawn_job_effects(Job *job) {
     s32 i;
     s32 id;
@@ -90,8 +100,11 @@ void spawn_job_effects(Job *job) {
 }
 
 
-/* Sets one of four completion flags of the job's player by a random pick, then the common flag, and ends the job.
-   File 1 only. */
+/* Sets one of four player flags (0x26 to 0x29), picked at random, then player flag 0x59, for the job's player, and
+   ends. It is row 9 of the job table D_00708230; it runs every frame while the job lives.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void signal_category_nine_variant(Job *job) {
     s16 pick = ((u16)random_number(0) >> 6) % 4;
 
@@ -112,9 +125,13 @@ void signal_category_nine_variant(Job *job) {
 }
 
 #ifndef VERSION_F2
-/* Spawns two vertical-curve slot tasks once flag 0x2000 in gWorldState.flagBanks[6][5] is set, waits 30 frames, and
-   sets flag 0x83. File 1 only.
-   File 1 only. */
+/* Once event flag 0xAD is set (flag bank 6, word 5, bit 0x2000) it starts two tasks that lift room models 11 and 13
+   with a sound (Task_LiftRoomModelWithSound), waits 30 frames (one second), sets event flag 0x83 and ends. It is row
+   11 of the job table D_00708230; it runs every frame while the job lives.
+   @bug: it counts the tasks it starts in w->count, then writes 30 over the count.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_StepPairVerticalCurve(void *job) {
     Job *j = (Job *)job;
     CurveJobWork *w = (CurveJobWork *)j->args;

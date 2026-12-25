@@ -10,7 +10,8 @@ typedef void *ADXSTM;
 
 Sint32 ADXSTM_Tell(ADXSTM stm);
 
-/* Gives a file reader's position in blocks. Out: 1.
+/* Gives a file reader's position in its file, in 2,048-byte blocks. Out: 1. No code in File 2 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTM_GetCurSct

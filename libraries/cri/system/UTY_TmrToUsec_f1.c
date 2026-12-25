@@ -10,6 +10,7 @@ typedef long int Sint64;
 extern Sint64 utytmr_unit;      /* ticks in a second */
 
 /* Turns a count of CRI's clock into millionths of a second.
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME XLklB.c UTY_TmrToUsec

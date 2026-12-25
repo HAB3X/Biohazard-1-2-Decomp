@@ -64,14 +64,9 @@ void hk_get_key_state(u8 *state) {
 
    match: the original clears the repeat timer after the function's end and jumps back; a plain if puts it in line.
    unused is SoftKeyboard_move's text buffer, passed on to hk_kbd_input and read by neither: without the parameter the
-   compiler keeps lpSKey in a0 instead of a1 (14 instructions differ). */ /* The on-screen keyboard's step for the USB
-   keyboard: when a key other than last step's is down, runs what that key does (hk_kbd_input). It also sets repeat to
-   0x9E then, and clears it once its top bit is seen; nothing found so far reads it otherwise.
+   compiler keeps lpSKey in a0 instead of a1 (14 instructions differ).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-
    Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
-/* Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void HardKeyboard_move(char *unused) {
     u8 *repeat;

@@ -20,9 +20,12 @@ extern int adxm_main_init_prio;
 
 void adxm_vsync_proc(void *arg);
 
-/* Makes and starts the library's screen-refresh job, with 4,096 bytes of memory of its own, and gives it its
-   priority.
-   Games: Both games; File 2 also has its own copy in adxps2_f2.c.
+/* Makes and starts the library's screen-refresh job, with 4,096 bytes of memory of its own, and gives it its priority
+   (which job the console runs first when several are ready). ADXM_SetupThrd calls it when the jobs are set up at
+   start-up (ADXM_SetupThrdEx too).
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxps2_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupVsyncThrd
 void adxm_SetupVsyncThrd(void) {
@@ -33,7 +36,7 @@ void adxm_SetupVsyncThrd(void) {
     param.initPriority = adxm_main_init_prio;
     param.gpReg = _gp;
     adxm_vsync_thid = CreateThread(&param);
-    adxm_vsync_thid; /* match: the game reads the thread id once more here and does not use it */
+    adxm_vsync_thid; /* match: the game reads the job's number once more here and does not use it */
     _StartThread(adxm_vsync_thid, 0);
     ChangeThreadPriority(adxm_vsync_thid, adxm_tprm.vsyncPrio);
 }

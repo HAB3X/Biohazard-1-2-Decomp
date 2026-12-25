@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_div.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_div.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -15,6 +16,7 @@
 
 /* Multiplies two big numbers the schoolbook way: one pass over the second number for each piece of the first, then
    leading zero pieces are trimmed. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
@@ -46,8 +48,9 @@ int CMP_Multiply(CMPInt *a, CMPInt *b, CMPInt *dst)
     return 0;
 }
 
-/* Divides one big number by another by long division, giving both the quotient and the remainder. Out: 0, or an
-   error.
+/* Divides one big number by another by long division, giving both the quotient and the remainder. Out: 0; 0x106 (bad
+   divisor) when the divisor's top piece is 0; or another error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
@@ -153,7 +156,8 @@ int CMP_Divide(CMPInt *x, CMPInt *modulus, CMPInt *quot, CMPInt *rem)
 }
 
 /* Works out the remainder of one big number divided by another, by long division with the quotient thrown away. The
-   power sum does this constantly. Out: 0, or an error.
+   power sum does this constantly. Out: 0; 0x107 (bad modulus) when the divisor's top piece is 0; or another error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
@@ -239,8 +243,9 @@ int CMP_ModularReduce(CMPInt *x, CMPInt *modulus, CMPInt *out)
     return rc;
 }
 
-/* Puts a new lowest piece under a big number, moving the others up one place (multiplying it by 2 to the 64 and
-   adding the piece). Out: 0, or an error.
+/* Puts a new lowest piece under a big number, moving the others up one place (multiplying it by 2 to the 64 and adding
+   the piece). Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_AppendWord(unsigned long word, CMPInt *x)
@@ -266,13 +271,10 @@ int CMP_AppendWord(unsigned long word, CMPInt *x)
     return 0;
 }
 
-/* One trial quotient word for CMP_ModularReduce: divides the two leading words of the remainder by
- * the leading word of the modulus (on scratch copies of their top words) and returns q and
- * prod = q * modulus; both are 0 when the remainder is not longer than the modulus. The returns of
- * CMP_ShiftRightByCMPWords and of the last CMP_Multiply are not checked. */
-
 /* Makes one guess at the next piece of a long division's quotient, from the top pieces of the remainder and the
-   divisor, and gives the guess times the divisor for the caller to check and subtract. Out: 0, or an error.
+   divisor, and gives the guess times the divisor for the caller to check and subtract. CMP_ModularReduce and CMP_Divide
+   use it. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *prod)
@@ -338,8 +340,10 @@ int CMP_EstimateMSWQuotient(CMPInt *rem, CMPInt *modulus, CMPInt *q, CMPInt *pro
     return rc;
 }
 
-/* Divides a two-piece number by one piece, in two half-piece steps, giving quotient and remainder; the quotient is
-   all ones when it would not fit.
+/* Divides a number made of two 32-bit halves (hi, then lo) by a 32-bit divisor, in two steps of 16 bits each, giving
+   quotient and remainder. When hi is not smaller than the divisor the quotient would not fit, so it gives 0xFFFFFFFF
+   (the largest 32-bit number) and remainder 0. This routine treats a piece as 32 bits.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
@@ -360,8 +364,10 @@ void CMP_DivideTwoWordsByWord(unsigned long divisor, unsigned long hi,
     }
 }
 
-/* One half-piece step of the two-piece division: guesses the quotient from the top halves, then corrects the guess
-   downwards.
+/* One 16-bit step of CMP_DivideTwoWordsByWord: guesses the next 16 bits of the quotient by dividing by the divisor's
+   top 16 bits, works out guess times divisor, then lowers the guess while that product is too big. Gives the quotient
+   and the remainder.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
@@ -408,8 +414,10 @@ void CMP_DivOneAndHalfWordsByWord(unsigned long divisor, unsigned long hi,
     *quot = q;
 }
 
-/* Works out the remainder of a big number divided by one small number (16 bits or less), working down from the top
-   piece. Larger divisors go to the fuller routine. Out: 0; 0x107 for a divisor of 0.
+/* Works out the remainder of a big number divided by one small number, working down from the top piece 16 bits at a
+   time. The short way is taken when bits 16 to 31 of the divisor are 0; any other divisor goes to the fuller routine.
+   This routine treats a piece as 32 bits. Out: 0; 0x107 (bad modulus) for a divisor of 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
@@ -449,6 +457,7 @@ int CMP_CMPWordModularReduce(CMPInt *x, unsigned long word, unsigned long *out)
 
 /* Works out the remainder of a big number divided by one 64-bit number, using big-number sums so nothing overflows.
    Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
@@ -504,8 +513,9 @@ int CMP_FullCMPWordModReduce(CMPInt *x, unsigned long word, unsigned long *out)
     return rc;
 }
 
-/* Finds the largest number that divides two big numbers exactly, by Euclid's method: keep replacing the larger by
-   its remainder on division by the smaller. Out: 0, or an error.
+/* Finds the largest number that divides two big numbers exactly, by Euclid's method: keep replacing the larger by its
+   remainder on division by the smaller. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
@@ -569,8 +579,10 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
     return rc;
 }
 
-/* Euclid's method with the two extra numbers that say how to build the common divisor from the inputs. Finding an
-   inverse needs them. Out: 0, or an error.
+/* Euclid's method (above) with two extra numbers that say how to build the largest common divisor from the two inputs.
+   Finding an inverse needs them: the inverse of a, for a modulus m, is the number that times a leaves 1 after dividing
+   by m. Out: 0; 0x10A (both numbers are 0); or another error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
@@ -718,8 +730,9 @@ int CMP_ComputeExtendedGCD(CMPInt *a, CMPInt *b, CMPInt *u, CMPInt *v,
     return rc;
 }
 
-/* One step of keeping the two extra numbers up to date in the extended Euclid method. Big numbers here have no sign,
-   so the signs are carried alongside. Out: 0, or an error.
+/* One step of keeping the two extra numbers up to date in the extended Euclid method. Big numbers here have no sign, so
+   the signs are carried alongside. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
@@ -739,7 +752,8 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
                 break;
             *signB = -*signB;
         } else {
-            /* match: compared with rc (still 0 here), not with the constant 0 */
+            /* Stops when the subtraction failed. Code note: the original compares its answer with rc, which is
+               still 0 here, not with a written 0. */
             if (CMP_AbsDifference(C, B, &sign, A) != rc)
                 break;
             *signB = *signB * sign;
@@ -753,6 +767,7 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
 
 /* Subtracts the smaller of two big numbers from the larger; `sign` says which was larger (-1 when the first was
    smaller). Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_AbsDifference(CMPInt *a, CMPInt *b, int *sign, CMPInt *dst)

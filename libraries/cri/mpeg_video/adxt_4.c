@@ -10,8 +10,10 @@
 
 extern void (*m2vapi_SetPicUsrBuf)(M2vObj *hn, char *buf, int size);
 
-/* Sets memory to receive the user data attached to each movie picture. It only passes the call on to the MPEG-2 decoder
-   (M2V), when the game has set it up; otherwise it does nothing.
+/* Sets memory to receive the user data attached to each movie picture (extra bytes a movie's maker can store with a
+   picture). It only passes the call on to the MPEG-2 decoder (M2V), when it is installed; otherwise it does nothing.
+   Only code not yet turned into C calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)
@@ -21,7 +23,9 @@ void M2V_SetPicUsrBuf(M2vObj *hn, char *buf, int size) {
     }
 }
 
-/* Would end the movie library's "data from memory" input; there is nothing to end. Out: 0.
+/* Would end the movie library's "data from memory" input; there is nothing to end. Out: 0. No code in either game calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name), for File 1's copy of the same bytes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl (the same bytes as this function, under the donor's name)

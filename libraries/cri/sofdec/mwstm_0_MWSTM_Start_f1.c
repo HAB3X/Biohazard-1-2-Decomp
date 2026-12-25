@@ -8,7 +8,9 @@
 
 #include "cri/adxstm.h"
 
-/* Starts a movie file reader. Out: 0.
+/* Starts a movie file reader. Out: always 0. No code in File 1 calls it (mwsfsvr_StartStream uses MWSTM_ReqStart
+   instead).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Start

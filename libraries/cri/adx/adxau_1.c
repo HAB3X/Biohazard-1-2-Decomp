@@ -11,6 +11,8 @@
 
 /* Does one round of "unpacking" 8-bit AU sound: each 8-bit value is widened to 16 bits. Two-channel sound is also
    split into its left and right areas.
+   ADXB_ExecOneAu runs it each round for 8-bit AU sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxau.c ADXB_ExecOneAu8

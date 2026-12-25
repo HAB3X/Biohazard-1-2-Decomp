@@ -9,12 +9,15 @@
 
 int url_encoded_len(const unsigned char *s);
 
+/* For each of the 256 byte values: 1 when the character may stand in a web address as it is, 3 when it must be
+   written as "%" and two digits. */
 extern char enlen[256];
 
-/* clang-format on */
-
 /* Works out how long a text becomes once every character not allowed in a web address is written as "%" and two
-   digits. In: `s`, the text. Out: the new length.
+   digits. In: `s`, the text. Out: the new length, adding each character's 1 or 3 from the enlen table. sceURLEscape
+   calls it to know how much room the written-out text needs. Sony's name is url_encoded_len; open-bn's source calls
+   it url_escaped_len.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/sceurl.c url_escaped_len

@@ -16,9 +16,12 @@ float cosf(float arg);
 #define PI 3.14159265f
 #define PI_2 (PI * 2)
 
-/* Works out the two constants of the ADX unpacking formula from the frequency setting in the sound's header and its
-   sampling rate. ADX stores each sound value as its difference from a guess based on the two values before; these
-   constants are the guess's weights. The results are whole numbers scaled by 4,096.
+/* Works out the two constants of the ADX unpacking formula from the filter frequency in the sound's header (the
+   cut-off of ADX's sound filter, in cycles a second) and its sampling rate (sound values a second). ADX stores each
+   sound value as its difference from a guess based on the two values before; these constants are the guess's weights.
+   The results are whole numbers scaled by 4,096. The game uses it when it sets up an ADX sound (ADXPD_Create,
+   ADXPD_SetCoef).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME 80FgB.c ADX_GetCoefficient
@@ -31,6 +34,6 @@ void ADX_GetCoefficient(int highpass_frequency, int sample_rate, short *coef1_pt
 
     r = (f21 - sqrtf((f21 + f20) * (f21 - f20))) / f20;
 
-    *coef1_ptr = 2 * r * 4096; /* Q12(2r) */
-    *coef2_ptr = -r * r * 4096; /* Q12(-r^2) */
+    *coef1_ptr = 2 * r * 4096; /* the first weight, 2r, times 4,096 */
+    *coef2_ptr = -r * r * 4096; /* the second weight, minus r squared, times 4,096 */
 }

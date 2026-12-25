@@ -154,7 +154,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `kbdExecServer` | Reads the USB keyboard once a frame while the lobby's text entry is up: the key down and the modifier keys down, and which of them are new since last frame (a ... |
 | `hk_get_key_state` | Copies the USB keyboard's state for the lobby's menus, six bytes: the key down, last frame's and the new one, then the same three for the modifier keys |
-| `HardKeyboard_move` |  |
+| `HardKeyboard_move` | The on-screen keyboard's step for the USB keyboard: when a key other than last step's is down, runs what that key does (hk_kbd_input) |
 | `hk_alt_key_ck` | Answers nonzero while an Alt key is down; Alt with the katakana/hiragana key switches kana and romaji |
 | `hk_shift_key_ck` | Answers nonzero while a Shift key is down; Shift with the space bar goes back a kanji choice |
 | `hk_ctrl_key_ck` | Answers nonzero while a Ctrl key is down; Ctrl with Backspace or Delete removes a whole part of the text |

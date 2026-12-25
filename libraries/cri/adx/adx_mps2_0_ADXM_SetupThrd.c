@@ -1,10 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_mps2_0_ADXM_SetupThrd.c */
-/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_mps2.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address. Everything else of the file is a
-   declaration here.
-   The words these comments use are explained in libraries/README.md.
+/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
+   src/anniversary/cri/libadxe/adx_mps2.c. The functions below compile to the same bytes as Outbreak's. Their names stay
+   in the code; the block below gives each one the Outbreak name of its address. Everything else of the file is a
+   declaration here. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #define adxm_waiting_main_th_flag adxm_vsync_waiting
@@ -48,7 +47,9 @@ void adxm_SetupMwIdleThrd();
 void ADXM_SetupThrd(ADXM_TPRM* tprm) __asm__("ADXPS2_SetupThrd");
 
 /* Sets up the sound library's own background jobs, so sound keeps playing smoothly whatever the game is doing. In:
-   `tprm`, the priorities to give them, or nothing for the defaults.
+   `tprm`, the priorities to give them (on this console a lower number runs first), or nothing for the defaults. The
+   game's file set-up runs it once at start-up (ADXPS2_SetupThrd, from set_up_file_systems).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void ADXM_SetupThrd(ADXM_TPRM* tprm)  {

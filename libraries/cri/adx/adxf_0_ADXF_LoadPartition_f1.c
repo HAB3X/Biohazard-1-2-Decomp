@@ -9,6 +9,8 @@
 #include "cri/cri_adxf.h"
 
 /* Loads an AFS archive's table of contents and waits for it, with no folder record given.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartition

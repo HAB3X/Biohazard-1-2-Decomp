@@ -9,7 +9,10 @@
 
 void SFPLY_Init(void);
 
-/* Starts the decoder's playing part and header part.
+/* Starts the decoder's playing part (SFPLY_Init) and header part (SFHDS_Init). SFD_Init calls it when the movie library
+   starts.
+   Name: from Digimon World 4's decomp; the line at the top of this file builds it as sflib_InitSub, CRI's own name for
+   it (Monster Hunter's symbol table).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c sfd_InitModules

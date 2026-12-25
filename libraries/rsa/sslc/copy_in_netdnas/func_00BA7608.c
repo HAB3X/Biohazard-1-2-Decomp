@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA7608.c */
 /* netdnas: computes a1^p1 * a2^p2 mod m with Montgomery multiplication, taking both exponents two bits at a time
    from a table of the powers of both bases.
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -24,9 +25,10 @@ extern int func_006D5D68(BIGNUM *r, BIGNUM *a, BN_MONT_CTX *mont, BN_CTX *ctx); 
 extern int func_006D9600(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);                 /* BN_MONT_CTX_set_word */
 
 /* Works out two power sums multiplied together in one go: `a1` to the power `p1` times `a2` to the power `p2`,
-   remainder taken by `m`. Doing them together costs little more than doing one. Out: 1, or 0 on failure.
-   likely: BN_mod_exp2_mont (high; same instructions as nethttp's BN_mod_exp2_mont; name held: already a symbol of
-   the game)
+   remainder taken by `m`. Out: 1, or 0 on failure. SSL-C's BN_mod_exp2_mont: the disc check's list of names it shares
+   with the secure web program (netdnas.lib.txt) gives BN_mod_exp2_mont this address. That list already holds the name,
+   so the C keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608
@@ -61,8 +63,8 @@ int func_006D7FA0(BIGNUM *rr, BIGNUM *a1, BIGNUM *p1, BIGNUM *a2, BIGNUM *p2, BI
     r = &ctx->bn[ctx->tos++];
     bits1 = func_006D4C00(p1);
     bits2 = func_006D4C00(p2);
-    /* @bug: with both exponents zero the 1 goes into a temporary instead of rr, and the two temporaries are not
-       given back to ctx. */
+    /* @bug: with both powers 0 it puts the answer 1 into a working number instead of rr, and does not give its two
+       working numbers back to ctx. */
     if ((bits1 == 0) && (bits2 == 0)) {
         func_006D51A0(r, 1);
         return 1;

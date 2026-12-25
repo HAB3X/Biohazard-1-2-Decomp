@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_pkcs_rsaprivate.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_pkcs_rsaprivate.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -22,6 +23,7 @@ extern B_KeyInfoType KIT_PKCS_RSAMultiPrimePrivate;
 
 /* Hands back the descriptor for a key given as an RSA private key with two secret primes. (A key is put into a key
    record, or read back from it, by naming one of these forms.) Out: 1.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KI_PKCS_RSAPrivate(void **info)
@@ -30,8 +32,9 @@ int KI_PKCS_RSAPrivate(void **info)
     return 1;
 }
 
-/* Hands back the descriptor for a key given as an RSA private key with any number of secret primes. (A key is put
-   into a key record, or read back from it, by naming one of these forms.) Out: 1.
+/* Hands back the descriptor for a key given as an RSA private key with any number of secret primes. (A key is put into
+   a key record, or read back from it, by naming one of these forms.) Out: 1.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KI_PKCS_RSAMultiPrimePrivate(void **info)
@@ -40,7 +43,9 @@ int KI_PKCS_RSAMultiPrimePrivate(void **info)
     return 1;
 }
 
-/* Stores a two-prime RSA private key, by handing it on as a many-prime key with two primes.
+/* Stores a two-prime RSA private key, by handing it on as a many-prime key with two primes. Out: the answer of
+   KIT_PKCS_RSAMultiPrimeAddInfo (0, or an error).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
@@ -61,8 +66,9 @@ int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
     return KIT_PKCS_RSAMultiPrimeAddInfo(ctx, &mp);
 }
 
-/* Stores an RSA private key with several secret primes: copies the modulus, the two exponents, and for each prime
-   the prime itself, its exponent and its joining number, into the key record's own memory. Out: 0, or an error.
+/* Stores an RSA private key with several secret primes: copies the modulus, the two exponents, and for each prime the
+   prime itself, its exponent and its joining number, into the key record's own memory. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
@@ -135,6 +141,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 
 /* Gives a key record's RSA private key in the two-prime form; the key must have exactly two primes. Out: 0, or an
    error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
@@ -169,6 +176,7 @@ int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
 }
 
 /* A many-prime private key cannot be made from any other form: always answers the "wrong key" error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KIT_PKCS_RSAMultiPrimeMakeInfo(void)

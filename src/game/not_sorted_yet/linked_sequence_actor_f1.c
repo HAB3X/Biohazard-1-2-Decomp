@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > linked_sequence_actor_f1.c */
-/* GAME.BIN: actor turns and waits, effects and shots an actor makes, room points and the release of the NPC models. */
+/* File 1's cocoon part that follows the actor it is tied to through its scene.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -17,11 +19,14 @@
 #include "game_enemies_cocoon_decls.h"
 #include "linked_sequence_actor_f1_decls.h"
 
-/* A linked sequence actor that follows the actor in unk24. While that one is in action 1, step 0xD7 or 0xD8, it
-   waits for event flag 0x1B and then plays motion 2 (the second branch, with a wait of 0x88 frames and 0x41 in its
-   halfword at 0x10); at step 0xD9 it plays motion 1, shows its parts, sets event flag 0x1C and fades. With the actor
-   in any other state it ends.
-   File 1 only. */
+/* A cocoon's part that follows the actor in unk24 (Cocoon_RunEventAction runs it every frame). While that actor is
+   in action 1, step 0xD7 or 0xD8, it waits for event flag 0x1B and then plays motion 2, with a wait of 0x88 frames
+   (about 4.5 seconds at 30 a second) and 0x41 in its halfword at 0x10; at step 0xD9 it plays motion 1, shows its
+   opened parts, sets event flag 0x1C, plays bank-2 sound 0x67 and then fades. With the actor in any other state it
+   ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void follow_linked_sequence_actor(DrawObjFull *o) {
     DrawObjFull *parent = (DrawObjFull *)o->unk24;
 

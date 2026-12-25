@@ -59,7 +59,7 @@ void Enemy30_PickActionDetail(Thing *t);
    Enemy30_GlideToSentPose. File 2: Steps (gEnemy30MoveSteps): 0 Enemy30_JumpIn, 1 Enemy30_Idle, 2 Enemy30_IdleTwoPart,
    3 Enemy30_Roam, 4 Enemy30_StandAndWait, 5 Enemy30_ApproachStep, 6 Enemy30_ChaseTurn, 7 Enemy30_TurnToTargetStep, 8
    Enemy30_GlideToSentPoseF2.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */

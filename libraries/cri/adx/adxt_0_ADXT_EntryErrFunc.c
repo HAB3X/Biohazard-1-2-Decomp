@@ -8,6 +8,8 @@
 #include "cri/adxerrs.h"
 
 /* Stores the game's function for sound library errors.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_EntryErrFunc

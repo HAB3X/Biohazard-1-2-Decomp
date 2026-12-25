@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Says whether a disc read is under way for a movie file reader right now.
+/* Says whether a disc read is under way for a movie file reader right now: 1 when one is. mwPlyGetStatRead passes it on
+   to the game.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_GetStatRead

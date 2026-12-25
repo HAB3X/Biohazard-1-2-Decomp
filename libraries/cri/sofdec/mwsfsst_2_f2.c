@@ -14,16 +14,17 @@ typedef struct MwsfdInputCbTbl {
     void (*start)(int hn, SfdSj *sj);                          /* 20 */
     void (*stop)(int hn);                                      /* 24 */
     int (*getStat)(int hn);                                    /* 28 */
-    void (*func32)(int hn, int a, int b);                      /* 32 */
+    void (*func32)(int hn, int a, int b);                      /* 32: MWSST_GetTime calls it */
     void (*pause)(int hn, int sw);                             /* 36 */
-    void (*func40)(int hn, int arg);                           /* 40 */
-    int (*func44)(int hn);                                     /* 44 */
+    void (*func40)(int hn, int arg);                           /* 40: MWSST_SetOutVol calls it */
+    int (*func44)(int hn);                                     /* 44: MWSST_GetOutVol calls it */
 } MwsfdInputCbTbl;
 
 MwsfdInputCbTbl *mwsst_GetCbTbl(void);
 int MWSST_IsEnable(MwsfdSst *sst);
 
-/* Gives the add-on sound-track player's volume; 0 when there is none.
+/* Gives the add-on sound-track player's volume; 0 when there is none. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_GetOutVol

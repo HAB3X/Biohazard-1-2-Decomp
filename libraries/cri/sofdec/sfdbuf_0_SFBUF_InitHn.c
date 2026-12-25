@@ -12,9 +12,13 @@ void sfbuf_InitVfrmBuf(SfdPly *h, SfdBufEnt *ents, char **areas, int *sizes, int
 void sfbuf_InitAringBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
 void sfbuf_InitUoSjBuf(SfdBufEnt *ents, char **areas, int *sizes, int index);
 
-/* Sets up a new decoder's eight data areas: three ring areas with pipes (the file as read, the picture track, the
-   sound track), two picture areas, two sound areas, and the extra outputs. Out: 0, or an error when a pipe cannot be
-   made.
+/* Sets up a new movie decoder's 8 data areas, cut from one block of memory: 0, a ring with a pipe for the file as read;
+   1, a ring for the picture track; 2, a ring for the sound track; 3 and 5, picture areas; 4 and 6, sound areas; 7, the
+   extra outputs. Each ring keeps some spare room past its end, so a piece that runs over the end can still be read in
+   one go: ring 0 keeps the bit of its size left over after whole read units (`unit` bytes), ring 1 keeps 2,048 bytes,
+   ring 2 none. Out: 0; error 0xFF00040A (part 0x00, the movie decoder) when a ring's pipe cannot be made. sfply_InitHn
+   calls it when a movie player is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_InitHn

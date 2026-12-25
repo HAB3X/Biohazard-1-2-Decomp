@@ -13,8 +13,11 @@ typedef struct M2vObj M2vObj;
 
 extern void (*m2vapi_DecodePicAtr)(M2vObj *hn, struct SfdSj *sj);
 
-/* Reads a movie's headers up to the next picture from a pipe of movie data. It only passes the call on to the MPEG-2
-   decoder (M2V), when the game has set it up; otherwise it does nothing.
+/* Reads a movie's headers (the descriptions at the front of the movie, of each group of pictures and of each picture)
+   up to the next picture, from a pipe (CRI's queue that passes data from one part to the next) of movie data. It only
+   passes the call on to the MPEG-2 decoder (M2V), when it is installed; otherwise it does nothing. Only code not yet
+   turned into C calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)

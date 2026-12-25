@@ -9,6 +9,8 @@
 extern char _impure_ptr[];
 
 /* Does nothing: the list of settings needs no lock on this system.
+   Name: newlib's own name for the lock, the symbol it is linked under (Syphon Filter's decomp gives these same empty
+   bytes the name of the matching unlock, Newlib_EnvUnlock). getenv's lookup (_findenv_r) calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc.c Newlib_EnvUnlock
@@ -16,7 +18,11 @@ void __env_lock(void) {
 
 }
 
-/* Gives the place where the C library keeps the number of the last error.
+/* Gives the place where the C library keeps the number of the last error (errno). It reads the address of the C
+   library's working record from `_impure_ptr`; the error number is the record's first 4 bytes, so that address is
+   the answer.
+   Name: newlib's own name, the symbol it is linked under (Syphon Filter's decomp calls it Newlib_Errno). The online
+   code's sockets (SIO_fd_should_retry) read the last error through it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc.c Newlib_Errno

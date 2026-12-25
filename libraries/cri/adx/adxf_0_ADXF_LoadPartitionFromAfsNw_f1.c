@@ -15,6 +15,8 @@ extern char adxf_ldptnw_work[8528];
 #define ADXF_LDPTNW_TMPBUF ((void *)((int)&adxf_ldptnw_work[144] & ~0x3F))
 
 /* Starts loading the table of contents of an archive that is itself a file inside another archive, without waiting.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsNw

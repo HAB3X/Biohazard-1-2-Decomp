@@ -15,7 +15,9 @@
 
 int sfvom_IsTerm(SfdPly *hn);
 
-/* The picture-output stage's "start up": nothing to do. Out: 0.
+/* The picture-output stage's "Init" step. It has nothing to do. Out: always 0. SFTRN_Init calls step 0 of every stage
+   once, when the movie library starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Init
@@ -23,7 +25,9 @@ int SFVOM_Init(void) {
     return 0;
 }
 
-/* The picture-output stage's "shut down": nothing to do. Out: 0.
+/* The picture-output stage's "Finish" step. It has nothing to do. Out: always 0. SFTRN_Finish calls step 1 of every
+   stage once, when the movie library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Finish
@@ -31,9 +35,12 @@ int SFVOM_Finish(void) {
     return 0;
 }
 
-/* Marks the picture-output stage as ended once its input area has had its last data and the last picture's time has
-   passed.
-   Games: Both games; File 2 also has its own copy in sfdout_f2.c.
+/* Marks the picture-output stage (stage 6) as ended, once its input area has had its last data and the last picture's
+   time has passed. A stage already marked is left alone. SFVOM_ExecServer runs it at the start of each of the stage's
+   rounds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in sfdout_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c sfvom_ChkTermFlg
 void sfvom_ChkTermFlg(SfdPly *hn) {
@@ -43,7 +50,9 @@ void sfvom_ChkTermFlg(SfdPly *hn) {
     }
 }
 
-/* The picture-output stage's "free": nothing to do. Out: 0.
+/* The picture-output stage's "free" step. It keeps nothing of its own to free. Out: always 0. The decoder calls it
+   through the stage's table of steps when a movie player is freed.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Destroy
@@ -51,8 +60,11 @@ int SFVOM_Destroy(void) {
     return 0;
 }
 
-/* The picture-output stage's "pause": nothing to do. Out: 0.
-   Games: Both games; File 2 also has its own copy in sfd_vom_f2.c.
+/* The picture-output stage's "pause" step. It has nothing to pause. Out: always 0. The decoder calls it through the
+   stage's table of steps when a movie is paused or carries on.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in sfd_vom_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdout.c SFVOM_Pause
 int SFVOM_Pause(void) {

@@ -172,7 +172,7 @@ s32 func_00605220(DrawObjFull *o) {
 }
 
 /* Yoko's own special action check for step 0x24 of action 2 (called by func_00554C20; for step 0x1A it calls
-   end_step_four_when_input_bit_10_clear instead). When the player lets go of the action button or the aim control: in
+   Yoko_CheckSpecialAction instead). When the player lets go of the action button or the aim control: in
    piece 2 it moves on to the closing piece 5 and tells the other players' machines; in piece 3 it starts step 0x13 of
    action 2.
    In: o, the character. Out: 1 when a zone or push action started instead, else 0.

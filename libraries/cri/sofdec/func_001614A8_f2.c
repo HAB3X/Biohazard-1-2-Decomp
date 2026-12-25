@@ -17,7 +17,10 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 void SFX_SetOutZoffset(SFX sfx, Sint32 z_offset);
 
-/* Sets the amount added to a depth movie's depth values. An invalid player is reported as an error.
+/* Sets the amount added to a depth movie's depth values (a depth movie stores how far away each point is, so drawn
+   objects can pass in front of it or behind it). An invalid player is reported as an error. No code in File 2 calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset

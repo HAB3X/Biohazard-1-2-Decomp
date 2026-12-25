@@ -37,7 +37,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    can hit him while he goes down and lies there.
 
    When the game runs it: once a frame in action 2, step 0x16 (File 1's D_006DF100; rows 0xC and 0x16 of File 2's
-   f2_D_00720000). Jim's control check (exit_phases_4_5_by_virus_gauge) sends it to piece 0xFF when the player lets go
+   f2_D_00720000). Jim's control check (Jim_CheckSpecialAction) sends it to piece 0xFF when the player lets go
    or his virus gauge reaches its limit.
    In: o, the character. Out: nothing; at the end he stands in the normal action.
    What the player sees: the lie-down animation D_006DC480 (the body tilts flat over 32 frames), an effect at its frame

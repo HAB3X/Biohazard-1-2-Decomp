@@ -121,6 +121,7 @@ void Layout_DrawRun(u16 x, u16 y, HtmlLine *line) {
 
 /* <A NAME=...>: on the drawing pass, marks the place name at the pen, so a link can jump there. Name: from the game's
    symbols (Monster Hunter 1's symbol table: Set_AnchorName); Layout_Anchor is Monster Hunter 2's decomp's name.
+   Called while the lobby's web browser lays out a page.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749FE0
@@ -168,6 +169,7 @@ void Layout_PlaceRun(HtmlLine *line) {
 
 /* <HR>: a rule (a line across) hrSize dots thick and hrWidth wide (the page's width when not given, at least 2),
    centred when center is set, on a line of its own with 10 dots above and below. In a table, Layout_CellRule does it.
+   Called while the lobby's web browser lays out a page.
    Name: from the game's symbols (Monster Hunter 1's symbol table: DISP_HR_LINE); Layout_Rule is Monster Hunter 2's
    decomp's name.
    Games: Both games.
@@ -225,6 +227,7 @@ void Layout_Rule(s32 center) {
 /* On the drawing pass, draws an <IMG> at x, y on its line: a plain picture (one with USEMAP also keeps its place for
    its image map's areas), or, in a link, a picture you can pick (Draw_ImageMap), with its access key (a button that
    picks it). Name: from Monster Hunter 2's decomp.
+   Called while the lobby's web browser lays out a page; the player sees the picture.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074B220
@@ -288,6 +291,7 @@ void Layout_MapArea(void) {
 /* <IMG>'s end (">"): places the picture at the pen (on a new line when it does not fit), draws it on the drawing pass,
    moves the pen past it, and grows the line to hold it. In a table, Layout_CellImage does it. Name: from Monster Hunter
    2's decomp.
+   Called while the lobby's web browser lays out a page.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074B610
@@ -387,6 +391,7 @@ s32 Layout_Text(u8 *text, HtmlLine **linePtr) {
 /* Ends a line: measuring, the page is at least as wide as the pen went; laying out, the line keeps its width (and is at
    least one letter high). Then the pen goes to the next line. Name: from the game's symbols (Monster Hunter 1's symbol
    table: tagoutprintf_cr); Layout_EndLine is Monster Hunter 2's decomp's name.
+   Called while the lobby's web browser lays out a page.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074BD90
@@ -409,6 +414,7 @@ void Layout_EndLine(HtmlLine **linePtr) {
 
 /* Clears the <FONT> tag's colour and size read so far. Name: from the game's symbols (Monster Hunter 1's symbol table:
    font_data_clear); Html_ClearFontAttrs is Monster Hunter 2's decomp's name.
+   Called while the lobby's web browser lays out a page.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074C210
@@ -419,6 +425,7 @@ void Html_ClearFontAttrs(void) {
 /* Pushes a font (<FONT>, <Hn>, <SMALL>, <BIG>): the colour and size the tag gave, else the current ones, onto the stack
    of 15, and sets the letter widths for it. Name: from the game's symbols (Monster Hunter 1's symbol table:
    font_data_set); Html_PushFont is Monster Hunter 2's decomp's name.
+   Called while the lobby's web browser reads a page.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074C230
@@ -462,6 +469,7 @@ void Html_PushFont(void) {
 }
 
 /* Pops a font (</FONT>, </Hn>, </SMALL>, </BIG>): back to the one before (never below the first) and its letter widths.
+   Called while the lobby's web browser reads a page.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

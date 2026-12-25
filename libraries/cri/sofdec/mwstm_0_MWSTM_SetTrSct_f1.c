@@ -9,7 +9,9 @@
 #include "cri/adxstm.h"
 #include "cri/cri_mwsfd.h"
 
-/* Does nothing. Out: 0.
+/* Would set how many disc blocks a movie file reader passes on at a time; in this version of the library the step is
+   empty (the disc reader has no such setting). Out: always 0. MWSFD_SetTrSct calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_SetTrSct

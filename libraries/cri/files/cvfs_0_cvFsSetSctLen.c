@@ -9,7 +9,9 @@
 extern char cvFsSetSctLen_3_handle_error[];
 extern char cvFsSetSctLen_4_vtbl_error[];
 
-/* Sets the block size an open file's reads are counted in. In: `hdl`; `len`.
+/* Sets the block size an open file's reads are counted in. In: `hdl`, the file; `len`, the block size in bytes (2,048
+   for the disc). No code in either game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsSetSctLen

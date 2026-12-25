@@ -10,6 +10,8 @@
 #include "cri/cri_adxt.h"
 
 /* Does one round of the sound library's file work.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxfssvr.c ADXT_ExecFsServer

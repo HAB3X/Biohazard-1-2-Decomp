@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Runs at each screen refresh: counts it for the movie clocks.
+/* Counts one TV picture for the movie clocks (SFTIM_VbIn), so the movie knows when to show its next picture.
+   Runs 60 times a second, at each TV picture (the "vertical blank", when the TV starts a new picture), from the movie
+   library's v-blank job (mwSfdVsync).
+   Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp calls the same bytes SFD_VsyncSvr).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_VsyncSvr (the same bytes as this function, under the donor's name)

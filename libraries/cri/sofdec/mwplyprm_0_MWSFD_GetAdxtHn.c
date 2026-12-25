@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Gives the sound player that plays a movie's sound track.
+/* Gives the sound player (CRI's ADX player, ADXT) that plays a movie's sound track. mwPlyGetAdxtHn calls it once it
+   has checked the player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetAdxtHn

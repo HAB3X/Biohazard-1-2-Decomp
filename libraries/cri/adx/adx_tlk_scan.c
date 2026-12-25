@@ -34,6 +34,7 @@ extern Sint32 adxt_def_svrfreq;
 #endif
 
 /* Sets how many rounds a second the library takes itself to be run at.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tlk.c ADXT_SetDefSvrFreq

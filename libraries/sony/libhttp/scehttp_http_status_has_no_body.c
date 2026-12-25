@@ -13,8 +13,12 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Says whether the reply's status number is one that never has a body: 204 and 205 (done, nothing to show) and 304
-   (not changed). In: `conn`. Out: 1 for those, 0 otherwise.
+/* Says whether the reply's status number (the server's three-digit answer code, 200 for "fine") is one that never has
+   a body (the content after the reply's headers): 204 and 205 (done, nothing to show) and 304 (not changed). In:
+   `conn`. Out: 1 for those, 0 otherwise. read_response and hashed_recv (scehttp.c) call it before they read a body.
+   The name is Sony's, in their English: "must be without content". The other codes are listed only to say they
+   change nothing.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_status_has_no_body

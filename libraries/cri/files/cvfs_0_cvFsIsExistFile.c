@@ -11,7 +11,8 @@ extern char cvFsIsExistFile_3_device_not_found[];
 extern char cvFsIsExistFile_4_vtbl_error[];
 
 /* Asks whether a file exists, from the device named in its path. In: `path`. Out: the device's answer (1 when it
-   exists), or 0 on an error (reported).
+   exists), or 0 on an error (reported). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsIsExistFile
@@ -29,7 +30,7 @@ int cvFsIsExistFile(const char *path) {
     /* Step 2. Find the device's table of file functions. */
     vtbl = variousProc(devname, fname, path);
     if (vtbl == 0) {
-        /* @bug: a missing device is reported, but its table is read all the same. */
+        /* A mistake in CRI's code: a missing device is reported, but its table is read all the same. */
         cvFsError(cvFsIsExistFile_3_device_not_found);
     }
     /* Step 3. Ask the device. */

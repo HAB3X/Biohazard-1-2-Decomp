@@ -113,8 +113,8 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 | `Npc_StartAction1Step7FAndTell` | Reaction 0x1F: starts action 1, step 0x7F, and tells the other players' machines |
 | `Npc_StartAction1StepB6AndTell` | Starts action 1, step 0xB6, and tells the other players' machines (update kind 1) |
 | `Npc_StartAction1StepB8AndTell` | Starts action 1, step 0xB8, and tells the other players' machines (update kind 1) |
-| `Npc_StartStep81OnLeftReleased` | The control check of step 0x82 (Char_StepCddEdgeAction starts it while right is held): letting go of right (8) starts step 0x81 again |
-| `Npc_StartStep81OnRightReleased` | The control check of step 0x83 (Char_StepCddEdgeAction starts it while left is held): letting go of left (4) starts step 0x81 again |
+| `Npc_StartStep81OnRightReleased` | The control check of step 0x82 (Char_StepCddEdgeAction starts it while right is held): letting go of right (8) starts step 0x81 again |
+| `Npc_StartStep81OnLeftReleased` | The control check of step 0x83 (Char_StepCddEdgeAction starts it while left is held): letting go of left (4) starts step 0x81 again |
 | `Npc_StartStep8AWithoutUp` | The control check of step 0x89: with forward let go, starts step 0x8A. Returns 1 when it did |
 | `Npc_StartStep8AWithoutUpViaAdapter` | The control check of step 0x8B: with forward let go, starts step 0x8A (the same test as step 0x89's) |
 
@@ -122,7 +122,7 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 
 | Function | What it does |
 |---|---|
-| `Char_SteerPair` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Char_SteerPair` | Steers a character who is carrying someone on its shoulder |
 
 ### [player_cancel_for_reaction.c](player_cancel_for_reaction.c)
 

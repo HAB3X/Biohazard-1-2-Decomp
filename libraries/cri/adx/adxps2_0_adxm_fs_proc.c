@@ -18,6 +18,8 @@ void adxm_SleepThread(void);
 /* The whole life of the library's file job. Each time it is woken (once for every screen refresh) it runs the file
    round and sleeps again, until told to stop. A developers' setting colours the screen border while it works, to
    show how long it takes.
+   adxm_SetupFsThrd starts it as the file job's work.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_fs_proc

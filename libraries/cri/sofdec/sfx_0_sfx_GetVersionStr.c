@@ -6,6 +6,7 @@
    Games: Both games. Versions: Japanese. */
 extern char sfx_ver_str[];
 /* Gives the picture converter library's version text.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the picture converter starts (SFX_Init).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c sfx_GetVersionStr

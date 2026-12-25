@@ -32,7 +32,9 @@ int sfhds_CallN(SfhHn *sfh, SfhGetFn get);
 int sfhds_CallS(SfhHn *sfh, int id, SfhGetStmFn get);
 void sfhds_SetMvInf(SfdPly *hn);
 
-/* Starts the movie-header reader with its own work memory.
+/* Starts the movie-header reader (SFH, the part that reads the labelled block at the start of each movie file), giving
+   it its own work memory. sfd_InitModules calls it when the movie library starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_Init
@@ -40,15 +42,20 @@ void SFHDS_Init(void) {
     SFH_Init(SFH_MAX_HN, sfhdr_sfh_work);
 }
 
-/* Shuts the movie-header reader down.
-   Games: Both games; File 2 also has its own copy in sfd_hds_f2.c.
+/* Shuts the movie-header reader (the part that reads the labelled block at the start of each movie file) down.
+   sfd_FinishModules calls it when the movie library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in sfd_hds_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_Finish
 void SFHDS_Finish(void) {
     SFH_Finish();
 }
 
-/* Clears a movie-header record.
+/* Clears a movie-header record: not valid, version 0.0, data rate 0, size 0. sfply_InitHn and sfsee_InitHeadInf call it
+   when a movie player is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_InitFhd
@@ -60,7 +67,9 @@ void SFHDS_InitFhd(SfdHdrInf *hdr) {
     hdr->size = 0;
 }
 
-/* Forgets a movie header.
+/* Forgets a movie header: not valid, data rate 0, size 0. SFD_Destroy and sfply_ResetHn call it when a movie player is
+   freed or reset.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_FinishFhd
@@ -70,9 +79,14 @@ void SFHDS_FinishFhd(SfdHdrInf *hdr) {
     hdr->size = 0;
 }
 
-/* Picks up the movie's own header as the file goes by. The header travels in a packet of a special kind ("private
-   stream 2"); from that packet's data this looks back to the start of the pack that holds it and checks it really is
-   a header. Out: 1 when a header was taken (`set` then says whether it was stored); 0 when this was not one.
+/* Picks up the movie's own header (Sofdec's labelled block) as the file goes by. The header travels in a packet of kind
+   2 ("private stream 2", MPEG's packet kind for a maker's own data). `p` points at that packet's data; this steps back
+   over the packet's 6-byte header (its start mark and length) to the packet's start, or 2 bytes further when the packet
+   carries 2 extra bytes, and checks a private-stream-2 packet really starts there. Then it steps back over the 12-byte
+   pack header in front, to the start of the pack, and checks the whole is a movie header. Out: 1 when a header was
+   taken (`set` then says whether it was stored: only the first is); 0 when this was not one. sfmps_CopyPrvate, the
+   splitter, calls it for each private-stream-2 packet.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_SetHdr
@@ -99,7 +113,9 @@ int SFHDS_SetHdr(SfdPly *hn, int type, unsigned char *p, int size, int *set) {
     return 1;
 }
 
-/* Says whether a "private stream 2" packet starts at this place.
+/* Says whether a "private stream 2" packet (MPEG's packet kind for a maker's own data) starts at this place: its first
+   4 bytes are 0, 0, 1, 0xBF. SFHDS_SetHdr asks it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_IsPrvate2PketStart
@@ -107,7 +123,8 @@ int sfhds_IsPrvate2PketStart(unsigned char *p) {
     return sfhds_ReadLong(p) == MPS_STMID_PRV2;
 }
 
-/* Reads a 4-byte number stored highest byte first.
+/* Reads a 4-byte number stored highest byte first. sfhds_IsPrvate2PketStart calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_ReadLong
@@ -115,7 +132,9 @@ int sfhds_ReadLong(unsigned char *p) {
     return (((((p[0] << 8) | p[1]) << 8) | p[2]) << 8) | p[3];
 }
 
-/* Says whether a stretch of data is a movie header. Out: 1 when it is.
+/* Says whether a stretch of data is a movie header (Sofdec's labelled block), by having the header reader check it.
+   Out: 1 when it is. SFHDS_SetHdr and sfcre_AnalySfh ask it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_IsSfdHeader
@@ -134,7 +153,9 @@ int SFHDS_IsSfdHeader(unsigned char *p, int size) {
     return ok;
 }
 
-/* Copies a decoder's movie header into the record kept for jumping about in the movie.
+/* Copies a decoder's movie header into the record kept for jumping about in the movie, if there is one. sfhdr_SetHdr
+   calls it when a header is first stored.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_SetHdrSeek
@@ -146,7 +167,8 @@ void sfhds_SetHdrSeek(SfdPly *hn) {
     }
 }
 
-/* Copies a movie-header record.
+/* Copies a movie-header record. SFHDS_ReprocessHdr and sfhds_SetHdrSeek call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_CopyFhd
@@ -154,7 +176,10 @@ void sfhds_CopyFhd(SfdHdrInf *dst, SfdHdrInf *src) {
     *dst = *src;
 }
 
-/* Takes the movie's header back from the record kept for jumping, if there is one, and reads its values again.
+/* Takes the movie's header back from the record kept for jumping, if there is one, reads its values again and copies
+   the movie's track counts (sound, picture, other) into what the decoder reports about the movie. SFMPS_Seek calls it
+   when the movie jumps to another place.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_ReprocessHdr
@@ -169,7 +194,9 @@ void SFHDS_ReprocessHdr(SfdPly *hn) {
     }
 }
 
-/* Reads the values out of a header's bytes into the header record.
+/* Reads the values out of a header's bytes into the header record (sfhds_DoProcessHdr), using a header reader made for
+   the purpose and freed after. sfcre_ProcessHdr, SFHDS_ReprocessHdr and sfhdr_SetHdr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_ProcessHdr
@@ -183,9 +210,11 @@ void SFHDS_ProcessHdr(SfdHdrInf *hdr) {
     }
 }
 
-/* Reads a movie header's values into the record: the version of the tool that made the file, the data rate (stored
-   as negative for tools before version 1.10), the file's layout, its counts, and the first track of each kind with
-   that track's details. A header that fails the check is left unread.
+/* Reads a movie header's values into the record, in five steps: the version of the tool that made the file; the data
+   rate in bytes a second (stored as negative for tools before version 1.10); the file's layout and counts; the first
+   track of each kind; and that sound track's and picture track's details. A header that fails the check is left unread.
+   SFHDS_ProcessHdr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_DoProcessHdr
@@ -233,9 +262,11 @@ void sfhds_DoProcessHdr(SfhHn *sfh, SfdHdrInf *hdr) {
     hdr->valid = 1;
 }
 
-/* Reads four layout values from a movie header: the header's size, the kind of packs, the size of a packet's length
-   field (2 when the header does not say) and the size of a pack. The member names they are stored under do not all
-   fit; this comment says what each really holds.
+/* Reads four layout values from a movie header, each in bytes: the header's size, the kind of packs, the size of a
+   packet's length field (2 when the header does not say) and the size of a pack. The member names they are stored under
+   do not fit: the header's size goes in bitRate, the kind of packs in sysType, the length field's size in numStm, the
+   pack size in totalSize. sfhds_DoProcessHdr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyHead
@@ -250,8 +281,11 @@ void sfhds_AnlyHead(SfhHn *sfh, SfdHdrInf *hdr) {
 }
 
 /* Reads seven counts from a movie header: tracks in all, sound tracks, picture tracks, other tracks, the sound's
-   longest playing length, the pictures' longest playing length, and the largest number of pictures. The member names
-   the last three are stored under do not fit; this comment says what each really holds.
+   longest playing length, the pictures' longest playing length, and the largest number of pictures. The header gives
+   the playing lengths in its own time count; this only copies them. The member names the last three are stored under do
+   not fit: the sound's length goes in numFrm, the pictures' length in totalTime, the most pictures in timeUnit.
+   sfhds_DoProcessHdr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlySys
@@ -265,7 +299,10 @@ void sfhds_AnlySys(SfhHn *sfh, SfdHdrMux *mux) {
     mux->timeUnit = sfhds_CallN(sfh, SFH_AnlyMaxFrmNum);
 }
 
-/* Finds the first track number in a range that the movie header lists. Out: the number, or 0 when none.
+/* Finds the first track number from `first` to `last` that the movie header lists (track numbers are MPEG's packet
+   kinds: 0xBD ADX sound, 0xBF extra data, 0xC0 to 0xDF other sound, 0xE0 to 0xEF pictures). Out: the number, or 0 when
+   none. sfhds_DoProcessHdr calls it once for each kind.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyUsedStmid
@@ -281,9 +318,10 @@ int sfhds_AnlyUsedStmid(SfhHn *sfh, int first, int last) {
     return 0;
 }
 
-/* Reads a sound track's details from a movie header, if there is such a track: the kind of packing, the layer, the
-   channels and the sampling rate. The member names the layer and the channels are stored under do not fit; this
-   comment says what each really holds.
+/* Reads a sound track's details from a movie header, if there is such a track (`id` not 0): the kind of packing, the
+   layer, the channels and the sampling rate (values a second). The member names the layer and the channels are stored
+   under do not fit: the layer goes in nch, the channels in bps. sfhds_DoProcessHdr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyAudio
@@ -296,9 +334,13 @@ void sfhds_AnlyAudio(SfhHn *sfh, int id, SfdHdrAudio *audio) {
     }
 }
 
-/* Reads a picture track's details from a movie header: the kind of packing, the data rate, the picture size and the
-   pictures a second; and, when the track carries the further details, its colour type, picture type, marks, stretch
-   setting and picture-group numbers. A value the header does not give is stored as -1.
+/* Reads a picture track's details from a movie header: the kind of packing, the data rate, the picture size in pixels
+   and the pictures-a-second code; and, when the track carries the further details, its colour type, picture type, two
+   fixed-setting marks, stretch setting and the two picture-group numbers (MPEG's N, pictures in a group, and M, the gap
+   between key pictures). A value the header does not give is stored as -1. Several member names do not fit: the colour
+   type goes in picType, the picture type in profile, the stretch setting in chroma, and the group numbers in zFirst and
+   zSecond. sfhds_DoProcessHdr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_AnlyVideo
@@ -329,7 +371,8 @@ void sfhds_AnlyVideo(SfhHn *sfh, int id, SfdHdrVideo *video) {
 }
 
 /* Reads one value from a movie header through the reading function given. Out: the value, or -1 when the header does
-   not give it.
+   not give it. sfhds_AnlyHead and sfhds_AnlySys call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_CallN
@@ -342,8 +385,9 @@ int sfhds_CallN(SfhHn *sfh, SfhGetFn get) {
     return -1;
 }
 
-/* Reads one value of one track from a movie header through the reading function given. Out: the value, or -1 when
-   the header does not give it.
+/* Reads one value of one track from a movie header through the reading function given. Out: the value, or -1 when the
+   header does not give it. sfhds_AnlyAudio and sfhds_AnlyVideo call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_CallS
@@ -356,8 +400,10 @@ int sfhds_CallS(SfhHn *sfh, int id, SfhGetStmFn get) {
     return value;
 }
 
-/* Copies the numbers of sound, picture and other tracks from the movie's header into what the decoder reports about
-   the movie.
+/* Copies the numbers of sound, picture and other tracks from the movie's header into what the decoder reports about the
+   movie (its movie details record, here held in a variable named `video` though it covers the whole movie).
+   sfhdr_SetHdr and SFHDS_ReprocessHdr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c sfhds_SetMvInf
@@ -370,7 +416,8 @@ void sfhds_SetMvInf(SfdPly *hn) {
     video->privateBound = mux->kind[3];
 }
 
-/* Gives the size of the length field in each packet: always 2 bytes.
+/* Gives the size of the length field in each packet: always 2 bytes. No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_GetPketLenField
@@ -379,7 +426,9 @@ int SFHDS_GetPketLenField(void) {
 }
 
 /* Gives the version of the tool that made the movie as one number (major times 100 plus minor, so 108 for 1.08); 0
-   before a header has been read.
+   before a header has been read. sfadxt_ExcludeHdr, sfadxt_ExcludeSilence and sfsee_ExecHeadAnaly ask it, since older
+   files lay their sound out differently.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_GetMuxVerNum
@@ -393,8 +442,11 @@ int SFHDS_GetMuxVerNum(void *sfd) {
     return hdr->verMajor * 100 + hdr->verMinor;
 }
 
-/* Gives the colour type of the movie's picture track from its header; -1 when there is no header or the track
-   carries no such detail.
+/* Gives the colour type of the movie's picture track from its header (a number the movie maker's tool writes;
+   sfmpv_SetCondY16 switches the decoder's brightness adjustment on for type 0 and off for others). It is read from the
+   member named picType (see sfhds_AnlyVideo). -1 when there is no header or the track carries no such detail.
+   sfmpv_SetCondY16 asks it when a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdhdr.c SFHDS_GetColType

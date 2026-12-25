@@ -14,6 +14,7 @@ void sfadxt_WtPause(AdxtObj *adxt, SfdTst *blk, int value);
 /* Once the sound decoder has read the sound's header, notes the sound's total length (in sound values) and its
    sampling rate (sound values a second) for the film's clock, which keeps picture and sound together. In: `h`, the
    film player.
+   Runs while a movie plays, in each round of the movie's sound work (sfadxt_ExecServerSub).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -35,7 +36,8 @@ void sfadxt_HeadDecCallBack(SfdPly *h) {
     }
 }
 
-/* Says whether all of a film's sound data has come in (the input's "ended" mark). Out: the mark (0: not ended).
+/* Says whether all of a film's sound data has come in (the input's "ended" mark). Runs while a movie plays, as the
+   movie's sound part checks whether its sound has ended (sfadxt_ChkTermFlg). Out: the mark (0: not ended).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -44,7 +46,8 @@ int sfadxt_GetTermSrc(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufIn);
 }
 
-/* Says whether a film's sound output is marked as ended (all of it played). Out: the mark (0: not ended).
+/* Says whether a film's sound output is marked as ended (all of it played). Runs while a movie plays, at the start of
+   each round of the movie's sound work (sfadxt_ExecServerSub). Out: the mark (0: not ended).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -53,7 +56,8 @@ int sfadxt_GetTermDst(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufOut[0]);
 }
 
-/* Sets or clears the "ended" mark of a film's sound output. In: `value`, 1 ended, 0 not.
+/* Sets or clears the "ended" mark of a film's sound output. Runs while a movie plays, when the movie's sound part finds
+   its sound has ended (sfadxt_ChkTermFlg). In: `value`, 1 ended, 0 not.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -64,6 +68,7 @@ void sfadxt_SetTermDst(SfdPly *h, int value) {
 
 /* Pauses a film's sound or lets it carry on, as the film is paused or carries on. In: `value`, 1 pause, 0 carry on.
    Sound being held back for the start of the film stays held.
+   Runs when the game pauses a movie or lets it carry on (SFADXT_Pause).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -80,7 +85,9 @@ void sfadxt_DoPause(SfdPly *h, int value) {
 }
 
 /* Gives the sound part of a film's saved header record (the settings read from the start of the film's file); 0 when
-   there is no record or the sound has no header.
+   there is no record or the sound has no header. Runs as a movie starts and while it plays, when the movie's sound part
+   needs the sound's settings (sfadxt_SetAdxtHd, sfadxt_GetNchSfreq), and when a movie jumps to another place
+   (SFADXT_Seek).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */

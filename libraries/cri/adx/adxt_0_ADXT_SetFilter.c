@@ -7,7 +7,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Would set a sound player's filter; this version has no filter and does nothing.
+/* Would set a sound player's filter (a filter cuts high or low tones out of a sound); this version has no filter and
+   does nothing. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetFilter

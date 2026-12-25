@@ -1,16 +1,11 @@
 /* BOTH GAMES | game > not sorted yet > enemy_messages_knockback_and_motions.c */
-/* Telling other players about an enemy, enemy knockbacks and starting an enemy's motion. A catch-all file whose
- * subjects are not split yet.
- *
- * Online messages about an enemy: Enemy_SendChangedMessage,
- * Enemy_TellOthersFlag and Enemy_SendScenarioMessageOnce. Knockbacks (a push that fades
- * out): Knockback_StartRandomPair sets two up and Enemy_RunKnockbacks runs them, using
- * Quat_AlignToAxis and
- * Quat_FromDirections. Motions:
- * Enemy_StartMotion (all tracks) and Enemy_StartMotionOnTrack.
- * Reactions: Enemy_StartReactionTimer and
- * Enemy_StartReactionTimerAtStep;
- * Npc_MayInteractWith and Enemy_GetScale. */
+/* GAME.BIN: code with no folder of its own yet, about enemies: telling the other players about an enemy online
+   (Enemy_SendChangedMessage, EnemySet_MoveThroughLinkAndTell, Enemy_TellOthersFlag, Enemy_SendScenarioMessageOnce),
+   knockbacks (a push that fades out: Knockback_StartRandomPair, Enemy_RunKnockbacks, with the turns from
+   Quat_AlignToAxis and Quat_FromDirections), starting a motion on one layer, reaction timers, whether an enemy
+   notices someone, and its size.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_motion.h"
@@ -77,9 +72,12 @@ s8 Enemy_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
         f32 blend);
 
-/* In an online game, tells the other players about an enemy (event se; 0: none) when its message has something
-   new.
-   Both games. */
+/* In an online game, tells the other players about an enemy (event se; 0: none) when its message has something new.
+   Enemy steps call it when the enemy does something the other players must see (the alpha hunter's appearance and
+   others).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_SendChangedMessage(Thing *t, s32 se) {
     u8 done;
 
@@ -93,9 +91,12 @@ void Enemy_SendChangedMessage(Thing *t, s32 se) {
 }
 
 /* Moves an enemy's set entry to the room and place a door link leads to (a point of that room's route, or where it
-   was when there is none) and tells the other players; event 0x23 also carries v, the place and the route node.
-   Only in an online game when the enemy is not scripted and the link leads somewhere.
-   Both games. */
+   was when there is none) and tells the other players; event 0x23 also carries v, the place and the route node. Only
+   in an online game when the enemy is not scripted and the link leads somewhere. An enemy that walks out through a
+   door calls it (Thanatos_AdvanceRoute, Enemy45_MoveThroughDoor and the zombies' door steps).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void EnemySet_MoveThroughLinkAndTell(Thing *t, u8 link, s8 kind, s16 v) {
     EnemySet *rec;
     f32 pos[3];
@@ -146,8 +147,10 @@ void EnemySet_MoveThroughLinkAndTell(Thing *t, u8 link, s8 kind, s16 v) {
 }
 
 /* In an online game, queues a four-byte message (3, m) about an enemy set for this machine's player, unless the
-   enemy is scripted.
-   Both games. */
+   enemy is scripted. Enemy_SendScenarioMessageOnce uses it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_TellOthersFlag(Thing *t, s32 unused, u8 m) {
     u8 b[4];
 
@@ -161,8 +164,12 @@ void Enemy_TellOthersFlag(Thing *t, s32 unused, u8 m) {
 }
 
 /* Once for each enemy (when its enemy set is run by this machine), tells the other players one of four messages (0
-   to 3) taken from a table for the scenario.
-   Both games. */
+   to 3) taken from a table for the scenario. Several enemies' every-frame updates call it (AlphaHunter_Update,
+   Leechman_Update, Thanatos_Update).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 keeps its told-once mark in another member (f2unkC49).
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_SendScenarioMessageOnce(Thing *t, s32 mode) {
 #ifdef VERSION_F2
     if (is_session_submode_1_or_2() && t->scripted != 1 && t->always == 1 && (u8)mode < 4 && t->f2unkC49 == 0
@@ -179,9 +186,12 @@ void Enemy_SendScenarioMessageOnce(Thing *t, s32 mode) {
 #endif
 }
 
-/* Sets up an enemy's two knockbacks to wait 2 frames, with arguments from one of four pairs picked at random (0xFF
-   is none).
-   Both games. */
+/* Sets up an enemy's two knockbacks (a push that fades out) to start in 2 frames (divided by the frame step), with
+   arguments from one of the four pairs in args picked at random (0xFF: none). Enemies call it as they take a hit
+   (Crow_TakeHit, Dog_TakeHit and others).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Knockback_StartRandomPair(u8 *args, Knock *ks) {
     s8 i;
     u8 *pair;
@@ -198,8 +208,11 @@ void Knockback_StartRandomPair(u8 *args, Knock *ks) {
 }
 
 /* Builds the turn that lines a direction up with a fixed axis: kind 1 is one turn, kind 2 two turns multiplied
-   together, any other kind is no turn.
-   Both games. */
+   together, any other kind is no turn. The giant bee's and the giant spider's wall-walking steps use it to stand the
+   body on a surface.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode) {
     AxisVec a = D_006D61F0;
     AxisVec b = D_006D6200;
@@ -225,8 +238,10 @@ void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode) {
 }
 
 /* Builds the turn that carries direction a onto direction b (from the normalised sum of the two, their outer and
-   inner products).
-   Both games. */
+   inner products). Quat_AlignToAxis and the wall-walking steps of the giant bee and the giant spider use it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Quat_FromDirections(const f32 *a, const f32 *b, f32 *q) {
     f32 axis[4];
     f32 v[4];
@@ -239,8 +254,13 @@ void Quat_FromDirections(const f32 *a, const f32 *b, f32 *q) {
     q[2] = v[2];
     q[3] = flvecInnerProduct(a, axis);
 }
-/* Runs an enemy's two knockbacks (a push that fades out), with their strengths in defs. A draft.
-   Both games. */
+/* Runs an enemy's two knockbacks (a push that fades out), with their strengths in defs. Many enemies' every-frame
+   updates call it (Dog_Update, AlphaHunter_Update, GammaHunter_Update and others).
+   Not finished: a draft that behaves the same but does not rebuild the original yet (the structure is right; the
+   registers and a kept address of state differ), so the game uses the original's code.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING   /* structure right; register use and a kept &state */
 void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
     f32 m[16];
@@ -317,8 +337,11 @@ void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
 #endif
 
 /* Tells whether the character that an enemy has touched still exists (the second one it touched, or the first when
-   there is no second).
-   Both games. */
+   there is no second). Attack steps that touch their target ask it (Crow_DivePeckStep, Dog_LeapAttackStep,
+   GiantBee_DartAttackStep).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Enemy_HasTouchedCharacter(Thing *t) {
     void *r;
 
@@ -335,8 +358,12 @@ s32 Enemy_HasTouchedCharacter(Thing *t) {
     return 0;
 }
 
-/* Starts a motion on all of an enemy's motion tracks, from the motion table of its type.
-   File 1 only. */
+/* Starts row motion of an enemy type's motion table on every animation layer: the row gives the motion set and the
+   motion each layer plays (one for layer 0, one for the rest). It plays from frame start, blended in over blend
+   frames. Enemy steps call it whenever an enemy changes what it does.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
         f32 blend) {
     s32 i;
@@ -359,8 +386,11 @@ void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
     }
 }
 
-/* Starts a motion on one motion track of an enemy, from the motion table of its type.
-   File 1 only. */
+/* The same as Enemy_StartMotion, but on one animation layer only (layer). The zombies' motion setters call it
+   (Zombie_SetMotion and the others).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 blend) {
     EnemyMotion *m = &((EnemyMotion *)gEnemyMotionTables[t->kind])[motion];
     MotionSet *ms = t->motions[m->set];
@@ -376,16 +406,21 @@ void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 ble
     t->layers[layer].motion = f;
 }
 
-/* Puts an enemy in action 1, step 31 (it still asks whether the game is offline, and ignores the answer).
-   File 2 only. */
+/* Puts an enemy in action 1, step 31. It still asks whether the game is offline and does not use the answer. Zombie
+   grab steps call it when a hold ends (Zombie_GrabAWaitForHold, Enemy_RunStepWhileTargetInMotionB0).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 1's copy (below) picks step 31 offline and step 6 online.
+   Games: File 2 only.
+   Versions: Japanese. */
 #ifdef VERSION_F2
 void Enemy_StartAction1ByOnline(Thing *t) {
     is_session_offline();
     Enemy_EnterAction(t, 1, 0x1F);
 }
 #else
-/* Puts an enemy in action 1: step 31 in an offline game, step 6 in an online one.
-   File 1 only. */
+/* File 1's copy: action 1, step 31 in an offline game, step 6 in an online one.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_StartAction1ByOnline(Thing *t) {
     if (is_session_offline() == 1) {
         Enemy_EnterAction(t, 1, 0x1F);
@@ -397,8 +432,11 @@ void Enemy_StartAction1ByOnline(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
 /* Tells whether enemy t notices victim p: not while t is in action 2 or p is out of the fight (when p is down it
-   forgets p), nor while p is in some motions; otherwise Enemy_Notices decides.
-   File 1 only. */
+   forgets p), nor while p is in some motions; otherwise Enemy_Notices decides. Enemies' target choices ask it
+   (Dog_ChooseTargetAction, Enemy_PickActionByTarget and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Npc_MayInteractWith(Thing *t, Victim *p, u32 range, s32 a, f32 far) {
     if (t == NULL || p == NULL) {
         return 0;
@@ -424,16 +462,21 @@ s32 Npc_MayInteractWith(Thing *t, Victim *p, u32 range, s32 a, f32 far) {
     return Enemy_Notices(t, p, range, a, far) != 0;
 }
 
-/* Gives an enemy's size, the scale of its variant.
-   Both games. */
+/* Gives an enemy's size, the scale of its variant. Enemy setups read it (TentacleTip_Init, Enemy_RunAction).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 f32 Enemy_GetScale(Thing *t) {
     return gThingKinds[t->kind].defs[t->def].scale;
 }
 
 /* Starts the timer of an enemy's reaction: online, when another player runs the enemy, its enemy set's timer
    restarts by difficulty (plus 2 up to 255); otherwise Enemy_StartSetTimerByDifficulty. Then it keeps its current
-   step and tells the other players (event 9).
-   File 1 only. */
+   step and tells the other players (event 9). Enemies' lie-down and hidden steps call it (Dog_LieDownAndTwitch,
+   GammaHunter_LieDownStep and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_StartReactionTimer(Thing *t) {
     u8 me;
 
@@ -454,8 +497,11 @@ void Enemy_StartReactionTimer(Thing *t) {
     Enemy_SendChangedMessage(t, 9);
 }
 
-/* The same as the function before it, but keeps the given step instead of the current one.
-   Both games. */
+/* The same as Enemy_StartReactionTimer, but it keeps the given step instead of the current one. Enemies call it as
+   they take a hit (Crow_TakeHit, GiantBee_TakeHit, Moth_TakeHit).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_StartReactionTimerAtStep(Thing *t, s32 step) {
     u8 me;
 

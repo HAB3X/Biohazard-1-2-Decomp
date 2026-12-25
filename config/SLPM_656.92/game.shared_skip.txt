@@ -161,7 +161,7 @@ Effect_SpawnSurfaceEffectAtBone  # link: multiple definition of `Effect_SpawnSur
 Effect_SpawnSurfaceEffectOnFloor  # try.py: 18 of 43 instructions differ (41 here)
 spawn_surface_effect89  # link: multiple definition of `spawn_surface_effect89'; build/SLPM_656.92/game/c/src_shared_game_a_more28.c
 tick_item_action_nine_task  # try.py: 85 of 109 instructions differ (81 here)
-steer_actor_yaw  # link: multiple definition of `steer_actor_yaw'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1.c.o:
+Mark_CheckSpecialAction  # link: multiple definition of `Mark_CheckSpecialAction'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1.c.o:
 steer_states77_78_79  # link: multiple definition of `steer_states77_78_79'; build/SLPM_656.92/game/c/src_shared_game_a_more15.c.o
 steer_states7a_7b_7c  # link: multiple definition of `steer_states7a_7b_7c'; build/SLPM_656.92/game/c/src_shared_game_a_more15.c.o
 switch_motion_with_action_blend  # link: uses a discarded function

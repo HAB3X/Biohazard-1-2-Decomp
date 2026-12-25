@@ -18,7 +18,10 @@ typedef long off_t;
 extern off_t lseek(int fd, off_t pos, int whence);
 
 /* Moves the position in a file for the C library, and stores the system's error number in the library's working record
-   if it failed. Out: the new position, or -1.
+   if it failed. In: `ptr`, the working record; `fd`, the file; `pos`, the distance in bytes; `whence`, what it
+   counts from (0 the start, 1 the present position, 2 the end). Out: the new position, or -1.
+   Name: newlib's own name, as SOCOM II's decomp has it. The C library's file reading and writing (__sseek, __swrite)
+   call it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/lseekr.c _lseek_r

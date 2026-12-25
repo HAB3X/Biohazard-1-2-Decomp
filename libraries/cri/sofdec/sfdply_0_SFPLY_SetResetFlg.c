@@ -7,7 +7,9 @@
 
 extern int sfply_reset_flg;
 
-/* Marks whether a decoder is being rebuilt for its next movie.
+/* Marks whether a decoder is being rebuilt for its next movie: 1 at the start of the rebuild, 0 at the end. SFPLY_Stop
+   sets it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_SetResetFlg

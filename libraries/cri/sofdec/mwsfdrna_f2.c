@@ -15,7 +15,10 @@ typedef struct {
 
 Sint32 SFD_GetPlyInf(void *sfd, void *inf);
 
-/* Reads a movie player's running counts: pictures decoded, skipped and so on.
+/* Reads a movie player's running counts: pictures decoded, skipped and so on. mwPlyGetNumSkipEmptyB and
+   mwPlyGetNumTotalDec call it.
+   Name: from Monster Hunter's symbol table (CRI's own name); Resident Evil 4's decomp has the same bytes under
+   another name.
    Games: File 2 only.
    Versions: Japanese. */
 // src: RE4CRI src/lib/mwsfdrna.c MWSFRNA_GetOutPan

@@ -13,7 +13,7 @@
    The numbers are animation ids, animation frames and sound ids from the game's own data; no table of them is known,
    so they stay numbers. speed is how many animation frames the animation moves on this game frame.
 
-   Frames: animation frames (the game runs at 60 game frames a second).
+   Frames: animation frames (the game itself runs at 30 frames a second).
 
    Games: Both games.
    Versions: Japanese. */

@@ -20,8 +20,10 @@ void sfd_InitSj(void);
 void sfd_InitModules(void);
 void sfd_InitOther(void);
 
-/* Starts the movie decoder library: the pipes, the shared record, the playing and header parts, and the rest. Out:
-   0, or an error.
+/* Starts the movie decoder library: notes its version text and the size of a decoder record (11,136 bytes) in two
+   shared values, then starts the pipes, the shared record, the playing and header parts, and the lock. Out: 0, or the
+   shared record's error. mwPlySfdInit calls it when the movie library starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_Init

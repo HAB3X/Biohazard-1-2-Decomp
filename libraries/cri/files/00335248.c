@@ -12,6 +12,10 @@
 extern void *memcpy(void *dst, const void *src, unsigned int n);
 
 /* Sets the device name put in front of file names on the developer's computer. No name puts back the usual "host:".
+   `D_003DA4A0` (htci_prefix, by the #define above) is where the name is kept, `D_00454BB0` holds the usual text
+   "host:" (6 bytes with its end mark), and `func_003A57C4` is strcpy, which copies a text. htCiGetInterface and
+   htCiGetRootDir call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00335248.c setDevName (God Hand's name for the same code)

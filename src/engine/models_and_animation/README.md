@@ -22,7 +22,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `flSetMotionEx` | Starts motion (a handle) on the bones of layer id of root's tree: each bone of the layer, in order, takes the next of the motion's tracks |
 | `flSetMotionExSub` | The walk behind flSetMotionEx: gives each bone of layer id from n on the current motion and its next track (data), going into the children only of bones in the ... |
 | `flFindGroupRoot` | Answers the first bone of layer id in n's tree (looking down to the children first), or NULL when the layer has no bones |
-| `flGetMotionSetTime` | Answers motion's length, in frames |
+| `flGetMotionSetTime` | Answers motion's length, in frames (30 a second) |
 | `flGetMotionSetLoopInfo` | Answers 1, with motion's loop value (unkC, frames) in out, when the motion has one (flag 0x8000); else 0, with 0 in out |
 | `flPlayMotionExSI` | Poses the bones of layer id of root's tree at frame |
 | `pose_layer_bones_at_frame` | Poses the bones of layer id from b on (its later siblings and, for bones in the layer, their children) at frame: each starts from its bind pose, takes its ... |
@@ -307,7 +307,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `flReleaseInitMotionSetHandle` | Frees the memory of a skeleton handle |
 | `flReleaseMotionSetHandle` | Frees the memory of a motion handle |
 | `flSetSkinTrans` | Works out each bone's skinning matrix for the tree from b and puts it in the scratchpad (a small, fast memory at 0x70000000), by bone number, where the drawing ... |
-| `flSetSkinTransMatrixList` |  |
+| `flSetSkinTransMatrixList` | Works out each bone's skinning matrix (its bind pose's inverse times its world matrix: what bends the model's skin to the pose) into out, by bone number (16 ... |
 | `flSetMatrixList` | Copies the matrices one part of a model uses (list: how many, then their bone numbers) from mats into the scratchpad, one after the other, ready for drawing ... |
 | `get_skeleton_bone_count` | Gives how many bones a skeleton handle has (0 for no skeleton) |
 | `flCalcTransSI` | Works out the world matrices of the tree from b under parent, starting at scale 1 |

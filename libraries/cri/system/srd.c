@@ -76,16 +76,20 @@ extern char D_0021E420[];
 void srd_exec_hst(SrdObj *srd);
 
 /* Clears the disc reader's one request record.
+   Name: CRI's, from Monster Hunter's symbol list. SRD_Create and SRD_Destroy call it, whenever CRI's file reader loads
+   a sound or movie file from the disc.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_reset_obj
 void srd_reset_obj(void) {
-    srd_build; /* match: a read of the volatile pointer to the version text. */
+    srd_build; /* Reads the version text's address and does nothing with it; the original program has this read. */
     memset(&srd_obj, 0, sizeof(srd_obj));
 }
 
 /* Takes the disc reader's one request record. (The reader fetches blocks of the disc for CRI's sound and movie files
    without making the game wait.) Out: the record, or 0 when it is already taken.
+   Name: CRI's, from Monster Hunter's symbol list. The disc and host file readers call it at the start of each read
+   (dvCiReqRd, htCiReqRd), whenever CRI's file reader loads a sound or movie file from the disc.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_Create
@@ -108,6 +112,8 @@ SrdObj *SRD_Create(void) {
 
 /* Gives the disc reader's request record back. It complains on the developers' console when handed a different record
    or when a read is still going on.
+   Name: CRI's, from Monster Hunter's symbol list. The disc and host file readers call it at the end of each read,
+   whenever CRI's file reader loads a sound or movie file from the disc.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_Destroy
@@ -127,8 +133,11 @@ void SRD_Destroy(SrdObj *h) {
 }
 
 /* Asks the disc reader to read blocks from the game disc. The read itself is started later by the reader's regular
-   round. In: `srd`, the request record; `lsn`, the first block; `sectors`, how many; `buf`, where to put them; `mode`,
-   the drive's read settings. Out: 1 when the request was taken; 0 when the drive or the record is busy.
+   round. In: `srd`, the request record; `lsn`, the first block (a block, or sector, is 2,048 bytes of the disc);
+   `sectors`, how many; `buf`, where to put them; `mode`, the drive's read settings. Out: 1 when the request was taken;
+   0 when the drive or the record is busy.
+   Name: CRI's, from Monster Hunter's symbol list. The disc file reader calls it for each read (dvCiReqRd), whenever
+   CRI's file reader loads a sound or movie file from the disc.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_ReqRdDvd
@@ -161,6 +170,7 @@ int SRD_ReqRdDvd(SrdObj *srd, int lsn, int sectors, void *buf, sceCdRMode *mode)
 /* Asks the disc reader to read from an open file on the developer's computer in place of the disc. In: `srd`, the
    request record; `fd`, the file; `sector`, `size`, where and how much; `buf`, where to put it. Out: 1 when taken; 0
    when the record is busy.
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_ReqRdHst
@@ -190,7 +200,8 @@ char SRD_GetStat(SrdObj *srd) {
     return srd->stat;
 }
 
-/* Waits a very short while by counting.
+/* Waits a very short while: 512 turns of an empty counting loop, a tiny fraction of a second.
+   Name: CRI's, from Monster Hunter's symbol list. SRD_WaitComplete and srd_wait_hst use it between checks.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait
@@ -202,6 +213,8 @@ void srd_wait(void) {
 }
 
 /* Waits until the disc drive has finished what it is doing.
+   Name: CRI's, from Monster Hunter's symbol list. SRD_WaitComplete calls it when the game has to wait for a disc read
+   to end.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait_dvd
@@ -213,11 +226,13 @@ void srd_wait_dvd(SrdObj *srd) {
 
 /* Waits until a read from a file on the developer's computer has ended. (Development consoles could read files from a
    connected computer in place of the disc.) In: `srd`, the reader. It asks the file system again and again; an error
-   is stored in the reader, and after 36,865 rounds it gives up with a message.
-   Games: Both games; File 2 also builds its own copy, in srd_wait_hst_f2.c (not linked: the game uses this one).
+   is stored in the reader, and after 36,865 rounds (0x9000 + 1) it gives up with a message. SRD_WaitComplete and
+   srd_exec_hst call it; a retail disc never reads from a computer, so players never wait here.
+   Name: from Digimon World 4's decomp; the game's own text has it too ("srd_wait_hst timeout").
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_wait_hst
-void srd_wait_hst(SrdObj *f) {
+void srd_wait_hst(SrdObj *srd) {
     int busy;
     int ret;
     int count;
@@ -225,18 +240,20 @@ void srd_wait_hst(SrdObj *f) {
     busy = 1;
     count = 0;
     for (;;) {
-        if (busy != 1) {
+        if (busy != 1) { /* the file system said the read is over */
             return;
         }
+        /* Ask the file system (request 1: "still busy?"); the two marks before and after record in
+           srd_history where the reader was, so developers can see where it hung. */
         SRD_SetHistory(0x1100);
-        ret = SRD_SceIoctl(f->fd, 1, &busy);
+        ret = SRD_SceIoctl(srd->fd, 1, &busy);
         SRD_SetHistory(0x1101);
-        if (ret < 0) {
-            f->stat = 9;
-            f->error = ret;
+        if (ret < 0) { /* the ask failed: state 9 (ended with an error) and the error number kept */
+            srd->stat = 9;
+            srd->error = ret;
             return;
         }
-        srd_wait();
+        srd_wait(); /* a short pause before asking again */
         if (++count > 0x9000) {
             scePrintf(D_0021E148 /* "SRD: srd_wait_hst timeout.\r\n" */);
             return;
@@ -245,6 +262,8 @@ void srd_wait_hst(SrdObj *f) {
 }
 
 /* Waits until the read in progress is done, and marks the request as done. In: `h`, the request record.
+   Name: CRI's, from Monster Hunter's symbol list. The disc file reader calls it when it must wait for a read to end
+   (dvCiReqRd).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_WaitComplete
@@ -311,6 +330,7 @@ void SRD_Break(SrdObj *object) {
 }
 
 /* Does one round of work on a read from the game disc. In: `srd`, the request record.
+   Name: CRI's, from Monster Hunter's symbol list. SRD_ExecServer calls it on each round while a disc read is going on.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_exec_dvd
@@ -385,8 +405,11 @@ int SRD_IsExecute(void) {
     return srd_enter_fg;
 }
 
-/* Does one round of work on the disc reader's request, unless a round is already running. The library calls it
-   regularly. A round on the disc or on the developer's computer can be made to hold the device lock, by two switches.
+/* Does one round of work on the disc reader's request, unless a round is already running. Two switches
+   (SRD_LockedForDvdExec, SRD_LockedForHstExec) can make a round hold the device lock: a mark that stops other parts of
+   the program using the disc drive or the developer's computer at the same time.
+   Name: CRI's, from Monster Hunter's symbol list. The sound file server (ADXT_ExecFsSvr) and the file readers call it,
+   many times a second while the game loads sound or movie files.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_ExecServer
@@ -451,6 +474,7 @@ void SRD_WaitForExecServer(void) {
 
 /* Sets the switch for whether a round on the game disc holds the device lock. It waits for a running round to end
    first.
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_LockedForDvdExec
@@ -461,6 +485,7 @@ void SRD_LockedForDvdExec(int value) {
 
 /* Sets the switch for whether a round on the developer's computer holds the device lock. It waits for a running round
    to end first.
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_LockedForHstExec
@@ -471,6 +496,7 @@ void SRD_LockedForHstExec(int value) {
 
 /* Sets the switch for whether asking the drive for its error holds the lock. It waits for a running round to end
    first.
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_LockedForGetError
@@ -497,6 +523,8 @@ void SRD_SetError(void) {
 }
 
 /* Says whether the disc drive is busy. Out: 1 when it is.
+   Name: CRI's, from Monster Hunter's symbol list. SRD_GetReadStatus asks it, for the developers' status print
+   (SRD_DebugPrint).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetReadStatusDvd
@@ -510,6 +538,8 @@ int SRD_GetReadStatusDvd(void) {
 }
 
 /* Says whether a read from the developer's computer is still going on. Out: 1 when it is.
+   Name: CRI's, from Monster Hunter's symbol list. SRD_GetReadStatus asks it, for the developers' status print
+   (SRD_DebugPrint).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetReadStatusHost
@@ -601,7 +631,9 @@ int SRD_GetHistory(void) {
     return srd_history;
 }
 
-/* Sets whether positions in files on the developer's computer are 64-bit, for files over 2 gigabytes.
+/* Sets whether positions in files on the developer's computer are kept in the larger number size (one that holds
+   positions past 2 gigabytes, for bigger files).
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetFilesystem64
@@ -612,7 +644,9 @@ void SRD_SetFilesystem64(int mode) {
     }
 }
 
-/* Says whether positions in files on the developer's computer are 64-bit.
+/* Says whether positions in files on the developer's computer are kept in the larger number size (see
+   SRD_SetFilesystem64).
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_GetFilesystem64
@@ -620,7 +654,10 @@ int SRD_GetFilesystem64(void) {
     return srd_filesystem64;
 }
 
-/* Sets whether calls to the developer's computer hold the device lock.
+/* Sets whether calls to the developer's computer hold the device lock (see SRD_ExecServer): it sets both that switch
+   and the switch for the reader's own rounds on the computer. When switched on, it prints "SRD: Enable HostLock" for
+   developers.
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetLockHost
@@ -641,6 +678,8 @@ int SRD_GetLockHost(void) {
 }
 
 /* Takes the device lock, if the switch says calls to the developer's computer hold it.
+   Name: CRI's, from Monster Hunter's symbol list. The file calls below (SRD_SceOpen, SRD_SceRead and the others) use it
+   around each call.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_sw_lock
@@ -651,6 +690,8 @@ void srd_sw_lock(void) {
 }
 
 /* Gives the device lock back, if srd_sw_lock took it.
+   Name: CRI's, from Monster Hunter's symbol list. The file calls below (SRD_SceOpen, SRD_SceRead and the others) use it
+   around each call.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c srd_sw_unlock
@@ -663,6 +704,8 @@ void srd_sw_unlock(void) {
 /* Moves the disc drive's reading head to a block ahead of time, so a later read there starts sooner. In: `lsn`, the
    block. Out: 0 when done, or when the reader's round was running and nothing was done; otherwise the drive's error
    number.
+   Name: CRI's, from Monster Hunter's symbol list. The disc file reader calls it (dvCiSetSeekPos) to get ready for a
+   read it knows is coming.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SetDvdSeekPos
@@ -688,6 +731,7 @@ int SRD_SetDvdSeekPos(int lsn) {
 
 /* Moves the position in a file through Sony's file call (the 64-bit one when that is switched on), holding the device
    lock if set to, and printing a message for developers on an error. Out: the new position, or a negative error.
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceLseek
@@ -712,6 +756,7 @@ long long SRD_SceLseek(int fd, long long offset, int whence) {
 
 /* Makes a special request of a file's device through Sony's call, holding the device lock if set to, and printing a
    message for developers on an error.
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceIoctl
@@ -729,6 +774,7 @@ int SRD_SceIoctl(int fd, int cmd, int *result) {
 
 /* Opens a file through Sony's call, holding the device lock if set to, and printing a message for developers on an
    error. Out: the file number, or a negative error.
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceOpen
@@ -746,6 +792,7 @@ int SRD_SceOpen(const char *name, int flags) {
 
 /* Closes a file through Sony's call, holding the device lock if set to, and printing a message for developers on an
    error.
+   Name: CRI's, from Monster Hunter's symbol list. CRI's reader for files on the developer's computer calls it (htci.c).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/srd.c SRD_SceClose

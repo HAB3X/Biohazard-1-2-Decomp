@@ -12,8 +12,9 @@ enum {
     MWSTM_SEEK_END = 2
 };
 
-/* Moves a movie file reader's position, counted in 2,048-byte blocks, from the start (0), the present position (1)
-   or the end of the file (2). Out: 0.
+/* Moves a movie file reader's position, counted in 2,048-byte disc blocks, from the start (0), the present position (1)
+   or the end of the file (2). Out: always 0. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_SeekSct

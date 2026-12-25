@@ -8,7 +8,9 @@
 
 extern SfdPly *sfply_handles[8];
 
-/* Finds a free place in the list of decoders. Out: its number, or -1 when all 8 are taken.
+/* Finds a free place among the library's 8 decoder places. Out: its number (0 to 7), or -1 when all 8 are taken.
+   SFD_Create asks it when a movie player is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_SearchFreeHn

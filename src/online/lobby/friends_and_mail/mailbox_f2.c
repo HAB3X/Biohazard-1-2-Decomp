@@ -84,6 +84,7 @@ s32 Mailbox_Run(u8 *w) {
 #pragma pop
 
 /* Closes the received mail screen and goes back to the floor menu at its first step.
+   Runs when the player leaves the received mail screen.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -97,6 +98,7 @@ void Mailbox_Close(NetF2Work *work) {
 
 /* Step 0: builds the mail list (a copy of the friend data, the rows and their widgets) and moves to step 1. The cursor
    starts on the first mail, or on the write mail row (row 8) when there is no mail. Answers -1 (the screen stays open).
+   Runs for one frame when the received mail screen opens.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -137,6 +139,7 @@ s32 Mailbox_StepBuildMessageMenu(NetF2Work *w, NetF2Dialog *d) {
 /* Keeps the list's cursor on a real row as it moves from row cur to row idx (rows 0 to 7 are mails, 8 write mail, 9
    user search). Moving up past the mails' end puts it on the last mail (on row 8 when there are none); moving down past
    the last mail puts it on row 8. Answers the row to use. The list step (Mailbox_StepList) asks it on each move.
+   Called every frame the player moves the list's cursor.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -190,6 +193,7 @@ s32 Mailbox_StepUserSearch(NetF2Work *work, NetF2Dialog *d) {
 /* Makes the received mail screen's widgets (the pictures and texts on screen, each with its own small task) from one of
    its two tables (kind 0 the list, 1 the mail's menu), with the screen's title bar and the dark backing. Stops early
    when no widget is free.
+   Called when the mail list or a mail's menu opens.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

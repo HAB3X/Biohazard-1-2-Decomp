@@ -11,7 +11,9 @@ typedef char Char8;
 extern void (*dvg_ci_err_func)(void*, const Char8*, void*);
 extern void* dvg_ci_err_obj;
 
-/* Hands an error message from the game disc device to the registered error function, if there is one.
+/* Hands an error message from the game disc device to the registered error function, if there is one. The disc device's
+   functions call it on each error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME zbeIC.c dvci_call_errfn

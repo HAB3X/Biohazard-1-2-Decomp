@@ -468,6 +468,7 @@ void Dialog_InputStep(void) {
 
 /* Closes the page's menu of three: the page gets the pad again and the pointer shows. Name: worked out from what it
    does.
+   Runs when the player closes the page's menu.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Dialog_CloseMenu(void) {
@@ -489,6 +490,7 @@ void Dialog_ResetBoxState(void) {
 
 /* Saves the changed login (Account_SaveChanged), a step a frame, after the player answered the login question. Name:
    from Monster Hunter 2's decomp (it does what MH2's Dialog_SaveLogin does).
+   Runs every frame of that save.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Dialog_SaveLogin(void) {
@@ -621,12 +623,14 @@ void QuitPage_Run(void) {
 
 /* The step for dialog mode 8: does nothing. Name: from Monster Hunter 2's decomp (it does what MH2's Dialog_NoStep
    does).
+   Runs every frame while the dialog is in mode 8.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Dialog_NoStep(void) {
 }
 
 /* Clears gBrowserKeepAccount, so the account pages' texts are not kept. Name: worked out from what it does.
+   Called when the player follows a link (Link_Follow).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Browser_ClearKeepAccount(void) {

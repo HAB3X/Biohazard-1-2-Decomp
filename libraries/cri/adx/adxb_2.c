@@ -21,6 +21,8 @@ int configure_idle_ADX_predictor_mono_input_count_and_output_candidate(AdxPdObj 
 void ADXB_EvokeExpandSte(AdxbObj *obj, int n);
 
 /* Starts the expanding worker on `n` blocks of one-channel ADX data.
+   ADXB_EvokeDecode calls it for one-channel sound.
+   Name: from Digimon World 4's decomp (CRI's own name); the symbol list still keeps a fan's label for it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_EvokeExpandMono
@@ -29,6 +31,9 @@ void ADXB_EvokeExpandMono(AdxbObj *obj, int n) {
     AdxDecPara *buf;
     buf = &obj->dp;
     pd = obj->xpd;
+    /* Hand the worker the blocks and the place their sound goes, then start it. The long name below is a
+       placeholder in the symbol list for Outbreak's form of CRI's ADXPD_EntryMono (see the note above its
+       declaration). */
     configure_idle_ADX_predictor_mono_input_count_and_output_candidate(pd, (unsigned char *)buf->ibuf, n,
                                                                        buf->pcmbuf + buf->wpos);
     ADXPD_Start(pd);
@@ -37,6 +42,8 @@ void ADXB_EvokeExpandMono(AdxbObj *obj, int n) {
 /* Works out how many ADX blocks to unpack this round and starts the worker on them. The number is the smallest of:
    the blocks in hand, what the room allows, what fits before the end of the sound memory, and what is left before
    the loop's end.
+   ADXB_ExecOneAdx calls it in each round of unpacking while an ADX sound plays.
+   Name: from Digimon World 4's decomp (CRI's own name); the symbol list still keeps a fan's label for it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_EvokeDecode

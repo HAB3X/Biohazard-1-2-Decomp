@@ -8,7 +8,10 @@
 
 int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit);
 
-/* Gives the movie's time as kept at the last round, or reads the clock when none has been kept yet. Out: 0.
+/* Gives the movie's time as the library kept it at its last pass of work. When none has been kept yet, it reads the
+   clock instead and gives back that reading's answer. Out: 0 when a kept time is used.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it while a movie plays: to see whether a
+   picture is late, and whether a set pause or end time has come.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_GetTime

@@ -1,8 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > partner ai > weapons.c */
-/* SINGLE.BIN, the computer-controlled partner: its weapons: how good each one it carries is, which one it should
-   have in hand, and the parts of a fight that turn on what it holds: a plan picked at random, the reach, and pulling
-   the trigger. They share Partner_ClassifyHeldItem, which the compiler has to see as this file's own. */
+/* SINGLE.BIN, the computer-controlled partners offline: their weapons and items. How much a partner wants each
+   item (the rank tables below), which weapon it holds and when it reloads, the fight plans' table of chances, the
+   weapon's reach, and the buttons it presses to fire. You see a partner change to its best weapon, reload when no
+   enemy is near, and shoot. They share Partner_ClassifyHeldItem, which the compiler has to see as this file's own.
+
+   Ranks: lower is better, 0xFF is "never". A weapon of flag 0x10 takes rounds (only those can be reloaded); one of
+   flag 8 keeps firing while the button is held. Distances are in game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "partner_ai.h"
 #include "partner_ai_talking.h"
 #include "weapons_decls.h"
@@ -15,6 +22,11 @@ typedef struct {
 } PartnerModel;
 
 static s32 Partner_ClassifyHeldItem(DrawObjFull *obj);
+/* The fight plans' chances, one row per plan (enemy class * 4 + risk class, as D_00839BA0): percent chances by
+   danger band, a second set for an enemy facing the partner (select_policy_task_random), then lead, near, nearer.
+   The last eight bytes of each row are two floats the code reads under other names: at 0x2C (0xC8 0x42, 100.0)
+   File 1's task-100 chance D_0083952C, at 0x30 (0xF0 0x41 30.0, 0x20 0x41 10.0, 0x20 0x42 40.0, 0xA0 0x41 20.0) the
+   task-60 chance D_00839530. */
 PartnerPlan D_00839500[28] = {
     { { { 10.0f, 5.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f } }, 100.0f, 0.0f, 0.0f, { 0x00, 0x00,
         0xC8, 0x42, 0x00, 0x00, 0x00, 0x00 } },
@@ -78,6 +90,9 @@ typedef struct {
     s32 v[4];
 } RangeBits;
 
+/* Partner_ChooseWeapon: whether to keep an empty gun in hand. Word: the rounds carried for it (0 to 3, more counts
+   as 3); bit: character * 4 + the enemy's distance (0: 200 game units or nearer, 1: up to 500, 2: farther, 3: no
+   enemy). */
 RangeBits D_0083A290 = { { -0x13100309, 0x44634400, 0x4020400, 0x4000000 } };
 
 typedef struct {
@@ -85,9 +100,11 @@ typedef struct {
     u8 min;             /* rounds in it, min-max */
     u8 max;
     u8 rank;            /* lower is better */
-    u8 unk5;
+    u8 unk5;            /* the fight bonus (get_single_item_signed_policy_score) */
 } WeaponRank;
 
+/* Weapon ranks, close-range weapons (item class 0x1000): knives, pipes, sticks, bottles, the axe. Each row: item id,
+   the count range it holds, its rank, its fight bonus. */
 #ifdef VERSION_F2
 /* File 2 only. */
 WeaponRank D_00839D50[25] = {
@@ -148,6 +165,8 @@ WeaponRank D_00839D50[26] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #endif
+/* Weapon ranks, handguns (item class 0x2000). Each row: item id, the count range it holds, its rank, its fight bonus.
+   */
 #ifdef VERSION_F2
 /* File 2 only. */
 WeaponRank D_00839DF0[35] = {
@@ -227,6 +246,8 @@ WeaponRank D_00839DF0[35] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #endif
+/* Weapon ranks, item class 0x4000: shotguns, grenade launchers, rifles and submachine guns. Each row: item id, the
+   count range it holds, its rank, its fight bonus. */
 #ifdef VERSION_F2
 /* File 2 only. */
 WeaponRank D_00839ED0[32] = {
@@ -310,6 +331,8 @@ WeaponRank D_00839ED0[42] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #endif
+/* Weapon ranks, item class 0x8000: sprays, the firebomb and special guns (File 1 the nail gun, File 2 the
+   capsule shooters). Each row: item id, the count range it holds, its rank, its fight bonus. */
 #ifdef VERSION_F2
 /* File 2 only. */
 WeaponRank D_00839FD0[22] = {
@@ -353,6 +376,8 @@ WeaponRank D_00839FD0[12] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #endif
+/* Ranks of medicine (item flag 4): herbs, sprays, the antiviral and recovery medicines. Each row: item id, the count
+   range it holds, its rank, its fight bonus. */
 #ifdef VERSION_F2
 /* File 2 only. */
 WeaponRank D_0083A020[18] = {
@@ -400,6 +425,8 @@ WeaponRank D_0083A020[20] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #endif
+/* Ranks of ammunition (item flags 0xC02): rounds, magazines, loaders and grenades. Each row: item id, the count range
+   it holds, its rank, its fight bonus. */
 #ifdef VERSION_F2
 /* File 2 only. */
 WeaponRank D_0083A0A0[38] = {
@@ -484,6 +511,8 @@ WeaponRank D_0083A0A0[37] = {
     { 0xFFFF, 0, 0, 0, 0 },
 };
 #endif
+/* Ranks of the other things that are no weapon (lighter, bottles, broken guns, battery). Each row: item id, the count
+   range it holds, its rank, its fight bonus. */
 #ifdef VERSION_F2
 /* File 2 only. */
 WeaponRank D_0083A180[13] = {
@@ -516,15 +545,21 @@ WeaponRank D_0083A180[8] = {
 #endif
 s16 sum_compatible_item_quantities(DrawObjFull *obj, u8 slot);
 
-/* Picks the next thinking step by the character's odds (the facing row when mode is 1 and the watched character
-   looks our way): task 50 (moving reason 1), or task 200 (reason 2) (1), or with D_00839530's odds and nothing
-   usable in hand task 60 (reason 6).
-   Both games. */
+/* A fight plan's task chooser, by chance. You see the partner either fire at the enemy or move about. Called by
+   the plans (fighting_plans.c) when they choose a task. It reads the plan's row of D_00839500: a percent chance by
+   the danger band the fight began with (unk104C[4]); in mode 1, when the enemy faces the partner, the row's second
+   set. If the chance comes up: task 60 (moving reason 6) when a second chance (the row's word at 0x30, read as
+   D_00839530) also comes up and the hand holds nothing usable, answering 0; else task 200, move about (reason 2),
+   answering 1. Otherwise task 50, fire (reason 1), answering 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 select_policy_task_random(DrawObjFull *obj, s32 mode) {
     f32 *odds = D_00839500[obj->unk103E].unk0[0];
     DrawObjFull *t;
     s16 a;
 
+    /* Mode 1: the second set of chances when the enemy faces the partner. */
     if (mode == 1) {
         t = obj->watched;
         if (t != NULL) {
@@ -536,6 +571,7 @@ s32 select_policy_task_random(DrawObjFull *obj, s32 mode) {
             }
         }
     }
+    /* The chance for the danger band the fight began with. */
     if ((f32)((random_number(1) & 0xFFFF) % 100) < odds[obj->unk104C[4]]) {
         if ((f32)((random_number(1) & 0xFFFF) % 100) < D_00839530[obj->unk103E].chance
                 && !Partner_ClassifyHeldItem(obj)) {
@@ -552,16 +588,25 @@ s32 select_policy_task_random(DrawObjFull *obj, s32 mode) {
     return 0;
 }
 
-/* The attack step (sub-step unk1008[2]): holds button 0x400, presses 0x800 when ready, then by what is in hand
-   (Partner_ClassifyHeldItem) 0x20 or 0x10, and keeps 0x20 held for countdown frames with a loaded weapon. 1 when done.
-   Both games. */
+/* Moving row 2, fire: presses the buttons for one shot, as a player's pad would. You see the partner raise its
+   weapon and shoot. Runs every frame while a fight action has it fire (moving rows 4, 6 and 7 call it). Parts:
+     1 hold the aim button until the partner stands aiming (motion kind 0x80) and is ready, then press button 0x800
+       (CTRL_USE_ITEM);
+     2 once ready again, by Partner_ClassifyHeldItem: 0 press the action button (the shot), 1 press the run button,
+       2 (or a slot of 0xFF) give up and clear the timers;
+     3 a weapon of flag 8 with rounds left keeps the action button held, counting a shot off countdown each time
+       timer0 reaches 0; it ends when the partner stops aiming or leaves step 1.
+   Answers 1 when done. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_StepFireWeapon(DrawObjFull *obj) {
     s32 k;
 
     switch (obj->moveSubStep[2]) {
     case 0:
         obj->moveSubStep[2]++;
-    case 1:
+        /* no break: part 1 starts in the same frame */
+    case 1: /* part 1: aim; once aiming (motion kind 0x80) and ready, press button 0x800 */
         obj->ctrl.cur |= CTRL_AIM;
         if (obj->motionKind == 0x80) {
             if (obj->act[1] == 1 || (obj->act[1] == 0 && !(gWeapons[(u16)obj->weaponKind].flags & 2))) {
@@ -570,7 +615,7 @@ s32 Partner_StepFireWeapon(DrawObjFull *obj) {
             }
         }
         break;
-    case 2:
+    case 2: /* part 2: still aiming; once ready, press the button for what is in hand */
         obj->ctrl.cur |= CTRL_AIM;
         if (obj->motionKind == 0x80) {
             if (obj->act[1] == 1 || (obj->act[1] != 10 && !(gWeapons[(u16)obj->weaponKind].flags & 2))) {
@@ -580,15 +625,15 @@ s32 Partner_StepFireWeapon(DrawObjFull *obj) {
                     k = 2;
                 }
                 switch (k) {
-                case 0:
+                case 0: /* the action button: the shot */
                     obj->ctrl.pressed |= CTRL_CONFIRM;
                     obj->ctrl.prev[0] &= ~0x20;
                     break;
-                case 1:
+                case 1: /* the run button */
                     obj->ctrl.pressed |= CTRL_RUN;
                     obj->ctrl.prev[0] &= ~0x10;
                     break;
-                case 2:
+                case 2: /* nothing it can use: give up */
                 default:
                     obj->holdTimer = 0;
                     obj->countdown = 0;
@@ -597,7 +642,7 @@ s32 Partner_StepFireWeapon(DrawObjFull *obj) {
             }
         }
         break;
-    case 3:
+    case 3: /* part 3: a weapon of flag 8 keeps the action button held for its shots (countdown) */
         obj->ctrl.cur |= CTRL_AIM;
         if ((gWeapons[(u16)obj->weaponKind].flags & 8) && gRoomItems[obj->handItem].count != 0) {
             if (obj->countdown != 0) {
@@ -610,6 +655,7 @@ s32 Partner_StepFireWeapon(DrawObjFull *obj) {
         if (obj->motionKind != 0x80 || obj->act[1] != 1) {
             break;
         }
+        /* no break: it stopped aiming, so the step is done */
     default:
         obj->moveSubStep[2] = 0xFF;
         break;
@@ -621,11 +667,15 @@ s32 Partner_StepFireWeapon(DrawObjFull *obj) {
     return 0;
 }
 
-/* Whether the watched character (unk1068) is within reach: 100 for Partner_ClassifyHeldItem's 1, else the weapon's
-   reach
-   (at least 200 for character kind 0x13; 100 more in thinking step 6 with a weapon that needn't be loaded);
-   1 at once when it is the target already (unkC53, unkC54).
-   Both games. */
+/* Whether the watched enemy is in the weapon's reach, measured from the partner's bone 11 to the enemy's aimed-at
+   bone. The reach is the weapon's own (D_006E594B, in hundreds of game units), 100 game units when
+   Partner_ClassifyHeldItem gives 1, at least 200 against character kind 0x13, and 100 more in moving reason 6 with a
+   weapon that takes no rounds (no flag 0x10). Answers 1 at once when the partner already has that enemy as its
+   target. Called by the fight tasks and actions every frame they check reach.
+   Name: worked out from what it does.
+   How the games differ: File 2 also copes with an enemy that has no model (it uses the enemy's position).
+   Games: Both games.
+   Versions: Japanese. */
 s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
     DrawObjFull *t = obj->watched;
     s32 k = Partner_ClassifyHeldItem(obj);
@@ -638,9 +688,11 @@ s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
     u8 **bones;
 #endif
 
+    /* Already its target: in reach. */
     if (obj->hasTarget != 0 && obj->targetId == (s32)obj->watched) {
         return 1;
     }
+    /* The reach: 100 game units, or the weapon's own (in hundreds of game units). */
     step = 100.0f;
     if (k == 1) {
         lim = step;
@@ -687,9 +739,12 @@ s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
 #endif
 }
 
-/* What the partner can do with the item in hand: 0 nothing in hand, or one with a count (unk24) left; else 1 for
-   characters 0 and 3, 2 for the others.
-   Both games. */
+/* What the partner can do with the item in hand: 0 when it holds nothing, or an item with a count left; for an
+   item with a count of 0, 1 for Kevin and George (File 2: and David), 2 for the others. Called by the fire, reach and
+   task-choosing code here. Name: worked out from what it does.
+   How the games differ: File 2 adds David to the 1s.
+   Games: Both games.
+   Versions: Japanese. */
 static s32 Partner_ClassifyHeldItem(DrawObjFull *obj) {
     s32 item = obj->handItem;
 
@@ -712,8 +767,11 @@ static s32 Partner_ClassifyHeldItem(DrawObjFull *obj) {
     return 2;
 }
 
-/* When Partner_ClassifyHeldItem gives 2: task 200, moving reason 2
-   Both games. */
+/* A fight plan's first task chooser: when Partner_ClassifyHeldItem gives 2 (a used-up item in hand, not Kevin or
+   George), the plan takes task 200, move about (moving reason 2), and it answers 1; else 0. Name: worked out from what
+   it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 select_single_empty_record_fallback_task(DrawObjFull *obj) {
     if (Partner_ClassifyHeldItem(obj) == 2) {
         obj->moveReason = 2;
@@ -723,10 +781,14 @@ s32 select_single_empty_record_fallback_task(DrawObjFull *obj) {
     return 0;
 }
 
-/* Which carried item reloads weapon w: the fullest ammunition that holds more than the weapon does, else the
-   fullest box that combines with it; File 2 lets Partner_ChooseCapsuleMedicine pick for the capsule shooters.
-   0 when the weapon is full or nothing fits.
-   Both games. */
+/* Which item the partner carries that can reload weapon w. Only a weapon of flag 0x10 (one that takes rounds) that
+   is not full can be reloaded. It picks the carried item of combine kind 12 that holds the most rounds, more than
+   the weapon has; else the one of kind 1 or 0x16 with the most. Answers its slot, or 0 when the weapon is full or
+   nothing fits. Called when the partner thinks of reloading (using_items.c, picking_up_items.c).
+   Name: worked out from what it does.
+   How the games differ: File 2 hands the capsule shooters (items 0xF to 0x12) to Partner_ChooseCapsuleMedicine.
+   Games: Both games.
+   Versions: Japanese. */
 u8 Partner_FindReloadItem(DrawObjFull *obj, u8 w) {
     u8 slots[8];
     s16 have;
@@ -738,6 +800,7 @@ u8 Partner_FindReloadItem(DrawObjFull *obj, u8 w) {
     s32 n;
     s16 boxes = 0;
 
+    /* Only a weapon that takes rounds, and is not full. */
     k = ItemSlot_GetWeapon(w);
     if (k == 0 || !(gWeapons[k].flags & 0x10)) {
         return 0;
@@ -765,6 +828,8 @@ u8 Partner_FindReloadItem(DrawObjFull *obj, u8 w) {
         if (*p != 0 && *p != w) {
             e = &gRoomItems[*p];
             if (e != NULL && e->active != 0) {
+                /* kind 12: rounds that load straight in (the fullest, if fuller than the weapon); kind 1 or 0x16:
+                   the next choice */
                 s16 c = Item_GetCombineKind(w, *p);
                 if (c == 12 && have < e->count && most < e->count) {
                     gun = *p;
@@ -786,9 +851,17 @@ u8 Partner_FindReloadItem(DrawObjFull *obj, u8 w) {
     return gun;
 }
 
-/* How good the item in slot is to the partner in hand (lower better, 0xFF never): breakable
-   ones by what's left of them, others by D_00839D50's tables of id and rounds.
-   Both games. */
+/* How much the partner wants the item in slot, as a rank (lower is better; 0xFF never). Items of id 10000 or more,
+   or with byte 0x15 of their facts above 0, rank 3 minus that byte while someone owns them, else 0xFF. Otherwise the
+   rank tables above, by the item's id and count: medicine (item flag 4), ammunition (flags 0xC02) and other things for
+   items that are no weapon (and the First Aid Spray); for weapons, by class (flags 0xF000): close-range, handguns,
+   shotguns and the bigger guns, then the sprays and special guns. Kevin ranks .45 Auto Rounds 0x6B. Called wherever the
+   partner picks, keeps or drops items.
+   Name: worked out from what it does.
+   How the games differ: File 2 also treats the Lighter as no weapon, and Kevin ranks .45 Auto Rounds 0x35 and
+   .45 Auto Magazines 0x36.
+   Games: Both games.
+   Versions: Japanese. */
 u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
     u8 rank;
     ItemSlot *e;
@@ -800,6 +873,7 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
     if (e == NULL || e->active == 0) {
         return 0xFF;
     }
+    /* Items of id 10000 or more, or with byte 0x15 of their facts set: 3 minus that byte while owned. */
     if (e->itemId >= 10000 || ItemSlot_GetInfo(slot)[0x15] > 0) {
         if ((u16)e->owner > 0) {
             return 3 - ItemSlot_GetInfo(slot)[0x15];
@@ -822,6 +896,7 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
             return 0x6B;
         }
 #endif
+        /* No weapon: the medicine, ammunition or other-things table. */
         if (ItemSlot_TestFlags(slot, 4) != 0) {
             t = D_0083A020;
         } else if (ItemSlot_TestFlags(slot, 0xC02) != 0) {
@@ -830,6 +905,7 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
             t = D_0083A180;
         }
     } else {
+        /* A weapon: the table for its class. */
         switch (ItemSlot_TestFlags(slot, 0xF000)) {
         case 0x1000:
             t = D_00839D50;
@@ -852,6 +928,7 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
         return 0xFF;
     }
 #endif
+    /* The first row with this id whose count range holds the item's count (0xFFFF ends the table). */
     for (i = 0; t[i].id != 0xFFFF; i++) {
         if (e->itemId == t[i].id && !(e->count < (s16)t[i].min) && !(e->count > (s16)t[i].max)) {
             rank = t[i].rank;
@@ -861,9 +938,13 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
     return rank;
 }
 
-/* With its enemy out of gPartnerKeepRange's range: the best (get_single_inventory_priority_byte) of the partner's other
-   weapons that can be loaded (Partner_FindReloadItem) into *item, 1; else 0.
-   Both games. */
+/* Picks another weapon of the partner's to reload, when its enemy is farther than its character's keep range
+   (gPartnerKeepRange). It looks at the weapons it carries (Kevin and Mark also their extra item slot), not the one
+   in hand; with an enemy about, only those with no more than gPartnerReloadBelow rounds. Of those
+   Partner_FindReloadItem can reload, it takes the one whose reload item ranks best. Answers 1 with the weapon in *item,
+   else 0. Called by Partner_ChooseWeapon. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
     u8 rank = 0xFF;
     u8 slots[8];
@@ -876,6 +957,7 @@ s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
     if ((u8)obj->dangerEnemy != 0xFF) {
         dist = gPlayerRelations[obj->kind][(u8)obj->dangerEnemy].dist;
     }
+    /* Never while its enemy is within the character's keep range. */
     if (dist <= gPartnerKeepRange[obj->character]) {
         return 0;
     }
@@ -896,6 +978,7 @@ s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
         if (*p != 0 && *p != obj->handItem) {
             u8 w = Partner_FindReloadItem(obj, *p);
             if (w != 0) {
+                /* with an enemy about, only a weapon low on rounds */
                 if ((u8)obj->dangerEnemy != 0xFF && gRoomItems[*p].count > gPartnerReloadBelow[obj->character]) {
                     continue;
                 }
@@ -916,10 +999,19 @@ s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
     return 0;
 }
 
-/* The weapon the partner should hold (the best get_single_inventory_priority_byte ranks of the weapons it has, not
-   0x135 or 0x20) into *item: 1 to change to it, 2 an empty one it keeps in hand at the range of its
-   enemy (D_0083A290), 0 none.
-   Both games. */
+/* Which weapon the partner should have in hand. You see the partner change weapons between fights. Called by
+   picking_up_items.c and going_to_other_rooms.c. First a weapon to reload (Partner_PickWeaponToReload) answers 1.
+   Else it ranks every weapon it carries (Kevin and Mark also their extra slot, David also the knives of his in his
+   extra slots), leaving out the First Aid Spray and the Ampoule Shooter. When the best is a gun with no rounds,
+   the bits of D_0083A290 by character, the enemy's distance (200 game units or nearer, up to 500, farther, none) and
+   the rounds carried (0 to 3) say whether to keep it in hand anyway: answer 2. Answers 1 with *item when the best
+   is not the item in hand, else 0 (or 2 as above).
+   Name: worked out from what it does.
+   How the games differ: File 2 stops at once with flag 0x2000000 or bit 4 of f2_unk10BA, leaves out the Mine Detector
+   and the Detonator Switch instead of the Ampoule Shooter, and ranks the capsule shooters with
+   Partner_RankCapsuleShooter.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
     u8 slots[8];
     RangeBits bits;
@@ -944,6 +1036,7 @@ s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
         return 0;
     }
 #endif
+    /* A weapon to reload comes first. */
     *item = obj->handItem;
     if ((s8)Partner_PickWeaponToReload(obj, item) != 0) {
         return 1;
@@ -959,7 +1052,7 @@ s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
             slots[n] = obj->extraItems[0];
             n++;
         }
-    } else if (c == 4) {
+    } else if (c == 4) { /* David: also his knives in the extra slots */
         for (i = 0; i < 4; i++) {
             u8 x = obj->extraItems[1 + i];
             if (x != 0 && gRoomItems[x].itemId == 0x197) {
@@ -995,6 +1088,7 @@ s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
     if (best == 0) {
         return 0;
     }
+    /* The best is a gun with no rounds: D_0083A290 says whether to keep it in hand anyway (2). */
     if (gRoomItems[best].count <= 0) {
         k = ItemSlot_GetWeapon(best);
         if (k != 0 && (gWeapons[k].flags & 0x10)) {
@@ -1037,8 +1131,11 @@ s32 Partner_ChooseWeapon(DrawObjFull *obj, u8 *item) {
     return r;
 }
 
-/* The bonus for the item in hand: by its class (ItemSlot_TestFlags 0xF000) and count; 5 with nothing.
-   Both games. */
+/* The fight bonus for the item in hand, from the weapon rank tables' last column (unk5) by its id and count: 5
+   with nothing in hand, 0 for anything that is not a weapon of the four classes. Called by Partner_ScoreRisk.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 get_single_item_signed_policy_score(u8 item) {
     s8 r = 0;
     ItemSlot *it;
@@ -1077,8 +1174,10 @@ s8 get_single_item_signed_policy_score(u8 item) {
     return r;
 }
 
-/* get_single_inventory_priority_byte's score of weapon item (0xFF: none or no weapon).
-   Both games. */
+/* The rank (get_single_inventory_priority_byte, for no particular character) of a weapon item; 0xFF for none or
+   no weapon. Called by the fight code to see if the item in hand changed. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 u8 get_item_priority_no_actor(u8 item) {
     u8 score = 0xFF;
 
@@ -1091,8 +1190,10 @@ u8 get_item_priority_no_actor(u8 item) {
     return score;
 }
 
-/* The rounds the partner carries that go with item (Item_GetCombineKind 1 or 12).
-   Both games. */
+/* How many rounds the partner carries for item: the counts of its other items of combine kind 1 or 12 with it.
+   Called by Partner_ChooseWeapon. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 sum_compatible_item_quantities(DrawObjFull *obj, u8 item) {
     u8 slots[8];
     s32 i;
@@ -1118,8 +1219,12 @@ s16 sum_compatible_item_quantities(DrawObjFull *obj, u8 item) {
     return sum;
 }
 
-/* The best weapon among items (not 0x135, 0x20): those with weapon flag 0x10 first; -1 when none.
-   Both games. */
+/* Item-choosing rule 1 (row 0 of D_0083A1D0): of the n items, the best-ranked weapon that takes rounds (flag 0x10);
+   else the best-ranked other weapon. The First Aid Spray and (File 1) the Ampoule Shooter do not count. Answers its
+   place in the list, or -1. Used when the partner chooses which items to keep (picking_up_items.c).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 select_index_by_compat_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 k;
@@ -1162,8 +1267,11 @@ s8 select_index_by_compat_priority(DrawObjFull *obj, u8 *items, s32 n) {
     return shot;
 }
 
-/* The best weapon among items (not 0x135, 0x20) by get_single_inventory_priority_byte; -1 when none.
-   Both games. */
+/* Item-choosing rule 2 (row 1 of D_0083A1D0): of the n items, the best-ranked weapon (item flag 1), leaving out
+   the First Aid Spray and (File 1) the Ampoule Shooter. Answers its place in the list, or -1. Name: worked out from
+   what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 select_single_mask_one_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;
@@ -1190,8 +1298,10 @@ s8 select_single_mask_one_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) 
     return found;
 }
 
-/* The best of items with flag 4 by get_single_inventory_priority_byte; -1 when none.
-   Both games. */
+/* Item-choosing rule 3 (row 2 of D_0083A1D0): of the n items, the best-ranked medicine (item flag 4). Answers its
+   place in the list, or -1. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 select_mask4_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;
@@ -1210,8 +1320,10 @@ s8 select_mask4_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) {
     return found;
 }
 
-/* The best loaded one of items with flags 0xC02.
-   Both games. */
+/* Item-choosing rule 4 (row 3 of D_0083A1D0): of the n items, the best-ranked ammunition (item flags 0xC02) that
+   is not empty. Answers its place in the list, or -1. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 select_single_nonempty_mask_c02_index(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;
@@ -1230,8 +1342,10 @@ s8 select_single_nonempty_mask_c02_index(DrawObjFull *obj, u8 *items, s32 n) {
     return found;
 }
 
-/* The best of items with flags 0x218.
-   Both games. */
+/* Item-choosing rule 5 (row 4 of D_0083A1D0): of the n items, the best-ranked one with item flags 0x218. Answers
+   its place in the list, or -1. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 select_single_mask_218_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;

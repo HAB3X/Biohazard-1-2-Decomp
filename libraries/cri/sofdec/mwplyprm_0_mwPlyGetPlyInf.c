@@ -21,7 +21,9 @@ int mwPlyGetNumDropFrm(MwsfdPly *ply);
 extern char D_00221498[];
 
 /* Gives a movie player's counts of pictures dropped, left undecoded, not shown, skipped as empty, and of times the
-   data did not arrive in time. An invalid player is reported as an error.
+   data did not arrive in time. An invalid player is reported as an error. update_movie asks it every frame (30 a
+   second) while a movie plays; it uses none of the counts.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetPlyInf

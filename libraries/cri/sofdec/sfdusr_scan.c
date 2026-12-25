@@ -6,8 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Sets how far left or right one channel of a movie's sound plays, when the movie has sound. An invalid decoder
-   record is reported as an error.
+/* Sets how far left or right one channel of a movie's sound plays, from -15 (left) to 15 (right), as the sound player
+   (ADXT_SetOutPan) takes it. It does this only when setting 6 ("has sound") is on, through stage 7, the sound output.
+   An invalid decoder record is reported as CRI's error 0xFF0001A1.
+   Nothing in either game calls it; it came with CRI's library.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_SetOutPan
@@ -22,8 +25,10 @@ void SFD_SetOutPan(void *sfd, int ch, int pan) {
     }
 }
 
-/* Gives how far left or right one channel of a movie's sound plays; 0 without sound. An invalid decoder record is
-   reported as an error.
+/* Gives how far left or right one channel of a movie's sound plays, from -15 (left) to 15 (right); 0 without sound
+   (setting 6 off). It asks stage 7, the sound output. An invalid decoder record is reported as CRI's error 0xFF0001A2.
+   Called by the movie library's MWSFRNA_GetOutPan, which nothing in the games' own code calls.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_GetOutPan
@@ -39,7 +44,11 @@ int SFD_GetOutPan(void *sfd, int ch) {
     return h->trn[7].hn.aoap->getOutPan(h, ch);
 }
 
-/* Sets a movie's volume, when it has sound. An invalid decoder record is reported as an error.
+/* Sets a movie's volume, in tenths of a decibel (0 is full volume; below 0 is quieter), as the sound player takes it.
+   It does this only when setting 6 ("has sound") is on, through stage 7, the sound output. An invalid decoder record is
+   reported as CRI's error 0xFF0001A3.
+   Called by the movie library's MWSFRNA_SetOutVol, which nothing in the games' own code reaches.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_SetOutVol
@@ -54,7 +63,10 @@ void SFD_SetOutVol(void *sfd, int vol) {
     }
 }
 
-/* Gives a movie's volume; 0 without sound. An invalid decoder record is reported as an error.
+/* Gives a movie's volume, in tenths of a decibel (0 is full volume; below 0 is quieter); 0 without sound (setting 6
+   off). An invalid decoder record is reported as CRI's error 0xFF0001A4.
+   Called by the movie library's MWSFRNA_GetOutVol, which nothing in the games' own code reaches.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFD_GetOutVol
@@ -70,7 +82,10 @@ int SFD_GetOutVol(void *sfd) {
     return h->trn[7].hn.aoap->getOutVol(h);
 }
 
-/* Passes the playing speed on to the sound output, if that output is able to change speed.
+/* Passes the playing speed on to the sound output (stage 7), when setting 6 ("has sound") is on and that output is able
+   to change speed. The speed goes on unchanged, in the units SFD_SetSpeed was given.
+   Runs when the movie's speed is set (SFD_SetSpeed), which nothing in the games' own code does.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c SFAOAP_SetSpeed
@@ -85,7 +100,9 @@ void SFAOAP_SetSpeed(void *sfd, int speed) {
     }
 }
 
-/* Marks the sound-output stage as ready once its input area is.
+/* Marks the sound-output stage (stage 7) as ready once its input area is.
+   Runs over and over while a movie gets ready and plays (sfaoap_OutputServer).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c sfaoap_ChkPrepFlg

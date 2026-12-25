@@ -145,7 +145,8 @@ void Page_Clamp(void) {
 }
 
 
-/* Scrolls the page by (dx, dy) pixels and closes any open drop-down list. Name: from Monster Hunter 1's decomp.
+/* Scrolls the page by (dx, dy) screen dots and closes any open drop-down list. Name: from Monster Hunter 1's decomp.
+   Called every frame the player scrolls a page.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005FD3B0

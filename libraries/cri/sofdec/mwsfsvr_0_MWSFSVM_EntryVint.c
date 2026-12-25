@@ -15,7 +15,10 @@ enum {
 
 extern int mwsfsvr_vint_svr_id;
 
-/* Registers a function to run inside the screen-refresh signal, and keeps the slot it was given.
+/* Hands CRI's job runner (SVM) a function to run inside the screen-refresh signal itself (the interrupt: the moment the
+   TV finishes a picture, 60 times a second), and remembers the place in the runner's list it was given. `obj` is a
+   value handed to the function each time. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryVint

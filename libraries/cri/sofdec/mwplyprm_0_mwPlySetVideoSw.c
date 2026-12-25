@@ -11,7 +11,11 @@
 
 // src: DW4 src/cri/mwplyprm.c mwPlySetVideoSw
 
-/* Sets the picture decoder's brightness adjustment (picture-decoder setting 5).
+/* Sets the picture decoder's "adjust Y16" setting (picture-decoder setting 5). Y is a point's brightness; in TV
+   pictures it starts at 16 for black, and by CRI's name this setting adjusts for that. No code in either game calls
+   it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name); Digimon World 4's decomp calls the same bytes
+   mwPlySetVideoSw.
    Games: Both games.
    Versions: Japanese. */
 void mwPlySetAdjustY16(MwsfdPly *ply, int value) {

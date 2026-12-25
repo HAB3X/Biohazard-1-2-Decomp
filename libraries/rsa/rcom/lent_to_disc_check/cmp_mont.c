@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_mont.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_mont.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -13,8 +14,10 @@
 #include "rcom/bsafe.h"
 
 
-/* Puts a big number into Montgomery form for a given modulus. Out: 0; 0x108 when the number is not smaller than the
-   modulus.
+/* Puts a big number into Montgomery form for a given modulus. Montgomery form is a way of writing numbers for one fixed
+   modulus (the number remainders are taken by) that lets the library multiply and take remainders without slow
+   division. Out: 0; 0x108 (too large) when the number is not smaller than the modulus.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
@@ -52,7 +55,8 @@ int CMP_ConvertToMont(CMPInt *a, CMPInt *n, CMPInt *out)
     return rc;
 }
 
-/* Takes a big number out of Montgomery form. Out: 0, or an error.
+/* Takes a big number out of Montgomery form (see CMP_ConvertToMont) back to ordinary form. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *out)
@@ -73,8 +77,10 @@ int CMP_ConvertFromMont(CMPInt *mont_in, CMPInt *n, unsigned long n0, CMPInt *ou
     return rc;
 }
 
-/* Works out the one helper number the Montgomery speed-up needs for a modulus, bit by bit. The modulus must be odd.
-   Out: 0; 0x107 when it is even.
+/* Works out, bit by bit, the one helper number the Montgomery speed-up needs for a modulus: multiplying by it cancels
+   the modulus's lowest piece, so remainders can be taken by moving pieces instead of dividing. The modulus must be odd.
+   Out: 0; 0x107 (bad modulus) when it is even.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ComputeMontCoeff(CMPInt *n, int *out)
@@ -104,8 +110,10 @@ int CMP_ComputeMontCoeff(CMPInt *n, int *out)
     return 0;
 }
 
-/* Squares a big number in Montgomery form: each cross product is worked out once and doubled, the squares are added,
-   and the result is reduced. Out: 0, or an error.
+/* Squares a big number in Montgomery form. Each product of two different pieces appears twice in a square, so it is
+   worked out once and doubled; the squares of single pieces are added; then the remainder is taken the Montgomery way.
+   Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
@@ -154,8 +162,9 @@ int CMP_MontSquare(CMPInt *a, CMPInt *n, unsigned long n0, CMPInt *out)
     return 0;
 }
 
-/* Multiplies two big numbers in Montgomery form and reduces the result, piece by piece, without any division. This
-   is the innermost loop of the power sum. Out: 0, or an error.
+/* Multiplies two big numbers in Montgomery form and takes the remainder by the modulus, piece by piece, without any
+   division. The power sum spends most of its time here. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_MontProduct(CMPInt *a, CMPInt *b, CMPInt *n, unsigned long n0, CMPInt *out)

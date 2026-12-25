@@ -1,12 +1,16 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bn_num_bits_word.c */
 /* NETHTTP.BIN: RCOM's bignum library: the number of bits of a word, from a table of the bits of a nibble.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* The table: how many bits each number 0 to 15 uses; the address name is all the tree has. */
 extern const char D_0071B438[];
 
-/* Counts the bits a 64-bit number really uses, by a 16-entry table on its top non-zero part.
+/* Counts the bits a 64-bit number really uses, by a 16-entry table on its top non-zero part. BN_num_bits uses it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int BN_num_bits_word(unsigned long l) {

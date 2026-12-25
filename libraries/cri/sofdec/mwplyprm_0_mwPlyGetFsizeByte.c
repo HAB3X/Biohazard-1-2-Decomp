@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Gives the size of a movie player's file in bytes; 0 when it has no reader.
+/* Gives the size of a movie player's file in bytes; 0 when it has no file reader. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetFsizeByte

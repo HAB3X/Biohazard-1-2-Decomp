@@ -7,7 +7,8 @@
 #include "cri/cri_cvfs.h"
 
 /* Asks a device whether it wants file names handed to it with the device name still in front. Out: 1 when it does; 0
-   when not, or when the device is unknown.
+   when not, or when the device is unknown. addDevName and cvFsGetNumFiles call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c isNeedDevName

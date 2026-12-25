@@ -12,7 +12,9 @@
 
 extern char E02080833_ADXT_GetInputSj_parameter_error[];
 
-/* Gives the pipe a sound player's decoder takes its packed data from; 0 when there is none.
+/* Gives the pipe (CRI's queue that passes data from one part to the next) that a sound player's decoder (the part that
+   unpacks the sound) takes its packed data from; 0 when there is none. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetInputSj

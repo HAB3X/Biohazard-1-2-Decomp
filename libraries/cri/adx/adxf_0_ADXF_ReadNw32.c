@@ -36,6 +36,8 @@ struct AdxfHandle {
 };
 
 extern int adxf_dcache_sw;
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message is written out here and quoted again where it is used. */
 const char D_0021BBF0[] = "E9040816:'adxf' is NULL.(ADXF_ReadNw32)";
 const char D_0021BC18[] = "E9040817:'nsct' is negative.(ADXF_ReadNw32)";
 const char D_0021BC48[] = "E9040818:'buf' is NULL.(ADXF_ReadNw32)";
@@ -47,6 +49,8 @@ int adxf_read_sj32(AdxfHandle *adxf, int nsct, SfdSj *sj);
 /* Starts reading blocks of an open file into memory and returns at once. A temporary ring pipe is made over the
    memory for the disc reader to fill. In: `adxf`, the file; `nsct`, how many blocks; `buf`. Out: how many blocks
    will come; 0 while another read is going on; a negative error.
+   ADXF_ReadNw passes its work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadNw32
@@ -76,7 +80,7 @@ int ADXF_ReadNw32(AdxfHandle *adxf, int nsct, void *buf) {
         return -1;
     }
     /* Step 2. Make the pipe over the memory and note it in the file's record. */
-    size = nsct << 11;
+    size = nsct << 11; /* the blocks times 2,048, the bytes in a disc block */
     sj = SJRBF_Create(buf, size, 0);
     if (sj == 0) {
         return -2;

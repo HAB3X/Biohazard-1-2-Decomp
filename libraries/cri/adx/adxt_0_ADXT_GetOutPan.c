@@ -12,6 +12,9 @@
 extern char E02080826_ADXT_GetOutPan_parameter_error[];
 
 /* Gives the left-right position of one of a sound player's channels; 0 with an error report when no player is given.
+   The position runs from -15 (far left) to 15 (far right); 0 is the middle. The game's sound code
+   (query_stream_channel) asks it about one of its music and voice streams; the movie player's sound part asks it too.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutPan

@@ -39,6 +39,7 @@ void Player_DieWithoutMotion(DrawObjFull *o);
    does anything.
    In: o, the character. Out: nothing; the character itself is changed.
 
+   Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the "down" status flags are 0x120 in File 1 and 0x140 in File 2.
 
    Games: Both games.
@@ -101,6 +102,7 @@ void Player_DieWithoutMotion(DrawObjFull *o) {
         10  Actor_DieVisible           dies in view
         11  Actor_DieVisibleB          the same
         any other number: the character is put back on its feet in the normal action
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -184,6 +186,7 @@ void Actor_RunDeadAction(DrawObjFull *o) {
         1  start the lying animation: 0x1043 or 0x1044
         2  keep it going
 
+   Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the status flags set are 0x160 in File 1 and 0x1C0 in File 2.
 
    Games: Both games.

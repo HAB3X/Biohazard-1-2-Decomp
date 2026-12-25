@@ -8,7 +8,7 @@
    Games: Both games. Versions: Japanese. */
 
 #define kCopy D_0011D478
-#define setup SetSyscall_kernel_wrapper_candidate_0011D638
+#define setup setup_void_2
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 #define KSEG0_KERNEL ((int *)0x80000000)

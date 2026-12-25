@@ -37,6 +37,7 @@
         3, 4    the throw of a hard hit: fly back, slowing, until it meets the floor
         5, 6    hit the floor and slide to a stop; then 0xFF
         0xFF    lie knocked down (Char_KnockDown)
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -71,7 +72,7 @@ void Char_StepStruck(DrawObjFull *o) {
         o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
-        /* A hit of strength 0: safe from hits for 10 frames of game time only. */
+        /* A hit of strength 0: safe from hits for only a sixth of a second (5 frames at 30 a second). */
         if (o->hitStrength == 0) {
             o->noHitTimer = gOptions.halfRate ? 5 : 10;
         }
@@ -296,6 +297,7 @@ void Char_StepStruck(DrawObjFull *o) {
         1, 2  the flight: forward speed, braking, and a rise and fall, until it meets the floor
         3, 4  hit the floor and slide to a stop
         5     lie knocked down
+   Name: worked out from what it does.
 
    How the games differ: For a shot, File 2 looks up the shot's owner; File 1 uses the partner noted in the hit.
 

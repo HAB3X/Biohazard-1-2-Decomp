@@ -50,6 +50,7 @@ void func_00713CF0(Npc *n);
         dead: go to state 4, with no health, and queue the message that says so
    A change of state is sent to the other players.
 
+   The first kind's update (func_006A07D0) runs it every frame in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A0A10(Npc *n) {
@@ -73,6 +74,7 @@ void func_006A0A10(Npc *n) {
 /* Runs the second kind of NPC for one frame: the function for its state, then the parts every NPC shares (its reduced
    character step, any queued scene message, the regular messages to the other players).
 
+   The code at 0x00662DC0 runs it every frame for each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712D10(Npc *n) {
@@ -111,6 +113,7 @@ void func_00712D10(Npc *n) {
 /* Runs the third kind of NPC for one frame: the function for its state, then the parts every NPC shares. The same shape
    as func_00712D10, with the third kind's state functions.
 
+   The code at 0x00662DC0 runs it every frame for each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713AC0(Npc *n) {
@@ -149,6 +152,7 @@ void func_00713AC0(Npc *n) {
 /* Moves the third kind of NPC on to its next step: adds one to its step counter (0x1168) and clears three of its step
    bytes.
 
+   func_00713D80 calls it when a step is done.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713EA0(ActorF2 *a) {

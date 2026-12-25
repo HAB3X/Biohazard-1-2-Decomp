@@ -14,6 +14,9 @@
 #include "nethttp/rcom-1.1.0/sslcert.h"
 
 /* Reads a certificate's serial number into a small record of kind, bytes and length.
+   Out: 1 when read, 0 when not.
+   Name: from Monster Hunter's symbol table (the same code); RCOM's source calls it sslcert_get_serialNumber_helper.
+   SSLCERT_get_serialNumber_info calls it once it is installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_get_serialNumber_helper
@@ -36,6 +39,9 @@ sslcert_info *out;
 }
 
 /* Reads a certificate's "not valid after" date into a small record of kind, bytes and length.
+   Out: 1 when read, 0 when not.
+   Name: from Monster Hunter's symbol table (the same code); RCOM's source calls it sslcert_get_notAfter_helper.
+   SSLCERT_get_notAfter calls it once it is installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_get_notAfter_helper
@@ -58,6 +64,9 @@ sslcert_info *out;
 }
 
 /* Reads a certificate's "not valid before" date into a small record of kind, bytes and length.
+   Out: 1 when read, 0 when not.
+   Name: from Monster Hunter's symbol table (the same code); RCOM's source calls it sslcert_get_notBefore_helper.
+   SSLCERT_get_notBefore calls it once it is installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_get_notBefore_helper
@@ -79,7 +88,10 @@ sslcert_info *out;
     return ret;
 }
 
-/* Reads a whole name from a certificate in its packed form into a small record of kind, bytes and length.
+/* Reads a whole name from a certificate in its packed form into a small record of kind, bytes and length (kind 45:
+   a packed name). Out: 1 when read, 0 when not.
+   Name: from Monster Hunter's symbol table (the same code); RCOM's source calls it sslcert_name_get_info_helper.
+   SSLCERT_NAME_get_info calls it once it is installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert_setup.c sslcert_name_get_info_helper

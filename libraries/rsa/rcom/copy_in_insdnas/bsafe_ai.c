@@ -35,6 +35,9 @@ extern AIAttrEntry *bsafe_ai_FEEDBACK_PADDING_TABLE[];
 
 /* Hands back the descriptor for "a block scrambler with a chaining rule". (An algorithm is chosen in this library by
    passing one of these descriptors, with its settings, to an algorithm record.) Out: 0.
+   Name: RCOM's own name, from its published source (bsafe_ai.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int AI_FeedbackCipher(void **info)
@@ -46,6 +49,9 @@ int AI_FeedbackCipher(void **info)
 /* Takes the settings for a block scrambler with a chaining rule: the scrambler's name, the chaining rule's name and
    the filling rule's name, each with its own settings. The names are looked up in tables and the settings stored in
    the algorithm record. Out: 0, or an error for an unknown name or bad settings.
+   Name: RCOM's own name, from its published source (bsafe_ai.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
@@ -108,6 +114,9 @@ static int AITFeedbackCipherAddInfo(void *key, BsafeAlgorithmObj *algorithm,
 }
 
 /* Builds the chained scrambler from the settings stored by AITFeedbackCipherAddInfo.
+   Name: RCOM's own name, from its published source (bsafe_ai.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AIFeedbackCipherNewHandler(void *key, BsafeAlgorithmObj *algorithm)

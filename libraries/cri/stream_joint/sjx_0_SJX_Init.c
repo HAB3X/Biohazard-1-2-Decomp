@@ -36,12 +36,15 @@ extern char D_0021F7A8[];
 /* Starts the pipe links. The first caller sets up the one message link they all share: work memory on both sides, the
    link itself, and the two functions that fill and empty its messages. If memory or the link cannot be had it prints a
    message and halts.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the sound output starts (PS2RNA_Init); a halt here
+   stops the game before it starts.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Init
 void SJX_Init(void) {
     if (sjx_init_cnt == 0) {
-        /* Step 1. Clear this side's work memory and line it up on a 64-byte boundary. */
+        /* Step 1. Clear this side's work memory and start it at the next address that is a whole number of 64 bytes
+           from the start of memory (the message link needs that). */
         memset(sjx_eewkbuf, 0, sizeof(sjx_eewkbuf));
         DTX_Init();
         sjx_wklen = SJX_DTX_WKLEN;

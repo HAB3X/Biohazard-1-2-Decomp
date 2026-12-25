@@ -7,7 +7,8 @@
 
 void SVM_ExecSvrMain(void);
 
-/* Runs the library's main round once.
+/* Runs once the functions handed to CRI's job runner (SVM) for the main loop's turn. It is File 2's copy of
+   ADXM_ExecSvrMain (File 1's has the same code at the matching place). No code in File 2 names it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C (the same bytes as this function, under the donor's name)

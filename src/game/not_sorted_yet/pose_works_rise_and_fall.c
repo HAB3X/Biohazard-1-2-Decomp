@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > pose_works_rise_and_fall.c */
-/* Pose works that move on their own: one rises for three seconds, two are thrown out and fall with a growing speed
-   until they reach the floor, and a helper that steps toward a point. */
+/* Things that move on their own (shot steps): one rises for three seconds, two are thrown and fall until they reach
+   the floor, and a helper that steps toward a point.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -71,8 +73,12 @@ void Shot_HideAndFree(void *w);
 void Actor_AddRotatedVelocity(void *w);
 void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
 
-/* Lifts a pose work for 3 seconds (or until it is hit) with a growing speed, then releases it.
-   Both games. */
+/* A thing that rises: it starts moving at -0.8 game units a frame and its speed grows by D_00239D58 each frame;
+   after 3 seconds (90 frames at 30 a second), or as soon as it is hit, it ends. It is a shot step: Shot_Update runs
+   it every frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void tick_rising_pose_work(RisingWork *w) {
     switch (w->state) {
     case 0:
@@ -93,9 +99,11 @@ void tick_rising_pose_work(RisingWork *w) {
     }
 }
 
-/* When the target is within step + slack of the start, writes the step vector toward it (the unit direction times
-   step) and returns 1; otherwise returns 0.
-   File 1 only. */
+/* When to is no further from from than step + slack (game units), writes into out a step of length step toward it
+   and answers 1; otherwise answers 0. Hit_SweepBall uses it to pull a hit point in.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f32 slack) {
     f32 dir[3];
 
@@ -112,9 +120,12 @@ s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f
     return 1;
 }
 
-/* Throws a pose work out turned by its own number of quarter turns and lets it fall with a growing speed until it
-   reaches the floor, where it settles and is released.
-   Both games. */
+/* A thing that is thrown and falls: it turns by its own number of quarter turns, starts moving 8 game units a frame
+   up and 4 back, slows by its pulls each frame (D_00239D74, D_00239D78), and when it reaches the floor it stops
+   there and ends. It is a shot step: Shot_Update runs it every frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void tick_falling_pose_work(FallingWork *w) {
     Mat44 unused;
     u8 kind;
@@ -146,9 +157,12 @@ void tick_falling_pose_work(FallingWork *w) {
     }
 }
 
-/* The second falling pose work: like the first but thrown more upward (4 and 8), and it tells its owner at the
-   start.
-   Both games. */
+/* Like tick_falling_pose_work but thrown 4 game units a frame up and 8 forward, with its own pull (D_00239D7C), and
+   it starts two trails on its owner at the start (func_00548520). It is a shot step: Shot_Update runs it every
+   frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void tick_upward_falling_pose_work(FallingWork *w) {
     Mat44 unused;
     u8 kind;

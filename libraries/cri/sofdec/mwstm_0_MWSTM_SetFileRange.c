@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Points a movie file reader at a stretch of another file: lets the old file go, ties the reader to the new stretch,
-   and sets the reader's end at the stretch's end.
+/* Points a movie file reader at a stretch of a file: lets the old file go, ties the reader to the new stretch (`ofst`
+   and `nsct`, both counted in 2,048-byte disc blocks), and sets the reader's end at the stretch's end.
+   mwsfsvr_StartStream calls it when a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_SetFileRange

@@ -35,6 +35,7 @@ void Actor_SoundAtFrame(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
 }
 
 /* As Actor_SoundAtFrame, on the layer-0 animation. File 1's copy is MotEvent_Footstep0.
+   When it runs: from File 2's motion events of the animation sets (motion_set_events_f2.c, motion_event_sets_f2.c).
    Name: worked out from what it does.
 
    Games: File 2 only.

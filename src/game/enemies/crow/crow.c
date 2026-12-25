@@ -950,7 +950,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
 
    The name is a guess.
    Called by Crow_DiveLatchStep.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1255,7 +1255,7 @@ void Crow_ChooseAction(Thing *t) {
 
    In: t, the crow. Out: nothing.
    Called by Crow_StartStepTimers.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

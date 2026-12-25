@@ -312,6 +312,7 @@ void cmd_next_bun(void) {
    Tells whether the keyboard's current board types full-width characters: the byte for the board in a table (nonzero
    is yes; it is the table's byte, not 0 or 1). The keyboard asks it when an entry opens, to pick the board it starts
    on.
+   Called when the player types or converts kana.
    Name: from Monster Hunter 1's symbols.
    match: the table is a 17-byte compiler literal (MH1's @913), copied whole before it is indexed.
    Games: Both games.

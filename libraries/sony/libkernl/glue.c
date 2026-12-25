@@ -40,6 +40,8 @@ extern struct stat {
 extern int ttyinit;
 
 /* Makes the debug text output set itself up again on next use. Needed after the second processor is restarted.
+   sceSifSyncIop calls it after the second processor restarts.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c sceResetttyinit
@@ -47,9 +49,12 @@ void sceResetttyinit(void)  {
     ttyinit = 0;
 }
 
-/* The C library's "write to a file". On this console only the standard output and error output exist, and their text
-   goes to the developer's debug screen; a player never sees it. In: `fd`, the file number; `buf`, `size`, the text.
+/* The C library's "write to a file". On this console only file 1 (standard output, where printed text goes) and file 2
+   (error output, where error text goes) exist, and their text goes to the developer's debug screen; a player never
+   sees it. In: `fd`, the file number; `buf`, `size`, the text.
    Out: how many characters went, or -1 for any other file or when the debug channel cannot be opened.
+   Newlib's _write_r (the C library's) calls it, for printf and the like.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c write
@@ -67,9 +72,11 @@ err:
     return -1;
 }
 
-/* The C library's "read from a file". Only the standard input exists, and it reads what a developer types on the debug
-   screen. In: `fd`, the file number; `buf`, `size`, where to put the text. Out: how many characters came, or -1 for
-   any other file.
+/* The C library's "read from a file". Only file 0 (standard input, where typed text comes from) exists, and it reads
+   what a developer types on the debug screen. In: `fd`, the file number; `buf`, `size`, where to put the text.
+   Out: how many characters came, or -1 for any other file.
+   Newlib's _read_r calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c read
@@ -89,6 +96,8 @@ err:
 
 /* The C library's "open a file". Not supported through this route on the console: it always fails with -1 and sets the
    error number to "input/output error". The game opens files with sceOpen.
+   Newlib's _open_r calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c open
@@ -98,6 +107,8 @@ int open(void)  {
 }
 
 /* The C library's "close a file". Not supported through this route: always -1.
+   Newlib's _close_r calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c close
@@ -106,6 +117,8 @@ int close(int fd)  {
 }
 
 /* The C library's device command. Not supported through this route: always -1.
+   Nothing in the game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c ioctl
@@ -114,7 +127,10 @@ int ioctl(void)  {
 }
 
 /* The C library's "move in a file". Not supported through this route: always -1.
-   Games: Both games; File 2 also has its own copy in glue_2_f2.c.
+   Newlib's _lseek_r calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
+   How the games differ: File 2 also builds its own copy, in glue_2_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c lseek
 int lseek(int fd, int offset, int whence)  {
@@ -123,6 +139,8 @@ int lseek(int fd, int offset, int whence)  {
 
 /* Tells the C library that every file is a screen, not a disk file (always 1). True here, since its only files are the
    debug screen.
+   Newlib's __smakebuf calls it when it sets up a file's holding area for text.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c isatty
@@ -130,8 +148,10 @@ int isatty(int fd)  {
     return 1;
 }
 
-/* Tells the C library what kind of file it has: always a screen-like device with no block size. That makes the library
-   send text out at once and not hold it back. Out: 0.
+/* Tells the C library what kind of file it has: always a screen-like device with no block size (the size of the pieces
+   a disk file is read in). That makes the library send text out at once and not hold it back. Out: 0.
+   Newlib_FstatR (newlib's _fstat_r) calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c fstat
@@ -142,6 +162,8 @@ int fstat(int fd, struct stat *st)  {
 }
 
 /* Gives the program's number. The console runs one program, so it is always 1.
+   The web program's R_thread_id (the security library) calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c getpid
@@ -151,6 +173,8 @@ int getpid(void)  {
 
 /* The C library's "send a signal to a program". The only program is this one (number 1), and signalling it ends it.
    In: `pid`, the program; `sig`, the signal, used as the exit code. Out: 0.
+   Nothing in the game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c kill
@@ -163,6 +187,8 @@ int kill(int pid, int sig)  {
 
 /* The C library's "get a file's details". Not supported through this route: always -1, with the error number set to
    "input/output error".
+   The web program's get_cert_by_subject (the security library, looking for a certificate file) calls it.
+   Name: from Digimon World 4's decomp; Monster Hunter's symbol list calls the same place stat.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c stat_glue
@@ -173,6 +199,8 @@ int stat_glue(void)  {
 
 /* The C library's "delete a file". Not supported through this route: always -1, with the error number set to
    "input/output error".
+   Nothing in the game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/glue.c unlink

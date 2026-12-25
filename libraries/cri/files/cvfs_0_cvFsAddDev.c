@@ -10,9 +10,12 @@ const char cvFsAddDev_1_illegal_device_name[] = "cvFsAddDev #1:illegal device na
 const char cvFsAddDev_2_illegal_I_F_func_name[] = "cvFsAddDev #2:illegal I/F func name";
 const char cvFsAddDev_3_failed_added_a_device[] = "cvFsAddDev #3:failed added a device";
 
-/* Adds a device (a place files can come from) to CRI's file layer. In: `devname`, its name; `get_if`, the function
-   that gives the device's table of file functions. A missing name or function, or a full device list, is reported as
-   an error. The device's errors are routed to the game's error function.
+/* Adds a device (a place files can come from: the game disc, or the developer's computer) to CRI's file layer (cvFs,
+   the part that sends each file request to the right device). In: `devname`, its name; `get_if`, the function that
+   gives the device's table of file functions; `prm`, a value passed on to the device. A missing name or function, or a
+   full device list, is reported as an error. The device's errors are routed to the game's error function. The sound
+   library's disc and developer's-computer set-ups (ADXPS2_SetupDvdFs, ADXPS2_SetupHostFs) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsAddDev

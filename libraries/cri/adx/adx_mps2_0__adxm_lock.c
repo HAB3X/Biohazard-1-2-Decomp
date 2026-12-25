@@ -47,6 +47,7 @@ Sint32 adxm_ResumeThread(Sint32 tid);
 /* Takes the sound library's lock. It works by priority: the caller is raised to the lock's priority, above the
    library's background jobs, so none of them can run until it lets go. The guard job is woken too. A caller that
    already holds the lock may take it again; the takes are counted.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_lock

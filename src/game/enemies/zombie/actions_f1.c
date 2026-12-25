@@ -435,7 +435,7 @@ void Zombie_ChooseBaseAction(Thing *t) {
    action 7 (step 0 or 1) within 50 of their goal at 0xD48. Then sets its wait and clears its event code.
    Held in row 1 of gZombieChoosersAfterAction, gZombieChoosersAfterMove and gZombieChoosersOnWander, which
    Enemy_EndAction, Enemy_SaveOldActionAndEnd and Zombie_StartWander runs.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChooseNextAction(Thing *t) {
@@ -622,7 +622,7 @@ void Zombie_TickScriptWait(Thing *t) {
 /* Waits out the enemy set's initial gZombieWaitTimes start delay while matching flat (8), uphill (0xC), or
    downhill (0xE) idle posture, then enters the zombie's initial authority bank.
    Runs every frame it is in action 10 (Zombie_ReenterRoom), step 1 in File 1.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitInitialIncline(Thing *t) {

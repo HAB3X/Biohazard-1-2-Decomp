@@ -12,7 +12,9 @@
 /* Makes a list of packed items bigger. The items point at each other (parent, next, child), so when the block of
    memory moves, every such pointer is moved with it. Out: 0; 5 when memory runs out; 6 when the list does not own
    its memory and so cannot grow.
-   @bug: the new array is cleared before it is tested, so a failed allocation is written through.
+   @bug: the new block is cleared before it is tested, so when no memory is left the clearing writes to address 0.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_ITEMS_SK_get calls it when
+   a list is full.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_sk_grow.c BER_ITEMS_SK_grow
@@ -30,6 +32,8 @@ int BER_ITEMS_SK_grow(BER_ITEMS_SK *sk, int newCap) {
         return 0;
     }
 
+    /* Only a list that owns its block (mark 0x2) can grow: a first block is taken, an existing one resized, and the
+       new room cleared. */
     if (sk->flag & 0x2) {
         if (sk->arr == 0) {
             wasRealloc = 0;
@@ -45,6 +49,8 @@ int BER_ITEMS_SK_grow(BER_ITEMS_SK *sk, int newCap) {
             return 5;
         }
 
+        /* The block moved: move every parent, next and child link that pointed into the old block by the same
+           amount. */
         if (sk->arr != newArr && wasRealloc) {
             oldBase = sk->arr;
             oldEnd = sk->arr + sk->count;

@@ -41,9 +41,11 @@ typedef struct {
 SFD_VIDEO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
-/* Reads the kind of picture packing of one picture track from a movie file's header. In: the header reader's record;
-   the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a
-   picture track.
+/* Reads how one picture track of a movie is packed, from the movie file's header: a number (what each number stands for
+   is not known yet). Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr).
+   In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has
+   no such track or it is not a picture track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME uzjn7.c SFH_AnlyElemCodecVid

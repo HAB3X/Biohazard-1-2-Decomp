@@ -57,7 +57,11 @@ void adxm_delete_usridle_thrd();
 #else
 #endif
 
-/* Stops the library's idle job: sets its "stop" mark and keeps waking it until it reports it has ended.
+/* Stops the game's own idle job inside the sound library (the "user idle" job): sets its "stop" mark, raises it to
+   priority 1 (the highest: a lower number runs first) and keeps waking it until it reports it has ended. It runs when
+   the sound library shuts its background jobs down (ADXM_ShutdownThrdEx). The code is the donor's
+   adxm_ShutdownMwIdleThrd; the #define lines at the top of this file swap its names for the user idle job's.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_ShutdownMwIdleThrd (the same bytes as this function, under the donor's name)

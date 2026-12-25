@@ -72,7 +72,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Geom_HeadingTo` | Answers the heading from a to b across the floor (a game angle) |
+| `Geom_HeadingTo` | Answers the heading from a to b across the floor (a game angle: 0x10000 is a full turn) |
 | `Angle_SinEighthTurns` | Answers the sine of an angle given in eighths of a turn (a times pi / 4 radians; pi radians is half a turn) |
 | `Geom_PitchAndHeadingTo` | Gives the pitch (ang[0]) and heading (ang[1]) from one point to another, with ang[2] 0; ang[3] is left alone |
 | `get_angles_between_characters` | Gives the pitch and heading from one character to another |
@@ -80,7 +80,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `get_shorter_turn_direction` | Answers which way is the shorter turn from heading a to heading b: 1 or -1 |
 | `Angle_TurnToward` | Turns the angle \*cur by step towards to, the short way round, as a character turns to face something a little each frame |
 | `get_yaw_between_points` | Answers the heading from a to b, as Geom_HeadingTo does |
-| `get_pitch_between_points` | Answers the pitch from a to b: how far up or down b is, against the distance across the floor |
+| `get_pitch_between_points` | Answers the pitch from a to b: how far up or down b is, against the distance across the floor (a game angle; 0x10000 is a full turn) |
 | `Effect_FindModelIndex` | Answers which of the loaded effect models has number id (-1: none) |
 | `RoomModel_FindRoot` | Answers which of the room's object models has number id (-1: none) |
 | `EffectMovie_Request` | Asks for effect film id (0x80 instead in scenario 0, room 1) and lets go of the one playing; the new one starts on the next frame |
@@ -88,12 +88,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `draw_message_screen` | The work each frame while a message is up (MessageScreen_Start sets it to run) |
 | `MessageScreen_Start` | Starts the message screen: clears the effects and sets draw_message_screen to run each frame |
 | `MessageScreen_StartForMessage` | The same as MessageScreen_Start, when a message comes up (it compiles to the same code) |
-| `Vec3_AddScaledDirection` | Gives out: the point p moved s along the direction dir |
-| `Angle_Sin16` | Answers the sine of a game angle |
-| `Angle_Cos16` | Answers the cosine of a game angle |
+| `Vec3_AddScaledDirection` | Gives out: the point p moved s game units along the direction dir |
+| `Angle_Sin16` | Answers the sine of a game angle (0x10000 is a full turn) |
+| `Angle_Cos16` | Answers the cosine of a game angle (0x10000 is a full turn) |
 | `find_nearest_point_on_line_3d` | Gives the point on the straight line through a and b nearest to p |
 | `find_nearest_point_on_line` | Gives the point on the straight line through a and b nearest to p, across the floor only (x, z pairs) |
-| `Segment_IsNearPoint` | Answers 1 when the stretch of line from a to b passes within r of p, 0 when not |
+| `Segment_IsNearPoint` | Answers 1 when the stretch of line from a to b passes within r (game units) of p, 0 when not |
 | `pull_point_into_positive_xz` | Moves b along the line towards a until neither its x nor its z is below 0, then sets any still below 0 to 0 |
 | `Mtx_MakeFacing` | Makes a matrix that turns a model to face from `to` towards `from`: its y axis is `up`, its z axis points from to towards from, and its x axis is square to both |
 | `Math_EaseBetween` | Eases from a to b: answers the value at t (0 to 1) along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2 |
@@ -111,14 +111,14 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `test_point_in_triangle` | Answers whether p is in the triangle a, b, c: 1 inside a clockwise one, 2 inside an anticlockwise one, 0 not (or the triangle is flat) |
 | `Polygon_ContainsPointInt` | Answers 1 when p is inside the polygon of n points pts (whole x, z numbers: a zone's corners), 0 when not |
 | `coord_minus` | Answers p[i] - v |
-| `Polygon_IsPointInsideOrNear` | Answers 1 when p is inside the polygon pts or within r of one of its four sides, 0 when not |
+| `Polygon_IsPointInsideOrNear` | Answers 1 when p is inside the polygon pts or within r (game units) of one of its four sides, 0 when not |
 | `Angle_GetTurnStep` | Answers how far to turn each frame to go from heading from to heading to in n frames, the short way round |
 | `UnitNormalVectorCCW` | Gives the direction straight out of the triangle b, a, p, 1 long, into out; answers 0 when the triangle is flat |
 | `get_triangle_normal` | Gives the direction straight out of the triangle a, b, c, 1 long, into out; answers 0 when the triangle is flat |
 | `truncate_float` | Answers x with its fraction dropped (towards 0) |
-| `get_matrix_yaw` | Answers the heading a matrix turns things to: the angle between the x axis and where the matrix turns it |
+| `get_matrix_yaw` | Answers the heading a matrix turns things to: the angle between the x axis and where the matrix turns it (0x10000 is a full turn) |
 | `Geom_UseMovieTexture` | Passes on to Movie_UseTexture, which draws with the film's picture (render state 4 from D_00320A34) |
-| `Camera_IsPointOnScreen` | Answers 1 when the point pos shows on the screen (640 by 448, and not behind the camera or too far), 0 when not |
+| `Camera_IsPointOnScreen` | Answers 1 when the point pos shows on the screen (640 by 448 dots, and not behind the camera or too far), 0 when not |
 
 ### [geom_f2.c](geom_f2.c)
 

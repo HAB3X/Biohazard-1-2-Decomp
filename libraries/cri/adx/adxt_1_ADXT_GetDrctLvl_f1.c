@@ -10,7 +10,9 @@
 #define ADXT_GetDrctLvl func_0012C630
 #include "cri/adxrna.h"
 
-/* Always answers 0 in this version of the library.
+/* Would give a sound player's direct level (how loud the sound is without added effects); always answers 0 in this
+   version of the library. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl

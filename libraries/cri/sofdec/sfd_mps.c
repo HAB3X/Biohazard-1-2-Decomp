@@ -28,8 +28,11 @@ typedef struct SfmpsWork {
     u8 unknown_14C[0x1C];
 } SfmpsWork;
 
-/* Clears the splitter's record. (The splitter is the stage that takes a movie file apart into its picture and sound
-   tracks.) No tracks are chosen or seen yet, and the first time stamps are unknown.
+/* Clears the splitter's record. (The splitter, MPS, is the stage that takes a movie file apart into its picture and
+   sound tracks.) No tracks are chosen or seen yet: those places get -1 or 0x7FFFFFFF (2,147,483,647, the largest whole
+   number the record holds, used as "none yet"), the first time stamps are unknown (also 0x7FFFFFFF) and all 68 (0x44)
+   track outputs are empty. SFMPS_Create calls it when a movie player is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c sfmps_InitWork (the same bytes as this function, under the donor's name)

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Says whether any output that is being played, or any data area, has reached its end.
+/* Says whether any output that is being played (stage 6 pictures, stage 7 sound), or any of the 8 data areas, has
+   reached its end. Out: 1 when one has, else 0. sfply_IsBpaOn and sfply_IsBpaOff ask it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsAnyoneTerm

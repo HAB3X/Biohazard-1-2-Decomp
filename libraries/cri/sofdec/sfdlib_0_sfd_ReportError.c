@@ -8,8 +8,11 @@
 
 void sflib_SetErrSub(SfdErrInf *err, int code);
 
-/* Records an error. On a decoder, its state is also turned negative, which marks it as failed. With no decoder the
-   error goes on the library's own record. Out: the same code, so callers can return it straight away.
+/* Records an error. On a decoder, its state is also made negative (state 4, playing, becomes -4), so the decoder counts
+   as failed while the state it failed in can still be read. With no decoder the error goes on the library's own record.
+   Out: the same code, so callers can give it straight back; 0 when `code` is 0. Every part of the decoder calls it when
+   something goes wrong.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFLIB_SetErr

@@ -14,6 +14,8 @@
 extern char E02080818_ADXT_GetDecNumSmpl_parameter_error[];
 
 /* Gives how many sound values a sound player has unpacked so far; -1 with an error report when no player is given.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDecNumSmpl

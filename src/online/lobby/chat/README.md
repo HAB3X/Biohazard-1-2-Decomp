@@ -76,10 +76,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `clr_move_work` | Clears the work of the sets, effects, shells and items (File 2 also frees its image buffer) |
-| `Text_DecodeInverted` | Copies a label the game stores with every byte inverted into dst as readable text |
-| `Map_FindLabel` | Finds the map file's record with the given number among its 127 records and returns its label as readable text |
-| `Prim_ScrollSprite` | Draws a 512-texel-wide strip of the current texture in the rectangle at (x, y) of size w, h, starting u texels in: File 1's Prim_Sprite with a moving left ... |
+| `clr_move_work` | Clears the game's set work (clr_set_work), its per-frame drawing jobs and its shell work (clr_shell_work), then goes to the front end (go_to_front_end) |
+| `Text_DecodeInverted` | Copies text src, stored with every bit flipped, into dst as readable text, ending it with a 0 byte |
+| `Map_FindLabel` | Finds the map file's label with number id among its 127 labels and answers it as readable text (in D_0068C850) |
+| `Prim_ScrollSprite` | Draws a strip 512 texture pixels wide of the current picture into the rectangle at s's x, y, w and h, starting u texture pixels in, so moving u each frame ... |
 
 ### [rule_choice_requests.c](rule_choice_requests.c)
 

@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > effects > effect_random_angle_and_follow_f2.c */
-/* Effects (File 2): updates of an effect with a random part angle, of a delayed effect and of one that follows its
-   parent. */
+/* Effects (File 2): three every-frame updates: a part turned at random, an effect that waits before it shows, and a
+   sound effect that sticks to a character.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
@@ -15,9 +17,13 @@ s32 Effect_Free();
 void Effect_ReleaseParts();
 s32 Effect_SamplePartPose();
 
-/* Render work that picks one of sixteen random angles on its first tick, counts down, samples each child's transform
-   and sets the angle on the marked child.
-   File 2 only. */
+/* The every-frame update of an effect with one part turned at random: on its first frame it picks one of 16 angles
+   (a sixteenth of a full turn, 0x10000, each) for part 0, or part 1 for effect 0x32. Each frame it places its parts
+   from their tracks and gives that part the angle; it ends when its time (60ths of a second, 2 off each frame) runs
+   out. Set as an effect's update by its spawner (no direct caller in C).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateWithRandomPartAngle(RenderWork *rw) {
     s16 left;
     u8 sampled;
@@ -51,9 +57,13 @@ void Effect_UpdateWithRandomPartAngle(RenderWork *rw) {
     rw->unk10 += 2;
 }
 
-/* Render work that stays hidden for its start delay, then counts down and samples each child's transform, shifting the
-   child positions that were sampled by the work's 0xF0 value.
-   File 2 only. */
+/* The every-frame update of an effect that waits before it shows: hidden for its delay (frames, 30 a second), then
+   each frame it places its parts from their tracks and moves each placed part toward the camera by its distance
+   (unkF0); it ends when its time (60ths of a second, 2 off each frame) runs out. Glints and falling ceiling dust use
+   it (Effect_SpawnGlint, Effect_SpawnCeilingDebris).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateDelayed(RenderWork *rw) {
     RenderChild **list;
     RenderChild *child;
@@ -86,9 +96,13 @@ void Effect_UpdateDelayed(RenderWork *rw) {
     rw->unk10 += 2;
 }
 
-/* Render work that on its first update picks its start mode and sound from the owner's class, then keeps its
-   offset at the owner's follow point and runs the delayed sound step.
-   File 2 only. */
+/* The every-frame update of a sound effect that sticks to a character (an animation event starts it,
+   MotEvent_Effect): on its first frame it picks its sound settings by whether the character is a player, or ends at
+   once when it has no character. Each frame it moves to the character's follow point (0x1F0) and runs
+   Effect_UpdateWithSound.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_FollowParentAndPlaySound(RenderWork *rw) {
     ActorD *owner = rw->unk28;
 

@@ -7,7 +7,10 @@
 
 void SFLIB_SetErr(int sfd, int err);
 
-/* Stands in for a movie-decoder function this version does not support: reports error 0xFF000701.
+/* Stands in for a job this version of SFVOM (the movie decoder's picture-output part) does not support: it reports
+   error 0xFF000701 (CRI's number for this unsupported job). It is the "add written data" entry of SFVOM's table of jobs
+   (cri_sdk_tables_f1.c).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BE8 (the same bytes as this function, under the donor's name)

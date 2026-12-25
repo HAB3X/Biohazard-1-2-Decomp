@@ -11,7 +11,7 @@
 #include "enums/actor_type.h"
 
 #define TWO_PI 6.2831855f
-#define PLACE_FRAMES (gOptions.halfRate ? 8 : 16)   /* it is pulled into place over these: 16 frames at 60 a second */
+#define PLACE_FRAMES (gOptions.halfRate ? 8 : 16)   /* it is pulled into place over 8 frames at 30 a second */
 
 /* A Leechman has hold of the character: it is pulled into place, squeezed, and then breaks free or falls dead.
    Runs every frame while the character is in action 5, step 11 (entry 11 of the paired-motion tables D_006DD850 and
@@ -97,7 +97,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     /* Piece 0: pair with the Leechman (its grab kind 13), note which side it came from, and give it one second
-       (timer0: 60 frames at 60 a second) to get ready. */
+       (timer0: 30 frames at 30 a second) to get ready. */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */

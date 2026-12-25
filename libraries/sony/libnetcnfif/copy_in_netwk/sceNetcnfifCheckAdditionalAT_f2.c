@@ -6,12 +6,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
-typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-extern RpcCd netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf; /* the request area; the path goes in its fname, 0x10 bytes in */
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
+extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver (a helper program on the console's second processor, the IOP) to check the extra
    dialling commands ("AT" commands, the text a modem is sent) in `name` (request 9). The driver is first made ready

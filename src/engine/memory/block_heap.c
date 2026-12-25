@@ -43,6 +43,7 @@ void plmemInit(Heap *mem, HeapBlock *blocks, s32 count, u32 base, u32 size, s32 
 /* plmemRegister: plmem stands for memory allocator.
    Reserves a block of size bytes where the next block goes, at the heap's own alignment, and answers its handle (0 when
    it does not fit). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game uses it each time it sets memory aside, for example for a loaded file.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018D9C0
@@ -58,6 +59,7 @@ s32 plmemRegister(Heap *mem, u32 size) {
 
    match: the end of the new block is computed as a pointer, so that the addition has the address first.
 
+   Called by plmemRegister.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00182760
@@ -173,6 +175,7 @@ s32 plmemRegisterS(Heap *heap, u32 size) {
 /* Answers a scratch address for size bytes at the far end of the heap's free space, without making a block, for memory
    needed only for a moment. It compacts first when the free space is too small, and answers 0 when it still is. Name:
    from Monster Hunter 1's decomp (mh1-xbox).
+   Called when the game needs memory for a moment (mflTemporaryUse).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018DE50
@@ -195,6 +198,7 @@ u32 plmemTemporaryUse(Heap *mem, u32 size) {
 /* plmemRetrieve: plmem stands for memory allocator.
    Answers the address of the block with this handle, or 0 when the handle is 0 or too big. Callers ask it each time,
    because plmemCompact can move a block. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called each time the game uses a block it set aside.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018DF10
@@ -209,6 +213,7 @@ u32 plmemRetrieve(Heap *mem, s32 handle) {
 /* plmemRelease: plmem stands for memory allocator.
    Frees the block with this handle: its record becomes free and it leaves the address list. Answers 1, or 0 when the
    handle is too big or the block is not in use. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called when the game frees a block it set aside (mflRelease).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018DF50
@@ -288,6 +293,7 @@ u32 plmemCompact(Heap *heap) {
 /* plmemGetFreeSpace: plmem stands for memory allocator.
    Answers the bytes still free between where the next block goes and the heap's far end, less the space kept for
    scratch use (tmemsize). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called before a block is set aside, and when the heap is compacted.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018E1B0
@@ -302,6 +308,7 @@ u32 plmemGetFreeSpace(Heap *mem) {
    Answers the number of the first free block record (size 0), cleared, or HEAP_NONE when every record is in use; the
    callers hand out that number plus 1 as the handle. Name: from Monster Hunter 2's decomp, though it answers a record
    number, not a handle.
+   Called each time a block is set aside.
    Games: Both games.
    Versions: Japanese. */
 s32 plmemPullHandle(Heap *mem) {
@@ -322,6 +329,7 @@ s32 plmemPullHandle(Heap *mem) {
 
    match: the two empty branches give the first test its own compare ahead of the loop's.
 
+   Called each time a block is set aside.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00183010
@@ -383,6 +391,7 @@ void plmemAppendBlockList(Heap *heap, s32 slot) {
 }
 
 /* Answers the heap's table of block records. Name: worked out from what it does.
+   Called by plmemDeleteBlockList.
    Games: Both games.
    Versions: Japanese. */
 static inline HeapBlock *Heap_Blocks(Heap *heap) {
@@ -390,6 +399,7 @@ static inline HeapBlock *Heap_Blocks(Heap *heap) {
 }
 
 /* Answers the block after block in the address list. Name: worked out from what it does.
+   Called by plmemDeleteBlockList.
    Games: Both games.
    Versions: Japanese. */
 static inline HeapBlock *Heap_NextOf(HeapBlock *blocks, HeapBlock *block) {
@@ -403,6 +413,7 @@ static inline HeapBlock *Heap_NextOf(HeapBlock *blocks, HeapBlock *block) {
    match: the two static inline accessors above (the blocks of a heap, the next block of a block) give the game's
    registers and operand order.
 
+   Called each time a block is freed.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00183140

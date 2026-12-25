@@ -14,11 +14,11 @@ typedef struct SfxaLib {
 
 extern SfxaLib sfxa_lib;
 
-/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library declares the
-   identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads it. God
-   Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
 /* Finds a free see-through record. Out: the record, or 0.
+   Code note: the record's in-use word is read as `volatile` (fetched from memory every time), as the movie player's own
+   records are; only that rebuilds the original program, and God Hand's and Digimon World 4's decomps needed the same.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and a see-through record is taken
+   (SFXA_Create).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxa.c sfxalp_SearchFreeHn

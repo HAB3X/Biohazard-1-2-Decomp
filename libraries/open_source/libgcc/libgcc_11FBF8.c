@@ -16,8 +16,10 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_CosKernel
 float Math_CosKernel(float x, float y) __asm__("__kernel_cosf");
 
-/* Works out the cosine of a small angle (within an eighth of a turn) from a short series of powers of the angle.
-   newlib's __kernel_cosf. In: `x`, the angle; `y`, its small correction. Out: the cosine.
+/* Works out the cosine of a small angle (within an eighth of a turn) from a short sum: fixed numbers times the angle
+   squared, to the fourth, and so on (the series). In: `x`, the angle in radians; `y`, its small correction. Out: the
+   cosine. The C library's cosf and sinf call it after Math_RemPio2 has made the angle small.
+   Name: from Syphon Filter's decomp; newlib's own name for it is __kernel_cosf.
    Games: Both games.
    Versions: Japanese. */
 float Math_CosKernel(float x, float y)  {
@@ -33,14 +35,15 @@ float Math_CosKernel(float x, float y)  {
 	int ix;
 	GET_FLOAT_WORD(ix,x);
 	ix &= 0x7fffffff;
-	/* A tiny angle: the cosine is 1. */
+	/* A tiny angle (under 0x32000000, about 7 times 10 to the power -9 radians): the cosine is 1. */
 	if(ix<0x32000000) {
 	    if(((int)x)==0) return one;
 	}
 	/* The series, in the angle squared. */
 	z  = x*x;
 	r  = z*(C1+z*(C2+z*(C3+z*(C4+z*(C5+z*C6)))));
-	/* Put the result together in the order that loses the fewest digits: one way for small angles, another for larger. */
+	/* Put the result together in the order that loses the fewest digits: one way under 0.3 radians (0x3e99999a),
+	   another above, with a fixed 0.28125 above 0.78125 radians (0x3f480000). */
 	if(ix < 0x3e99999a)
 	    return one - ((float)0.5*z - (z*r - x*y));
 	else {
@@ -58,9 +61,10 @@ float Math_CosKernel(float x, float y)  {
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel
 float Math_SinKernel(float x, float y, int iy) __asm__("__kernel_sinf");
 
-/* Works out the sine of a small angle (within an eighth of a turn) from a short series of powers of the angle.
-   newlib's __kernel_sinf. In: `x`, the angle; `y`, its small correction; `iy`, 0 when there is no correction. Out: the
-   sine.
+/* Works out the sine of a small angle (within an eighth of a turn) from a short sum: fixed numbers times the angle,
+   its cube, its fifth power and so on (the series). In: `x`, the angle in radians; `y`, its small correction; `iy`, 0
+   when there is no correction. Out: the sine. The C library's cosf and sinf call it after Math_RemPio2.
+   Name: from Syphon Filter's decomp; newlib's own name for it is __kernel_sinf.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_11FBF8.c Math_SinKernel

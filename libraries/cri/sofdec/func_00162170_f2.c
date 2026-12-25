@@ -17,7 +17,9 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 Sint32 SFX_GetMaxAlpha(SFX sfx);
 
-/* Gives the largest see-through value a movie's pictures are given. 0 with an error report for an invalid player.
+/* Gives the largest see-through value a movie's pictures are given (0 is clear, 128 fully solid). 0 with an error
+   report for an invalid player. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset (the same bytes as this function, under the donor's name)

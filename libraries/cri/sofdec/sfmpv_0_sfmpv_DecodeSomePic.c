@@ -11,6 +11,8 @@ int sfmpv_DecodeOneUnit(SfdPly *player, int size, int code, int *more);
 
 /* Decodes the picture data piece by piece until there is nothing more to do right now or a step fails. Out: 0, or an
    error.
+   Runs over and over while a movie plays (sfmpv_ExecServerSub).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_DecodeSomePic

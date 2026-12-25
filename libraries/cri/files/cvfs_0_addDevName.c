@@ -11,7 +11,9 @@
 extern char percent_s_colon_percent_s[];
 
 /* Puts a device name in front of a file name ("device:file") when that device wants its name there. With no device
-   given, the usual device is used. In: `devname`; `fname`, the file name, rewritten in place.
+   given, the usual device is used. In: `devname`; `fname`, the file name, rewritten in place. cvFsLoadDirInfo and
+   variousProc call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c addDevName

@@ -8,8 +8,10 @@
 #include "cri/string_2.h"
 
 /* Finds the device for a path that has been split, and gets the file name into the form that device wants. With no
-   device name, or an unknown one, the usual device is used. In: `devname`, `fname`, the split parts (may be
-   rewritten); `path`, the whole path. Out: the device's table of file functions, or 0 when there is no device.
+   device name, or an unknown one, the usual device is used. In: `devname`, `fname`, the split parts (may be rewritten);
+   `path`, the whole path. Out: the device's table of file functions, or 0 when there is no device. Every file-layer
+   function that takes a path calls it after getDevName. Its name says only that it does several jobs.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c variousProc

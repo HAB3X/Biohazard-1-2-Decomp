@@ -25,8 +25,11 @@ typedef struct {
 extern void SFX_GetTagInf(void *p, Sint32 *a, Sint32 *b);
 
 
-/* Copies the extra tagged information of the present movie picture (where it is and how long) into the picture
-   details handed to the game.
+/* Copies the extra tagged information of the present movie picture (where it is and how long, as SFX_GetTagInf gives
+   them) into the picture details handed to the game. Runs while a movie plays, as each picture's details are filled in
+   (mwsfsfx_CnvFrmInfToSfx). The details record's members are named by their place in bytes: f80 and f84 get the place
+   and the length, and f88 and f92 (not known yet) are set to 0; f168 of the movie's record is its picture converter.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00346fc0.c mwsfsfx_SetSfxInfTag

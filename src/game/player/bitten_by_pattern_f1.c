@@ -32,7 +32,8 @@
      0xFF       one second of not being hit, then stands
 
    Animations: gBittenFromFrontMotions or gBittenFromBehindMotions, five per motion set (motionGroup): 0 caught, 1
-   and 2 bitten, 3 let go. Frames at 60 a second (halved at 30).
+   and 2 bitten, 3 let go. Frames: 30 a second; a count halved under gOptions.halfRate is given in sixtieths of a
+   second.
 
    How the games differ: File 2's table (D_0071EA20) holds Char_ReturnToStanding at step 16.
 
@@ -80,7 +81,7 @@ void Char_BittenByPattern(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     /* Piece 0: pair with the enemy, note which side it came from, face it, and give it one second (timer0: 60
-       frames at 60 a second) to be ready. */
+       frames at 30 a second) to be ready. */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */

@@ -395,7 +395,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `TopMenu_RunStep` | Runs the top menu of the online front end for one frame, by its step (byte 0xE of the work) |
 | `TopMenu_Begin` | Step 0 of the top menu: goes to step 1 (the menu), or straight to step 7 when byte 0x439 of the work is set, and puts the two sub-steps to 0 |
 | `TopMenu_Run` | The top menu of the online front end: four lines to choose from |
-| `TopMenu_FadeToCharSelect` | Step 2 of the top menu: fades the picture and music out, waits 0x10 (16) frames, then stops the music and the film, clears the small jobs on screen and goes to ... |
+| `TopMenu_FadeToCharSelect` | Step 2 of the top menu: fades the picture and music out, waits 0x10 (16) frames (about half a second at 30 a second), then stops the music and the film, clears ... |
 | `CharSelect_RunTask` | Step 3 of the top menu: the player picks a character and a scenario for the game they will set up |
 | `CharList_RunTask` | Step 6 of the top menu: the player picks one of up to eight saved entries from a list (the entries resolve_current_selection_entry finds), and the game goes on ... |
 | `RoomSettings_AskReturn` | Step 7 of the top menu: asks the player a yes/no question (message -0x61) about going back to the room they had set up |
@@ -407,8 +407,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `SubMenu_BuildWidgets` | Builds the pictures of the character list's menu from a table (D_005D60F0), each tied to the menu's notes at 0x8D0 of the work, then a second set of pictures ... |
 | `func_00542270` | Draws the text of one saved entry in the character list: its profile's name (or a blank when the entry is empty), a count of at most 99 when it is not 0, and a ... |
 | `AdminMessage_Check` | Shows a message from the server's staff ("administrator") when one is waiting, ahead of whatever screen the player is on |
-| `OverlayDialog_Countdown` | Stage 0 of the staff message: puts the message box up, waits until it is fully open, then keeps it up for 0x12C (300) frames with the seconds left drawn on ... |
-| `AdminMessage_Show` | Stage 1 of the staff message: draws a "press the button" prompt until the player confirms, then closes the box and, 6 frames later, tells the server the ... |
+| `OverlayDialog_Countdown` | Stage 0 of the staff message: puts the message box up, waits until it is fully open, then keeps it up for 0x12C (300) frames (10 seconds at 30 a second) with ... |
+| `AdminMessage_Show` | Stage 1 of the staff message: draws a "press the button" prompt until the player confirms, then closes the box and, 6 frames (a fifth of a second) later, tells ... |
 | `LobbyWork_ClearFlags` | Stage 2 of the staff message: clears its five notes in the work, so no message is waiting any more |
 | `NetFront_ResetBackground` | Clears the front end's notes of what the server asked for in the background (a game starting, a member notice, being moved out of a plaza, lobby or room) and ... |
 | `FrontEnd_HandleRequests` | Acts on something the server asked for in the background while the player was on a screen |
@@ -426,7 +426,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `restore_friends_from_temp` | Puts the spare copy of the friend list back as the friend list in use, undoing changes made since the copy |
 | `FriendData_CopyToTemp` | Keeps a spare copy of the friend list, so it can be put back later |
 | `FriendBuffer_Clear` | Wipes the 0x5A0-byte block the friend screens work in |
-| `add_name_to_first_free_slot` | Writes a name into the first empty place of a table of 30 names |
+| `add_name_to_first_free_slot` | Writes a name into the first empty place of a table of 30 names (0x30 bytes each) |
 | `TwoStateWidget_PickPicture` | Chooses the picture of the two-way choice on screen 15, every frame: picture 0x1E while the choice's cursor is on the first answer, 0x1F on the second |
 | `TwoStateScreen_Run` | Screen 15 of the front end: a page of text with a two-way choice the player must make before going on (which of the two ways into the lobby to use) |
 | `SubMenu_RunTwoState` | Runs the two-way choice for one frame: left and right move its cursor between the two answers, confirm takes the answer |
@@ -466,7 +466,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `find_nearby_interaction_trigger` | Looks for a point of interest in the lobby close to a character: goes down the lobby area's list (it ends at a number below 0) and takes the first whose centre ... |
 | `distance_between_points_ignoring_y` | Measures how far apart two points are along the floor, leaving height out |
 | `rotate_avatar_heading` | Turns a lobby character a little this frame: right (bit 8) takes 0x222 off its heading and left (bit 4) adds it (0x10000 is a full circle, so about 3 degrees) |
-| `change_avatar_anim_default` | Changes a lobby character's animation to mot, eased in over 15 frames, unless it is already playing it |
+| `change_avatar_anim_default` | Changes a lobby character's animation to mot, eased in over 15 frames (half a second), unless it is already playing it |
 | `change_avatar_anim` | Changes a lobby character's animation to mot unless it is already playing it |
 | `update_avatar_anim_and_motion` | Moves a lobby character's animation on one frame and moves the character with it: plays the footstep sounds due, advances the animation, then shifts the ... |
 | `Avatar_RunMotionEvents` | Plays a lobby character's footstep sounds at the right moments of its walking animations |
@@ -492,7 +492,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `run_popup_menu_cursor` | Runs the lobby's pop-up menu (the small menu a button opens over any lobby screen): its cursor and the highlight that follows it |
 | `clear_task_busy_flag` | Notes that the pop-up menu and its message boxes are closed (byte 0x42C of the work back to 0) |
 | `select_popup_menu_items` | Gives the pop-up menu's list of items for the lobby screen the player is on |
-| `MessageBox_Run` | A message box opened from the pop-up menu: shows a message, waits 0x10 (16) frames, then waits for the cancel button or button 0x8000 with a "press the button" ... |
+| `MessageBox_Run` | A message box opened from the pop-up menu: shows a message, waits 0x10 (16) frames (about half a second), then waits for the cancel button or button 0x8000 ... |
 | `msgbox_task_yesno` | A yes/no question opened from the pop-up menu (message 0x21): "leave?". The cursor starts on the second answer, No |
 | `clear_overlay_callback_pool` | Takes every small job (overlay callback: a cursor, a window, a picture that runs and draws itself each frame) off the screen at once, and resets the notes that ... |
 | `allocate_first_free_overlay_callback` | Finds a free place in the pool of 64 small jobs and marks it used |
@@ -657,11 +657,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `NoticeDialog_Run` | Runs the server notice box when one is waiting and the screen allows it |
-| `Dialog_ClearSteps` | Closes the notice box: clears its request flag and its steps |
-| `DownloadDialog_Run` | Runs the file download box when one is waiting and the screen allows it |
-| `Dialog_EndToFrontEnd` | Ends the dialogs over the screen and goes back to the front end's lobby state |
-| `tick_minute_flag` | While on, counts 1800 frames (a minute at 30 a second), then raises a flag and starts again |
+| `NoticeDialog_Run` | Shows the server's notice box when one is waiting (w->unk76BC), no download box is up and the screen allows it (see the top of the file): it closes any small ... |
+| `Dialog_ClearSteps` | Ends the server's notice: clears its request (w->unk76BC) and its step counters |
+| `DownloadDialog_Run` | Shows the file download box when one is waiting (w->unk76B0) and the screen allows it (see the top of the file; not on screen 0xC either): it closes any small ... |
+| `Dialog_EndToFrontEnd` | Ends the download box (and a notice still waiting), then sends the front end back to its lobby state (reset_to_frontend_mode_11) |
+| `tick_minute_flag` | While the room's timer is on (w->unk13F7, set when the player enters a room), counts down 1,800 frames (a minute at 30 a second), then sets w->unk13F6 and ... |
 
 ### [plaza_scene_tables_f1.c](plaza_scene_tables_f1.c)
 

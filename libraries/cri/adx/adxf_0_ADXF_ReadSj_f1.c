@@ -12,6 +12,8 @@
 #include "cri/adxstm.h"
 
 /* Starts reading blocks of an open file into a pipe the caller supplies; see ADXF_ReadSj32.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadSj

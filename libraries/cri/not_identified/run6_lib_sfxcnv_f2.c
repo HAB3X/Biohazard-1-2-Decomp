@@ -24,9 +24,11 @@ void sfxcnv_MakeYuv422ColAdjTbl(SfxCnvTbl *tbl, SfxFrame *frm);
 void sfxcnv_MakeAlpFull(SfxCnvTbl *tbl, SfxFrame *frm);
 void SFXLIB_Error();
 
-/* Builds the look-up table a picture-conversion worker needs for one kind of output, unless it already holds that
-   kind. In: `tbl`, the table; `frm`, the picture; `compo`, the kind: depth values in 16 or 32 bits, three kinds of
-   see-through values, or two kinds of colour adjustment. An unknown kind is reported as an error.
+/* Builds the look-up table a picture-conversion worker needs for one kind of output, unless it already holds that kind.
+   Runs while a movie plays, the first time each kind of picture conversion is asked for
+   (sfxcnv_CnvFrmYcc420plnToArgb8888 and its partners). In: `tbl`, the worker's tables; `frm`, the picture; `compo`, the
+   kind (the numbers are matched to the kinds in the code below). An unknown kind is reported as an error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeTable
@@ -36,25 +38,25 @@ void sfxcnv_MakeTable(SfxCnvTbl *tbl, SfxFrame *frm, unsigned int compo) {
     }
     tbl->compo = compo;
     switch (compo) {
-    case 11:
+    case 11: /* depth values, 16 binary digits each */
         sfxcnv_MakeZ16Tbl(tbl, frm);
         return;
-    case 13:
+    case 13: /* depth values, 32 binary digits each */
         sfxcnv_MakeZ32Tbl(tbl, frm);
         return;
-    case 2:
+    case 2: /* see-through values worked out from brightness */
         sfxcnv_MakeAlpLumiTbl(tbl, frm);
         return;
-    case 3:
+    case 3: /* see-through values in three levels */
         sfxcnv_MakeAlp3Tbl(tbl, frm);
         return;
-    case 21:
+    case 21: /* colour adjustment, for full-colour output */
         sfxcnv_MakeColAdjTbl(tbl, frm);
         return;
-    case 22:
+    case 22: /* colour adjustment, for output where dot pairs share a colour */
         sfxcnv_MakeYuv422ColAdjTbl(tbl, frm);
         return;
-    case 1:
+    case 1: /* see-through values, CRI's "alpha full" table */
         sfxcnv_MakeAlpFull(tbl, frm);
         return;
     case 0:

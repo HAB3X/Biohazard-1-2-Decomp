@@ -12,6 +12,7 @@
 /* _cnet_CallBack_Result_Rule_NumOfRule: _cnet_ stands for lobby client, Num for count.
    The server's answer to one of burst job 5's single requests (the rule count, the name and password permissions):
    marks the job's answer 1 when it worked (res.val 0), else 2. The job's next step reads it.
+   Runs when the server answers that request.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -26,6 +27,7 @@ void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
 
 /* The server's answer to one of burst job 5's rule requests: tells the job's caller (its callback) that one more answer
    came (val 2, id 0xB), so the room screen can update.
+   Runs when the server answers that request.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

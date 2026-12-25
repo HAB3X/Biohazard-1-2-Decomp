@@ -8,6 +8,8 @@
 
 /* Lets a job that was put on hold carry on, if it is on hold. Out: the system's result, 0 when there was nothing to
    do.
+   The lock and handover code uses it (adxm_lock, adxm_goto_svr_border, ADXPS2_ResumeIdleThrd and others).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ResumeThread

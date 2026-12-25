@@ -4,6 +4,7 @@
    opaque bytes whose functions an application installs (R_time_set_*_func). Each entry point calls the installed
    function, or returns 0 when there is none. R_time_from_int and R_time_to_int convert an int through a 4-byte
    big-endian buffer and format 3.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -22,7 +23,9 @@ extern R_TimeImportFunc g_importFunc;
 
 extern R_TimeExportFunc g_exportFunc;
 
-/* Gives the registered "move a time" function.
+/* Gives the stored "move a time" routine. Nothing in the tree calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_offset_func
@@ -30,7 +33,10 @@ R_TimeOffsetFunc R_time_get_offset_func(void) {
     return g_offsetFunc;
 }
 
-/* Turns a time record into a count of seconds since 1970.
+/* Turns a time record into a count of seconds since 1970. Nothing in the tree calls it. Out: the count, or -1 when the
+   time cannot be written out.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_to_int
@@ -51,7 +57,9 @@ int R_time_to_int(void *timeObj) {
     return result;
 }
 
-/* Gives the registered "compare two times" function.
+/* Gives the stored "compare two times" routine. Nothing in the tree calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_cmp_func
@@ -59,7 +67,9 @@ R_TimeCmpFunc R_time_get_cmp_func(void) {
     return g_cmpFunc;
 }
 
-/* Gives the registered "read a time" function.
+/* Gives the stored "read a time" routine. Nothing in the tree calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_import_func
@@ -67,7 +77,9 @@ R_TimeImportFunc R_time_get_import_func(void) {
     return g_importFunc;
 }
 
-/* Gives the registered "write a time" function.
+/* Gives the stored "write a time" routine. Nothing in the tree calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_time.c R_time_get_export_func

@@ -31,6 +31,7 @@
 #include "lobby_lights_and_grid_f1_decls.h"
 
 /* The cell at pos: 2 outside the grid, 1 blocked, 0 clear; -1 without a cell or position.
+   Called every frame while a lobby figure slides along the floor grid.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -149,6 +150,7 @@ s32 AvatarScene_StepStart(AvatarSceneStep *s) {
 }
 
 /* Returns where a lobby avatar's record is (the eight records are 4,320 bytes each).
+   Called whenever the lobby's figures are set up, cleared or drawn.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -176,6 +178,7 @@ typedef struct {
 void *NodePool_AddRecord(void *src, u8 a, u8 b, void *pool);
 
 /* Loads a scene's light file and adds each of its records to the pool of eight.
+   Runs when the 3D lobby's files load.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -267,6 +270,7 @@ typedef struct {
 
 /* Loads an avatar's model file from the COMMON folder (a player character by character and costume, or an NPC),
    unpacks its textures and builds its model and motions.
+   Runs when a lobby figure's model loads.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -361,6 +365,7 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
 
 /* A developer camera: with the camera pad's buttons it moves and turns the lobby camera, faster with one button
    held and slower with another; one button combination puts it back where it started.
+   Called every frame by the lobby's camera (update_camera), for the developers.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -460,6 +465,7 @@ void AvatarScene_MoveDebugCamera(void) {
 }
 
 /* Puts the lobby avatar's five animation layers on a new motion from its own motion rows.
+   Called when a lobby figure's motion changes.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

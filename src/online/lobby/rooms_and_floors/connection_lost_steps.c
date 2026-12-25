@@ -17,6 +17,7 @@
 
 /* Shows the message for why the connection ended: kinds 1, 3, 4 and 6 show their own text, 5 and 7 the server's
    message, 0 and 2 none.
+   Called by the connection-ended and error steps.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -82,6 +83,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *, u8);
 
 /* The connection ended steps for reasons 0 to 2: fades out, plays the reason's sound, leaves the lobby and closes
    the socket, then shows the account page (reasons 0 and 2) or goes out of online mode (reason 1).
+   Runs every frame after the connection to the lobby ends.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -170,9 +172,10 @@ void ConnEnded_RunSteps(NetFrontWork *w) {
 
 #ifdef VERSION_F2
 
-/* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits
-   for the confirm button (reason 7 waits 90 frames instead). Then reason 7 shows the account page, reason 3 goes
-   out of online mode and the others reload the lobby page.
+/* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits for
+   the confirm button (reason 7 waits 90 frames, 3 seconds, instead). Then reason 7 shows the account page, reason 3
+   goes out of online mode and the others reload the lobby page.
+   Runs every frame after a connection error.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -293,9 +296,10 @@ void ConnError_RunSteps(NetFrontWork *w) {
     }
 }
 #else
-/* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits
-   for the confirm button (reason 7 waits 90 frames instead). Then reason 7 shows the account page, reason 3 goes
-   out of online mode and the others reload the lobby page.
+/* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits for
+   the confirm button (reason 7 waits 90 frames, 3 seconds, instead). Then reason 7 shows the account page, reason 3
+   goes out of online mode and the others reload the lobby page.
+   Runs every frame after a connection error.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -402,6 +406,7 @@ void ConnError_RunSteps(NetFrontWork *w) {
 #endif
 
 /* Restarts the leave steps of ConnectionEnded_RunLeaveSteps.
+   Called before the leave steps start.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -415,9 +420,10 @@ void Lobby_RequestShutDown();
 s32 poll_lobby_network_down(void);
 void ConnEnded_DrawCaption(s32, u8);
 
-/* Leaves the lobby from the screen's "leave" question (in steps): logs out (kind 0, 2 and 7) or leaves the
-   lobby (1 to 5), waits up to 900 frames, then shows the caption (ConnEnded_DrawCaption) until it is confirmed.
+/* Leaves the lobby from the screen's "leave" question (in steps): logs out (kind 0, 2 and 7) or leaves the lobby (1 to
+   5), waits up to 900 frames (30 seconds), then shows the caption (ConnEnded_DrawCaption) until it is confirmed.
    Returns 1 when done.
+   Runs every frame while the game leaves the lobby.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -514,6 +520,7 @@ s32 poll_lobby_network_down(void) {
 }
 
 /* Closes the socket and returns 2.
+   Called when a connection attempt starts over (BootTask_Connect, init_net_frontend_reentry).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -549,6 +556,7 @@ void InetDisconnect_ClearState(void);
 
 /* Starts the lobby's disconnect task: clears the front end's steps, sets its screen state to 8 and clears the
    disconnect values.
+   Runs when the player leaves the network from the account page, or a page reloads.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -565,6 +573,7 @@ s32 InetDisconnect_Poll(void);
 
 /* The lobby's disconnect task (a step of the front end): drops the connection, waits until it is down
    (InetDisconnect_Poll), shows the message and resets when the confirm button is pressed.
+   Runs every frame while the connection is dropped (Lobby_RunFrame).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -630,6 +639,7 @@ void InetDisconnect_Run(void) {
 
 /* Switches the front end to screen 6 with the given mode: clears its steps, the keyboard and the busy flag, then sets
    up the server id for mode 7 or clears it for the other modes.
+   Called when the front end switches screens: at login, after a patch, entering levels.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

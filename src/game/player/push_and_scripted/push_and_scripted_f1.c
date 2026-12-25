@@ -22,6 +22,7 @@
 #include "caterpillar_init_f1.h"
 #include "game_setup.h"
 #include "push_and_scripted_f1_decls.h"
+#include "ctrl_bits.h"
 
 /* The member these checks read that object.h does not name: unkCB0, the pushed object's slot (pushObject). */
 typedef struct {
@@ -223,8 +224,8 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         return 1;
     }
-    /* forward let go (0xF80 is ctrl.cur, the held controls; bit 1 is CTRL_FORWARD): stop pushing (step 0xB1) */
-    if (!(FIELD(o, u32, 0xF80) & 1)) {
+    /* Forward let go: stop pushing (step 0xB1). */
+    if (!(o->ctrl.cur & CTRL_FORWARD)) {
         Char_StartAction1Step(o, 0xB1);
         return 1;
     }

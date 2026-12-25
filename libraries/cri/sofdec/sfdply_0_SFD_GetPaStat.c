@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Says whether a movie is paused. An invalid decoder record is reported and gives 0.
+/* Says whether a movie is paused: 1 when it is. A decoder record that is not real or not in use is reported (error
+   0xFF000141, part 0x00, the movie decoder) and gives 0. mwPlyIsPause passes it on to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_GetPaStat

@@ -20,8 +20,10 @@ void *MWSFD_Malloc(MwsfdPly *ply, int size);
 int mwsfcre_DecideFtypeByHdrInf(SfdAnaInf *inf);
 int mwsfdcre_IsPlayableByHdrInf(MwsfdHdrInf *hdr);
 
-/* Takes the memory for the picture decoder's reference pictures and its fixed working room. Out: 0, or -1 when
-   memory runs out.
+/* Takes the memory for the picture decoder's reference pictures (the decoded pictures it keeps, because later ones
+   are stored as changes from them) and its fixed working room. Out: 0, or -1 when memory runs out. mwsfcre_CreateSfd
+   calls it when the game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocRfb
@@ -30,6 +32,8 @@ int mwsfcre_MallocRfb(MwsfdPly *ply, MwsfdCreInf *cprm, MwsfdFrmBufs *bufs) {
     int size[2];
     int n;
 
+    /* The decoder's fixed work: 0x840D0 = 540,880 bytes. The reference pictures: 4.5 bytes a point ("* 9 / 2": three
+       pictures at 1.5 bytes a point), plus 10,304 bytes. */
     size[1] = 0x840D0;
     n = cprm->maxWidth * cprm->maxHeight;
     size[0] = n * 9 / 2 + 10304;
@@ -41,7 +45,10 @@ int mwsfcre_MallocRfb(MwsfdPly *ply, MwsfdCreInf *cprm, MwsfdFrmBufs *bufs) {
     return ret;
 }
 
-/* Takes the memory for each of the pictures that can wait to be shown. Out: 0, or -1 when memory runs out.
+/* Takes the memory for each of the pictures that can wait to be shown: 1,024 bytes a 16-by-16 block in 4-byte colour
+   (layout 2), else 384, plus 64 bytes each. Out: 0, or -1 when memory runs out. mwsfcre_CreateSfd calls it when the
+   game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_MallocTab
@@ -73,9 +80,10 @@ int mwsfcre_MallocTab(MwsfdPly *ply, MwsfdCreInf *cprm, void **frm) {
 void MWSFFRM_AnalyTotalFrmNum(char *buf, int size, MwsfdHdrInf *hdr);
 
 /* Looks at the start of a movie file and reports what it is: kind, picture size, pictures a second, sound rate and
-   channels, and number of pictures. The game can call it before playing to check a file. In: `buf`, `size`, the
-   file's first bytes; `out`, where to put the details. The "valid" mark is 0 when no movie is found or this player
-   cannot play it.
+   channels, and number of pictures. In: `buf`, `size`, the file's first bytes (`size` in bytes); `out`, where to put
+   the details. The "valid" mark is 0 when no movie is found or this player cannot play it. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwPlyGetHdrInf
@@ -109,9 +117,11 @@ void mwPlyGetHdrInf(char *buf, int size, MwsfdHdrInf *out) {
     *out = hdr;
 }
 
-/* Says whether this player can play a movie with the given details: a known kind, not a bare picture stream, a
-   picture no larger than 720 by 576, and, with sound, a sampling rate the sound output accepts (48,000, 24,000,
-   12,000 or 6,000). Out: 1 when it can.
+/* Says whether this player can play a movie with the given details. It needs: a known kind (0 is unknown); a picture
+   of no more than 414,720 points in all (720 times 576; only the total is checked, so 1,000 by 400 also passes); not
+   a bare picture stream (kind 2); and, for a movie with sound (kind 1), a sound rate of 0 (no sound), 6,000, 12,000,
+   24,000 or 48,000 values a second. Out: 1 when it can play it, 0 when it cannot. mwPlyGetHdrInf asks it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfdcre_IsPlayableByHdrInf

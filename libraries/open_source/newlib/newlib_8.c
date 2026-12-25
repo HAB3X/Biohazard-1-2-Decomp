@@ -63,6 +63,13 @@ double atof(const char *s);
    Step map: 1 read the next pattern character; 2 read a "%" item's options and kind; 3 skip blanks in the input; 4
    read the value by kind (characters, a set of characters, a word, a whole number, a decimal number); 5 the two ways
    of stopping early.
+   Marks on an item (`flags`, newlib's names): 0x01 long, 0x02 long double, 0x04 short, 0x08 read but do not store,
+   0x10 an address (%p), 0x20 do not skip blanks first, 0x40 a sign may come next, 0x80 no digit read yet, 0x100 a
+   "0x" may come next (whole numbers) or a decimal point may (decimal numbers), 0x200 a leading zero was read (whole
+   numbers) or an exponent may come next (decimal numbers). Kinds of value (`c`): 0 raw characters, 1 a set of
+   characters, 2 a word, 3 a whole number, 4 a decimal number. In the character table, 010 marks a blank.
+   Name: newlib's own name, as Dark Ages of the Rose's decomp has it. sscanf calls it; the online web code
+   (scehttp.c) reads numbers out of server replies with sscanf.
    Games: Both games.
    Versions: Japanese. */
 // src: DOTR src/sdk/newlib_8.c __svfscanf

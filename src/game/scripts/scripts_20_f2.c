@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > scripts > scripts_20_f2.c */
-/* File 2 script commands for the session counters. */
+/* GAME.BIN (File 2): two room script ops for the players' points, and the task that slides a door along its own
+   forward axis.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -25,8 +28,10 @@ typedef struct CurveKey {
 
 extern u8 D_00470090[];
 
-/* Clears four bytes of a counter table.
-   File 2 only. */
+/* Room script op 0x115: sets the four players' points (gWorldState.points) to 0. Answers 0 (go on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_ClearPlayerTally(void) {
     s32 i;
 
@@ -36,8 +41,11 @@ s32 Script_ClearPlayerTally(void) {
     return 0;
 }
 
-/* Script command: sums four counters into a session variable.
-   File 2 only. */
+/* Room script op 0x116: adds up the four players' points (gWorldState.points) into script counter args[0]. Answers 0
+   (go on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Script_SumPlayerTally(u32 *args) {
     u32 i;
     s32 n = args[0];
@@ -81,12 +89,16 @@ extern CurveKey *D_249F50[];
 extern CurveCue **D_249F60[];
 void Model_ClearSlotFlag(u8 slot);
 
-/* REWRITE | 150 words off (200 vs 210) | confidence high | next: the original copies the matrix with 8-byte moves from
-   a pointer pair it advances; keep the key and cue pointers in saved registers.
-   Task that moves an actor's model along a scripted curve along its local z axis (one or two passes per frame by
-   option),
-   plays the curve's sound cues, and on the last key hands the slot's matrix back and ends.
-   File 2 only. */
+/* A task that slides a door's model along its own z (forward) axis on a scripted curve: each frame (twice when byte
+   0x3137AC is set) it moves the model to the curve's value for the frame, plays the curve's sound cues as their
+   frames pass, and at the last key hands the matrix back to the model slot and ends. Opening a sliding door starts
+   it (start_door_slide_along_z_task, Player_StartZModelTask).
+   Not finished: a draft that behaves the same but does not rebuild the original yet (200 words against 210: the
+   original copies the matrix 8 bytes at a time through two pointers it moves on), so the game uses the original's
+   code.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void task_slide_door_slot_along_z(CurveTask *t) {
     ActorM *owner = t->owner;
     f32 *source = (f32 *)(D_00470090 + (t->slot << 6) + 0x5540);
@@ -96,6 +108,7 @@ void task_slide_door_slot_along_z(CurveTask *t) {
     s32 i;
 
     switch (t->step) {
+    /* first frame: start at key 0 with the slot's matrix (runs on into step 1) */
     case 0:
         t->frame = 0;
         t->keyIndex = 0;
@@ -104,6 +117,7 @@ void task_slide_door_slot_along_z(CurveTask *t) {
         for (i = 0; i < 16; i++) {
             t->mat[i] = source[i];
         }
+    /* every frame: follow the curve and play its sounds */
     case 1:
         cues = D_249F60[D_00472F10[t->slot]];
         passes = (*(u8 *)0x3137AC == 0) ? 1 : 2;
@@ -144,6 +158,7 @@ void task_slide_door_slot_along_z(CurveTask *t) {
             }
         }
         break;
+    /* done: keep the final place and free the task */
     case 2:
         if (t->track == 0) {
             f32 *saved = (f32 *)(D_00470090 + (t->slot << 6) + 0xB20);

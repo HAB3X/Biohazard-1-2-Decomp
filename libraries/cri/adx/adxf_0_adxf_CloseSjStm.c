@@ -36,6 +36,8 @@ struct AdxfHandle {
 extern int adxf_dcache_sw;
 
 /* Frees the temporary pipe a memory read made. A pipe the caller supplied is left alone.
+   ADXF_Stop and adxf_ExecOne call it when a read ends.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_CloseSjStm

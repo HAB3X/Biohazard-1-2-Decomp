@@ -13,7 +13,10 @@ void mw_sfd_start_ex(MwsfdPly *ply);
 void mwply_SetFnameAll(MwsfdPly *ply, char *fname);
 
 /* Does the work of starting a file: stops whatever was playing, restarts the player on its own input ring, notes the
-   file name, and asks for the file to be read.
+   file name (MWSFPLY_ReqStartFname, under its #define name mwply_SetFnameAll), and tells the two hooks that a part of
+   the file starts (`ofst`, where; `nsct`, how many 2,048-byte disc blocks; -1 for all). mwPlyStartFname calls it; no
+   code in either game calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStartFnameSub
@@ -28,8 +31,9 @@ void mwSfdStartFnameSub(MwsfdPly *ply, char *fname, int ofst, int nsct) {
 
 extern char D_00220E20[];
 
-/* Stops a movie, its end-to-end joining and its file queue. The game calls it when a movie ends or the player skips
-   it. An invalid player is reported as an error.
+/* Stops a movie, its end-to-end joining and its file queue. Movie_StopPlayback and Movie_Destroy call it through the
+   player's table of functions, when a movie is stopped or removed. An invalid player is reported as an error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdStop
@@ -49,10 +53,13 @@ extern char D_00220E70[];
 extern char D_00220E98[];
 extern char D_00220EA0[];
 
-/* Pauses a movie or lets it carry on. In: `ply`; `sw`, 1 to pause, 0 to carry on. With the "pause at a handover
-   point" setting on, a movie with sound first lets the decoding job come to rest, so picture and sound stop
-   together. The player's file reading is paused too. An invalid player is reported as an error, as is a pause the
-   decoder refuses.
+/* Pauses a movie or lets it carry on. In: `ply`; `sw`, 1 to pause, 0 to carry on; carrying on when not paused does
+   nothing. With the "pause border" setting on, a movie with sound first puts its decoding job to sleep, both to pause
+   and to carry on, when decoder setting 6 (the sound switch) is 1 or cannot be read. The player's sound part is paused
+   too. An invalid player is reported as an error; a pause the decoder refuses stores error code -310 and is reported.
+   Movie_StopAndSilence pauses the movie through the player's table of functions; the library's own start-up steps
+   pause and unpause it as a movie begins.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mwSfdPause

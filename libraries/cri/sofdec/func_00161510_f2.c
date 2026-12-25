@@ -17,7 +17,9 @@ void MWSFSVM_Error(const char *msg);
 SFX MWSFSFX_GetSfxHn(MWPLY mwply);
 Sint32 SFX_GetOutZoffset(SFX sfx);
 
-/* Gives the amount added to a depth movie's depth values. 0 with an error report for an invalid player.
+/* Gives the amount added to a depth movie's depth values (a depth movie stores how far away each point is). 0 with an
+   error report for an invalid player. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME WNSmi.c mwPlyFxGetOutZoffset

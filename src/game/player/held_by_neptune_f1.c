@@ -27,7 +27,8 @@
      0xFF   one second of not being hit, then stands
 
    Animations (gHeldByNeptuneMotions, five per motion set, motionGroup), by where this code uses them: 0 caught, 1
-   bitten, 2 dying, 3 getting away, 4 kicking free. Frames at 60 a second (halved at 30); 0x8000 is half a turn.
+   bitten, 2 dying, 3 getting away, 4 kicking free. Frames: 30 a second; a count halved under gOptions.halfRate is
+   given in sixtieths of a second; 0x8000 is half a turn.
 
    How the games differ: File 2's table (D_0071EA20) holds Char_ReturnToStanding at step 3 instead.
 

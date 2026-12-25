@@ -12,21 +12,25 @@ extern void DIntr(void);
 
 extern void EIntr(void);
 
-/* Switches off one kind of interruption, for example the one the TV picture's timing sends. In: `ch`, the kind. Out:
-   the console's answer.
+/* Switches off one kind of interruption (the hardware stopping the processor's work to run a handler), for example
+   the one the TV picture's timing sends. In: `ch`, the kind. Out: the console's answer. sceGsResetGraph, the
+   stopwatch service's EndTimer, the USB keyboard's sceUsbKbEnd and the network settings' reboot code call it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/intr.c DisableIntc
 int DisableIntc(int ch)  {
 	int eie, ret;
 
-	/* Hold off all interruptions while the switch is changed, if they were on, and allow them again afterwards. */
+	/* Hold off all interruptions while the switch is changed, if they were on, and allow them again afterwards.
+	   The processor instruction mfc0 reads its status word (register 12); bit 0x10000 (EIE) is on while
+	   interruptions are allowed. */
 	asm volatile ("mfc0 %0, $12" : "=r" (eie));
 	eie &= 0x10000;
 	if (eie)
 		DIntr();
 	ret = _DisableIntc(ch);
-	asm volatile ("sync");
+	asm volatile ("sync"); /* wait until the change has reached the hardware */
 	if (eie)
 		EIntr();
 	return ret;

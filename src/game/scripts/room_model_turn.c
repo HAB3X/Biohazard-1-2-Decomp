@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > scripts > room_model_turn.c */
-/* The room script can start the player's model turn on a timer or an event flag. */
+/* GAME.BIN: room script op 0x95, which turns one of the room's models when a room counter runs out or an event flag
+   arrives, in both script tables.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "object.h"
@@ -9,23 +12,29 @@
 #include "job.h"
 #include "room_model_turn.h"
 
-/* File 1 has 24 counters per room and File 2 has 32.
-   Both games. */
+/* Gives room counter index of the current room (File 1 has 24 a room, File 2 has 32).
+   Games: Both games.
+   Versions: Japanese. */
 static inline u16 *RoomCounter(s32 index) {
     return &VER(gRoomCounters, D_004776E0)[gOptions.room][index];
 }
 
-/* Whether the room event has already fired.
-   Both games. */
+/* Whether event flag n is set.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 RoomEventSet(u32 n) {
     u32 *w = &gEventFlags[n >> 5];
 
     return *w & (1 << (n & 0x1F));
 }
 
-/* Signal the job and start the turn when the counter runs out with the flag clear.
-   If the flag arrives early, cancel the rest of the wait and start the turn now.
-   Both games. */
+/* Room script op 0x95: turns one of the room's models (the player's turn-model task) when room counter args[2] has
+   run out and flag args[4] is not set yet, or at once when the flag comes first (the counter is then cut to 0). It
+   also tells the player's interaction job in slot args[3] to finish, starts the turn of model args[0] (mode 6 when
+   args[1] is set) and sets the flag. Answers 0 (go on).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Scr_TriggerRoomModelTurn(u32 *args) {
     s32 modelIndex = args[0];
     s32 mode = args[1];
@@ -71,11 +80,13 @@ s32 Scr_TriggerRoomModelTurn(u32 *args) {
     return 0;
 }
 
-/* script_op_start_actor_callback: room script command, start actor callback.
-   Op 0x95: once room counter args[2] is used up and flag args[4] is not set, ends the player's job in slot args[3]
-   (when it is the mode 6 callback), starts the actor bound callback task args[0] (mode 6 when args[1] is set) and
-   sets the flag.
-   Both games. */
+/* Room script op 0x95 in the per-player table (gScriptOpHandlersPerPlayer, single play): the same as
+   Scr_TriggerRoomModelTurn, but it only waits for the counter, and it closes the player's interaction job in slot
+   args[3] itself when that job is at step 6 (it shuts the item status, lets go of the claim and ends the job).
+   Answers 0 (go on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_start_actor_callback(u32 *args) {
     s32 table = args[0];
     s32 sel = args[1];

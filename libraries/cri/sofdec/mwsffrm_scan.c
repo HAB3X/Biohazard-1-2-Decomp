@@ -9,8 +9,9 @@
 
 extern char E1122629_mwPlySetFrmSync_inv_hn[];
 
-/* With 1, pictures that are late are still handed to the game in place of being dropped. An invalid player is
-   reported as an error.
+/* With 1, pictures that are late are still handed to the game in place of being dropped; with 0 (the starting
+   value), they are dropped. An invalid player is reported as an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlySetFrmSync
@@ -22,8 +23,11 @@ void mwPlySetFrmSync(MwsfdPly *ply, int frmSync) {
     ply->frmSync = frmSync;
 }
 
-/* Puts a picture's extra data, without its 4-byte opening mark, into the picture record handed to the game. Nothing
-   is given while extra-data reading is off or the game has supplied no area for it.
+/* Puts a picture's extra data into the picture record handed to the game. Data of 5 bytes or more loses its 4-byte
+   opening mark first; shorter data is passed as it is. Nothing is given while extra-data reading is off or the game
+   has supplied no area of its own for it. mwl_convFrmInfFromSFD calls it each time mwPlyGetCurFrm hands a picture to
+   the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_GetFrmUsrData (the same bytes as this function, under the donor's name)
@@ -47,7 +51,10 @@ void mwsffrm_SetPicUsrInf(MwsfdPly *ply, SfdFrameInfo *frm, MwsfdFrm *out) {
 }
 
 /* Works out a picture's number from its time: the time (in `tunit` parts of a second) times the picture rate (`fps`,
-   in thousandths of pictures a second). The sum is done in 64 bits so it cannot overflow.
+   in thousandths of pictures a second), divided by tunit times 1,000. The sum is done with numbers big enough (the
+   `long` type, 8 bytes) that the multiplying cannot run past their largest value. mwl_convFrmInfFromSFD uses it each
+   time mwPlyGetCurFrm hands a picture to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwply_MulDivMs, which does the same through UTY_MulDiv (the same bytes as this function, under the donor's name)

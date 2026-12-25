@@ -59,8 +59,11 @@ void dvci_conv_fname(const Char8* fname, Char8* path);
 Sint32 dvci_get_fstate(s8*, sceCdlFILE*);
 
 /* Opens a file on the game disc for reading. Where the file is on the disc comes from the table loaded ahead of time,
-   or from a search of the disc when the table does not have it. In: `fname`, the name; `rw`, must be 0 (read). Out:
-   the open-file record, or 0 on an error (reported).
+   or from a search of the disc when the table does not have it. The special name "DVD-ROM" opens the whole disc as one
+   file. In: `fname`, the name; `arg1`, not used; `rw`, must be 0 (read). Out: the open-file record, or 0 on an error
+   (reported). The file layer (cvFs) reaches it through the disc device's table of functions whenever the game opens a
+   file on the disc.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 5kHhM.c dvCiOpen
@@ -97,6 +100,8 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
             scePrintf(D_0021E810 /* "DVCI: File cache was not hit. \"%s\"\n" */, dvg_ci_fname);
         }
 
+        /* Note marks 0x8300 and 0x8301 in the disc reader's history (a list of recent steps kept for developers)
+           before and after the wait for the drive. */
         SRD_SetHistory(0x8300);
         sceCdSync(0);
         SRD_SetHistory(0x8301);
@@ -107,6 +112,7 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
             return NULL;
         }
 
+        /* `unk1`: 0 when the file was found by a search of the disc, 1 when the table had it. */
         dvg_ci->unk1 = 0;
     } else {
         dvg_ci->unk1 = 1;
@@ -124,7 +130,8 @@ DVG_CI dvCiOpen(Char8* fname, void* arg1, Sint32 rw) {
     dvg_ci->stat = 0;
     dvg_ci->srd = NULL;
 
-    /* A file whose size the table does not know is treated as endlessly long. */
+    /* The special name "DVD-ROM" (fstate 1) opens the whole disc as one file: its length in blocks is set to the
+       largest number, so a read never stops at an end. */
     if (fstate == 1) {
         dvg_ci->nsct = 0x7FFFFFFF;
     }

@@ -11,6 +11,8 @@ extern volatile int adxm_vsync_waiting;
 void adxm_SleepThread(void);
 
 /* Puts the game's main job to sleep until the next screen refresh wakes it.
+   The movie library's ADXM_WaitVsync (sfdlib.c) calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_SleepMainThrd

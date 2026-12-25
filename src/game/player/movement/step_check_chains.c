@@ -193,6 +193,7 @@ s32 Char_ChooseActionSteps0D0E(DrawObjFull *o) {
 
 /* The control check of step 0x19: its only check is an empty one, so it always answers 0. Name: worked out from what
    it does.
+   When it runs: once a frame while a character is in step 0x19 of action 1 (File 1's table D_006DDB30).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -229,6 +230,7 @@ s32 Char_CheckStep1AConfirm(DrawObjFull *o) {
 
 /* The control check of step 0x1D (what the step is is not known yet): at sub-step 0x14, pressing confirm (0x20) starts
    step 0x1E. Returns 1 when it did. Name: worked out from what it does.
+   When it runs: once a frame while a character is in step 0x1D of action 1 (both games' tables).
    Code note: the one-case switch gives the original's branch over the return.
 
    Games: Both games.
@@ -367,6 +369,7 @@ s32 Char_ChooseActionStopping(DrawObjFull *o) {
 /* The control check of steps 0xF, 0x10 and 0x34 (on a lift floor), for players only: the action button, zones and
    idle, then the lift's own buttons (Char_StepLiftZones). Returns 1 when one started an action. Name: worked out from
    what it does.
+   When it runs: once a frame while a character is in step 0xF, 0x10 or 0x34 of action 1 (both games' tables).
 
    Games: Both games.
    Versions: Japanese. */
@@ -724,6 +727,7 @@ s32 Char_CheckObstacleInStep3A(DrawObjFull *o) {
 /* Turns down or clears a request to walk as a pair (one holding up the other on its shoulder): the request is
    forgotten and who is kept as the one it was with (by network number). Online, a player first sends the refusal to
    who (request kind 2, update kind 8). Name: worked out from what it does.
+   When it runs: when a character turns down or drops a request to walk as a pair (Char_HandleJointRequest).
    Code note: the one-case switch stands for the original's `type == 0` test.
 
    Games: Both games.
@@ -761,6 +765,7 @@ s32 Char_TouchZonesAndAct(DrawObjFull *o) {
 
 /* With back held, goes back to backing away (step 9, sub-step 1). Returns 1 when it did. Name: worked out from what it
    does.
+   When it runs: from the check of the turning and backing-away steps (Char_ChooseActionTurningBackingAway).
 
    Games: Both games.
    Versions: Japanese. */
@@ -773,6 +778,7 @@ s32 Char_ResumeBackAway(DrawObjFull *o) {
 }
 
 /* With forward held, goes back to step 0xC at sub-step 1. Returns 1 when it did. Name: worked out from what it does.
+   When it runs: from the check of steps 0xD and 0xE (Char_ChooseActionSteps0D0E).
 
    Games: File 1 only.
    Versions: Japanese. */

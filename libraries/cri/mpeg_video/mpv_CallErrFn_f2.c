@@ -21,8 +21,10 @@ typedef MWERR_OBJ *MWERR;
 
 /* File 2's copy of mpv_CallErrFn: reports a fault of the movie decoder by storing its error number in the error record
    (the place that keeps the last fault) and, when the number is not 0, running the error function the game set
-   there, if any. Faults only show on the debug console. In: `mwerr`, the error record; `error_code`, the number (see
-   "error code" in libraries/README.md).
+   there, if any. Runs whenever the picture decoder records a fault (MPVERR_SetCode), while a movie plays. Faults
+   only show on the debug console. In: `mwerr`, the error record; `error_code`, the number (see "error code" in
+   libraries/README.md).
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME uwijn.c mpverr_SetCodeSub (the same bytes as this function, under the donor's name)

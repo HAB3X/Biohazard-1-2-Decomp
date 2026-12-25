@@ -4,9 +4,10 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* File 2's copy of SFAOAP_Init (File 1's is at 0x001660E8): the "Init" step of the movie player's sound output
-   (in other parts this step starts the part up). Here it does nothing and answers 0 (done). The movie player calls
-   it through the part's table of steps while a movie plays.
+/* File 2's copy of the "Init" step of the movie decoder's sound output stage (a stage: one part in the decoder's chain,
+   such as the file reader, the splitter, the picture decoder or the sound output). SFTRN_Init calls step 0 of every
+   stage once, when SFD_Init starts the movie library; this stage has nothing to do then. Out: always 0 (done).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)

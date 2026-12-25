@@ -31,8 +31,10 @@ Sint32 isEffectiveVer(SfhObj *sfh);
 
 void *memset(void *dst, int value, unsigned int size);
 
-/* Copies the comment text out of a movie file's header, with an ending zero byte added. In: the header reader's
-   record; memory for the text (65 bytes). Out: 1 when copied; 0 when the header is not a version this library reads.
+/* Copies the comment text out of a movie file's header, with an ending zero byte added. Nothing in the game calls it.
+   In: the header reader's record; memory for the text (65 bytes). Out: 1 when copied; 0 when the header is not a
+   version this library reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME gSKzg.c SFH_AnalyHdrComment

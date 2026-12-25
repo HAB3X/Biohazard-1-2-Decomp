@@ -35,6 +35,7 @@ NODE *alloc_node();
 /* Gives back an entry number: the number the engine hands out when a dictionary look-up finds an entry, so it can
    fetch the entry again later (see set_entid_tab). The engine runs it when a word found is not used. In: `id`, the
    number. Out: 3 (done).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241FE0
@@ -45,7 +46,8 @@ int dic_freeentid(int id) {
 
 /* Compares two readings (each a row of kana codes, one byte a kana), up to `n` kana or the end of the first. The
    dictionary keeps its entries in this order. Out: 0 when the same; below 0 when `a` sorts first; above 0 when `b`
-   does.
+   does. The engine uses it for every dictionary search and change.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002423A0
@@ -72,6 +74,7 @@ int ask_strncmp(u8 *a, u8 *b, int n) {
    pages of readings in order, and the index keeps the first four kana of each page's first reading (4 bytes an
    entry). The typed kana must go on past the part they share with the next page's first reading. In: `page`; `key`,
    the kana. Out: 1 when sure, 0 when more typing is needed.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242A80
@@ -81,7 +84,9 @@ int page_fix(int page, u8 *key) {
 
 /* Says how many characters of the typed kana are needed to tell them from the first reading of a dictionary page: the
    number they share, plus one more when the kana go on past that point (not when they end there); never more than 4.
-   In: `page`, the page; `key`, the typed kana. Out: the count.
+   In: `page`, the page; `key`, the typed kana. Out: the count. main_snssyn runs it while it searches the main
+   dictionary.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242AD0
@@ -99,7 +104,8 @@ int calc_pulen(int page, u8 *key) {
 }
 
 /* Counts how many kana two readings share at their start, looking at no more than `n`. In: `a`, `b`, the two readings;
-   `n`, the most to look at. Out: the count.
+   `n`, the most to look at. Out: the count. The dictionary searches use it to find the longest partial match.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242B40
@@ -122,6 +128,7 @@ int prefix(u8 *a, u8 *b, int n) {
    number (0 to 127); `b`, where to put its place within its page of the main dictionary; `c`, where to put its place
    in the short-term list (the words picked lately); `rt`, where to put its "recently used" value. Out: its page of the
    main dictionary, or -1 when the number is not in use.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00242FA0
@@ -143,6 +150,7 @@ int get_entid_tab(u64 id, int *b, int *c, int *rt) {
 
 /* Gives the highest "recently used" value among a list of entries found earlier, so a new choice can be given the next
    value up. In: `ids`, the entries' numbers; `n`, how many. Out: the highest value, 0 for none.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243010
@@ -167,6 +175,7 @@ int get_maxtime(u64 *ids, int n) {
 
 /* Sets the remembered "recently used" value of each entry in a list, after the player picks one of them. In: `ids`,
    the entries' numbers; `n`, how many; `rt`, the value. Out: always 0.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243080
@@ -187,6 +196,7 @@ int update_entid_rtime(u64 *ids, int n, int rt) {
 
 /* Lowers the count of users of an entry number by one; the number is free again when the count reaches 0. In: `id`,
    the number. Out: 0, or -1 when the number is not in use.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002430E0
@@ -196,7 +206,7 @@ int free_entid_tab(u32 id) {
     if (id >= 0x80) {
         return -1;
     }
-    e = &entid_tab[(s64)(int)id];   /* match: both casts are needed for the game's code */
+    e = &entid_tab[(s64)(int)id];   /* Code note: id is converted twice only to rebuild the game's exact bytes */
     if (e->cnt == 0) {
         return -1;
     }
@@ -205,8 +215,9 @@ int free_entid_tab(u32 id) {
 }
 
 /* Makes every remembered entry forget its place in one page of the short-term list, because that page is about to be
-   reused. In: `pg`, the page (0 to 7). A place number holds its page in the part above the low 12 bits (see
+   reused. In: `pg`, the page (0 to 7). A place number is its page times 4,096 plus its place in the page (see
    tmpoffset).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243140
@@ -222,6 +233,7 @@ void clear_entid_tmpall(int pg) {
 
 /* Makes every remembered entry forget one place in the short-term list, because the entry there has moved. In: `v`,
    the place number (see tmpoffset).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243190
@@ -238,6 +250,7 @@ void clear_entid_tmp(int v) {
 /* Picks which of the short-term list's 80 short lists (slots) a reading is kept in: one for each first kana (kana codes
    run from 0xA0 to 0xEF), slot 0 for anything else. Splitting the list this way keeps each search short. In: `key`,
    the reading. Out: the slot, 0 to 79.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243400
@@ -250,7 +263,9 @@ int hashfunc(u8 *key) {
 
 /* Looks for a reading in the short-term word list. The list is kept as chains of links: each link is a small record
    holding one entry and pointing to the next link. In: `key`, `len`, the reading; `found`, where to put its link, or
-   the link it would go in front of (0 at the end). Out: the pointer to change to put a new link at that place.
+   the link it would go in front of (0 at the end). Out: where in memory the link to change sits (the "pointer", a
+   stored memory place) when a new link goes at that place.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002434F0
@@ -281,7 +296,7 @@ NODE **srch_node(u8 *key, int len, NODE **found) {
     }
     *found = n;
     if (prev == 0) {
-        return &hash_tab[(u32)h];   /* match: the cast is needed for the game's code */
+        return &hash_tab[(u32)h];   /* Code note: the conversion only rebuilds the game's exact bytes */
     }
     return &prev->next;
 }
@@ -289,6 +304,7 @@ NODE **srch_node(u8 *key, int len, NODE **found) {
 /* Turns where an entry of the short-term list sits in memory into a short place number that stays right when the list
    is saved and read back: its page (0 to 7, each 1,024 bytes) times 4,096, plus its place within the page. In: `p`,
    the entry. Out: the place number.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243740
@@ -301,6 +317,7 @@ int tmpoffset(u8 *p) {
 
 /* Turns a place number made by tmpoffset (page times 4,096 plus the place in the page) back into where the entry sits
    in memory. In: `off`, the place number. Out: the entry.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243780
@@ -312,6 +329,7 @@ u8 *load_temp(int off) {
    bytes, 0x1400 bytes from the file's start. Then it puts every entry into the list's index (80 short lists, picked
    by each reading's first kana: see hashfunc). It runs when the typing engine starts. Out: 0, or -1 when the file
    cannot be read.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002437B0
@@ -340,7 +358,7 @@ int read_temp(void) {
         while (ELEN(p) != 0) {
             klen = p[2];
             if (klen != 0) {
-                /* match: each cast of klen is needed for the game's code. */
+                /* Code note: klen is converted each time only to rebuild the game's exact bytes. */
                 strncpy(key, p + 3, (int)klen);
                 key[(s16)klen] = 0;
                 link = srch_node(key, (int)klen, &nd);
@@ -362,8 +380,9 @@ int read_temp(void) {
 
 /* Works out how much room (in bytes) a new dictionary entry for a word needs. An entry is: three bytes that describe
    it (its size, then its reading's length), the reading, then for each word its grammar class, its "recently used"
-   value, a form byte when it has a form or its class is CLS_FIRST_WITH_FORM or above, and its text. In: `w`, the
+   value, a form byte when it has a form or its class is 0x2D (CLS_FIRST_WITH_FORM) or above, and its text. In: `w`, the
    word. Out: the size.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243980
@@ -381,6 +400,7 @@ int newwdlen(WD *w) {
 /* Works out how much room a word adds to a dictionary entry that already exists: the class, the "recently used" value,
    the form byte when needed and the text (newwdlen without the three describing bytes and the reading). In: `w`, the
    word. Out: the size.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002439F0
@@ -396,7 +416,8 @@ int updwdlen(WD *w) {
 }
 
 /* Writes a new dictionary entry holding one word. In: `r`, where to write; `len`, the entry's size; `w`, the word;
-   `rt`, its "recently used" value.
+   `rt`, its "recently used" value. dic_touroku and tmp_touroku run it when they add a word with a new reading.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
@@ -422,7 +443,9 @@ void set_record(u8 *r, int len, WD *w, int rt) {
 
 /* Adds a word to the end of a dictionary entry that already exists and writes the entry's new size. The entry has
    the same reading; the word is another kanji for it. In: `r`, the entry; `add`, how much room the word needs
-   (updwdlen); `w`, the word; `rt`, its "recently used" value.
+   (updwdlen); `w`, the word; `rt`, its "recently used" value. dic_touroku runs it when it adds a word to a reading
+   already in the user dictionary.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00243B20

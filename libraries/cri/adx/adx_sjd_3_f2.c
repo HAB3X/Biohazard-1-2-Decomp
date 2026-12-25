@@ -14,7 +14,9 @@
 #include "cri/adx_bahx.h"
 #include "cri/adx_bsc.h"
 
-/* Sets the pipe a sound decoder takes its packed data from, and tells the AHX and AC-3 parts about it too.
+/* Sets the pipe a sound decoder takes its packed data from (a pipe is CRI's holder for data on its way from one part
+   to another), and tells the AHX and AC-3 parts about it too. adxt_start_sj runs it when a sound player starts.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_SetInSj
@@ -24,7 +26,9 @@ void ADXSJD_SetInSj(ADXSJD sjd, SJ sj) {
     ADXB_SetAc3InSj(sjd->adxb, sj);
 }
 
-/* Gives the sampling rate of the sound a decoder is working on.
+/* Gives the sampling rate (sound values a second) of the sound a decoder is working on. The game asks it for a
+   sound's time and rate (ADXT_GetTime, ADXT_GetSfreq), and a sound player when its sound starts.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetSfreq
@@ -33,6 +37,7 @@ Sint32 ADXSJD_GetSfreq(ADXSJD sjd) {
 }
 
 /* Gives how many sound values of one channel a block of the decoder's sound holds.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_sjd.c ADXSJD_GetBlkSmpl

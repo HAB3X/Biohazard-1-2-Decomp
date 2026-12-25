@@ -4,10 +4,14 @@
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
    differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
    their code).
+   Sony's kernel library gives each of its parts a private copy of three helpers: kCopy (copies bytes), setup
+   (installs a routine as a system call, a numbered request to the console's built-in program) and Copy (makes system
+   call 0x5A). The symbol lists need one name each, so they carry Syphon Filter's decomp's numbers: this part's are the
+   fourth copies, kCopy_void_4, setup_void_4 and Copy_void_4.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define kCopy copy_bytes_forward_for_original_exec_argument_service
-#define setup SetSyscall_kernel_wrapper_candidate_0011D860
+#define kCopy kCopy_void_4
+#define setup setup_void_4
 
 #include "sdk/libkernl.h"
 #include "cri/string_2.h"
@@ -22,13 +26,19 @@ void _ExecOSD(int argc, char **argv);
 
 extern SyscallEntry SysEntry_exit;
 
-int Copy_kernel_wrapper_candidate_0011D820(void *dst, const void *src, int size);
+/* Sony's Copy (the fourth private copy): makes system call 0x5A, which runs kCopy below inside the built-in program
+   once SetArg's step 1 has installed it (SysEntry_exit holds 0x5A and kCopy). In and out as kCopy.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list (Copy, at the same place); the number is Syphon Filter's
+   decomp's. */
+int Copy_void_4(void *dst, const void *src, int size);
 
 
 /* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
-   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
-   Name: Sony's, from Capcom Fighting Evolution's symbol list.
-   Games: Both games; File 2 also has its own copy in libkernl_8_f2.c.
+   ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0. It runs
+   when SetArg calls Copy_void_4, before the game starts another program.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list (kCopy; the fourth private copy, see the file top).
+   How the games differ: File 2 also builds its own copy, in libkernl_8_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c kCopy
 int kCopy(unsigned char *dst, unsigned char *src, unsigned int size) {
@@ -39,6 +49,8 @@ int kCopy(unsigned char *dst, unsigned char *src, unsigned int size) {
     return 0;
 }
 
+/* Sony's setup (the fourth private copy): installs `handler` as system call `number`, through
+   the built-in program's own system call 0x74. */
 void setup(int number, void *handler);
 
 
@@ -61,17 +73,17 @@ char *SetArg(const char *filename, int argc, char **argv) {
     if (argc > EXEC_ARGC_MAX) argc = EXEC_ARGC_MAX;
     /* Step 3. The area starts with a list of addresses, then the texts. Write the name's address, then the name. */
     /* An address takes 4 bytes. */
-    Copy_kernel_wrapper_candidate_0011D820(slot, &data, 4);
+    Copy_void_4(slot, &data, 4);
     slot++;
     length = strlen(filename) + 1;
-    Copy_kernel_wrapper_candidate_0011D820(data, filename, length);
+    Copy_void_4(data, filename, length);
     data += length;
     /* Step 4. Do the same for each word. */
     for (i = 0; i < argc; i++) {
-        Copy_kernel_wrapper_candidate_0011D820(slot, &data, 4);
+        Copy_void_4(slot, &data, 4);
         slot++;
         length = strlen(argv[i]) + 1;
-        Copy_kernel_wrapper_candidate_0011D820(data, argv[i], length);
+        Copy_void_4(data, argv[i], length);
         data += length;
     }
     return strings;
@@ -125,7 +137,8 @@ void LoadExecPS2(const char *filename, int argc, char **argv) {
 
 /* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
    Name: Sony's, from Monster Hunter's symbol list.
-   Games: Both games; File 2 also has its own copy in libkernl_9_f2.c.
+   How the games differ: File 2 also builds its own copy, in libkernl_9_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c Exit
 void Exit(int status) {

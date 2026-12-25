@@ -68,6 +68,8 @@ PredictFilt *pflt_create(int nsmpl);
 void pflt_destroy(PredictFilt *entry);
 
 /* Sets how many sound values go in one block, and makes the two guess-and-difference workers again for that size.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetBlkSmpl

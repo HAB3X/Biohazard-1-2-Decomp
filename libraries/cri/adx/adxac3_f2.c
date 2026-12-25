@@ -12,7 +12,10 @@
 
 extern void (*adxb_ac3_setinsjfn)(void *ac3, SfdSj *sj);
 
-/* Tells an unpacker's AC-3 part which pipe its packed data comes from, when it has such a part.
+/* Tells an unpacker's AC-3 part which pipe its packed data comes from (a pipe is CRI's holder for data on its way from
+   one part to another), when it has such a part: unkBC, the unpacker's handle on its AC-3 part, is not empty.
+   ADXSJD_SetInSj runs it when a sound player starts.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_Ac3TermSupply (the same bytes as this function, under the donor's name)

@@ -22,8 +22,10 @@
 #include "cri/lsc.h"
 #include "cri/ps2rna.h"
 
-/* Takes the movie library's lock (sflib's critical section: while it is held, the library's other threads, the jobs
-   the program runs side by side, wait), by taking CRI's sound lock (ADXM_Lock).
+/* Takes the movie library's lock by taking CRI's sound lock (ADXM_Lock). While one job holds the lock, the library's
+   other jobs that run side by side wait, so two jobs never change the same data at once. The movie player takes it
+   around its picture and data queues (SFPLY_Stop, SFMPVF_AllocFrm and others).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutMode (the same bytes: a function that only calls another)
@@ -31,7 +33,9 @@ void SFLIB_LockCs(void)  {
     ADXM_Lock();
 }
 
-/* Always answers 0 in this version of the library.
+/* Would give a sound player's direct level (how loud the sound is without added effects); always answers 0 in this
+   version of the library. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 1 also has its own copy in adxt_1_ADXT_GetDrctLvl_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDrctLvl

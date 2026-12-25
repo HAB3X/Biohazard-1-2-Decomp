@@ -16,6 +16,8 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
 
 /* Takes a free file reader of the ordinary kind and sets it up. In: `fd`, an open file, or 0; `fofst`, `fsize`, the
    stretch; `sj`, the pipe. Out: the reader, or 0 when none is free.
+   ADXSTM_Create calls it (ADXT_Create makes one file reader for each sound player).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs

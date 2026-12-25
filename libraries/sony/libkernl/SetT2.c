@@ -10,6 +10,8 @@
 #include "sdk/libkernl/eekernel.h"
 #include "sdk/libkernl.h"
 #include "libc/string_3.h"
+/* Bits of the processor's status word (coprocessor 0 register 12): EIE, interruptions allowed; EXL and ERL, the
+   processor is handling an interruption or an error (its privileged state, where the counter chip may be written). */
 #define SR_EIE 0x10000
 #define SR_EXL 0x2
 #define SR_ERL 0x4
@@ -17,8 +19,11 @@
 void SetT2(unsigned int addr, unsigned int value);
 
 /* Writes one value to the console's counter chip (see InitTimer) with interruptions held off, so the write cannot be
-   broken into. It is written in assembly because the chip can only be written from the processor's privileged state.
+   broken into. It is written in assembly (the processor's own instructions, with mfc0/mtc0 reading and writing the
+   status word and eret leaving the privileged state) because the chip can only be written from the processor's
+   privileged state.
    In: `addr`, which of the chip's settings; `value`, what to write. Out: nothing.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c SetT2

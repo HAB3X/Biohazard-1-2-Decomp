@@ -70,9 +70,12 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the picture width and height of one picture track from a movie file's header. The two are packed into three
-   bytes, 12 bits each. In: the header reader's record; the track's number; where to put the width and the height.
-   Out: 1 when read; 0 when the header has no such track or it is not a picture track.
+/* Reads the picture width and height, in dots, of one picture track from a movie file's header. The two are packed into
+   three bytes, each as a binary number 12 digits long (so up to 4,095 dots). Runs as a movie starts, when the movie
+   decoder reads the picture track's details (sfhds_AnlyVideo). In: the header reader's record; the track's number;
+   where to put the width and the height. Out: 1 when read; 0 when the header has no such track or it is not a picture
+   track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME yt8IM.c SFH_AnlyElemPicSz

@@ -192,7 +192,13 @@ extern char D_0021C9D0[];
 extern char D_0021C9F0[];
 
 /* The first stage of decoding a sound: waits for enough data to arrive, then reads the sound's header. In: `adxt`, the
-   decoder.
+   decoder. The fn_ names below are the donor's; the #define lines at the top of this file give each its Outbreak
+   name: fn_800455B8 is ADXB_DecodeHeader (reads the header), fn_8004559C ADXB_GetFormat (gives the format number),
+   fn_80047464 ADXERR_CallErrFunc2 (reports an error), fn_800589BC SJ_SplitChunk (cuts a piece of data in two).
+   Format numbers: 2 SPSD, 4 AU, 10 and 11 AHX speech, 15 AC-3, 20 a format not named in this code.
+   Decoder states: 2 decoding, 4 failed. ADXSJD_ExecHndl runs it on each round of the sound library's work while a
+   sound starts.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_sjd.c fn_80041EF8 (the same bytes as this function, under the donor's name)

@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Asks how big a file is as a 64-bit number, with one extra value passed on to the device. Out: the size, 0 when the
-   device is not found or cannot say.
+/* Asks how big a file is, for files over 2 gigabytes (the size comes in two parts, as in cvFsGetFileSize64). In:
+   `path`, the file; `arg`, a value passed on to the device unchanged, whose use is not known yet. Out: the size in
+   bytes, 0 when the device is not found or cannot say. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeEx64
@@ -18,7 +20,7 @@ long long cvFsGetFileSizeEx64(const char *path, int arg) {
     long long size;
     int high;
 
-    /* @bug: looks the device up before getDevName has set devname. */
+    /* A mistake in CRI's code: looks the device up before getDevName has set devname. */
     vtbl = getDevice(devname);
     if (vtbl == 0) {
         return 0;

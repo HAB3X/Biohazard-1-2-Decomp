@@ -54,9 +54,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the number of channels (1 mono, 2 stereo) of one sound track from a movie file's header. In: the header
-   reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such
-   track or it is not a sound track.
+/* Reads the number of channels (1 mono, 2 stereo) of one sound track from a movie file's header. Runs as a movie
+   starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
+   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a sound
+   track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME K2NYI.c SFH_AnlyElemChNum

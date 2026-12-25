@@ -42,7 +42,9 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Stores the movie library's "pause at a handover point" setting.
+/* Stores the movie library's "pause border" setting, which mwSfdPause reads: with 1, pausing or unpausing a movie that
+   has sound first puts its decoding job to sleep. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 2uStw.c MWSFD_SetPauseBdr

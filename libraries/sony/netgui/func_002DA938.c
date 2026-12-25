@@ -7,9 +7,10 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/m2c.h"
 M2C_UNK sceNetcnfifInit();
-M2C_UNK sce_call_rpc(M2C_UNK *, M2C_UNK *, M2C_UNK);
 #include "sdk/libnetcnfif.h"
-extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
+M2C_UNK sce_call_rpc(sceSifClientData *, M2C_UNK *, M2C_UNK);
 extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
@@ -21,5 +22,5 @@ extern char buf[];        /* the request area (NetcnfifRequest) */
 // src: PES6 src/sdk/netcnfif/func_002DA938.c func_002DA938
 void sceNetcnfifFreeWorkarea(void) {
     sceNetcnfifInit();
-    sce_call_rpc(((void *)netcnfif_driver), ((void *)buf), NETCNFIF_REQ_FREE_WORKAREA);
+    sce_call_rpc(&netcnfif_driver, ((void *)buf), NETCNFIF_REQ_FREE_WORKAREA);
 }

@@ -9,7 +9,8 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Reads what a movie is: its tracks, picture size, rates.
+/* Reads what a movie is: its tracks, picture size and rates. mwPlyGetNumAudioCh and mwPlyGetNumVideoCh call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetMvInf

@@ -15,7 +15,11 @@ extern char adxf_ldptnw_work[8528];
 #define ADXF_LDPTNW_TMPBUF ((void *)((int)&adxf_ldptnw_work[144] & ~0x3F))
 
 /* Starts loading an AFS archive's table of contents in the layout with 32-bit lengths, without waiting, using the
-   library's shared work memory.
+   library's shared work memory. The game calls it at start-up for the NETBIO files (load_netbio_partitions), so their
+   tables are in the layout with 32-bit lengths. Its name and its work do not agree (File 2's ADXF_LoadPartitionNw loads
+   the usual layout) because the name was an early guess, given before CRI's own name for this code was known.
+   Name: an early guess from how the game calls it. Monster Hunter's symbol table names File 2's copy of this code
+   ADXF_LoadPartitionFmgLongNw (CRI's own name), which fits what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFmgLongNw (the same bytes as this function, under the donor's name)

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Registers the game's function for file-layer errors and a value handed to it; 0 takes it out.
+/* Registers the game's function for file-layer errors and a value handed to it; 0 takes it out. The sound library's
+   disc and developer's-computer set-ups (ADXPS2_SetupDvdFs, ADXPS2_SetupHostFs) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsEntryErrFunc

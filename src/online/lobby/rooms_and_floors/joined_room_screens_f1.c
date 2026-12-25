@@ -538,6 +538,7 @@ void select_preview_icon(s8 *w) {
 
 /* Switches the front end to its second screen 2 (the user search) and clears its four step bytes. Name: worked out from
    what it does.
+   Runs when the player picks the user search on the pop-up menu.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void reset_frontend_phases_and_set_mode_two(u8 *o) {
@@ -550,6 +551,7 @@ void reset_frontend_phases_and_set_mode_two(u8 *o) {
 
 /* Switches the front end to its second screen 1 (the member page) and clears its four step bytes. Name: worked out from
    what it does.
+   Runs when the player picks the member page on the pop-up menu.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void set_screen_page_1(u8 *o) {
@@ -560,10 +562,11 @@ void set_screen_page_1(u8 *o) {
     o[0x11] = 0;
 }
 
-/* A widget task: places the mark beside panel w[2] of the room's detail page (D_0023B7E8 gives each place, in pixels).
-   For panel 1 it is also the member list's scroll bar: 160 pixels tall in all, the thumb as long as the share of
+/* A widget task: places the mark beside panel w[2] of the room's detail page (D_0023B7E8 gives each place, in screen
+   dots). For panel 1 it is also the member list's scroll bar: 160 pixels tall in all, the thumb as long as the share of
    members shown (nine at a time, at least 2 pixels), placed by how far the list has scrolled. Name: worked out from
    what it does.
+   Runs every frame while the room's detail page is up.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void MemberMark_Place(u8 *w) {

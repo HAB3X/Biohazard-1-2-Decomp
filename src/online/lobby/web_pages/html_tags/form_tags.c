@@ -63,6 +63,7 @@ s32 finish_form_tag(u8 **cur, u8 *text) {
 
 /* tagAct_034: tagAct_ stands for web page, handle HTML tag.
    <INPUT ...>: ends the text before it and clears the field's attributes, ready for the ones that follow.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -75,6 +76,7 @@ s32 tagAct_034(u8 **cur, u8 *text) {
 
 /* tagAct_144: tagAct_ stands for web page, handle HTML tag.
    <INPUT SIZE=n>: the field's width in letters; 16 when n is 0.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -91,6 +93,7 @@ s32 tagAct_144(u8 **cur, u8 *text) {
 }
 
 /* <INPUT MAXLENGTH=n>: the most letters the field takes; 256 when n is missing, 0 or more than 256.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: worked out from what it does.
 
    match: n is cut to 16 bits again before the comparison.
@@ -130,6 +133,7 @@ void Option_tag_close_check(u8 *text) {
 }
 
 /* <OPTION>: ends the one before it and opens a new entry without a value.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -144,6 +148,7 @@ s32 start_option_tag(u8 **cur, u8 *text) {
 }
 
 /* <OPTION ...>: ends the one before it and opens a new entry, ready for its attributes.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -156,6 +161,7 @@ s32 start_option_with_attributes_tag(u8 **cur, u8 *text) {
 }
 
 /* <OPTION SELECTED>: marks the entry as the one the list starts on.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -167,6 +173,7 @@ s32 Html_AttrOptionSelected(u8 **cur, u8 *text) {
 
 /* tagAct_202: tagAct_ stands for web page, handle HTML tag.
    </OPTION>: the entry's text becomes an entry of the list.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -179,6 +186,7 @@ s32 tagAct_202(u8 **cur, u8 *text) {
 
 /* tagAct_203: tagAct_ stands for web page, handle HTML tag.
    <SELECT>: ends the text before it and starts a drop-down list without a name.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -192,6 +200,7 @@ s32 tagAct_203(u8 **cur, u8 *text) {
 
 /* tagAct_037: tagAct_ stands for web page, handle HTML tag.
    <SELECT ...>: ends the text before it and clears the list's attributes.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -204,6 +213,7 @@ s32 tagAct_037(u8 **cur, u8 *text) {
 
 /* tagAct_200: tagAct_ stands for web page, handle HTML tag.
    The ">" that ends <SELECT ...>: starts the drop-down list.
+   Runs when the browser reads the end of a <SELECT ...> tag; the player sees a drop-down list on the page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -214,6 +224,7 @@ s32 tagAct_200(void) {
 
 /* tagAct_201: tagAct_ stands for web page, handle HTML tag.
    </SELECT>: ends the last entry and the list.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -239,6 +250,7 @@ void reset_input_record(void) {
 
 /* tagAct_133: tagAct_ stands for web page, handle HTML tag.
    <FORM ...>: ends the line before the form and clears the form's attributes.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -250,6 +262,7 @@ s32 tagAct_133(u8 **cur, u8 *text) {
 
 /* tagAct_130: tagAct_ stands for web page, handle HTML tag.
    <FORM ACTION=...>: keeps the address the form is sent to.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -260,6 +273,7 @@ s32 tagAct_130(u8 **cur, u8 *text) {
 
 /* <FORM METHOD=...>: the form sends its fields by POST (inside the request, not in its address) when the value starts
    with POST.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -275,6 +289,7 @@ s32 read_form_method_attribute(u8 **cur, u8 *text) {
 
 /* tagAct_141: tagAct_ stands for web page, handle HTML tag.
    <INPUT TYPE=...>: looks the kind of field up in the table of 72 kinds (text, password, button, radio and so on).
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -288,6 +303,7 @@ s32 tagAct_141(u8 **cur, u8 *text) {
 
 /* tagAct_142: tagAct_ stands for web page, handle HTML tag.
    <INPUT NAME=...>: keeps the field's name, which is sent with its value.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -298,6 +314,7 @@ s32 tagAct_142(u8 **cur, u8 *text) {
 
 /* tagAct_1401: tagAct_ stands for web page, handle HTML tag.
    <INPUT SRC=...>: keeps the name of an image button's picture.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -308,6 +325,7 @@ s32 tagAct_1401(u8 **cur, u8 *text) {
 
 /* tagAct_1402: tagAct_ stands for web page, handle HTML tag.
    <INPUT WIDTH=...>: keeps an image button's width in dots.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -321,6 +339,7 @@ s32 tagAct_1402(u8 **cur, u8 *text) {
 
 /* tagAct_1403: tagAct_ stands for web page, handle HTML tag.
    <INPUT HEIGHT=...>: keeps an image button's height in dots.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -334,6 +353,7 @@ s32 tagAct_1403(u8 **cur, u8 *text) {
 
 /* tagAct_160: tagAct_ stands for web page, handle HTML tag.
    <OPTION VALUE=...>: keeps the value the entry sends.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -344,6 +364,7 @@ s32 tagAct_160(u8 **cur, u8 *text) {
 
 /* tagAct_150: tagAct_ stands for web page, handle HTML tag.
    <SELECT NAME=...>: keeps the drop-down list's name.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -353,6 +374,7 @@ s32 tagAct_150(u8 **cur, u8 *text) {
 }
 
 /* <INPUT VALUE=...>: keeps the field's starting value, with its entities (such as &amp;) turned into letters.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -363,6 +385,7 @@ s32 read_input_value_attribute(u8 **cur, u8 *text) {
 }
 
 /* <INPUT ALT=...>: keeps an image button's stand-in text, with its entities turned into letters.
+   Runs when the lobby's web browser reads that tag in a page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

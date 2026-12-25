@@ -15,7 +15,10 @@ enum {
 
 extern int mwsfsvr_mwidle_svr_id;
 
-/* Registers a function to run in idle time, and keeps the slot it was given.
+/* Hands CRI's job runner (SVM) a function to run in spare time (on a low-priority thread, whenever the game has nothing
+   else to do), and remembers the place in the runner's list it was given, so it can be taken off later. `obj` is a
+   value handed to the function each time. mwsflib_SetSvrFunc calls it when the movie library starts, before a movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryIdleFunc

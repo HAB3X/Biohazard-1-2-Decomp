@@ -7,8 +7,10 @@
 #define lseek func_001149D8
 
 /* The C library's "move in a file". Not supported through this route: always -1.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
+/* The src line says close: the donor's function of the same shape; Sony's name here is lseek. */
 // src: ICO sce/libkernl/glue.c close
 int lseek(int fd, int offset, int whence) {
     return -1;

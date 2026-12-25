@@ -24,8 +24,11 @@ extern volatile Timer utytmr_sub __asm__("D_00258670");
 extern volatile Timer *volatile utytmr_ptr __asm__("utytmr_main");
 extern volatile Uint32 *utytmr_t_count[] __asm__("D_00223210");
 
-/* Reads CRI's running clock: the console's 16-bit hardware counter, widened so it never wraps. Each time the counter
-   is seen to have gone back to the start, 65,536 is added. Out: the count; 0 when no counter is in use.
+/* Reads CRI's running clock: one of the console's hardware counters (chips that count up on their own at a fixed speed;
+   this one holds numbers up to 65,535), widened so it never wraps. Each time the counter is seen to have gone back to
+   the start, 65,536 is added. Out: the count; 0 when no counter is in use.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player times its work with it while a movie plays
+   (sfply_ExecOne, sfmpv_DecodeFrm).
    Games: Both games.
    Versions: Japanese. */
 // src: DECOMPME 3taxY.c UTY_GetTmr

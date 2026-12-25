@@ -8,7 +8,9 @@
 
 extern SfdPly *sfply_handles[8];
 
-/* Says whether there is nothing for the round to do for any decoder.
+/* Says whether there is nothing for the round to do for any of the 8 decoder places. Out: 1 when all are idle.
+   MWSFSVR_DecodeServer asks it at the end of each round, to say whether more work is waiting.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_IsSvrWait

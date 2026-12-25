@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Would shut the movie file readers down; there is nothing to do. Out: 0.
+/* The movie file reader's shut-down step. It has nothing to do. Out: always 0 (done). mwPlyFinishSfdFx calls it when
+   the movie library shuts down, after a movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_FinishStatic

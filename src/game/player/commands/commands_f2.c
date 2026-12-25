@@ -53,6 +53,7 @@ f32 Char_GetFloorDistance(ActorSaved *a, f32 *to);
 /* Whether player p can be what the NPC looks for: 2 no (not there, not shown, or status bits 0x1E0 set), 1 the NPC is
    held in a pair (status bit 0x8000000), 0 yes. Name: worked out from what it does.
 
+   When it runs: when an NPC looks for the player it wants (Npc_FindWantedTarget).
    How the games differ: File 1's pair bit is 0x80000.
 
    Games: File 2 only.
@@ -70,6 +71,7 @@ static s32 Npc_ClassifyTarget(Npc *n, DrawObjFull *p) {
 /* Says whether an NPC lives: 2 dead (status bit 0x40), 1 hurt (status bit 0x400, in action 3 or later; it also clears
    unkFCC), else 0. Name: worked out from what it does.
 
+   When it runs: once a frame from File 2's NPC commands and jobs (run_npc_commands_while_alive and others).
    How the games differ: File 1 tests bits 0x20 and 0x200.
 
    Games: File 2 only.

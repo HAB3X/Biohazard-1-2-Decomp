@@ -13,7 +13,9 @@ extern const char CRI_MW[];    /* "CRI-MW" */
 int SKG_Init(void);
 int SKG_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
-/* Gives the key used for scrambled sounds when the game set none: the one made from the text "CRI-MW". Out: 0.
+/* Gives the key used for scrambled sounds (sound stored mixed up as a guard against copying) when the game set no key
+   text: the one made from the text "CRI-MW". Out: 0. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_GetDefKey

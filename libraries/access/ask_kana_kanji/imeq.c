@@ -15,10 +15,12 @@ int setmean();
 int srch_ucode();
 int ask_jis2sjis();
 
-/* Sets how a run of display codes (the 16-bit numbers the typing screen draws from, see setmean) is drawn: plain,
+/* Sets how a run of display codes (the numbers from 0 to 0xFFFF that the typing screen draws from, see setmean) is
+   drawn, each time the candidate window or the converted line is redrawn: plain,
    converted, selected and so on. The drawing kind sits in the upper part of each code (0x1000 times the kind), so it
    is replaced there and the character below it is kept. In: `p`, `n`, the codes and how many; `kind`, the drawing
    kind (disp_kouho uses 7 for the chosen candidate, 0 for the others).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247440
@@ -35,6 +37,7 @@ void change_kind(u16 *p, int n, int kind) {
 /* Says how many columns a character takes on the typing screen: 1 for a half-width character (one of three ranges of
    two-byte codes the font draws narrow: 0x8000 to 0x80FF, 0x8500 to 0x85FF and 0x8600 to 0x869D), otherwise 2. In:
    `x`, the character's code. Out: 1 or 2.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247490
@@ -60,6 +63,7 @@ int shiftlen(int x) {
 /* Turns ordinary text (in the game's Shift-JIS code, where a Latin letter or half-width kana is one byte and a kanji
    two) into display codes of one drawing kind (see setmean), for the typing screen. In: `out`, where to write; `s`,
    the text; `kind`, the drawing kind. Out: how many codes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002474F0
@@ -85,6 +89,7 @@ int sstrtom(u16 *out, u8 *s, int kind) {
    gives its place in the row plus 0x80; a few others come from a table (srch_ucode). In: `x`, the character's JIS
    number. Out: the code, or 0 for a character that cannot be part of a reading: katakana, and the ordinary letters
    0x21 to 0x7E themselves.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002475D0
@@ -109,8 +114,10 @@ int to_ucode(int x) {
 
 /* Says whether a character is a full-width katakana (the angular kana, JIS row 0x25). In: `c`, its JIS number; `flag`,
    1 to count the long vowel mark (0x213C) as one too. Out: 1 when it is.
-   match: a note for programmers on spelling that only rebuilds the game's code this way. The function is written in
-   the old style, with the parameter types listed after the brackets, as is_jiskig's code needs.
+   The engine asks it when it sorts typed characters (ch_check, is_jiskig).
+   Code note: it is written in C's oldest style only so the code rebuilds the game's exact bytes; the game works the
+   same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247660
@@ -129,6 +136,7 @@ int flag;
 
 /* Says whether a character is a kanji: in the Japanese standard table (JIS) the kanji come after every other
    character, from number 0x3020 on. In: `c`, the JIS number. Out: 1 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002476B0
@@ -138,6 +146,7 @@ int is_jisknj(int c) {
 
 /* Says whether a character is a symbol or other sign: it comes before the kanji in the Japanese standard table (JIS
    0x2120 to 0x301F) and is not katakana. In: `x`, the JIS number. Out: 1 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002476C0
@@ -156,7 +165,8 @@ int is_jiskig(int x) {
    mark, then that mark + 1). In: `src`, `n`, the codes and how many; `dst`, where to write. Out: the text's length in
    bytes.
    @bug: a code whose width mark is even and not 0 (a second half with no first half before it) is never stepped
-   over, so the loop never ends.
+   over, so the step that walks the codes repeats for ever and the game hangs.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247710
@@ -207,8 +217,9 @@ int meantosjis(u16 *src, u8 *dst, int n) {
 /* Turns a two-byte character of the game's text (Shift-JIS) into its number in the Japanese standard table (JIS: a
    row and a cell, each 0x21 to 0x7E), the form the engine works in. It undoes ask_jis2sjis. In: `c`, the character.
    Out: the JIS number, or 0 when the second byte is not a proper one.
-   match: a note for programmers on spelling that only rebuilds the game's code this way. `c` is a 16-bit number and
-   is reused for the cell.
+   The engine runs it on text it is handed: a word to add (api_touroku), a kana typed straight in (add_kana_buf).
+   Code note: `c` is reused for the cell only so the code rebuilds the game's exact bytes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247830

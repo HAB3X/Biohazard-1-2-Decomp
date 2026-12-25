@@ -7,7 +7,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Gives a sound player's sound output.
+/* Gives a sound player's sound output: the record of the part that sends the unpacked sound on to the PlayStation 2's
+   sound chip. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetRna

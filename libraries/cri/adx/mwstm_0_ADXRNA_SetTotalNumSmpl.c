@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Would tell a sound output the sound's length; does nothing here.
+/* Would tell a sound output the sound's length; does nothing here. The sound server calls it when a sound's header has
+   been read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxrna.c ADXRNA_SetTotalNumSmpl

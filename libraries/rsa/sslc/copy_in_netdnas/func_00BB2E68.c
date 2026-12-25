@@ -4,6 +4,7 @@
    each full line. Returns -1 for bad input, 0 at the end of the data, 1 when more is expected; *outl is the number of
    bytes written. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
@@ -14,13 +15,16 @@
 
 #include "ssl/netdnas_sslc.h"
 
-/* class of each 7-bit character: its base64 value, or 0xE0 white space, 0xF0 line feed, 0xF1 carriage return,
-   0xF2 end ('-'), 0xFF not allowed; (value | 0x13) == 0xF3 picks out the four that are not data */
+/* What each character 0 to 127 is: its base-64 value; or 0xE0 a space, 0xF0 a line feed, 0xF1 a carriage return,
+   0xF2 the end mark '-', 0xFF not allowed. (value | 0x13) == 0xF3 is true for exactly those four marks. */
 extern unsigned char D_00756058[128];
 
-/* likely: EVP_DecodeUpdate (high; SSLeay's encode.c function over EVP_ENCODE_CTX) */
-/* Feeds base-64 text into a decoder that works line by line, skipping spaces and line ends and stopping at the "="
-   that ends the data. Out: 1 while more may follow, 0 at the end of the data, -1 on bad text.
+/* Feeds base-64 text into a decoder that works line by line, skipping spaces and line ends and stopping at the "=" that
+   ends the data. Out: 1 while more may follow; 0 at the end of the data, and also when a line fails to decode; -1 on
+   bad text or a line longer than 80 characters. SSL-C's EVP_DecodeUpdate: the disc check's list of names it shares with
+   the secure web program (netdnas.lib.txt) gives EVP_DecodeUpdate this address. That list already holds the name, so
+   the C keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2E68.c func_00BB2E68

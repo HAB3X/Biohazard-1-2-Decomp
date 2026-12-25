@@ -52,7 +52,9 @@ void m2vlib_InitObjTbl(void);
 
 void m2vlib_InitWork(int nobj, char *work, unsigned int size);
 
-/* Gives the MPEG-2 decoder's version text.
+/* Gives the MPEG-2 decoder's version text. The picture decoder reaches it through its hook table (filled by
+   mpv_InstallHooks).
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_GetVersionStr
@@ -60,12 +62,14 @@ char *M2V_GetVersionStr(void)  {
     return M2VLIB_version_str;
 }
 
-/* Starts the MPEG-2 decoder at start-up. It checks that numbers are stored in memory the way the library was built
-   for (the order of a number's bytes); if not, the game stops dead (it calls the address -1 for ever). Then it notes
-   the version text, clears the shared error record, starts the header reading, and lays out the decoder records. In:
-   `nobj`, how many decoders; `work`, the memory for them; `size`, its size in bytes.
-   match: the byte-order check is a do { } while (0) block; written as a plain if, the game's code comes out in
-   another order.
+/* Starts the MPEG-2 decoder. It checks that numbers are stored in memory the way the library was built for (the order
+   of a number's bytes); if not, the game freezes (it jumps to the address -1, an endless failure). Then it notes the
+   version text, clears the shared error record, starts the header reading, and lays out the decoder records. In:
+   `nobj`, how many decoders; `work`, the memory for them; `size`, its size in bytes. The picture decoder reaches it
+   through its hook table (filled by mpv_InstallHooks) when the movie library starts.
+   match: a note for programmers: the byte-order check is written inside a block that runs once (do { } while (0));
+   written as a plain if, the game's code comes out in another order.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Init
@@ -80,8 +84,9 @@ void m2v_Init(int nobj, char *work, unsigned int size)  {
 
 void m2vlib_InitObjTbl(void);
 
-/* Lays out the memory for the MPEG-2 decoder records: as many as fit, starting at an address that is a multiple of
-   64, all cleared. In: `nobj`, how many are wanted; `work`, the memory; `size`, its size in bytes.
+/* Lays out the memory for the MPEG-2 decoder records: as many as fit, starting at an address that is a multiple of 64,
+   all cleared. In: `nobj`, how many are wanted; `work`, the memory; `size`, its size in bytes. m2v_Init calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_InitWork
@@ -98,14 +103,18 @@ void m2vlib_InitWork(int nobj, char *work, unsigned int size)  {
 
 void m2vlib_InitPicAtr(M2vPicAtr *picatr);
 
-/* Would shut the MPEG-2 decoder down; there is nothing to do.
+/* Would shut the MPEG-2 decoder down; there is nothing to do. The picture decoder reaches it through its hook table
+   (filled by mpv_InstallHooks).
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_Finish
 void M2V_Finish(void)  {
 }
 
-/* Makes an MPEG-2 decoder. Out: the reader, set up and marked in use, or 0 when all are taken.
+/* Makes an MPEG-2 decoder. Out: the decoder, set up and marked in use, or 0 when all are taken. The picture decoder
+   reaches it through its hook table (filled by mpv_InstallHooks).
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_Create
@@ -123,7 +132,8 @@ M2vObj *m2vlib_SearchFreeHn(void);
 typedef struct M2vCondTbl { M2vCondFn fn[16]; } M2vCondTbl;
 
 /* Sets an MPEG-2 decoder up for use: copies the library's current settings into it, clears its header values and
-   picture details, and marks it in use.
+   picture details, and marks it in use. M2V_Create calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_InitHn
@@ -136,7 +146,9 @@ M2vObj *m2vlib_InitHn(M2vObj *hn)  {
 }
 
 /* Gives an MPEG-2 decoder record back, free for the next movie. A record that is not a decoder in use is reported, as
-   CRI's error 0xFF030201.
+   CRI's error 0xFF030201. The picture decoder reaches it through its hook table (filled by mpv_InstallHooks) when a
+   movie ends.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_Destroy
@@ -148,20 +160,23 @@ void m2v_Destroy(M2vObj *hn)  {
     hn->stat = M2V_STAT_FREE;
 }
 
-/* Does nothing. It is the decoder's empty "macroblock" function (MbCb: macroblock callback), the one used when the
-   game gives none: the decoder can call a function after each macroblock (16 by 16 dots) of a picture.
+/* Does nothing. It is the decoder's empty "macroblock" function (MbCb: macroblock callback), the one used when the game
+   gives none: the decoder can call a function after each macroblock (16 by 16 dots) of a picture. The picture decoder
+   reaches it through its hook table (filled by mpv_InstallHooks).
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_MbCbFn
 void M2V_MbCbFn(void)  {
 }
 
-/* Sets one of a movie decoder's numbered hooks: functions the decoder runs at set moments while it unpacks a picture
-   (a picture is the movie's frame). With no decoder given, the hook is changed for the library and every decoder in
-   use. The movie player runs it while it sets up a movie. In: `hn`, the decoder's record, or 0; `no`, which hook (0
-   to 15); `fn`, the function, or 0 for none. Hook 8, run after each macroblock of a picture, gets mpvhook_MbCbFn
-   (which passes the call on to the decoder's own empty one) when 0 is given. A record that is not a decoder in use
-   is reported, as CRI's error 0xFF030202.
+/* Sets one of a movie decoder's numbered hooks: functions the decoder runs at set moments while it unpacks a picture (a
+   picture is the movie's frame). With no decoder given, the hook is changed for the library and every decoder in use.
+   The movie player runs it while it sets up a movie. In: `hn`, the decoder's record, or 0; `no`, which hook (0 to 15);
+   `fn`, the function, or 0 for none. Hook 8, run after each macroblock of a picture, gets mpvhook_MbCbFn (which passes
+   the call on to the decoder's own empty one) when 0 is given. A record that is not a decoder in use is reported, as
+   CRI's error 0xFF030202. The picture decoder reaches it through its hook table (filled by mpv_InstallHooks).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2v_SetCond
@@ -186,8 +201,9 @@ void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn)  {
 
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
-/* Checks that a record is an MPEG-2 decoder in use (state 2). It also keeps the record in m2vlib_m2vobj, the
-   decoder last checked. Out: 0 when it is, -1 when not.
+/* Checks that a record is an MPEG-2 decoder in use (state 2). It also keeps the record in m2vlib_m2vobj, the decoder
+   last checked. Out: 0 when it is, -1 when not. Every MPEG-2 decoder function that is given a record checks it first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2VLIB_CheckHn
@@ -200,9 +216,11 @@ int M2VLIB_CheckHn(M2vObj *hn)  {
 }
 
 /* Puts a picture details record (M2vPicAtr, what the decoder tells the movie player about each picture) back to its
-   starting values: everything 0, apart from four that start at 3, 1, 1 and 1. By include/cri/m2v_ob.h's layout
-   those are: whole-frame pictures (picture_structure 3), the 4:2:0 colour layout (chroma_format 1), "stored whole,
-   not in halves" (progressive_frame 1), and the colour parts' place (rsv[1] 1). The record is set word by word.
+   starting values: everything 0, apart from four that start at 3, 1, 1 and 1. By include/cri/m2v_ob.h's layout those
+   are: whole-frame pictures (picture_structure 3), the 4:2:0 colour layout (chroma_format 1: one colour sample for each
+   2 by 2 square of dots), "stored whole, not in halves" (progressive_frame 1), and the colour parts' place (rsv[1] 1).
+   The record is set one 4-byte number at a time. m2v_Init and m2vlib_InitHn call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void m2vlib_InitPicAtr(M2vPicAtr *picatr) {

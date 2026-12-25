@@ -6,8 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Registers two functions of the game's to run before and after each round of all the movie players, each with a
-   value handed to it.
+/* Stores two of the game's functions, to run before (`preFn`) and after (`postFn`) each round over all the movie
+   players, each with a value handed to it. No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFD_SetCbDecSvr

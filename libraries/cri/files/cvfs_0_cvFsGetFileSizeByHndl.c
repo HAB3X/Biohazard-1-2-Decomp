@@ -8,8 +8,9 @@
 
 extern char cvFsGetFileSizeByHndl_1_illegal_file_handle[];
 
-/* Asks how big an open file is. Out: the size; -1 without a record (reported); 0x7FFFFFFF, the largest number, when
-   the device cannot say.
+/* Asks how big an open file is. Out: the size; -1 without a record (reported); 0x7FFFFFFF, the largest number, when the
+   device cannot say. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFileSizeByHndl

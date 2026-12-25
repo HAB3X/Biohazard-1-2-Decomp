@@ -12,7 +12,8 @@
 
 /* Finds where the next picture, group of pictures, main header or end marker starts in a block of movie data. In:
    `buf`, the block; `ofst`, where to put the offset (the block's length when there is none). Out: 0 when found; error
-   0xFF030305 when not; 0xFF03020A for a record that is not a valid decoder.
+   0xFF030305 when not; 0xFF03020A for a record that is not a valid decoder. Nothing in the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrm
@@ -27,6 +28,8 @@ int MPV_SkipFrm(MpvHn *mpv, SfdSjChunk *buf, int *ofst) {
     }
     data = buf->data;
     len = buf->len;
+    /* 0xCC is the four kinds wanted added together (see MPV_CheckDelim): 128 the end marker, 64 the main header, 8 a
+       group of pictures, 4 a picture. */
     hit = MPV_SearchDelim(data, len, 0xCC);
     code = 0xFF030305;
     if (hit == 0) {

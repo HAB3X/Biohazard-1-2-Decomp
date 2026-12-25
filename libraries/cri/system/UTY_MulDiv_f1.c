@@ -8,8 +8,11 @@
 typedef int Sint32;
 typedef long int Sint64;
 
-/* Works out value times factor divided by divident, with the fraction dropped; the product is held in 64 bits so it
-   cannot overflow. Dividing by 0 gives the largest or the smallest number there is, by the sign the answer would have.
+/* Works out `value` times `factor` divided by `divident` (the code's spelling of "divisor"), with the fraction dropped.
+   The product is kept in a number with room for 19 digits, so it cannot grow too big before the division. Dividing by 0
+   gives the largest or the smallest number there is, by the sign the answer would have.
+   Name: CRI's, from Monster Hunter's symbol list. The movie library uses it while a movie plays, to change times from
+   one unit to another.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME Cuit8.c UTY_MulDiv

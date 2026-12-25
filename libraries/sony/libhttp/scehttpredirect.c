@@ -8,8 +8,10 @@
 
 /* Points a connection at a new address, for following a server's "this page has moved" answer. It also marks the
    connection so the next request asks for a fresh copy (see prepare_headers). In: `conn`; `uri`, the new address;
-   `flag`, which of two address settings to change (3 when 0, 4 otherwise; likely: the page's address and the proxy's).
-   Out: 0, or -1 on failure.
+   `flag`, which address to change: 0 the page's own (sceHTTPSetOption's setting 3, SCE_HTTP_OPT_URI), anything else
+   the proxy's (setting 4, SCE_HTTP_OPT_PROXY; a proxy is a go-between server). Out: 0, or -1 on failure. Nothing in
+   the game's C calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPSetRedirection
@@ -20,7 +22,9 @@ int sceHTTPSetRedirection(struct sceHTTPClient *conn, struct sceHTTPParsedURI *u
     int result;
 
     if (conn == 0 || uri == 0) {
-        HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);  /* @bug: conn may be NULL here */
+        /* @bug (a mistake in Sony's code, kept because the game has it): when conn is 0 (no connection), this still
+           writes the error into it, which writes to memory address 0. */
+        HTTP_SET_ERROR(conn, SCE_HTTP_ERR_INVALID);
         return -1;
     }
     option_id = flag ? 4 : 3;

@@ -10,7 +10,9 @@
 
 void MWSFD_Free(MwsfdPly *ply, void *ptr);
 
-/* Gives back every block of memory a movie player has taken, the last one first.
+/* Gives back every block of memory a movie player has taken, the last one first. mwSfdDestroy calls it when the game
+   removes a movie player; the set-up steps call it when making a player fails partway.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_AllFree

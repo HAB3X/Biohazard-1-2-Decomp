@@ -13,7 +13,8 @@ M2C_UNK func_001C7F58__as_strcpy(void *, s32);
 extern s32 sceNetcnfifInit(void);
 M2C_UNK sce_call_rpc(M2C_UNK *, M2C_UNK *, M2C_UNK);
 extern char _f_no_decode[];
-extern char netcnfif_driver[];
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver;
 extern char buf[];
 
 
@@ -42,5 +43,5 @@ void sceNetcnfifEditEntry(s32 fname, s32 type, s32 name, s32 newName) {
     newNamePtr = &newName;
     func_001C7F58__as_strcpy(((void *)request) - -0x210, *newNamePtr);
     *((s32 *)(((s8 *)((void *)buf)) + 4)) = (s32)(*((s32 *)_f_no_decode));
-    sce_call_rpc((void *)netcnfif_driver, (void *)request, NETCNFIF_REQ_EDIT_ENTRY);
+    sce_call_rpc(&netcnfif_driver, (void *)request, NETCNFIF_REQ_EDIT_ENTRY);
 }

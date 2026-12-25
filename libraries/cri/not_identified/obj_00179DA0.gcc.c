@@ -5,8 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Stores a switch at byte 100 of a picture-conversion worker's record: whether interlaced half-pictures are handled
-   separately.
+/* Stores a switch at byte 100 of a picture-conversion worker's record: whether the two half-pictures of a TV picture
+   are handled one at a time (a TV draws every other line first, then the lines between: two "fields"). Runs when the
+   movie player sets it (MWSFD_SetSplitField).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -15,7 +16,8 @@ void SFX_SetSplitField(char *sfx, int sw) {
     *(int *)(sfx + 100) = sw;
 }
 
-/* Gives the switch at byte 100 of a picture-conversion worker's record.
+/* Gives the "half-pictures one at a time" switch kept at byte 100 of a picture-conversion worker's record (see
+   SFX_SetSplitField). Runs when the movie player asks for it (MWSFD_GetSplitField).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

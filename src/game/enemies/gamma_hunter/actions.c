@@ -323,7 +323,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
    How the games differ: File 2 has its own, not turned into C yet.
 
    Where it sits: action 2 (GammaHunter_Attack), step 2 in File 1, and row 2 of D_00718440, step 2 in File 2.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void GammaHunter_StepSwallowPull(Thing *t) {

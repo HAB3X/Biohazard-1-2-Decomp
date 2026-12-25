@@ -94,7 +94,7 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | `Char_StepDead` | Dead action, step 4: the character is dead and its animation simply plays on |
 | `Char_StepCryAndPlayMotion` | A step in which the character cries out, plays one set animation and goes on to step 0x81 of the normal action |
 | `Actor_StepHitTurnAway` | Hurt step: hit by another person, the character turns its back to them and flinches |
-| `Actor_StepHitThenDie` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Actor_StepHitThenDie` | Hurt step: hit by another person, the character reels and dies |
 | `Actor_StepHitByOwner` | Hurt step: the character reacts to the second person named in its hit record (the hitter's "owner"), then stands up again |
 | `Actor_StepHitThenDieB` | Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table (D_006D6EB0) |
 

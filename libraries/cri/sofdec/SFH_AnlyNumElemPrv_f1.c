@@ -17,13 +17,17 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads how many tracks of other data the movie has from a movie file's header. In: the header reader's record;
-   where to put the answer. Out: 1 when read; 0 when the header is not a version this library reads.
+/* Reads how many tracks of private data the movie has from a movie file's header (private data is extra data a movie
+   can carry besides its pictures and sound). Runs as a movie starts, when the movie decoder reads the movie file's
+   header (SFHDS_ProcessHdr). In: the header reader's record; where to put the answer. Out: 1 when read; 0 when the
+   header is not a version this library reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME TUmVg.c SFH_AnlyNumElemPrv
 Bool SFH_AnlyNumElemPrv(SfhObj* sfh, Sint32* num_elem_prv) {
     Bool is_ok;
+    /* The values this reads start 176 bytes into the movie file's header (0xB0); this value is 3 bytes further on. */
     void* data = sfh->header_data + 0xB0;
     is_ok = isEffectiveVer(sfh);
     if (is_ok) {

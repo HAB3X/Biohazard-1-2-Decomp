@@ -5,10 +5,11 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Going by its name, in CRI's full colour-conversion library (CFT) CFT_Ycc420plnToA256V makes a see-through (alpha)
-   picture, in 256 levels, from a movie picture stored as planes. It is empty in this version of the library, so a call
-   to it does nothing: sfxcnv_CnvAlphFulYcc420plnToArgb8888 calls it when no colour table is given, and nothing changes.
-   The name comes from Monster Hunter's symbol list (MH1), which has the same functions in the same order.
+/* Would make a see-through (alpha) picture, with 256 levels of see-through, from a movie picture stored as "planes"
+   (all the brightness values together, then the colour values), going by its name in CRI's full colour-conversion
+   library (CFT). It is empty in this version of the library, so a call to it does nothing: the movie's picture
+   converter calls it (sfxcnv_CnvAlphFulYcc420plnToArgb8888) when no colour table is given, and nothing changes.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x001BDC50 (DMC3 src/lib/cri/adx/obj_00147270.gcc.c has the same empty body under its own name)

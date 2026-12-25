@@ -7,7 +7,8 @@
 
 int MWSFSVR_DecodeServer(void *obj);
 
-/* Runs the movie library's round once.
+/* Runs the movie library's round over all players once (MWSFSVR_DecodeServer). No code in either game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_Exec

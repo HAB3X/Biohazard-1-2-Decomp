@@ -33,6 +33,8 @@ void SJMEM_GetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, SJCK* ck);
 /* Takes the next stretch of data out of a fixed-memory pipe. A pipe has two lines: line 1 is data waiting to be used,
    line 0 is free room; this kind of pipe never has free room. In: `sjmem`, the pipe; `id`, the line; `nbyte`, the most
    wanted; `ck`, where to put the stretch's address and length. An unknown line is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. Pipe code reaches it through the pipe's table of functions (no code
+   calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetChunk

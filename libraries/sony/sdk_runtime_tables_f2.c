@@ -268,8 +268,8 @@ extern unsigned int adxt_time_mode[];
 extern unsigned int ahxsetextfunc[];
 extern unsigned int ahxtermsupplyfunc[];
 extern unsigned int cb_semid[];
-extern unsigned char copy_bytes_forward_for_original_exec_argument_service[];
-extern unsigned char copy_whole_words_for_kernel_syscall_table_discovery[];
+extern unsigned char kCopy_void_4[];
+extern unsigned char kCopy_void_2[];
 extern unsigned int cvfs_errobj[];
 extern unsigned int dat_00487080[];
 extern unsigned int dat_00487808[];
@@ -1141,7 +1141,7 @@ unsigned int _SyscallEntry[2] = { 0 };
 
 unsigned int SysEntry_initsys[4] = {
     0x00000083U, (unsigned int)kFindAddress, 0x0000005AU,
-    (unsigned int)copy_whole_words_for_kernel_syscall_table_discovery,
+    (unsigned int)kCopy_void_2,
 };
 
 unsigned int __sce_sema_id[2] = { 0 };
@@ -1151,7 +1151,7 @@ unsigned int dat_00487080[6] = {
 };
 
 unsigned int SysEntry_exit[2] = {
-    0x0000005AU, (unsigned int)copy_bytes_forward_for_original_exec_argument_service,
+    0x0000005AU, (unsigned int)kCopy_void_4,
 };
 
 unsigned int dat_00487808[16] = {

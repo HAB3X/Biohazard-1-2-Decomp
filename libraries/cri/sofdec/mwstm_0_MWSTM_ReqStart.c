@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Asks a movie file reader to start reading.
+/* Asks a movie file reader to start reading. Out: what the ADX disc reader answers, which in this version is always 1.
+   mwsfsvr_StartStream calls it when a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_ReqStart

@@ -23,8 +23,10 @@ s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
 
    What the player sees: when David (character 4) carries both items, some pairs combine his own way, with his tape
    (Item_FindTapeCombine). Every other pair is looked up in a's rows of the combination list.
+   When it runs: whenever File 2 checks or makes a combination (Item_Combine, ItemSlot_CombinePair and the like).
    In: a and b, the two item slots; arg, where the answer's extra number goes (usually the item the result becomes).
    Out: the combination kind, or 0 when they do not combine.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

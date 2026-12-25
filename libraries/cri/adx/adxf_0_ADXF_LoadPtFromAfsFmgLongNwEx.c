@@ -11,6 +11,8 @@ int adxf_LoadPtBothNw(int ptid, int afsid, int flid, const char *fname, void *di
 
 /* Starts loading the table of contents of an archive inside another archive, in the layout with 32-bit lengths, with
    work memory the caller supplies.
+   ADXF_LoadPartitionFromAfsFmgLongNw passes its work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPtFromAfsFmgLongNwEx

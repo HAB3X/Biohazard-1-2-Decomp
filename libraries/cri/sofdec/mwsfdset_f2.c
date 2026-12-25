@@ -7,7 +7,9 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 
-/* Reads one numbered setting of a movie player's decoder; with no player, the library-wide default.
+/* Reads one numbered setting of a movie player's decoder into `out`; with no player (0), the library-wide default.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdset.c fn_12_3A3CC (the same bytes as this function, under the donor's name)

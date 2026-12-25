@@ -12,12 +12,14 @@ extern char D_00222068[];
 
 /* Switches end-to-end joining on or off: with it on, the decoder treats the next file's data as carrying straight on
    from the present one. Switching off after it was on is noted, so the player knows the present file is the last. An
-   invalid player is reported as an error.
+   invalid player is reported as an error. mwPlyStartSeamless switches it on when a movie starts; mwPlyReleaseSeamless
+   and mwSfdStop switch it off.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyLinkStm
 void mwPlyLinkStm(void *hn, int sw) {
-    /* match: typed only after the check; as a typed parameter the switch byte stays in a register past linkPrev. */
+    /* match: the player is given its type only after the check; only so do the bytes match. */
     MwsfdPly *ply;
     void *sfd;
 

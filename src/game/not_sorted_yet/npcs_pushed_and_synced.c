@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > npcs_pushed_and_synced.c */
-/* The room's NPCs (survivors and such): 0x1170-byte objects from the pool gNpcPool, placed
-   from the 64 NPC records gNpcRecords. */
+/* The room's NPCs (survivors and such): an NPC being pushed, what an NPC is doing sent to the other players once a
+   second, and which side a direction lies on.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,13 +19,15 @@
 #include "game_player_decls.h"
 #include "enums/actor_type.h"
 
-/* The NPCs' update: by state, then the common parts. */
-
 void Char_SetUpPush(Person *n);
 
-/* An NPC being pushed (0xD80 a frame for 0xD90 frames, ending at 0xD74): 2 while it lasts, 1
-   on its last frame, 0 when there's none (or it can't be pushed now, which cancels it).
-   Both games. */
+/* Moves an NPC that another player is pushing, in online play only: each frame it moves by the push step (pushStep,
+   game units a frame) for pushTime frames, walls not stopping it, and on the last frame it lands at the push's end.
+   Answers 2 while the push lasts, 1 on its last frame, and 0 when there is none, or when this machine runs the NPC
+   or move flag 0x4000 is set (which cancels it). Npcs_RunFrame calls it every frame for each NPC.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 Npc_StepBeingPushed(Npc *n) {
     f32 *vy;
     f32 *vz;
@@ -66,9 +70,15 @@ s32 Npc_StepBeingPushed(Npc *n) {
     return 1;
 }
 
-/* Every 30 (2-frame) ticks, in its kind's slot: the NPC's idle Npc_SendActionToOthers requests (3 in the
-   slot 15 later; 5 when 0xBA0 has 0x80000, else 7 in action 1 and 0 in most of action 2).
-   Both games. */
+/* Online, tells the other players' machines what an NPC is doing, once a second, each NPC in its own frame of the
+   second (by its number): action request 3 half a second later in the second; request 5 while a status bit is set,
+   else 7 in most steps of action 1 and 0 in most steps of action 2. The NPC updates call it every frame
+   (Npc26_Update, Npc65_Update, Npc67_Update and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: the status bit is 0x80000 in File 1 and 0x8000000 in File 2; File 2 leaves out steps 12 to
+   14 of action 1.
+   Games: Both games.
+   Versions: Japanese. */
 void send_periodic_actions_to_others(Npc *n) {
     s32 f = gGameTimeF[0] >> 1;
     u8 k = n->kind;
@@ -126,9 +136,12 @@ void send_periodic_actions_to_others(Npc *n) {
     }
 }
 
-/* Where the direction ang lies from o's heading: 3 within w either side, 1 behind-left (from
-   0xA000), 2 right (below 0x6000), 0x15 straight behind.
-   Both games. */
+/* Tells where direction ang lies from a character's heading (0x10000 a full turn): 3 within w either side, 1 behind
+   on one side (from 0xA000), 2 on the other side (below 0x6000), 0x15 straight behind. The NPC ways that turn the
+   character (Npc_WayTurnToFacing, Npc_WayTurnThenRun) ask it to pick a turn.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 Npc_ClassifyTargetYaw(DrawObjFull *o, s16 ang, s16 w) {
     u16 d = ang - o->rot[1];
 

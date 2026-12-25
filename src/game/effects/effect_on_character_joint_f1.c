@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > effects > effect_on_character_joint_f1.c */
-/* Effects: the one that follows a joint of a character while it is inside certain sound areas. */
+/* Effects (File 1): an effect that follows a player's joint while they stand in certain room sound areas.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "effect.h"
@@ -13,10 +15,13 @@
 u16 RoomSound_FindAtPoint(f32 *p);
 void Effect_UpdateStandard(Obj250L *e);
 
-/* Runs effect e while the current room's flag is set and its character stands in a sound area of one of two kinds:
-   puts it on one of three joints, lifted by a height for that character, and then updates it as the standard
-   sampled effect.
-   File 1 only. */
+/* The every-frame update of an effect that follows a player (Effect_SpawnPlayerFollowers starts it): it runs only
+   while the current room's extended flag is set and the player stands in a room sound area of kind 0x43 or 0x44. It
+   sits on one of three joints (0x15, 0xD or 0x11, by the effect's kind), lifted by a height for that character
+   (D_006D5720), and then updates as the standard effect.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateOnCharacterJoint(Obj250L *e) {
     f32 t[4];
     u32 *p;

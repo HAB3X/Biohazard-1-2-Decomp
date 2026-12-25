@@ -10,6 +10,8 @@
 #include "rcom/bn_me.h"
 
 /* Frees a power-sum working record, through its method's own function.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The key clean-up functions
+   (pk_rsa_sslc_cleanup, pk_dh_sslc_cleanup) call it when the online code is done with a key.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_me_ctx.c BN_ME_CTX_free

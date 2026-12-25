@@ -32,7 +32,10 @@ typedef ADXSJD_OBJ *ADXSJD;
 void ADXB_SetAhxInSj(ADXB adxb, SJ sj);
 void ADXB_SetAc3InSj(ADXB adxb, SJ sj);
 
-/* Sets the pipe a sound decoder takes its packed data from, and tells the AHX and AC-3 parts about it too.
+/* Sets the pipe a sound decoder takes its packed data from (a pipe is CRI's holder for data on its way from one part
+   to another), and tells the AHX and AC-3 parts about it too. unk8, the decoder's own note of its pipe, keeps it.
+   adxt_start_sj runs it when a sound player starts.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Pt3cn.c ADXSJD_SetInSj

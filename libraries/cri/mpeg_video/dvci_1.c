@@ -9,7 +9,9 @@ extern char MPSLIB_version_str[];
 
 // src: DW4 src/cri/dvci.c dvCiGetRootDir
 
-/* Gives the version text of the part of the library that splits a movie file into its streams.
+/* Gives the version text of the part of the library that splits a movie file into its streams (the separate runs of
+   picture data and sound data mixed in one file). MPS_Init notes it when that part starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 char *MPS_GetVersionStr(void) {

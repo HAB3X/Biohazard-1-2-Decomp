@@ -16,8 +16,9 @@ void SFTIM_IsExecTime(SfdPly *hn, int time, int unit, int *decision, int delay);
 void sftim_IsTakeOffExecTime(SfdPly *hn, int time, int unit, int *decision);
 void sftim_IsGrExecTime(SfdPly *hn, int *decision, float t, float ref);
 
-/* Says whether the count of refreshes since the first picture should run: it has been started, and the movie has
-   been asked to play.
+/* Says whether the movie's count of screen refreshes (the TV redraws the picture 60 times a second) should go up: yes
+   once the count has been started and the movie has been asked to play.
+   Name: from Digimon World 4's decomp. Runs on every screen refresh while a movie is open (sftim_CntupHnVbIn).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_IsVbinStIncre
@@ -29,6 +30,7 @@ int sftim_IsVbinStIncre(SfdPly *hn, SfdTim *tim) {
 }
 
 /* Says whether the movie's time has stood still for more seconds than a setting allows (0 switches the check off).
+   Name: CRI's, from Monster Hunter's symbol list. SFTIM_IsStagnant asks it while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_IsAudioStagnant
@@ -47,8 +49,10 @@ int sftim_IsAudioStagnant(SfdPly *hn) {
     return threshold < pos / rate;
 }
 
-/* Reads the clock source the movie is set to follow (none, the screen refresh, the sound, and so on), with the
-   library's lock held. With no source, the movie has no time.
+/* Reads the clock the movie is set to follow (none, the screen refresh, the sound, and so on): each kind has its own
+   reading function, picked by the movie's setting 15. It holds the library's lock (which stops two parts of the program
+   changing the movie at once) while it reads. With no reading function, the movie has no time.
+   Name: CRI's, from Monster Hunter's symbol list. Every reading of a movie's time comes here while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_GetNowTime
@@ -70,6 +74,8 @@ int SFTIM_GetNowTime(SfdPly *hn, int *time, int *unit) {
 }
 
 /* The clock source that follows the screen refresh: the count of refreshes since the movie started. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list. The library picks it from its list of clock readers (clock kind 1,
+   put there by SFTIM_InitHn); no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeVsync
@@ -85,8 +91,9 @@ int sftim_GetTimeVsync(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* Registers a function of the game's that decides whether a picture is skipped. Out: 0. An invalid decoder record is
-   an error.
+/* Registers a function of the game's that decides whether a picture is skipped. Out: 0. If the movie's record (the
+   memory that holds one playing movie) is missing or closed, it reports an error instead.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. Nothing in the game calls it.
    Games: Both games; File 2 also has its own copy in sftim_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_SetUsrIsSkipFn
@@ -101,7 +108,8 @@ int SFD_SetUsrIsSkipFn(void *sfd, SfdIsSkipFn fn) {
 }
 
 /* Gives the picture rate at the present playing speed, in pictures per 1,000 seconds; -1 while it is not known. Out:
-   0. An invalid decoder record is an error.
+   0. If the movie's record (the memory that holds one playing movie) is missing or closed, it reports an error instead.
+   Name: from Digimon World 4's decomp. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetPlayFps
@@ -121,8 +129,10 @@ int SFD_GetPlayFps(SfdPly *hn, int *out) {
     return 0;
 }
 
-/* Says whether the time to hand out a picture with a given showing time has come; always yes when the game takes
-   pictures early and times them itself.
+/* Says whether the time to hand out a picture with a given showing time has come; always yes when the movie's setting
+   14 is on (the game then takes pictures before their time and times them itself).
+   Name: CRI's, from Monster Hunter's symbol list. The decoder and the picture output ask it while a movie plays, so
+   each picture shows at its time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsGetFrmTimeTunit
@@ -137,8 +147,10 @@ int SFTIM_IsGetFrmTimeTunit(void *sfd, int time, int unit) {
     return verdict;
 }
 
-/* For a game that takes pictures early: says, through `verdict`, whether the time to draw a picture with a given
-   showing time has come. Out: 0. An invalid decoder record is an error.
+/* For a game that takes pictures before their time and times them itself (the movie's setting 14 on): says, through
+   `verdict`, whether the time to draw a picture with a given showing time has come. Out: 0. If the movie's record (the
+   memory that holds one playing movie) is missing or closed, it reports an error instead.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_IsDrawTime
@@ -166,6 +178,8 @@ int SFD_IsDrawTime(SfdPly *hn, int time, int unit, int *verdict) {
 /* Decides whether a showing time has come, looking a set number of screen refreshes ahead. With no clock it always
    has. Before the clock has started, the count of refreshes since the first picture decides. When the movie follows
    the sound, a margin is used so pictures do not flicker between early and late.
+   Name: CRI's, from Monster Hunter's symbol list. SFD_IsDrawTime and SFTIM_IsGetFrmTimeTunit use it for each picture
+   while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsExecTime

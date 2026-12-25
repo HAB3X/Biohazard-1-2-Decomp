@@ -73,8 +73,9 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Copies the movie's date-and-time text out of its header, with an ending zero byte added. Out: 1 when copied; 0
-   when the header is not a version this library reads.
+/* Copies the movie's date-and-time text out of its header, with an ending zero byte added. Nothing in the game calls
+   it. Out: 1 when copied; 0 when the header is not a version this library reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME yomrq.c SFH_AnlySfdTimStmp

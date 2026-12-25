@@ -33,6 +33,7 @@
         7        get up, then finished (0xFF)
         8, 9     lie down for good, then die
         0xFF     finished: stand again
+   Name: worked out from what it does.
 
    How the games differ: File 2 plays the character's sound 24 at each hurt, and sets one movement flag fewer.
 

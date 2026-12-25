@@ -13,6 +13,7 @@
 
 /* Finds the end of a dictionary page's entries (an entry is one reading with its words; each starts with its length):
    the first place whose length is 0. In: `p`, the page. Out: that place.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002419B0
@@ -31,6 +32,7 @@ u8 *end_page(u8 *p) {
    close one. In: `from`, `end`, the stretch's first byte and the place just after it; `d`, how far (above 0 towards
    the end, below 0 towards the start). Moving towards the end copies from the last byte backwards, so nothing is
    overwritten before it is copied.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241A00

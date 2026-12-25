@@ -35,6 +35,8 @@ struct AdxfHandle {
 
 /* Starts the disc reader of an open file reading into a pipe. In: `adxf`, the file; `nsct`, how many blocks; `sj`,
    the pipe. Out: how many blocks will come: the number asked for, or what the file has left.
+   ADXF_ReadNw32 and ADXF_ReadSj32 pass their work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_read_sj32

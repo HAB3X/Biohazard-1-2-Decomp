@@ -241,8 +241,8 @@ void Char_StepGetUp(DrawObjFull *o) {
         5        play the landing animation
         6, 0xFF  knock the character down (another function takes over)
 
-   The speeds: down at 8 units a frame, and 3 faster each frame, when the game runs at 30 frames a second; half of each
-   at 60 frames a second, so it looks the same.
+   The speeds: down at 8 game units a frame, and 3 faster each frame, at the game's 30 frames a second (halfRate);
+   half of each in the 60-a-second branch, which only File 2's COLLECTION uses.
 
    How the games differ: File 2 clears the animation's restart marks where File 1 sets them, and knocks the character
    down with its own function.
@@ -566,8 +566,8 @@ void Char_StepSideDrop(DrawObjFull *o) {
         break;
     case 3:
         /* Piece 3: play the drop. The animation carries marks on some of its frames (events); on frames with mark
-           0x10 the animation stops moving the character and it is pushed down instead: 52 units spread over 15
-           frames (30 at 60 frames a second). */
+           0x10 the animation stops moving the character and it is pushed down instead: 52 game units spread over
+           15 frames (half a second at 30 a second; 30 in the 60-a-second branch). */
         if (V(o)->motionEvents & 0x10) {
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;

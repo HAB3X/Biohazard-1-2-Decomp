@@ -8,7 +8,8 @@
 
 int func_0012C5B0(void);
 
-/* Calls func_0012C5B0, which only returns 0.
+/* Calls func_0012C5B0 (a function with no name yet), which only returns 0.
+   No function in File 2 calls it by name, so the game never runs it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED3C (the same bytes as this function, under the donor's name)

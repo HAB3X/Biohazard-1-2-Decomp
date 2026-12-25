@@ -34,6 +34,7 @@ extern u8 D_47BF12[][AQPLAYER_SIZE];    /* each player's room byte */
      count up       yes when func_68AAE0 agrees; the count then goes up (func_68AA40)
      count down     the count goes down (func_68AA90); no answer is sent
    The answer sent back is ITEM_REQUEST_TAKEN or ITEM_REQUEST_REFUSED. The function's name is its address.
+   Called when another player's item request arrives during an online game (sync_host_sub).
 
    Games: File 2 only.
    Versions: Japanese. */

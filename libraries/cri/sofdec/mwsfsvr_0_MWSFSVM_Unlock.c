@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
-/* Despite its name, this tries to take a simple lock: it sets the value to 1. Out: 1 when the lock was free, 0 when
-   it was already taken.
+/* Despite its name, this tries to take a simple lock (a marker only one job can hold at a time): it sets the value to 1
+   and says whether it was free before. Out: 1 when the lock was free and is now taken, 0 when it was already taken.
+   mwSfdVsync and MWSFSVR_DecodeServer use it so their work never runs twice at once.
+   Name: from Auto Modellista's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_Unlock

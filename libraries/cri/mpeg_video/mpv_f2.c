@@ -11,7 +11,8 @@
 extern MpvHn *mpv_cur_hn;
 
 /* Checks that a record is a picture decoder in use, and notes it as the one being worked on. Out: 0 when valid, -1
-   when not.
+   when not. Runs at the start of most picture-decoder jobs while a movie plays, before they touch the record.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mpv.c MPVLIB_CheckHn

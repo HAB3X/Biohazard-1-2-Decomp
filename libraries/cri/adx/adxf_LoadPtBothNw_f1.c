@@ -64,6 +64,8 @@ extern Sint32 adxf_ldptnw_ptid;
 extern Sint32 adxf_flno;
 extern void* adxf_ldpt_buf;
 extern Sint32 adxf_ldpt_rdsct;
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021B950[];
 extern char D_0021B980[];
 extern char D_0021B9D8[];
@@ -82,6 +84,9 @@ Sint32 adxf_ChkPrmPt(Uint32 ptid, void *ptinfo);
    inside another archive that is already loaded. In: `ptid`, the number to load it under; `arg1`, `arg2`, the outer
    archive and the file's number in it (used when `fname` is 0); `fname`, `dir`, the disc file; `ptinfo`, memory for
    the table; `tmpbuf`, `tbsize`, work memory; `rev`, which layout of table. Out: 0, or a negative error.
+   ADXF_LoadPtNwEx, ADXF_LoadPtFmgLongNwEx, ADXF_LoadPtFromAfsNwEx and ADXF_LoadPtFromAfsFmgLongNwEx pass their work on
+   to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME ngNls.c adxf_LoadPtBothNw

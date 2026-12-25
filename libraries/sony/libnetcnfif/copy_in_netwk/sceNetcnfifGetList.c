@@ -6,12 +6,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
-typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-extern RpcCd netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
+extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 extern void Libc_Strcpy__as_strcpy(char *, const char *);
 
 /* Asks for the list of saved connection settings of one kind, to show on the settings screen. In: `fname`, the

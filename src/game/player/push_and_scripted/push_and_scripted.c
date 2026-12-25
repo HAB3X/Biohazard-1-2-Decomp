@@ -63,7 +63,7 @@ typedef struct {
     u8 pad0[VER(0xCE2, 0xCEA)];
     u8 unkCE2;
 } RouteView;
-s32 exit_phases_4_5_by_virus_gauge(DrawObjFull *o);
+s32 Jim_CheckSpecialAction(DrawObjFull *o);
 s32 step_held_release_to_five_or_action_2f(DrawObjFull *o);
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
@@ -249,7 +249,7 @@ s32 check_player_zones_and_idle_005F7E80(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 check_player_zones_and_idle_005F7EC0(DrawObjFull *o) {
+s32 Kevin_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -269,7 +269,7 @@ s32 check_player_zones_and_idle_005F7EC0(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 steer_actor_yaw(DrawObjFull *o) {
+s32 Mark_CheckSpecialAction(DrawObjFull *o) {
     s16 step = 0x16C;
 
     /* a player may start a zone action or a push instead */
@@ -280,10 +280,10 @@ s32 steer_actor_yaw(DrawObjFull *o) {
     case 0xA:
     case 0xB:
         step *= (gOptions.halfRate != 0 ? 2 : 1);
-        if (o->ctrl.cur & 8) {
+        if (o->ctrl.cur & CTRL_RIGHT) {
             o->rot[1] -= step;
         }
-        if (o->ctrl.cur & 4) {
+        if (o->ctrl.cur & CTRL_LEFT) {
             o->rot[1] += step;
         }
         if (!(o->ctrl.cur & CTRL_RUN) || !(o->ctrl.cur & CTRL_AIM_ANY)) {
@@ -305,7 +305,7 @@ s32 steer_actor_yaw(DrawObjFull *o) {
 
    Games: Both games.
    Versions: Japanese. */
-s32 exit_phases_4_5_by_virus_gauge(DrawObjFull *o) {
+s32 Jim_CheckSpecialAction(DrawObjFull *o) {
     u8 f;
 
     /* a player may start a zone action or a push instead */
@@ -383,7 +383,7 @@ s32 step_held_release_to_five_or_action_2f(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 check_player_zones_and_idle_005F81F0(DrawObjFull *o) {
+s32 David_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -398,7 +398,7 @@ s32 check_player_zones_and_idle_005F81F0(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 check_player_zones_and_idle_005F8230(DrawObjFull *o) {
+s32 Alyssa_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -417,7 +417,7 @@ s32 check_player_zones_and_idle_005F8230(DrawObjFull *o) {
 
    Games: Both games.
    Versions: Japanese. */
-s32 end_step_four_when_input_bit_10_clear(DrawObjFull *o) {
+s32 Yoko_CheckSpecialAction(DrawObjFull *o) {
     /* a player may start a zone action or a push instead */
     if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
@@ -438,7 +438,7 @@ s32 end_step_four_when_input_bit_10_clear(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 check_player_zones_and_idle_005F82E0(DrawObjFull *o) {
+s32 Cindy_CheckSpecialAction(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
@@ -858,7 +858,7 @@ void delay_resource_release(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void align_states71_72(DrawObjFull *o) {
+void Char_GoToDoorAndStartModel(DrawObjFull *o) {
     u16 k;
 
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
@@ -1049,7 +1049,7 @@ void steer_states7a_7b_7c(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void align_then_play_descriptor399(DrawObjFull *o) {
+void Char_GoToSpotThenPlayMotion(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
@@ -1259,7 +1259,7 @@ void play_side_motion_and_classify_collision(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
+void Char_EndInteractionAndWait(DrawObjFull *o) {
     u8 base;
 
     base = o->doorAction == 0x18 ? 0 : 5; /* its waiting set: 0 for door type 0x18, 5 for the others */
@@ -1305,7 +1305,7 @@ void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
 }
 
 /* Step 0x8A of action 1: the character lets go of the door it used (Door_ReleaseForPlayer), plays animation 2 of its
-   waiting set (finish_interaction_then_loop_ab9_pair) and stands.
+   waiting set (Char_EndInteractionAndWait) and stands.
    When the game runs it: once a frame while the character is in step 0x8A (both games).
    In: o, the character. Out: nothing.
    Name: worked out from what it does.
@@ -1362,7 +1362,7 @@ void clear_interaction_flags_play_ab9_pair(DrawObjFull *o) {
     }
 }
 
-/* Step 0x8B of action 1: the character holds animation 3 of its waiting set (finish_interaction_then_loop_ab9_pair)
+/* Step 0x8B of action 1: the character holds animation 3 of its waiting set (Char_EndInteractionAndWait)
    until something else changes its animation.
    Name: worked out from what it does.
 
@@ -1412,7 +1412,7 @@ void loop_ab9_pair_descriptor_plus_three(DrawObjFull *o) {
     }
 }
 
-/* Step 0x8C of action 1: the character plays animation 4 of its waiting set (finish_interaction_then_loop_ab9_pair)
+/* Step 0x8C of action 1: the character plays animation 4 of its waiting set (Char_EndInteractionAndWait)
    once, then stands.
    Name: worked out from what it does.
 
@@ -1524,7 +1524,7 @@ void func_005FABC0(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void complete_interaction_and_wait_timed(DrawObjFull *o) {
+void Char_EndInteractionAndHold(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
@@ -1768,7 +1768,7 @@ void Char_HoldAtGrid(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void Char_PlayMotionAtGrid(DrawObjFull *o) {
+void Char_PlayAtPushBox(DrawObjFull *o) {
     u8 slot;
 
     o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
@@ -1843,7 +1843,7 @@ void Char_PlayMotionAtGrid(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void Char_PushGridWithSound(DrawObjFull *o) {
+void Char_PushBoxWithSound(DrawObjFull *o) {
     u8 slot;
     s32 param;
 
@@ -1920,7 +1920,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
     }
 }
 
-/* Step 0xB1 of action 1 (File 1): as Char_PushGridWithSound with no sound and the animation D_006DC378: it sends
+/* Step 0xB1 of action 1 (File 1): as Char_PushBoxWithSound with no sound and the animation D_006DC378: it sends
    message 4 about the object, plays the animation and stands.
    When the game runs it: once a frame in step 0xB1.
    In: o, the character. Out: nothing.
@@ -1928,7 +1928,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
+void Char_SendPushRequestAndStand(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -1995,7 +1995,7 @@ void Char_SendGridRequest4AndPlay(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void Char_EndGridPush(DrawObjFull *o) {
+void Char_EndPush(DrawObjFull *o) {
     u8 slot;
 
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
@@ -2384,7 +2384,7 @@ void Char_PlayBlowAndFollowUp(DrawObjFull *o) {
 /* Mark's own special action (action 2, step 0x15 in File 1): Mark takes up a pose and holds it.
 
    What the player sees: the animation D_006DC440, then Mark holds D_006DC448 with his aim level; when the control
-   check (steer_actor_yaw) ends the hold, the closing animation D_006DC450 plays and he stands.
+   check (Mark_CheckSpecialAction) ends the hold, the closing animation D_006DC450 plays and he stands.
    When the game runs it: once a frame in that step. File 2's table lists it at entries 0x0B and 0x15.
    In: o, the character. Out: nothing.
    Name: worked out from what it does.
@@ -2738,7 +2738,7 @@ u8 count_other_actors_in_motion_8(DrawObjFull *o) {
    The animation comes from D_006DC270: entry 2 for steps 0x92 and 0x94, entry 7 for 0x93 and 0x95, and two further on
    when the character's condition is danger. Steps 0x92 and 0x93 also play the door's sound and, for our own player at
    a door of any type but 0x2C, note event 0x12 in the play log; steps 0x94 and 0x95 follow the minute's wait of
-   complete_interaction_and_wait_timed, with no sound.
+   Char_EndInteractionAndHold, with no sound.
    When the game runs it: once a frame in one of these steps (both games).
    In: o, the character. Out: nothing.
    Name: worked out from what it does.

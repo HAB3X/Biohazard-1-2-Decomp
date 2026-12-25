@@ -13,6 +13,8 @@
 extern int adxf_dcache_sw;
 
 /* Sets whether the library throws away the processor's fast copy of memory around disc reads.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_SetOcbiSw

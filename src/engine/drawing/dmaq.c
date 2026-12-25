@@ -91,6 +91,7 @@ s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q) {
    match: the original puts the plain queueing first and reaches it again by goto from the chain tests; the (u32 *) cast
    keeps the index operand order.
 
+   Called every frame for each block of data sent to the graphics chip (pictures, palettes, fonts).
    Games: Both games.
    Versions: Japanese. */
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q) {
@@ -180,6 +181,7 @@ full:
 
 /* The GS's "finish" interrupt: the drawing before a read-back has ended, so start copying the picture back out. Name:
    from Monster Hunter 1's decomp (mh1-xbox's fldma01.c registers the same handler).
+   Runs when the graphics chip has finished a drawing that is to be read back.
    Games: Both games.
    Versions: Japanese. */
 s32 IntGsStoreImageHandler(s32 cause) {
@@ -367,6 +369,7 @@ void start_dma_send(void) {
 /* flPS2DmaWait: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy.
    Waits until the frame being drawn has been sent and the channel has stopped. Answers 1. Name: from Monster Hunter 1's
    decomp (mh1-xbox).
+   Called every frame before the next frame's data is sent, and while loading screens draw.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0016EFD0

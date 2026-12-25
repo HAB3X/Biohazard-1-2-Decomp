@@ -13,11 +13,13 @@ Sint32 dvci_filesize_upper(DVG_CI handl);
 Sint32 dvci_getnumtr_lower(DVG_CI handl);
 Sint32 dvci_getnumtr_upper(DVG_CI handl);
 
-/* The game disc device's "anything else" function. In: `handl`, the open file; `arg1`, which request (CRI's
-   CVFS_OPT_ numbers in cri/cri_cvfs.h): 200 and 201 (0xC8, 0xC9), the upper and lower halves of how many bytes were
-   read; 202 to 205 (0xCA to 0xCD), the upper and lower halves of the file's size; 299 (0x12B), "do you handle sizes
-   over 4 GB" (answer 1). A size that big needs a 64-bit number (two 32-bit halves). Out: the answer, 0 for an unknown
-   request or no file.
+/* The game disc device's "anything else" function. In: `handl`, the open file; `arg1`, which request (CRI's CVFS_OPT_
+   numbers in cri/cri_cvfs.h): 200 and 201 (0xC8, 0xC9), the upper and lower parts of how many bytes were read; 202 to
+   205 (0xCA to 0xCD), the upper and lower parts of the file's size; 299 (0x12B), "do you handle sizes over 4 gigabytes"
+   (answer 1). A number that big does not fit in one of the console's usual numbers, so it comes in two parts: the upper
+   part counts in steps of 4 gigabytes. Out: the answer, 0 for an unknown request or no file. The file layer reaches it
+   through the disc device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME W1ey5.c dvCiOptFn1

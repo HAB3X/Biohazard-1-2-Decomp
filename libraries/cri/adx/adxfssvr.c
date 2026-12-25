@@ -10,6 +10,8 @@
 extern volatile int adxt_fssvr_step;
 
 /* Says whether a round of the library's file work is running right now.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxfssvr.c ADXT_IsActiveFsSvr

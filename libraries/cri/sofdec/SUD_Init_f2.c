@@ -14,7 +14,9 @@ extern Sint32 sud_init_cnt;
 
 Char8* sud_GetVersionStr();
 
-/* Starts the movie library's user-data part: notes its version text. Only the first call does anything.
+/* Starts the movie library's user-data part (SUD): notes its version text. Only the first call does anything. Runs once
+   at start-up, when the picture converter starts it (SFXSUD_Init).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 6vhCt.c SUD_Init

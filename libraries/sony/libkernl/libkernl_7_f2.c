@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define kCopy copy_whole_words_for_kernel_syscall_table_discovery
+#define kCopy kCopy_void_2
 #include "sdk/sdk_libkernl.h"
 
 /* Copies a block of memory four bytes (one word) at a time. It is made to run inside the console's built-in program,

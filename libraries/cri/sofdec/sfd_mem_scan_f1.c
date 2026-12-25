@@ -9,7 +9,9 @@
 
 #include "cri/cri_xpt.h"
 
-/* The memory-input stage's "jump": it cannot jump, so nothing happens. Out: 0.
+/* The memory-input stage's "jump" step (to another place in the movie). The stage cannot jump, so nothing happens. Out:
+   always 0. The decoder calls it through the stage's table of steps.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: RE4CRI src/lib/sfd_mem.c SFMEM_Seek

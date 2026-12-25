@@ -367,6 +367,7 @@ void Layout_CellInput(u16 w) {
    gets a share of the room past the narrowest widths, by how wide it would like to be, up to that wide; what is left
    after that goes round again, and last to every column that may grow. minCols then holds the final edges. Name: from
    Monster Hunter 2's decomp.
+   Called while the lobby's web browser lays out a table.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Layout_SpreadColumns(HtmlCell *table, HtmlCol *minCols, HtmlCol *maxCols, s32 n) {

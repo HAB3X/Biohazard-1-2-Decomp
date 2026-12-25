@@ -10,8 +10,11 @@ extern SfdPly *sfply_handles[8];
 
 int sfply_TrDestroy(SfdPly *h);
 
-/* Stops a movie and frees its decoder: the header, the pipes, every stage, and its place in the list of decoders.
-   Out: 0, or an error. An invalid decoder record is an error.
+/* Stops a movie and frees its decoder: the header, the pipes, every stage, and its place among the library's 8 decoder
+   places. Out: 0, or an error from the stages; error 0xFF000131 (part 0x00, the movie decoder) for a decoder record
+   that is not real or not in use, recorded and given back. MWSFCRE_DestroySfd calls it when the game frees its movie
+   player, and SFD_Finish for any decoder left when the library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_Destroy

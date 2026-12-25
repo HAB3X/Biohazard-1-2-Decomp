@@ -194,13 +194,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BrowserWork_InitFreeList` | Strings the browser's work objects into the free list |
-| `BrowserWork_TakeFree` | Takes the first work object off the browser's free list; NULL when none is left |
-| `PageObj_ReturnToPool` | Clears work object w and puts it back on the browser's free list |
-| `PageObj_Alloc` | Takes a free work object and puts it on layer's list, at the front or (atTail != 0) at the end |
-| `PageObj_Free` | Takes work object w off its layer's list and gives it back to the free list |
-| `BsWorkMove` | Runs the step of every active work object of a layer |
-| `PageObj_DrawLayer` | Draws every visible work object of a layer |
+| `BrowserWork_InitFreeList` | Links all 512 slots into the free chain, first to last |
+| `BrowserWork_TakeFree` | Takes the first slot off the free chain and answers it; 0 when none is left |
+| `PageObj_ReturnToPool` | Clears slot w and puts it back at the front of the free chain |
+| `PageObj_Alloc` | Takes a free slot for a new object on layer and puts it on that layer's list: at the front, or at the end when atTail is not 0 |
+| `PageObj_Free` | Takes object obj off its layer's list, joining its neighbours up, and gives its slot back to the free chain |
+| `BsWorkMove` | Runs one step (its task) of every active object on layer, front to back |
+| `PageObj_DrawLayer` | Draws (its trans) every object on layer that is set to show, front to back |
 
 ### [work_objects_of_the_page.c](work_objects_of_the_page.c)
 

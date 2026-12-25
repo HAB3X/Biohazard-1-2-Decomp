@@ -21,7 +21,8 @@ extern Sint32 adx_decode_output_mono_flag;
 
 /* Unpacks blocks of two-channel ADX sound: to two channels, or mixed down to one when the library's "mono output"
    switch is on. In: `ibuf`, `nblk`, the packed blocks; the output and carry-over memory for left and right; `k0`,
-   `k1`, the unpacking formula's two constants. Out: the blocks done.
+   `k1`, the unpacking formula's two constants. Out: the blocks done. No function in the game calls it by name.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME F2byP.c ADX_DecodeSteFloat

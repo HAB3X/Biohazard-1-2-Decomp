@@ -10,7 +10,9 @@
 extern void (*skg_err_func)(void *obj, const char *msg);
 extern void *skg_err_obj;
 
-/* Hands a message from the key part to the error function the game stored, if there is one. Out: 0.
+/* Hands a message from the key part (the part that makes keys for scrambled sound) to the error function the game
+   stored, if there is one. Out: 0. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_CallErrFunc

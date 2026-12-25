@@ -218,7 +218,7 @@ s8 Leechman_GetRememberedPlayer(Thing *t) {
         return 0;
     }
     if (p->active != 0 && p->room != t->room && gRoomLeechmanPointCounts[p->room] > 0 &&
-        Leechman_IsRoomClosed(t->sceneFlag, p->room) == 0) {
+        Leechman_IsRoomClosed(t->group, p->room) == 0) {
         return slot + 1;
     }
     return 0;

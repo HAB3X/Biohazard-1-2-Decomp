@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > actor_bursts_and_glints.c */
-/* Effects an actor makes: glint sparkles, effect 0x41 at its height, bursts from an enemy's bone, a following
-   effect, and a zone's effect that repeats at a steady interval. */
+/* Effects an actor or a zone makes: sparkles, effect 0x41 under an actor, a burst from an enemy's bone, a following
+   trail, and a zone's sparkle that repeats until its flag is set.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -82,8 +84,12 @@ void func_00547F30(Thing *t);
 void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 #endif
 
-/* Creates a periodic-effect task for the zone and copies the zone's source position into it.
-   Both games. */
+/* Starts the task that makes a zone's repeating sparkle (Zone_RunPeriodicEffect) at the zone's point. Room script
+   ops call it when they arm a zone (Scr_ArmZoneEffect in File 1; Scr_ArmZoneRandom and Script_StartRandomContactZone
+   in File 2).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void create_periodic_effect_task(Zone *z) {
     ZoneTask *t = create_callback_task(z, Zone_RunPeriodicEffect);
 
@@ -92,8 +98,14 @@ void create_periodic_effect_task(Zone *z) {
     }
 }
 
-/* Spawns a random effect at the zone's point at a steady interval until the flag the zone names is set.
-   Both games. */
+/* A task, run every frame, that makes a sparkle at a zone's point again and again (Effect_SpawnGlint), waiting the
+   frames the last sparkle asked for plus 4 between them. It ends once the zone's flag is set: a map level shown (bit
+   0x8000), in File 2 a file found (bit 0x4000), or else a flag of the flag banks.
+   Name: worked out from what it does.
+   How the games differ: File 2 also stops on a file found (bit 0x4000; a map level uses 13 bits, not 14) and makes
+   such a zone's sparkle with func_005AFE00 and a tint.
+   Games: Both games.
+   Versions: Japanese. */
 void Zone_RunPeriodicEffect(ZoneTask *t) {
     Zone *z = t->owner;
 #ifdef VERSION_F2
@@ -101,6 +113,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
 #endif
     u16 f = z->unk52;
 
+    /* the zone's flag (a map level, a File 2 file, or a flag bank): once set, the task ends (state 3) */
     if (f & 0x8000) {
         if (Map_IsLevelShown(f & VER(0x3FFF, 0x1FFF))) {
             t->state = 3;
@@ -127,6 +140,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
         t->state++;
         t->timer = 0;
         t->unkE = 0;
+    /* wait, then make a sparkle */
     case 1:
         if (--t->timer < 0) {
 #ifdef VERSION_F2
@@ -141,6 +155,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
             t->timer = 0;
         }
         break;
+    /* 4 more frames, then wait as long as the sparkle asked */
     case 2:
         t->timer++;
         if (t->timer >= 4) {
@@ -154,10 +169,13 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
     }
 }
 
-/* Spawns one of the three glint sparkles (effects 0x24 to 0x26) at pos, and sets *wait for the next one: its top
-   bits count 0, 1, 2 round, its low 12 bits hold the frames to wait (half the sparkle's life, plus 30 a count,
-   less 4).
-   Both games. */
+/* Starts one of the three sparkles (effects 0x24 to 0x26, picked at random) at pos and sets *wait for the next: its
+   top bits count 0, 1, 2 round, and its low 12 bits hold the frames to wait (half the sparkle's life plus 30 frames,
+   one second, for each count, less 4). Zone sparkles, item glints (ItemActor_UpdateGlint) and Eff_StepBonePeriodicD0
+   call it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_SpawnGlint(f32 *pos, s16 *wait) {
     Obj250L *e;
     s16 n;
@@ -185,14 +203,21 @@ void Effect_SpawnGlint(f32 *pos, s16 *wait) {
 }
 
 #ifdef VERSION_F2
-/* Effect 0x41 at bone 10 of the actor, at the actor's own height (Effect_Spawn41AtBone does it).
-   File 2 only. */
+/* Starts effect 0x41 under bone 10 of an actor, at the actor's own height (Effect_Spawn41AtBone). The fall,
+   knock-down and grab steps call it (Char_StepFallAndKnockDown, Char_StepBlownAway, Char_HeldInJaws and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 1's copy is below.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_Spawn41AtActor(DrawObjFull *o) {
     Effect_Spawn41AtBone(&o->actor, 10, 1.0f);
 }
 #else
-/* Effect 0x41 at the x and z of t's model's point 0x848, at t's own height.
-   File 1 only. */
+/* File 1's copy of Effect_Spawn41AtActor (File 2's is above): effect 0x41 under the model's point at 0x848, at the
+   actor's own height, drawn at size D_00239DCC.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_Spawn41AtActor(u8 *t) {
     f32 v[3];
     Obj250L *e;
@@ -210,10 +235,13 @@ void Effect_Spawn41AtActor(u8 *t) {
 #endif
 
 #ifdef VERSION_F1
-/* Bursts effects from a bone of an enemy (type 1: bone 14 or 20 by its variant, others bone 2): effects 0x72 and
-   0x73 on the bone, a fading effect 0x74 3 units above its feet turned a random way, then 8 to 11 pieces of 0x75
-   from the bone, and sound 10.
-   File 1 only. */
+/* Bursts effects from a bone of an enemy (thing kind 1: bone 14 or 20 by its form; others bone 2): effects 0x72 and
+   0x73 on the bone, effect 0x74 lying flat 3 game units above its feet, turned a random way, which stays 300 frames
+   (10 seconds) and fades, then 8 to 11 pieces of effect 0x75 from the bone, and bank-12 sound 10.
+   Effect_SpawnContactByKind calls it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnBurst72To75(DrawObjFull *t) {
     f32 at[3] = {0};
     Mat44 m;
@@ -271,8 +299,11 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
 }
 #endif
 
-/* Makes a hidden effect of kind 0x1A that starts at o's matrix and follows o, adding effect 0x10 as it goes.
-   Both games. */
+/* Starts a hidden effect (0x12, kind 0x1A) that begins at an actor's matrix and follows it, leaving a trail
+   (Effect_UpdateTrailAfterParent). Shot_FlyStraightThenReplace calls it for a flying shot.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_NewFollowing1A(DrawObjFull *o) {
     Obj250L *p;
 

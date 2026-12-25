@@ -11,12 +11,15 @@
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
 
-/* Says whether the present picture's extra data marks it as two woven half-images.
+/* Says whether the present picture's extra data marks it as two woven half-images (odd and even lines taken a moment
+   apart, as a TV shows them).
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it for each picture while a movie plays
+   (MWSFD_IsFrmInterlace).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeInterlace(SfxHn *hn)  {
-    /* match: the pair pointer is kept, so retail addresses both words from obj+96 */
+    /* Code note: both words are read from one place, as the original program does. */
     int *sud = hn->sud;
     return SUD_AnalyExtFlag((char *)sud[0], sud[1]);
 }

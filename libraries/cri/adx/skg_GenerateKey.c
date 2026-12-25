@@ -146,9 +146,13 @@ extern int skg_init_count;
 
 int SKG_Init(void);
 
-/* Makes the three key numbers for scrambled ADX sound from a text (a password the game's makers chose). Each number
-   starts from its own place in a table and is stepped through the table once for each character of the text. In:
-   `str`, `len`, the text; `k0`, `k1`, `k2`, where to put the key. Out: 0. No text gives a key of zeros.
+/* Makes the three key numbers for scrambled ADX sound (sound stored mixed up as a guard against copying) from a text, a
+   password the game's makers chose. Each number starts from its own place in the table above and is stepped through the
+   table once for each character of the text. In: `str`, the text; `len`, its length in characters; `k0`, `k1`, `k2`,
+   where to put the key. Out: 0. A text of length 0 gives the table's three starting numbers; only a missing text whose
+   length is also 0 or less gives zeros. The unpacker calls it when a key text is set (ADXB_SetExtString) and when it
+   reads a scrambled sound's header (adxb_get_key).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_GenerateKey
@@ -164,7 +168,9 @@ int SKG_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short
     *k0 = 0;
     *k1 = 0;
     *k2 = 0;
-    /* @bug: refuses only a missing text whose length is also 0 or less; with either fault alone it goes on. */
+    /* A mistake in CRI's code: this refuses only a missing text whose length is also 0 or less. A missing text
+       with a length above 0 goes on and reads from memory address 0; a text of length 0 skips the three steps
+       below and gives the table's starting numbers. */
     if (str == 0 && len <= 0) {
         return 0;
     }

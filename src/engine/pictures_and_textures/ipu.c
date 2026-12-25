@@ -179,6 +179,7 @@ void load_effect_movie(s32 id) {
 
 /* Starts DMA channel 4 (to the IPU) following the copy list at addr (chain mode: it reads each link's tag and copies
    what it names).
+   Runs for each picture of an effect movie (decode_movie_next_picture).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -232,6 +233,7 @@ void build_movie_ipu_ref_dma_chain(u32 tag, u32 addr, s32 size) {
 }
 
 /* Starts DMA channel 3 (from the IPU) into addr for size 16-by-16 blocks (each 1,024 bytes, counted in 16-byte units).
+   Runs for each picture of an effect movie.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -262,6 +264,7 @@ u32 peek_movie_ipu_byte(void) {
 #endif
 
 /* Copies the decoded picture into the movie's texture (write_movie_frame_to_texture) and flips m->flag.
+   Runs for each picture of an effect movie; the player sees the next picture of the film.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

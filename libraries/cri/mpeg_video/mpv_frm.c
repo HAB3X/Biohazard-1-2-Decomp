@@ -333,7 +333,8 @@ extern struct MPVContext_u1 {
 
 
 /* Does nothing in the released game. On this console the movie chip decodes the pictures, so the library's own picture
-   decoding is left out.
+   decoding is left out. Nothing in the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mpv_frm.c fn_12_A9C0 (the same bytes as this function, under the donor's name)

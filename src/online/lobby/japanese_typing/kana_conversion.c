@@ -183,6 +183,7 @@ void kata_kouho_set(void) {
    list came round: the count is then 1 and the engine's value 0). It leaves the engine's cursor moved and overwrites
    candValue (kata_kouho_set and the callers put the cursor back). cmd_henkan, cmd_muhenkan and handle_convert_key ask
    it.
+   Called when the player converts kana to kanji or moves between clauses.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

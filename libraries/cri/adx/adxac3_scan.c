@@ -9,6 +9,7 @@
 
 /* Says whether data is Dolby Digital (AC-3) sound, by its two marker bytes at the start or 16 bytes in. Out: 1 when
    it is.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxac3.c ADXB_CheckAc3

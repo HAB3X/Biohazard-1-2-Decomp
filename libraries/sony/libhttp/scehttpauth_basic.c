@@ -19,9 +19,12 @@ const char D_0071A740[] = "Proxy-Authorization";
 
 const char D_0071A758[] = "Authorization";
 
-/* Adds a "basic" login to a request: the user name and password joined by a colon and written in base64, in an
-   Authorization header. In: `conn`; `user`, `pass`; `proxy`, non-zero when the login is for a proxy and not the
-   server. Out: 0, or -1 when the name holds a colon or memory ran out.
+/* Adds a "basic" login to a request: the user name and password joined by a colon and written in base64 (a way of
+   writing any bytes with 64 plain letters, digits and signs), in an Authorization header (the line of a request that
+   carries a login). In: `conn`; `user`, `pass`; `proxy`, non-zero when the login is for a proxy and not the
+   server. Out: 0, or -1 when the name holds a colon or memory ran out. Only a test routine (cp_http.c's http_test_08)
+   calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPSetBasicAuth
@@ -46,7 +49,8 @@ int sceHTTPSetBasicAuth(struct sceHTTPClient *conn, char *user, char *pass, int 
         return -1;
     }
 
-    /* Step 3. Get room for "Basic " and the base64 text (four characters for every three), and write both. */
+    /* Step 3. Get room for "Basic " and the base64 text, and write both. Base64 writes four characters for every three
+       bytes, so (len + 2) / 3 groups of 4; the 7 is the 6 letters of "Basic " and the 0 that ends the text. */
     len = strlen(plain);
     buf = xmalloc(((len + 2) / 3) * 4 + 7);
     if (buf == 0) {

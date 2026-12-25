@@ -7,6 +7,9 @@
 #include "sdk/libkernl/eekernel.h"
 
 /* Puts a job on hold, if it is not on hold already. Out: the system's result, 0 when there was nothing to do.
+   The lock and handover code uses it (adxm_unlock, adxm_goto_svr_border, adxm_vsync_proc and others), and each job is
+   put on hold with it when it is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SuspendThread

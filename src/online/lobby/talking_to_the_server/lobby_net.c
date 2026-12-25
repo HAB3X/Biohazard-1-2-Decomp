@@ -98,6 +98,7 @@ s32 __cnetSub_Set_BgProcess(u8 state, void (*onTick)(s32), void (*onReply)(NetMs
 }
 
 /* Counts the free request slots. Name: from Monster Hunter 2's decomp.
+   Called before the lobby asks the server for something (a download, the plaza or lobby list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718860
@@ -132,6 +133,7 @@ s32 __cnet_SendSet_Logout(void) {
 /* __cnet_SendSet_ShutDown: __cnet_ stands for lobby client.
    Asks the server to close the connection (message 0x6006). Out: the message's sequence number. Name: from Monster
    Hunter 2's decomp.
+   Runs when the player logs out of the lobby.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718D20
@@ -158,6 +160,7 @@ void _cnet_RecvFromLbs_RequestLineCheck(void) {
 
 /* __cnet_SendSet_LineCheck: __cnet_ stands for lobby client.
    Sends the answer to the server's line check (0x6001, with no payload). Name: from Monster Hunter 2's decomp.
+   Runs when the server checks that the line is still up.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718E30
@@ -170,6 +173,7 @@ void __cnet_SendSet_LineCheck(void) {
 
 /* Passes the server's notice that a member left the annex (message 0x6214) to the lobby screens as event 5. Name: from
    Monster Hunter 2's decomp.
+   Runs when that message arrives from the server.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718EA0
@@ -217,6 +221,7 @@ u8 *LobbyMsg_GetU32(void *dst, u8 *src) {
 
 /* Reads a text of a received message (a 2-byte length, then the letters) and ends it with a 0. Out: where the next
    field starts. Name: from Monster Hunter 2's decomp.
+   Called while a message from the server is read.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718F70
@@ -232,6 +237,7 @@ u8 *GetRecvDataString(void *dst, u8 *src) {
 
 /* Copies n bytes of a received message as they are. Out: where the next field starts. Name: from Monster Hunter 2's
    decomp.
+   Called while a patch from the server is read.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718FE0
@@ -243,6 +249,7 @@ u8 *GetRecvDataOption(void *dst, u8 *src, u16 n) {
 
 /* Reads a 2-byte length and that many bytes, keeping at most max of them. Out: where the next field starts. Name: from
    Monster Hunter 2's decomp.
+   Called while a message from the server is read.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00719020
@@ -272,6 +279,7 @@ u8 *LobbyMsg_RecvU16(void *dst) {
 }
 
 /* Reads the message received as two bytes and a text. Name: from Monster Hunter 2's decomp.
+   Called when the server's list of rule names arrives.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00719240
@@ -399,7 +407,8 @@ extern void (*gLobbyCmdHandler[])(void);
 #ifdef VERSION_F2
 /* The command tables: the high byte of each message code. Row n of the four tables is one message; the first
    LOBBY_CMD_COUNT rows are in use.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 gLobbyCmdHi[256] = {
     0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x61, 0x61, 0x61, 0x61,
     0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61,
@@ -421,7 +430,8 @@ u8 gLobbyCmdHi[256] = {
 
 /* The command tables: the low byte of each message code. Row n of the four tables is one message; the first
    LOBBY_CMD_COUNT rows are in use.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 gLobbyCmdLo[256] = {
     0x01, 0x01, 0x02, 0x02, 0x06, 0x06, 0x03, 0x04, 0x05, 0x07, 0x0E, 0x0E, 0x01, 0x01, 0x02, 0x02,
     0x03, 0x03, 0x04, 0x05, 0x05, 0x31, 0x32, 0x32, 0x38, 0x38, 0x41, 0x42, 0x42, 0x43, 0x43, 0x4C,
@@ -443,7 +453,8 @@ u8 gLobbyCmdLo[256] = {
 
 /* The command tables: whether the game receives the message (1) or sends it (8; LOBBY_KIND_*). Row n of the four
    tables is one message; the first LOBBY_CMD_COUNT rows are in use.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 gLobbyCmdKind[256] = {
     0x01, 0x08, 0x08, 0x01, 0x08, 0x01, 0x01, 0x01, 0x01, 0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08,
     0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08, 0x01, 0x01, 0x08, 0x08, 0x08, 0x01, 0x08, 0x01, 0x08,
@@ -465,7 +476,8 @@ u8 gLobbyCmdKind[256] = {
 
 /* The command tables: the message's flag: 1 a request, 2 a reply, 0x10 a notice the server sends unasked
    (LOBBY_FLAG_*). Row n of the four tables is one message; the first LOBBY_CMD_COUNT rows are in use.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 gLobbyCmdFlag[256] = {
     0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x10, 0x10, 0x10, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02,
     0x01, 0x02, 0x10, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01,
@@ -487,7 +499,8 @@ u8 gLobbyCmdFlag[256] = {
 #else
 /* The command tables: the high byte of each message code. Row n of the four tables is one message; the first
    LOBBY_CMD_COUNT rows are in use.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 u8 gLobbyCmdHi[256] = {
     0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x61, 0x61, 0x61, 0x61,
     0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61,
@@ -509,7 +522,8 @@ u8 gLobbyCmdHi[256] = {
 
 /* The command tables: the low byte of each message code. Row n of the four tables is one message; the first
    LOBBY_CMD_COUNT rows are in use.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 u8 gLobbyCmdLo[256] = {
     0x01, 0x01, 0x02, 0x02, 0x06, 0x06, 0x03, 0x04, 0x05, 0x07, 0x0E, 0x0E, 0x01, 0x01, 0x02, 0x02,
     0x03, 0x03, 0x04, 0x05, 0x05, 0x31, 0x32, 0x32, 0x38, 0x38, 0x41, 0x42, 0x42, 0x43, 0x43, 0x4C,
@@ -531,7 +545,8 @@ u8 gLobbyCmdLo[256] = {
 
 /* The command tables: whether the game receives the message (1) or sends it (8; LOBBY_KIND_*). Row n of the four
    tables is one message; the first LOBBY_CMD_COUNT rows are in use.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 u8 gLobbyCmdKind[256] = {
     0x01, 0x08, 0x08, 0x01, 0x08, 0x01, 0x01, 0x01, 0x01, 0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08,
     0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08, 0x01, 0x01, 0x08, 0x08, 0x08, 0x01, 0x08, 0x01, 0x08,
@@ -553,7 +568,8 @@ u8 gLobbyCmdKind[256] = {
 
 /* The command tables: the message's flag: 1 a request, 2 a reply, 0x10 a notice the server sends unasked
    (LOBBY_FLAG_*). Row n of the four tables is one message; the first LOBBY_CMD_COUNT rows are in use.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 u8 gLobbyCmdFlag[256] = {
     0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x10, 0x10, 0x10, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02,
     0x01, 0x02, 0x10, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01,
@@ -614,7 +630,10 @@ s32 Lobby_RequestShutDown(void (*onReply)(NetMsg, NetMsg *)) {
 
 /* Asks to leave the annex (LOBBY_CMD_ANNEX_EXIT, 0x6211); onReply gets the server's answer. Returns the request's
    slot, -1 if none is free. MH1's cnLBS_Read_CurrentPlace has the same shape but asks something else.
-   File 1 JP/US + File 2 only. */
+   Runs when the player leaves the annex.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00705130
 s32 Annex_RequestExit(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;

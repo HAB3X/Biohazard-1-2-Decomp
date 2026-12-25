@@ -42,7 +42,9 @@ typedef struct {
 
 MWSFD_LIBWORK* MWSFLIB_GetLibWorkPtr(void);
 
-/* Stores the movie library's "jumping to another place" flag.
+/* Stores the movie library's seek switch (seek_flg): a yes-or-no value saying whether a movie may jump to another
+   place in its file. Nothing in the game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME GITdW.c MWSFLIB_SetSeekFlg

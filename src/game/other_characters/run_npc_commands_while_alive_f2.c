@@ -23,6 +23,8 @@ void run_npc_commands_while_alive(u8 *arg0);
         dead: go to state 4 with no health, and queue the message that says so
    A change of state is sent to the other players.
 
+   The third kind's update (func_00713AC0) runs it every frame in that state.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void run_npc_commands_while_alive(u8 *arg0) {

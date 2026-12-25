@@ -77,9 +77,10 @@ extern char f2_D_00224960[];
 void cvFsError(const char *msg);
 
 /* Calls a device's first "anything else" function for an open file: a catch-all for requests that have no function of
-   their own. In: `cvfs`, the open file; `p0`, `p1`, `p2`, the request's three values, passed on to the device as
-   they are (the first says which request). Out: the device's answer, or 0 on an error (reported on the debug
-   console, a developer's screen no player sees; the two texts are in f2_D_00224940 and f2_D_00224960).
+   their own. In: `cvfs`, the open file; `p0`, `p1`, `p2`, the request's three values, passed on to the device as they
+   are (the first says which request). Out: the device's answer, or 0 on an error (reported on the debug console, a
+   developer's screen no player sees). No code in File 2 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME lzOnV.c cvFsOptFn1

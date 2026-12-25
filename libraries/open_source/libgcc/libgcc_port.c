@@ -17,8 +17,10 @@ typedef double DFtype;
 
 extern UDItype __fixunsdfdi(DFtype a);
 
-/* Turns a double-precision decimal number into a signed 64-bit whole number, by converting its size without the sign
-   and putting the sign back. libgcc's own name for it is likely: __fixdfdi.
+/* Turns a double (a decimal number stored in 8 bytes) into an 8-byte whole number that may be below zero, by
+   converting its size without the sign and putting the sign back. The compiler (the program that turns our C into
+   machine code) puts a call to it wherever C code does that; the game never calls it by name.
+   Name: from Syphon Filter's decomp, which matches libgcc's own name.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc.c __fixdfdi

@@ -26,6 +26,7 @@
 
    The pieces, by the number in act[2]: 0 and 1 start the animation (D_006D59B8); 2 plays it to its end; 3 sinks the
    body for 2 seconds, then marks the character dead.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -63,8 +64,9 @@ void Char_StepSinkToDeath(DrawObjFull *o) {
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2]++; /* on to the next piece */
-            /* The sinking: 2 seconds, starting at 8 units a frame and 2 faster each frame (halved when the game runs at
-               60 frames a second). It moves the root of the body's skeleton, not the character's place. */
+            /* The sinking: 2 seconds (60 frames at 30 a second), starting at 8 game units a frame and 2 faster each
+               frame (both halved under the 60-a-second rate). It moves the root of the body's skeleton, not the
+               character's place. */
             o->timer0 = gOptions.halfRate ? 0x3C : 0x78;
             o->accel[0] = 0.0f;
             o->accel[1] = -8.0f / (f32)(gOptions.halfRate ? 1 : 2);

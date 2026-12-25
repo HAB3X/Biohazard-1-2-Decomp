@@ -17,6 +17,9 @@ extern volatile long long adxm_mwidle_exit_request;
 extern volatile long long adxm_usridle_exit_request;
 
 /* Sets the "stop" mark of all six of the library's background jobs.
+   ADXM_ShutdownThrd calls it (ADXM_ShutdownThrdEx too); the game stops the jobs that way when a movie ends
+   (end_movie_playback).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownPreProcedure

@@ -12,6 +12,8 @@ extern volatile int adxm_vsync_waiting;
 extern volatile int adxm_main_thid;
 
 /* Wakes the game's main job if it is asleep waiting for the screen refresh.
+   The library's screen-refresh job calls it at each refresh (adxm_vsync_proc).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_WakeupMainThrd

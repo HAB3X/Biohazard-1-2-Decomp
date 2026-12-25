@@ -22,6 +22,7 @@
 /* Sets up picture n of the character screen when it opens: the eight marks (0 to 7) hidden at one place, the eight
    character pictures (9 to 16) shown at their slots, the two arrows (23 and 24) given their size (30 by 30 pixels), and
    the frame pictures shown. Name: worked out from what it does.
+   Runs when the character screen opens.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static void init_sprite_layout(UiElem *e, s32 n) {
@@ -299,6 +300,7 @@ void TitlePictures_Glow(UiElem *p, s32 n) {
 }
 
 /* Stops the glow of the two arrows and the eight marks and hides them, when the carousel turns or a choice is made.
+   Runs when the carousel turns or the player makes a choice.
    Name: worked out from what it does (the lobby's copy of Title_HideArrowsAndHighlights).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

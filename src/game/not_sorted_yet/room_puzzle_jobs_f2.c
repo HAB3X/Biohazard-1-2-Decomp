@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > not sorted yet > room_puzzle_jobs_f2.c */
-/* GAME.BIN (File 2): a puzzle job of a room: a counter that shows how much is still to be done, twice. */
+/* File 2's room puzzle job: a counter that shows how many are still to be done, in two rounds.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enums/difficulty.h"
@@ -124,10 +126,13 @@
         gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;                                            \
     }
 
-/* Runs a room's counting puzzle: a digit shows how many are left, and when none are, a sound plays, the round's event
-   flag goes up (0x2D, then 0x2E) and its lamps light, with the room camera on them. Scene flags 2 and 3 start a look
-   at the digit; flags 4 and 5 of any player hold the first two lamps' switches.
-   File 2 only. */
+/* Runs a room's counting puzzle: a digit shows how many are left, and when none are, a sound plays, the round's
+   event flag goes up (0x2D, then 0x2E) and its lamps light, with the room camera on them. Scene flags 2 and 3 start
+   a look at the digit; flags 4 and 5 of any player hold the first two lamps' switches. It is row 11 of the job table
+   D_0074DE40; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_RunCountdownPuzzle(CountJob *j) {
     CountModels *models = &D_00470090;
     CountWork *w = &j->w;

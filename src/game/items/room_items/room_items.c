@@ -210,8 +210,8 @@ ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
 
    Pieces: pick one of four lists for this difficulty (difficulty x 4 + a random 0-3) and roll one number 0-99 for the
    whole scenario; read the list file; each spot holds three choices {item, count, chance in percent}: the roll picks
-   the choice whose share of the 100 it falls in (item 0xFFFF: the spot stays empty). Item 0x3717 gets a count of 1200
-   frames at 60 frames a second or 600 at 30 (20 seconds either way).
+   the choice whose share of the 100 it falls in (item 0xFFFF: the spot stays empty). Item 0x3717 gets a count of 600
+   frames at the game's 30 a second (20 seconds; 1200 in the 60-a-second branch).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -280,7 +280,7 @@ s32 Item_LoadPlacesOnline(u16 room) {
 
 /* Puts the scenario's items in their places for an offline game, from the fixed list for this difficulty (file number
    difficulty + 0x10). Each spot names an item and its count (item 0xFFFF: empty); item 0x3717 gets a count of 20
-   seconds (1200 frames at 60 frames a second, 600 at 30). It stops when the item slots run out.
+   seconds (600 frames at 30 a second; 1200 in the 60-a-second branch). It stops when the item slots run out.
    Runs as the scenario loads (Scenario_ReloadItemSlots), offline.
    Out: 1 when placed, 0 when the file is missing or not a placement file.
    Name: worked out from what it does.
@@ -634,7 +634,7 @@ extern PoseEntry D_00730390[][4];
 /* Makes the 3D object of the item lying in slot e (again), and its pick-up area.
 
    What the player sees: the item appears on the floor or on a shelf; a glinting item (flag 0x800) first glints after
-   60-91 frames (1 to 1.5 seconds at 60 frames a second).
+   60 to 91 frames (2 to 3 seconds at 30 a second).
    When the game runs it: when a room loads, when a script shows an item, when an item is swapped onto the floor, and
    when a waiting item appears.
    Out: the object, NULL when none is free.

@@ -7,7 +7,10 @@
 
 void MWSFSFX_SetOutBufSize(MwsfdPly *ply, int width, int height, int unit_width);
 
-/* Sets the size of the memory a movie's pictures are written to, by the length of one line in memory and the height.
+/* Sets the size of the memory a movie's pictures are written to: `pitch`, the length of one line in bytes, and
+   `height`, the number of lines. The 0 it passes on tells the converter the width is in bytes. No code in File 2
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BF4F48.c func_00BF4F48 (the same bytes as this function, under the donor's name)

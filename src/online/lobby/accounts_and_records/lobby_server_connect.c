@@ -84,6 +84,7 @@ s32 receive_lobby_packet(s32 sock, u8 *hdr, u8 *data, u32 max) {
 
 /* Clears the state of LobbyServer_Connect's steps (8 bytes), so the next connection starts from its first step. Name:
    worked out from what it does.
+   Called before a connection to the lobby server starts.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_Reset(void) {
@@ -207,6 +208,7 @@ s32 LobbyServer_Connect(s32 unused) {
 }
 
 /* Clears the game-server connection's step and retry counters (8 bytes), so the next connection starts from step 0.
+   Called before the game connects to the game server (the game start screen).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -216,6 +218,7 @@ void LobbyConnect_ResetRetries(void) {
 
 /* Connection step 0: counts the attempt (on to step 1), resets the wait counters and closes any old socket. Name:
    worked out from what it does.
+   Runs for one frame at the start of each connection attempt.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepStart(void) {
@@ -256,8 +259,9 @@ void LobbyConnect_StepOpenSocket(void) {
 
 void LobbyToMcsInit(s8, s8, u8 *);
 
-/* Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames for
-   the server's challenge. Name: worked out from what it does.
+/* Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames (1
+   minute) for the server's challenge. Name: worked out from what it does.
+   Runs for one frame once the socket is open.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepStartMessages(void) {
@@ -322,6 +326,7 @@ void LobbyConnect_StepAnswerChallenge(void) {
 }
 
 /* Connection step 5: moves on to step 6. Name: worked out from what it does.
+   Runs for one frame.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepAdvance(void) {
@@ -330,6 +335,7 @@ void LobbyConnect_StepAdvance(void) {
 
 /* Connection step 6: the connection is ready, so it starts the game from the lobby; the match begins. Name: worked out
    from what it does.
+   Runs for one frame, once the connection is ready.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepStartGame(void) {
@@ -339,6 +345,7 @@ void LobbyConnect_StepStartGame(void) {
 /* Connection failed (step 99): sets the lobby's avatars (the players' figures), widgets and keyboard up again and sends
    the account screens back to their first state; the player is back in the lobby menus. Name: worked out from what it
    does.
+   Runs when the connection fails.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyConnect_StepFailed(void) {

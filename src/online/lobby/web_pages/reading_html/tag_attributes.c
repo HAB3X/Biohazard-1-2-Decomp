@@ -392,6 +392,7 @@ end:
 /* Copies the value of <META CONTENT=...> into buf, at most size bytes: it ends at '"' or ';' (CONTENT="5; URL=..."
    keeps "5", the wait before the page's timed reload). Out: buf; *cur left on the character that ended it. Name: from
    Monster Hunter 1's symbol table.
+   Called when the browser reads a page's <META CONTENT=...> (a timed reload).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749220
@@ -445,6 +446,7 @@ end:
 /* Turns a colour attribute into one number, 0xRRGGBB (red, green, blue, 0 to 255 each): "#RRGGBB" in hex, or a colour
    name from gHtmlColorNames (in any case). Out: the colour, or -1 for an unknown name. Name: from Monster Hunter 1's
    decomp.
+   Called when the browser reads a colour in a page (the body, a font, a table cell or row).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 get_numeric_parameter5(char *str) {
@@ -487,6 +489,7 @@ s32 get_numeric_parameter5(char *str) {
 
 /* Turns an attribute's text into a whole number from its digits (other characters are skipped, so "1a2" is 12). Name:
    from Monster Hunter 1's symbol table.
+   Called when the browser reads a table cell's size or span.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 get_numeric_parameter2(char *str) {
@@ -508,6 +511,7 @@ s32 get_numeric_parameter2(char *str) {
 
 /* Turns a width or height attribute into pixels: "N" is N pixels; "N%" is N per cent of whole (of the page's width, 584
    pixels, when whole is 0). Name: from Monster Hunter 2's decomp.
+   Called when the browser reads a table, cell or rule width.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 Html_ParseLength(char *str, s32 whole) {
@@ -544,6 +548,7 @@ s32 Html_ParseLength(char *str, s32 whole) {
 
 /* Turns <FONT SIZE=...> into a text size from 1 to 7: "+N" or "-N" counts from 3 (held to 7 and to 1); a bare digit is
    taken as it is (0, 8 and 9 too); anything else keeps the current size. Name: from Monster Hunter 2's decomp.
+   Called when the browser reads <FONT SIZE=...>.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749710
@@ -575,6 +580,7 @@ s32 Html_ParseFontSize(char *str) {
 /* Skips spaces and tabs at pos, but only at the start of a line and when no text flag (such as PRE, text kept as typed)
    is set, so a line never starts with blanks. Out: the first character after them. Name: from Monster Hunter 2's
    decomp.
+   Called while the browser lays out a page's text.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007497D0
@@ -591,6 +597,7 @@ u8 *Html_SkipSpaces(u8 *pos) {
 
 /* Finds a keyword's value: puts word in capitals and looks it up in table (size bytes of entries). Out: the word's
    value, or 0 when it is not in the table. Name: from Monster Hunter 2's decomp.
+   Called when the browser reads a keyword setting such as ALIGN or VALIGN.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749840

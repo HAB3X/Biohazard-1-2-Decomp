@@ -16,7 +16,8 @@ int tmp_snssyn(u8 *key, int len, SRCH *r);
 s32 set_synref(u8 *record, SYN *list, s32 count, s32 *longest);
 int set_entid_tab(int page, int main_off, int tmp_off, int longest);
 
-/* Gives the larger of two numbers.
+/* Gives the larger of two numbers. dic_snssyn uses it to keep the longest match.
+   Name: worked out from what it does (a small helper the compiler builds into dic_snssyn, so no symbol list has it).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static inline int larger(int a, int b) {
@@ -29,8 +30,9 @@ static inline int larger(int a, int b) {
    word starts with the typed kana, and reports the longest, with the grammar classes of its words. ch_check runs it
    during a conversion. In: `key`, `len`, the kana; `result`, where to put what was found. Out: 1 when a word was
    found; 0 when none; 2 when more typing is needed to decide; -3 when no dictionary is open.
-   match: a note for programmers on spelling that only rebuilds the game's code this way. The function is compiled
-   with the optimiser at level 4 (the #pragma lines), and the entry number is compared as an unsigned 64-bit value.
+   Code note: this function is built with different compiler settings (the #pragma lines), and the entry number is
+   compared in an odd way, only so the code rebuilds the game's exact bytes; the game works the same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int dic_snssyn(u8 *key, int len, SYNR *result) {
@@ -62,7 +64,7 @@ int dic_snssyn(u8 *key, int len, SYNR *result) {
     }
     /* Step 2. Keep the longer of the two words, or both when they are the same length, and collect the grammar classes
        of the words kept. */
-    result->x12 = 1;
+    result->x12 = 1; /* its use is not known yet */
     longest = 0;
     result->partial = larger(found.partial, temp.partial);
     if (found.len > temp.len) {

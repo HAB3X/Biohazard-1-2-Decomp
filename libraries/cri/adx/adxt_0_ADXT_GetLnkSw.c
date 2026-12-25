@@ -7,7 +7,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Gives a sound player's "play files end to end without a gap" switch.
+/* Gives a sound player's "play files end to end without a gap" switch. No code in either game calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetLnkSw

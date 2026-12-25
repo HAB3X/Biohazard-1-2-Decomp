@@ -6,7 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Does one round of work for every stage of a decoder.
+/* Gives every stage of a movie decoder one turn of work, by calling function 2 ("ExecServer", do some work) of each
+   stage: the splitter sorts more of the file, the decoders decode more pictures and sound. Out: 0, or the first stage's
+   error.
+   Runs over and over while a movie plays (from sfply_ExecOneSub, on each round of the decoder).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_TrExecServer

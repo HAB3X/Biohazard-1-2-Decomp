@@ -7,8 +7,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Would set a sound player's effect; this version has no effects and does nothing.
-   The source tag below names a different function: the donor's function whose code is the same as this one's.
+/* Would set a sound player's effect (an echo or similar added to the sound); this version has no effects and does
+   nothing. No code in either game calls it. The source tag below names a different function: the donor's function whose
+   code is the same as this one's.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetFilter (the same bytes as this function, under the donor's name)

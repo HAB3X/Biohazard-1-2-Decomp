@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define setup SetSyscall_kernel_wrapper_candidate_0011D638
+#define setup setup_void_2
 #include "sdk/sdk_libkernl.h"
 
 /* Copies a block of memory four bytes (one word) at a time. It is made to run inside the console's built-in program,
@@ -41,8 +41,8 @@ extern void setup(u32 index, void *entry);
 
 extern u32 *FindAddress(u32 *start, const u32 *end, u32 instruction);
 
-/* Outbreak's GetSystemCallTableEntry looks for the kCopy copy beside it (copy_whole_words_for_kernel_syscall_table_discovery), not the TLB one */
-extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("copy_whole_words_for_kernel_syscall_table_discovery");
+/* Outbreak's GetSystemCallTableEntry looks for the kCopy copy beside it (kCopy_void_2), not the TLB one */
+extern s32 kCopy_syscalls(u32 *dst, const u32 *src, u32 count) __asm__("kCopy_void_2");
 
 /* InitSystemCallTableAddress in Outbreak: finds the kernel's system call table by the addresses of two calls it has
    just installed, and keeps it in _SyscallEntry. */

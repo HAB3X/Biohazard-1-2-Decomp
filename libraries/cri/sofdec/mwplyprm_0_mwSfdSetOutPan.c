@@ -8,7 +8,10 @@
 
 extern char D_00221398[];
 
-/* Sets the left-right position of one channel of a movie's sound. An invalid player is reported as an error.
+/* Sets the left-right position of one channel of a movie's sound, as the sound player counts it: -15 full left, 0 the
+   middle, 15 full right. An invalid player is reported as an error. It sits in the player's table of functions
+   (mwsfd_if), but no code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwSfdSetOutPan

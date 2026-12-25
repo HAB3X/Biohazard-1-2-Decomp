@@ -12,8 +12,10 @@ extern char cvFsOptFn2_1_handle_error[];
 
 extern char cvFsOptFn2_2_vtbl_error[];
 
-/* Calls a device's second "anything else" function for an open file. In: `hdl`; `code`; `arg`. Out: the device's
-   answer, or 0 on an error (reported).
+/* Calls a device's second "anything else" function for an open file: like cvFsOptFn1, a catch-all for requests that
+   have no function of their own, but a second one for a device's other requests. In: `hdl`, the file; `code`, which
+   request; `arg`, its value. Out: the device's answer, or 0 on an error (reported). No code in File 1 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsOptFn2

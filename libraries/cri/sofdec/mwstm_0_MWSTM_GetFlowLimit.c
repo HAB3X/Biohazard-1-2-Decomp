@@ -6,8 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Gives a movie file reader's two limits in bytes: a read starts when the pipe's data falls below the first, and
-   takes at most the second.
+/* Gives a movie file reader's two limits in bytes: a new disc read starts when the data waiting in its pipe falls below
+   the first (`min`), and one read fetches at most the second (`max`). MWSFD_GetFlowLimit passes it on to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_GetFlowLimit

@@ -19,9 +19,10 @@ CvFsDev *getDevice(const char *devname);
 void *memset(void *dst, s32 value, u32 size);
 
 /* Removes a volume from a file device. A device is one place files come from (the disc, a developer's computer); a
-   volume is one set of files on it, such as a big archive file opened as if it were a disc. In: `devname`, the
-   device's name; `volname`, the volume's name. Out: the device's answer, or -1 on an error (reported to the game's
-   error function) or when the device cannot do it. No code in the game calls it directly.
+   volume is one set of files on it, such as a big archive file opened as if it were a disc. In: `devname`, the device's
+   name; `volname`, the volume's name. Out: the device's answer, or -1 on an error (reported to the game's error
+   function) or when the device cannot do it. No code in the game calls it directly.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098 (the same bytes as this function, under the donor's name)

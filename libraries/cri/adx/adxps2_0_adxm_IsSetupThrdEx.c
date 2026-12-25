@@ -9,6 +9,9 @@
 extern int adxm_usridle_mode;
 
 /* Says whether the jobs were set up in the fuller form, with the two extra jobs for the game's functions.
+   The library's job code asks it before it touches the two extra jobs (adxm_vsync_proc, ADXPS2_ExecVint,
+   ADXPS2_ResumeIdleThrd and others).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_IsSetupThrdEx

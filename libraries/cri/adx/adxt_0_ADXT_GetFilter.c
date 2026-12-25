@@ -7,8 +7,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Would give a sound player's filter settings; this version has no filter and does nothing.
-   The source tag below names a different function: the donor's function whose code is the same as this one's.
+/* Would give a sound player's filter settings (a filter cuts high or low tones out of a sound); this version has no
+   filter and does nothing. No code in either game calls it. The source tag below names a different function: the
+   donor's function whose code is the same as this one's.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetSurround (the same bytes as this function, under the donor's name)

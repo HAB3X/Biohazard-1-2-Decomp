@@ -20,6 +20,8 @@ void bn_zexpand(BIGNUM *a, int words);
 
 /* Does the "raise to a power and take the remainder" sum that RSA scrambling is built on with the Montgomery
    speed-up and a sliding window: `rr` becomes `a` to the power `p`, remainder taken by `m`. Out: 1, or 0 on failure.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The key sums call it while the
+   game sets up a secure connection to the online servers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_modexp_mont.c BN_mod_exp_mont

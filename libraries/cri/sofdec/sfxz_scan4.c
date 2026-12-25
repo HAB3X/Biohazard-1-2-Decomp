@@ -7,6 +7,7 @@
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 /* Clears a depth record's range, so it counts as not set.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and a depth record is taken (SFXZ_Create).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_InitHn

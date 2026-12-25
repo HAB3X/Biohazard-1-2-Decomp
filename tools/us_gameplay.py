@@ -1287,7 +1287,7 @@ def pal_layouts(early, late):
 
 
 def file1_pal(functions, later, actors, overlay, base, size, enemy_ver=()):
-    # SLES_515.89 uses the later layout in parts of GAME.BIN (e.g. Enemy.sceneFlag at 0xBC1).
+    # SLES_515.89 uses the later layout in parts of GAME.BIN (e.g. Enemy.group at 0xBC1).
     # Try only the very same C functions already verified in File 1. Never mix objects within
     # a file. Recheck all placements together before corroborating relocations and linking.
     eligible = {(f.source, f.name) for f in functions}

@@ -111,6 +111,7 @@ void Npc_StepConversationTurn(Npc *n, NpcCycle *b) {
 /* Says whether an NPC lives: 2 dead (status bit 0x20), 1 hurt (status bit 0x200, in action 3 or later), else 0. Name:
    worked out from what it does.
 
+   When it runs: once a frame from the NPC commands and jobs (Npc_DispatchCommandStep, Job_AdvanceNpcStep and others).
    How the games differ: File 2's copy is in commands_f2.c (bits 0x40 and 0x400).
 
    Games: File 1 only.
@@ -128,6 +129,7 @@ s32 Npc_GetLifeStatus(Npc *n) {
 }
 
 /* Puts an NPC in state s and its scripted action back at its first step. Name: worked out from what it does.
+   When it runs: when an NPC's scripted job or route moves it on (Npc_StepScriptedJob, Npc_WalkRouteToNextRoom).
 
    Games: Both games.
    Versions: Japanese. */
@@ -345,6 +347,7 @@ void Npc_PlayQueuedTransitionMessage(Npc *n) {
 
 /* Queues room message 1 for record id, with the bytes 1, 1, b, c, from our player. An NPC walking on to another room
    sends it (b the room, c 4). Name: worked out from what it does.
+   When it runs: when an NPC walks on into another room.
 
    Games: Both games.
    Versions: Japanese. */

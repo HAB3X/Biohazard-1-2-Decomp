@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Would shut the movie library's lock down; there is nothing to do.
+/* Would shut the movie library's lock down (the lock keeps two jobs from changing the same data at once); there is
+   nothing to do. Only code not yet turned into C calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTranspose (an empty function compiles to the same bytes; DW4 has no sflib_FinishCs)

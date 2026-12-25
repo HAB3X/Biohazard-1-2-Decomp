@@ -77,8 +77,9 @@ extern char f2_D_002249A0[];
 void cvFsError(const char *msg);
 
 /* Calls a device's second "anything else" function for an open file (as cvFsOptFn1 does with the first). In: `cvfs`,
-   the open file; `p0`, `p1`, `p2`, the request's three values, passed on as they are. Out: the device's
-   answer, or 0 on an error (reported).
+   the open file; `p0`, `p1`, `p2`, the request's three values, passed on as they are. Out: the device's answer, or 0 on
+   an error (reported). No code in File 2 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME TiPov.c cvFsOptFn2

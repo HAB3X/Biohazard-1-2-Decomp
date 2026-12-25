@@ -6,8 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
-/* Gives the job system's lock back.
-   Games: Both games; File 2 also has its own copy in mwsfsvr_f2.c.
+/* Gives back CRI's library lock (a marker only one job can hold at a time, taken with MWSFSVM_Lock).
+   mwlSfdExecDecSvrPrep and mwsfsvr_StartStream call it after starting a movie.
+   Name: from Digimon World 4's decomp.
+   How the games differ: File 2 also has its own copy in mwsfsvr_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_UnlockEtc
 void mwsfsvr_UnlockEtc(void) {

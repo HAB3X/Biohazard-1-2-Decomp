@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > not sorted yet > hit_sweep_drafts_f2.c */
-/* File 2 behaviour drafts: readable C that does what the original does but is not byte-identical. Build with
-   -DNON_MATCHING to compile them; the matching build ignores them. */
+/* File 2 drafts: readable C that does what the original does but does not rebuild it byte for byte (build with
+   -DNON_MATCHING to compile them; the normal build uses the original code): two hit sweeps that find which target an
+   attack reaches, with their record helpers, and how a character reacts to touching a room object's zone.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "gamedecl.h"
@@ -100,9 +103,12 @@ s32 find_segment_sphere_boundary_point_with_additional_admission_margin_candidat
         const f32 *to, const f32 *center, f32 *out, f32 margin);
 void func_00544990(f32 *out, const f32 *dir);
 
-/* Writes a hit into the target: the attack's power, kind and ids, the hit point and the direction of the sweep.
-   Only the best hit is kept, so a stronger attack than the one already stored wins.
-   File 2 only. */
+/* Writes a hit into the target: the attack's power, kind and ids, the hit point and the direction of the sweep. Only
+   the best hit is kept, so a stronger attack than the one already stored wins. Hit_SweepSphereOnTargets calls it for
+   the hit it keeps.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void record_hit_on_target(ContactTarget *t, HitPacket *p, const f32 *hit, const f32 *from, const f32 *to,
         f32 *outPoint, s32 shape, s32 storePacketIds) {
     HitRecord *rec = p->rec;
@@ -146,10 +152,12 @@ static void record_hit_on_target(ContactTarget *t, HitPacket *p, const f32 *hit,
 
 /* Sweeps a sphere (a bare segment when the radius is not positive) from one point to another against the hit shapes
    of every target, records the closest hit and returns how many shapes were hit. A sweep that is allowed to push
-   back also passes its direction on, with the hit point.
-   A draft: 330 of the original's 449 instructions differ; the original writes the best-hit record four times and
-   keeps the best point as three separate floats.
-   File 2 only. */
+   back also passes its direction on, with the hit point. A draft: 330 of the original's 449 instructions differ; the
+   original writes the best-hit record four times and keeps the best point as three separate floats. Its address is
+   not in File 2's symbol list yet, so who calls it is not known.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Hit_SweepSphereOnTargets(HitPacket *p, const f32 *from, const f32 *to, f32 *outPoint, f32 radius) {
     f32 hit[3];
     f32 best[3];
@@ -252,8 +260,11 @@ s32 resolve_directed_angular_volume_contact_point_candidate(f32 radius, const f3
 
 /* Writes a hit into the target like record_hit_on_target does, for the sweep of an angular volume: the direction is
    from the hit shape's centre to the start of the sweep. The first group (attacks that hit every target) writes the
-   direction before it updates the hit counter, the second group after it.
-   File 2 only. */
+   direction before it updates the hit counter, the second group after it. Hit_SweepAngularVolume calls it for the
+   hit it keeps.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void record_volume_hit(ContactTarget *t, HitPacket *p, const f32 *hit, const f32 *from, const f32 *center,
         s32 shape, s32 immediate) {
     HitRecord *rec = p->rec;
@@ -300,9 +311,12 @@ static void record_volume_hit(ContactTarget *t, HitPacket *p, const f32 *hit, co
 
 /* Sweeps an angular volume (the two extra float arguments give its opening) against the hit shapes of every target.
    An attack that hits every target records on the first shape hit in each; any other attack records on the one
-   closest shape of all. Returns how many shapes were hit.
-   A draft: 243 of the original's 301 instructions differ; the original writes the best-hit record twice.
-   File 2 only. */
+   closest shape of all. Returns how many shapes were hit. A draft: 243 of the original's 301 instructions differ;
+   the original writes the best-hit record twice. Its address is not in File 2's symbol list yet, so who calls it is
+   not known.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Hit_SweepAngularVolume(HitPacket *p, const f32 *from, s32 aim, f32 openA, f32 openB) {
     f32 hit[3];
     f32 best[3];
@@ -401,9 +415,13 @@ extern f32 D_006D77D0[3];
 /* Decides how a character that touches a room object's zone (kinds 2, 4, 5 and 6) reacts: a player on an object of
    kind 4 or 5 takes a ladder or door route with its action; any character in front of the object (not walking away
    from it) gets the object's position and facing as its target and an action chosen by the kind. Kind 3 does
-   nothing.
-   A draft: 206 of the original's 294 instructions differ.
-   File 2 only. */
+   nothing. A draft: 206 of the original's 294 instructions differ. It is row 6 of the collision stand-in table
+   D_006D6D00 in both games' tables, run when a character touches the zone. For a player this machine controls, the
+   ladder and door routes also write four values not named yet (at the raw addresses 0x4912D5, 0x4912D7, 0x3137C0 and
+   0x3137C2).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Zone_StartReactionOnTouch(AnchorProxy *p) {
     f32 view[3];
     f32 rot[16];

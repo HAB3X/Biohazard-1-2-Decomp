@@ -32,6 +32,8 @@ typedef struct PredictFilt {
 } PredictFilt;
 
 /* Gives the difference for sound value `i` of the block cut down to 4 bits; 0 without a worker.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_get_rsig_q

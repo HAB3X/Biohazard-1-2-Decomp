@@ -76,7 +76,9 @@ extern char f2_D_002245C0[];
 
 void cvFsError(const char *msg);
 
-/* Asks how many bytes of the read in progress on a file have arrived. Out: the count, or 0 on an error (reported).
+/* Asks how many bytes of the read in progress on a file have arrived. Out: the count, or 0 on an error (reported). No
+   code in File 2 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME CNbD4.c cvFsGetNumTr

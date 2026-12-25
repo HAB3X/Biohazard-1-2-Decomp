@@ -9,8 +9,11 @@
 #include "cri/cri_adxt.h"
 #include "cri/adxdcd.h"
 
-/* Says whether data starts with a readable ADX header (mark 0x8000). In: `buf`, `len`; `hdrlen`, where to put the
-   header's length. Out: 1 when it does.
+/* Says whether a piece of sound data starts with a readable ADX header (the short description at the front of a sound
+   file, which begins with the two bytes 0x80 0x00). In: `buf`, the data; `len`, its length in bytes; `hdrlen`, where to
+   put the header's length in bytes. Out: 1 when it does, 0 when not. The movie player's sound part calls it to skip a
+   header in a movie's sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsHeader

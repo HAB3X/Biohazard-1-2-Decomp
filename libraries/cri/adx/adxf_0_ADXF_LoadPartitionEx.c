@@ -13,6 +13,8 @@ void adxf_wait_1ms(void);
 /* Loads an AFS archive's table of contents and waits until it is in, running the library's rounds meanwhile. The
    game calls it once for each archive before using sounds from it. In: `ptid`, the number to load it under; `fname`,
    `dir`, the archive's file; `ptinfo`, memory for the table. Out: 0, or a negative number on failure.
+   ADXF_LoadPartition passes its work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionEx

@@ -62,9 +62,11 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the effect type of one picture track from a movie file's header. In: the header reader's record; the track's
-   number; where to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no
-   such details, or the file was made by a tool older than version 210.
+/* Reads the effect type of one picture track from a movie file's header: a number (what each number stands for is not
+   known yet). Nothing in the game calls it. In: the header reader's record; the track's number; where to put the
+   answer. Out: 1 when read; 0 when the header has no such track or the track carries no such details, or the file was
+   made by a tool older than version 2.10 (stored as 210).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME Cso1k.c SFH_AnlyFtrFxType

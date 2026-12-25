@@ -10,7 +10,10 @@ extern SfdPly *sfply_handles[8];
 
 void sfply_ExecOne(SfdPly *h);
 
-/* Does one round of work for every decoder in use, then works out the library's overall state.
+/* Does one round of work for every decoder in use (all 8 places), then works out the library's overall state
+   (SFPLY_DecideSvrStat). No code in either game calls it: the movie player runs each decoder's round itself
+   (mwsfd_ExecSvrHndl).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_ExecServer

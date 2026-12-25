@@ -17,8 +17,6 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 
 | File | Game | Functions |
 |---|---|---|
-| [001915C8_f2.c](001915C8_f2.c) | File 2 only | `memalign` |
-| [001915C8_1_f2.c](001915C8_1_f2.c) | File 2 only | `realloc` |
 | [Libc_Fabs.c](Libc_Fabs.c) | Both games | `Libc_Fabs`, `Libc_Floor` |
 | [Libc_Sinf.c](Libc_Sinf.c) | Both games | `sinf`, `log`, `sqrt`, `acosf` |
 | [Libc_Sinf_f2.c](Libc_Sinf_f2.c) | File 2 only | `sinf`, `log`, `sqrt` |

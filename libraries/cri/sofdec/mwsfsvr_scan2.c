@@ -14,8 +14,12 @@ void mwsfsvr_VsyncEnd(void *obj);
 void mwSfdVsync(void);
 int MWSFSVM_LockSync(void);
 
-/* A playing movie player's part of the round. After end-to-end joining was switched off, it tells the decoder no
-   more data is coming once the file queue is empty. When the decoder reports the end, the player is marked "ended".
+/* A playing movie player's part of the round. When the game had joined a second movie on (end-to-end joining,
+   `linkPrev` 1) and the file queue (the list of movie files waiting to be read) is now empty, it tells the decoder no
+   more data is coming, reporting an error if the decoder will not take that. When the decoder says the movie has ended
+   (decoder state 6), the player is marked ended (player state 3). mwSfdExecDecSvrHndl calls it on each round while a
+   movie plays (player state 2).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwlSfdExecDecSvrPlaying
@@ -35,7 +39,11 @@ void mwlSfdExecDecSvrPlaying(MwsfdPly *ply) {
     }
 }
 
-/* Runs the screen-refresh tick with the time-keeping lock held. Out: 0.
+/* The movie library's screen-refresh work: takes the time-keeping lock (CRI's lock kind for clock work), runs the
+   refresh tick (mwSfdVsync: counts the refresh and moves the decoder's clock on by one sixtieth of a second) and gives
+   the lock back. Out: always 0. MWSFSVR_VsyncThrdProc runs it after each screen refresh, or MWSFSVR_MainThrdProc on
+   each main-loop turn when the sound manager has no threads of its own.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_TimeServer

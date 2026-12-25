@@ -3,6 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op.c).
    op_asn1_encode: the coder opcode that creates or changes a BER item, from the callback, an integer, a boolean or
    immediate values.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -15,9 +16,15 @@ extern const unsigned char s_derTrue[1];
 
 extern const unsigned char s_derFalse[1];
 
-/* The script step "make or change an item": builds a new packed item (hung under or after the present one) or
-   changes the present one, from the values the script gives. Out: 0, or an error.
-   @bug: mode 4 returns before the new boolean item is linked into the tree.
+/* The script step "make or change an item": builds a new packed item (hung under or after the present one) or changes
+   the present one, from the values the script gives. In modes 0 and 1 the value comes from the caller's function, whose
+   answer is not kept. (A script is a list of steps the library's packer runs to write or read keys and certificates in
+   their standard packed form. Registers are the script runner's numbered slots for values; the present item is the
+   packed value the script is at.) Out: 0, or an error.
+   @bug: in mode 4 (a true-or-false item) it returns before hanging the new item in the item tree, so the item is made
+   but never placed.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/rcom/op.c op_asn1_encode

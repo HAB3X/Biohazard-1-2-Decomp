@@ -13,8 +13,10 @@
    running checksum. The window is a ring, so the bytes may lie in two stretches: up to the window's end, then from its
    start.
    In: `s`, the unpacker's state (its window, and its read and write points in it); `z`, the stream record (the caller's
-   output area and counts); `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0
-   when something was moved.
+   output area and counts); `r`, the result so far. Out: `r`, with "no progress" (-5) turned to 0 when something was
+   moved.
+   Name: from Monster Hunter 2's decomp (zlib's own name). It runs while the game unpacks a PNG picture of an
+   online lobby web page (png_and_bmp.c).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x00757010
@@ -102,7 +104,9 @@ int inflate_flush(inflate_blocks_statef *s, z_streamp z, int r) {
    checksum is two running sums kept under 65,521: one of the bytes, and one of that first sum after every byte. The
    unpacker compares it with the one stored in the stream to be sure the data came out right.
    In: `adler`, the checksum so far (1 to start); `buf`, `len`, the data. Out: the new checksum; 1 when no data is
-   given.
+   given. It runs while the game unpacks a PNG picture of an online lobby web page.
+   Name: zlib's own name (first given here by the PAL server project's labels); Monster Hunter 2's decomp has the
+   same code.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x007539B0 (the code of adler32)
@@ -115,8 +119,8 @@ uLong adler32(uLong adler, const Bytef *buf, uInt len) {
         return 1L;
     }
 
-    /* Add the bytes in runs short enough that the sums cannot grow past what a 32-bit number holds, 16 bytes at a
-       time for speed, then bring both sums back under 65,521. */
+    /* Add the bytes in runs of at most 5,552 bytes (NMAX), short enough that the sums cannot grow past the largest
+       number 4 bytes can hold; 16 bytes at a time for speed; then bring both sums back under 65,521. */
     while (len > 0) {
         k = len < NMAX ? len : NMAX;
         len -= k;

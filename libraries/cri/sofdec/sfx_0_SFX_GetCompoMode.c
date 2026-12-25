@@ -7,6 +7,8 @@
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 /* Gives a converter's combining mode: how the see-through part of each picture is made.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player and the picture copy steps ask it while a movie
+   plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetCompoMode

@@ -6,7 +6,8 @@
 
 extern char *(*mpvhook_fn_GetVersionStr)(void);
 
-/* Gives the movie picture decoder's version text, or 0 when no decoder is installed.
+/* Gives the MPEG-2 movie picture decoder's version text, through the picture decoder's table of MPEG-2 functions, or 0
+   when that entry is empty. Nothing in the game calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0358.c func_00BC0358 (the same bytes as this function, under the donor's name)

@@ -11,9 +11,13 @@
 #include "sdk/libkernl/eeregs.h"
 #include "sdk/libkernl/libkernl_internal_2.h"
 
-/* Asks the console's built-in program to put a routine in its table of numbered requests (built-in request 116). The
-   start-up repairs use it. In: `num`, the request's number; `addr`, the routine. Assembly, because a built-in request
-   is a single processor instruction.
+/* Asks the console's built-in program to put a routine in its table of numbered requests (system call 116, Sony's
+   SetSyscall). In: `num`, the request's number; `addr`, the routine. InitTLBFunctions calls it at start-up (this is
+   the copy of the address-table part; the other parts have their own copies, setup_void_2 and on).
+   It is written in assembly (the processor's own instructions), because a system call is one instruction: put the
+   call's number, 116, in register 3, then "syscall". `num` and `addr` are not named in it: they are already in the
+   processor's first two argument registers, where the built-in program reads them.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c setup

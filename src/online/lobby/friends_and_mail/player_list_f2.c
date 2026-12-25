@@ -50,6 +50,7 @@ void FriendRows_Build(u8 *owner, s32 kind);
 
 /* Closes the player list screen: back to the plaza's first screen, and every flag the player changed goes back into the
    player list, matched by the player's ID (8 letters). Name: worked out from what it does.
+   Runs when the player closes the player list.
    Games: File 2 only.
    Versions: Japanese. */
 void PlayerList_Leave(NetF2Work *w) {
@@ -133,6 +134,7 @@ s32 PlayerList_Step(F2PlayerView *d) {
 }
 
 /* Adds a player to the end of the shown list, then moves it above the player before it when that one was seen later.
+   Called while the player list is built.
    Name: worked out from what it does.
 
    @bug: the loop never moves its pointers on, so e goes up by one place at most and the list is not fully sorted.
@@ -227,6 +229,7 @@ void PlayerList_DrawCaptions(NetWidget *w) {
 
 /* A widget task of a row on the player list page: shows the row's mark from the first frame on. Name: worked out from
    what it does.
+   Runs every frame for each row of the player list.
    Games: File 2 only.
    Versions: Japanese. */
 void PlayerList_ShowRowMark(NetWidget *w) {
@@ -324,6 +327,7 @@ void PlayerList_Build(F2PlayerView *d) {
 
 /* A widget task: a mark beside the list's chosen line that glows in and out (a sine, 0x400 a frame of a full turn of
    0x10000). Name: worked out from what it does.
+   Runs every frame while the player list is up.
    Games: File 2 only.
    Versions: Japanese. */
 void PlayerList_DrawCursorMark(NetWidget *w) {
@@ -412,6 +416,7 @@ void PlayerList_DrawLine(NetWidget *w) {
 
 /* Writes a player's ID (8 letters) and name (16 letters) into a player list entry, clearing it first. Name: worked out
    from what it does.
+   Called when a player is noted as seen.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void SeenName(F2SeenPlayer *e, char *id, char *name) {
@@ -477,6 +482,7 @@ s32 PlayerList_MarkSeen(char *id, char *name, s32 skip) {
 #pragma pop
 
 /* Opens the player list screen (the plaza's second screen 10) at its first step, with its state cleared (0x18 bytes).
+   Runs when the player picks the player list on the plaza or room list menu.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -503,6 +509,7 @@ s32 PlayerList_UiDispatch(void) {
 }
 
 /* Opens the friends page (the plaza's second screen 9) at its first step. Name: worked out from what it does.
+   Runs when the player picks the friends page on the plaza menu.
    Games: File 2 only.
    Versions: Japanese. */
 void FriendPage_Open(NetF2Work *work) {
@@ -514,6 +521,7 @@ void FriendPage_Open(NetF2Work *work) {
 }
 
 /* Builds the friend list page's rows. Name: worked out from what it does.
+   Runs when the friends page opens.
    Games: File 2 only.
    Versions: Japanese. */
 s32 FriendPage_BuildRows(NetF2Work *w, NetF2Dialog *d) {
@@ -529,6 +537,7 @@ s32 FriendPage_BuildRows(NetF2Work *w, NetF2Dialog *d) {
 
 /* Builds the widgets of a friend list or a list of message recipients, under header 0 or 1 (kind). Name: worked out
    from what it does.
+   Called when the friends page opens and when a mail's recipients are picked from the friend list.
    Games: File 2 only.
    Versions: Japanese. */
 void FriendRows_Build(u8 *owner, s32 kind) {

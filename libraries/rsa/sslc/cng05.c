@@ -14,6 +14,9 @@ typedef struct {
 } SSL_SESSION;
 
 /* Gives a session's identity number, by which a later connection can ask to pick the session up again.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0022E880

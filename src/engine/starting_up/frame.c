@@ -176,6 +176,7 @@ void flmwFlip(void) {
 
 /* Answers 0: the frame step's check for going back to the front end never fires. Name: worked out from what it does
    (first given by a fan's label list).
+   Called every frame (run_system_frame_step).
    Games: Both games.
    Versions: Japanese. */
 s32 constant_zero_leaf_1AF5C0(void) {
@@ -183,6 +184,7 @@ s32 constant_zero_leaf_1AF5C0(void) {
 }
 
 /* Answers how many seconds the last frame took: always 0 in this build. Name: worked out from what it does.
+   Called every frame (run_system_frame_step).
    Games: Both games.
    Versions: Japanese. */
 double get_frame_seconds(void) {
@@ -191,6 +193,7 @@ double get_frame_seconds(void) {
 
 /* A debug text print that prints nothing (its body was left empty) and answers 1. Name: worked out from what it does
    (first given by a fan's label list).
+   Called by the lobby's camera and figures each frame (a debug print left in).
    Games: Both games.
    Versions: Japanese. */
 s32 disabled_positioned_debug_text_sink(s32 a, s32 b, s32 c, ...) {
@@ -276,6 +279,7 @@ void service_after_frame(void) {
    (flmwFlip), restarts timer 0 (it counts at the bus clock divided by 256, to time the next frame), sends the new
    frame's data, clears the frame's scratch memory, prepares the next picture (flPS2DrawPreparation) and does the work
    after the frame. Answers 1. Name: from Monster Hunter 1's decomp (flsys02.c flFlip, the same steps).
+   Runs once a frame, every frame the game runs (30 a second; 60 in File 2's COLLECTION).
    Games: Both games.
    Versions: Japanese. */
 s32 flFlip(s32 unused) {
@@ -295,8 +299,9 @@ s32 flFlip(s32 unused) {
     return 1;
 }
 
-/* Answers how many v-blanks have passed since the game started. Name: worked out from what it does (first given by a
-   fan's label list).
+/* Answers how many v-blanks (the TV's 60 pictures a second) have passed since the game started. Name: worked out from
+   what it does (first given by a fan's label list).
+   The game uses it to time frames and room loading.
    Games: Both games.
    Versions: Japanese. */
 s32 read_vblank_counter(void) {
@@ -304,12 +309,14 @@ s32 read_vblank_counter(void) {
 }
 
 /* Does nothing: an empty step of draw_frame.
+   Called every frame.
    Games: Both games.
    Versions: Japanese. */
 void func_001B97C0(void) {
 }
 
 /* Does nothing: an empty step of draw_frame.
+   Called every frame.
    Games: Both games.
    Versions: Japanese. */
 void func_001B28C0(void) {
@@ -363,6 +370,7 @@ void flPS2DrawPreparation(void) {
 
 /* Binds texture tex (a picture) to entry i of render resource list n (set_clay_texture). Name: worked out from what it
    does (first given by a fan's label list).
+   Called when an effect is drawn (Effect_Draw).
    Games: Both games.
    Versions: Japanese. */
 void bind_render_resource_in_arrays(u32 n, s32 i, s32 tex) {
@@ -405,6 +413,7 @@ void set_debug_text_cursor(s32 a, s32 b) {
 
 /* Writes a printf-style line (fmt with its values filled in, up to 128 letters) as debug text at the cursor. Name:
    worked out from what it does (first given by a fan's label list).
+   Called by the debug text prints; the release shows none of them.
    Games: Both games.
    Versions: Japanese. */
 void format_debug_text(const char *fmt, ...) {
@@ -422,6 +431,7 @@ void format_debug_text(const char *fmt, ...) {
 /* Draws the three axes of model matrix m (the model's position and turn) as lines scale long: red, green and blue, each
    fading to grey at its far end. A debug drawing. Name: worked out from what it does (first given by a fan's label
    list).
+   Called by draw_actor_node_axes, a debug drawing.
    Games: Both games.
    Versions: Japanese. */
 void draw_unit_axes(u32 m, f32 scale) {
@@ -459,6 +469,7 @@ void draw_unit_axes(u32 m, f32 scale) {
 
 /* Draws the axes of every bone of a character's model (each 20 game units long), for debugging. Name: worked out from
    what it does (first given by a fan's label list).
+   Called when a character is drawn (Actor_DrawByKind), for debugging.
    Games: Both games.
    Versions: Japanese. */
 void draw_actor_node_axes(DrawObjFull *o) {
@@ -490,6 +501,7 @@ void draw_debug_text_colored(s32 x, s32 y, s32 color, const char *fmt, ...) {
 
 /* Writes a printf-style line at x, y (dots) in colour color, in letter size number size (from the table D_00239F68),
    then sets the debug text back to 8 by 8 and white. Name: worked out from what it does.
+   Called when a room's effects load (load_room_effects), a debug print.
    Games: Both games.
    Versions: Japanese. */
 void printf_at_in_color(s32 x, s32 y, s32 size, s32 color, const char *fmt, ...) {
@@ -506,6 +518,7 @@ void printf_at_in_color(s32 x, s32 y, s32 size, s32 color, const char *fmt, ...)
 }
 
 /* Writes a printf-style line at x, y (dots) in white, in the 8 by 12 dot letters, then sets the size back to 8 by 8.
+   Called when a network game message is handled, a debug print.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

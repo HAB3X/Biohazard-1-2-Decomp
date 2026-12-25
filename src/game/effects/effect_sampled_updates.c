@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > effects > effect_sampled_updates.c */
-/* Effects that wait out a delay and then sample their parts every frame, the spinning effect, and the one that drops
-   effects on the floor under a character. */
+/* Effect updates that wait out a delay and then read their parts' poses every frame, the tumbling fragment, and the
+   poison cloud under a character.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -64,9 +66,14 @@ s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 extern f32 D_00239CCC;
 
 #ifdef VERSION_F1
-/* A delayed effect that samples the transform of each of its child parts every frame: waits out its delay, then runs
-   until its timer ends, when it restarts, holds or releases itself by its completion mode.
-   File 1 only. */
+/* Runs one frame of the standard effect, the update most effects use: hidden for its delay, then shown at its
+   offset, and each frame its parts' poses are read from their tracks.
+   At the end of its time it starts again, holds, or frees itself, as its end mode (unk1FF: 1 free, 2 hold, else
+   start again) says.
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateStandard(Obj250L *e) {
     EffectSampledEffectPartTab *tab;
     s32 i;
@@ -121,9 +128,14 @@ void Effect_UpdateStandard(Obj250L *e) {
     }
 }
 
-/* A delayed effect that gives its second part a random roll (its third angle, in sixteenths of a turn) while it samples
-   the parts every frame; at the end of its timer it restarts, holds or releases itself by its completion mode.
-   File 1 only. */
+/* Runs one frame of an effect like Effect_UpdateStandard whose second part gets a random roll (one of 16 steps of
+   0x1000, 0x10000 a full turn) when it appears. Nothing in the C calls it by name.
+   At the end of its time it starts again, holds, or frees itself, as its end mode (unk1FF: 1 free, 2 hold, else
+   start again) says.
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
     ChildPlace *part;
     EffectSampledEffectPartTab *tab;
@@ -187,9 +199,13 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
     }
 }
 
-/* A delayed effect that scales all its parts by one random value and moves them 45 toward the camera while it samples
-   them every frame; releases itself when its timer ends.
-   File 1 only. */
+/* Runs one frame of a contact effect (Effect_SpawnContactByKind): like Effect_UpdateStandard, but all its parts get
+   one random size when it appears and are moved 45 game units toward the camera; it frees itself when its time runs
+   out.
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateWithRandomScale(Obj250L *e) {
     SampleView *v = (SampleView *)e;
     ChildPlace *part;
@@ -246,10 +262,14 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
 
 #endif
 
-/* A delayed effect that samples its child parts while it holds, then waits and fades the child scalars down before it
-   releases itself.
-   File 2 sets no flag when it starts and always lets its parts go at the end.
-   Both games. */
+/* Runs one frame of an effect that shows, waits, then fades: after its delay its parts' poses are read until its
+   time runs out; then it waits timer3 frames and fades out by unkF0 a frame before it frees itself. Bursts, glints
+   and the poison cloud under a character use it.
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   How the games differ: File 2 sets no flag 0x8000 when it starts and always frees its parts at the end.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_UpdateThenFadeOut(Obj250L *e) {
     FadeEffectView *v = (FadeEffectView *)e;
     EffectPartTab *tab;
@@ -313,9 +333,14 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
     }
 }
 
-/* A delayed effect that starts spinning in a random direction once its delay is over and moves under its acceleration,
-   until it has faded out or run for too long.
-   Both games. */
+/* Runs one frame of a tumbling fragment (ceiling debris and the like): after its delay it starts in a random
+   direction with three random spins, then moves and speeds up under its acceleration until, after timer3 frames, it
+   has faded out (or run 1000 frames more).
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
+   Name: worked out from what it does.
+   How the games differ: File 2 does not free the fragment's parts when it ends.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_UpdateTumblingFragment(Obj250L *e) {
     SpinView *v = (SpinView *)e;
     f32 m[16];
@@ -358,10 +383,13 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
 }
 
 #ifdef VERSION_F1
-/* While its owner has status bit 2 set, drops a short-lived effect on the floor under the owner every 30 to 37
-   frames and plays a sound, if the owner is in the current room and its action allows it; releases itself when the
-   owner or the status is gone.
-   File 1 only. */
+/* Runs one frame of the poison cloud a poisoned character gives off (Effect_NewPoisonEffect): while its owner has
+   status bit 2 (poisoned) and is in our room, it drops a short-lived cloud effect on the floor under the owner every
+   30 to 37 frames (1 to 1.2 seconds) and plays a sound. It frees itself when the owner is gone or no longer
+   poisoned.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnUnderOwnerPeriodically(Obj250L *e) {
     DrawObjFull *owner = e->target;
     Obj250L *child;

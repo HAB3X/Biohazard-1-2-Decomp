@@ -12,7 +12,9 @@ void scePrintf(const char *fmt, ...);
 
 /* Would clear the sound output's overflow mark (when sound data came in faster than it could be played); in this
    library it only prints "PS2RNA_ClearOverflow: not implemented" on the debug console, a developer's screen no player
-   sees. The code is the same as DW4's mpv_InitLibErr, hence the src line.
+   sees. Nothing in the game calls it. Digimon World 4's decomp has the same code under the name mpv_InitLibErr (the
+   "// src:" line below the comment names the donor's file and function).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_InitLibErr (the same bytes as this function, under the donor's name)

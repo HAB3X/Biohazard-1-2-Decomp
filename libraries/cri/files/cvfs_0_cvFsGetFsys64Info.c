@@ -8,8 +8,9 @@
 
 extern char cvFsGetFsys64Info_1_handle_error[];
 
-/* Asks an open file's device whether it handles 64-bit file positions. Out: the device's answer, 0 when it cannot say
-   or there is no record.
+/* Asks an open file's device whether it handles files over 2 gigabytes. Out: the device's answer, 0 when it cannot say
+   or there is no record. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetFsys64Info

@@ -19,6 +19,7 @@ int *SJCRS_ClearWord(void) __asm__("SJCRS_Init");
 /* Ends the pipes' locking part: clears its count of rounds in progress. (A round is one pass of the library's
    regular background work, which feeds sound and film data through the pipes.)
    Name: CRI's, from Onimusha: Dawn of Dreams' symbol list.
+   No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjcrs.c SJCRS_Finish
@@ -46,6 +47,7 @@ void SJCRS_EndSvr(void) {
 
 /* Starts the pipes' locking part by clearing its one stored value. Out: where that value is kept (no caller reads it).
    Name: CRI's SJCRS_Init, from Capcom Fighting Evolution's symbol list; written as SJCRS_ClearWord in the C.
+   No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjcrs.c SJCRS_ClearWord

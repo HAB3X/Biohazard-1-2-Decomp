@@ -11,7 +11,11 @@
 
 extern void SFD_SetOutVol(int a0, int a1);
 
-/* Sets the sound volume of the movie held in a record, by passing it to SFD_SetOutVol.
+/* Builds one of a movie's picture-conversion tables, the "alpha full" one (alpha is CRI's word for how see-through each
+   dot is): it takes the value kept 60 bytes into the conversion record (`a0`) and hands it, with `a1`, to
+   SFXCNV_MakeCcirFromY. (The code calls that function by the leftover name SFD_SetOutVol, a sound name; the #define
+   line above swaps the real name in.) Runs when a movie's picture conversion builds its tables (sfxcnv_MakeTable).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00349e30.c func_0036CA38 (the same bytes as this function, under the donor's name)

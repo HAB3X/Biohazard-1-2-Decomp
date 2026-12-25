@@ -33,12 +33,11 @@ void func_006C9900(void);
 void func_006C9CE8(s32 arg0);
 u16 func_006C7B48(s32 arg0);
 
-/* The checks every request starts with and the way it picks the connection mode. Both return from the caller.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. macros; as static inline functions the code differs.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the requests write the context through `work` and read unk106B8 and statusSema from the context
-   itself, which keeps its address in two registers as the original does. */
+/* The checks every request starts with (DNAS_CHECK_NET: is the network up?) and the way it picks the connection mode
+   (DNAS_SET_NET_MODE: netMode 0 or 2). On a failure both leave the request at once with the error.
+   match: (for programmers) these are macros because as static inline functions the code differs. The requests write
+   the library's state through `work` but read unk106B8 and statusSema from it directly; that keeps its address in
+   two registers, as the original does. */
 #define DNAS_CHECK_NET()                \
     ret = func_0072B0C0();              \
     if (ret > 0) {                      \
@@ -57,12 +56,12 @@ u16 func_006C7B48(s32 arg0);
     ret = func_0072B0C0();                               \
     if (ret > 0) {                                       \
         if (_sce_dnas2_symbol110.unk106B8 & 1) {         \
-            work->unk10688_14 = 0;                       \
+            work->netMode = 0;                       \
         } else {                                         \
-            work->unk10688_14 = 2;                       \
+            work->netMode = 2;                       \
         }                                                \
     } else if (ret == 0) {                               \
-        work->unk10688_14 = 0;                           \
+        work->netMode = 0;                           \
     } else {                                             \
         return ret;                                      \
     }
@@ -70,6 +69,7 @@ u16 func_006C7B48(s32 arg0);
 /* Asks the disc check's worker to start an "install" check and returns at once. sceDNAS2GetStatus reports how it goes.
    Out: 0 when the request was taken. -8 when the library is not started. -3 when the worker is busy. A network check
    may refuse it with another negative number.
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthInstall(void) {
@@ -85,12 +85,12 @@ s32 sceDNAS2AuthInstall(void) {
     if (_sce_dnas2_symbol20() == 0) {
         return -3;
     }
-    /* Step 2. Note which kind of check this is. */
-    work->unk10688_11 = 2;
-    work->unk10688_8 = 0;
+    /* Step 2. Note the kind of check (2, install; no data), pick the connection mode, and mark it the last piece. */
+    work->requestKind = 2;
+    work->requestData = 0;
     DNAS_SET_NET_MODE();
-    work->unk106E0 = 1;
-    /* Step 3. Set the status the game reads to "started", and wake the worker. */
+    work->lastPiece = 1;
+    /* Step 3. Set the status the game reads to 3 (this kind's "started" number), progress 1, and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.statusSema);
     status->code = 3;
     status->progress = 1;
@@ -102,6 +102,7 @@ s32 sceDNAS2AuthInstall(void) {
 /* Asks the disc check's worker to start a check that also downloads a small piece of data from Sony's server, and
    returns at once. In: `arg0`, a record whose first number is the data's size, at most 65,535. Out: 0 when taken. -8
    library not started. -3 worker busy. -4 size too big.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthDataDownload(u32 *arg0) {
@@ -120,13 +121,14 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
     if (*arg0 > 0xFFFF) {
         return -4;
     }
-    /* Step 2. Note which kind of check this is and where the data goes. */
-    work->unk10688_11 = 4;
-    work->unk10690 = arg0;
-    work->unk10688_8 = 2;
+    /* Step 2. Note the kind of check (4, download, with data) and where the data goes. */
+    work->requestKind = 4;
+    work->downloadRecord = arg0;
+    work->requestData = 2;
     DNAS_SET_NET_MODE();
-    work->unk106E0 = 1;
-    /* Step 3. Set the status to "started", and wake the worker. */
+    work->lastPiece = 1;
+    /* Step 3. Set the status to 4 (a download's "started" number), and wake the worker, both from idle and from a
+       pause. */
     WaitSema(_sce_dnas2_symbol110.statusSema);
     status->code = 4;
     status->progress = 1;
@@ -139,6 +141,7 @@ s32 sceDNAS2AuthDataDownload(u32 *arg0) {
 /* As sceDNAS2AuthDataDownload, but it can also be called while the worker is paused in the middle of a check, to hand
    it the next piece. In: `arg0`, the data record; `arg1`, whether this is the last piece. Out: 0 when taken. -8
    library not started. -3 worker neither idle nor paused. -4 size too big.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
@@ -146,34 +149,35 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     DnasStatus *status = &work->status;
     s32 ret;
 
+    /* The library must be started (D_0074412C) and the network up. */
     if (D_0074412C == 0) {
         return -8;
     }
     DNAS_CHECK_NET();
-    /* The worker is idle: start a new check. */
+    /* The worker is idle: start a new download (kind 4, status 4, progress 1). */
     if (_sce_dnas2_symbol20() > 0) {
         if (*arg0 > 0xFFFF) {
             return -4;
         }
-        work->unk10688_11 = 4;
-        work->unk10690 = arg0;
-        work->unk10688_8 = 2;
+        work->requestKind = 4;
+        work->downloadRecord = arg0;
+        work->requestData = 2;
         DNAS_SET_NET_MODE();
-        work->unk106E0 = arg1;
+        work->lastPiece = arg1;
         WaitSema(_sce_dnas2_symbol110.statusSema);
         status->code = 4;
         status->progress = 1;
         SignalSema(_sce_dnas2_symbol110.statusSema);
         _sce_dnas2_symbol22();
         _sce_dnas2_symbol12();
-    /* The worker is paused in a check: give it this piece and let it carry on. */
+    /* The worker is paused in a check: give it this piece and let it carry on (progress 3). */
     } else if (_sce_dnas2_symbol19() > 0) {
         if (*arg0 > 0xFFFF) {
             return -4;
         }
-        work->unk10688_8 = 2;
-        work->unk10690 = arg0;
-        work->unk106E0 = arg1;
+        work->requestData = 2;
+        work->downloadRecord = arg0;
+        work->lastPiece = arg1;
         WaitSema(_sce_dnas2_symbol110.statusSema);
         status->code = 4;
         status->progress = 3;
@@ -185,8 +189,9 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     return 0;
 }
 
-/* Asks the disc check's worker to start its request of kind 9 with one value, and returns at once. What kind 9 checks
-   is not shown here. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3 worker busy.
+/* Asks the disc check's worker to start a check of kind 1 with one value, and returns at once. Its status number is 9.
+   The worker hands the value to the server message routine (func_006C59B8, message 8); what the check is for is not
+   known yet. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3 worker busy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C1F38(s32 arg0) {
@@ -202,12 +207,12 @@ s32 func_006C1F38(s32 arg0) {
     if (_sce_dnas2_symbol20() == 0) {
         return -3;
     }
-    /* Step 2. Note the kind of check and the value. */
-    work->unk10688_11 = 1;
+    /* Step 2. Note the kind of check (1; no data) and the value. */
+    work->requestKind = 1;
     work->unk10694 = arg0;
-    work->unk10688_8 = 0;
+    work->requestData = 0;
     DNAS_SET_NET_MODE();
-    work->unk106E0 = 1;
+    work->lastPiece = 1;
     /* Step 3. Set the status to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.statusSema);
     status->code = 9;
@@ -221,8 +226,9 @@ s32 func_006C1F38(s32 arg0) {
 /* Shuts the disc check library down. The game calls it once the check is over. It stops the worker, deletes the
    library's jobs and locks, and overwrites all of its working memory with random bytes so nothing secret is left
    behind.
-   Out: 0 when shut down (or not started). -3 when the worker is in the middle of something. Another number when a lock
-   would not delete.
+   Out: 0 when shut down, not started, or already shutting down. -3 when the worker is not idle (busy or paused).
+   Another number when a lock would not delete.
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2Shutdown(void) {
@@ -234,9 +240,10 @@ s32 sceDNAS2Shutdown(void) {
     func_0072A320();
     if (D_0074412C != 0) {
         if (_sce_dnas2_symbol110.shutdownAsked <= 0) {
-            /* Step 2. Wait for the worker to be between stages. It must be idle or paused. */
-            WaitSema(_sce_dnas2_symbol110.unk106D4);
-            SignalSema(_sce_dnas2_symbol110.unk106D4);
+            /* Step 2. Wait for the worker to be between stages (idleSema). It must be idle: busy or paused
+               gives -3 (the "paused" branch in step 3 is only a fallback). */
+            WaitSema(_sce_dnas2_symbol110.idleSema);
+            SignalSema(_sce_dnas2_symbol110.idleSema);
             if (_sce_dnas2_symbol20() == 0) {
                 return -3;
             }
@@ -247,21 +254,21 @@ s32 sceDNAS2Shutdown(void) {
             } else if (_sce_dnas2_symbol19() > 0) {
                 _sce_dnas2_symbol12();
             }
-            WaitSema(_sce_dnas2_symbol110.unk106CC);
+            WaitSema(_sce_dnas2_symbol110.shutdownDoneSema);
             /* Step 4. Stop and delete the helper job, if there is one, and the worker. */
-            if (_sce_dnas2_symbol110.unk410 != 0) {
-                TerminateThread(_sce_dnas2_symbol110.unk41C);
-                sceNetGlueThreadTerminate(_sce_dnas2_symbol110.unk41C);
-                DeleteThread(_sce_dnas2_symbol110.unk41C);
+            if (_sce_dnas2_symbol110.timeoutTicks != 0) {
+                TerminateThread(_sce_dnas2_symbol110.abortThread);
+                sceNetGlueThreadTerminate(_sce_dnas2_symbol110.abortThread);
+                DeleteThread(_sce_dnas2_symbol110.abortThread);
                 if (_sce_dnas2_symbol110.abortSema > 0) {
                     DeleteSema(_sce_dnas2_symbol110.abortSema);
                 }
             }
-            TerminateThread(_sce_dnas2_symbol110.unk418);
-            DeleteThread(_sce_dnas2_symbol110.unk418);
+            TerminateThread(_sce_dnas2_symbol110.workerThread);
+            DeleteThread(_sce_dnas2_symbol110.workerThread);
             /* Step 5. Delete the seven locks. */
-            ret = DeleteSema(_sce_dnas2_symbol110.unk106BC);
-            if (ret != _sce_dnas2_symbol110.unk106BC) {
+            ret = DeleteSema(_sce_dnas2_symbol110.readySema);
+            if (ret != _sce_dnas2_symbol110.readySema) {
                 return ret;
             }
             ret = DeleteSema(_sce_dnas2_symbol110.startSema);
@@ -276,16 +283,16 @@ s32 sceDNAS2Shutdown(void) {
             if (ret != _sce_dnas2_symbol110.statusSema) {
                 return ret;
             }
-            ret = DeleteSema(_sce_dnas2_symbol110.unk106CC);
-            if (ret != _sce_dnas2_symbol110.unk106CC) {
+            ret = DeleteSema(_sce_dnas2_symbol110.shutdownDoneSema);
+            if (ret != _sce_dnas2_symbol110.shutdownDoneSema) {
                 return ret;
             }
             ret = DeleteSema(_sce_dnas2_symbol110.unk106D0);
             if (ret != _sce_dnas2_symbol110.unk106D0) {
                 return ret;
             }
-            ret = DeleteSema(_sce_dnas2_symbol110.unk106D4);
-            if (ret != _sce_dnas2_symbol110.unk106D4) {
+            ret = DeleteSema(_sce_dnas2_symbol110.idleSema);
+            if (ret != _sce_dnas2_symbol110.idleSema) {
                 return ret;
             }
             /* Step 6. Free the network work memory, overwrite the library's state with random bytes, and mark the
@@ -306,6 +313,7 @@ s32 sceDNAS2Shutdown(void) {
 
 /* Cancels the disc check in progress. The game calls it when the player backs out of the "checking" screen. Out: 0
    when the cancel was noted. -8 library not started. -6 when the worker could not be reached.
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it. So does dnas2_AbortThread.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2Abort(void) {
@@ -315,10 +323,10 @@ s32 sceDNAS2Abort(void) {
     if (D_0074412C == 0) {
         return -8;
     }
-    /* The worker is idle or paused: check it is really asleep, then raise the "cancel" mark for it to find when it
-       wakes. */
+    /* The worker is idle or paused: check that its job's state is 2 (the kernel's THS_READY, "ready to run"; any
+       other gives -6), then raise the "cancel" mark for it to find. */
     if (_sce_dnas2_symbol20() > 0 || _sce_dnas2_symbol19() > 0) {
-        ret = ReferThreadStatus(_sce_dnas2_symbol110.unk418, &info);
+        ret = ReferThreadStatus(_sce_dnas2_symbol110.workerThread, &info);
         if (ret < 0) {
             return ret;
         }
@@ -334,7 +342,7 @@ s32 sceDNAS2Abort(void) {
         _sce_dnas2_symbol110.cancelAsked = 1;
         SignalSema(_sce_dnas2_symbol110.statusSema);
         if (PollSema(_sce_dnas2_symbol110.unk106D0) >= 0) {
-            if (_sce_dnas2_symbol110.unk10728() < 0) {
+            if (_sce_dnas2_symbol110.netBreakOff() < 0) {
                 return -6;
             }
         }
@@ -345,6 +353,7 @@ s32 sceDNAS2Abort(void) {
 /* Gives the game the disc check's status: what it is doing, how far it has got, and any error. The game reads it every
    frame while the "checking" screen shows. In: `status`, where to put it. Out: 0, or -8 when the library is not
    started.
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2GetStatus(DnasStatus *status) {
@@ -367,38 +376,42 @@ s32 sceDNAS2GetStatus(DnasStatus *status) {
 
 /* Sets the proxy the disc check should go through to reach Sony's server, or clears it. (A proxy is a go-between
    computer some networks require.) In: `mode`, 1 to set, anything else to clear; `host`, its name; `port`. Out: 0. -8
-   library not started. -5 name too long.
+   library not started. -5 name of 512 characters or more (the name and port are still stored, but the proxy stays
+   off).
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port) {
     if (D_0074412C == 0) {
         return -8;
     }
+    /* Copy at most 512 characters (0x200); a name that fills the last place (0x1FF) is too long. */
     if (mode == 1) {
-        strncpy(_sce_dnas2_symbol110.unk204, host, 0x200);
-        _sce_dnas2_symbol110.unk408 = port;
-        if (_sce_dnas2_symbol110.unk204[0x1FF] != 0) {
+        strncpy(_sce_dnas2_symbol110.proxyHost, host, 0x200);
+        _sce_dnas2_symbol110.proxyPort = port;
+        if (_sce_dnas2_symbol110.proxyHost[0x1FF] != 0) {
             return -5;
         }
-        _sce_dnas2_symbol110.unk404 = mode;
+        _sce_dnas2_symbol110.proxyMode = mode;
     } else {
-        _sce_dnas2_symbol110.unk404 = 0;
+        _sce_dnas2_symbol110.proxyMode = 0;
     }
     return 0;
 }
 
 /* Reports the proxy the disc check is set to use. In: where to put the on/off mode, the name (up to `size` characters)
    and the port. Out: 0, or -8 when the library is not started.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
     if (D_0074412C == 0) {
         return -8;
     }
-    if (_sce_dnas2_symbol110.unk404 != 0) {
-        *mode = _sce_dnas2_symbol110.unk404;
-        strncpy(host, _sce_dnas2_symbol110.unk204, size);
-        *port = _sce_dnas2_symbol110.unk408;
+    if (_sce_dnas2_symbol110.proxyMode != 0) {
+        *mode = _sce_dnas2_symbol110.proxyMode;
+        strncpy(host, _sce_dnas2_symbol110.proxyHost, size);
+        *port = _sce_dnas2_symbol110.proxyPort;
     } else {
         *mode = 0;
     }
@@ -407,6 +420,7 @@ s32 sceDNAS2GetProxy(s32 *mode, char *host, u32 size, u16 *port) {
 
 /* Asks the disc check's worker to start a check of recorded data, and returns at once. In: `arg0`, the data. Out: 0
    when taken. -8 library not started. -3 worker busy.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthRecordData(s32 arg0) {
@@ -424,10 +438,10 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
     }
     /* Step 2. Note the kind of check and the data. */
     work->unk1068C = arg0;
-    work->unk10688_11 = 5;
-    work->unk10688_8 = 0;
+    work->requestKind = 5;
+    work->requestData = 0;
     DNAS_SET_NET_MODE();
-    work->unk106E0 = 1;
+    work->lastPiece = 1;
     /* Step 3. Set the status to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.statusSema);
     status->code = 3;
@@ -440,6 +454,7 @@ s32 sceDNAS2AuthRecordData(s32 arg0) {
 
 /* Asks the disc check's worker to start the check made before going online, and returns at once. This is the one the
    player waits on before the online lobby opens. Out: 0 when taken. -8 library not started. -3 worker busy.
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check step calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2AuthNetStart(void) {
@@ -456,10 +471,10 @@ s32 sceDNAS2AuthNetStart(void) {
         return -3;
     }
     /* Step 2. Note the kind of check. */
-    work->unk10688_11 = 3;
-    work->unk10688_8 = 0;
+    work->requestKind = 3;
+    work->requestData = 0;
     DNAS_SET_NET_MODE();
-    work->unk106E0 = 1;
+    work->lastPiece = 1;
     /* Step 3. Set the status to "started", and wake the worker. */
     WaitSema(_sce_dnas2_symbol110.statusSema);
     status->code = 11;
@@ -469,8 +484,8 @@ s32 sceDNAS2AuthNetStart(void) {
     return 0;
 }
 
-/* Writes two 16-bit numbers that func_006C7B48 gives for the values 2 and 5 into a message. In: `out`, where to write.
-   Out: 4, the bytes written.
+/* Writes two numbers into a message for Sony's server: what func_006C7B48 gives for 2 and for 5 (each 2 bytes; what
+   they stand for is not known yet). In: `out`, where to write. Out: 4, the bytes written.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C29C8(u16 *out) {

@@ -12,6 +12,8 @@ void mwsfcre_OrgFree(MwsfdPly *ply, void *ptr);
 void mwsfcre_UsrFree(void *ptr);
 
 /* Gives one block of a movie player's memory back, to its work area or to the game's function, and counts it out.
+   mwsfcre_AllFree calls it for each block when a movie player is removed.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFD_Free
@@ -24,9 +26,13 @@ void MWSFD_Free(MwsfdPly *ply, void *ptr) {
     mwsfcre_DecMallocCnt(ply);
 }
 
-/* Gives a new movie player's decoder its starting settings: no time-keeping source yet, and the three timing
-   allowances worked out from how often and how late the game shows pictures (in thousandths). In: `ply`, `cprm`;
-   `dispCycle`, `dispLatency`, the game's display rhythm.
+/* Gives a new movie player's decoder its starting settings. In: `ply`, `cprm`; `dispCycle`, `dispLatency`, the
+   game's display rhythm (how often and how late it shows pictures). Settings 42, 44 and 45, three timing allowances,
+   get dispCycle times dispLatency in thousandths. Setting 15 (what the pictures keep time with) gets 2, the sound.
+   Settings 0, 1, 8, 14, 23, 28 and 51, and picture-decoder setting 5 ("adjust Y16"), get fixed values; what CRI's
+   numbered settings 0, 1, 8, 14, 23, 28 and 51 do is not known yet. mwPlyCreateSofdec calls it when the game makes a
+   movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFCRE_SetCondSfd

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Starts the sound-output stage, which sets the movie's sound going.
+/* Starts the movie's sound: it calls function 6 ("Start") of stage 7, the sound output. Out: 0, or the stage's error.
+   Runs once as a movie leaves standby and starts to play (sfply_StatPrep, sfply_StatStby).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_TrStart

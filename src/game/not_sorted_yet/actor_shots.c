@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > actor_shots.c */
-/* Shots an actor makes: a shot of a weapon at a position with the matrix it flies by, and the general shot maker
-   with its kind, weapon item, start and life. */
+/* Shots a room job or an actor makes: one from the shot table at a position with its matrix, and one of a given
+   kind, item, start and life.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,9 +34,13 @@ void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 Shot *Shot_Alloc(s32 last);
 void Shot_Update(Shot *s);
 
-/* Creates a shot of weapon `item` for an owner at a position, with the matrix it flies by and no end of life: its
-   kind, one byte at 0x30 and the contact descriptor come from the weapon table.
-   File 1 only. */
+/* Makes a shot (type 9, run by Shot_Update every frame) for an owner at a position, with the matrix it moves by and
+   no end to its life: row item of the shot table D_006D56E8 gives its kind, byte 0x30 and the number it passes to
+   Sound_StartFromBank. Room jobs that place a thing call it (Job_SpawnPoseShot, Job_SpawnShotAndEffectsFromTables,
+   Job_SpawnShotEffectAndLight).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Shot_CreateFromItem(DrawObjFull *owner, f32 *matrix, f32 *pos, s32 item) {
     Shot *s;
 
@@ -58,10 +64,12 @@ void Shot_CreateFromItem(DrawObjFull *owner, f32 *matrix, f32 *pos, s32 item) {
     }
 }
 
-/* Creates a shot of the given kind and weapon item for an owner, with the optional position and matrix to start from
-   and a life in frames, and attaches its contact descriptor (item) with the given mode; returns the shot, or 0 when
-   there is none free.
-   Both games. */
+/* Makes a shot (type 9, run by Shot_Update every frame) of the given kind for an owner, from an optional position
+   and matrix, living life frames (30 a second), and passes item and mode to Sound_StartFromBank. Answers the shot,
+   or NULL when none is free. The code at 0x005539F0 (File 1) and 0x00553460 (File 2) calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 Shot *create_shot(DrawObjFull *owner, s32 mode, s32 kind, s32 item, f32 *matrix, f32 *pos, s32 life) {
     Shot *s;
 

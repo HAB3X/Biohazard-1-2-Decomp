@@ -11,7 +11,9 @@ extern char sfmps_libwork[];      /* the work area of 8 MPS handles */
 int MPS_Init(int nhn, void *work);
 int SFLIB_SetErr(void *sfd, int err);
 
-/* Stands in for a movie-decoder function this version does not support: reports error 0xFF000501.
+/* Stands in for a job this version of SFMEM (the movie decoder's part for movies held in memory) does not support: it
+   reports error 0xFF000501 (CRI's number for this unsupported job). It is the "add read" entry of SFMEM's table of jobs
+   (cri_sdk_tables_f1.c, cri_sdk_tables_f2.c).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -20,8 +22,9 @@ int SFMEM_AddRead(void *sfd) {
     return SFLIB_SetErr(sfd, 0xff000501);
 }
 
-/* Starts the part of the movie library that splits a movie file into its picture and sound streams, with room for 8
-   movies. Out: 0, or an error number (0xFF000D01) when it could not start.
+/* Starts the part of the movie library that splits a movie file into its picture and sound streams (MPS), with room for
+   8 movies. The movie decoder runs it through its table of parts once at start-up, when the game gets its movie player
+   ready (init_movie_player). Out: 0, or an error number (0xFF000D01) when it could not start.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -42,7 +45,9 @@ int SFMPS_Init() {
     return err;
 }
 
-/* Answers 0. Here it serves as a self-check that finds nothing wrong.
+/* Answers 0. Here it serves as a self-check that finds nothing wrong. Runs once at start-up, from SFMPS_Init. Devil May
+   Cry 3's decomp has the same bytes (answer 0) under the name scePad2GetSide, a controller function's name; the two
+   only compile alike.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

@@ -8,8 +8,9 @@
 
 extern char cvFsGetDevName_1_vtbl_error[];
 
-/* Gives the name of the device an open file is on, by finding the device whose table the file uses. A missing record
-   is reported as an error.
+/* Gives the name of the device an open file is on, by finding the device whose table the file uses. A missing record is
+   reported as an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetDevName
@@ -25,6 +26,6 @@ char *cvFsGetDevName(CvFsHandle *hdl) {
             break;
         }
     }
-    /* @bug: a miss is not checked: it gives the name past the end of the table. */
+    /* A mistake in CRI's code: a miss is not checked: it gives the name past the end of the table. */
     return cvfs_devices[i].name;
 }

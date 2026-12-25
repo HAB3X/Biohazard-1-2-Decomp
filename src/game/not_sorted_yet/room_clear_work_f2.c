@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > not sorted yet > room_clear_work_f2.c */
-/* File 2 version of the work area reset (online/lobby/menus/obj_pools.c has File 1's): File 2's area is 0x810 bytes
-   bigger from 0x4730 on. */
+/* File 2's reset of the room work area (online/lobby/menus/obj_pools.c has File 1's): File 2's area is 0x810 bytes
+   bigger from 0x4730 on.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -45,8 +47,11 @@ typedef struct {
 extern RoomWork D_00470090;
 
 /* Clears the room work area: the model slot bindings, the style overrides, the model records and the 16 interaction
-   records.
-   File 2 only. */
+   records. The room change, a message scene's load and the reload of a room call it (GamePhase_ChangeRoom,
+   Msg_LoadResources, Room_Reload and others).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_ClearWork(void) {
     RoomWork *work;
     s32 i;

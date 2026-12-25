@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Sets how many disc blocks a movie player's reader asks for at a time.
+/* Sets how many disc blocks (2,048 bytes each) a movie player's reader asks for at a time. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_SetRdSct

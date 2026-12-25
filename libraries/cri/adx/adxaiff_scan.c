@@ -19,8 +19,10 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
 void ADXB_ExecOneAiff16(AdxbObj *adxb);
 void ADXB_ExecOneAiff8(AdxbObj *adxb);
 
-/* Reads an AIFF sound's header and sets the unpacker up for it, with no loop. Out: where the sound data starts, or 0
-   for a bad header.
+/* Reads an AIFF sound's header (AIFF: Apple's sound file layout) and sets the unpacker up for it, with no loop.
+   ADXB_DecodeHeader runs it when a sound starts playing and turns out to be AIFF. Out: the header's length in bytes
+   (the sound data starts right after it), or 0 for a bad header.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_DecodeHeaderAiff
@@ -60,7 +62,9 @@ int ADXB_DecodeHeaderAiff(AdxbObj *adxb, unsigned char *hdr, int size) {
     return hdrlen;
 }
 
-/* Does one round of handling AIFF sound, by its sound-value size: 8 or 16 bits.
+/* Does one round of handling AIFF sound, by how many bits each sound value takes (a bit is one on-off value): 8 or 16.
+   ADXB_ExecHndl runs it on each round of the sound library's work while such a sound plays.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff

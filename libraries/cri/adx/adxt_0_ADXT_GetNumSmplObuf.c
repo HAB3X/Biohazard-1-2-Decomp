@@ -12,8 +12,10 @@
 
 extern char E02080837_ADXT_GetNumSmplObuf_parameter_error[];
 
-/* Gives how many unpacked sound values of one channel are waiting to be played; -1 with an error report for a bad
-   value.
+/* Gives how many unpacked sound values (samples, one measurement of the sound wave each) of one channel (the left or
+   the right speaker's sound) are waiting to be played; -1 with an error report when no player is given or the channel
+   number is below 0. ADXT_GetTimeSfreq2 calls it to work out how far a sound has played.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetNumSmplObuf

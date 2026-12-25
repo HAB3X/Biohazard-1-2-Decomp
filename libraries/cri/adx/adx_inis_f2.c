@@ -8,6 +8,7 @@
 #include "cri/lsc_2.h"
 
 /* The main round in the form the round list wants: does one round for the file-queue readers. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_thrd

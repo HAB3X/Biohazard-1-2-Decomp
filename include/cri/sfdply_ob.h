@@ -110,7 +110,7 @@ struct SfdPly {                   /* 11136 bytes in Outbreak */
     SfdMpsPrm mps;               /* 7428: SFMPS_Create */
     char pad7764[172];           /* the system stream work is 336 bytes in Outbreak */
     SfdMpv mpv;                  /* 7936: SFMPV_Create */
-    SfdAdxCtx adxt;              /* 10672: func_001654B8 (SFADXT_Create) */
+    SfdAdxCtx adxt;              /* 10672: set up by SFADXT_Create */
     char pad10752[92];
     SfdAoap aoap;                /* 10844 */
     char pad10868[4];

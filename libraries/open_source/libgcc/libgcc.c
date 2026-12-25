@@ -18,7 +18,7 @@ void SoftFloat_UnpackFloat(FLO_0011BCE0 *src, fpn_0011BCE0 *dst) __asm__("__unpa
 /* Splits a stored 4-byte decimal number (a float) into its parts for the software maths: its kind (2 zero, 3 an
    ordinary number), sign, exponent and digits. This build has no infinity or "not a number" for floats: a stored
    exponent of 255, which marks them in the usual float form, is unpacked as an ordinary number. In: `src`, the stored
-   number; `dst`, the parts. The float sums of libgcc call it first.
+   number; `dst`, the parts. The float sums of libgcc call it first; the game never calls it by name.
    Name: libgcc's __unpack_f (the symbol it is linked under); SoftFloat_UnpackFloat is our C name for it.
    Games: Both games.
    Versions: Japanese. */
@@ -88,7 +88,8 @@ typedef union {
 void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst) __asm__("__unpack_d");
 
 /* Splits a stored 8-byte decimal number (a double) into its parts for the software maths: kind, sign, exponent and
-   digits. In: `src`, the stored number; `dst`, the parts. Every double sum (dpadd, dpmul ...) calls it first.
+   digits. In: `src`, the stored number; `dst`, the parts. Every double sum (dpadd, dpmul ...) calls it first; the
+   game never calls it by name.
    Name: libgcc's __unpack_d (the symbol it is linked under); SoftFloat_UnpackDouble is our C name for it.
    Games: Both games.
    Versions: Japanese. */
@@ -100,9 +101,10 @@ void SoftFloat_UnpackDouble(FLO_union_type *src, fp_number_type *dst)  {
     /* A stored exponent of 0 is treated as zero. */
     if (exp == 0) {
         dst->class = CLASS_ZERO;
-    /* The highest exponent, 0x7FF, marks infinity (no digits) or "not a number" (some digits). A "not a number" with
-       digit bit 51 set is the quiet kind, which sums pass on; without it, the signalling kind, meant to report an
-       error. Exponent 0x3FF (1023) is the largest an ordinary number has. */
+    /* The highest exponent, 0x7FF, marks infinity (no stored digits) or "not a number" (some stored digits). Both get
+       the unpacked exponent 0x3FF (1023), the largest an ordinary number has. Infinity gets the single digit 1 at bit
+       60 (bit: binary digit), the place of an ordinary number's leading 1. A "not a number" with stored digit 51 set
+       is the quiet kind, which sums pass on; without it, the signalling kind, meant to report an error. */
     } else if (exp == 0x7FF) {
         dst->normal_exp = 0x3FF;
         if (fraction == 0) {

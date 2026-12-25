@@ -36,7 +36,9 @@ void initLibWork(Sint32 num_handles, SfhObj* work);
 void initObjInf(SfhObjInfo*, Sint32 num_handles, SfhObj* work);
 
 /* Starts the movie-header reader with room for a number of headers in the memory given. Only the first call does
-   anything. In: how many headers; the work memory.
+   anything. Runs once at start-up, when the movie decoder starts its parts (SFHDS_Init). In: how many headers; the work
+   memory.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME tFn8R.c SFH_Init

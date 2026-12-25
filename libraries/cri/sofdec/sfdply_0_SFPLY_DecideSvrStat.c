@@ -11,8 +11,11 @@
 extern SfdPly *sfply_handles[8];
 extern int sfply_sys_stat;
 
-/* Works out the state of all the decoders together: 1 when any is under way, otherwise 2 when any has ended or
-   failed, otherwise 0.
+/* Works out the state of all 8 decoder places together, holding the decoder's lock (SFLIB_LockCs: a marker only one job
+   can hold at a time) so no decoder changes meanwhile. Each decoder counts as stopped (state 0), ended or failed (state
+   6, or below 0), or under way (any other state, 1 to 5). Out, also kept for later: 1 when any is under way; otherwise
+   2 when any has ended or failed; otherwise 0. SFD_GetSvrStat and SFD_ExecServer call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_DecideSvrStat

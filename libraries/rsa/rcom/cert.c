@@ -77,7 +77,9 @@ typedef struct SSLCERT_METHOD_TABLE {
 
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
-/* Clears the table of installed certificate readers.
+/* Clears the table of installed certificate readers, and the two switches (flag_a, flag_b) kept with it.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. SSLCERT_normal_setup calls it
+   first, when the online code sets up its certificate readers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c sslcert_set_clear
@@ -86,7 +88,10 @@ void sslcert_set_clear() {
     return;
 }
 
-/* Sets one of the certificate part's numbered switches. Out: 1, or 0 for an unknown switch.
+/* Sets one of the certificate part's two numbered switches: 0 sets flag_a, 1 sets flag_b. What they change is not
+   known yet: nothing in our C reads them. Out: 1, or 0 for an unknown switch.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Who calls it: no C in the tree
+   yet.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_flag
@@ -109,7 +114,9 @@ int value;
     return ret;
 }
 
-/* Gives one of the certificate part's numbered switches; -1 for an unknown one.
+/* Gives one of the certificate part's two numbered switches (0: flag_a, 1: flag_b); -1 for an unknown one.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Who calls it: no C in the tree
+   yet.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_flag
@@ -132,6 +139,7 @@ int which;
 
 /* Gives the label of one part of a name in a certificate (which kind of part it is, such as country or
    organisation), in its packed form.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Out: 1 when read, 0 when not.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_oid_info
@@ -145,6 +153,7 @@ int *oid_len;
 }
 
 /* Gives the value of one part of a name in a certificate (the text itself, such as "JP").
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. Out: 1 when read, 0 when not.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_ENTRY_get_data_info

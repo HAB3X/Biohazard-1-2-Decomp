@@ -13,6 +13,7 @@
 
 /* Shows the mark beside a row (one of two pictures by the row's flag) when the list has that row, otherwise hides
    it.
+   Runs every frame for each row of a friend or mail list.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -41,6 +42,7 @@ void update_unread_marker(s8 *w) {
 s32 find_empty_name_slot(ObSlot30 *, u8);
 
 /* Puts name and comment in a list of 50 rows: 0 if the name was there, 1 if a free row was taken, -1 if none.
+   Called when the player adds a friend (the member page, a mail's sender).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -63,6 +65,7 @@ s32 FriendList_PutName(NetFriendRow *list, char *name, char *comment) {
 
 /* Adds one to the counter of the friend with this name unless it is at -1; returns 1 if the friend is in the list,
    else -1.
+   Called when the player adds friends from the member page.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -79,6 +82,7 @@ s32 FriendList_CountName(NetFriendRow *list, char *name) {
 }
 
 /* Returns 0 when the name is among the 50 pending names or is our own name, otherwise 1.
+   Called when the member list is filled from the chat.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -97,6 +101,7 @@ s32 FriendList_IsNewName(char *name) {
 }
 
 /* Counts the rows in use from the start of a list; it stops at the first unused row.
+   Called when a friend or member list is built or drawn.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -114,6 +119,7 @@ s32 count_nonempty_names(ObSlot30 *p, u8 n) {
 }
 
 /* Returns the first row whose name matches the first 8 characters of the given name, or -1.
+   Called whenever the game looks a name up in the friend list.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -129,6 +135,7 @@ s32 find_first_name_row(NetListName *list, u8 count, char *name) {
 }
 
 /* Returns the first unused row of the list, or -1 when every row is in use.
+   Called when a name is added to a list.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -144,6 +151,7 @@ s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
 }
 
 /* Returns 1 when any of the 50 pending names is in state 1, else 2 when any is in state 3, else 0.
+   Called when the player adds friends from the member page.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -368,6 +376,7 @@ void draw_friend_list_heading(NetWidget *w) {
 }
 
 /* Shows the row's picture.
+   Called when the friend list's rows are made.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

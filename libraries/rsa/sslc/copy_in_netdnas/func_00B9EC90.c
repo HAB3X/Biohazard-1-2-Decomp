@@ -4,6 +4,7 @@
    field by field against the limit tables in the overlay's data. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9EC90.c.
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
@@ -14,15 +15,16 @@
 
 #include "http/ssleay_091b_types.h"
 
-/* lowest and highest value of each field: year, month, day, hour, minute, second, offset hours, offset minutes.
-   The data holds {0, 1, 1, 0, 0, 0, 0, 0} and {99, 12, 31, 23, 59, 59, 12, 59}. */
+/* The lowest (D_00754A30) and highest (D_00754A50) value of each field: year, month, day, hour, minute, second,
+   offset hours, offset minutes. The data holds {0, 1, 1, 0, 0, 0, 0, 0} and {99, 12, 31, 23, 59, 59, 12, 59}. */
 extern int D_00754A30[8];
 extern int D_00754A50[8];
 
-/* likely: ASN1_UTCTIME_check (high; SSLeay's a_utctm.c function: type 0x17 is V_ASN1_UTCTIME, same field tables and
-   parse) */
 /* Checks that a text holds a well-formed short date and time (two-digit year, month 1 to 12, day 1 to 31 and so on,
-   then "Z" or a time-zone offset). Out: 1 when it does, 0 when not.
+   then "Z" or a time-zone offset), as certificates carry. Out: 1 when it does, 0 when not. SSL-C's ASN1_UTCTIME_check:
+   the disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives ASN1_UTCTIME_check this
+   address. That list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EC90.c func_00B9EC90

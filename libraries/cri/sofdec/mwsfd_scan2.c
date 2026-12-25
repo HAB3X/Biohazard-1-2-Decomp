@@ -15,7 +15,10 @@ extern char mwsfd_sfd_version[];
 extern char E011081_mwPlySfdInit_Not_compatible_SFD_Version[];
 
 /* Starts the movie decoder library. It first checks that the decoder is the version this player was built for. In:
-   the screen refresh rate in thousandths (59,940 for NTSC). Out: 0, or a negative error code.
+   the TV's pictures a second in thousandths (59,940 for NTSC, the Japanese and American TV system: 59.94 pictures a
+   second). Out: 0, or a negative error code: -301 when the decoder library would not start, -303 when its error
+   function could not be set. mwPlyInitSfdFx calls it once, when the movie library starts up at the start of the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c mwPlySfdInit

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mcp.h"
 
-/* Copies `n` bytes from `src` to `dst` (CRI's copy in order, "Sq"; this one is MEM_Copy).
+/* Copies `n` bytes from `src` to `dst` ("Sq": CRI's copy that goes through the bytes in order); in this build it is
+   MEM_Copy. Nothing in the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)

@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
-#define kCopy copy_whole_words_for_optional_ee_osd_compatibility_patch
+#define kCopy kCopy_void_3
 
 /* Copies a block of memory four bytes at a time (size >> 2 turns the byte count into four-byte words; any last one
    to three bytes are not copied). It is made to run inside the console's built-in program, where the ordinary copy

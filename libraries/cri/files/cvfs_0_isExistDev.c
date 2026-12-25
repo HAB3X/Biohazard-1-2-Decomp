@@ -8,6 +8,8 @@
 #include "cri/string_2.h"
 
 /* Says whether an added device's name starts with the first `len` characters of a name. Out: 1 when one does.
+   cvFsSetDefDev calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c isExistDev

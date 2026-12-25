@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Gives a detail of the sound an ADX decoder is working on, by asking its unpacker through ADXB_GetTotalNumSmpl: in this
-   copy, the sound values in one block.
+/* Gives how many sound values the whole ADX sound has, by asking the decoder's unpacker (ADXB_GetTotalNumSmpl). The ADX
+   player uses it to work out a sound's length and how far it has played (ADXT_GetNumSmpl, ADXT_GetTime), and as a sound
+   starts (adxsjd_decexec_start).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30 (the same bytes as this function, under the donor's name)

@@ -13,9 +13,12 @@ void viBufBeginPut(SfdIpuStream *stream, char **first, int *firstSize, char **se
 void viBufEndPut(SfdIpuStream *stream, int bytes);
 int copy2area(char *buf, int size, char *dst, int cap, char *src, int len, char *data, int dataLen);
 
-/* Copies bytes of movie data into the free part of the ring area that feeds the movie chip, writing straight to memory
-   and not through the processor's fast copy. In: `stream`, the ring; `src`, `len`. Out: `len` when copied, 0 when it
-   does not fit.
+/* Copies bytes of movie data into the free part of the ring area that feeds the console's picture chip (the IPU),
+   writing straight to memory: the processor keeps a small fast copy of recently used memory (its cache), and writing
+   around it makes sure the chip, which reads memory itself, sees the new bytes. Runs while a movie plays, each time the
+   decoder passes the chip more picture data (SFMPVP_Put, sfmpvps2_ExecIpu). In: `stream`, the ring; `src`, `len`. Out:
+   `len` when copied, 0 when it does not fit.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00188F90.gcc.c func_00188FF8 (the same bytes as this function, under the donor's name)

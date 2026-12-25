@@ -18,7 +18,9 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 ADXT MWSFD_GetAdxtHn(MWPLY mwply);
 
-/* Gives the sound player that plays a movie's sound track. 0 with an error report for an invalid player.
+/* Gives the sound player (CRI's ADX player, ADXT) that plays a movie's sound track. 0 with an error report for an
+   invalid player. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME QxXsS.c mwPlyGetAdxtHn

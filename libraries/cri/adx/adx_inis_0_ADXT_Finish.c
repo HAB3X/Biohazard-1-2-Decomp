@@ -1,9 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_inis_0_ADXT_Finish.c */
-/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_inis.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
-   names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).
-   The words these comments use are explained in libraries/README.md.
+/* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission):
+   src/anniversary/cri/libadxe/adx_inis.c. The functions below compile to the same bytes as Outbreak's. They keep the
+   donor's names, which are also Outbreak's names in the game's symbol lists. The donor file's other parts are only
+   declared here (named, without their code). The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 #include "cri/common_11.h"
@@ -30,7 +30,9 @@ extern Sint32 adxt_svr_main_id;
 extern Sint32 adxt_svr_fs_id;
 
 /* Counts one user of the sound library out. The last one shuts every part down in order and takes the library's
-   regular rounds off the list.
+   regular rounds off the list. The movie player runs it when a movie's sound is closed (SFADXT_Finish,
+   mwPlyFinishSfdFx).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_Finish

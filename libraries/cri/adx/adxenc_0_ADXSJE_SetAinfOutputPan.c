@@ -67,6 +67,8 @@ struct AdxEnc {
 
 /* Sets the left-right position the header asks for, for one channel. The first such setting adds a 36-byte extra
    information block to the header.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetAinfOutputPan
