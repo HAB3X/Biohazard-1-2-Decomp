@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > scissortail > scissortail_chase_f1.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,7 +38,9 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 /* Starts motion 8 and turns the actor towards its route's goal (its target where the room has no route nodes) while its
    wait runs; picks its next response when the wait ends or the target is within unkBBC. Steps 0xA and 0xB play motion
    6 first.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void chase_target_using_motion8_route_goal(Thing *o) {
     s16 t;
 
@@ -75,7 +83,9 @@ void chase_target_using_motion8_route_goal(Thing *o) {
 }
 
 /* As chase_target_using_motion8_route_goal, with motion 9 and its turn and animation speeds.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void chase_target_using_motion9_route_goal(Thing *o) {
     s16 t;
 
@@ -118,7 +128,9 @@ void chase_target_using_motion9_route_goal(Thing *o) {
 }
 
 /* Starts motion 8, turns the actor away from its target while its wait runs, then picks its next response.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void retreat_with_motion8_opposite_target(Thing *o) {
     s16 t;
 
@@ -146,7 +158,9 @@ void retreat_with_motion8_opposite_target(Thing *o) {
 }
 
 /* Starts motion 9, turns the actor away from its target while its wait runs, then picks its next response.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void retreat_with_motion9_opposite_target(Thing *o) {
     s16 t;
 
@@ -173,9 +187,11 @@ void retreat_with_motion9_opposite_target(Thing *o) {
     }
 }
 
-/* Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 0xD; in our own room it tries every 10 seconds,
-   with one chance in two, to go to step 0xE.
-   File 1 only. */
+/* Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 13; in our own room it tries every 10 seconds,
+   with one chance in two, to go to step 14.
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_KeepHidden(Thing *t) {
     s16 n;
 
@@ -199,7 +215,9 @@ void Scissortail_KeepHidden(Thing *t) {
 }
 
 /* Looks for a target for an enemy in our own room whose set is triggered; returns 1 when it has one.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scissortail_FindTarget(Thing *t) {
     u8 mine = gGamePlayerNo[0];
     s32 r = 0;

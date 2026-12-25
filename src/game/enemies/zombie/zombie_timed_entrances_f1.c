@@ -1,7 +1,13 @@
 // cc: mwcps2-3.0b52-030722 -O3
 /* FILE 1 ONLY | game > enemies > zombie > zombie_timed_entrances_f1.c */
 /* Zombie (type 1), File 1 only: two timed entrances (Zombie_HideThenWalkAndGetUp and Zombie_StandThenRaiseFlag) of a
-   zombie that waits hidden for its enemy set or for an event flag. */
+   zombie that waits hidden for its enemy set or for an event flag.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "thing.h"
 #include "gamedecl.h"
 #include "actor_step.h"
@@ -27,8 +33,9 @@ typedef struct {
 } EntranceEnemy;
 
 /* Action 5, timed entrance: it stays hidden until its enemy set is ready and takes that set's delay; then it shows
-   itself and walks for a time its parameters name, plays its next motion and gets up (action 4, step 0xC); when the
+   itself and walks for a time its parameters name, plays its next motion and gets up (action 4, step 12); when the
    stage values are all 1 it skips the walk.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HideThenWalkAndGetUp(Thing *t) {
@@ -97,6 +104,7 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
 }
 
 /* Tells whether event flag id is set in the global event-flag table (a bit array of 32 flags per word).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 EvFlagIsSet(s32 id) {
@@ -108,6 +116,7 @@ static inline s32 EvFlagIsSet(s32 id) {
 /* Action 5, entrance with an event flag: the zombie stands in view (or skips ahead when its event flag is already
    set), waits for its enemy set, counts the set's timer down, sets its event flag, plays its next motion and goes
    back to idling.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_StandThenRaiseFlag(Thing *t) {

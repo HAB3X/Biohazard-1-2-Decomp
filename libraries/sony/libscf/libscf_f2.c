@@ -35,12 +35,12 @@ extern void GetOsdConfigParam(sceOsdConfigParam *p);
 
 extern char D_002176D2[];
 
-/* the game's label is gConfig.Aspect, 2 bytes in */
+/* The test console's settings record gConfig; the game names its screen-shape byte (two bytes in) D_002176D2. */
 #define gConfig (*(sceScfT10kConfig *)(D_002176D2 - 2))
 
 int IsT10K(void);
 
-/* Gives the screen shape chosen in the console's settings: 4:3, full or 16:9. Out: the choice's number. On a
+/* Gives the screen shape chosen in the console's settings: 4:3 (0), full (1) or 16:9 (2). Out: the choice's number. On a
    developer's test console a fixed value is given.
    Games: File 2 only.
    Versions: Japanese. */
@@ -54,7 +54,8 @@ int sceScfGetAspect(void)  {
 	return p.screenType;
 }
 
-/* Gives the digital sound output setting from the console's settings. Out: the setting. On a developer's test console
+/* Gives the digital sound output setting ("S/PDIF", the console's optical sound socket) from the console's settings.
+   Out: 0 when the digital output is on, 1 when it is off. On a developer's test console
    a fixed value is given.
    Games: File 2 only.
    Versions: Japanese. */

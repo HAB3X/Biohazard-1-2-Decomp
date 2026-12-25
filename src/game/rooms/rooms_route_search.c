@@ -8,6 +8,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "coll_grid.h"
 #include "ver.h"
 #include "options.h"
 #include "task.h"
@@ -22,24 +23,6 @@ static s8 *Route_FindNodeList(s8 from, s8 *tbl);
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
 
 
-/* One floor grid of the room: squares (cells) of a set size laid out from a corner. */
-typedef struct {
-    u32 cellWidth;      /* 0x00: a square's size left-right */
-    u32 cellDepth;      /* 0x04: a square's size front-back */
-    u32 ny;             /* 0x08: squares along left-right */
-    u32 nx;             /* 0x0C: squares along front-back */
-    u32 originX;        /* 0x10: the grid's corner, left-right */
-    u32 originZ;        /* 0x14: the grid's corner, front-back */
-    s32 **cells;        /* 0x18 */
-    u8 *list;           /* 0x1C */
-} CollGrid;
-
-typedef struct {
-    CollGrid g[2];
-    s32 unk40[2];
-} CollGrids;
-
-extern CollGrids gCollGrids;
 
 /* Finds which room to go to next on the way from one room to another, and by which door: used to send an enemy or
    a person on towards a room that is not next door.

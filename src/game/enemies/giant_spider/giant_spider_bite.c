@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > giant spider > giant_spider_bite.c */
-/* Giant spider (type 7), both games: the stagger and bite steps. */
+/* Giant spider (type 7), both games: the stagger and bite steps.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -14,7 +17,10 @@ extern u8 gFrameStep;
 void GiantSpider_ChooseAction(Thing *t);
 
 /* Plays a stagger motion, then goes down (action 4, step 4 or 5, by its health) when it ends.
-   Both games. */
+   Action 4, step 3. Runs every frame of the step; you see the spider stagger.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_StaggerStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
@@ -36,7 +42,10 @@ void GiantSpider_StaggerStep(Thing *t) {
 }
 
 /* While it has a target, bites: plays the bite motion with a hit zone, then chooses its next action.
-   Both games. */
+   Action 2, step 3. Runs every frame of the step; you see the spider bite.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_BiteStep(Thing *t) {
     u8 profile;
 

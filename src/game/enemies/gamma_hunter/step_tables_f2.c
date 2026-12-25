@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > gamma hunter > step_tables_f2.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The first table selects an action. The following tables select a step within that action.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "gamma_hunter_steps.h"
 
 /* Actions. */

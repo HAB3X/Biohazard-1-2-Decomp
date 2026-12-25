@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -42,7 +48,9 @@ void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
 
 /* Idles with the motion kept in act[3] for a number of loops, unless a target comes within 250.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_PlayMotionLoops(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -75,7 +83,9 @@ void Scissortail_PlayMotionLoops(Thing *t) {
 }
 
 /* Turns at a fixed rate to the side act[3] gives until the timer ends or a target comes within 250.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_TurnInPlace(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -110,7 +120,9 @@ void Scissortail_TurnInPlace(Thing *t) {
 
 /* Holds the motion kept in act[3] and reacts again when the timer ends or the target is more than a quarter turn
    off.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_HoldThenReact(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -145,7 +157,9 @@ void Scissortail_HoldThenReact(Thing *t) {
 
 /* Turns on the spot (motion 0x10 or 0x11 by the side) until it nearly faces its target or the timer ends, then the
    step kept in act[3].
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_TurnToTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -173,9 +187,11 @@ void Scissortail_TurnToTarget(Thing *t) {
     }
 }
 
-/* Lies down with motion 0x2F, its 600 frame timer set, then goes to action 1 step 2; from sub-step 2 it plays motion
+/* Lies down with motion 0x2F, its 600 frame timer set, then goes to action 1 step 2; from piece 2 it plays motion
    6 and starts over.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_GoIntoHiding(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
@@ -208,7 +224,9 @@ void Scissortail_GoIntoHiding(Thing *t) {
 }
 
 /* Comes up from 150 below its floor height with full health and motion 0x2E, then picks the base state.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_ComeOutOfHiding(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -236,7 +254,9 @@ void Scissortail_ComeOutOfHiding(Thing *t) {
 
 /* Falls with motion 0x25 (turned by 0xE39 after motions 0x23 and 0x24), then goes to action 4, step 2 when dead and
    step 1 otherwise.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_LandAfterFall(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -269,7 +289,9 @@ void Scissortail_LandAfterFall(Thing *t) {
 }
 
 /* Gets up with motion 0x28, its health restored if it had run out, then flinches or falls again.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_GetUp(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -295,7 +317,9 @@ void Scissortail_GetUp(Thing *t) {
 }
 
 /* Falls dead with motion 0x26, then goes on to step 4 or 3 of action 4 by its enemy set.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_FallDead(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -320,7 +344,9 @@ void Scissortail_FallDead(Thing *t) {
 
 /* Lies down with motion 0x27 until the timer ends; with a timer below 0 it lies dead until its gEnemySetTimer entry is
    0xFF. Both lead to action 4 step 1.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_LieUntilRespawn(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
@@ -359,7 +385,9 @@ void Scissortail_LieUntilRespawn(Thing *t) {
 
 /* Waits hidden until it gets a target, then appears with motion 0x2A, tells the others and starts action 1 step
    0x10.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_AppearWhenTargeted(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
@@ -390,7 +418,9 @@ void Scissortail_AppearWhenTargeted(Thing *t) {
 
 /* Holds motion 0x2B until it gets a target, then gets up with motion 0x1A from frame 156 and reacts to a target or
    picks the base state.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_GetUpWhenTargeted(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
@@ -432,7 +462,9 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
 /* As Scissortail_AppearWhenTargeted, from 150 below its floor height with motion 0x2D; then it reacts to a target
    within 250 or
    picks the base state.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RiseWhenTargeted(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
@@ -468,7 +500,9 @@ void Scissortail_RiseWhenTargeted(Thing *t) {
 
 /* Waits hidden until it gets a target, then holds motion 8 for 300 frames and reacts to a target within 250 or picks
    the base state.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_WaitHiddenThenHold(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -504,7 +538,9 @@ void Scissortail_WaitHiddenThenHold(Thing *t) {
 
 /* Starts the motion that fits the current action: 0x27 in action 4, 0x29, 0x2B or 0 in action 5, otherwise the one
    kept in act[3].
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_StartMotionForAction(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotion(t, 0x27, 0.0f, 0.0f);
@@ -530,7 +566,9 @@ void Scissortail_StartMotionForAction(Thing *t) {
 
 /* Returns the heading from the actor to a point: in the world in alignment mode 0, or in the frame turned by the
    actor's alignment in mode 1.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 heading_to_target_aligned(HeadingView *v, f32 *target) {
     Vec3 rel;
     Vec3 origin = {0};

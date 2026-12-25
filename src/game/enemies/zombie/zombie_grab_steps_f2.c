@@ -6,7 +6,13 @@
    Zombie_FirstGrabConnect waits until the player is in state 0xB0 (grabbed), works out where the zombie should stand
    beside the player and tells the player so (answer 0x62 in unkB36); Zombie_FirstGrabPullIn moves it there over five
    frames; Zombie_GrabHold keeps it beside the player while the player's answers (unkB36) say what happens next. The
-   other grabs have their own copies of these steps (Zombie_SecondGrabConnect and the rest, in zombie_chase_f2.c). */
+   other grabs have their own copies of these steps (Zombie_SecondGrabConnect and the rest, in zombie_chase_f2.c).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -18,6 +24,7 @@
    beside the
    player (spread over five frames) and answers the player with 0x62. When the timer in timer2 runs out first, it picks
    its next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FirstGrabConnect(ActorF2 *a) {
@@ -47,6 +54,7 @@ void Zombie_FirstGrabConnect(ActorF2 *a) {
 /* Grab step: makes the move that Zombie_FirstGrabConnect worked out, a fifth of it a frame, and starts motion 0x1F when
    motion 0x1D ends; it then sets timer1 to 4 and timer2 to 0, which Zombie_GrabHold counts down. When the player
    answers 6 (unkB36) it goes to step 6 with motion 0x20 instead.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FirstGrabPullIn(ActorF2 *a) {
@@ -74,10 +82,11 @@ void Zombie_FirstGrabPullIn(ActorF2 *a) {
 }
 
 /* Holding step: keeps the zombie at its place beside the player. The player's answer in unkB36 decides what happens:
-   5 sends it to action 3 step 5; 4 and 6 send it to step 6 with motion 0x2B or 0x2E. Without an answer, motions 0x29
+   5 sends it to action 3 step 5; 4 and 6 send it to step 6 with motion 0x2B or 46. Without an answer, motions 0x29
    and
    0x2A take turns until the count in timer1 runs out; then it answers the player with 2 and goes to step 7 with motion
    0x2D. Which of the zombie's grabs starts this step is not known.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_GrabHold(ActorF2 *a) {

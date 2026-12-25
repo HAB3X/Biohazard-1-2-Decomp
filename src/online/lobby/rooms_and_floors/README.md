@@ -198,20 +198,20 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `RoomListMenu_Run` | The room list's menu (4 entries when the room list has a fourth, else 3): joining checks the room has a free place, "turn" swaps the member and detail views ... |
-| `init_joined_room_frontend_plain` | Starts front end screen 4: clears its steps, resets the member list and the cursors |
-| `dispatch_handoff_frontend` | Runs the hand-over screen the front end's second byte names: 0 its phases, 1 the member page, 2 the user search; then Room_SendMatchData when its timer is set |
-| `dispatch_handoff_phases` | dispatch_handoff_phases: the screen between the online lobby and the start of a game, one frame at a time |
-| `Annex_RequestLists` | Asks the server for two lists (Annex_RequestMemberList and Annex_RequestPlayerCount), waits for the answers and moves on |
-| `MemberView_Step` | Steps the shown member with the page buttons through the listed members; returns 1 when the member shown changed or is not the one picked |
-| `build_joined_room_summary` | The room menu (member view): its text, the 4 or 3 entry menu and the cursors |
-| `build_joined_room_detail_panels_and_menu` | The room menu (detail view): as build_joined_room_summary with the two detail pages |
-| `MatchDetails_Build` | The match details page: its text, the two panels and the 3 entry menu |
-| `select_preview_icon` | Shows the picture of the character the shown member picked, at a place that depends on the character, at the bottom of the room detail page |
-| `reset_frontend_phases_and_set_mode_two` | Sets the front end's second byte to 2 and clears its four step bytes |
-| `set_screen_page_1` | Sets the front end's second byte to 1 and clears its four step bytes |
-| `MemberMark_Place` | Places a mark beside slot w[2], and for slot 1 sizes its scroll bar, nine entries to a page |
-| `RoomDetail_DrawText` | The room detail page's text: the page title with the room's number, the heading, the two name lines with the names beside them, the entry line with the ... |
+| `RoomListMenu_Run` | The joined room's menu |
+| `init_joined_room_frontend_plain` | Opens front end screen 4 (the joined room's screen): clears its steps, the member list and the cursors |
+| `dispatch_handoff_frontend` | Runs the hand-over screen each frame: the screen the front end's second byte names (0 its phases, 1 the member page, 2 the user search), then sends the match ... |
+| `dispatch_handoff_phases` | The screen between the online lobby and the start of a game, one frame at a time |
+| `Annex_RequestLists` | Asks the server for the room's member list and player count, waits for both answers and moves the hand-over screen on |
+| `MemberView_Step` | Moves the shown member with the page buttons (0x800 to the next listed member, 0x400 to the one before) on the room's pages |
+| `build_joined_room_summary` | Builds the joined room's page in its member view: the member list's text, the menu (four entries when the player can join, else three) with its caption, the ... |
+| `build_joined_room_detail_panels_and_menu` | Builds the joined room's page in its detail view: as build_joined_room_summary, with the member list's second text (channel 1), the two marks beside the detail ... |
+| `MatchDetails_Build` | Builds the match details page of the hand-over screen: the member list's text, the two panels' marks and the three-entry menu |
+| `select_preview_icon` | A widget task: shows the picture for the room's entry at the bottom of the room's detail page |
+| `reset_frontend_phases_and_set_mode_two` | Switches the front end to its second screen 2 (the user search) and clears its four step bytes |
+| `set_screen_page_1` | Switches the front end to its second screen 1 (the member page) and clears its four step bytes |
+| `MemberMark_Place` | A widget task: places the mark beside panel w[2] of the room's detail page (D_0023B7E8 gives each place, in pixels) |
+| `RoomDetail_DrawText` | A widget task: draws the text of the room's detail page each frame: the title with the room's player count, the heading, the two name lines with the names ... |
 
 ### [list_line.c](list_line.c)
 

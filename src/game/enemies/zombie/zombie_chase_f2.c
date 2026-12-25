@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_chase_f2.c */
-/* Zombie (type 1). */
+/* Zombie (type 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "crowd_place.h"
@@ -53,6 +59,7 @@ void func_00687210(ActorF2 *a, s32 x, s32 y);
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, for the
    operand order of one address sum. File 2 only.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s32 IdS32(s32 v) {
@@ -100,6 +107,7 @@ f32 Enemy_GetScale(ActorF2 *a);
 /* First step of a chase: sets the motion speed from D_249280 and picks the motion from gZombieChaseMotions. Motion 2
    starts at once; any other is stored and follows motion 3. After state 1 step 4 it goes straight on with step 2 and
    the motion it has.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseStart(ActorF2 *a) {
@@ -132,8 +140,10 @@ void Zombie_ChaseStart(ActorF2 *a) {
 }
 
 /* Chase step: plays its motion at the chase speed, keeps its goal and turns toward it. It picks the next action when
-   the target is within 100 units and half the angle at 0xCA8, or when flag 0x800 at 0xCB0 is gone; otherwise the stored
+   the target is within 100 game units and half the angle at 0xCA8, or when flag 0x800 at 0xCB0 is gone; otherwise the
+   stored
    motion follows when this one ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseSetOff(ActorF2 *a) {
@@ -164,6 +174,7 @@ void Zombie_ChaseSetOff(ActorF2 *a) {
 /* Chase step after Zombie_ChaseSetOff: the same, but when flag 0x800 is gone it goes to state 1 step 5, or step 0 when
    the
    stored motion is 2, and it also picks the next action when the timer has counted enough ends of the motion.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseLoop(ActorF2 *a) {
@@ -199,8 +210,9 @@ void Zombie_ChaseLoop(ActorF2 *a) {
 }
 
 /* First step of a walk: picks its motion from D_007268C0 by the timer at 0xC and byte 0xBC5, or keeps the stored one
-   after state 1 step 0xA. Motion 2 starts at once; any other is stored and follows motion 3. Then it picks a route
+   after state 1 step 10. Motion 2 starts at once; any other is stored and follows motion 3. Then it picks a route
    goal.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_PatrolStart(ActorF2 *a) {
@@ -231,6 +243,7 @@ void Zombie_PatrolStart(ActorF2 *a) {
 /* Action handler: turns the actor toward the heading at 0x10, three times as fast and with a faster animation once the
    mark at 0xC55 is set; when the turn is done it goes to the next step, the first time starting motion 3 and setting
    the mark.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseAroundTurn(ActorF2 *a) {
@@ -254,8 +267,10 @@ void Zombie_ChaseAroundTurn(ActorF2 *a) {
 }
 
 /* Chase step: plays its motion at the chase speed and counts the timer at each end of it, starting the stored motion
-   after motion 3. It moves to the next step when the target is within 100 units and half the angle at 0xCA8, when the
+   after motion 3. It moves to the next step when the target is within 100 game units and half the angle at 0xCA8, when
+   the
    timer is spent, when its goal at 0xC60 is within 50, or when flag 0x800 at 0xCB0 is gone.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseAroundWalk(ActorF2 *a) {
@@ -293,6 +308,7 @@ void Zombie_ChaseAroundWalk(ActorF2 *a) {
 
 /* Action handler: slows the animation by D_249310 a frame down to 1.0; hands over to the category control handler when
    the animation has ended often enough (timer at 0xE) or the mark at 0xD5D is set.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseAroundSlowDown(ActorF2 *a) {
@@ -314,8 +330,9 @@ void Zombie_ChaseAroundSlowDown(ActorF2 *a) {
     }
 }
 
-/* Walks the enemy toward its goal at 0xC60: goes to action 1 step 0x12 when the door ahead (probed 100 units out at
+/* Walks the enemy toward its goal at 0xC60: goes to action 1 step 18 when the door ahead (probed 100 game units out at
    height 110) is in lock state 1, and picks the next action when it is within 50 of the goal.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WalkToBarrierOrPoint(ActorF2 *a) {
@@ -339,9 +356,10 @@ void Zombie_WalkToBarrierOrPoint(ActorF2 *a) {
     }
 }
 
-/* Step at a door: while the door ahead (probed 150 units out at height 110) is in lock state 1 it keeps the enemy
+/* Step at a door: while the door ahead (probed 150 game units out at height 110) is in lock state 1 it keeps the enemy
    within 40 of the point at 0xC60 and lets f2_func_00687AD0 look for a target after each pass of the motion. Once the
    door is in another state it starts motion 0x34 on the next step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitAtLockedDoor(ActorF2 *a) {
@@ -364,9 +382,10 @@ void Zombie_WaitAtLockedDoor(ActorF2 *a) {
     }
 }
 
-/* First step of a straight chase: like Zombie_ChaseStart at speed 1.5, except that after state 1 step 0x13 it goes on
+/* First step of a straight chase: like Zombie_ChaseStart at speed 1.5, except that after state 1 step 19 it goes on
    with
    step 2 and takes the target's own position as its goal.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseDirectStart(ActorF2 *a) {
@@ -400,6 +419,7 @@ void Zombie_ChaseDirectStart(ActorF2 *a) {
 /* Step of an enemy shaken off: from the frame at 0x10 on it loses 500 health once (down to 1 at the least) with a
    visual effect. When the motion ends it enters state 4 step 1 after answer 5 (byte 0xB36), otherwise it picks the next
    action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ShakenOffStep(ActorF2 *a) {
@@ -424,6 +444,7 @@ void Zombie_ShakenOffStep(ActorF2 *a) {
 }
 
 /* The same grab step as Zombie_FirstGrabConnect with its own place beside the target.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SecondGrabConnect(ActorF2 *a) {
@@ -451,6 +472,7 @@ void Zombie_SecondGrabConnect(ActorF2 *a) {
 }
 
 /* The same step as Zombie_FirstGrabPullIn, after Zombie_SecondGrabConnect.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SecondGrabPullIn(ActorF2 *a) {
@@ -481,6 +503,7 @@ void Zombie_SecondGrabPullIn(ActorF2 *a) {
    state 3 step 5, 3 starts motion 0x28 turned toward the target, 4 and 6 go to step 6 with motion 0x20. Otherwise
    motions 0x1E and 0x1F take turns until the count at 0xE runs out; then it answers the target with 0x63 and goes to
    step 6.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SecondGrabHold(ActorF2 *a) {
@@ -523,6 +546,7 @@ void Zombie_SecondGrabHold(ActorF2 *a) {
 }
 
 /* The same holding step as Zombie_GrabHold, for the grab that Zombie_SecondGrabConnect starts.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SecondGrabHoldB(ActorF2 *a) {
@@ -568,6 +592,7 @@ void Zombie_SecondGrabHoldB(ActorF2 *a) {
 }
 
 /* The same step as Zombie_ShakenOffStep, for the grab that Zombie_SecondGrabConnect starts.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SecondGrabRelease(ActorF2 *a) {
@@ -592,7 +617,8 @@ void Zombie_SecondGrabRelease(ActorF2 *a) {
 }
 
 /* Grab step: waits for the target to reach state 0xB0 (byte 0x54B), then starts motion 0x24 beside the target and
-   answers it with 0x62. When the timer at 0x10 runs out first, it enters state 1 step 0x19.
+   answers it with 0x62. When the timer at 0x10 runs out first, it enters state 1 step 25.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ThirdGrabConnect(ActorF2 *a) {
@@ -621,6 +647,7 @@ void Zombie_ThirdGrabConnect(ActorF2 *a) {
    step 0 or 1
    by the side the target is on (0xB37). Without an answer it enters state 1 step 6 when the motion ends and goes to the
    next step once it has turned to the heading at 0x10.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnGrabReach(ActorF2 *a) {
@@ -650,6 +677,7 @@ void Zombie_TurnGrabReach(ActorF2 *a) {
 /* The same attack step at the speed from gEnemySpeedsColumn2, without the turn; it picks the next action when the
    motion
    ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnGrabFinish(ActorF2 *a) {
@@ -675,6 +703,7 @@ void Zombie_TurnGrabFinish(ActorF2 *a) {
 
 /* Waits for the target to reach state 0xB0 (byte 0x54B), then starts motion 0x3B at an offset from the place of its
    enemy set and answers the target with 0x62. When the timer at 0x10 runs out first, it enters state 2 step 7.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_PlacedGrabWait(ActorF2 *a) {
@@ -700,6 +729,7 @@ void Zombie_PlacedGrabWait(ActorF2 *a) {
 
 /* Moves the enemy by a fixed offset turned to its heading while its motion plays; when the motion ends, raises flag 1
    of its set and enters state 4 step 8.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_CollapseWithShift(ActorF2 *a) {
@@ -722,9 +752,10 @@ void Zombie_CollapseWithShift(ActorF2 *a) {
 }
 
 /* Action handler of a fall: clears flag 8 of the enemy's set. Step 0 starts motion 0x11 from frame 16; step 1 plays it
-   and goes to state 4, step 0xB when Zombie_IsDeadToRespawnB says so and step 2 otherwise, and runs func_00687210
+   and goes to state 4, step 11 when Zombie_IsDeadToRespawnB says so and step 2 otherwise, and runs func_00687210
    after frame
    100 when byte 0xD5D is set. Without health it also sets flags 0x201 at 0xCB0 and byte 0x32.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FallAction(ActorF2 *a) {
@@ -756,6 +787,7 @@ void Zombie_FallAction(ActorF2 *a) {
 }
 
 /* The same steps as Zombie_FallAction, with motion 0x11 from its first frame.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FallActionFromStart(ActorF2 *a) {
@@ -786,10 +818,11 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
     }
 }
 
-/* Action handler: steps 0 and 1 start motion 0x12 or 0x13 and go to step 5; step 5 shrinks the actor's height scale
+/* Action handler: steps 0 and 1 start motion 0x12 or 19 and go to step 5; step 5 shrinks the actor's height scale
    and, once it reaches the limit, hides the actor, restores its full health and its kind's scale and moves it to a
    random one of four spots; step 6 counts down, then shows the actor, starts the attached effect and enters action
    1.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
@@ -840,8 +873,9 @@ void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
 
 /* Action handler of an enemy that appears later: step 0 keeps it hidden until its set's byte 0x2E is raised, then sets
    a timer of as many seconds as the set's byte 0x41 says and publishes the action record; step 1 counts it down and
-   shows the enemy with the attached effect and motion 6; step 2 goes to state 4 step 0xC after four passes of the
+   shows the enemy with the attached effect and motion 6; step 2 goes to state 4 step 12 after four passes of the
    motion.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_AppearLaterAction(ActorF2 *a) {
@@ -891,6 +925,7 @@ void Zombie_AppearLaterAction(ActorF2 *a) {
 /* Action handler of an enemy that appears later: step 0 keeps it hidden until its set's byte 0x2E is raised, then sets
    a timer of as many seconds as the set's byte 0x41 says and publishes the action record; step 1 counts it down, then
    shows the enemy and picks its first action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitThenAppear(ActorF2 *a) {
@@ -926,9 +961,11 @@ void Zombie_WaitThenAppear(ActorF2 *a) {
     }
 }
 
-/* Step of an enemy that looks for a door: probes a 50 unit sphere 70 units ahead. When something is there (0xAB8), kind
+/* Step of an enemy that looks for a door: probes a 50 unit sphere 70 game units ahead. When something is there (0xAB8),
+   kind
    7 moves to the next step with motion 3 and a timer of 120 ticks over gFrameStep; any other kind picks the next
    action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_OpenDoorWait(ActorF2 *a) {
@@ -964,6 +1001,7 @@ void Zombie_OpenDoorWait(ActorF2 *a) {
 /* Step of leaving through a door: waits out the timer, then looks up the other side of the door at 0xAD0 and goes there
    through Zombie_MoveThroughDoor. Without an other side it enters state 7 step 2, and with a zero bank it picks another
    action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_OpenDoorLeave(ActorF2 *a) {
@@ -991,6 +1029,7 @@ void Zombie_OpenDoorLeave(ActorF2 *a) {
 
 /* Entrance step: sets the timer from D_00726CF0 by the halfword at 0x3E of its set, starts motion 0x1B from frame 22,
    attaches contact descriptor 0x93 and picks the scene program for the set's byte 0x24.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_EntranceStart(ActorF2 *a) {
@@ -1006,6 +1045,7 @@ void Zombie_EntranceStart(ActorF2 *a) {
 
 /* Entrance step of an enemy coming out of a door: shows it with the attached effect (and the growing model when its set
    has flag 8), puts it at the place and heading at 0xABC and 0xAC8 and starts motion 3 with a timer from D_00726CF0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_AppearAtDoorStart(ActorF2 *a) {
@@ -1028,6 +1068,7 @@ void Zombie_AppearAtDoorStart(ActorF2 *a) {
 /* Entrance action handler: step 0 shows the enemy with the attached effect and motion 3, sets its set's halfword at
    0x3E to the set's byte 0x41 modulo 8 and takes the timer from D_00726D80 by it; step 1 plays the motion and picks the
    first action when the timer runs out.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_EntranceWait(ActorF2 *a) {
@@ -1062,7 +1103,8 @@ void Zombie_EntranceWait(ActorF2 *a) {
 }
 
 /* Entrance action handler: step 0 shows the enemy with the attached effect and starts motion 0x14; motions 3 and 0x37
-   follow, and after them it goes to state 4 step 0xC.
+   follow, and after them it goes to state 4 step 12.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_EntranceGetUp(ActorF2 *a) {
@@ -1105,6 +1147,7 @@ void Zombie_EntranceGetUp(ActorF2 *a) {
 
 /* Entrance action handler: step 0 shows the enemy with the attached effect and motion 6; step 1 goes to state 4 step
    0xC after four passes of the motion.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ReturnSlowWalk(ActorF2 *a) {
@@ -1139,7 +1182,8 @@ void Zombie_ReturnSlowWalk(ActorF2 *a) {
 }
 
 /* Action handler: probes the point (0, 110, 120) from the actor's heading; when it hits something the actor enters
-   action 1 step 0x12, otherwise step 0 or 10 at random.
+   action 1 step 18, otherwise step 0 or 10 at random.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChooseIdleOrPatrol(ActorF2 *a) {
@@ -1168,7 +1212,8 @@ void Zombie_ChooseIdleOrPatrol(ActorF2 *a) {
 }
 
 /* Action handler: probes the point (0, 110, 120) from the actor's heading; when it hits something the actor enters
-   action 1 step 0x12, otherwise step 0 or 10 at random.
+   action 1 step 18, otherwise step 0 or 10 at random.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChooseStepByProbe(ActorF2 *a) {
@@ -1196,8 +1241,10 @@ void Zombie_ChooseStepByProbe(ActorF2 *a) {
     Enemy_SetEventCode(a, 0);
 }
 
-/* Picks the next idle step: state 1 step 0x12 when the door ahead (probed 120 units out at height 110) is in lock state
-   1; otherwise step 0 or 1 at random, or 0 or 0x20 when byte 0xBB2 is set.
+/* Picks the next idle step: state 1 step 18 when the door ahead (probed 120 game units out at height 110) is in lock
+   state
+   1; otherwise step 0 or 1 at random, or 0 or 32 when byte 0xBB2 is set.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChooseIdleStep(ActorF2 *a) {
@@ -1232,8 +1279,9 @@ void Zombie_ChooseIdleStep(ActorF2 *a) {
 }
 
 /* Picks the next action toward the target. While the enemy is hardly aware of it (below 4000 in the table at 0xC00)
-   that is state 1 step 0x19; otherwise, unless f2_func_00687AD0 takes over, step 0x1C within 150 units and 0x1B
+   that is state 1 step 25; otherwise, unless f2_func_00687AD0 takes over, step 28 within 150 game units and 27
    beyond.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChooseReachStep(ActorF2 *a) {
@@ -1267,6 +1315,7 @@ void Zombie_ChooseReachStep(ActorF2 *a) {
 
 /* Action handler: picks a random id from one of two lists (by the byte at 0xB37), turns it into a variant (0x12D,
    0x12E, 0x136, 0x137: 0 to 3) and starts step 0 with it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_PickFlinchMotion(ActorF2 *a) {

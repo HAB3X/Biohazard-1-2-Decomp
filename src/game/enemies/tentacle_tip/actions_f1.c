@@ -3,6 +3,9 @@
 /* The tentacle tip (enemy type 55), File 1: crawling to an item, riding the water in one scenario's rooms, falling
    dead, dropping into the room, and clinging to a player.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -10,10 +13,11 @@
 #include "enums/act_tentacle_tip.h"
 
 /* Action 1, step 7: the tentacle tip crawls (animation 2) to the nearest item on the floor, turning towards it as it
-   goes. Within 20 units it stops by the item (step 8). If no item is left it waits, then chooses another action.
+   goes. Within 20 game units it stops by the item (step 8). If no item is left it waits, then chooses another action.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip; act[3] holds the item's number.
    Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -70,9 +74,10 @@ void TentacleTip_SeekItem(Thing *t) {
 }
 
 /* Keeps the tentacle tip on the water in scenario 0x1C, rooms 0x1D and 0x21 (rooms with pools). Over water (floor kind
-   0x81) it floats 3 units below the surface with no shadow; over dry ground it has its normal floor and shadow.
+   0x81) it floats 3 game units below the surface with no shadow; over dry ground it has its normal floor and shadow.
 
    When the game runs it: once a frame, from TentacleTip_Update. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -86,7 +91,7 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
     if (gOptionsScenario[1] != 0x1D && gOptionsScenario[1] != 0x21) {
         return;
     }
-    /* Look for a water surface below a point 200 units above the tip. */
+    /* Look for a water surface below a point 200 game units above the tip. */
     probe = *(Vec3 *)t->pos;
     probe.y += 200.0f;
     probe.y = Coll_GetFloorHeight(&probe.x, &kind, 0x81) - 3.0f;
@@ -106,7 +111,7 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
         }
         t->pos[1] = probe.y;
     } else {
-        /* Over dry ground: take the floor below, unless that is 100 units or more under it. */
+        /* Over dry ground: take the floor below, unless that is 100 game units or more under it. */
         t->inWater = 0;
         probe.y = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (kind != 0xFF && probe.y - t->pos[1] < 100.0f) {
@@ -121,6 +126,7 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
    and fades out (step 3).
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -140,9 +146,10 @@ void TentacleTip_FallDead(Thing *t) {
             t->rot[1] = -0x4000;
         }
         Variant_KeepOrPickMotion(t, 0xC, 0.0f);
-        tt->fallVel[0] = 5.0f; /* 5 units a frame along the room's x direction */
+        tt->fallVel[0] = 5.0f; /* 5 game units a frame along the room's x direction */
         tt->fallVel[2] = 0.0f;
-        /* The hop: up at 4 units a frame from its height above the floor. TentacleTip_StartJumpOrFall works out how
+        /* The hop: up at 4 game units a frame from its height above the floor. TentacleTip_StartJumpOrFall works out
+   how
            many frames the fall takes (timer1). */
         h = t->pos[1] - t->floorY;
         if (h <= 0.001f) {
@@ -192,6 +199,7 @@ void TentacleTip_FallDead(Thing *t) {
    (animation 0x10), then is back in play and idles.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -214,7 +222,7 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
         }
         break;
     case 2:
-        /* Piece 2: drop straight down from 14.8 units above the floor, with no upward speed (1 unit a frame). */
+        /* Piece 2: drop straight down from 14.8 game units above the floor, with no upward speed (1 unit a frame). */
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 0xF, 0.0f);
         tt->fallVel[2] = 0.0f;
@@ -263,6 +271,7 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
    the floor, it falls the rest of the way; then the animation ends and it waits (action 1, step 0).
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -321,6 +330,7 @@ void TentacleTip_DropFromCeiling(Thing *t) {
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip; act[3] holds the item's number.
    Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -402,6 +412,7 @@ void TentacleTip_LeapToItem(Thing *t) {
 
    When the game runs it: once a frame while it clings. In: t, the tentacle tip (target is the player, attachPlayer
    which player, attachNode which point). Out: 1 when it was placed; 0 when it clings to no one.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

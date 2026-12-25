@@ -1,11 +1,16 @@
 /* BOTH GAMES | game > enemies > scissortail > wall_probe.c */
-/* Scissortail (type 36): finding the nearest wall to climb. */
+/* Scissortail (type 36): finding the nearest wall to climb.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "scissortail.h"
 
 /* Probes four cardinal segments around the scissortail, writes the nearest wall normal and hit point when requested,
    and returns the signed heading delta toward that hit point.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 Scissortail_ProbeNearestWall(Actor *t, Vec3 *outNormal, Vec3 *outHit) {
     Vec3 normal;
     Vec3 bestNormal;

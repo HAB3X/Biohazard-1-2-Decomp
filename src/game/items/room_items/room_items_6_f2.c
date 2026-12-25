@@ -1,5 +1,14 @@
 /* FILE 2 ONLY | game > items > room items > room_items_6_f2.c */
-/* Items lying in the room: setting them up, placing and drawing them. */
+/* File 2's item placement when a scenario starts: the fixed list (offline) or a random roll from one of four lists
+   (online), both read from the scenario's item files; and Desperate times' items that run out.
+
+   The raw addresses here are named elsewhere: *(u8 *)0x49135A is the difficulty (gGameDifficulty in scripts_f2.c),
+   *(s32 **)0x3137FC is gOptions.workMemory (the work area the file is read into), *(s8 *)0x3137B7 is
+   gOptions.useArchives (0: loose files) and *(u8 *)0x3137AC is gOptions.halfRate (1: the game runs at 30 frames a
+   second).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,9 +33,20 @@ extern char D_007514F0[];
 
 void RoomItem_SendRemove(u8 index);
 
-/* Loads the room's random placement file for a random variant and, for each group of three {id, count, weight}, rolls
-   once and creates the one entry its weight range covers.
-   File 2 only. */
+/* Puts the scenario's items in their places for an online game, by chance.
+
+   What the player sees: online, the same spot can hold a different item each time the scenario is played.
+   When the game runs it: as the scenario loads (Item_ReloadRoom), when the game is not offline.
+   In: room, the scenario's number. Out: 1 when placed, 0 when the file is missing or not a placement file.
+
+   Pieces: pick one of four lists for this difficulty (difficulty x 4 + a random 0-3) and roll one number 0-99 for the
+   whole scenario; read the list file; each spot holds three choices {item, count, chance in percent}: the roll picks
+   the choice whose share of the 100 it falls in (item 0xFFFF: the spot stays empty). A time bomb gets a fuse of 300
+   frames at 30 frames a second or 600 at 60 (10 seconds either way).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 RoomItems_PlaceRandom(u16 room) {
     s32 table;
     s32 left;
@@ -40,6 +60,7 @@ s32 RoomItems_PlaceRandom(u16 room) {
     ItemSlot *e;
     char name[64];
 
+    /* Which of this difficulty's four lists, and the one roll (0-99) for every spot. */
     table = *(u8 *)0x49135A * 4 + (random_number(2) & 3);
     r = random_number(0) % 100;
     buf = *(s32 **)0x3137FC;
@@ -55,12 +76,14 @@ s32 RoomItems_PlaceRandom(u16 room) {
             return 0;
         }
     }
+    /* The file: word 0 is 4 for a placement file, word 1 the number of spots, then 12 bytes a spot. */
     n = buf[1];
     if (buf[0] != 4 || n == 0) {
         return 0;
     }
     spot = (u8 *)(buf + 2);
     for (i = 0; i < n; i++, spot += 0xC) {
+        /* Take each choice's chance off the roll; the choice that takes it below 0 wins. */
         pick = spot;
         left = r;
         for (k = 0; k < 3; k++, pick += 4) {
@@ -72,6 +95,7 @@ s32 RoomItems_PlaceRandom(u16 room) {
                         e->itemId = *(u16 *)pick;
                         e->count = pick[2];
                         e->flags = 0x800;
+                        /* A time bomb's 10-second fuse, in frames at the game's rate. */
                         if (e->itemId == ITEM_TIME_BOMB) {
                             *(s16 *)e->unk26 = *(u8 *)0x3137AC != 0 ? 0x12C : 0x258;
                         }
@@ -84,9 +108,15 @@ s32 RoomItems_PlaceRandom(u16 room) {
     return 1;
 }
 
-/* Loads the room's fixed placement file and creates an item slot for every entry that names an item; stops when the
-   slots run out.
-   File 2 only. */
+/* Puts the scenario's items in their places for an offline game, from the fixed list for this difficulty (file number
+   difficulty + 0x10). Each spot names an item and its count (item 0xFFFF: empty); a time bomb gets a 10-second fuse
+   (300 frames at 30 frames a second, 600 at 60). It stops when the item slots run out.
+   Runs as the scenario loads (Item_ReloadRoom), offline.
+   Out: 1 when placed, 0 when the file is missing or not a placement file.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 RoomItems_PlaceFixed(u16 room) {
     char name[64];
     ItemSlot *e;
@@ -129,9 +159,11 @@ s32 RoomItems_PlaceFixed(u16 room) {
     return 1;
 }
 
-/* In scene 0xF, counts down each item 0x2CF7 that lies in a room and runs RoomItem_SendRemove on it at 0 while the
-   session is up.
-   File 2 only. */
+/* In Desperate times, counts down item 0x2CF7 wherever it lies in use, by one a call, and has it taken out of the game
+   (RoomItem_SendRemove) when its count reaches 0 while the game is online.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00566DA0(void) {
     s32 i;
     ItemSlot *a;

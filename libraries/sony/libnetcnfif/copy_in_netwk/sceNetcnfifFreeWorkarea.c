@@ -8,16 +8,18 @@
 
 #include "libgcc/types_7.h"
 
-extern char D_006B9780[];
-extern char buf[];
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf;
+extern char D_006B9780[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(void*, void*, int);
 
-/* Tells the network settings driver to let go of the memory it was given to work in.
+/* Tells the network settings driver to let go of the memory it was given to work in (sceNetcnfifAllocWorkarea).
+   The online menus call it when they are done with the saved settings. Out: the request's result.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/main/func_0027CFB0.c sceNetcnfifFreeWorkarea
 int sceNetcnfifFreeWorkarea(void) {
     sceNetcnfifInit();
-    return sce_call_rpc(D_006B9780, buf, 102);
+    return sce_call_rpc(D_006B9780, &buf, NETCNFIF_REQ_FREE_WORKAREA);
 }

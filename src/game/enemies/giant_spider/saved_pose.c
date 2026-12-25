@@ -1,13 +1,22 @@
 /* BOTH GAMES | game > enemies > giant spider > saved_pose.c */
-/* Check the saved pose for the giant spider's slide. */
+/* Online: can the giant spider slide to the pose another machine sent?
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "thing.h"
 #include "enemy_ai.h"
 #include "vu0.h"
 
-/* On the floor, save the distance vector and turn for slides in action 1.
-   File 2 also rejects slides of ten units or less.
-   Both games. */
+/* Answers whether the spider may slide to the sent pose; on the floor, in action 1, it keeps the distance and turn
+   for the slide.
+
+   How the games differ: File 2 also refuses slides of 10 game units or less.
+
+   Runs online when another machine sends where the spider is.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 GiantSpider_CheckSavedPose(Thing *t) {
     s32 ok = 0;
     f32 len;

@@ -68,6 +68,7 @@ void run_select_state_machineF2(TitleWork *w) {
     s->held = gMenuPadHeld[0];
     s->pressed = gMenuPad.pressed;
     s->nav = (u16)gMenuPadRepeat[0] | s->pressed;
+    /* On the select steps, count frames without a button; 9000 of them leave for the title. */
     if (s->state >= 8 && s->state < 16) {
         s->idle++;
         if (s->held != 0) {
@@ -82,6 +83,7 @@ void run_select_state_machineF2(TitleWork *w) {
     }
     switch (s->state) {
     case 0:
+        /* State 0: start up; a game just loaded from the card keeps its flags. */
         Frame_RunSystemFrames(3);
         Fade_ResetAll();
         if (D_00306659[0] == 3) {
@@ -101,6 +103,7 @@ void run_select_state_machineF2(TitleWork *w) {
         }
         break;
     case 1:
+        /* States 1 to 4 (File 1's memory card states, not used here): fade out and go on to state 5. */
     case 2:
     case 3:
     case 4:
@@ -110,11 +113,13 @@ void run_select_state_machineF2(TitleWork *w) {
         s->timer = 10;
         break;
     case 5:
+        /* State 5: after the fade, state 6. */
         if (--s->timer == 0) {
             s->state = 6;
         }
         break;
     case 6:
+        /* State 6: build the lists, put back the cursor and flags. */
         build_select_listsF2(w);
         gBootInfoTitleCursor[0] = s->titleCursor;
         gBootInfo.flags = s->bootFlags;
@@ -130,6 +135,7 @@ void run_select_state_machineF2(TitleWork *w) {
         }
         break;
     case 7:
+        /* State 7: wait for the movie (or the timer), then on to the select steps. */
         s->timer--;
         if (Movie_GetState() == 2 || s->timer <= 0) {
             s->timer = 0;
@@ -139,6 +145,7 @@ void run_select_state_machineF2(TitleWork *w) {
         AreaFade_Start(8);
         break;
     case 8:
+        /* States 8 to 15: the scenario, character, partner, mode list, difficulty and the last select steps. */
         run_scenario_stepF2(w, s);
         break;
     case 9:
@@ -160,6 +167,7 @@ void run_select_state_machineF2(TitleWork *w) {
         run_select_step_15F2(w, s);
         break;
     case 20:
+        /* States 20 to 22: fade the sound and screen out, close the movie, back to the main menu. */
         s->state++;
         s->timer2 = 0x14;
         configure_stream_channel_level_ramp(0, 0, 0x14);
@@ -178,6 +186,7 @@ void run_select_state_machineF2(TitleWork *w) {
         }
         return;
     }
+    /* The background movie: when it has run its length (0x1A5E0 frames) close it and start it again 10 frames later. */
     if (w->launch != 1 && s->state >= 8 && s->state < 16 && s->moviePlaying != 0) {
         s->movieTimer++;
         switch (s->movieStep) {
@@ -237,6 +246,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
 
     switch (s->sel) {
     case 0:
+        /* Step 0: start the wheel at s->cur, show the scenario pictures, hide the list, fade in. */
         for (i = 0; i < 35; i++) {
             s->order[i] = i;
             s->order2[i] = i;
@@ -270,6 +280,8 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         register_unique_render_callback_up(draw_scenario_stepF2);
         break;
     case 1:
+        /* Step 1: wait for the turn, then read the buttons: button 0x200 opens the event list (not on the first entry),
+           cancel (0x10) leaves, confirm (0x20) goes on, right and left turn the wheel; the arrows hide at its ends. */
         if (s->timer2 != 0) {
             s->timer2--;
         } else if ((s->pressed & 0x200) && s->cur != 0) {
@@ -312,6 +324,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 2:
+        /* Step 2: the wheel turns; after 8 frames the new scenario is in front. */
         step_scenario_wheel_turn(s, s->sub);
         if (--s->timer2 == 0) {
             if (s->sub == 0) {
@@ -327,6 +340,8 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 3:
+        /* Step 3: the event list: button 0x200 opens the second list (step 6; not for a special scenario), cancel goes
+           back to the wheel, up and down scroll it, 12 lines at a time on screen. */
         v = func_0034B0C0(s->file[s->cur]);
         if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 6;
@@ -350,6 +365,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 4:
+        /* Step 4: after the fade, close the movie when leaving. */
         if (--s->timer2 == 0) {
             v = 1;
             if (s->unk24 == v) {
@@ -367,6 +383,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 5:
+        /* Step 5: leave for the main menu, or keep the chosen scenario and go to the character step. */
         if (--s->timer2 == 0) {
             unregister_render_callback(draw_scenario_stepF2);
             if (s->unk24 == 1) {
@@ -381,6 +398,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         }
         return;
     case 6:
+        /* Step 6: the second list, as step 3 (button 0x200 goes back to the first list). */
         if ((s->pressed & 0x200) && s->cur != 0) {
             s->sel = 3;
             Select_ShowElem89(s);

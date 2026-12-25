@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > rooms > objects > world_position_to_grid_cell_f2.c */
-/* GAME.BIN, File 2: item use, two target-following steps and the room object grid lookup. */
+/* GAME.BIN, File 2: which room object grid square a point is in.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "game.h"
 #include "item.h"
@@ -11,10 +14,12 @@
 extern s8 gRoomObjectsActive;
 extern f32 gRoomGrid[];
 
-/* Turns a world position into a cell of the grid (50 units wide, from the origin gRoomGrid, D_00397218), stores
-   the cell in out when given, and returns 1 when the cell lies inside the grid; 0 when there is no position, no grid
-   or the cell is outside.
-   File 2 only. */
+/* Works out which square of the room object grid (50 units a square) the point pos is in.
+   In: pos, the point; out, where to write the square (column, row), or NULL. Out: 1 when the square is inside the
+   grid; 0 when there is no point, the room has no grid, or the square is outside.
+   The grid's corner is gRoomGrid[0] (x) and D_00397218 (z); D_0039721C and D_0039721E are its columns and rows.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 world_position_to_grid_cell(s32 *out, f32 *pos) {
     f32 col;
     f32 row;
@@ -25,6 +30,7 @@ s32 world_position_to_grid_cell(s32 *out, f32 *pos) {
     if (gRoomObjectsActive == 0) {
         return 0;
     }
+    /* the square: distance from the grid's corner, in squares */
     col = (pos[0] - gRoomGrid[0]) / 50.0f;
     row = (pos[2] - D_00397218[0]) / 50.0f;
     if (out != NULL) {

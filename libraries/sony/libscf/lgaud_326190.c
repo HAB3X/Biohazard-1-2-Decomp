@@ -11,8 +11,9 @@ typedef struct {
 
 extern ScfBytes8 gConfig;
 
-/* Sets the values that the settings functions here report on a developer's test console, which has no settings screen
-   of its own. In: `p`, the eight settings bytes.
+/* Sets the values that the settings functions here report on a developer's test console ("T10K" in the name: Sony's
+   DTL-T10000), which has no settings screen of its own. In: `p`, the eight settings bytes (libscf_f2.c's
+   sceScfT10kConfig: time zone, screen shape, date order, language, digital sound, summer time, clock).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326190.c sceScfSetT10kConfig

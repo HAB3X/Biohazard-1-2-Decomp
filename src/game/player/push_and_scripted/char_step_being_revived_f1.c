@@ -31,8 +31,10 @@
         is still in the middle of step 0xA1.)
         the helper has reached step 0xA2: go on to step 0xAD
         the helper is in its pair steps (0x98 to 0xA1: standing, turning and walking with it): stay down, safe from hits
-        for 2 seconds. Step 0xAC goes on to step 0xA3 once the help is far enough along the helper is doing anything
-        else: step 0xAC stands up; the other steps go on to step 0xAD
+        for 2 seconds (120 frames at 60 frames a second, 60 at 30). Step 0xAC goes on to step 0xA3 once the help is
+        far enough along
+        the helper is doing anything else: step 0xAC stands up; the other steps go on to step 0xAD
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

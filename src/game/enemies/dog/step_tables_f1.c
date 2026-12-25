@@ -1,9 +1,15 @@
 /* FILE 1 ONLY | game > enemies > dog > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The dog's step tables, File 1. Each frame the dog runs one function: gDogActions picks its action by act[0], and
+   that action's table picks the step by act[1]. dog.c's file top says what each step does.
+
+   The names are worked out from what each holds.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "dog_steps.h"
 
-/* Actions. */
-EnemyStep D_006DA8A0[6] = {
+/* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */
+EnemyStep gDogActions[6] = {
     Dog_Setup,
     Dog_RunMoveAction,
     Dog_Attack,
@@ -12,16 +18,16 @@ EnemyStep D_006DA8A0[6] = {
     Dog_RunHiddenAction,
 };
 
-/* Movement. */
-EnemyStep D_006DA8C0[16] = {
-    Dog_MoveStep0,
-    Dog_MoveStep1,
+/* Action 1, moving: its 16 steps. */
+EnemyStep gDogMoveSteps[16] = {
+    Dog_IdleStep,
+    Dog_RoamStep,
     Dog_MoveStep2,
-    Dog_MoveStep3,
+    Dog_ReactToTargetStep,
     Dog_ChaseStep,
     Dog_RushTargetStep,
     Dog_MoveStep6,
-    Dog_MoveStep7,
+    Dog_ApproachTargetStep,
     Dog_MoveStep8,
     Dog_CircleTargetStep,
     Dog_WatchTargetStep,
@@ -32,8 +38,8 @@ EnemyStep D_006DA8C0[16] = {
     Dog_GlideToSentPose,
 };
 
-/* After a hit. */
-EnemyStep jtbl_006DA910[6] = {
+/* Action 3, hurt: its 6 steps. */
+EnemyStep gDogHurtSteps[6] = {
     Dog_Flinch,
     Dog_ThrowBackStep,
     Dog_RecoilStep,
@@ -42,8 +48,8 @@ EnemyStep jtbl_006DA910[6] = {
     Dog_TumbleOffLedgeStep,
 };
 
-/* Down. */
-EnemyStep jtbl_006DA930[6] = {
+/* Action 4, down: its 6 steps. */
+EnemyStep gDogDownSteps[6] = {
     Dog_PlayFallMotion,
     Dog_LieDownAndTwitch,
     Dog_GetUpStep,
@@ -52,8 +58,8 @@ EnemyStep jtbl_006DA930[6] = {
     Dog_FadeAwayStep,
 };
 
-/* Hidden. */
-EnemyStep jtbl_006DA950[6] = {
+/* Action 5, hidden: its 6 steps. */
+EnemyStep gDogHiddenSteps[6] = {
     Dog_WaitForSignalStep,
     Dog_WakeUpStep,
     Dog_WaitOutDelayStep,
@@ -62,8 +68,8 @@ EnemyStep jtbl_006DA950[6] = {
     Dog_HiddenReturnStep,
 };
 
-/* Attacking. */
-EnemyStep jtbl_006DA900[3] = {
+/* Action 2, attacking: leap, lunge and grab, bite. */
+EnemyStep gDogAttackSteps[3] = {
     Dog_LeapAttackStep,
     Dog_LungeAndGrabStep,
     Dog_BiteHeldTarget,

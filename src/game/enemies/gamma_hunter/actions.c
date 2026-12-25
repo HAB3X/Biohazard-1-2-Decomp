@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > gamma hunter > actions.c */
-/* Route-walk and water-edge transition helpers for the gamma hunter (type 23); File 2 has only the water-edge check. */
+/* Route-walk and water-edge transition helpers for the gamma hunter (type 23); File 2 has only the water-edge check.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "gamma_hunter.h"
 #include "gamma_hunter_actions.h"
@@ -10,7 +16,9 @@
 
 /* When the gamma hunter touches a wall while following a route, probes the floor ahead and at its route goal and
    switches to step 6 (in File 1, step 7 at node 0xC in scenario 0x29, room 0xA) to cross into or out of water.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_CheckWaterEdge(Thing *t) {
     Vec3 probe;
     Vec3 off = D_006D63B0;
@@ -47,7 +55,11 @@ void GammaHunter_CheckWaterEdge(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (water/floor probe)
 void GammaHunter_UpdateWaterFloor(Thing *t) {
     GammaHunterView *gh = (GammaHunterView *)t;
@@ -90,7 +102,12 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
    floor height behind and in front gives the slope. Mode 0 sets the pitch at once; mode 1 turns it 200 a frame
    towards the slope and mode 2 turns it 200 a frame back to level. Level when either probe misses the floor, or the
    heights differ by under 10 or over 99 without a slope (kind 1) under it.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
     u8 kindA;
     u8 kindB;
@@ -176,7 +193,11 @@ void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 2, step 4 standing swallow)
 void GammaHunter_GrabSwallowFront(Thing *t) {
     Thing *target = t->target;
@@ -231,7 +252,11 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 2, step 6 leaping swallow)
 void GammaHunter_GrabSwallowJump(Thing *t) {
     Thing *target = t->target;
@@ -288,7 +313,12 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Action 2, step 2. Traces wall clearance behind its target, pulls into alignment over 5 ticks in motion 0x11, then
    retreats into the water in motion 0x12 before resuming action 1 or 3 by health.
-   File 1 only. */
+
+   How the games differ: File 2 has its own, not turned into C yet.
+
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_StepSwallowPull(Thing *t) {
     GammaPullView *gh = (GammaPullView *)t;
     Thing *target = t->target;
@@ -363,7 +393,9 @@ void GammaHunter_StepSwallowPull(Thing *t) {
 
 /* Applies incoming hit damage, hit-quadrant flag, sound, target rebind, and recoil or knockback slot state to the
    gamma hunter.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 GammaHunter_TakeHit(Thing *t) {
     Thing *hit;
     s8 res;

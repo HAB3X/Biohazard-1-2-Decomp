@@ -1,7 +1,12 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > rooms > objects > clear_room_grid_and_counters.c */
-/* GAME.BIN: the game's object pools. Most are an array of objects, a table of pointers to them and
-   three counters (in use, free, and a third) that start empty. */
+/* GAME.BIN: empties the room object grid when a game starts.
+
+   Room objects are things in a room that sit on a grid of 50-unit squares and can be pushed from square to square
+   (the rest of this folder).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -12,8 +17,10 @@
 extern u8 gRoomGrid[0x930];
 extern s8 gRoomObjectsActive;
 
-/* Clears a table of records and resets its two counters.
-   Both games. */
+/* Empties the room object grid and sets its two counters to 0: no grid is active, no object is placed. The game
+   setup runs it before a scenario starts.
+   Games: Both games.
+   Versions: Japanese. */
 void clear_room_grid_and_counters(void) {
     memset(gRoomGrid, 0, sizeof(gRoomGrid));
     gRoomObjectsActive = 0;

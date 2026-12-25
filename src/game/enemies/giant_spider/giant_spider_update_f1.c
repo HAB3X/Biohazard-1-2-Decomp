@@ -25,6 +25,7 @@
    its action.
    When the game runs it: once a frame for each giant spider in the room.
    In: t, the spider. Its "posture" says where it clings: 0 floor, 1 wall, 2 ceiling. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -114,7 +115,7 @@ void GiantSpider_Update(Thing *t) {
             break;
         }
     }
-    /* Never above the ceiling; on a wall, stay 100 units inside the floor and the ceiling. */
+    /* Never above the ceiling; on a wall, stay 100 game units inside the floor and the ceiling. */
     if (t->posture == 2 && !(t->pos[1] <= sp->ceiling)) {
         t->pos[1] = sp->ceiling;
     }

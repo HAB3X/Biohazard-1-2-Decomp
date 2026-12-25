@@ -85,13 +85,15 @@ u8 *find_room_message_block(u8 id);
 void decode_ff_xor_message_string(u8 *src, s8 *dst);
 
 /* Makes the actor visible. Identical to set_actor_visible_b; no C code calls either (they sit in a table).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_actor_visible_a(ActorF2 *a) {
     a->visible = 1;
 }
 
 /* Makes the actor visible. Identical to set_actor_visible_a.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_actor_visible_b(ActorF2 *a) {
     a->visible = 1;
 }
@@ -101,7 +103,8 @@ void set_actor_visible_b(ActorF2 *a) {
 
 /* Draws the strip of three tab pieces across the top of the item message window, then the piece of the current tab
    (D_00723F9E) with its background scrolling.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_screen_tab_strip(void) {
     ItemMsgWork *work = gFilesBackground;
     ItemMsgPiece piece;
@@ -125,7 +128,8 @@ void draw_screen_tab_strip(void) {
 
 /* Copies the first string of a message table entry into a buffer (an empty one when there is none) and returns the
    buffer.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 char *copy_file_title_text(s32 id) {
     const char *text = get_message_table_entry_text(id);
 
@@ -139,7 +143,8 @@ char *copy_file_title_text(s32 id) {
 
 /* Copies the second string of a message table entry into a buffer (an empty one when there is none) and returns the
    buffer.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 char *copy_file_description_text(s32 id) {
     const char *text = get_message_string_second(id);
 
@@ -154,7 +159,8 @@ char *copy_file_description_text(s32 id) {
 /* Returns the readable name of an item in a shared buffer (an empty string when it has none). Items numbered 10000
    and up belong to the room and take their name from the scenario's text record; the others are found by number range
    in the common item text. File 1's twin has the same name.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 *get_item_name_text(s32 itemId) {
     s32 itemNo = itemId & 0xFFFF;
     s8 *name = D_00723FA2;
@@ -168,6 +174,7 @@ s8 *get_item_name_text(s32 itemId) {
     u32 rangeBase;
 
     D_00723FA2[0] = 0;
+    /* An item of the room (10000 and up): look its name up in the scenario's text record. */
     if (itemNo >= 0x2710) {
         sceneRec = find_room_message_block((u8)gOptions.scenario);
         if (sceneRec != NULL) {
@@ -183,6 +190,7 @@ s8 *get_item_name_text(s32 itemId) {
             }
         }
     } else {
+        /* Any other item: find its number's range in the common item text, then the item in that range. */
         table = D_24B230;
         if (table != NULL) {
             for (row = 0; row < 9; row++) {
@@ -211,6 +219,7 @@ s8 *get_item_name_text(s32 itemId) {
             }
         }
     }
+    /* Decode the name (it is stored scrambled) into the shared buffer. */
     if (srcText == NULL) {
         return name;
     }
@@ -256,7 +265,8 @@ extern u32 gCharacterCount;
 /* Works out where the item cursor of a player's slot sits on the item screen: the cell for the player's place among
    the other players in the room, then the cells laid two to a row (a full-width item takes a whole row). Stores the
    cell and the item count in the cursor record chosen by `which`, and returns the count through `out`.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
     InventoryCell *slots = (InventoryCell *)gUiScreen->items;
     InventoryCell *slot;
@@ -268,6 +278,7 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
     s32 i;
     u32 player;
 
+    /* Another player: count the players before them in this room, for their column. */
     if (who != gGame.playerNo) {
         for (player = 0; player < gCharacterCount; player++) {
             if (player == gGame.playerNo) {
@@ -281,6 +292,7 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
             }
         }
     }
+    /* Mode 0: the player's items, two to a row (52 dots a cell); with four or more, the cursor's row. */
     if (mode == 0) {
         s32 col = 0;
 
@@ -311,10 +323,12 @@ void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
             }
         }
     } else if (mode == 1) {
+        /* Mode 1: slot 49, on the cursor's row. */
         slot = &slots[49];
         x = (s16)(D_00740A90[0] - 2) + 0x34;
         y = (s16)(D_00740A92[0] + 0x30) + (s16)((gUiScreen->itemCursor[who] >> 1) * 0x34 + 4);
     } else {
+        /* Any other mode: the items at slot 50 on, laid out the same way. */
         s32 col = 0;
 
         slot = &slots[50];
@@ -521,7 +535,8 @@ void update_file_pages_menu(void) {
 
 /* Draws the item screen's action buttons: a box for each action of the item (a list ended by 0xFF), a highlight on the
    chosen one and the action's label centred in the box.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_item_action_buttons(void) {
     s16 x;
     UiRect box;
@@ -580,7 +595,8 @@ void draw_item_action_buttons(void) {
 }
 
 /* Draws a two-line question with Yes and No, the picked answer (D_00720BE1) in red.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_yes_no_question(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x14);

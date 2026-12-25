@@ -3247,19 +3247,19 @@ ModelSlot_LowerByKeys = 0x005D41D0; // type:func guess
 // src: BEHAVIOUR action 1 of the dog: looks for targets, runs the step from the table (the community label was dispatch_actor_6055e0_primary_one_cached)
 Dog_RunMoveAction = 0x005D47B0; // type:func
 // src: BEHAVIOUR step 0 of action 1: idles until the wait ends or a target comes (the community label was tick_actor_6055e0_secondary_zero_wait_and_alternate_motion_candidate)
-Dog_MoveStep0 = 0x005D4870; // type:func
+Dog_IdleStep = 0x005D4870; // type:func
 // src: BEHAVIOUR action 1 step 1 of the dog: walks, turning away from walls, until the wait ends
-Dog_MoveStep1 = 0x005D49A0; // type:func
+Dog_RoamStep = 0x005D49A0; // type:func
 // src: BEHAVIOUR step 2 of action 1: plays motion 0x12 and goes on (the community label was tick_actor_6055e0_secondary_two_motion18)
 Dog_MoveStep2 = 0x005D4C70; // type:func
 // src: BEHAVIOUR step 3 of action 1: plays motion 4, then chooses the next action (the community label was tick_actor_6055e0_secondary_three)
-Dog_MoveStep3 = 0x005D4D00; // type:func
+Dog_ReactToTargetStep = 0x005D4D00; // type:func
 // src: BEHAVIOUR rushes the dog toward its target, steering around walls or starting turns
 Dog_RushTargetStep = 0x005D4F00; // type:func
 // src: BEHAVIOUR step 6 of action 1: plays motion 0xD and goes on (the community label was tick_actor_6055e0_secondary_six_motion_d)
 Dog_MoveStep6 = 0x005D5390; // type:func
 // src: BEHAVIOUR step 7 of action 1: moves in motion 7 turning toward the target (the community label was tick_actor_6055e0_secondary_seven_short_range_target_motion_candidate)
-Dog_MoveStep7 = 0x005D5430; // type:func
+Dog_ApproachTargetStep = 0x005D5430; // type:func
 // src: BEHAVIOUR step 8 of action 1: plays motion 0xB then chooses the next action (the community label was tick_actor_6055e0_secondary_eight_motion)
 Dog_MoveStep8 = 0x005D5540; // type:func
 // src: BEHAVIOUR step 9 of action 1: circles the target in motion 6 (the community label was tick_actor_6055e0_secondary_nine_quarter_turn_target_orbit_candidate)
@@ -3307,7 +3307,7 @@ Dog_DropInStep = 0x005D7640; // type:func
 // src: BEHAVIOUR starts action 1: idle 7 times in 10, else roam (the community label was choose_actor_6055e0_primary_one_idle_or_roam_by_rng_candidate)
 Dog_PickIdleStep = 0x005D7CB0; // type:func
 // src: BEHAVIOUR starts action 1 at step 3 (or step 2 first after motion 0x11) (the community label was choose_actor_6055e0_close_target_transition_by_current_motion_candidate)
-Dog_StartMoveStep3 = 0x005D7D60; // type:func
+Dog_StartReactToTarget = 0x005D7D60; // type:func
 // src: COMMUNITY unverified community label (high)
 Dog_ChooseTargetAction = 0x005D7DD0; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -3510,14 +3510,14 @@ Char_SetPartOpacity = 0x005E4800; // type:func
 initialize_and_relocate_collision_grid = 0x005E4E00; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 initialize_and_relocate_floor_grid_b = 0x005E4F30; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-classify_segment_plane_crossing = 0x005E55D0; // type:func guess
+// src: BEHAVIOUR 1 or 2 when a moving ball goes through a wall plane (which way), and where (rp-C12)
+Coll_SweepCrossesPlane = 0x005E55D0; // type:func
 // src: COMMUNITY unverified community label (probable)
 find_floor_with_local_scratch = 0x005E5B80; // type:func
-// src: COMMUNITY unverified community label (probable)
-filter_collision_record_by_type_masks = 0x005E6050; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-convert_collision_header_to_type_bit = 0x005E61E0; // type:func guess
+// src: BEHAVIOUR 1 when a wall triangle counts for a test: its kind and flags against the want and skip words, and a door only while shut (rp-C12)
+Coll_TriangleCounts = 0x005E6050; // type:func
+// src: BEHAVIOUR a triangle info word as the wall tests compare it: flags with the kind as one bit (rp-C12)
+Coll_InfoAsWantBits = 0x005E61E0; // type:func
 // src: COMMUNITY unverified community label (probable)
 probe_rotated_offset_against_grid = 0x005E6200; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -9712,3 +9712,13 @@ gZombieChoosersAfterAction = 0x006E57A0; // guess
 gZombieChaseMotions = 0x006E5230; // guess
 gZombieScriptsOffline = 0x006E5180; // guess
 gZombieScriptsOnline = 0x006E5160; // guess
+gDogMoveSteps = 0x006DA8C0; // guess
+gDogActions = 0x006DA8A0; // guess
+gDogAttackSteps = 0x006DA900; // guess
+gDogHurtSteps = 0x006DA910; // guess
+gDogDownSteps = 0x006DA930; // guess
+gDogHiddenSteps = 0x006DA950; // guess
+gDogBounceOffset = 0x006DA978; // guess
+gDogDropInReach = 0x006DA9A0; // guess
+gDogBiteOffset = 0x006DA988; // guess
+gDogSlopeProbe = 0x006DA9B0; // guess

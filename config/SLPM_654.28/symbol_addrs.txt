@@ -9748,7 +9748,7 @@ sfadxt_save_hn = 0x00211708;
 // src: DW4
 sfply_handles = 0x0021170C;
 // src: SYPHON
-D_00211F60 = 0x00211F60;
+pad2_started = 0x00211F60;
 // src: SYPHON
 D_00211F90 = 0x00211F90;
 // src: SYPHON
@@ -9766,15 +9766,15 @@ dbc_started = 0x002122B8;
 // src: PES6
 D_002176D2 = 0x002176D2;
 // src: SYPHON
-D_002176D3 = 0x002176D3;
+gConfigDateNotation = 0x002176D3;
 // src: SYPHON
-D_002176D4 = 0x002176D4;
+gConfigLanguage = 0x002176D4;
 // src: PES6
 D_002176D5 = 0x002176D5;
 // src: SYPHON
-D_002176D6 = 0x002176D6;
+gConfigSummerTime = 0x002176D6;
 // src: SYPHON
-D_002176D7 = 0x002176D7;
+gConfigTimeNotation = 0x002176D7;
 // src: DW4
 empty_locale = 0x00219580;
 // src: DW4
@@ -10919,12 +10919,12 @@ MPV_copy_error_record = 0x00158BF8; // type:func
 MPV_copy_pic_attributes = 0x00158F28; // type:func
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf, called the same way after M2V_DecodePicAtr
 mpv_GetLowerInf = 0x0015B650; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-movie_return_only_entry_160AD8_candidate = 0x00160818; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-movie_return_only_entry_160AE0_candidate = 0x00160820; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Mwsfd_forward_to_sfd = 0x00160828; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyAttachMpa (by place: the same three-function run, sizes 2, 2, 6)
+mwPlyAttachMpa = 0x00160818; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyDetachMpa (by place)
+mwPlyDetachMpa = 0x00160820; // type:func
+// src: MH1 main_symbol_addrs.txt MWSFD_SetElementOutSjd (by place; calls SFD_SetElementOutSj)
+MWSFD_SetElementOutSjd = 0x00160828; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 MWSFD_GetCcirFx = 0x00161EC0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10999,8 +10999,8 @@ Sofdec_release_video_output_picture_through_selected_input_stream_candidate = 0x
 set_libmc2_worker_thread_priority_and_discard_kernel_status = 0x00180C30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 set_libmc2_worker_thread_priority_from_interrupt_context = 0x00180C68; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-queue_libmc2_opcode_0x64 = 0x00180EF0; // type:func
+// src: BEHAVIOUR (writes job 100 into the card job record and wakes the worker, which does nothing for it but report done)
+mc2_StartEmptyJob = 0x00180EF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 find_char_offset_or_minus_one = 0x00181ED8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -11031,12 +11031,12 @@ test_libmc2_handle_has_device_record = 0x00187458; // type:func
 store_libmc2_device_geometry = 0x00187530; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 test_libmc2_dbc_connection_ready = 0x00188348; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-wait_libmc2_shared_work_dispatch_semaphore = 0x00188388; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-signal_shared_libmc2_work_dispatch_semaphore_candidate = 0x001883A8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-wait_libmc2_shared_work_dispatch_semaphore_second_entry = 0x001883C8; // type:func
+// src: BEHAVIOUR (WaitSema on the job semaphore D_0026DDC4; basic_thread sleeps here until a job starter wakes it)
+mc2_WaitForJob = 0x00188388; // type:func
+// src: BEHAVIOUR (SignalSema on the job semaphore D_0026DDC4; every sceMc2*Async job starter calls it after writing its job down)
+mc2_WakeWorker = 0x001883A8; // type:func
+// src: BEHAVIOUR (a second copy of mc2_WaitForJob's code, WaitSema on D_0026DDC4; SyncDma and SyncDmaForRead call it)
+mc2_WaitForJobSignal = 0x001883C8; // type:func
 // src: MH1-SYM the Monster Hunter symbol list has this name at the same place, in the same order and size
 flPS2_Mem_move = 0x00189598; // type:func
 // src: MH1-SYM the Monster Hunter symbol list has this name at the same place, in the same order and size
@@ -13820,3 +13820,17 @@ gZombieClearDoorwayPieces = 0x0023AE28; // guess
 gZombieWalkOutOfDoorPieces = 0x0023AE30; // guess
 gZombieScriptPatterns = 0x0023AD58; // guess
 gZombieMarks = 0x0023AD68; // guess
+gZombieRushPieces = 0x0023AD70; // guess
+gZombiePausePieces = 0x0023AD78; // guess
+gZombieReachForTargetPieces = 0x0023AD90; // guess
+gZombieGoToPointPieces = 0x0023AD98; // guess
+gZombieGoAroundObstaclePieces = 0x0023ADB0; // guess
+gZombieReturnHomePieces = 0x0023ADB8; // guess
+gZombieFollowRoutePieces = 0x0023ADC8; // guess
+gZombieStandAtPlacementPieces = 0x0023ADD0; // guess
+gZombieReachChasePieces = 0x0023ADD8; // guess
+gZombieLieInWaitPieces = 0x0023ADE8; // guess
+gZombieWalkAfterTargetPieces = 0x0023ADF0; // guess
+gZombieReachGrabPieces = 0x0023AE08; // guess
+gZombieSwipePieces = 0x0023AE10; // guess
+gZombieDoorDelayPieces = 0x0023AE20; // guess

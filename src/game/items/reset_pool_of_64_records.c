@@ -24,6 +24,7 @@ extern s32 gLastItemObj;
    and empties the list of those in use.
 
    When the game runs it: when a room is set up.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -1,14 +1,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > dialogs > dialog_steps.c */
-/* NETWK.BIN: the steps the browser's dialogs run while open and when a choice is made.
-   Dialog_RunStep picks one a frame by BrowserSub.dlgMode. They set the keyboard's state, close a dialog, save the
-   account, leave the browser or put up the network error.
+/* NETWK.BIN: what a lobby web page does with the pad and keys each frame, by the dialog open on it (a dialog is a box
+   over the page: a menu, a question, a message). Dialog_RunStep runs one step a frame, picked by BrowserSub.dlgMode.
+   The steps move the focus and click, answer a box's question, open the soft keyboard (the on-screen keyboard), save
+   the login, leave the browser or put up the network error.
 
    Dialog modes (BrowserSub.dlgMode, BDLG_MODE_*; the table is gDialogModeSteps):
-     0 Dialog_PageStep (here)             1 Dialog_InputStep (here)        2 QuitMenu_ReadInput (assembly: the menu)
-     3 Dialog_ChoiceStep (here)           4 Dialog_SaveLogin (here)  5 BsCsMove05_CapRegist (here)
-     6 Dialog_Ok (here)                   7 QuitPage_Run (the leave dialog, here)
-     8 Dialog_NoStep (here)
-   The rest are called by these. */
+       0 Dialog_PageStep (here)             1 Dialog_InputStep (here)        2 QuitMenu_ReadInput (the page's menu)
+       3 Dialog_ChoiceStep (here)           4 Dialog_SaveLogin (here)        5 BsCsMove05_CapRegist (here)
+       6 Dialog_Ok (here)                   7 QuitPage_Run (the leave dialog, here)
+       8 Dialog_NoStep (here)
+   The rest are called by these.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "browser_calls.h"
 #include "capcom/types_4.h"
@@ -58,14 +62,27 @@ extern void (*gDialogModeSteps[])(void);
 /* match: optimization level 4, as MH2's dialog_steps.c (Dialog_PageStep matches only so; the rest match at 3 and 4) */
 #pragma optimization_level 4
 
-/* No dialog: the page has the pad. Nothing in the refresh timer's last three frames, nor while the page is parsed;
-   only the moves while it is requested, and from PAGE_STEP_RESHOW on. By the page's style: start or Esc opens the
-   menu of three; the reload button or F5 reloads; the forward button goes forward; cancel, Backspace or Esc follows
-   the page's message link or goes back (without that style, FOCUS_BACK_LINK puts the pointer on the back button).
-   Then confirm or Enter clicks, and the pointer, the drag, the moves and the scrolling follow the pad. File 2 also
-   keeps the menu and the scrolling out while a list is open, needs no laid-out byte for the menu, and takes F5
-   only on a page with the reload style.
-   File 1 JP/US + File 2 only. */
+/* No dialog is open: the page itself takes the pad and keys. Runs every frame while a lobby web page is up with no box
+   over it; you see the pointer move, links open, and the page go back, forward or reload. Name: from Monster Hunter 2's
+   decomp.
+     Step map:
+     1  wait: nothing in the last 3 frames before the page's timed reload, nothing while the page is parsed; only the
+        pointer while the page is asked for, or once it is being shown again (PAGE_STEP_RESHOW on)
+     2  start or Esc opens the page's menu of three (cursor on "close")
+     3  the reload button or F5 reloads the page (not one of the game's own pages)
+     4  the forward button goes forward in the history
+     5  cancel, Backspace or Esc: follow the page's own back link (its message), leave the browser on the cancel link,
+        or go back in the history; on a page without the back style, put the pointer on the page's back button
+        instead
+     6  confirm or Enter clicks; then the pointer, the scroll bars, the focus and the scrolling follow the pad
+   A page still loading its images (PAGE_LOAD_IMAGES) cannot jump at once: it first waits for its requests to stop
+   (To_ReqCancelWait), then does the move.
+
+   How the games differ: File 2 keeps the menu and the scrolling out while a list is open, needs no laid-out page for
+   the menu, and takes F5 only on a page with the reload style (File 1 takes it on any page).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Dialog_PageStep (mh2-decomp, CC0): src/lobby/dialog_steps.c
 void Dialog_PageStep(void) {
     u16 i;
@@ -73,10 +90,13 @@ void Dialog_PageStep(void) {
     BrowserObj *obj;
     u8 page;
 
+    /* Step 1: nothing in the last 3 frames before the page's timed reload. */
     if (gBrowserWork->refreshTimer > 0 && gBrowserWork->refreshTimer < 4) {
         return;
     }
     page = gBrowserState->page;
+    /* By where the page is in its load: no page, nothing; asked for, only the pointer; images loading, go on unless the
+       page is still being set up; parsing, nothing. */
     switch (page) {
     case PAGE_LOAD_NONE:
         return;
@@ -96,12 +116,14 @@ void Dialog_PageStep(void) {
     case PAGE_LOAD_PARSED:
         return;
     }
+    /* The page is being shown again or moved in the history: only the pointer. */
     if (gBrowserState->step >= PAGE_STEP_RESHOW) {
         Page_Navigate();
         Page_Clamp();
         return;
     }
     flags = gBrowserState->style;
+    /* Step 2: start or Esc opens the page's menu, with the cursor on "close" and the pointer hidden. */
     if (PAGE_MENU_PRESSED(flags, page)) {
         play_confirm_sound();
         gBrowserWork->dlgMenuState = BDLG_MENU_SHOWN;
@@ -113,6 +135,8 @@ void Dialog_PageStep(void) {
         gBrowserWork->dlgPointerState = BDLG_POINTER_HIDDEN;
         return;
     }
+    /* Step 3: reload. Not while a style wait runs, not when the page may not be reloaded, and not on the game's own
+       pages (their address starts with gOwnPagePrefix). */
     if (PAGE_RELOAD_PRESSED(flags)) {
         if (gBrowserState->styleWait != 0) {
             return;
@@ -136,6 +160,7 @@ void Dialog_PageStep(void) {
             return;
         }
     }
+    /* Step 4: the forward button, on a page with the forward style. */
     if (((gBrowserState->style & PAGE_STYLE_FORWARD) >> 4) != 0 && (gBrowserWork->padPressed & BROWSER_PAD_FORWARD)) {
         if (gBrowserState->styleWait != 0) {
             return;
@@ -156,12 +181,15 @@ void Dialog_PageStep(void) {
             return;
         }
     }
+    /* Step 5: cancel, Backspace or Esc on a page with the back style. */
     flags = (gBrowserState->style & PAGE_STYLE_BACK) >> 3;
     if (flags != 0 && ((gBrowserWork->padPressed & BROWSER_PAD_CANCEL) || lpSKey->usbKey == USB_KEY_BACKSPACE ||
                        lpSKey->usbKey == USB_KEY_ESCAPE)) {
         if (gBrowserState->styleWait != 0) {
             return;
         }
+        /* The page names its own back link (msg): the cancel link leaves the browser (bs_end_type 2); any other address
+           is opened. */
         if (strlen(gBrowserState->msg) != 0) {
             if (gBrowserState->page == PAGE_LOAD_REQUESTED) {
                 return;
@@ -184,6 +212,7 @@ void Dialog_PageStep(void) {
             }
             Browser_ResetToModeOne();
         } else {
+            /* No back link: go back in the history. */
             if (gBrowserState->page == PAGE_LOAD_REQUESTED) {
                 return;
             }
@@ -201,6 +230,8 @@ void Dialog_PageStep(void) {
                 return;
             }
         }
+    /* Without the back style: cancel puts the pointer in the middle of the page's back button (an image map whose link
+       is gPageFocusBackKey). */
     } else if (flags == 0 &&
                ((gBrowserWork->padPressed & BROWSER_PAD_CANCEL) || lpSKey->usbKey == USB_KEY_BACKSPACE ||
                 lpSKey->usbKey == USB_KEY_ESCAPE) &&
@@ -223,11 +254,13 @@ void Dialog_PageStep(void) {
             }
         }
     }
+    /* Step 6: confirm or Enter clicks what the pointer is on. */
     if (gBrowserState->page >= PAGE_LOAD_IMAGES) {
         if ((gBrowserWork->padPressed & BROWSER_PAD_CONFIRM) || lpSKey->usbKey == USB_KEY_ENTER) {
             Page_Click();
         }
     }
+    /* Confirm on a scroll bar's arrow scrolls; held confirm drags a bar; without confirm the pointer or focus moves. */
     if (gBrowserWork->padPressed & BROWSER_PAD_CONFIRM) {
         Page_PointerScroll();
     }
@@ -244,16 +277,19 @@ void Dialog_PageStep(void) {
 #else
     Page_ScrollInput();
 #endif
+    /* Keep the view inside the page, and point at what is under the pointer. */
     Page_Clamp();
     if (gBrowserSub->activeObj == 0) {
         Page_PointAt();
     }
 }
 
-/* The message boxes' choices (BDLG_MODE_CHOICE): the kept login's question (dialog kind 4), yes or no (kind 5) and
-   keep or clear the kept login (kind 6). Confirm acts on the chosen line; otherwise the stick, the pad or the arrow
-   keys move it over three lines or two, without wrapping.
-   File 1 JP/US + File 2 only. */
+/* A box with choices on a line each (BDLG_MODE_CHOICE). Runs every frame while one is up; you see the cursor move and
+   the box act on confirm. The boxes: the question after a login (dialog kind 4: keep the ID and password, keep the ID,
+   keep nothing), yes or no (kind 5, at sign-up), and whether to clear the kept login (kind 6). Name: from Monster
+   Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Dialog_ChoiceStep (mh2-decomp, CC0): src/lobby/dialog_steps.c
 void Dialog_ChoiceStep(void) {
     StickSteps dirs = D_005E1A40;
@@ -263,14 +299,21 @@ void Dialog_ChoiceStep(void) {
     u16 padCursor;
     u8 k;
 
+    /* How many lines the box has: 3 for the login question, else 2. */
     switch (gBrowserWork->dlgBoxKind) {
     case BDLG_KIND_MESSAGE:
+        /* The login question: confirm keeps the ID and password (line 1), the ID (2), or nothing (3, the box just
+           closes). The answer, with the page's kind, goes to the save step (Dialog_SaveLogin). */
         max = 3;
         break;
     case BDLG_KIND_YES_NO:
+        /* Yes or no at sign-up: yes keeps the ID; no (or cancel) keeps nothing and goes back a page (a page still
+           loading its images first waits for its requests to stop). */
         max = 2;
         break;
     case BDLG_KIND_CLEAR_LOGIN:
+        /* Clear the kept login: line 1 clears it and saves; line 2 keeps it and closes the box. Without confirm it runs
+           on into the cursor moves below. */
         max = 2;
         break;
     default:
@@ -355,6 +398,9 @@ void Dialog_ChoiceStep(void) {
             return;
         }
     default:
+    /* Move the cursor: the stick (at once, then every 8 frames while held; D_005E1A40 gives each of its 16 directions
+       -1, 0 or +1), else the pad's up and down, else the up and down arrow keys. Nothing pressed: the stick counts as
+       let go. */
     move:
         sel = gBrowserSub->dlgCursor;
         if (gBrowserWork->stickTilt != 0) {
@@ -398,6 +444,7 @@ void Dialog_ChoiceStep(void) {
                 }
             }
         }
+        /* The cursor stops at the first and last lines (no wrapping); the cursor sound plays when it stays inside. */
         if (sel <= 0) {
             sel = 1;
         } else if (sel > max) {
@@ -410,22 +457,29 @@ void Dialog_ChoiceStep(void) {
     }
 }
 
-/* Puts the soft keyboard in state 1.
-   File 1 JP/US + File 2 only. */
+/* Keeps the soft keyboard open (its state BDLG_INPUT_OPEN) while the player types in a page's text box. Runs every
+   frame of that dialog mode, which a click on a text box starts. Name: from Monster Hunter 2's decomp (it does what
+   MH2's Dialog_InputStep does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Dialog_InputStep(void) {
     gBrowserWork->dlgInputState = BDLG_INPUT_OPEN;
 }
 
-/* Closes the menu of three choices: back to dialog step 0 with the pointer in state 1.
-   File 1 JP/US + File 2 only. */
+/* Closes the page's menu of three: the page gets the pad again and the pointer shows. Name: worked out from what it
+   does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Dialog_CloseMenu(void) {
     gBrowserWork->dlgMenuState = BDLG_MENU_HIDDEN;
     gBrowserWork->dlgPointerState = BDLG_POINTER_SHOWN;
     gBrowserSub->dlgMode = BDLG_MODE_PAGE;
 }
 
-/* Closes the account dialog: back to dialog step 0 with the box and the pointer in state 1.
-   File 1 JP/US + File 2 only. */
+/* Closes a box: no box kind, the pointer shows and the page gets the pad again. Runs when a box's answer is taken.
+   Name: from Monster Hunter 2's decomp (it does what MH2's Dialog_ResetBoxState does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Dialog_ResetBoxState(void) {
     gBrowserState->fromTop = 0;
     gBrowserWork->dlgBoxKind = BDLG_KIND_NONE;
@@ -433,14 +487,19 @@ void Dialog_ResetBoxState(void) {
     gBrowserSub->dlgMode = BDLG_MODE_PAGE;
 }
 
-/* Dialog step: saves the changed account.
-   File 1 JP/US + File 2 only. */
+/* Saves the changed login (Account_SaveChanged), a step a frame, after the player answered the login question. Name:
+   from Monster Hunter 2's decomp (it does what MH2's Dialog_SaveLogin does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Dialog_SaveLogin(void) {
     Account_SaveChanged();
 }
 
-/* Dialog step with two choices: 1 leaves the browser (a page still loading is stopped first), 2 and cancel close it.
-   File 1 JP/US + File 2 only. */
+/* A box with two choices at the end of registration. Runs every frame while it is up. Line 1 keeps the edited personal
+   data (0x1D0 bytes) and leaves the browser (a page still loading its images first waits for its requests to stop);
+   line 2, or cancel, closes the box. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsCsMove05_CapRegist(void) {
     List_MoveCursor(2);
     if (PAGE_CONFIRM()) {
@@ -465,8 +524,10 @@ void BsCsMove05_CapRegist(void) {
     }
 }
 
-/* Dialog step with nothing to choose: confirm and cancel both close it.
-   File 1 JP/US + File 2 only. */
+/* A box with nothing to choose: confirm or cancel closes it. Runs every frame while it is up. Name: from Monster Hunter
+   2's decomp (it does what MH2's Dialog_Ok does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Dialog_Ok(void) {
     if (PAGE_CONFIRM()) {
         Dialog_Close(1);
@@ -476,10 +537,13 @@ void Dialog_Ok(void) {
     }
 }
 
-/* Quit page: on the quit request, plays the sound, then leaves or waits for the open requests to stop.
-   File 2 first sets its retry flag f2_D_0024B324 while the browser is ending without a network error: on the
-   portal's top page the cursor moves between two choices and choice 2 clears the flag; anywhere else it is set.
-   File 1 JP/US + File 2 only. */
+/* The leave dialog (box kind 11). Runs every frame while it is up; confirm leaves the browser. Name: worked out from
+   what it does.
+
+   How the games differ: File 2 first sets its retry flag (the first step below).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void QuitPage_Run(void) {
     u16 i;
     s32 n;
@@ -488,6 +552,8 @@ void QuitPage_Run(void) {
 
     gBrowserWork->dlgBoxKind = 0xB;
 #ifdef VERSION_F2
+    /* File 2: when the browser is ending for a reason and not a network error, set the retry flag (f2_D_0024B324); on
+       the portal's top page the player picks it with the cursor (line 2 clears it). */
     if ((s8)gBrowserWork->endReason > 0 && gBrowserWork->netError == 0) {
         if (strcmp(gBrowserState->url, gPortalTopUrl) == 0) {
             List_MoveCursor(2);
@@ -505,10 +571,14 @@ void QuitPage_Run(void) {
         }
     }
 #endif
+    /* Confirm: leave the browser. */
     if (PAGE_CONFIRM()) {
         play_confirm_sound();
         switch (gBrowserKeepAccount) {
         case 0:
+            /* Not keeping the account pages (0 or 2): note the player chose to leave. If any image of the page is still
+               being asked for (a page object of kind 13 in state 1), set the page as loading its images and wait for
+               the requests to stop first; else leave now. */
         case 2:
             gBrowserWork->endReason = 2;
             if (gBrowserTopMode == 0) {
@@ -533,6 +603,8 @@ void QuitPage_Run(void) {
             To_QuitMain_Init(0);
             break;
         case 1:
+            /* Keeping the account pages (1): leave. A page still loading its images stops the game here for good (the
+               loop never ends). */
             if (gBrowserState->page == 8) {
                 while (1) {
                 }
@@ -547,20 +619,28 @@ void QuitPage_Run(void) {
     }
 }
 
-/* Empty.
-   File 1 JP/US + File 2 only. */
+/* The step for dialog mode 8: does nothing. Name: from Monster Hunter 2's decomp (it does what MH2's Dialog_NoStep
+   does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Dialog_NoStep(void) {
 }
 
-/* Clears gBrowserKeepAccount.
-   File 1 JP/US only. */
+/* Clears gBrowserKeepAccount, so the account pages' texts are not kept. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void Browser_ClearKeepAccount(void) {
     gBrowserKeepAccount = 0;
 }
 
-/* To_NetErrorDialog: web browser, go to step net error dialog.
-   Puts up the network error dialog (dialog step 7). File 2 also goes to the step that shows the page.
-   File 1 JP/US + File 2 only. */
+/* To_NetErrorDialog: To_ stands for web browser, go to step.
+   Puts up the network error box (the leave dialog, mode 7). Runs when the connection watch or a page request finds a
+   network error. Name: from Monster Hunter 1's decomp.
+
+   How the games differ: File 2 also sends the browser to the step that shows the page (PAGE_STEP_DIALOG).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void To_NetErrorDialog(void) {
     gBrowserSub->dlgMode = BDLG_MODE_EXIT;
 #ifdef VERSION_F2
@@ -573,8 +653,10 @@ void To_NetErrorDialog(void) {
     gBrowserWork->dlgPointerState = BDLG_POINTER_HIDDEN;
 }
 
-/* Runs the current dialog step through its table, indexed by BrowserSub.dlgMode.
-   File 1 JP/US + File 2 only. */
+/* Runs the step of the dialog now open, from its table by BrowserSub.dlgMode. Runs every frame while a lobby web page
+   is up. Name: from Monster Hunter 2's decomp (it does what MH2's Dialog_RunStep does).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Dialog_RunStep(void) {
     gDialogModeSteps[gBrowserSub->dlgMode]();
 }

@@ -32,15 +32,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `init_sprite_layout` | Sets picture n's shown flag and where it starts: the eight marks hidden at one place, the eight carousel pictures at their slots; pictures 23 and 24 only get ... |
-| `CharSelect_SetPortraits` | Takes each of the eight pictures' texture place (u, v) from the characters in rotated order (starting two before the first slot), up to the first empty one, ... |
-| `init_char_carousel` | Starts the carousel's slide by one slot: each room's old and new x (D_005ED2C0) and its speed for 8 frames; the one going round the end also crosses its own ... |
-| `advance_char_carousel` | One frame of the carousel's slide: moves each room by its speed times the sine of its swing, wrapping the end one round the screen, and stops each at its new ... |
-| `restore_char_carousel` | Restores the carousel of eight characters: puts them in order from the saved first one and sets each one's x position from a table |
-| `TitlePictures_Glow` | Pictures 0x17 and 0x18 glow in a sine: up to full, held for 16 frames, down to nothing, and again |
-| `CharSelect_HideGlow` | Stops the glow of the two arrows and the eight marks and hides them (the lobby's Title_HideArrowsAndHighlights) |
-| `CharSelect_RunChoice` | The character screen's choosing step: left and right turn the carousel, up and down pick a costume, cancel goes back and confirm (or 9000 frames without a ... |
-| `CharSelect_Draw` | Draws the character screen: the pictures (the chosen character's lit, the others grey), the chosen character's five lines of text with a shadow, the frame ... |
+| `init_sprite_layout` | Sets up picture n of the character screen when it opens: the eight marks (0 to 7) hidden at one place, the eight character pictures (9 to 16) shown at their ... |
+| `CharSelect_SetPortraits` | Gives the eight character pictures their faces: each takes its texture place (u, v) from the characters in turn, starting two before the chosen one, up to the ... |
+| `init_char_carousel` | Starts the carousel turning one place, left or right |
+| `advance_char_carousel` | Moves the carousel's eight pictures one frame along their turn |
+| `restore_char_carousel` | Puts the carousel back as the player last left it: the saved choice (D_002F88B8) in front, the others in order after it, each at its slot's place |
+| `TitlePictures_Glow` | Makes the two arrows (pictures 0x17 and 0x18) glow: they brighten along a sine to full, stay 16 frames, fade to nothing and start again |
+| `CharSelect_HideGlow` | Stops the glow of the two arrows and the eight marks and hides them, when the carousel turns or a choice is made |
+| `CharSelect_RunChoice` | The choosing on the online lobby's character screen: left and right turn the carousel of eight characters, up and down pick a costume, cancel backs out and ... |
+| `CharSelect_Draw` | Draws the character screen each frame: the character pictures (the chosen one lit, the others grey), the chosen character's five lines of text with a shadow, ... |
 
 ### [cng01.c](cng01.c)
 
@@ -68,14 +68,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Net_DrawCountdown` | Draws the countdown (seconds left, two digits at most) centred on the lower screen |
-| `SaveNetFile_ForLobby` | Saves the network settings (CNFile) to the memory card from the lobby, one step a frame, with the lobby's own message boxes; returns 1 once saved, -1 when the ... |
-| `SaveNetFileBr` | Saves the network settings (CNFile) to the memory card from the web browser, one step a frame, with the browser's message box; returns 1 once saved, -1 when ... |
-| `emit_scaled_sprite` | A textured rectangle at depth z (0 is the far plane, negative wraps to the near end), x scaled to the screen's width, sent with the given packet header |
-| `emit_scaled_sprite_with_depth` | Draws a scaled browser sprite at the depth the caller gives, with the browser's own sprite settings |
-| `Browser_EmitSolidRect` | Draws a scaled browser rectangle in one colour at the depth the caller gives (0 is the far plane, negative wraps to the near end) |
-| `Prim_Tri` | Draws a flat triangle at the far plane (zMax), x scaled to the screen's width; always 1 |
-| `Sprite_DrawScaledAlt` | The same rectangle with the second packet header; only File 1 has this copy |
+| `Net_DrawCountdown` | Counts the network countdown down by one frame and draws the seconds left (one or two large digits, 30 frames a second) centred near the bottom of the screen |
+| `SaveNetFile_ForLobby` | Saves the network settings (CNFile, the file of connection settings and friend lists) to the memory card from the lobby, one step a frame, with the lobby's own ... |
+| `SaveNetFileBr` | Saves the network settings (CNFile) to the memory card from the lobby's web browser, one step a frame, with the browser's message box |
+| `emit_scaled_sprite` | Draws one picture as a flat rectangle on the browser's screen: s gives its place, size and the part of the texture (u0, v0 to u1, v1), at depth z (0 is the far ... |
+| `emit_scaled_sprite_with_depth` | Draws a browser picture at depth z with the browser's own picture packet (gSpritePacket) |
+| `Browser_EmitSolidRect` | Draws a rectangle in one colour on the browser's screen, from (x0, y0) to (x1, y1) at depth z (0 is the far plane, negative wraps to the near end); boxes and ... |
+| `Prim_Tri` | Draws a triangle in one colour on the browser's screen at the far plane (zMax), x scaled to the screen's width |
+| `Sprite_DrawScaledAlt` | Draws a browser picture at depth z with the second picture packet (gSpritePacketAlt); only File 1 has this copy |
 
 ### [end_of_netwk_short.c](end_of_netwk_short.c)
 
@@ -181,6 +181,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 ### [front_subscreen_f1.c](front_subscreen_f1.c)
 
 **File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `func_005A9930` | The mailbox, as one screen of the File 1 lobby: the list of messages other players sent you, and what you can do with one |
+| `func_005A9A20` | The mailbox's steps, one each frame |
 
 ### [frontend_text_tables_f1.c](frontend_text_tables_f1.c)
 

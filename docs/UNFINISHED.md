@@ -40,7 +40,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Game: not sorted yet | [62](unfinished/file1.md#game-not-sorted-yet) | [154](unfinished/file2.md#game-not-sorted-yet) | 45 | 790 | 36% |
 | Game: other characters | [1](unfinished/file1.md#game-other-characters) | [14](unfinished/file2.md#game-other-characters) | 4 | 233 | 37% |
 | Game: player | [60](unfinished/file1.md#game-player) | [345](unfinished/file2.md#game-player) | 54 | 1,473 | 37% |
-| Game: rooms | [17](unfinished/file1.md#game-rooms) | [46](unfinished/file2.md#game-rooms) | 26 | 279 | 33% |
+| Game: rooms | [17](unfinished/file1.md#game-rooms) | [46](unfinished/file2.md#game-rooms) | 26 | 279 | 34% |
 | Game: scripts | [10](unfinished/file1.md#game-scripts) | [57](unfinished/file2.md#game-scripts) | 10 | 513 | 43% |
 | Game: sound | 0 | [15](unfinished/file2.md#game-sound) | 0 | 42 | 60% |
 | Game: talk | [2](unfinished/file1.md#game-talk) | [10](unfinished/file2.md#game-talk) | 4 | 148 | 49% |
@@ -54,7 +54,7 @@ to understand the game.
 
 A shared function that both games build counts once under *Finished C*.
 
-Over the whole game: 6,600 of the games' own 12,403 finished functions are readable (53.2%).
+Over the whole game: 6,622 of the games' own 12,403 finished functions are readable (53.4%).
 
 To search this list on your own computer, without a disc: `python3 -I tools/todo.py enemies`.
 

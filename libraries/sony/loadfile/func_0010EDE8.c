@@ -9,12 +9,14 @@
 extern int _SetTLBEntry(int);
 
 
-/* Passes a number on to _SetTLBEntry only when it lies from 13 to 47; any other number gives -1. What the number
-   stands for is not known. In: `x`. Out: _SetTLBEntry's answer, or -1.
+/* Sets one entry of the processor's memory map (its "TLB", translation lookaside buffer: the table that tells the
+   processor where each part of the program's memory really is). Only entries 13 to 47 may be set: any other number
+   gives -1. In: `x`, the entry's number. Out: _SetTLBEntry's answer, or -1.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/sdk/loadfile/SetTLBEntry.c SetTLBEntry
 int SetTLBEntry(int x) {
+    /* x - 13 below 35: 13 to 47. */
     if ((unsigned int)(x - 0xD) >= 0x23)
         return -1;
     return _SetTLBEntry(x);

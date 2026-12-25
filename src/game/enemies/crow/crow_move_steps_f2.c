@@ -5,6 +5,9 @@
    How to read it: act[0] is the enemy's action, act[1] the step of that action, and act[2] how far through the step it
    is. The game calls the step's function once a frame.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -43,6 +46,7 @@
         0  start the animation
         1  play it and watch for a target
         2  a target was seen: wait a random time, then look again
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -99,6 +103,7 @@ void Crow_MoveStep3F2(DrawObjFull *o) {
    When the game runs it: once a frame while the crow is in action 1, step 4.
    In: o, the crow.
    Out: nothing; the crow itself is changed.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

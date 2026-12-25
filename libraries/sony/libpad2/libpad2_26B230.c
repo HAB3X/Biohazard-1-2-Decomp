@@ -6,7 +6,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 #include "sdk/libpad2_port.h"
-extern int D_00211F60;
+extern int pad2_started;
 extern int scePad2DeleteSocket(int i);
 
 /* Shuts the controller library down, closing every controller connection still open. Out: 1 when done, or the error
@@ -16,7 +16,8 @@ extern int scePad2DeleteSocket(int i);
 // src: SYPHON src/lib/libdbc/libdbc_26B230.c scePad2End
 int scePad2End(void) {
     int i;
-    D_00211F60 = 0;
+    /* Mark the library stopped, then close each open connection. */
+    pad2_started = 0;
     for (i = 0; i < 16; i++) {
         if (pad2_info[i].open) {
             int r = scePad2DeleteSocket(i);

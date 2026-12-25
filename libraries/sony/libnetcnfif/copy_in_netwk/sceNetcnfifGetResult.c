@@ -5,11 +5,13 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
+/* The request area (include/sdk/libnetcnfif.h's NetcnfifRequest) as a block of bytes: copied whole, byte for byte. */
 typedef struct { unsigned char b[0x310]; } BlkC548;
 extern BlkC548 buf;
 
 
-/* Copies out the answer to the last request made of the network settings driver. In: `dst`, where to put it. Out: 0.
+/* Copies out the answer to the last request made of the network settings driver: the whole 0x310-byte (784-byte)
+   request area, where the driver writes its answer. In: `dst`, where to put it. Out: 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C548.c sceNetcnfifGetResult

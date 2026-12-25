@@ -1,8 +1,14 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_patrol_and_hit_f1.c */
 /* Zombie (type 1), File 1 only: the patrol loop (Zombie_PatrolLoop), the
-   first sub-steps of the grabs (Zombie_GrabAStart), the recovery from a hit (Zombie_RecoverFromHit,
+   first pieces of the grabs (Zombie_GrabAStart), the recovery from a hit (Zombie_RecoverFromHit,
    Zombie_ReactByHitSide), the lying waits, the choice of its next step of action 1 (Zombie_ChooseWalkStepBySlope and
-   others) and the door waits. */
+   others) and the door waits.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "zombie_zone_f1.h"
@@ -103,8 +109,9 @@ void *EnemySet_FindRouteList(void *rec);
 void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
 
-/* Action 1, step 0xA (patrol): turns toward its route goal while it walks and picks what to do next when its wait
+/* Action 1, step 10 (patrol): turns toward its route goal while it walks and picks what to do next when its wait
    ends or it comes to a slope.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_PatrolLoop(Thing *t) {
@@ -126,8 +133,9 @@ void Zombie_PatrolLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 0xA (patrol): turns toward its route goal while its patrol motion plays, then picks what to do
+/* Action 1, step 10 (patrol): turns toward its route goal while its patrol motion plays, then picks what to do
    next when it ends.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_PatrolRecheck(Thing *t) {
@@ -148,7 +156,8 @@ void Zombie_PatrolRecheck(Thing *t) {
     }
 }
 
-/* Action 1, step 0xE: when its motion ends, picks what to do next.
+/* Action 1, step 14: when its motion ends, picks what to do next.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GoToPointFinish(Thing *t) {
@@ -157,8 +166,9 @@ void Zombie_GoToPointFinish(Thing *t) {
     }
 }
 
-/* Action 1, step 0xF, sub-step 0: checks whether the way to its goal is blocked, picks its next point and starts
+/* Action 1, step 15, piece 0: checks whether the way to its goal is blocked, picks its next point and starts
    one of two walking motions.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GoSlopePlusStart(Thing *t) {
@@ -185,8 +195,9 @@ void Zombie_GoSlopePlusStart(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Action 1, step 0x10, sub-step 0: checks whether the way to its goal is blocked, picks its next point and starts
+/* Action 1, step 16, piece 0: checks whether the way to its goal is blocked, picks its next point and starts
    one of two other walking motions.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GoSlopeMinusStart(Thing *t) {
@@ -213,8 +224,9 @@ void Zombie_GoSlopeMinusStart(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Action 1, step 0x12: plays its approach motion and probes ahead: with nothing there it starts the next motion,
-   with something there it walks five units a frame toward the stored goal until it is within 40 units of it.
+/* Action 1, step 18: plays its approach motion and probes ahead: with nothing there it starts the next motion,
+   with something there it walks five units a frame toward the stored goal until it is within 40 game units of it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ApproachObstacleProbe(Thing *t) {
@@ -248,7 +260,8 @@ void Zombie_ApproachObstacleProbe(Thing *t) {
     }
 }
 
-/* Action 1, step 0x12: when its motion ends, picks what to do next.
+/* Action 1, step 18: when its motion ends, picks what to do next.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ApproachObstacleFinish(Thing *t) {
@@ -257,7 +270,8 @@ void Zombie_ApproachObstacleFinish(Thing *t) {
     }
 }
 
-/* Action 1, step 0x14: sets its home as its goal, steps its motion and turns toward it, and ends when it is there.
+/* Action 1, step 20: sets its home as its goal, steps its motion and turns toward it, and ends when it is there.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ReturnHomeLoop(Thing *t) {
@@ -277,7 +291,8 @@ void Zombie_ReturnHomeLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 0x16: when its get-up motion ends, picks what to do next.
+/* Action 1, step 22: when its get-up motion ends, picks what to do next.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ActAtMarkDone(Thing *t) {
@@ -287,6 +302,7 @@ void Zombie_ActAtMarkDone(Thing *t) {
 }
 
 /* Plays its lying motion and waits for a target to come near; then, after a wait, it gets up (action 4).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_LieUntilTargetNear(Thing *t) {
@@ -324,6 +340,7 @@ void Zombie_LieUntilTargetNear(Thing *t) {
 }
 
 /* Plays its other lying motion and waits for a target to come near; then, after a wait, it gets up (action 4).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_LieUntilTargetNearOtherPose(Thing *t) {
@@ -360,7 +377,8 @@ void Zombie_LieUntilTargetNearOtherPose(Thing *t) {
     }
 }
 
-/* Action 2, step 0, sub-step 0: sets a wait of one second and goes on to sub-step 1.
+/* Action 2, step 0, piece 0: sets a wait of one second and goes on to piece 1.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GrabAStart(Thing *t) {
@@ -368,8 +386,9 @@ void Zombie_GrabAStart(Thing *t) {
     t->timer2 = 60 / gFrameStep;
 }
 
-/* Action 2, step 6, sub-step 3: turns to its heading; when it touches a target it grabs it with its grab sound and
+/* Action 2, step 6, piece 3: turns to its heading; when it touches a target it grabs it with its grab sound and
    starts the first or second kind of hold, and when its motion ends it goes on to action 1, step 6.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HalfTurnGrabFace(Thing *t) {
@@ -391,8 +410,9 @@ void Zombie_HalfTurnGrabFace(Thing *t) {
     }
 }
 
-/* Action 2, step 9, sub-step 4: when its motion ends, sets one of its part flags and picks what to do next for the
+/* Action 2, step 9, piece 4: when its motion ends, sets one of its part flags and picks what to do next for the
    kind of game being played.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnAttackFinish(Thing *t) {
@@ -402,8 +422,9 @@ void Zombie_TurnAttackFinish(Thing *t) {
     }
 }
 
-/* Action 2, step 0xC, sub-step 4: when its motion ends (it plays at 1.5 times speed), sets one of its part flags
+/* Action 2, step 12, piece 4: when its motion ends (it plays at 1.5 times speed), sets one of its part flags
    and goes back to its start state.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnSwipeEnd(Thing *t) {
@@ -413,8 +434,9 @@ void Zombie_TurnSwipeEnd(Thing *t) {
     }
 }
 
-/* Action 2, step 0xB, sub-step 1: when its motion ends, sets one of its part flags and picks what to do next for
+/* Action 2, step 11, piece 1: when its motion ends, sets one of its part flags and picks what to do next for
    the kind of game being played.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_SwipeFinish(Thing *t) {
@@ -426,6 +448,7 @@ void Zombie_SwipeFinish(Thing *t) {
 
 /* Action 3 (hit reaction): plays its recovery motion, then sends it to action 4 (down) by its health when the
    motion ends.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_RecoverFromHit(Thing *t) {
@@ -455,6 +478,7 @@ void Zombie_RecoverFromHit(Thing *t) {
 
 /* Action 3 (hit reaction): plays the stagger motion for the side it was hit on, then the recovery motion, and sends
    it to action 4 (down) by its health.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ReactByHitSide(Thing *t) {
@@ -493,6 +517,7 @@ void Zombie_ReactByHitSide(Thing *t) {
 }
 
 /* A step that only ends the current action (see the end-action function in zombie_state.c).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_EndActionStep(Thing *t) {
@@ -500,7 +525,8 @@ void Zombie_EndActionStep(Thing *t) {
 }
 
 /* Plays its lying motion, waits for its enemy set to become active and then for its timer, then starts walking
-   (action 1, step 0x22).
+   (action 1, step 34).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_LieThenStart(Thing *t) {
@@ -536,7 +562,8 @@ void Zombie_LieThenStart(Thing *t) {
 }
 
 /* Plays its other lying motion, waits for its enemy set to become active and then for its timer, then starts
-   walking (action 1, step 0x23).
+   walking (action 1, step 35).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_LieThenStartOtherPose(Thing *t) {
@@ -572,6 +599,7 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
 }
 
 /* Action 7 (door): steps its motion and, by the state of its door, starts waiting or the motion for what happened.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitAtDoorByStatus(Thing *t) {
@@ -601,6 +629,7 @@ void Zombie_WaitAtDoorByStatus(Thing *t) {
 }
 
 /* Action 7 (door): moves to a waiting step or a result step by the state of its door.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_EnterDoorStepByStatus(Thing *t) {
@@ -628,6 +657,7 @@ void Zombie_EnterDoorStepByStatus(Thing *t) {
 }
 
 /* Action 7: steps its motion and counts a wait down; when it ends, goes to step 1 and starts its walking motion.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitThenWalkOn(Thing *t) {
@@ -643,7 +673,8 @@ void Zombie_WaitThenWalkOn(Thing *t) {
     }
 }
 
-/* Action 7: when its motion ends, goes on to the next sub-step and starts its idle motion.
+/* Action 7: when its motion ends, goes on to the next piece and starts its idle motion.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_NextPhaseWhenDone(Thing *t) {
@@ -653,7 +684,8 @@ void Zombie_NextPhaseWhenDone(Thing *t) {
     }
 }
 
-/* Plays its walking motion four times in view of the players, then gets up (action 4, step 0xC).
+/* Plays its walking motion four times in view of the players, then gets up (action 4, step 12).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ComeInFourCycles(Thing *t) {
@@ -687,8 +719,9 @@ void Zombie_ComeInFourCycles(Thing *t) {
     }
 }
 
-/* Picks its next step of action 1: walks up to something solid it finds 120 units ahead (step 0x12); otherwise at
+/* Picks its next step of action 1: walks up to something solid it finds 120 game units ahead (step 18); otherwise at
    random idles (step 0) or walks, on a slope the slope step, on flat ground the plain route walk (step 1).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChooseWalkStepBySlope(Thing *t) {
@@ -722,7 +755,8 @@ void Zombie_ChooseWalkStepBySlope(Thing *t) {
     Enemy_SetEventCode(t, 0);
 }
 
-/* Starts following its route without stopping (action 1, step 0x17).
+/* Starts following its route without stopping (action 1, step 23).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_EnterFollowRoute(Thing *t) {
@@ -731,6 +765,7 @@ void Zombie_EnterFollowRoute(Thing *t) {
 }
 
 /* Picks its first step of action 1 at random (or by its slope) and tells the other players.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChooseStepRandomly(Thing *t) {
@@ -754,8 +789,9 @@ void Zombie_ChooseStepRandomly(Thing *t) {
     Enemy_SetEventCode(t, 0);
 }
 
-/* Picks its next step of action 1: walks up to something solid it finds 120 units ahead (step 0x12); otherwise at
-   random idles (step 0) or walks, on a slope the slope step, on flat ground the patrol (step 0xA).
+/* Picks its next step of action 1: walks up to something solid it finds 120 game units ahead (step 18); otherwise at
+   random idles (step 0) or walks, on a slope the slope step, on flat ground the patrol (step 10).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChoosePatrolStepBySlope(Thing *t) {
@@ -790,6 +826,7 @@ void Zombie_ChoosePatrolStepBySlope(Thing *t) {
 }
 
 /* Starts going for its target (action 1, step 4).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_EnterGoToTarget(Thing *t) {
@@ -798,6 +835,7 @@ void Zombie_EnterGoToTarget(Thing *t) {
 
 /* Tells whether the thing stands inside the zone rectangle the zombie selected from the room's list; a zombie with
    none selected accepts everything.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Zombie_IsTargetInZone(ActorRectRef *a, Thing *t) {
@@ -823,6 +861,7 @@ s32 Zombie_IsTargetInZone(ActorRectRef *a, Thing *t) {
 
 /* Advances its route (marking its enemy set for kind 1), picks the first route point for the node, tells the other
    players a random door transition and goes to action 7, step 2.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_FinishRouteToDoor(Thing *t, s8 node, void *desc) {

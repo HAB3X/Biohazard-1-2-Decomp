@@ -3,6 +3,7 @@
 #define GAME_TYPES_H
 
 #include "common.h"
+#include "coll_grid.h"
 
 typedef struct {
     u32 flags;
@@ -10,13 +11,6 @@ typedef struct {
     u8 cls;         /* 0x5: the weapon's class (Item_SelectUseAction picks the action by it) */
     u8 unk6[62];
 } ActionWeaponRow;
-
-typedef struct {
-    u32 info;
-    f32 v[3][3];        /* 0x04 */
-    f32 n[3];           /* 0x28 */
-    f32 d;              /* 0x34 */
-} CollTri;
 
 typedef struct {
     u8 unk0[0xC];

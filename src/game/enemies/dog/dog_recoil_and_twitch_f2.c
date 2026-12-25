@@ -34,6 +34,7 @@
               on the machine that owns the room, and not when its record is of kind 2
         3, 4  the twitch (animation 0x20); then back to piece 1 or 2, with 1 to 3 seconds to the next twitch
         5     back to lying, as piece 2
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy is Dog_LieDownAndTwitch.
 

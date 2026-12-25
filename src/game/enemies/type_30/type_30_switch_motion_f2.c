@@ -20,6 +20,7 @@
    animation 8. When it is already playing that animation, it just moves on a frame.
 
    When the game runs it: as most steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: File 2 only.
    Versions: Japanese. */

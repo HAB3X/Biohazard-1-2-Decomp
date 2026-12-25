@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_enter_down.c */
 /* Zombie (type 1), both games: Zombie_EnterDown puts the zombie into its down action (action 4) at the step its kind
-   and its health decide. */
+   and its health decide.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,6 +22,7 @@
 
 
 /* Puts the zombie into its down action (action 4) at the step its kind and whether it has health left decide.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_EnterDown(Thing *t) {

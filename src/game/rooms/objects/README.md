@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `clear_room_grid_and_counters` | Clears a table of records and resets its two counters |
+| `clear_room_grid_and_counters` | Empties the room object grid and sets its two counters to 0: no grid is active, no object is placed |
 
 ### [grid_constrain_move_f1.c](grid_constrain_move_f1.c)
 
@@ -40,7 +40,7 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 
 | Function | What it does |
 |---|---|
-| `Grid_FindById` | Returns the room object with the given id, or NULL |
+| `Grid_FindById` | Finds the room object with number id among the 16; returns it, or NULL (none) when no object has that number or id is below 0 |
 
 ### [grid_footprint_f2.c](grid_footprint_f2.c)
 
@@ -59,8 +59,8 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 
 | Function | What it does |
 |---|---|
-| `Grid_LoadGrid` | Loads a room's extra grid definition into the work area and builds its blocked-cell grid |
-| `Grid_AddAllCollision` | Rebuilds the collision of this room's placed objects |
+| `Grid_LoadGrid` | Loads the room's object grid from room data d when the room is entered: its corner, size, the squares the room itself blocks, and its eight marked squares |
+| `Grid_AddAllCollision` | Gives every room object of the current room its walls (Grid_AddCollision), after func_005E8600 empties the old object walls |
 
 ### [grid_occupancy_f1.c](grid_occupancy_f1.c)
 
@@ -113,7 +113,7 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 | Function | What it does |
 |---|---|
-| `Grid_UpdatePositionRecord` | Updates a room grid object's position record |
+| `Grid_UpdatePositionRecord` | Moves room object number slot (0 to 31) to the place its grid square gives; the room scripts call it |
 
 ### [grid_reset_request_f1.c](grid_reset_request_f1.c)
 
@@ -158,27 +158,27 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 | Function | What it does |
 |---|---|
-| `Grid_GetFootprintCorners` | The four corner points of slot s's own area: its size (w x h cells) turned by its heading, 10 units larger |
-| `Grid_LoadGrid` | With D_0023BF54: when a slot is for this room, takes d (and sets gRoomObjectsActive) |
-| `Grid_ResolveRotatedCells` | The cells (x0, y0, x1, y1) slot s takes for its turn |
-| `Grid_GetPos` | Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on what it takes up |
-| `Grid_UpdatePos` | Puts slot s (and its thing) where it stands |
-| `Grid_MakeAreas` | (Re)makes slot s's areas: its own, its sides and its top, by its kind |
-| `Grid_AddCollision` | Slot s's box (its cells, at least 300 units high unless it has side areas) as collision walls; a side with something within 90 units in front of it is pushed ... |
-| `Grid_BuildBlockedGrid` | Once a frame: the grid the room's solid objects block, per floor |
-| `Grid_BuildGrid` | The room grid: the room's own cells (from the room data) plus what is placed |
-| `Grid_AtCell` | The slot that takes cell (x, y) of the room grid, or -1 |
-| `Grid_GetCell` | The room grid's cell (50 units each from its origin) under p, into cell when given: whether it is inside the grid |
-| `Grid_IsAtPushSide` | Whether o, at the point it reaches (0x1AC through its matrix), is at a side of slot item's thing it faces from (by its heading, the slot's sides) and not on a ... |
-| `Grid_UpdateActor` | A placed object's item update: shown unless flag 8; one with an area of its own, once pushed as long as its type asks, moves a cell the way it is pushed and ... |
-| `Grid_AddAllCollision` | Grid_AddCollision for every slot in use with flag 1 that belongs to the current room, after func_005E8600 |
-| `Grid_FindById` | The slot whose unk2 is id; NULL when there is none (or id is negative) |
-| `Grid_IsFreeBeyondPlusX` | Tells whether the grid cells just beyond a room object's positive x edge are inside the grid and free |
-| `Grid_IsFreeBeyondMinusX` | Tells whether the grid cells just beyond a room object's negative x edge are inside the grid and free |
-| `Grid_IsFreeBeyondPlusZ` | Tells whether the grid cells just beyond a room object's positive z edge are inside the grid and free |
-| `Grid_IsFreeBeyondMinusZ` | Tells whether the grid cells just beyond a room object's negative z edge are inside the grid and free |
-| `Grid_IsPushAllowed` | Whether a push towards dir (a way bit) is allowed: the leading edge of the object's footprint is clear |
-| `Grid_ClassifyPush` | Returns 0 to 4 for how a room object can be pushed by an actor, from the object's flags and the actor's facing |
+| `Grid_GetFootprintCorners` | The four corners (x, z) of the area round room object s, into out: its own size in squares, turned the way it faces, 10 game units larger each way |
+| `Grid_LoadGrid` | Loads the room's object grid from room data d when the room is entered: its corner, size, the squares the room itself blocks, and its eight marked squares |
+| `Grid_ResolveRotatedCells` | The squares room object s takes up for the way it faces, as four numbers measured from its own square: first column, first row, end column, end row |
+| `Grid_GetPos` | Where room object s stands, into out: the grid's corner plus its squares (50 game units each), at the middle of the squares it takes up |
+| `Grid_UpdatePos` | Moves room object s, and its model, to where its squares say it stands; finds the floor under it, and moves its own area along |
+| `Grid_MakeAreas` | Makes the areas (zones) round room object s again, by what its kind asks for: an area round it (zone 0x81, for the sides it is reached from), the two side ... |
+| `Grid_AddCollision` | Gives room object s solid walls, so characters cannot walk through it: a box over its squares, made of eight wall triangles (two for each side) |
+| `Grid_BuildBlockedGrid` | Builds the square grids of floors 1 to 3 (D_00711080[1] to [3]): every square starts set, then the squares of the room objects in this room whose height is ... |
+| `Grid_BuildGrid` | Builds the grid of taken squares for floor 0 (a set bit is taken): the squares the room itself blocks, plus the squares of every room object in this room |
+| `Grid_AtCell` | The number of the room object that takes square (x, y) of the grid; -1 when none does or the square is off the grid |
+| `Grid_GetCell` | Works out which grid square point p is in, into cell (column, row) when given |
+| `Grid_IsAtPushSide` | Whether player o is in place to push room object number item: 1 yes, 0 no |
+| `Grid_UpdateActor` | The every-frame update of a room object's model o |
+| `Grid_AddAllCollision` | Gives every room object of the current room its walls (Grid_AddCollision), after func_005E8600 empties the old object walls |
+| `Grid_FindById` | Finds the room object with number id among the 32; returns it, or NULL (none) when no object has that number or id is below 0 |
+| `Grid_IsFreeBeyondPlusX` | Whether room object s can move one square towards +column |
+| `Grid_IsFreeBeyondMinusX` | Whether room object s can move one square towards -column (see Grid_IsFreeBeyondPlusX) |
+| `Grid_IsFreeBeyondPlusZ` | Whether room object s can move one square towards +row (see Grid_IsFreeBeyondPlusX) |
+| `Grid_IsFreeBeyondMinusZ` | Whether room object s can move one square towards -row (see Grid_IsFreeBeyondPlusX) |
+| `Grid_IsPushAllowed` | Whether room object number id can be pushed towards dir (1 +row, 2 +column, 4 -row, 8 -column): 1 yes, 0 no |
+| `Grid_ClassifyPush` | How a push by character t on room object number id goes, by the way t faces: 0 it can be pushed (and is not moving another way), 1 it cannot (not in use, ... |
 
 ### [objects_f1.c](objects_f1.c)
 
@@ -230,7 +230,7 @@ Drafts that do not match the game yet: `Grid_GetPushStatus`.
 
 | Function | What it does |
 |---|---|
-| `Grid_IsSideFree` | Tests the grid edge next to a room object in the direction the mask picks (1, 2, 4 or 8, of the sides the object allows): 1 when the object can go there, 0 ... |
+| `Grid_IsSideFree` | Whether room object number id can be pushed one square the way sides picks (1, 2, 4 or 8, one of the sides it is pushed from): 1 yes, 0 no |
 
 ### [world_position_to_grid_cell_f2.c](world_position_to_grid_cell_f2.c)
 
@@ -238,6 +238,6 @@ Drafts that do not match the game yet: `Grid_GetPushStatus`.
 
 | Function | What it does |
 |---|---|
-| `world_position_to_grid_cell` | Turns a world position into a cell of the grid (50 units wide, from the origin gRoomGrid, D_00397218), stores the cell in out when given, and returns 1 when ... |
+| `world_position_to_grid_cell` | Works out which square of the room object grid (50 units a square) the point pos is in |
 
 Made by `tools/signs.py`.

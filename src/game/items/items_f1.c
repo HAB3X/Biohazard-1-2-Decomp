@@ -14,6 +14,8 @@
 
    In: k, the points; t, the time; n, how many points; end, a flag to set. Out: the value at time t. Before the first
    point: the first value. Past the last point: the last value, and *end is set to 1.
+   Used by a carried weapon's moving parts (Item_StepWeaponParts) and by other curve-driven motions.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

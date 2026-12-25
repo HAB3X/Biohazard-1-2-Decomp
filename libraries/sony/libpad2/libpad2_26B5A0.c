@@ -18,7 +18,7 @@ extern void scePad2InitDmaDBuff(int dev);
 extern int sceDbcReceiveData(int a, int b, int *len, unsigned char *out);
 
 /* Says what state a controller connection is in. The game checks it before reading buttons, and uses it to notice a
-   controller being pulled out. In: `dev`, the connection. Out: the state number; 0 when nothing can be read.
+   controller being pulled out. In: `dev`, the connection. Out: the state number the controller reports (one byte, 0 to 255); 0 when nothing can be read.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B5A0.c scePad2GetState
@@ -32,7 +32,8 @@ int scePad2GetState(int dev)  {
     if (pad2_info[dev].linked == 0) {
         if (scePad2LinkDriver(dev) < 0) return 0;
     }
-    /* Step 2. If a new reading has arrived, take the state from it. */
+    /* Step 2. If a new reading has arrived, take the state from it. A reading not marked good first sends the
+       connection back to "find out its kind" (scePad2LinkDriver); if that fails, see `fail` below. */
     if (scePad2CheckDma(dev) != 0) {
         p = scePad2GetSide2(dev);
         if (p->good == 0) {
@@ -40,8 +41,11 @@ int scePad2GetState(int dev)  {
         }
         data = p->state;
     } else {
-        /* Step 3. Otherwise ask the controller for its state directly. If that fails, mark the connection as needing
-           set-up again and clear its readings. */
+        /* Step 3. Otherwise ask the controller for its state directly. The request word is built in four parts:
+           12 in its low 14 bits, 2 in the next two (0x8000), 1 in the third byte (0x10000) and 1 in the top byte
+           (0x1000000). What each part asks for is not known yet; the bits above those 32 are left as they were. The
+           answer is one byte, the state. If the ask fails, mark the connection as needing set-up again and clear its
+           readings. */
         c &= ~0x3FFFL;
         c |= 12;
         c &= ~0xC000L;

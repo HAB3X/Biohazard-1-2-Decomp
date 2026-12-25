@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > gamma hunter > gamma_hunter_f2.c */
-/* Gamma hunter (type 23), File 2: getting up from the water, starting to move and picking a random variant. */
+/* Gamma hunter (type 23), File 2: getting up from the water, starting to move and picking a random variant.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -24,7 +30,9 @@ void GammaHunter_ChooseAction(Thing *o);
 
 /* Action 4, step 7: gets up with the last of its three get-up motions, refilling its health if it had none; when
    the motion ends it chooses its next action.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GammaHunter_GetUpLastStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -48,7 +56,9 @@ void GammaHunter_GetUpLastStep(Thing *t) {
 
 /* Starts action 1, step 0 or 1 by chance (File 2 tests the action it has just set, so the test only looks at the
    step).
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GammaHunter_StartMoving(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -79,7 +89,9 @@ void GammaHunter_StartMoving(Thing *t) {
 }
 
 /* Picks at random which of its two motion variants a step will use (action 1 steps 0, 2 and 6, and action 3 step 0).
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GammaHunter_RollVariant(DrawObjFull *o) {
     if (o->act[0] == GAMMA_HUNTER_ACT_MOVE) {
         switch (o->act[1]) {

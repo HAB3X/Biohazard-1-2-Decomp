@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > gamma hunter > gamma_hunter_knockback_fly.c */
 /* The gamma hunter: thrown back through the air by a hard hit.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -17,13 +20,14 @@
    In: actor, the hunter. Out: nothing. Without an attacker noted, nothing happens.
 
    The pieces, by the number in act[2]:
-        0  face the attacker, lift 70 units, and set a speed of 10 a frame straight away from them; start the
+        0  face the attacker, lift 70 game units, and set a speed of 10 a frame straight away from them; start the
            flying animation (0x29)
         1  fly: gravity pulls it down each frame; the sideways move lasts 10 frames. When it reaches the floor (or,
            in water, the bed 135 below the surface): on land, the landing animation (piece 2); in water, alive, it
            swims off under the surface (piece 3); in water, dead, the sinking animation
         2  on land: play the landing, lying along the slope; then lie down (action 4, step 0), or lie dead (step 2)
         3  in water: play the animation; alive, back to action 1; dead, action 4, step 6
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

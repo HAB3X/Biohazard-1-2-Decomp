@@ -5,6 +5,9 @@
    act[0] is its action, act[1] the step inside that action, act[2] the piece of that step (each step does its work over
    several frames, one piece at a time). The actions are listed in tentacle_tip.c.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -54,6 +57,7 @@ void spawn_linked_effects_72_73_74(Thing *t);
    machine runs it and an item lies near, it goes for the item (action 5, step 5) and tells the other players' machines.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -99,6 +103,7 @@ void TentacleTip_WaitForItem(Thing *t) {
    chooses another action if no item is left.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -146,6 +151,7 @@ void TentacleTip_HeadForItem(Thing *t) {
    In order: remember where it was, reset this frame's flags, measure the distance and angle to its target, take any
    hit, check the floor and the scenario, run its current action, let the animation move it, and tell the other players'
    machines what changed. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -198,10 +204,12 @@ void TentacleTip_Update(Thing *t) {
 }
 
 /* Action 5, step 8: the tentacle tip comes back. It is hidden with full health; after its wait it is put on its respawn
-   spot (the room's record for it, or 400 units above the floor when the room has none) and starts step 9, dropping into
+   spot (the room's record for it, or 400 game units above the floor when the room has none) and starts step 9, dropping
+   into
    the room.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -253,6 +261,7 @@ void TentacleTip_Respawn(Thing *t) {
    (action 5, step 8). When it died during an attack, three effects (0x72 to 0x74) and sound 0xC start first.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -300,6 +309,7 @@ void TentacleTip_FadeOut(Thing *t) {
 
    When the game runs it: from TentacleTip_Update, on a frame when a hit landed. In: t, the tentacle tip.
    Out: 1 when the hit killed it; 0 when it lives on, the hit did no damage, or it was dying already.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

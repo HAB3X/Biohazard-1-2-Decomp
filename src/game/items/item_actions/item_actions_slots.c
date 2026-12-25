@@ -1,7 +1,11 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > items > item actions > item_actions_slots.c */
-/* GAME.BIN: the characters' item slots (unkC88). Character 6 has 4 more slots (1-4); character 7
-   a pouch of 9 for each of the items 0x12C-0x12E (slots 1, 10, 19). */
+/* A character's item slots: putting an item into them and keeping them in order. Everyone has four slots (o->items).
+   Some have extra places (o->extraItems, place 0 kept apart): Yoko's rucksack (places 1-4) and Cindy's herb case (nine
+   places for each herb: green from place 1, blue from 10, red from 19).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -12,8 +16,12 @@
 void Char_TidyItems(DrawObjFull *p);
 void flMemcpy(void *dst, const void *src, s32 n);
 
-/* Puts item slot in the first free of o's four (then Char_TidyItems).
-   Both games. */
+/* Puts the item in slot into the first free one of character o's four slots, then tidies them.
+   Runs when a character gets an item.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_AddItem(DrawObjFull *o, u8 slot) {
     u32 i;
 
@@ -26,8 +34,13 @@ void Char_AddItem(DrawObjFull *o, u8 slot) {
     Char_TidyItems(o);
 }
 
-/* Item slot is added to p's extra slots.
-   Both games. */
+/* Puts the item in slot into character p's extra places: Yoko's rucksack takes any item (first free of places 1-4);
+   Cindy's herb case takes herbs, each in its own nine places. Then tidies p's slots. Other characters get nothing.
+   Runs when Yoko or Cindy gets an item into an extra place.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_AddExtraItem(DrawObjFull *p, u8 slot) {
     u32 i;
     u16 id;
@@ -74,9 +87,16 @@ void Char_AddExtraItem(DrawObjFull *p, u8 slot) {
     Char_TidyItems(p);
 }
 
-/* Tidies p's slots: unkC84 (4: those with flag 0x20000 first, no repeats, packed) and unkC88
-   (from 1: flag 0x20000 first, packed; character 7: sorted into her pouches).
-   Both games. */
+/* Puts character p's items back in order, as the item screen shows them.
+
+   Pieces: the four slots: large items (flag 0x20000) first, then the rest, a repeat of the same item dropped, gaps
+   closed. The extra places (from place 1): for Cindy, each herb into its own nine places of the herb case and anything
+   else into place 28; for everyone else, large items first, then the rest, gaps closed.
+   Runs after any change to a character's items.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_TidyItems(DrawObjFull *p) {
     u8 a[5];
     u8 b[33];
@@ -89,6 +109,7 @@ void Char_TidyItems(DrawObjFull *p) {
     u8 n2;
     u8 n3;
 
+    /* The four slots: gather large items first, then the rest. */
     for (i = 0; i < 5; i++) {
         a[i] = 0;
     }
@@ -103,6 +124,7 @@ void Char_TidyItems(DrawObjFull *p) {
             a[n++] = p->items[i];
         }
     }
+    /* Drop a second copy of the same item. */
     if (n >= 2) {
         for (j = 0; j < n; j++) {
             if (a[j] != 0) {
@@ -114,6 +136,7 @@ void Char_TidyItems(DrawObjFull *p) {
             }
         }
     }
+    /* Close the gaps the dropped copies left, then write the four slots back. */
     k = 0;
     for (j = 0; j < n; j++) {
         if (a[j] == 0) {
@@ -138,6 +161,7 @@ void Char_TidyItems(DrawObjFull *p) {
     for (i = 0; i < 33; i++) {
         b[i] = 0;
     }
+    /* The extra places. Cindy: sort each herb into its nine places, anything else into place 28. */
     n = 1;
     switch (p->character) {
     case CHARACTER_CINDY:
@@ -168,6 +192,7 @@ void Char_TidyItems(DrawObjFull *p) {
     default:
         break;
     }
+    /* Everyone else: large items first, then the rest, gaps closed. */
     for (i = 1; i < 32; i++) {
         if (p->extraItems[i] != 0 && ItemSlot_TestFlags(p->extraItems[i], 0x20000) != 0) {
             b[n++] = p->extraItems[i];
@@ -187,8 +212,12 @@ void Char_TidyItems(DrawObjFull *p) {
     }
 }
 
-/* Whether item slot's type lacks flag 1.
-   Both games. */
+/* Whether the item in slot can be taken into the hand: 1 when its row lacks flag 1.
+   Used by the "equip" action.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 ItemSlot_LacksFlag1(DrawObjFull *o, u8 slot) {
     return ItemSlot_TestFlags(slot, 1) == 0;
 }

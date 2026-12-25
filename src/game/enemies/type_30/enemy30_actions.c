@@ -6,6 +6,9 @@
    act[0] is its action, act[1] the step inside that action, act[2] the piece of that step (each step does its work over
    several frames, one piece at a time). The tables of actions and steps are in step_tables_f1.c and step_tables_f2.c.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -46,6 +49,7 @@ void Enemy30_PickActionDetail(Thing *t);
    target in steps 4 to 7, shows itself at full height as a step starts, and runs the current step.
 
    When the game runs it: once a frame while act[0] is 1. In: t, the enemy. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -67,6 +71,7 @@ void Enemy30_RunMoveAction(Thing *t) {
    finds a target first, it chooses what to do about it.
 
    When the game runs it: once a frame in that step. In: t, the enemy; timer1 is the loops left. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -97,6 +102,7 @@ void Enemy30_Idle(Thing *t) {
    something else at random. If it finds a target first, it chooses what to do about it.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -126,9 +132,10 @@ void Enemy30_IdleTwoPart(Thing *t) {
 }
 
 /* Action 1, step 5: the enemy walks (animation 3) towards its target, turning as it goes, until its wait runs out or it
-   is within 150 units. Then it chooses again.
+   is within 150 game units. Then it chooses again.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -161,6 +168,7 @@ void Enemy30_ApproachStep(Thing *t) {
    side, or its wait runs out. Then it chooses again.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -190,6 +198,7 @@ void Enemy30_TurnToTargetStep(Thing *t) {
 /* Action 2, attacking: shows the enemy at full height as a step starts and runs the current attack step.
 
    When the game runs it: once a frame while act[0] is 2. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -205,6 +214,7 @@ void Enemy30_Attack(Thing *t) {
    and runs the current hurt step.
 
    When the game runs it: once a frame while act[0] is 3. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -221,6 +231,7 @@ void Enemy30_RunHurtAction(Thing *t) {
    dead or worn down, or else chooses what to do about its target.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -242,6 +253,7 @@ void Enemy30_PlayHurtMotion(Thing *t) {
    lie and get up (action 4, step 0) if alive, or to die (action 4, step 3).
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -271,6 +283,7 @@ void Enemy30_Recoil(Thing *t) {
 /* Action 4, down and dying: shows the enemy at full height as a step starts and runs the current step.
 
    When the game runs it: once a frame while act[0] is 4. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -286,6 +299,7 @@ void Enemy30_Die(Thing *t) {
    1, step 4).
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -312,6 +326,7 @@ void Enemy30_GetUp(Thing *t) {
 /* Action 4, step 4: the enemy falls down (animation 0x11), then lies and gets up or dies, by its health.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -332,6 +347,7 @@ void Enemy30_FallDown(Thing *t) {
 /* Action 4, step 5: the enemy gets up (animation 0x12) and chooses what to do about its target.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -359,6 +375,7 @@ void Enemy30_Recover(Thing *t) {
    as long whatever the frame rate.
 
    When the game runs it: as each step starts. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

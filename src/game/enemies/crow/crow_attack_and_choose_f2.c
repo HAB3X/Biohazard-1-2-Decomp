@@ -1,6 +1,12 @@
 /* FILE 2 ONLY | game > enemies > crow > crow_attack_and_choose_f2.c */
-/* File 2's crow: its attack (action 2) and two of its sub-steps, its landing, the choice of what to do about its
-   target, its step timers and its model parts. */
+/* File 2's crow: its attack (action 2) and two of its pieces, its landing, the choice of what to do about its
+   target, its step timers and its model parts.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -75,16 +81,20 @@ s32 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);
 void Crow_StartStepTimersF2(Thing *t);
 
 /* Action 2 of the crow, attacking: when it has a target it runs the function of its current step.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_AttackF2(Thing *t) {
     if (t->target != NULL) {
         D_0071A1C8[t->act[1]](t);
     }
 }
 
-/* Attack sub-step 4 of the crow: it moves by its velocity and acceleration and spins; when the time is up it stops,
-   starts motion 0xC and goes to the next sub-step.
-   File 2 only. */
+/* Attack piece 4 of the crow: it moves by its velocity and acceleration and spins; when the time is up it stops,
+   starts motion 0xC and goes to the next piece.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_AttackSpinFall(TurnView *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     Vec3_Add(t->pos, t->pos, t->velocity);
@@ -101,9 +111,11 @@ void Crow_AttackSpinFall(TurnView *t) {
     }
 }
 
-/* Attack sub-step 5 of the crow: it keeps moving; when its motion ends it turns round, starts motion 7 and goes to
+/* Attack piece 5 of the crow: it keeps moving; when its motion ends it turns round, starts motion 7 and goes to
    action 1, step 8.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_AttackTurnAway(TurnView *t) {
     Vec3_Add(t->pos, t->pos, t->velocity);
     Vec3_Add(t->velocity, t->velocity, t->accel);
@@ -116,9 +128,10 @@ void Crow_AttackTurnAway(TurnView *t) {
     }
 }
 
-/* Keeps the crow at or above its floor limit, finds the floor 500 units above its position down to it, and starts
+/* Keeps the crow at or above its floor limit, finds the floor 500 game units above its position down to it, and starts
    func_005B29C0 when it dropped through that floor (kind 0x81) this frame. The same as Actor_CheckSpecialFloor.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005B8020(ActorF2 *a) {
     u8 kind;
     Vec3 probe;
@@ -139,7 +152,9 @@ void func_005B8020(ActorF2 *a) {
 }
 
 /* When the crow's timer is set and it has fallen to its resting height, it runs its landing and clears the timer.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_LandWhenOnFloor(Thing *t) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the test reads through
        an integer address, so the store does not share its base register. */
@@ -150,9 +165,12 @@ void Crow_LandWhenOnFloor(Thing *t) {
 }
 
 /* Chooses what the crow does about its target: it keeps flying (action 1, step 8) when the target is in a state it
-   ignores, is not noticed within 800 units or interests it little; otherwise it attacks (action 2), with step 0 ten
+   ignores, is not noticed within 800 game units or interests it little; otherwise it attacks (action 2), with step 0
+   ten
    times in 16. With its timer set it climbs away.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_ChooseActionF2(Thing *t) {
     DrawObjFull *target = t->target;
 
@@ -186,7 +204,9 @@ void Crow_ChooseActionF2(Thing *t) {
 
 /* Reads the step of a flying crow with a target and drops it. The read only keeps the registers as the original had
    them.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Crow_CheckStepDoesNothingF2(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
@@ -201,7 +221,9 @@ static void Crow_CheckStepDoesNothingF2(Thing *t) {
 }
 
 /* Sets the timers a step starts with: in action 1 a random wait at step 0 and two to ten seconds at step 8.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_StartStepTimersF2(Thing *t) {
     u8 phase;
 
@@ -231,7 +253,9 @@ void Crow_StartStepTimersF2(Thing *t) {
 
 /* Shows one of the crow's first two model parts and hides the other, by the motion and, for three motions, by the
    frame.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_ShowModelPartsF2(DrawObjFull *o) {
     switch (o->unk1F2) {
     case 0x96:

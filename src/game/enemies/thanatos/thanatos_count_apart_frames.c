@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_count_apart_frames.c */
-/* Thanatos Tyrant (type 43). */
+/* Thanatos Tyrant (type 43).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -23,7 +29,9 @@ typedef struct {
 #ifdef VERSION_F1
 /* Copies the target's position into the actor and runs the handler for its substate; calls the exit step when it
    has no target.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_Chase(Thing *t) {
     if ((gThanatosTarget = t->target) == NULL) {
         Thanatos_ChooseNext(t);
@@ -39,7 +47,9 @@ void Thanatos_Chase(Thing *t) {
 
 /* Counts up how long the two sides have stood in different zones of the room (rooms 0x50 and 0x56 only) and
    clamps the count to three seconds. File 2 also counts in room 4, laid out as 0x50.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_CountTargetApartFrames(Thing *t, u8 slot) {
     ContactView *v = (ContactView *)t;
     s8 mine;

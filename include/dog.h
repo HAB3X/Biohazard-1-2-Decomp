@@ -11,7 +11,7 @@
 /* from dog.c */
 void Dog_ChooseAfterHit(Thing *t);
 void Dog_PickIdleStep(Thing *t);
-void Dog_StartMoveStep3(Thing *t);
+void Dog_StartReactToTarget(Thing *t);
 void Dog_PickStepVariant(Thing *t);
 
 /* from dog_f1.c */

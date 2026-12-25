@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > item actions > item_actions_give_and_take.c */
-/* GAME.BIN: giving an item to a player and taking it from the player who had it. */
+/* Taking an item from the room that another player had: the item comes to the taker and leaves the one who had it.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "object.h"
@@ -25,10 +28,21 @@ void Char_LetGoOfItem(DrawObjFull *o, s32 slot);
 void Char_TidyItems(DrawObjFull *o);
 void report_item_transfer(DrawObjFull *o, s32 owner, s32 item);
 
-/* Player `o` picks up room item `item`, which player number `owner` (1-based, 0 nobody) was holding: the holder
-   loses it. `mode` 0 acts only for our own player, 1 only for the others. Returns 1 once taken, 0 when the slot
-   refuses, -1 when it isn't for us.
-   Both games. */
+/* Player o picks up the item in slot item. owner is the player (number + 1, 0: nobody) who had it.
+
+   What the player sees: the item goes into the player's slots and the "got" message shows. If another player had it,
+   it leaves them: from the list of items a downed player leaves behind (statuses HELD_APART), or out of their slots.
+   In: mode 0: run on o's own machine only; mode 1: on the other machines only (copying what o's machine did). Out: 1
+   when taken, 0 when the item could not be picked up, -1 when o is not a player or this machine skips it. Except in
+   mode 1, o notes the pick-up (event 1) for the others.
+
+   How the games differ: the status bits for a downed holder differ (HELD_APART: 0x5E4 in File 1, 0x3F0 in File 2), and
+   File 2 reports the move through its own copy of report_item_transfer.
+   Runs when a pick-up goes into a free slot (Item_TakeConfirmed), and on the others' machines.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Item_PickUpFromRoom(DrawObjFull *o, u8 mode, s32 owner, s32 item) {
     if (o->type != ACTOR_TYPE_PLAYER) {
         return -1;

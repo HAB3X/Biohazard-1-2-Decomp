@@ -29,6 +29,7 @@ s32 Char2_IsInMotion41(DrawObjFull *o);
    When the game runs it: when an enemy takes a hit.
    In: t, the enemy; chance, how likely it is to turn, out of 32.
    Out: 1 when the enemy took the attacker as its target, 0 when it did not.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

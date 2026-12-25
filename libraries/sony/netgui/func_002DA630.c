@@ -7,16 +7,14 @@
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
-#define D_005E5F40 buf
-#define func_002D9D28 sceNetcnfifInit
-#define func_002DB028 sce_call_rpc
 #include "netgui/netcnf_string_request.h"
 
-/* Asks the network settings driver for request 5 on a saved connection setting. In: the settings file, the kind, and
-   the entry's name. Out: the request's result.
+/* Asks the network settings driver to delete one saved connection setting. The settings screens call it when the
+   player deletes a connection. In: `fname`, the settings file; `type`, the kind; `name`, the setting's name. Out: the
+   request's result.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifDeleteEntry.c sceNetcnfifDeleteEntry
-s32 sceNetcnfifDeleteEntry(const char *first, s32 setting, const char *second) {
-    return sendNetcnfStringRequest(first, setting, second, 5);
+s32 sceNetcnfifDeleteEntry(const char *fname, s32 type, const char *name) {
+    return sendNetcnfStringRequest(fname, type, name, NETCNFIF_REQ_DELETE_ENTRY);
 }

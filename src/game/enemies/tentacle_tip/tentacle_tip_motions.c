@@ -2,6 +2,9 @@
 /* The tentacle tip (enemy type 55): its idle steps, two dying steps, two hiding steps, and the check for an item on the
    floor.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -36,6 +39,7 @@ void spawn_linked_effects_72_73_74(Thing *o);
    finds a target first, it chooses its action for it.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip; timer1 is the loops left. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -67,6 +71,7 @@ void TentacleTip_IdleLoops(Thing *o) {
    it finds a target first, it chooses its action for it.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip; timer1 is the wait. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -97,6 +102,7 @@ void TentacleTip_IdleTimed(Thing *o) {
    0xC, then fades out (step 3).
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -121,6 +127,7 @@ void TentacleTip_DieA(Thing *o) {
 /* Action 4, step 1: the tentacle tip dies from a weaker hit. As TentacleTip_DieA, with animation 0xB.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -146,6 +153,7 @@ void TentacleTip_DieB(Thing *o) {
    Then it climbs out (step 1) and tells the other players' machines.
 
    When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -175,6 +183,7 @@ void TentacleTip_HideUntilOurs(Thing *o) {
 /* Action 5, step 2: as TentacleTip_HideUntilOurs, but it then drops from the ceiling (step 3).
 
    When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -205,6 +214,7 @@ void TentacleTip_HideThenDrop(Thing *o) {
    floor if there is one (action 1, step 7).
 
    When the game runs it: once a frame, from TentacleTip_RunMoveAction. In: o, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

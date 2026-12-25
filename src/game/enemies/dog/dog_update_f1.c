@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > dog > dog_update_f1.c */
-/* Cerberus, the zombie dog (enemy type 2), File 1: the dog's update for a frame (Dog_Update) and the floor tests it
-   uses. */
+/* Cerberus, the zombie dog (enemy type 2), File 1: the dog's update for a frame (Dog_Update) and two looks at the
+   floor ahead.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -39,9 +42,21 @@ f32 func_340100(s32 angle);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Enemy_RunKnockbacks();
 
-/* Runs the dog for one frame: remembers where it was, answers a hit, runs its action, moves it by its motion and tells
-   the other players when its action changed.
-   File 1 only. */
+/* Runs the dog for one frame.
+
+   When the game runs it: every frame, for each dog in the room. In: t, the dog. Out: nothing.
+
+   In order: it keeps where it was and how it was turned; clears this frame's move flags; answers a hit, if one came
+   (Dog_TakeHit; a new step gets its timers, and the other players are told); a dog with no health is skipped by
+   players' and partners' aim; runs its action (gDogActions); moves it by its animation (or not, when the step says
+   so); tilts it to the slope; puts it on the list of things that can be hit; runs its knock-back; and tells the other
+   players when anything changed.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in dog_update_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_Update(Thing *t) {
     UpdateDog *dog = (UpdateDog *)t;
     s32 result;
@@ -72,7 +87,7 @@ void Dog_Update(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     t->unkC29 = t->posture;
-    D_006DA8A0[t->act[0]](t);
+    gDogActions[t->act[0]](t);
     if (t->skipRootMotion == 0) {
         Dog_MoveByMotionStep(t);
     } else {
@@ -84,9 +99,14 @@ void Dog_Update(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* Looks at the floor 60 units ahead in the direction the dog moves: 2 when that floor or the one it stands on is of
-   kind 1, 1 when it is more than 5 higher or lower, else 0.
-   File 1 only. */
+/* Looks at the floor 60 game units ahead in the direction the dog moves. Answers 2 when that floor or the one it stands
+   on
+   is of kind 1; 1 when the floor ahead is more than 5 game units higher or lower; else 0 (also when it does not move).
+   Called while the dog tumbles off a ledge. Heights are game units.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Dog_ClassifyFloorAhead(Thing *t) {
     UpdateDog *dog = (UpdateDog *)t;
     u8 kind;
@@ -112,8 +132,15 @@ s8 Dog_ClassifyFloorAhead(Thing *t) {
     return diff > 5.0f;
 }
 
-/* Tells whether the floor 60 units off in the target's direction is more than 20 below the dog.
-   File 1 only. */
+/* Answers 1 when the floor 60 game units off toward the target is more than 20 game units below the dog, else 0. After
+   a knock
+   through the air (action 3, step 4) or during a bite (action 2, step 2) it looks a quarter turn round from the target
+   instead.
+   Called when the dog starts to tumble. Heights are game units.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Dog_IsDropAheadTowardTarget(Thing *t) {
     f32 probe[3];
     u8 kind;

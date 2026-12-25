@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > player > push and scripted > push_and_scripted_twins_f2.c */
-/* GAME.BIN, File 2 only: functions that File 1 has once, and File 2 has again at other
-   addresses under its own names (same code, other data addresses and offsets). */
+/* File 2's step that plays one looping animation (D_0071DD18) and holds the character in it.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -13,8 +15,13 @@
 #include "push_and_scripted_11_f2_decls.h"
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Plays the looping motion of action 0x31 and ticks its animation.
-   File 2 only. */
+/* Plays the looping animation D_0071DD18 and keeps the character in it: walls do not stop it, nothing can hit it,
+   and it casts no shadow. Others see motion kind 0x31. Runs once a frame while the character is in action 1, step
+   0x81 (File 2's step table, action_tables_f2.c).
+   Pieces (act[2]): 0 start (runs on into 1); 1 start the animation, blended in over 10 frames; 2 play it on.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00607050(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -34,6 +41,7 @@ void func_00607050(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
+        /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */

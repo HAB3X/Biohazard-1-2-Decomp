@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_pause_f2.c */
-/* Zombie (type 1). */
+/* Zombie (type 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -40,6 +46,7 @@ s32 Enemy_SendChangedMessage();
    File 2 only. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: opt_propagation off; with it
    on, the stores use $zero instead of the masked u8.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ResetHeadLook(Actor *t) {
@@ -60,6 +67,7 @@ void Zombie_ResetHeadLook(Actor *t) {
 
 /* Slows the actor's motion by D_249310 a frame down to normal speed; when the timer at 0xE has counted enough passes of
    it, saves the state and starts the next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SlowToStop(ActorF2 *a) {
@@ -82,6 +90,7 @@ void Zombie_SlowToStop(ActorF2 *a) {
 
 /* Counts two timers down. The end of the second picks the next action; until then, each pass of the motion after the
    first has ended lets f2_func_00687AD0 look for a target.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_PauseTick(ActorF2 *a) {
@@ -104,6 +113,7 @@ void Zombie_PauseTick(ActorF2 *a) {
 }
 
 /* The same as SeveredArms_HoldStep for another enemy kind, which enters state 2 step 7 instead of running the handler.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese.
    */
@@ -121,8 +131,9 @@ void Zombie_PlacedGrab(ActorF2 *a) {
     }
 }
 
-/* Plays the motion out, then answers the target with 2 (byte 0xB36), enters state 5 step 0x11, sets byte 0xC48 to match
+/* Plays the motion out, then answers the target with 2 (byte 0xB36), enters state 5 step 17, sets byte 0xC48 to match
    and sends the action record.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FinishGrab(ActorF2 *a) {
@@ -144,6 +155,7 @@ void Zombie_FinishGrab(ActorF2 *a) {
 
 /* Plays the motion and picks the next step by the state of the door at 0xAD0: 3 for states 1 and 6, 6 for states 2 to
    4.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_DoorRecheck(ActorF2 *a) {
@@ -167,6 +179,7 @@ void Zombie_DoorRecheck(ActorF2 *a) {
 }
 
 /* Moves the enemy to its next step, starts motion 0 and sets unkC37.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_OpenDoorStart(Thing *t) {
@@ -178,6 +191,7 @@ void Zombie_OpenDoorStart(Thing *t) {
 
 /* Takes the first route point of a node for the actor, advances its set's route, stores the arrival with a random one
    of eight offsets and enters state 7 step 2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec) {

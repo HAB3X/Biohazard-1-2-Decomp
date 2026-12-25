@@ -17,7 +17,8 @@ int scePad2GetState(int port);
 int scePad2LinkDriver(int port);
 
 /* Asks which buttons a controller has. The game uses the answer to tell an ordinary controller from one with extra
-   buttons. In: `port`, the connection; `profile`, where to put the list, one bit per button. Out: the list's size in
+   buttons. In: `port`, the connection; `profile`, where to put the list of buttons the
+   controller reports. Out: the list's size in
    bytes, or -1 when no controller is answering.
    Games: Both games.
    Versions: Japanese. */

@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > gamma hunter > gamma_hunter_down_steps_f1.c */
 /* Action 4 indexes all nine steps. The item health table uses a biased base
-   eight bytes into this array, at D_006D62B8. */
+   eight bytes into this array, at D_006D62B8.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "gamma_hunter_down_steps.h"
 
 EnemyStep jtbl_006D62B0[9] = {

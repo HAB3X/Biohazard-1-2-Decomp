@@ -205,7 +205,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 
 | Function | What it does |
 |---|---|
-| `Item_FindPairAction` | What comes of combining the items in two slots, when it takes an action of the character's: 0 nothing, 0xFF it can't be done now (the item to fill is full, ... |
+| `Item_FindPairAction` | Works out which loading action two combined items need |
 
 ### [item_recipes.c](item_recipes.c)
 

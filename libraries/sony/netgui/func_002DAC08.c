@@ -6,16 +6,21 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/types_5.h"
-extern u8 gsd[];
-extern u8 gqd[];
+extern u8 gsd[]; /* the card service's record */
+extern u8 gqd[]; /* its waiting line */
 void sceSifRemoveRpc(void *, void *);
 void sceSifRemoveRpcQueue(void *);
 void TerminateThread(s32);
 void DeleteThread(s32);
 
-/* Removes the settings library's helper job: withdraws its service and waiting line, then stops and deletes the job.
-   In: `a`, the job's number.
+/* Removes the card service (sce_callback_function): withdraws the service the driver calls, removes its waiting line
+   for calls, then stops and deletes the job. sceNetcnfifDeleteCallbackThread calls it. In: `a`, the job's number.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sce_delete_callback_thread.c sce_delete_callback_thread
-void sce_delete_callback_thread(s32 a) { sceSifRemoveRpc(gsd, gqd); sceSifRemoveRpcQueue(gqd); TerminateThread(a); DeleteThread(a); }
+void sce_delete_callback_thread(s32 a) {
+    sceSifRemoveRpc(gsd, gqd);   /* withdraw the service */
+    sceSifRemoveRpcQueue(gqd);   /* remove its waiting line */
+    TerminateThread(a);          /* stop the job */
+    DeleteThread(a);             /* and delete it */
+}

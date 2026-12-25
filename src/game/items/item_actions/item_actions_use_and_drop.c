@@ -1,8 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > items > item actions > item_actions_use_and_drop.c */
-/* GAME.BIN: the characters' per-frame work: head and eye turning, looking for things in view, movement, pushing and
-   floors, the hit shapes, bleeding, poison and breathing, picking up and using items, and their action handlers
-   (D_006DEC90). */
+/* A character letting go of everything it carries, and the use of one item with another.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "doormot.h"
@@ -41,10 +42,20 @@ typedef struct {
     u8 extra;           /* 0x10B6 */
 } HeldView;
 #endif
-/* Drops what character o holds (a: 0 our own player only, 1 the others only, else any): puts
-   away the item in hand, then once (0x2000000) drops the extra items (unkC84, and unkC88 for
-   character 6). Returns how many dropped, -1 when nothing.
-   Both games. */
+/* Character o lets go of all its items, as when it goes down: the item in hand is put away, and the first time only
+   (flag 0x2000000) its four slots (and Yoko's rucksack) go into the list of items others can take from it
+   (Item_AppendOwnedToBank), and the slots are emptied.
+   In: a 0: run on o's own machine only; 1: on the others only; else always. Out: how many items went into the list, -1
+   when there was nothing (or o is not a player, or this machine skips it). Except in mode 1, o notes it (event
+   0x2000).
+
+   How the games differ: File 2 also calls func_00631CE0 on o's own machine, and for a character the computer plays
+   lets go of the three items it holds and its extra one (HeldView).
+   Runs when a character dies: killed, held down by an enemy, or sinking.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
 #ifdef VERSION_F2
     HeldView *view = (HeldView *)o;
@@ -55,6 +66,7 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     if (o->type != ACTOR_TYPE_PLAYER) {
         return -1;
     }
+    /* Only players, and only on the machine the mode picks. */
     m = (u8)a;
     switch (m) {
     case 0:
@@ -76,6 +88,7 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
         o->handItem = 0;
         o->weaponKind = 0;
     }
+    /* The rest happens only once per character. */
     if (o->flags & 0x2000000) {
         return -1;
     }
@@ -83,6 +96,7 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     if (o->items[0] == 0 && o->extraItems[0] == 0) {
         return -1;
     }
+    /* The four slots, and Yoko's rucksack, go into the list others can take from. */
     n = (s8)Item_AppendOwnedToBank(o->kind, o->items, 4);
     if (o->character == CHARACTER_YOKO) {
         n = (s8)(n + Item_AppendOwnedToBank(o->kind, o->extraItems,
@@ -109,18 +123,27 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     return n;
 }
 
-/* Clears gGame.unk1E[0] and runs close_status_menu.
-   Both games. */
+/* Closes the status screen and clears gGame.unk1E[0].
+   Runs when a door, a shutter or a story event cuts the status screen short.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void ItemMenu_CloseStatus(void) {
     gGame.unk1E[0] = 0;
     close_status_menu();
 }
 
-/* o uses item (with other, from holder): mode 0 only for our own player, mode 1 only for the
-   others (an NPC, type 1, always). Returns ItemSlot_MovePairQuantity's result (0 nothing, 1 done, 2/3 item or
-   other used up: removed and the inventory redrawn), or -1 when it isn't o's turn. Outside mode 1
-   the use is recorded in unkD92 (0x1000) and unkDA2-4 for the network.
-   Both games. */
+/* Character o uses item with other (as when ammunition fills a weapon): the count moves between them.
+   In: mode 0: run on o's own machine only; mode 1: on the others only (NPCs skip the test); holder, who owns the
+   items.
+   Out: 0 nothing moved; 1 done; 2 item was used up (o lets go of it); 3 other was used up; -1 when this machine skips
+   it. Except in mode 1, o notes the use (event 0x1000) for the others.
+   Runs during the loading actions, and when another player's machine reports one.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder) {
     s8 r = 0;
     s8 k;
@@ -167,9 +190,11 @@ s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder) {
     return r;
 }
 
-/* (Ours, when 0x48BF7E holds our player number + 1, 1-4) the map's request: done once
-   func_006AC490 says so.
-   File 1 only. */
+/* Ends the map screen's request for character o: when D_0048BF7E[0] holds o's player number + 1 (1-4) and
+   func_006AC490 says it is done, the request is cleared. D_0023BB98 1 skips that.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_005C41A0(DrawObjFull *o) {
     s32 w;
     s32 k;

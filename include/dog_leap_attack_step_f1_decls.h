@@ -7,7 +7,7 @@
 
 typedef struct SndOwner SndOwner;
 
-extern Vec3 D_006DA978;
+extern Vec3 gDogBounceOffset;
 extern u8 gFrameStep;
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 blend);
 void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);

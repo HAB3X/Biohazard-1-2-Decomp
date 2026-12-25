@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > enemies > common update > enemy_take_noticed_target.c */
-/* What every enemy shares: how it stands on slopes, its floor, turning, what it holds on to, and moving them all. */
+/* What every enemy shares: taking the one it notices as its target.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,10 +20,17 @@
 #include "enums/actor_type.h"
 
 
-/* When t owns the room, already holds flag 0x20, is not scripted, and notices its partner within sightRange, binds that
-   player or NPC as t->target with interest 0x1FFF and seeds its hold timers.
+/* Makes an enemy that is already after someone take the character it is with (its partner) as its target, when it
+   notices them within its sight range.
+   Runs from enemy steps; you see the enemy turn on that character.
+   In: t, the enemy; flag, passed to Enemy_Notices. Out: 1 when it took them, else 0 (another machine runs it, it holds
+   no target yet (enemy flag 0x20), a script moves it, or it does not notice them).
+   It forgets its other targets, its interest in them is full (0x1FFF), and it holds on for 1 of 8 numbers of seconds
+   (D_0023AFC8) and 5 seconds more on a second timer.
+   Name: worked out from what it does.
 
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 s32 Enemy_TakeNoticedTarget(Thing *t, s32 flag) {
     Thing *src;
     s16 mult;

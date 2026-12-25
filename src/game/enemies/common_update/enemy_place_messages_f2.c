@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > common update > enemy_place_messages_f2.c */
 /* File 2's online messages that carry where an enemy is: messages 18, 29, 61, 68, 71, 74, 87 and 88, each written by
-   one function and applied by another. See common_update_f2.c for how the messages work. */
+   one function and applied by another. See common_update_f2.c for how the messages work.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -45,7 +48,10 @@ s32 Enemy_FollowPendingTargetF2();
 u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 
 /* Message 18, write: puts the enemy's position, heading and four of its state bytes in its set and in the message.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WritePlaceBytesMsg18(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -64,7 +70,10 @@ void Enemy_WritePlaceBytesMsg18(ActorF2 *a, NetRecord *rec) {
 
 /* Message 18, apply: takes a free enemy for the set, gives it the position, heading and state bytes of the message and
    returns it (NULL when none is free).
-   File 2 only. */
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ActorF2 *Enemy_ApplyPlaceBytesMsg18(NetRecord *rec, PosMsg2 *msg) {
     ActorF2 *a;
 
@@ -89,7 +98,10 @@ ActorF2 *Enemy_ApplyPlaceBytesMsg18(NetRecord *rec, PosMsg2 *msg) {
 }
 
 /* Message 29, write: puts the enemy's position, heading and health in its set and the message, with its hit bytes.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteHurtStartMsg29(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -110,7 +122,10 @@ void Enemy_WriteHurtStartMsg29(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 61, write: puts the enemy's position, heading, timer, action and step in its set and the message.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteTimerActionMsg61(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -127,7 +142,10 @@ void Enemy_WriteTimerActionMsg61(ActorF2 *a, NetRecord *rec) {
 
 /* Message 68, write: puts the enemy's position and heading in its set and the message, with its four action numbers
    and four state bytes.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteActionBytesMsg68(ActorF2 *a, NetRecord *rec) {
     u16 i;
 
@@ -150,7 +168,10 @@ void Enemy_WriteActionBytesMsg68(ActorF2 *a, NetRecord *rec) {
 
 /* Message 71, write: puts the enemy's position, heading and health in its set, and its position, heading, action and
    one state byte in the message.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteHealthPlaceMsg71(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -167,7 +188,10 @@ void Enemy_WriteHealthPlaceMsg71(ActorF2 *a, NetRecord *rec) {
 
 /* Message 74, write: puts the enemy's position and heading in its set and the message, with its timer, step and one
    state byte.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteTimerStepMsg74(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -183,8 +207,11 @@ void Enemy_WriteTimerStepMsg74(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 74, apply: takes a free enemy for the set, gives it the position, heading, timer and state byte of the
-   message and puts it in action 2 at the step the message names. Returns it or NULL.
-   File 2 only. */
+   message and puts it in action 2 at the step the message names. Answers the enemy, or NULL.
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ActorF2 *Enemy_ApplyTimerStepMsg74(NetRecord *rec, PosMsg *msg) {
     ActorF2 *a;
 
@@ -211,7 +238,10 @@ ActorF2 *Enemy_ApplyTimerStepMsg74(NetRecord *rec, PosMsg *msg) {
 
 /* Does what Enemy_ApplySetHealthMsg78 does and also clears one set byte when the set is of type 1 and its next byte is
    1.
-   File 2 only. */
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
@@ -231,7 +261,10 @@ s32 Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
 
 /* Message 87, write: puts the enemy's position, heading and action bytes in its set and the message, then writes the
    rest with the helper that packs the interest table.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteTargetActionMsg87(ActorF2 *a, NetRecord *rec) {
     rec->posX = (s32)a->pos[0];
     rec->posY = (s32)a->pos[1];
@@ -249,9 +282,12 @@ void Enemy_WriteTargetActionMsg87(ActorF2 *a, NetRecord *rec) {
     func_006F04C0(a, D_0071A00E);
 }
 
-/* Message 88, apply: takes a free enemy for the set and makes it follow the player the message names. Returns it or
-   NULL.
-   File 2 only. */
+/* Message 88, apply: takes a free enemy for the set and makes it follow the player the message names. Answers the
+   enemy, or NULL.
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ActorF2 *Enemy_ApplyFollowMsg88(NetRecord *rec, u8 *src) {
     ActorF2 *a;
     u8 who;

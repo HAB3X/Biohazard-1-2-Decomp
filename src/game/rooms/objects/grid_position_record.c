@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > rooms > objects > grid_position_record.c */
-/* GAME.BIN: small functions of the room objects, the actors and the item message window: a few stores, one test or
-   one call. */
+/* GAME.BIN: the scripts' way to move a room object's model to its grid square.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,8 +21,10 @@ extern RoomExtraSlot gRoomObjects[32];
 #endif
 void Grid_UpdatePos(RoomExtraSlot *s);
 
-/* Updates a room grid object's position record.
-   Both games. */
+/* Moves room object number slot (0 to 31) to the place its grid square gives; the room scripts call it.
+   Name: from a community label (not checked against the game).
+   Games: Both games.
+   Versions: Japanese. */
 void Grid_UpdatePositionRecord(u8 slot) {
     Grid_UpdatePos(&gRoomObjects[slot & 0x1F]);
 }

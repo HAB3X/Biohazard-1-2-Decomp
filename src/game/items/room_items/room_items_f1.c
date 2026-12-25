@@ -1,8 +1,9 @@
 /* FILE 1 ONLY | game > items > room items > room_items_f1.c */
-/* GAME.BIN: File 1's seven copies of one function: each runs Effect_ReleaseParts
-   (effects.c)
-   and then Effect_Free (pools.c) on the object given, the shape of a matched decomp.me scratch
-   (decomp.me/scratch/27Fn0). */
+/* File 1's own item functions: drawing an item with the lights near it, asking to pick up an item at a spot, and
+   starting an item object that appears after a wait.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -23,8 +24,14 @@
 extern Light D_3060D8;
 extern Vec3 D_006D5C00[];
 
-/* Draws a queued item object with the lighting it needs: a white copy of the first light, or the lights nearest it.
-   File 1 only. */
+/* Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it. A carried
+   item (flag 0x20000) uses the normal scene light plus those two; an item with flag 0x1000 is lit by a white copy of
+   the first scene light pointed along its D_006D5C00 direction.
+   Runs once a frame for each such item, when the queue is drawn.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomItem_DrawLit(RenderQueueEntry *q) {
     Light l;
     RenderEffect *e;
@@ -73,12 +80,26 @@ extern f32 D_006E76E0[];
 s32 test_zone_who_matches(ItemSpotActor *z, DrawObjFull *o);
 s32 Item_CanTake(u16 who, u8 item);
 
-/* Sets the pending pick-up and its height band on the character in an item spot.
-   File 1 only. */
+/* A character in an item spot asks to pick up its item.
+
+   What the player sees: the pick-up starts, with the character reaching lower or higher by how high the item lies. A
+   spot meant for another character shows its message for 60 frames (1 second at 60 frames a second) instead.
+   When the game runs it: when the spot's zone acts on the character (a zone handler, table D_006D6D40 in
+   game_ptr_tables_f1.c).
+   In: a, the spot: who, the character; item; top and bottom, the item's height; msg, the refusal message (0xFFFF:
+   none).
+   Out: nothing; sets o->pickUpAsked (1 asked, 3 the item cannot be taken now), o->pickUpItem and o->pickUpHeight (0-4,
+   the band of the item's height above the feet, by the four limits in D_006E76E0).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void request_take_item_from_zone(ItemSpotActor *a);
-/* 4 words in the prologue: the original tests a0 for NULL and copies it to s1 after loading a->who; this copies first
-   and tests s1
-   File 1 only. */
+/* Not finished: this C plays the same but does not rebuild the original byte for byte yet. match: 4 words in the
+   prologue: the original tests a0 for NULL and copies it to s1 after loading a->who; this copies first and tests s1.
+   Games: File 1 only.
+   Versions: Japanese.
+   */
 #ifdef NON_MATCHING
 void request_take_item_from_zone(ItemSpotActor *a) {
     DrawObjFull *o;
@@ -118,8 +139,13 @@ void request_take_item_from_zone(ItemSpotActor *a) {
 void Actor_DrawByKind(void *o);
 void activate_delayed_item_at_zero(void *o);
 
-/* Starts an item thing for model id with a delayed update, its animation frame halved at the game's slow speed.
-   File 1 only. */
+/* Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down).
+   In: frame, the wait in frames at 60 frames a second (halved when the game runs at 30: *(u8 *)0x30659C is File 1's
+   gOptions.halfRate). Out: the object, NULL when none is free.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame) {
     ItemObj *o;
 
@@ -157,8 +183,12 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame) {
 extern void *D_006D5C30[];
 ItemInfo *ItemSlot_GetInfo(u8 i);
 
-/* Points an item's thing at an item id: its update function and its bone matrices from the room's model.
-   File 1 only. */
+/* Changes the model an item object shows to model id: its update (by the item row's kind, D_006D5C30) and its bones
+   from the room's model list. With no such model the object is marked as having none.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void rebind_room_item_to_id(ItemObj *o, u16 id) {
     s32 i;
 

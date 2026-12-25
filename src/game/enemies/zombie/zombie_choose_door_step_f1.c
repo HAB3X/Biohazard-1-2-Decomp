@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_choose_door_step_f1.c */
 /* The zombie, File 1: arriving at a door and deciding what to do about it.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -20,15 +23,18 @@
    When the game runs it: once a frame while the zombie is at this piece of action 7.
    In: t, the zombie. Out: nothing; act[2] is set to the next piece.
 
-   How it picks: it tests the room's trigger zones 70 units ahead of it. The zone found says what kind of thing is there
+   How it picks: it tests the room's trigger zones 70 game units ahead of it. The zone found says what kind of thing is
+   there
    (v->kind):
         0            no door action: action 7, step 3
         7            go through: piece 3, with a 2-second timer; nothing can hit it
         0x1A, 0x29   by the door's state: 1 or 6 go through (piece 3); 5 wait (piece 4); 4 run the door's own
                      program for 30 frames (piece 5); any other, piece 6 with animation 0x57 (the climbing-through one)
         1 to 6, 0x27, 0x28   piece 6 with animation 0x57
-   With no zone found, it goes through if the door's state is 1 or 6. Then it moves 5 units a frame toward the point
-   kept for the door, until within 5 units.
+   With no zone found, it goes through if the door's state is 1 or 6. Then it moves 5 game units a frame toward the
+   point
+   kept for the door, until within 5 game units.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -41,7 +47,8 @@ void Zombie_ChooseDoorStep(Thing *t) {
     s16 yaw;
     s32 status;
 
-    /* Its animation does not move it here, and nothing can hit it. Work out the point 70 units ahead and test the zones
+    /* Its animation does not move it here, and nothing can hit it. Work out the point 70 game units ahead and test the
+   zones
        there. */
     t->skipRootMotion = 1;
     t->moveFlags = 4;

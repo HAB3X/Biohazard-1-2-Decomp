@@ -17,6 +17,8 @@
 /* Reserves an item slot for a player who is picking the item up, unless the player has flag 0x2000000.
 
    How the games differ: File 1's is ItemSlot_Reserve.
+   No C function calls it yet (its callers are still assembly).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

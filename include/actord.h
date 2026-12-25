@@ -24,7 +24,7 @@ typedef struct SnapshotRec {
 } SnapshotRec;
 
 /* An actor (DrawObjFull) as File 2 lays it out, for the game code between 0x5C0000 and 0x640000: members named by
-   offset until their meaning is known. */
+   offset until what they hold is known. */
 typedef struct ActorD {
     union {
         Actor actor;                 /* the members every actor has, as one type */

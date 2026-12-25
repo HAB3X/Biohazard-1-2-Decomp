@@ -44,7 +44,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_002B70C8_f2.c](func_002B70C8_f2.c) | File 2 only | `_GetEntryByPos` |
 | [func_002B5160.c](func_002B5160.c) | Both games | `sceMc2UnformatAsync` |
 | [func_002B5270.c](func_002B5270.c) | Both games | `sceMc2SearchFileAsync` |
-| [func_002B5330_f1.c](func_002B5330_f1.c) | File 1 only | `queue_libmc2_opcode_0x64` |
+| [func_002B5330_f1.c](func_002B5330_f1.c) | File 1 only | `mc2_StartEmptyJob` |
 | [func_002B5490.c](func_002B5490.c) | Both games | `sceMc2WriteFileAsync` |
 | [func_002B5570.c](func_002B5570.c) | Both games | `sceMc2CreateFileAsync` |
 | [func_002B5628.c](func_002B5628.c) | Both games | `sceMc2DeleteAsync` |
@@ -105,9 +105,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_00161F10.gcc_f2.c](obj_00161F10.gcc_f2.c) | File 2 only | `func_001DAC60`, `func_001DAC70`, `func_001DAC80`, `func_001DAC90` |
 | [obj_001049E0.gcc.c](obj_001049E0.gcc.c) | Both games | `sceDmaSync` |
 | [obj_001049E0.gcc_o1.c](obj_001049E0.gcc_o1.c) | Both games | `sceDmaWatch` |
-| [obj_001265F0.gcc_g8_f1.c](obj_001265F0.gcc_g8_f1.c) | File 1 only | `wait_libmc2_shared_work_dispatch_semaphore` |
-| [obj_001265F0.gcc_g8_1_f1.c](obj_001265F0.gcc_g8_1_f1.c) | File 1 only | `signal_shared_libmc2_work_dispatch_semaphore_candidate` |
-| [obj_001265F0.gcc_g8_2_f1.c](obj_001265F0.gcc_g8_2_f1.c) | File 1 only | `wait_libmc2_shared_work_dispatch_semaphore_second_entry` |
+| [obj_001265F0.gcc_g8_f1.c](obj_001265F0.gcc_g8_f1.c) | File 1 only | `mc2_WaitForJob` |
+| [obj_001265F0.gcc_g8_1_f1.c](obj_001265F0.gcc_g8_1_f1.c) | File 1 only | `mc2_WakeWorker` |
+| [obj_001265F0.gcc_g8_2_f1.c](obj_001265F0.gcc_g8_2_f1.c) | File 1 only | `mc2_WaitForJobSignal` |
 | [thread_f2.c](thread_f2.c) | File 2 only | `iRotateThreadReadyQueue` |
 
 Made by `tools/signs.py`.

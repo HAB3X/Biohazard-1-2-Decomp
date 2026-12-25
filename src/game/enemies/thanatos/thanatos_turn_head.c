@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_turn_head.c */
-/* The Thanatos (enemy type 0x1F): turning its head toward its target (Thanatos_TurnHeadToTarget). */
+/* The Thanatos (enemy type 0x1F): turning its head toward its target (Thanatos_TurnHeadToTarget).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,7 +39,9 @@ void Model_SetBoneAngles(Actor *t, s32 bone, s16 *ang);
    (D_00707B48 with D_00707E90, else D_00707B58 with D_00709500). The heading is limited to 0x2800 each side (straight
    ahead past 0x4000) and the pitch to 0x1800 up and 0x1400 down. The two bones swap heights before the angles are
    taken.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_TurnHeadToTarget(Thing *t, u8 mode) {
     s16 ang[3];
     ThanatosHeadView *h = (ThanatosHeadView *)t;

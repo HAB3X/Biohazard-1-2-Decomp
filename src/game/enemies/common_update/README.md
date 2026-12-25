@@ -12,31 +12,31 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_SwitchTargetToAttacker` | With a chance of the given number in 32, an enemy that this machine runs turns on whoever hit it: if that is a player or NPC in its room, in the game and not ... |
-| `Actor_TurnTowardPoint` | Turns an actor toward a point by at most the given step; returns 1 once it faces the point, else 0 |
-| `Enemy_CopyPoseAndAdvanceStep` | Starts the next step of one enemy with the position and angles of another, and writes the position to its enemy set |
-| `set_shared_control_byte` | Stores one byte of a table of control bytes; the only caller is a script command |
-| `EnemySet_StartRandomTimer` | Sets the timer of an enemy set to one of eight values from the table of difficulty and enemy type, picked at random |
-| `Actor_MoveByMotionStep` | Moves an actor by what its motion moves it this frame, turned by its angles, scaled along x and z unless the no-scale flag is set, and times its speed factor |
-| `Enemy_HoldTargetForRandomFrames` | Makes the enemy hold on to its target and returns for how many frames: one of eight numbers of seconds, picked at random from one of four rows |
-| `Enemy_FindFirstPlayerInPlay` | Returns the first of the four players listed for the enemy that is in play, or 0 if there is none |
-| `Enemy_IsSetInOtherRoom` | Tells whether the enemy's set is in another room than the one now loaded |
-| `Enemy_AddKnockDown` | Adds a hit to the enemy's knock-down counter: 200 for enemy type 43 in any variant but its first, otherwise the table's points for the difficulty and the kind ... |
-| `Enemy_DecayKnockDown` | Counts the knock-down counter down to 0, one point every other frame |
-| `Enemy_UnpackInterestRows` | Rebuilds the enemy's interest in each player and NPC from the four packed words of a message: the table row in the top 3 bits, the value in the middle and the ... |
-| `Enemy_CanActOnMessageClass` | Says whether an enemy may act on a message of the given class |
-| `Enemy_CanSlideToSavedPose` | Checks whether this enemy can slide to the pose the other machine sent |
-| `Enemy_StartSlideToSavedPose` | Starts the slide selected for this enemy type |
-| `Enemy_ZeroHandlerA` | Reject a saved pose for types that do not slide |
-| `Enemy_EmptyHandlerA` | Do nothing for types without a slide |
-| `Enemy_EmptyHandlerB` | Do nothing for types without a door action |
-| `Enemy_RunDoorAction` | Starts the door action for a zombie |
-| `Enemy_ZeroHandlerB` | Return zero for types without a hit reaction here |
-| `Enemy_DispatchHitReaction` | Runs the hit reaction for a zombie |
-| `Enemy_EmptyHandlerC` | Ignore the action flag for types other than zombies |
-| `Enemy_RunFlagAction` | Passes the received flag to the zombie action |
-| `Enemy_IsInterestedInPlayerTarget` | Tells whether the enemy's interest in its target, a player, has reached 4000 (enemy type 1) or 250 (the others) |
-| `Actor_RunActionFive` | Action 5 of a character or NPC: sets its status flags, on the first frame lets go of the direction it kept since the camera cut when this machine plays it, and ... |
+| `Enemy_SwitchTargetToAttacker` | Makes an enemy turn on whoever just hit it, with a chance of the given number in 32 |
+| `Actor_TurnTowardPoint` | Turns an actor toward a point by at most the given step this frame |
+| `Enemy_CopyPoseAndAdvanceStep` | Moves one enemy onto another's place and angles and starts its next step; the place is also written to its enemy set |
+| `set_shared_control_byte` | Stores one byte in a table of control bytes (D_00719F80) |
+| `EnemySet_StartRandomTimer` | Sets an enemy set's timer to one of eight values, picked at random from the row for the difficulty and the enemy type (gSetTimerByDifficulty) |
+| `Actor_MoveByMotionStep` | Moves an actor by what its animation moves it this frame (root motion), turned the way it faces and scaled by its width and depth (not when move flag 8 is set, ... |
+| `Enemy_HoldTargetForRandomFrames` | Makes the enemy hold on to its target (enemy flag 0x20) and answers for how many frames: a number of seconds picked at random from a table of four rows of ... |
+| `Enemy_FindFirstPlayerInPlay` | Answers the first of the enemy's four listed players who is in play, or 0 when none is |
+| `Enemy_IsSetInOtherRoom` | Answers 1 when the enemy's set belongs to another room than the one loaded now, else 0 |
+| `Enemy_AddKnockDown` | Adds a hit to the enemy's knock-down counter; Enemy_DecayKnockDown counts it down again |
+| `Enemy_DecayKnockDown` | Counts the knock-down counter down by one every other frame, to 0, so an enemy gets over the hits it took |
+| `Enemy_UnpackInterestRows` | Sets the enemy's interest in each player and NPC from the four packed words another machine sent |
+| `Enemy_CanActOnMessageClass` | Answers whether an enemy may act on a message of the given class (1 yes, 0 no) |
+| `Enemy_CanSlideToSavedPose` | Answers whether this enemy can slide to the pose another machine sent, by asking its type's own check (gEnemyPoseChecks) |
+| `Enemy_StartSlideToSavedPose` | Starts the slide to a sent pose, with its type's own function (gEnemySlideStarts) |
+| `Enemy_ZeroHandlerA` | Answers 0: the pose check for types that do not slide |
+| `Enemy_EmptyHandlerA` | Does nothing: the slide start for types that do not slide |
+| `Enemy_EmptyHandlerB` | Does nothing: the door action for types that have none |
+| `Enemy_RunDoorAction` | Starts the enemy's door action with its type's own function (gEnemyDoorActions) |
+| `Enemy_ZeroHandlerB` | Answers 0: the hit reaction for types that have none here |
+| `Enemy_DispatchHitReaction` | Runs the enemy's hit reaction with its type's own function (gEnemyHitReactions) and passes on its answer |
+| `Enemy_EmptyHandlerC` | Does nothing: the flag action for types other than zombies |
+| `Enemy_RunFlagAction` | Passes a flag it was sent to the enemy's type's own function (gEnemyFlagActions) |
+| `Enemy_IsInterestedInPlayerTarget` | Answers 1 when the enemy's target is a player and its interest in them has reached 4000 (a zombie) or 250 (any other type), else 0 |
+| `Actor_RunActionFive` | Action 5 of a player character or NPC: runs the step it is in (D_006DD850) |
 
 ### [common_update_f2.c](common_update_f2.c)
 
@@ -44,16 +44,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_FollowPendingTargetF2` | File 2's copy of Enemy_FollowPendingTarget |
+| `Enemy_FollowPendingTargetF2` | When its set's flag 0x20 is up (this clears it), makes an enemy go after the player or NPC its target number (unkC43) names |
 | `Enemy_HasActionTwoFlag` | Tells whether an enemy in action 2 has the flag its type tests |
 | `Enemy_CopyPoseAndAdvanceStep` | Starts the next step of one enemy with the position and angles of another, and writes the position to its enemy set |
 | `Enemy_FindFirstPlayerInPlay` | Returns the first of the four players listed for the enemy that is in play and neither dead nor fading out, or 0 |
 | `Enemy_SetFullColour` | Sets the enemy's colour to full white at full opacity |
 | `Enemy_CountKillForPlayer` | Counts a kill for a player when it is asked to and the enemy is not marked as exempt: adds one, up to 100, to the player's count, taking the killer from the ... |
-| `Enemy_ClearHiddenStep` | Clears the enemy's hidden step and its set's, and tells the other players: event 0x32, or with the flag set the nearest route point as its goal and event 0x1E |
+| `Enemy_ClearHiddenStep` | Clears the enemy's hidden step and its set's, and tells the other players: event 0x32, or with the flag set the nearest route point as its goal and event 0x1E. ... |
 | `move_actor_by_rotated_offset` | Moves an actor by an offset turned to face a point, unless it is already within the given range of that point |
 | `Actor_TriggerOnMotionFrame` | Calls the function that takes a flag mask with 2 to the power of the given bit once the actor's motion has crossed the given frame |
-| `Actor_RunActionFiveF2` | File 2's copy of Actor_RunActionFive |
+| `Actor_RunActionFiveF2` | Action 5 of a player character or NPC: runs the step it is in (D_0071EA20) |
 | `Char_ReturnToStanding` | Puts a character back to standing (action 1, motion 0x2050) and tells the other players |
 | `Enemy_WriteKillCreditMsg4` | Message 4, write: puts the player who killed the enemy into the message, taken from the owner of the hit when there is one, else from the hitter |
 | `Enemy_ApplyHealthMsg8` | Message 8, apply: gives an enemy set the health the message carries and, if its enemy is here, the enemy too; that also clears the set's timer |
@@ -97,12 +97,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_ApplyHitDamage` | Takes the hit's damage off the enemy's health unless it cannot die |
-| `Enemy_SetTargetById` | Makes a player or NPC the enemy's target from one id: bit 7 set is an NPC, otherwise a player |
-| `Enemy_UpdateRouteGoal` | Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet when restarting, else on to the next node ... |
-| `Enemy_UpdateChaseGoal` | Keeps the enemy on its way to its target |
-| `Enemy_FindNextRouteDoorPose` | When the enemy's route of rooms leads out of the room it is in, gives the door it takes, and the frame and place to go through it from, and returns 1; 0 ... |
-| `Enemy_StartSetTimerByDifficulty` | Sets the timer of the enemy's set to one of eight values from the table of difficulty and enemy type, picked at random |
+| `Enemy_ApplyHitDamage` | Takes a hit's damage off the enemy's health |
+| `Enemy_SetTargetById` | Makes a player or NPC the enemy's target from one number: with bit 7 (0x80) set it is NPC number (the rest, 0 to 9), else player number (0 to 3) |
+| `Enemy_UpdateRouteGoal` | Keeps an enemy walking along a route of the given group (any group when it is set to follow any) |
+| `Enemy_UpdateChaseGoal` | Keeps an enemy on its way to its target: straight at it when it can see it, else along a route round what is in the way |
+| `Enemy_FindNextRouteDoorPose` | Finds the door an enemy's route of rooms takes out of the room it is in |
+| `Enemy_StartSetTimerByDifficulty` | Sets the timer of the enemy's set to one of eight values, picked at random from the row for the difficulty and the enemy type (gSetTimerByDifficulty) |
 
 ### [enemy_floor_slope_and_attacker.c](enemy_floor_slope_and_attacker.c)
 
@@ -110,7 +110,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_ClassifySlopeFacing` | Says how the enemy stands on the slope of the floor under a point: 1 facing down it, 0 along it, -1 across it (0xFF); 0 off a floor of kind 1 |
 | `Enemy_TurnBy` | Turns the enemy's heading by the given difference when that is within one step either way (returns 1), else by one step toward it (returns 0) |
-| `Enemy_UpdateFloorAndSlope` | Finds the floor under the enemy and puts it on it, then classifies the slope at a point 18 units ahead of it, 18 behind it or at its middle, as the byte it is ... |
+| `Enemy_UpdateFloorAndSlope` | Finds the floor under the enemy and puts it on it, then classifies the slope at a point 18 game units ahead of it, 18 behind it or at its middle, as the byte ... |
 | `Enemy_FollowPendingTarget` | When the set's follow flag is up, clears it and makes the player or NPC that the target number names the enemy's target, for as many seconds as the table gives ... |
 | `EnemySet_ClearFollowFlag` | Clears the follow flag of an enemy set |
 | `Enemy_FindAttacker` | Returns the player, NPC, enemy or object that hit the enemy, named by the hit's kind and number (a player, an NPC, the enemy of a set, or an object of two ... |
@@ -205,7 +205,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_TakeNoticedTarget` | When t owns the room, already holds flag 0x20, is not scripted, and notices its partner within sightRange, binds that player or NPC as t->target with interest ... |
+| `Enemy_TakeNoticedTarget` | Makes an enemy that is already after someone take the character it is with (its partner) as its target, when it notices them within its sight range |
 
 ### [knockdown_f1.c](knockdown_f1.c)
 

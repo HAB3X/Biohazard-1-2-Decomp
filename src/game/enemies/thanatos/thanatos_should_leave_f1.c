@@ -20,6 +20,7 @@
    In: t, Thanatos. Out: 1 when it should go (its next route point, the jump's goal and the jump's flags are set); 0
    when not. Only in rooms 0x50 and 0x56, and only on the machine that runs Thanatos. When no jump spot is found, one
    second is taken off the timer, so it asks again a second later.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

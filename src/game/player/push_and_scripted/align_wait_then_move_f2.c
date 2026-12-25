@@ -22,15 +22,17 @@
 /* A character walks to a set spot and heading, waits there, then walks on a set distance and stands.
 
    What the player sees: the character steps into place, pauses, walks forward a little and stops.
-   When the game runs it: once a frame while the character is in this step.
+   When the game runs it: once a frame while the character is in action 1, step 0x61 (File 2's step table,
+   action_tables_f2.c).
    In: o, the character. standPos and standHeading are the spot; unkAEA the wait in frames (0: no wait); walkOn the
-   distance to walk after. Out: nothing; at the end it stands in the normal action.
+   distance to walk after, in game units. Out: nothing; at the end it stands in the normal action.
 
    The pieces, by the number in act[3]:
         0, 1  walk to the spot (Char_StepToDoorSpot)
         2     snap exactly onto the spot; with a wait, start the standing animation
         3     wait
         4     walk on until the distance is covered; then stand
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -56,12 +58,14 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
         Char_StepToDoorSpot(o, 0);
         break;
     case 1:
+        /* Walk on to the spot. */
         if (Char_StepToDoorSpot(o, 0)) {
             o->act[3] = 2;
             o->motionKind = 0x40; /* what others see it doing: number 0x40 (not named yet) */
         }
         break;
     case 2:
+        /* There: stand exactly on the spot, facing its way. */
         o->motionKind = 0x40; /* what others see it doing: number 0x40 (not named yet) */
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
         o->rot[1] = o->moveHeading;
@@ -81,6 +85,7 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 3:
+        /* Wait, one frame at a time. */
         if (o->timer0 == 0) {
             o->act[3]++;
         } else {
@@ -89,6 +94,7 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
         break;
     case 4:
+        /* Walk on, taking each frame's step off the distance left. */
         Char_StepWalk(o);
         o->moveSum[2] -= o->rootMove[2];
         if (o->moveSum[2] <= 0.0f) {

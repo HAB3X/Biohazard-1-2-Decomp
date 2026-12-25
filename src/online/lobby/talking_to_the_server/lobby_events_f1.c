@@ -1,7 +1,11 @@
 /* FILE 1 JP/US ONLY | online > lobby > talking to the server > lobby_events_f1.c */
-/* NETWK.BIN, File 1: handlers of the lobby's pushed events: a received message and a room member leaving
-   (File 2's lobby_events_f2.c has the same handlers with other data).
- * Each function stands alone; read them in any order. */
+/* NETWK.BIN, File 1: what the lobby screens do with the events the server pushes (messages it sends without being
+   asked): a message from another player, a room member leaving; and the drawing of the ID and handle windows and of the
+   message boxes' text. (File 2's lobby_events_f2.c has the same handlers with other data.) Each function stands alone;
+   read them in any order. A widget is one thing on a lobby screen (a box, a line of text) with its own small task, run
+   each frame in steps.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release (it has no online play). */
 #include "common.h"
 #include "netwk_config_list.h"
 #include "capcom/types_4.h"
@@ -62,7 +66,8 @@ unsigned int strlen(const char *);
 /* Draws the windows for choosing and confirming the player's ID and handle name: their rows of text ("ID:", "HN:",
    and 未登録, "not registered", for an empty one), then the status line.
    The status line's style and text are in the table's next entry.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void draw_id_and_handle_windows(LobbyLayoutWork *w) {
     char buf[80];
     s8 *sel;
@@ -74,6 +79,7 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: set the widget up. */
         w->step++;
         if (w->unk22 == 0x25) {
             w->unk2C = 0xFF000000;
@@ -82,6 +88,7 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
             w->unk30 = 1;
         }
     case 1:
+        /* Step 1: until the window closes, draw its rows of text, then what its kind adds. */
         if (gModalCloseId[0] == 0x4C) {
             w->step++;
             w->unk5 = 0;
@@ -100,6 +107,8 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
             }
             sel = gLobbySelection;
             rec = &gLoginUsers;
+            /* Kind 9: the three saved IDs and handle names ("not registered" for an empty one); the other kinds their
+               own lines. */
             switch (w->kind) {
             case 9:
                 w->unk1 = 0;
@@ -171,7 +180,8 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
 /* A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8)
    and puts the new one first. D_008B5440 holds up to 30 senders whose messages are not kept; the player adds a
    message's sender to it after a yes/no question (add_name_to_first_free_slot), so it works as a block list.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_0054DA20(NetResult res) {
     F1Recv m;
     s32 j;
@@ -208,7 +218,8 @@ typedef struct {
 
 /* A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at
    0xD8588 of the data gScreenWorkMem points to, closing the gap.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void RoomMember_Leave(NetResult res) {
     char id[272];
     s32 i;
@@ -218,6 +229,7 @@ void RoomMember_Leave(NetResult res) {
 
     if (gNetFront[0] == 0xE) {
         cnLBS_Get_RoomLeaveUser(id);
+        /* Find the member by their ID in the room's list, and close the gap. */
         for (i = 0; i < 4; i++) {
             F1RoomAt *r = F1_ROOM(i);
 
@@ -240,6 +252,7 @@ void RoomMember_Leave(NetResult res) {
         memset(D_00631954, 0, 0x10);
         memset(D_00631968, 0, 0xF0);
         p = (u8 *)(gScreenWorkMem[0] + 0xD8588);
+        /* The same in the member records (0x820 bytes each). */
         for (i = 0; i < 4; i++, p += 0x820) {
             if (strcmp((char *)p + 4, id) == 0) {
                 memset(p, 0, 0x820);
@@ -259,13 +272,15 @@ void RoomMember_Leave(NetResult res) {
 void set_text_cell_20(f32, f32);
 
 /* A text line drawn above its place in the table.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 static inline f32 Raised(f32 y, f32 d) {
     return y + d;
 }
 
 /* Draws the text of the message box with the given number, then the extra lines of the boxes that have them.
-   File 1 JP/US only. */
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void draw_message_box_text(s64 modal) {
     F1ModalLine *l;
     u8 idx;
@@ -324,11 +339,12 @@ void draw_message_box_text(s64 modal) {
     }
 }
 
-/* Widget task: a message box's text. Step 0 arms the blink counter; step 1 draws the box's lines from its list
-   (D_005DD390, by the box's number) and then what the box adds: the sender's id and handle with a closing word, a
-   blinking line, the chosen profile's name inside a sentence, or a room's name and password. It ends when the
-   box's channel is closed (the answer then counts as given), and step 2 frees the widget.
-   File 1 JP/US only. */
+/* A message box's text, as a widget task. Step 0 sets the blink count; step 1 draws the box's lines from its list
+   (D_005DD390, by the box's number) and then what that box adds: the sender's id and handle with a closing word, a
+   blinking line, the chosen profile's name inside a sentence, or a room's name and password. It ends when the box's
+   channel is closed (the answer then counts as given), and step 2 frees the widget.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_005511B0(NetWidget *w) {
     char buf[80];
     char num[8];
@@ -340,6 +356,7 @@ void func_005511B0(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: start (the blink count). */
         w->step++;
         w->drawn = 1;
         D_0062EB78[0] = 0x3F;
@@ -351,6 +368,7 @@ void func_005511B0(NetWidget *w) {
         }
         break;
     case 1:
+        /* Step 1: while the box is open, draw its lines, then what its kind adds (by the box's number): */
         if (Widget_ChannelMatches((u8 *)w) != 0) {
             if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
@@ -595,6 +613,7 @@ void func_005511B0(NetWidget *w) {
         }
         break;
     case 2:
+        /* Step 2: free the widget. */
         release_overlay_callback_record(w);
         break;
     }

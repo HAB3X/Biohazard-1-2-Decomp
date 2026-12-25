@@ -1,7 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > common update > enemy_hit_damage_f2.c */
 /* File 2's version of the function that applies damage to an enemy, which also credits the kill and tells the other
- * players when it kills (File 1's is in enemy_damage_and_route_goal.c). */
+   players when it kills (File 1's is in enemy_damage_and_route_goal.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "object.h"
 #include "thing.h"
@@ -28,7 +31,9 @@ typedef struct {
 /* Takes the hit's damage off the enemy's health unless it cannot die. Returns 1 when that kills an enemy this machine
    runs (counted for the player who killed it; one another machine runs stays at 1 health), and 2 when its knock-down
    counter reaches the limit given; 0 otherwise.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_ApplyHitDamage(Thing *t, s32 player, s16 lim) {
     DamageView *info = (DamageView *)t;
     s16 hp = t->hp;

@@ -9,7 +9,7 @@ typedef struct { int a; volatile int op; int x8; volatile int xC; } R2B51E0;
 extern int D_00211F90;
 extern R2B51E0 D_0025BA00;
 extern int test_libmc2_handle_has_device_record(void);
-extern void signal_shared_libmc2_work_dispatch_semaphore_candidate(void);
+extern void mc2_WakeWorker(void);
 
 /* Starts the job of asking a memory card about itself: whether one is in, its kind, whether it is formatted and how
    much room is free. The save screens show this. It returns at once; sceMc2CheckAsync says when the answer is in.
@@ -27,6 +27,6 @@ int sceMc2GetInfoAsync(int a, int c) {
     D_0025BA00.xC = c;
     D_0025BA00.op = 2;
     D_0025BA00.a = a;
-    signal_shared_libmc2_work_dispatch_semaphore_candidate();
+    mc2_WakeWorker();
     return 0;
 }

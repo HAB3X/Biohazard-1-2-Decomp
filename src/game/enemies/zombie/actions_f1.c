@@ -1,13 +1,21 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 ONLY | game > enemies > zombie > actions_f1.c */
-/* Detour approach, enemy-set offset hold, stand-up, and slope idle actions for the File 1 zombie (types 0 and 1). */
+/* Detour approach, enemy-set offset hold, stand-up, and slope idle actions for the File 1 zombie (types 0 and 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "zombie_f1.h"
 #include "enums/act_zombie.h"
 #include "game_enemies_zombie_decls.h"
 
-/* Steps along its detour goal until facing a close target, timing out, arriving within 50 units, losing target lock, or
+/* Steps along its detour goal until facing a close target, timing out, arriving within 50 game units, losing target
+   lock, or
    switching to a slope step (7 or 8).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ApproachDetourGoal(Thing *t) {
@@ -48,6 +56,7 @@ void Zombie_ApproachDetourGoal(Thing *t) {
 
 /* Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when
    grabAnswer 1 claims a candidate target.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HoldSetOffset(Thing *t) {
@@ -72,6 +81,7 @@ void Zombie_HoldSetOffset(Thing *t) {
 
 /* Plays recovery motion 0x25 (unkBA3 == 2) or 0x26, adjusts slope posture past frame 100, and routes to the matching
    step of action 4 by health and enemy-set status.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_StandUp(Thing *t) {
@@ -114,6 +124,7 @@ void Zombie_StandUp(Thing *t) {
 
 /* Counts down t->timer1 before entering action 1, step 1, switching between flat (8), uphill (0xC), and downhill (0xE)
    idle motions as t->unkD45 changes.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_SwitchIdleByIncline(Thing *t) {
@@ -164,6 +175,7 @@ void Zombie_SwitchIdleByIncline(Thing *t) {
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: inline return keeps probe.z
    reload order identical to the retail register schedule. File 1 only.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline f32 Z_F32(f32 v) {
@@ -413,8 +425,9 @@ void Zombie_ChooseBaseAction(Thing *t) {
 }
 
 /* Picks the zombie's next action by its plan byte (unkD60): mostly chasing its target when it can (else action 1
-   step 6, 0xE or 0x11); plan 1 also steps 0xD toward a target in its zone more than 50 away, and plans 3 and 4 take
+   step 6, 0xE or 17); plan 1 also steps 13 toward a target in its zone more than 50 away, and plans 3 and 4 take
    action 7 (step 0 or 1) within 50 of their goal at 0xD48. Then sets its wait and clears its event code.
+   Name: from a community label, not checked against the game.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChooseNextAction(Thing *t) {
@@ -512,6 +525,7 @@ void Zombie_ChooseNextAction(Thing *t) {
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: inline event-flag test loads
    the gWorldState.flagBanks[6] word before shifting the bit mask. File 1 only.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 Zombie_FlagSet(s16 id) {
@@ -522,6 +536,7 @@ static inline s32 Zombie_FlagSet(s16 id) {
 
 /* Evaluates the active scripted command's completion condition (countdown, event flag, goal proximity, or door latch)
    and advances the zombie's script cursor through Zombie_RunScriptCommand when satisfied.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TickScriptWait(Thing *t) {
@@ -598,6 +613,7 @@ void Zombie_TickScriptWait(Thing *t) {
 
 /* Waits out the enemy set's initial gZombieWaitTimes start delay while matching flat (8), uphill (0xC), or
    downhill (0xE) idle posture, then enters the zombie's initial authority bank.
+   Name: from a community label, not checked against the game.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitInitialIncline(Thing *t) {

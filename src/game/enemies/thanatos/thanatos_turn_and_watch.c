@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_turn_and_watch.c */
-/* Thanatos Tyrant (type 43): turning to face its target and watching it. */
+/* Thanatos Tyrant (type 43): turning to face its target and watching it.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -16,7 +22,9 @@ void Thanatos_ChooseNext(Thing *t);
 
 /* Plays motion 0x14 and watches the target: once it is far enough away and out of view, turns toward it until it is
    in view again.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_TurnAndWatchTarget(Thing *t) {
     ThanatosHitView *v = (ThanatosHitView *)t;
 

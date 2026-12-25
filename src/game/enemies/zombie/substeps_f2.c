@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > zombie > substeps_f2.c */
 /* Each action uses its own list of steps. The final three tables pick
-   the next action by zombie kind instead of by step number. */
+   the next action by zombie kind instead of by step number.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "zombie_substeps_f2.h"
 
 /* Movement and route following. */

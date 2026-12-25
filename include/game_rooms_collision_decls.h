@@ -6,7 +6,7 @@
 
 s32 Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n);
 f32 Coll_FindFloor(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *sub, u16 *id, u8 doMtx);
-s32 convert_collision_header_to_type_bit(u32 info);
+s32 Coll_InfoAsWantBits(u32 info);
 s32 get_collision_header_two_bits(u32 header);
 s32 Polygon_ContainsPoint();
 void Vec3_ZeroTinyParts(Vec3 *out, Vec3 *v);

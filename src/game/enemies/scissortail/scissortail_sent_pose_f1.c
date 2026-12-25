@@ -1,6 +1,12 @@
 /* FILE 1 ONLY | game > enemies > scissortail > scissortail_sent_pose_f1.c */
 /* GAME.BIN: what interrupts and dispatches the players' actions, enemies that hide or take over a pose from another
-   player, enemy routes between rooms, two waiting screens, effects and loading. */
+   player, enemy routes between rooms, two waiting screens, effects and loading.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,7 +30,9 @@ void Scissortail_StartMotion(Thing *t, s32 id);
 /* Whether an enemy can glide to the pose another player sent: it has one in action 1 with an allowed step (0 to 11),
    and neither its 0xBA3 nor its 0xCCB is set, less than 500 away. Keeps the way there, the turn and whether it is
    more than 200 away.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Scissortail_CanGlideToSentPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
@@ -67,7 +75,9 @@ s32 Scissortail_CanGlideToSentPose(SavedTargetThing *t) {
 
 /* Glides an enemy to the pose another player sent over 20 frames, walking with motion 8 (9 when it is more than 200
    away), then takes over the action and timers sent with it.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_GlideToSentPose(Thing *t) {
 
     t->moveFlags = 5;

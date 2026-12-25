@@ -21,11 +21,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `draw_file_text_page` | Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the &lt;c0> and &lt;c1> colour tags, and the arrows for the ... |
-| `draw_file_reader_page` | Draws the file reader page: the frame, then the open file's icon and text, or else up to six names from the text bank at D_0023BFB4 with the selection bars on ... |
-| `Inventory_DrawVirusPercent` | Draws the selected player's virus percentage as sprite digits, unless the player's flag 0x1000 is set or the item message textures are missing |
+| `draw_file_text_page` | Draws the open file's text page: the title, the page counter ("2/5"), then the page's text with its line breaks and colour tags (&lt;c0> grey, &lt;c1> green), and ... |
+| `draw_file_reader_page` | Draws the file list page each frame: the frame, then the open file (its icon and text page) when one is open (menu step 3), or else up to six file names from ... |
+| `Inventory_DrawVirusPercent` | Draws the chosen player's virus percentage at the bottom right of the item screen ("12.34%"), as picture digits: the whole part 14 by 24 pixels, the dot and ... |
 | `update_file_reader_page` | update_file_reader_page: the file list and the file reader, one frame at a time |
-| `draw_special_item_list_page` | Draws the file list page: the frame, then either the chosen entry's name and description or up to six names of the list from the scroll position with the ... |
+| `draw_special_item_list_page` | Draws the special item list page each frame: the frame, then either the chosen item's name and description (menu step 3) or up to six names from the scroll ... |
 
 ### [file_screen_pages_f2.c](file_screen_pages_f2.c)
 

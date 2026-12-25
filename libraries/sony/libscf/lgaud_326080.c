@@ -15,7 +15,7 @@ int sceRead(int, signed char *, int);
 
 extern signed char gRomName;
 
-extern char D_002323A8[];
+extern char D_002323A8[]; /* the text "rom0:ROMVER", the version file in the console's built-in memory */
 
 /* Gives the console's version text, which says which model and region the console is. It is read from the console's
    built-in memory the first time and kept. Out: the text.
@@ -28,6 +28,7 @@ signed char *GetRomName(void)  {
     if (gRomName == 0) {
         temp_v0 = sceOpen(((int*)D_002323A8 /* "rom0:ROMVER" */), 1);
         if (temp_v0 >= 0) {
+            /* The version text is 14 (0xE) letters long. */
             sceRead(temp_v0, &gRomName, 0xE);
             sceClose(temp_v0);
         }
@@ -51,21 +52,25 @@ extern void GetOsdConfigParam(void *);
 
 extern int IsT10K(void);
 
-extern unsigned char D_002176D4;
+extern unsigned char gConfigLanguage;
 
 /* Gives the language chosen in the console's own settings. A game can use it to pick its language. Out: the language's
-   number. On a developer's test console a fixed value is given.
+   number (0 is Japanese, 1 English). On a developer's test console ("T10K", Sony's DTL-T10000, which has no settings
+   screen) the value set by sceScfSetT10kConfig is given.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c sceScfGetLanguage
 int sceScfGetLanguage(void)  {
     unsigned int c;
     int r;
+    /* Read the console's settings word (sceOsdConfigParam in libscf_f2.c) once before the test-console check; the
+       test console path does not use it. */
     GetOsdConfigParam(&c);
     if (IsT10K()) {
-        r = D_002176D4;
+        r = gConfigLanguage;
     } else {
-        /* Older consoles keep one bit (Japanese or English); newer ones keep a five-bit language number. */
+        /* Read it again. Its settings version is bits 13-15 (>> 13, & 7). Version 0 consoles only keep a Japanese or
+           English switch (bit 4); newer ones keep a language number from 0 to 31 in bits 16-20 (>> 16, & 0x1F). */
         GetOsdConfigParam(&c);
         if (((c >> 13) & 7) == 0) r = (c >> 4) & 1;
         else r = (c >> 16) & 0x1F;

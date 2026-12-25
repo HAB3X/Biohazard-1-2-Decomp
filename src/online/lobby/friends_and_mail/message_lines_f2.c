@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > message_lines_f2.c */
-/* NETWK.BIN, File 2: drawing the centred lines of the lobby's message pages, with a colour for each line. A page
-   is a list of lines whose last one is marked. Start at MsgPage_DrawCentred. */
+/* NETWK.BIN, File 2: the lobby's message boxes: drawing a message page (a list of lines whose last one is marked, from
+   D_005DB930 by the box's number) centred on the 640-pixel-wide screen, and the widget task that draws a box's text
+   with what each box adds (a sender's ID and handle, a blinking line, a room's name and password). Letters are 20
+   pixels a full-width (two-byte) letter, so a byte is 10 pixels. Start at MsgPage_DrawCentred.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -18,8 +22,10 @@ s32 measure_text_width(char *);
 void MsgLine_Draw(s16 x, s16 y, char *msg);
 void MsgPage_DrawCentredShifted(s32 page, s32 dy);
 
-/* Draws message page id moved down by dy, for the pages listed.
-   File 2 only. */
+/* Draws message page id moved down by dy pixels, for the pages that are drawn centred (the same list as
+   func_005511B0's); others draw nothing here. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgPage_DrawShifted(s32 id, s32 dy) {
     switch ((u8)id) {
     case 0x31:
@@ -45,9 +51,14 @@ void MsgPage_DrawShifted(s32 id, s32 dy) {
     }
 }
 
-/* Sets the colour of a message line of kind 0 to 3.
-   File 2 only. */
-/* match: old-style definition, so callers pass the byte as an int */
+/* Sets the second font's draw order for a message line by its kind (0 -0x22, 1 -0x12, 2 -2, 3 -0x1E) and turns the
+   font's render flag on. Its name says colour; how the draw order shows on screen is not worked out yet. Name: worked
+   out from what it does.
+
+   match: old-style definition, so callers pass the byte as an int
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgLine_SetColour(kind)
 u8 kind;
 {
@@ -72,9 +83,10 @@ u8 kind;
     set_active_font_draw_order_second_entry(color);
 }
 
-/* Draws a message line. A "%s" in it is replaced by a fixed text ("1" in the game's data) drawn in another colour,
-   converted to full-width characters unless the "u" message files are in use.
-   File 2 only. */
+/* Draws a message line at (x, y) pixels. A "%s" in it is replaced by a fixed text ("1" in the game's data) drawn in
+   another colour, made full-width (two-byte letters) in Japanese. Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgLine_Draw(s16 x, s16 y, char *msg) {
     char name[16];
     char mark[16];
@@ -106,9 +118,13 @@ void MsgLine_Draw(s16 x, s16 y, char *msg) {
 
 #pragma push
 #pragma opt_propagation off
-/* Draws the lines of a message page centred on the screen.
-   File 2 only. */
-/* match: with copy propagation on, y is read again after measure_text_width */
+/* Draws the lines of a message page, each centred across the 640-pixel screen (10 pixels a byte), at its own height.
+   Runs every frame while such a box is up (func_005511B0). Name: worked out from what it does.
+
+   match: with copy propagation on, y is read again after measure_text_width
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgPage_DrawCentred(s32 page) {
     NetListLine *l;
     s32 w;
@@ -135,9 +151,13 @@ void MsgPage_DrawCentred(s32 page) {
 
 #pragma push
 #pragma opt_propagation off
-/* As MsgPage_DrawCentred, moved down by dy, with MessageLine_SetDrawOrder's colours.
-   File 2 only. */
-/* match: with copy propagation on, y is read again after measure_text_width */
+/* As MsgPage_DrawCentred, moved down by dy pixels, with MessageLine_SetDrawOrder's settings. Name: worked out from what
+   it does.
+
+   match: with copy propagation on, y is read again after measure_text_width
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
     NetListLine *l;
     s32 w;
@@ -162,8 +182,10 @@ void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
 }
 #pragma pop
 
-/* Sets the second font's draw order by kind: 0 at -0x22, 1 at -0x12, 2 at -2.
-   File 2 only. */
+/* Sets the second font's draw order by a line's kind: 0 at -0x22, 1 at -0x12, 2 at -2. Name: worked out from what it
+   does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MessageLine_SetDrawOrder(s32 kind) {
     switch ((u8)kind) {
     case 0:
@@ -179,12 +201,15 @@ void MessageLine_SetDrawOrder(s32 kind) {
     set_active_font_draw_order_second_entry(kind);
 }
 
-/* Widget task: a message box's text. Step 0 arms the blink counter; step 1 draws the box's page: the centred
-   pages through MsgPage_DrawCentred, the others line by line from the page's list and then what the box adds (the
-   sender's id and handle with a closing word, a blinking line, a name inside a sentence, or a room's name and
-   password). It ends when the box's channel is closed (the answer then counts as given), and step 2 frees the
-   widget.
-   File 2 only. */
+/* A widget task: a message box's text. Runs every frame while a lobby message box is up; you see the box's lines, and
+   for some boxes a name, a blinking line or a room's details. The box's number is the widget's channel.
+     Steps (w->step):
+     0  set the blink counter (63) and show it; a box already being closed goes to step 2
+     1  draw: the centred boxes through MsgPage_DrawCentred, the others line by line from their page, then what each
+        box adds; when the box is closed, step 2 (the answer then counts as given)
+     2  free the widget
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005511B0(NetWidget *w) {
     char buf[80];
     NetListLine *e;
@@ -195,6 +220,7 @@ void func_005511B0(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: start; leave at once when the box is already being closed. */
         w->step++;
         w->drawn = 1;
         D_0062E760[0] = 0x3F;
@@ -206,6 +232,7 @@ void func_005511B0(NetWidget *w) {
         }
         break;
     case 1:
+        /* Step 1: when the box is being closed, end; else draw its text. */
         if (Widget_ChannelMatches((u8 *)w) != 0) {
             if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
@@ -215,6 +242,7 @@ void func_005511B0(NetWidget *w) {
         }
         switch (w->channel) {
         case 0x31:
+            /* These boxes are drawn centred. */
         case 0x32:
         case 0x1D:
         case 0x23:
@@ -235,6 +263,7 @@ void func_005511B0(NetWidget *w) {
             MsgPage_DrawCentred(w->channel);
             break;
         default:
+            /* Every other box: its lines (but for 0x18 and 0x51, which blink), then what it adds. */
             e = D_005DB930[w->channel];
             if (w->channel != 0x18 && w->channel != 0x51) {
                 while (1) {
@@ -249,6 +278,7 @@ void func_005511B0(NetWidget *w) {
             }
             switch (w->channel) {
             case 0x3C:
+                /* Box 0x3C: a member's ID (8 letters) and name, and the closing word after the name. */
                 nm = w->unk10;
                 ui_draw_set_color(0x12);
                 draw_lobby_text(e[1].x, e[1].y, e[1].align, nm);
@@ -261,6 +291,7 @@ void func_005511B0(NetWidget *w) {
                 draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
                 break;
             case 0x20:
+                /* The sender's ID (D_0062ECA3) and handle (D_0062ECAB), and the closing word after the handle. */
             case 0x16:
                 ui_draw_set_color(0x12);
                 draw_lobby_text(e[1].x, e[1].y, e[1].align, D_0062ECA3);
@@ -271,6 +302,7 @@ void func_005511B0(NetWidget *w) {
                 draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
                 break;
             case 0x15:
+                /* The same, the handle only when there is one. */
             case 0x5:
             case 0x83:
             case 0xB0:
@@ -305,8 +337,10 @@ void func_005511B0(NetWidget *w) {
                 draw_lobby_text(e[2].x + n / 2 * 20 + 20, e[2].y, e[2].align, *D_005DCDC8[0]);
                 break;
             case 0x9E:
+                /* Box 0x9E skips its first line and runs on into 0x51's blink. */
                 e++;
             case 0x51:
+                /* A blinking line: shown for 32 of every 64 frames. */
                 ui_draw_set_size(e->size);
                 if (D_0062E760[0]-- == 0) {
                     D_0062E760[0] = 0x3F;
@@ -323,6 +357,7 @@ void func_005511B0(NetWidget *w) {
                 }
                 break;
             case 0x18:
+                /* Two lines blinking in turn, 128 frames each. */
                 if (D_0062E760[0]-- == 0) {
                     D_0062E760[0] = 0xFF;
                 }
@@ -353,6 +388,7 @@ void func_005511B0(NetWidget *w) {
             case 0x1F:
                 break;
             case 0xA0:
+                /* A name inside two sentences, each centred. */
                 nm = unused_return_zero(D_0062E2A0[0]);
                 sprintf(buf, D_005F1340, nm, e[1].text);
                 ui_draw_set_size(e[1].size);
@@ -373,6 +409,8 @@ void func_005511B0(NetWidget *w) {
                 draw_lobby_text(x, e[2].y, 2, e[2].text);
                 break;
             case 0xA5:
+                /* The room's name and password (when it has one) centred on one line, then a name inside two sentences.
+                   The last sentence is centred by the length of the one before (len is not worked out again). */
                 ui_draw_set_size(e[1].size);
                 if (D_0062ED48[0] != 0) {
                     sprintf(buf, D_005F1348, *D_005DCDE8[0], D_0062ED40, *D_005DCDEC[0], D_0062ED48);
@@ -413,6 +451,7 @@ void func_005511B0(NetWidget *w) {
                 draw_lobby_text(x, e[3].y, 2, e[3].text);
                 break;
             case 0xA6:
+                /* The room's name and password (when it has one) centred on one line. */
             case 0xA7:
             case 0xA8:
             case 0xA9:
@@ -445,6 +484,7 @@ void func_005511B0(NetWidget *w) {
         }
         break;
     case 2:
+        /* Step 2: free the widget. */
         release_overlay_callback_record(w);
         break;
     }

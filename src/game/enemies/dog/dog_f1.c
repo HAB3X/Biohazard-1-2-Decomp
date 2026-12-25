@@ -1,6 +1,12 @@
 /* FILE 1 ONLY | game > enemies > dog > dog_f1.c */
-/* Cerberus, the zombie dog (enemy type 2), File 1: its set-up (action 0), chase, ledge fall, ambush rest and return
-   steps, and its movement and wall tests. */
+/* Cerberus, the zombie dog (enemy type 2), File 1: its set-up (action 0), chasing, tumbling off a ledge, resting in
+   ambush and coming back after dying; moving it by its animation; looking ahead for walls; roaming; aiming its head;
+   tilting it to the slope of the floor.
+
+   The action and step lists are in dog.c's file top.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -67,18 +73,33 @@ s32 Grid_ShortenSegment(
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
 
-/* Returns its argument; it exists only so the compiler adds the vertical and depth positions in the original order.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
-   the compiler's operand order of the vertical and depth position adds. File 1 only.
+/* Gives back the number it is given. It changes nothing in the game.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the wrapper keeps the
+   compiler's order for adding the up-and-down and the depth movement in Dog_MoveByMotionStep.
+   Called by Dog_MoveByMotionStep every frame.
+   Name: worked out from what it does.
+
    Games: File 1 only.
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Action 0: sets a new dog up and starts the action its set asks for: hidden or asleep (action 5), down (action 4,
-   step 1) or up and about (action 1).
-   File 1 only. */
+/* Action 0: sets up a dog that has just been placed in the room, then starts it.
+
+   When the game runs it: once, on the dog's first frame. In: t, the dog. Out: nothing.
+
+   It gets its shadow, hit shape and pose, players' and partners' aim skips it for now, and its head looks straight.
+   Then:
+   - a dog that was hidden (a hidden step is kept for it) goes back to that hidden step (action 5), unseen;
+   - a dog whose set is marked down lies there (action 4, step 1, piece 5);
+   - any other starts idling (action 1, step 0) with full health if it had none. The other players are told, and its
+     first animation starts.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_Setup(Thing *t) {
     Dog *dog = (Dog *)t;
 
@@ -128,9 +149,16 @@ void Dog_Setup(Thing *t) {
     Dog_StartSetupMotion(t);
 }
 
-/* Action 1, step 4: runs at its target, turning a little each frame. Picks its next action when the timer runs out,
-   when the target is close, ahead and not hidden, or when it is more than 800 units away.
-   File 1 only. */
+/* Action 1, step 4: the dog chases its target (animation 6), turning to it by up to 0x5B a frame (about half a
+   degree), its head looking at it.
+
+   It chooses again when timer1 runs out; when the target is not hidden, within an eighth of a turn ahead and nearer
+   than 300 game units; or when the target is more than 800 game units away. Without a target it does nothing.
+   Runs every frame of the step; you see the dog run after you. Distances are game units; angles 0x10000 to a full turn.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_ChaseStep(Thing *t) {
     Thing *target = t->target;
     s32 frames;
@@ -163,10 +191,21 @@ void Dog_ChaseStep(Thing *t) {
     }
 }
 
-/* Action 3, step 5: falls over an edge in the target's direction, if there is one: rolls down along the floor with
-   motion 0x24 until the floor ahead is level or a wall stops it, then comes to rest with motion 0x25 and goes to
-   action 4.
-   File 1 only. */
+/* Action 3, step 5: a dog knocked over on a slope tumbles down it.
+
+   What the player sees: the dog rolls down the slope until the floor levels out or a wall stops it, then lies down.
+   In: t, the dog. Out: nothing.
+
+   Pieces:
+     0  no drop toward the target (Dog_IsDropAheadTowardTarget): go down at once. Else start the roll (animation 0x24);
+        a dog that landed with animation 0x23 turns a quarter first
+     1  the roll keeps it on the floor. When the animation comes round to its start (answer 1) and the floor ahead is
+        level or a wall is within 60 game units, start coming to rest (animation 0x25), held in place
+     2  when that ends, go down (Dog_StartDown)
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_TumbleOffLedgeStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -201,9 +240,24 @@ void Dog_TumbleOffLedgeStep(Thing *t) {
     }
 }
 
-/* Action 5, step 4: rests, with motions 0x14 and 0x15 in turn, until its set may start. The machine that runs the room
-   then has it get up with motion 0x12 and go to action 1.
-   File 1 only. */
+/* Action 5, step 4: the dog lies in wait until its set is let loose.
+
+   What the player sees: a dog resting on the ground, shifting now and then, that gets up and joins the fight. In: t,
+   the dog. Out: nothing.
+
+   Pieces:
+     0  show it, start the rest animation 0x14 and go to piece 2
+     1  swap between animations 0x14 and 0x15 (act[3] says which): 0x15 for one round, 0x14 (blended over 30 frames)
+        for 0 to 3 rounds
+     2  count the rounds; when they are done, back to piece 1. On the machine that runs the room, once the dog is in
+        animation 0x14 and its set is released, it starts getting up (animation 0x12)
+     3  when that ends: no longer hidden (hidden step 0), the other players are told (message 0x32), and it idles
+        (action 1, step 0)
+   Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_AmbushRestStep(Thing *t) {
     f32 blend;
     s32 frames;
@@ -258,9 +312,21 @@ void Dog_AmbushRestStep(Thing *t) {
     }
 }
 
-/* Action 5, step 5: stays hidden after it died, with its health back, until its set's timer has run out; then it comes
-   back at the room's place for it, resting (action 5, step 3), or where it was, in action 1.
-   File 1 only. */
+/* Action 5, step 5: a dog that died waits, unseen, to come back.
+
+   Pieces:
+     0  hide it; give it full health and full colour, clear its knock-down count and its set's "down" mark, and start
+        its reaction wait
+     1  when its set's timer reads 0xFF (stopped): look up the room's place for it to come back (Epp_LookUpRespawnPoint,
+        by room, a key byte and its tenth set parameter). With one, it moves there and drops in (action 5,
+        step 3); without one, it idles where it is (action 1, step 0). Its hidden step is kept for the set and the
+        other players are told (message 0x32)
+   Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
+   Runs every frame of the step; you see nothing until the dog comes back.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_HiddenReturnStep(Thing *t) {
     Dog *dog = (Dog *)t;
     RelocRecord *record;
@@ -306,8 +372,16 @@ void Dog_HiddenReturnStep(Thing *t) {
     }
 }
 
-/* Moves the dog by what its motion moves it this frame, turned and scaled as the dog is.
-   File 1 only. */
+/* Moves the dog by what its animation moves it this frame (root motion), turned the way the dog faces and scaled by
+   its size. The move is kept in vel, so wall tests can use it.
+
+   A dog tumbling off a ledge (action 3, step 5) is turned by its heading only; a dog dropping in (action 5, step 3) is
+   scaled by its drop-in reach; move flag 8 skips the scaling for one frame.
+   Runs every frame from Dog_Update; you see the dog move as its legs do.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_MoveByMotionStep(Thing *t) {
     Dog *dog = (Dog *)t;
     f32 rot[16];
@@ -336,8 +410,13 @@ void Dog_MoveByMotionStep(Thing *t) {
     t->pos[2] = Identity_F32(t->pos[2] + dog->vel.z);
 }
 
-/* Tells whether a wall is within the given distance of the dog in the direction it moves.
-   File 1 only. */
+/* Answers 1 when a wall is within the given distance in the direction the dog moves, else 0 (also for no distance or
+   no movement). While tumbling it looks only along the floor.
+   Called by the leap, the tumble and the bite to stop at walls. Distances are game units.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Dog_IsPathBlocked(Thing *t, f32 length) {
     Dog *dog = (Dog *)t;
     Vec3 end;
@@ -368,9 +447,15 @@ s32 Dog_IsPathBlocked(Thing *t, f32 length) {
     return Coll_IsBlockedOnGrid0(t->pos, &end.x, 0x20FFFF, 0, &hit) != 0;
 }
 
-/* Looks 120 units ahead for a wall. When there is one, returns for how many frames to turn and gives the turn per
-   frame, away from the wall; returns 0 when the way is clear.
-   File 1 only. */
+/* Looks 120 game units ahead for a wall. With a wall, it answers how many frames the dog should turn to move along it,
+   and
+   puts the turn per frame (0x50, about half a degree, times the frame step, away from the wall) in turnStep. With no
+   wall, or no movement, it answers 0.
+   Called while the dog roams; you see it turn away from walls. Distances are game units; angles 0x10000 to a full turn.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s16 Dog_CountWallTurnFrames(Thing *t, s16 *turnStep) {
     Dog *dog = (Dog *)t;
     s16 steps = 0;
@@ -407,9 +492,15 @@ s16 Dog_CountWallTurnFrames(Thing *t, s16 *turnStep) {
     return steps;
 }
 
-/* Looks 150 units ahead for a wall. When there is one and the target is in front, starts a turn away from the wall
-   (motion 0xA or 9) and returns 2; with the target behind it returns 1; 0 when the way is clear.
-   File 1 only. */
+/* Looks 150 game units ahead for a wall. With a wall and the target ahead (within a quarter turn), the dog starts to
+   turn
+   along the wall (animation 0xA or 9 for the side, 0x139 a frame, about 1.7 degrees), timer3 gets the frames, and it
+   answers 2. With a wall and the target behind it answers 1; with no wall, 0.
+   Called while the dog rushes; you see it turn along walls. Distances are game units.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Dog_StartWallTurn(Thing *t, s16 *turnStep) {
     Dog *dog = (Dog *)t;
     s32 kind;
@@ -454,15 +545,27 @@ s32 Dog_StartWallTurn(Thing *t, s16 *turnStep) {
 
 s32 Enemy_PickTarget(Thing *t, s32 range);
 
-/* Action 1, step 1: walks with motion 5 (half the wait and then the rest, each lengthened by the motion's unk8 when
-   it was not already playing). It idles once the wait is over at frame 70, chases a target in range, turns away from a
-   wall ahead (step 3), and halfway through the wait turns 180 frames left or right (step 4).
-   File 1 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the motion length is added
-   as a short.
+/* Action 1, step 1: the dog roams about.
+
+   What the player sees: the dog walks around (animation 5), turning away from walls and now and then turning aside,
+   until it spots someone or gets bored. In: t, the dog. Out: nothing.
+
+   Pieces:
+     0  start walking. timer2 is the halfway point of timer1; when the walk was not already playing, both get the
+        animation's start-up length added
+     1  walk. In order: timer1 used up and the walk at frame 70, pick a calm step again; a target found within range
+        250, react to it; a wall ahead, turn along it (piece 3); at the halfway point, turn aside for 3 seconds (piece
+        4: left or right by timer2's lowest bit, 80 a frame)
+     3, 4  turn until timer3 runs out, then walk on (piece 1)
+   Its head looks the way it turns, else straight ahead.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the animation's start-up
+   length is added as a short.
+   Name: worked out from what it does.
+
    Games: File 1 only.
    Versions: Japanese. */
-void Dog_MoveStep1(Thing *t) {
+void Dog_RoamStep(Thing *t) {
     s16 turn;
 
     switch (t->act[2]) {
@@ -483,7 +586,7 @@ void Dog_MoveStep1(Thing *t) {
         if (--t->timer1 < 0 && t->motionTracks[0].frame == 70.0f) {
             Dog_PickIdleStep(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
-            Dog_StartMoveStep3(t);
+            Dog_StartReactToTarget(t);
         } else {
             t->timer3 = Dog_CountWallTurnFrames(t, &turn);
             if (t->timer3 > 0) {
@@ -527,11 +630,20 @@ void Dog_MoveStep1(Thing *t) {
 #define CONV(x) (u16)(s16)(s32)(0.5f + 65536.0f * (x) / 6.2831855f)
 void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
 
-/* Clamps the head-track angles to about 34 degrees, steps the current angles toward them over the remaining
-   frames, then turns neck bone 16 by half of them and head bone 17 by all of them on top of their posed rotations.
-   File 1 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: 2 pi as a literal here, not
+/* Turns the dog's neck and head a step toward the angles asked for.
+
+   The angles are kept within about 34 degrees (0x17FF) each way. The current angles move toward them, spread over the
+   frames left in trackTimer. The up-and-down angle is then dropped, so only the sideways turn is used. The neck (bone
+   16) turns by half the angle and the head (bone 17) by all of it, on top of the pose the animation gives them. In: t,
+   the dog; angles, the up-and-down and sideways angles wanted. Out: nothing (angles is changed).
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: 2 pi as a literal here, not
    kTwoPi, for the original's float registers.
+   Runs every frame from Dog_UpdateHeadTrack; you see the dog's head turn. Angles: 0x10000 is a full turn.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own copy in dog_motion_and_actions.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Dog_StepHeadTrack(Thing *t, s16 *angles) {
@@ -573,16 +685,22 @@ void Dog_StepHeadTrack(Thing *t, s16 *angles) {
 
 f32 Coll_GetFloorHeight(f32 *pos, u8 *kind, s32 mask);
 
-/* Pitches rot[0] to the floor's slope 60 units ahead while the dog moves. On a floor of kind 1 (here or ahead)
-   it always measures the slope; otherwise only for a height difference over 5 and under 99, and it levels out
-   for any other.
-   File 1 only. */
+/* Tilts the dog nose up or down (rot[0]) to match the slope of the floor 60 game units ahead, while it moves.
+
+   On a floor of kind 1 (here or ahead) it always follows the slope. On other floors it follows a height difference
+   over 5 and under 99, and stands level for any other. A dog in the air (not put on the floor) is left alone, except
+   while attacking. Nothing changes when it does not move or there is no floor.
+   Runs every frame from Dog_Update; you see the dog tilt on slopes. Distances are game units.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_PitchToSlope(Thing *t) {
     Vec3 base;
     Vec3 pt;
     Vec3 flat;
     Vec3 ahead;
-    Vec3 ofs = D_006DA9B0;
+    Vec3 ofs = gDogSlopeProbe;
     u8 kind;
     u8 kindAhead;
     f32 here;

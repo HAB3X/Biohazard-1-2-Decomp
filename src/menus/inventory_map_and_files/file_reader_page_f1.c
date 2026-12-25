@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | menus > inventory map and files > file_reader_page_f1.c */
-/* GAME.BIN (File 1 only): the file reader page of the in-game menu and the virus percentage counter. File 2's
-   versions have another layout. */
+/* GAME.BIN (File 1 only): the in-game menu's file pages (the documents found in the scenario: their list and the reader
+   that shows one, page by page), the special item list page, and the virus percentage counter. File 2's versions have
+   another layout. Places are in pixels on the 640 by 448 screen.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "capcom/render_state.h"
@@ -36,9 +39,12 @@ s32 fptodp(f32 v);
 s32 strlen(void *s);
 void String_CopyInverted();
 
-/* Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the
-   <c0> and <c1> colour tags, and the arrows for the neighbouring pages.
-   File 1 only. */
+/* Draws the open file's text page: the title, the page counter ("2/5"), then the page's text with its line breaks and
+   colour tags (<c0> grey, <c1> green), and the arrows when there is a page before or after. Runs every frame while a
+   file is open in the menu. Pages longer than 255 bytes are not drawn. The text is 20 pixels a line in Japanese, 18 in
+   other languages. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_file_text_page(void) {
     char line[256];
     char text[256];
@@ -59,12 +65,14 @@ void draw_file_text_page(void) {
     s32 tx;
     s32 ty;
 
+    /* The line height: 20 pixels in Japanese (language 0), 18 otherwise. */
     if (gOptions.language == 0) {
         height = 0x14;
     } else {
         height = 0x12;
     }
     base = D_0023BFB4;
+    /* Find this page's text in the file: from its start to the next page's start (or the end of the text bank). */
     entry = gUiScreen->pages;
     for (i = 0; i < gUiScreen->page; i++) {
         entry++;
@@ -82,6 +90,7 @@ void draw_file_text_page(void) {
         set_active_font_palette_index(0);
         set_font_square_size(height);
         set_active_font_cursor_xy(0x90, 0x88);
+        /* The title, then the page counter at the top right. */
         sprintf(line, D_0070DDF8, gUiScreen->title);
         draw_text_at_cursor(line);
         if (gOptions.language == 0) {
@@ -100,6 +109,7 @@ void draw_file_text_page(void) {
         }
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(line);
+        /* Copy the page's text out and turn it the right way (String_CopyInverted). */
         memcpy(line, (u8 *)(start + (s32)base), len);   /* match: the offset is added first */
         line[len] = 0;
         set_font_square_size(height);
@@ -117,6 +127,8 @@ void draw_file_text_page(void) {
         line[0] = 0;
         dst = line;
         chars = strlen(src);
+        /* Draw the text a run at a time: a line break moves down a line; <c0> and <c1> change the colour. A 4-letter
+           tag counts as one step of this loop, so the loop goes 3 bytes past the text's end for each tag. */
         for (pos = 0; pos < chars; pos++) {
             if (*src == '\n') {
                 *dst = 0;
@@ -151,6 +163,7 @@ void draw_file_text_page(void) {
         }
         *dst = 0;
         draw_text_at_cursor(line);
+        /* The arrows to the pages before and after. */
         if (gUiScreen->page != 0) {
             draw_ui_sprites(D_006FF188, 1, -1);
         }
@@ -160,9 +173,12 @@ void draw_file_text_page(void) {
     }
 }
 
-/* Draws the file reader page: the frame, then the open file's icon and text, or else up to six names from the
-   text bank at D_0023BFB4 with the selection bars on the chosen row and the scroll arrows.
-   File 1 only. */
+/* Draws the file list page each frame: the frame, then the open file (its icon and text page) when one is open (menu
+   step 3), or else up to six file names from the text bank (D_0023BFB4) from the scroll place, with the selection bars
+   on the chosen row and the scroll arrows. A file shows only when its flag is set (found) or developer switch 0x5B is
+   on. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_file_reader_page(void) {
     UiSprite s;
     u8 text[256];
@@ -187,6 +203,7 @@ void draw_file_reader_page(void) {
     s.x = D_0023B20C;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_006FF060, count_sprites(D_006FF060), -1);
+    /* A file is open: its icon and its text page. */
     if (gMenu.step == 3) {
         append_file_icon_sprite(gUiScreen->unk3108);
         enqueue_file_icon_packet();
@@ -203,6 +220,8 @@ void draw_file_reader_page(void) {
         i = 0;
         py = &s.y;
         p++;
+        /* Each file in the bank: the found ones count; those from the scroll place are drawn, six at most, with the
+           bars on the chosen row. */
         for (; i < count; i++) {
             size = *p;
             if (disabled_feature_query_zero(0x5B) != 0 || FlagBank_Test(i) != 0) {
@@ -225,6 +244,7 @@ void draw_file_reader_page(void) {
             }
             p = (s32 *)(base + size);
         }
+        /* The arrows: up when the list is scrolled, down when there are more files below. */
         if (gUiScreen->scroll != 0) {
             draw_ui_sprites(D_006FF170, 1, -1);
         }
@@ -235,9 +255,12 @@ void draw_file_reader_page(void) {
 }
 
 
-/* Draws the selected player's virus percentage as sprite digits, unless the player's flag 0x1000 is set or the
-   item message textures are missing.
-   File 1 only. */
+/* Draws the chosen player's virus percentage at the bottom right of the item screen ("12.34%"), as picture digits: the
+   whole part 14 by 24 pixels, the dot and the fraction 10 by 16. Runs every frame while the item screen is up. Not
+   drawn when the player's flag 0x1000 is set or the four number pictures (0x2600 to 0x2603) are not loaded. Name:
+   worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Inventory_DrawVirusPercent(void) {
     UiSprite s;
     u8 text[32];
@@ -260,6 +283,7 @@ void Inventory_DrawVirusPercent(void) {
         }
         flSetRenderState(RS_ZWRITE, 0);
         set_blend_mode(4, 5);
+        /* Find the four number pictures; without them draw nothing. */
         D_00723EB4[0] = rescache_lookup_current(0x2600);
         D_00723EB8[0] = rescache_lookup_current(0x2601);
         D_00723EBC[0] = rescache_lookup_current(0x2602);
@@ -268,6 +292,7 @@ void Inventory_DrawVirusPercent(void) {
             return;
         }
         draw_ui_sprites(D_006FEDEC, 1, -1);
+        /* The percentage as text, right-aligned in 6 places (14 pixels each). */
         sprintf(text, D_0070DE08, fptodp(Player_GetVirusPercent()));
         len = strlen(text);
         x = 0x214;
@@ -284,6 +309,8 @@ void Inventory_DrawVirusPercent(void) {
         ph = &s.h;
         py = &s.y;
         /* match: the sprite's members are written through pointers set before the loop. */
+        /* Each digit as a picture (picture 0x26 + the digit; the dot is 0x30); after the dot they are smaller. Then the
+           % sign (picture 0x31). */
         for (; i < len; i++) {
             c = text[i];
             if (c == '.') {
@@ -324,7 +351,7 @@ void Inventory_DrawVirusPercent(void) {
    read; left and right then turn its pages, and cancel goes back to the list.
 
    When the game runs it. Once every frame while this page of the menu is open (gameplay_ui_update_dispatch calls
-   it).
+   it). Name: worked out from what it does.
 
    The steps (MenuListStep, kept in gMenu.step):
      0 SET_UP   count the files found, highlight the first row          -> 1
@@ -482,9 +509,11 @@ void update_file_reader_page(void) {
     }
 }
 
-/* Draws the file list page: the frame, then either the chosen entry's name and description or up to six names of
-   the list from the scroll position with the selection bars and the scroll arrows.
-   File 1 only. */
+/* Draws the special item list page each frame: the frame, then either the chosen item's name and description (menu step
+   3) or up to six names from the scroll place with the selection bars on the chosen row, and the scroll arrows. Without
+   developer switch 0x5B, the list holds only the items found (gWorldState.files). Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_special_item_list_page(void) {
     UiSprite s;
     UiSprite *q;
@@ -506,6 +535,7 @@ void draw_special_item_list_page(void) {
     s.x = D_0023B20A;
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_006FF060, count_sprites(D_006FF060), -1);
+    /* An item is open: its name and description. */
     if (gMenu.step == 3) {
         id = gUiScreen->row + gUiScreen->scroll;
         if (disabled_feature_query_zero(0x5B) == 0) {
@@ -518,6 +548,7 @@ void draw_special_item_list_page(void) {
         set_active_font_cursor_xy(0x8C, 0xB4);
         draw_text_at_cursor((char *)copy_special_item_description(id));
     } else {
+        /* The list: six names at most from the scroll place. */
         if (gUiScreen->entryCount == 0) {
             return;
         }
@@ -544,6 +575,7 @@ void draw_special_item_list_page(void) {
                 }
             }
         }
+        /* The arrows: up when the list is scrolled, down when there are more below. */
         if (gUiScreen->scroll != 0) {
             draw_ui_sprites(D_006FF170, 1, -1);
         }

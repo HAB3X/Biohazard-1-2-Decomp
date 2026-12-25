@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_leap_and_grab.c */
 /* The scissortail: leaping down at its target from a wall or ceiling, and clinging to a character it has caught.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -32,12 +35,13 @@
 
    The pieces, by the number in act[2]:
         0  the crouch (animation 0x13); the wait is its timer plus the animation's length
-        1  wait; then spring off (animation 0x14) at 15.625 units a frame of game time, straight ahead
+        1  wait; then spring off (animation 0x14) at 15.625 game units a frame of game time, straight ahead
         2  the flight. For 22 frames it falls faster and faster and its body turns from the wall's slope to upright;
            after that it counts as on the floor. High enough and early in the animation, its attack can hurt (and sound
            0x19 plays); late and low, it stops. If it caught someone it can take: grab (step 3)
         3  land at the floor height noted before the leap (animation 0x15)
         4  when the landing ends, pick its response to the target
+   Name: worked out from what it does.
 
    How the games differ: File 1 does nothing without a target. File 2 sets enemy flag 0x2000 on a grab.
 
@@ -148,6 +152,7 @@ void Scissortail_LeapDownAttack(Thing *t) {
         4   100 frames; then the thrown-off animation (0x1B)
         5   play that animation to its end
         10, 11  land (animation 0x15); then pick its response, or die (action 4) with no health
+   Name: worked out from what it does.
 
    How the games differ: File 2 keeps enemy flag 0x2000 set until piece 10.
 

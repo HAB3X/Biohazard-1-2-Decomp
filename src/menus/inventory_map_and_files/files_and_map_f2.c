@@ -69,7 +69,8 @@ void draw_menu_border(void);
 void draw_menu_backdrop(void);
 
 /* Starts the stream channel for the scene named by the current scenario and scene key, when it has a sound file.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void prepare_message_demo_stream_f2(void) {
     u8 path[128];
     u8 name[128];
@@ -85,7 +86,8 @@ void prepare_message_demo_stream_f2(void) {
 
 /* Runs the handler for the enemy's action, sets flag 4 when it has no unk1A8 or no health left, and puts it back where
    it was this frame after queueing it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunActionAndRestorePos(Thing *t) {
     t->moveFlags = 0x13;
     t->noFloor = 1;
@@ -100,7 +102,8 @@ void Enemy_RunActionAndRestorePos(Thing *t) {
 }
 
 /* Runs the handler for the enemy's variant and, when its health is gone, sends it to action 2 and passes event 2 on.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunVariantHandler(Thing *t) {
     t->noHitTimer = 0;
     D_0073F190[t->unk4](t);
@@ -114,7 +117,8 @@ void Enemy_RunVariantHandler(Thing *t) {
 }
 
 /* Kills the actor (health 0) when we own its room and the event flag in its byte at 0xBCC is up.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_KillOnEventFlag(ActorF2 *a) {
     u8 me = gGamePlayerNo[0];
     u8 id;
@@ -132,14 +136,16 @@ void Actor_KillOnEventFlag(ActorF2 *a) {
 }
 
 /* Empty function.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006B5390(void) {
 }
 
 /* Clears the 0x594-byte block whose address is in D_0076A70C, remembers it in gFilesBackground and starts
    init_files_background on the
    64-aligned end of the block.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void start_files_background(void) {
     s32 base = D_0076A70C[0];
 
@@ -149,7 +155,8 @@ void start_files_background(void) {
 }
 
 /* Tells whether the current scene is none of 0, 6, 0xA, 0xF, 0x14, 0x1A and 0x28.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 scenario_silences_map_close(void) {
     u16 s = gOptions.scenario;
 
@@ -176,7 +183,8 @@ s32 scenario_silences_map_close(void) {
 
 /* Whether map view id is not the current one: 1 for id 0xB in room 0xA, when the view's entry differs from the current
    one (0x68), or when it has none (0xFF).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MapView_DiffersFromCurrent(s32 id) {
     u8 *p;
     u8 cur;
@@ -193,7 +201,8 @@ s32 MapView_DiffersFromCurrent(s32 id) {
 }
 
 /* Returns 1 in room 0xA variant 4 when the local player is character 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 is_jim_in_underbelly_room_4(void) {
     if (gOptions.scenario == SCENARIO_UNDERBELLY && gOptions.room == 4 && gPlayers[gGamePlayerNo[0]].character == 2) {
         return 1;
@@ -202,7 +211,8 @@ s32 is_jim_in_underbelly_room_4(void) {
 }
 
 /* Appends upload packets for an item icon's palettes, one 16 by 16 block each, and returns the next packet.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
     u32 i;
     s32 dbp = *(s32 *)(o + 0x3C);
@@ -215,7 +225,8 @@ u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
 }
 
 /* Appends upload packets for a file's palettes, one 16 by 16 block each, and returns the next packet.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
     u32 i;
     s32 dbp = *(s32 *)(o + 0xC8);
@@ -229,8 +240,11 @@ u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
 
 /* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register
    value.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
+    /* The packet's header (a DMA tag and a GIF tag: what follows goes to the GS), then for modes 0, 2 and 3 the depth
+       and alpha test setting (register 0x47, TEST); mode 1 leaves the test alone. */
     switch (mode) {
     case 0:
         ((u32 *)p)[0] = 0x10000004;
@@ -275,6 +289,7 @@ u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
         p += 6;
         break;
     }
+    /* The blend setting (how the picture mixes with what is behind it): one of six values. */
     switch (blend) {
     case 0:
         p[0] = 0xA1 | ((u64)0x80 << 32);
@@ -313,12 +328,14 @@ u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
 
 /* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
    palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
     s32 tbw;
 
+    /* The picture's width and height as powers of two (the GS wants them so; at most 1024 wide). */
     th = 0;
     tw = 0;
     if (w > 0x200) {
@@ -341,6 +358,7 @@ u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flu
         }
         th++;
     }
+    /* The packet's header, with a texture flush first when asked (so the GS forgets the old one). */
     if (flush == 1) {
         p[0] = 3 | ((u64)0x10000000 << 32);
         p[1] = 0xE;
@@ -352,6 +370,7 @@ u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flu
         p[1] = 0xE;
         p += 2;
     }
+    /* TEX0: where the picture and its palette are in video memory and its size; TEX1: smoothing on or off (filter). */
     tbw = w / 64;
     p[0] = ((u64)cbp << 37)
            | (((u64)(th + 1) << 30) | (((u64)tw << 26) | (((u64)tbp | ((u64)tbw << 14)) | 0x1400000)) | ((u64)4 << 32))
@@ -363,13 +382,15 @@ u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flu
 }
 
 /* Returns the start of the loaded scenario data: the first of its ten entries.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 *get_first_screen_pack(void) {
     return D_0076A6E0[0];
 }
 
 /* Tells whether the map is loaded and has seen the given room.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 test_room_seen(s32 a, s32 room) {
     MapSeen *m = &gMapData;
 
@@ -381,7 +402,8 @@ s32 test_room_seen(s32 a, s32 room) {
 
 /* Copies the name of the current room (gOptionsRoom) from the map's room records (0x58 bytes each; the second form
    of the name when D_003137DD is set) into the buffer; an empty name when the map is not loaded.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void copy_map_room_name(void *dest) {
     u8 *out = dest;
     s32 i;
@@ -389,6 +411,7 @@ void copy_map_room_name(void *dest) {
     u8 key;
 
     i = 0;
+    /* No map loaded: an empty name. */
     if (D_0076A6C0[0] == 0) {
         out[0] = 0;
         return;
@@ -396,6 +419,7 @@ void copy_map_room_name(void *dest) {
     entry = (u8 *)gMapFile[0];
     entry += gMapFile[0]->entries;
     key = gOptionsRoom[0];
+    /* Find the room's record (at most 127). */
     while (entry[1] != key) {
         i++;
         entry += 0x58;
@@ -403,6 +427,7 @@ void copy_map_room_name(void *dest) {
             return;
         }
     }
+    /* Decode the name (stored scrambled): its first form, or its second. */
     if (D_003137DD[0] == 0) {
         decode_ff_xor_message_string(entry + 8, out);
     } else {
@@ -412,7 +437,8 @@ void copy_map_room_name(void *dest) {
 
 /* Copies the local player's held buttons (or the first player's when the session is not mode 1 or 2) and the current
    controller state into the menu's input record.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void copy_controller_to_menu_input_f2(void) {
     Ctrl *c;
     Menu *in;
@@ -436,7 +462,8 @@ void copy_controller_to_menu_input_f2(void) {
 
 /* Returns the 16-bit value at offset 6 of the current map view record when its check passes and gOpenMenuPage is 2,
    otherwise -1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 func_006BBCB0(void) {
     if (gMapDefinition == NULL) {
         return -1;
@@ -449,7 +476,8 @@ s16 func_006BBCB0(void) {
 
 /* Calls start_object_stream with the D_00740AD0 entry of the actor's character, or with 0xBD when it has an NPC model
    (0xBC8) other than 0x5B.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_PlayVoiceStream(ActorF2 *a) {
     s32 id = a->unkBC8;
 
@@ -462,7 +490,8 @@ void Char_PlayVoiceStream(ActorF2 *a) {
 
 /* Finds the first <xy> tag of the text that equals tag, copies the text after it to out and cuts the text there; out is
    empty when no tag matches.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void split_text_at_tag(s8 *text, s8 *out, s8 *tag) {
     while (*text != 0) {
         if (*text == 0x3C) {
@@ -482,7 +511,8 @@ void split_text_at_tag(s8 *text, s8 *out, s8 *tag) {
 }
 
 /* Clears 0x174 bytes of an object, marks it as in use and sets its id to -1.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006BDE30(u8 *p) {
     memset(p, 0, 0x174);
     p[4] = 1;
@@ -491,7 +521,8 @@ void func_006BDE30(u8 *p) {
 
 /* Whether an inventory entry's detail is shown (File 1's version of the same name, plus item 0x13, which never is,
    and 0x9B).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 item_shows_count(s32 flags, s32 id) {
     if (!(gRuleBits[0] & 1)) {
         if (id == 0x13) {
@@ -520,7 +551,8 @@ s32 item_shows_count(s32 flags, s32 id) {
 }
 
 /* Draws four opaque black 16-pixel border rectangles (top, bottom, left, right) around the 640x448 screen.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_menu_border(void) {
     Rect2D r;
 
@@ -534,6 +566,7 @@ void draw_menu_border(void) {
     r.x1 = 0x280;
     r.y1 = 0x10;
     r.color = 0xFF000000;
+    /* The four black bars in turn: top, bottom, left and right. */
     Sprite2D_DrawRectScreen(&r);
     r.x0 = 0;
     r.y0 = 0x1B0;
@@ -557,7 +590,8 @@ void draw_menu_border(void) {
 }
 
 /* Runs draw_menu_backdrop, then draws the 16 pixel border of the screen.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x00194DF0
 void draw_menu_backdrop_and_border(void) {
     draw_menu_backdrop();
@@ -565,12 +599,14 @@ void draw_menu_backdrop_and_border(void) {
 }
 
 /* Empty function.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void empty_context_callback(void) {
 }
 
 /* Marks the local player's item work: sets bit 0x80 of what it did with items this frame and the byte at 0x491340.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void mark_own_items_changed(DrawObjFull *o) {
     if (o == &gPlayers[gGamePlayerNo[0]]) {
         o->itemEvents |= 0x80;
@@ -579,13 +615,15 @@ void mark_own_items_changed(DrawObjFull *o) {
 }
 
 /* Clears a 0x200-byte work area.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void clear_position_records_f2(void) {
     memset(gPositionRecords, 0, 0x200);
 }
 
 /* Collects the positions of the room's flagged items that nobody owns.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 collect_item_positions(s32 room) {
     return collect_unowned_flagged_item_positions(room);
 }

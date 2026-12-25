@@ -2,6 +2,9 @@
 /* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): starting its
    animations, choosing what to do about its target, starting a new step, and working out jumps and falls.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -27,6 +30,10 @@ void choose_approach_or_contact_step(Thing *t);
    it just moves on a frame.
 
    When the game runs it: as most steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
+
+   Name: from a community label, not checked against the game.
+
+   How the games differ: File 2 has its own, in type_30_switch_motion_f2.c.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -54,12 +61,13 @@ void switch_motion_with_action_blend(Thing *t, s32 motion) {
 
     No target: nothing changes.
     Its interest in the target is under 250: it does something at random.
-    It notices the target within 300 units: it attacks (action 2).
+    It notices the target within 300 game units: it attacks (action 2).
     The target is more than 300 away: it walks (step 5, 2 times in 16) or roams after it (step 6, 14 in 16).
     Else it stands and waits (step 4), or turns to the target (step 7) when the target is more than 0x800 (about 11
     degrees) off to either side.
 
    When the game runs it: when a wait runs out, from many steps. In: t, the enemy. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -120,6 +128,7 @@ void choose_approach_or_contact_step(Thing *t) {
    players' machines.
 
    When the game runs it: from the enemy's steps, when one ends. In: t, the enemy; act and step. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -138,6 +147,7 @@ void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step) {
    takes gFrameStep off the speed each frame. The answer, how many frames it takes, goes in timer1.
 
    When the game runs it: as a fall or a leap starts. In: t, the enemy; h; v. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -154,6 +164,7 @@ void init_vertical_flight_frames(Thing *t, f32 h, f32 v) {
    2. From step 4 (fallen down): alive, get up (step 5); dead, step 6.
 
    When the game runs it: when a fall animation ends. In: t, the enemy. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -177,6 +188,7 @@ void Enemy30_GetUpOrDie(Thing *t) {
    if alive, or dies (step 7). Else it chooses what to do about its target.
 
    When the game runs it: when the flinch ends. In: t, the enemy. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -199,6 +211,7 @@ void select_action_4_by_hp_or_knockdown(Thing *t) {
    height h, the speed v and gravity (gFrameStep a frame); the upward speed is n times gravity.
 
    When the game runs it: as a leap starts. In: t, the enemy; h; v. Out: 2 times n, the frames the whole jump takes.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */

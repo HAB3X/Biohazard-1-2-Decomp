@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_chase_in_home_circle.c */
-/* Zombie (type 1): the chase that keeps it inside its home circle (Zombie_ChaseInHomeCircle). */
+/* Zombie (type 1): the chase that keeps it inside its home circle (Zombie_ChaseInHomeCircle).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"

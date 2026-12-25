@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > scissortail > aim_target_f1.c */
-/* The enemy a character's weapon locks on to when it is raised (not only the scissortail). */
+/* The enemy a character's weapon locks on to when it is raised (not only the scissortail).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -15,7 +18,9 @@
 #ifdef NON_MATCHING   /* 16 of 188 instructions differ: the enemy's and the list entry's registers are swapped */
 /* Aims at the nearest enemy o can see within range, ahead of it and at about its height, and returns it (0: none).
    Offline, a computer partner aims at the enemy it watches (unk1068) instead.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_FindAimTarget(DrawObjFull *o, f32 range) {
     Relation *rel;
     u8 *list;

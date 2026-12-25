@@ -7,33 +7,35 @@
    Games: Both games. Versions: Japanese. */
 void Libc_Strcpy__as_strcpy(char *, char *) __asm__("strcpy");
 typedef struct { int a; int op; int x8; int xC; int x10; int x14; char p[0x404]; char name[0x80]; char name2[0x80]; } RQ;
-extern int D_00211F90;
-extern RQ D_0025BA00;
+extern int D_00211F90;            /* 1 once the card library is started (sceMc2Init) */
+extern RQ D_0025BA00;  /* the one job record the card worker reads */
 extern int test_libmc2_handle_has_device_record(void);
-extern void signal_shared_libmc2_work_dispatch_semaphore_candidate(void);
+extern void mc2_WakeWorker(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
-/* Starts the job of writing to a file on a memory card (job 6): this is how the game is saved. It returns at once. In:
-   `a`, the card connection; `name`, the file; `c`, the data; `d`, where in the file to start; `e`, how many bytes.
-   Out: 0 when started; error codes as func_002B5270.
-   Starts memory card job 6, which takes a file name and three values, and returns at once; likely: writing to a
-   file. Out: 0 when started, or an error code.
+/* Starts writing to a file on a memory card (job 6: how the game is saved) and returns at once; the card worker
+   (basic_thread) does the work. In: `a`, the card connection; `name`, the file; `c`, the data; `d`, where in the file
+   to start (bytes); `e`, how many bytes. Out: 0 when started; 0x81018001 the card library is not started; 0x81018002
+   no such connection; 0x81010010 another card job is still running; 0x8101005B a name of 128 characters or more. Name:
+   Sony's, from Viewtiful Joe's symbol list. The game's memory card code (src/engine/memory_cards/card_jobs.c) calls it
+   to save the game.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/sceMc2WriteFileAsync.c sceMc2WriteFileAsync
 int sceMc2WriteFileAsync(int a, char *name, int c, int d, int e) {
-    /* The checks; then write the job down and wake the worker. */
+    /* Refuse if the library is not started, the connection is unknown, the worker is busy or a name is too long. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;
     if (strlen(name) >= 0x80) return 0x8101005B;
+    /* Write the job into the shared job record, then wake the worker. */
     D_0025BA00.a = a;
     D_0025BA00.op = 6;
     Libc_Strcpy__as_strcpy(D_0025BA00.name, name);
     D_0025BA00.xC = c;
     D_0025BA00.x10 = d;
     D_0025BA00.x14 = e;
-    signal_shared_libmc2_work_dispatch_semaphore_candidate();
+    mc2_WakeWorker();
     return 0;
 }

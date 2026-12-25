@@ -55,6 +55,7 @@
      8, 9   fall dead (animation 0x1043); a computer-run partner drops its items and is dead, a player goes to its
             ending
      0xFF   the end: one second safe from hits, then standing
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -267,6 +268,7 @@ void Char_StepPairedGrab3(DrawObjFull *o) {
      10, 11  the player broke free (the struggle code, struggle_mash_steps.c, puts the grab here): tell the enemy it is
             thrown off (signal 5); play the breaking-free animation; then the end
      0xFF   the end: one second safe from hits, then standing
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -457,6 +459,7 @@ void Char_StepPairedGrab8(DrawObjFull *o) {
      6      let the held animation end
      7, 8   the letting-go animation; then the end
      0xFF   the end: one second safe from hits, then standing
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -626,6 +629,7 @@ void Char_StepPairedGrab7(DrawObjFull *o) {
      6      fall until it reaches the deep water (floor kind 3)
      7, 8   land (animation 0x1048); then dead
      0xFF   cut short: one second safe from hits, then action 1, step 0x4A
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -812,6 +816,7 @@ void Char_StepPairedGrab17(DrawObjFull *o) {
      6      fall until it reaches the deep water (floor kind 3)
      7, 8   land (animation 0x1048); then dead
      0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1022,6 +1027,7 @@ void Char_StepPairedGrab19(DrawObjFull *o) {
             the breaking-free animation; then the end
      8, 9   tell the enemy (signal 4); fall dead; a computer-run partner is dead, a player goes to its ending
      0xFF   the end: one second safe from hits, then standing
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1244,6 +1250,7 @@ void Char_StepPairedGrab11(DrawObjFull *o) {
      7, 8   no health left; tell the enemy (signal 4); fall dead: a computer-run partner is dead, a player goes to its
             ending
      0xFF   the end: one second safe from hits, then standing
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1451,6 +1458,7 @@ void Char_StepPairedGrab12(DrawObjFull *o) {
      5, 6   tell the enemy it is coming free (signal 4); the letting-go animation
      7, 8   thrown: animation 0x1042, the dust, and the sink
      0xFF   the end: one second safe from hits, then knocked down
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1657,6 +1665,7 @@ void Char_StepPairedGrab18(DrawObjFull *o) {
      3, 4   play it to its end
      5, 6   160 units below the floor, the second animation; at its end, step 0x4A
      0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1809,6 +1818,7 @@ void Char_StepPairedGrab21(DrawObjFull *o) {
      2      wait for signal 0x62; then start the last animation (from frame 1, or 2 at 30 frames a second)
      3      held at the enemy's place until the animation ends; then no health left and dead
      0xFF   cut short: one second safe from hits, then standing (or step 0x4A in deep water, floor kind 3)
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1963,6 +1973,7 @@ void Char_StepPairedGrab26(DrawObjFull *o) {
      3, 4   eased into place and turned; hurt at each loop, until the enemy lets go (signal 0x63)
      5, 6   tell the enemy it is coming free (signal 4); the letting-go animation; then the end
      0xFF   the end: one second safe from hits, then standing
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -2145,6 +2156,7 @@ void Char_StepPairedGrab6(DrawObjFull *o) {
      3, 4   eased into place; hurt at each loop, until the enemy lets go (signal 0x63)
      5      tell the enemy it is coming free (signal 4); then the end
      0xFF   the end: one second safe from hits, then standing
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -65,7 +65,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Ave_DhcpInit` | Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT) |
 | `Ave_DhcpDisp` | Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP) |
 | `Ave_DhcpTimer` | Returns the state of the DHCP client (AVE_FN_DHCP_TIMER); seen: the connect steps take 3 as address obtained and negative as failed |
-| `Ave_DhcpReleaseNb` | Ave_DhcpReleaseNb: tells the network "I am done with my address". When the PlayStation 2 goes online, the network lends it an address (its number on the ... |
+| `Ave_DhcpReleaseNb` | When the PlayStation 2 goes online, the network lends it an address (its number on the network) for a while; the service that lends addresses is called DHCP. ... |
 | `Ave_DnsDisp` | Stops the resolver (AVE_FN_DNS_DISP) |
 | `Ave_DnsGetTicket` | Starts looking up host name name (copied with at most 511 characters and always terminated; AVE_FN_DNS_GET_TICKET) |
 | `Ave_DnsReleaseTicket` | Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET) |
@@ -245,22 +245,22 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `mcsls_r0_wait_start` | Once the start hold is released (mcsls_run_game_move, called straight after mcsls_init), tells the others once (sync flag 2), then waits until every live ... |
-| `mcsls_r0_start_init` | Marks the session as past its start-up and moves it to status 5 (running) |
-| `mcsls_r0_game_move` | Sends the queued app messages once enough time has passed since the last send; tries again next time when the send window has no room |
-| `mcsls_app_push_is_ready` | Tells whether the send queue has room for n bytes of application data |
-| `mcsls_app_push` | Appends an app message (n bytes, tagged with our player number) to the outgoing queue; error 5 when it does not fit |
-| `mcsls_app_que_send` | Moves waiting app messages (up to 200 bytes, splitting a longer one into fragments) into app data packets, when the send window and our own queue have room |
-| `mcsls_app_que_recv_is_stock` | Tells whether any live player has received data waiting |
-| `mcsls_calc_master_id` | Returns the index of the first live player, who acts as the master, or -1 |
-| `mcsls_app_que_recv_rot` | Moves the next packet of each player's received queue to the game's queue, joining a fragmented one, and drops a player who left once its last packet is taken; ... |
-| `mcsls_app_pull` | Takes the next tagged piece of application data from the receive queue: \*data points at it inside the queue and \*tag gets its 4-bit tag |
-| `mcsls_app_purge` | Drops the application data already read from the receive queue and moves what is left to the front |
-| `mcsls_r0_user_drop` | Empty handler for a player dropping out |
-| `mcsls_r0_error` | Empty handler for an error |
-| `mcsls_r0_close` | Empty handler for closing the session |
-| `mcsls_send` | Sends the queued bytes to the server, as many whole packets as mcsls_send_size_get allows; a keep-alive packet first when nothing has gone out for a second or ... |
-| `mcsls_recv` | Reads what came in on the session's socket: each message's head byte gives its length and the next its sender (low 4 bits) and kind (high 4) |
+| `mcsls_r0_wait_start` | The session's start: once the start hold is let go (mcsls_run_game_move, right after mcsls_init), tells the others once (sync flag 2), then waits until every ... |
+| `mcsls_r0_start_init` | Marks the session as past its start and moves it to status 5 (the game is running) |
+| `mcsls_r0_game_move` | Sends the queued game messages, at most every fifteenth of a second; when the send window has no room it tries again the next frame |
+| `mcsls_app_push_is_ready` | Says whether the send queue has room for n more bytes of game messages (during a game, also no more than 200 bytes waiting) |
+| `mcsls_app_push` | Adds a game message (n bytes) to the send queue, behind a 2-byte head with our player number (top 4 bits) and its length; a full queue is error 5 (the ... |
+| `mcsls_app_que_send` | Moves waiting game messages into one packet (200 bytes at most) and sends it, when the sending budget, the server connection's buffer and our own receive queue ... |
+| `mcsls_app_que_recv_is_stock` | Says whether any live player has packets waiting in their receive queue |
+| `mcsls_calc_master_id` | Finds the master player: the first one still in the game |
+| `mcsls_app_que_recv_rot` | Hands each player's next waiting packet on to the game's receive queue, joining the pieces of a long message, and lets a player who left go once their last ... |
+| `mcsls_app_pull` | Takes the next game message from the game's receive queue: \*data points at it inside the queue and \*tag gets its 4-bit tag (the sender's player number) |
+| `mcsls_app_purge` | Removes the game messages already read from the receive queue and moves what is left to the front |
+| `mcsls_r0_user_drop` | The handler for a player dropping out: does nothing |
+| `mcsls_r0_error` | The handler for an error: does nothing |
+| `mcsls_r0_close` | The handler for closing the session: does nothing |
+| `mcsls_send` | Sends what is waiting for the server, as many whole packets as mcsls_send_size_get allows; first a keep-alive packet (kind 0xF0) when nothing has gone out for ... |
+| `mcsls_recv` | Reads what came in from the server and sorts it |
 
 ### [mcs_session_state.c](mcs_session_state.c)
 
@@ -328,10 +328,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `InetDnsCacheInitialize` | Empties the cache of the last eight host names InetDnsGetIPAddress looked up |
 | `InetDnsGetIPAddress` | Resolves name to an address, a step a call: a dotted address or one of the last eight looked up at once, else a DNS query |
-| `_device_check` | For an Ethernet device, checks for a device change; if there is one, the interface is down and AVE accepts the new device, its id is stored in the device's ... |
+| `_device_check` | Checks the network adapter each frame of connecting |
 | `InetConnectAllCore` | Logs (InetDbgPrint, compiled out) and runs the connection handler for \*handler (NET_HANDLER_\*: prot_00 to prot_02), passing it the connection's step, ... |
-| `prot_00` | One frame of the dial-up (PPP) connection, a modem or PPPoE on an Ethernet adaptor; a static or DHCP Ethernet connection is handed to prot_01 |
-| `prot_01` | One frame of the Ethernet connection, static or DHCP: brings TCP and Ethernet up, sets the address (static) or waits for DHCP's lease, adds the default route, ... |
+| `prot_00` | One frame of the dial-up (PPP) connection, by a modem or PPPoE on an Ethernet adapter |
+| `prot_01` | One frame of the Ethernet connection, with a fixed address or by DHCP. Starts the network code and the Ethernet link, sets the address (fixed) or waits for ... |
 
 ### [net_devices.c](net_devices.c)
 

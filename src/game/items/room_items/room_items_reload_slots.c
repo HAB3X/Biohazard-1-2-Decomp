@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > items > room items > room_items_reload_slots.c */
-/* Items lying in the room: setting them up, placing and drawing them. */
+/* File 1's item set-up when a scenario starts, and two item object updates both games use.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -17,9 +20,14 @@
 #include "game_items_room_items_decls.h"
 #include "enums/item_id.h"
 
-/* Clears and reloads the scenario's item slots (offline or online), gives free items their count and gives the
-   NPCs their items.
-   File 1 only. */
+/* Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items
+   (Item_LoadPlacesOffline or Item_LoadPlacesOnline), reads the scenario's item file, then gives the computer-played
+   characters their items. Offline, when gGame.unkC6 bit 0 is set, every item that can be held (flag 1) with flag
+   0x6000 and no count left gets a count of 1 (not the ampoule shooter).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scenario_ReloadItemSlots(void) {
     u16 room = gOptions.scenario;
     s32 i;
@@ -43,8 +51,12 @@ void Scenario_ReloadItemSlots(void) {
     Item_GiveNpcItems();
 }
 
-/* Takes a marked item object (flag 0x40000000) out of its slot and frees the slot when it is empty and may be freed.
-   Both games. */
+/* When an item object is marked to go (flag 0x40000000), takes it out of its slot, and frees the slot when the item is
+   used up and may be freed (flag 0x40000). Runs from ItemActor_Update, once a frame per item object.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void release_marked_instance(ItemObj *o) {
     u8 slot;
 
@@ -59,9 +71,13 @@ void release_marked_instance(ItemObj *o) {
     }
 }
 
-/* Counts the item's delay down and, at zero, brings the item into play in this room (as an actor, then as an
-   area); an item of another room only has its flag cleared.
-   Both games. */
+/* An item that appears after a wait: counts its wait (frames, at offset 0x10) down once a frame; at 0, if it lies in
+   this room and nobody holds it, it appears (an object, and when flag 0x200000 is set also its pick-up area). An item
+   in another room only loses flag 0x200000. Set by Item_StartDelayedUpdate.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void activate_delayed_item_at_zero(void *o) {
     ItemSlot *s;
     s32 n;

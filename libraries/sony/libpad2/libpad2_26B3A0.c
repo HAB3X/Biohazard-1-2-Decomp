@@ -8,8 +8,8 @@
 #include "sdk/libpad2_port.h"
 extern int sceDbcDeleteSocket(int port);
 
-/* Closes a controller connection. In: `port`, the connection's number. Out: 1 when closed, or the error from the layer
-   below.
+/* Closes a controller connection. In: `port`, the connection's number. Out: 1 when closed, or the error from the
+   controller-port library (libdbc).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B3A0.c scePad2DeleteSocket

@@ -64,7 +64,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `AreaFade_Start` | Starts area fade `id` (1-based, an index into gFadeAreas): the colour's alpha goes from the area's `from` to its `to` over its `frames`, in the colour ... |
 | `Fade_ResetAll` | Resets both fades: the area fade goes idle with no target, then clear_fullscreen_fade empties the full-screen fade (gFullscreenFade) |
 | `Letterbox_Update` | Task: each frame moves the black letterbox bars' alpha up (mode 1) or down (mode 2) over their set duration |
-| `Letterbox_SetBars` | Letterbox_SetBars: sets the size of the two black bars a cutscene puts across the top and the bottom of the picture |
+| `Letterbox_SetBars` | picture |
 | `Letterbox_Start` | Starts the bars: they fade in over `frames` (out == 0) or fade out (out != 0) |
 | `LevelFade_Update` | Task: each frame moves the level fade's level by its step, toward 1.0 (mode 1) or 0.0 (mode 2) |
 | `LevelFade_ToColour` | Fades the picture out to the colour: the level rises from 0 to 1 over `frames` (halved at double rate), so the cover grows |
@@ -253,23 +253,26 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flmatMakeProjection` | A perspective matrix (fov in radians, aspect = width / height) |
-| `flPS2MakeClipProjection` | The projection scaled to the screen |
-| `flmatrMakeProjection` | Builds the projection matrix for a slot, with its clip version, from the near and far planes, field of view and aspect ratio |
-| `flmatrMakeViewport` | A viewport in matrix slot `slot` (and the GS scissor for it) |
-| `Mat_InvertRigid` | Inverts a rotation + translation matrix in place |
-| `add_matrix_translation_xyz` | Moves a matrix by (x, y, z) |
-| `flmatAddTrans2` | Moves a matrix by v |
-| `flmatSetTrans` | Sets the translation row |
-| `flmatGetTrans` | A matrix's translation row |
-| `flmatCopy33` | Copies a matrix's 3x3 part |
-| `Mat_MakeBasisXAxisXY` | Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 2 is a x b normalised, and row 1 completes the basis |
-| `Mat_BuildBasisXZ` | Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 1 is b x a normalised, and row 2 completes the basis |
-| `Mat_MakeBasisYAxisYZ` | Builds an orthonormal 4x4 basis matrix: row 1 is a normalised, row 0 is a x b normalised, and row 2 completes the basis |
-| `Mat_MakeBasisZAxisZY` | Builds an orthonormal 4x4 basis matrix: row 2 is dir normalised, row 0 is up x dir normalised, and row 1 completes the basis |
-| `flmatScaleFactor33` | Scales m by (x, y, z) |
-| `flvecrRotTransPers` | v on screen: through the world-to-view (scratchpad 0x3700), view-to-screen (0x3F40) and gProjViewportMatrix matrices |
-| `Mat_CopySlot` | Copies scratchpad matrix n (at 0x70003700) to dst |
+| `flmatMakeProjection` | Builds a perspective matrix: fov is the field of view in radians, aspect the screen's width over its height, and a and b the near and far distances (in game ... |
+| `flPS2MakeClipProjection` | Makes the clip copy of a projection (flPS2CLIPPROJ), scaled to the screen's area, which the drawing uses to cut away what lies off screen |
+| `flmatrMakeProjection` | Builds the projection for matrix slot slot (with its clip copy), then the two combined matrices the renderer uses (view times projection, and projection times ... |
+| `flmatMakeViewport` | Builds the viewport matrix m that puts the picture in the screen area x, y, w, h (pixels) with depths zn to zf, and sets the viewport globals, the clip ... |
+| `flmatrMakeViewport` | Builds the viewport for matrix slot slot, the combined matrices, and the GS scissor (the box outside which nothing is drawn) for the area, halved in height ... |
+| `Mat_InvertRigid` | Undoes a matrix that only turns and moves (no scale), in place: the turn backwards, then the move backwards |
+| `add_matrix_translation_xyz` | Moves a matrix by (x, y, z) game units |
+| `flmatAddTrans2` | Moves a matrix by the vector v (x, y, z) |
+| `flmatSetTrans` | Sets a matrix's move part (its translation row) to (x, y, z) |
+| `flmatGetTrans` | Gives a matrix's move part (its translation row) |
+| `flmatCopy33` | Copies a matrix's 3 by 3 turn-and-scale part |
+| `Mat_MakeBasisXAxisXY` | Builds a matrix whose axes are at right angles and of length 1 (an orthonormal basis), from two directions: row 0 (x) is a, made length 1; row 2 (z) is at ... |
+| `Mat_BuildBasisXZ` | As Mat_MakeBasisXAxisXY, but row 0 is a and row 1 is at right angles to b and a; row 2 completes it |
+| `Mat_MakeBasisYAxisYZ` | As Mat_MakeBasisXAxisXY, but row 1 (y) is a and row 0 is at right angles to a and b; row 2 completes it |
+| `Mat_MakeBasisZAxisZY` | As Mat_MakeBasisXAxisXY, but row 2 (z) is dir and row 0 is at right angles to up and dir; row 1 completes it (a matrix that looks along dir with up kept up) |
+| `Mat_ScaleAll` | Multiplies every number of the 4 by 4 matrix m by s, with the VU0 vector unit |
+| `flmatScale33` | Multiplies the 3 by 3 part of m by s, with the VU0 vector unit |
+| `flmatScaleFactor33` | Scales a matrix by (x, y, z) |
+| `flvecrRotTransPers` | Works out where the point v appears on screen: through the world-to-view matrix (slot 0x3700), the view-to-screen one (0x3F40) and the projection-viewport ... |
+| `Mat_CopySlot` | Copies scratchpad matrix slot n to dst |
 
 ### [sprite2d.c](sprite2d.c)
 

@@ -486,7 +486,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `RoomMember_Leave` | A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at 0xD8588 of the data gScreenWorkMem points to, ... |
 | `Raised` | A text line drawn above its place in the table |
 | `draw_message_box_text` | Draws the text of the message box with the given number, then the extra lines of the boxes that have them |
-| `func_005511B0` | Widget task: a message box's text |
+| `func_005511B0` | A message box's text, as a widget task |
 
 ### [lobby_events_f2.c](lobby_events_f2.c)
 
@@ -511,33 +511,33 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Set_CallBackNoticeEvent` | Keeps the handler of event route |
-| `_cnetEvent_JumpCallBack` | Calls the handler of event route, if there is one, with kind 1 and the event |
+| `cnLBS_Set_CallBackNoticeEvent` | Keeps the function the lobby screens want called for one route (a kind of event the server sends, such as a member leaving) |
+| `_cnetEvent_JumpCallBack` | Calls the function kept for this route, if there is one, with kind 1 and the route |
 | `cnLBS_Init_LobbyBgProcess` | Frees every request slot |
-| `__cnetSub_Set_BgProcess` | Takes a free request slot for a request about to be sent, with the callbacks of its reply; returns the slot, -1 if none is free |
-| `__cnetSub_Get_RestBgWork` | The number of free request slots |
-| `__cnet_SendSet_Logout` | Logs out of the lobby server (0x6002); returns the packet's sequence number |
-| `__cnet_SendSet_ShutDown` | Asks the server to shut the connection down (0x6006); returns the packet's sequence number |
-| `_cnet_RecvFromLbs_RequestLineCheck` | The server's request 0x6001, whether the line still holds: answers it and notes that it did |
-| `__cnet_SendSet_LineCheck` | Answers 0x6001 (no payload) |
-| `_cnet_RecvFromLbs_NoticeAnnexLeaver` | The server's notice 0x6214: event 5 for its handler |
-| `LobbyMsg_GetU8` | Reads a byte of a message; returns the next field |
-| `LobbyMsg_GetU16` | Reads a big-endian u16 of a message; returns the next field |
-| `LobbyMsg_GetU32` | Reads a big-endian u32 of a message; returns the next field |
-| `GetRecvDataString` | Reads a string (a big-endian u16 length, then the characters) and ends it with a 0; returns the next field |
-| `GetRecvDataOption` | Reads n bytes; returns the next field |
-| `GetRecvDataOption3` | Reads a big-endian u16 length and that many bytes, of which at most max are kept; returns the next field |
-| `LobbyMsg_RecvU16` | Reads the first field of the message received, a u16 |
-| `__cnet_Recv_ByteByteString` | Reads the message received as two bytes and a string |
-| `LobbyPkt_Begin` | Starts a message with its code rather than a command index, with the sequence number of the message received |
+| `__cnetSub_Set_BgProcess` | Books a free request slot for a request about to be sent, with the functions to call on its answer |
+| `__cnetSub_Get_RestBgWork` | Counts the free request slots |
+| `__cnet_SendSet_Logout` | Logs out of the lobby server (message 0x6002) |
+| `__cnet_SendSet_ShutDown` | Asks the server to close the connection (message 0x6006) |
+| `_cnet_RecvFromLbs_RequestLineCheck` | Answers the server's check that the connection still holds (message 0x6001), and notes that it did |
+| `__cnet_SendSet_LineCheck` | Sends the answer to the server's line check (0x6001, with no payload) |
+| `_cnet_RecvFromLbs_NoticeAnnexLeaver` | Passes the server's notice that a member left the annex (message 0x6214) to the lobby screens as event 5 |
+| `LobbyMsg_GetU8` | Reads one byte of a received message into \*out |
+| `LobbyMsg_GetU16` | Reads a 2-byte number (high byte first) of a received message |
+| `LobbyMsg_GetU32` | Reads a 4-byte number (high byte first) of a received message |
+| `GetRecvDataString` | Reads a text of a received message (a 2-byte length, then the letters) and ends it with a 0 |
+| `GetRecvDataOption` | Copies n bytes of a received message as they are |
+| `GetRecvDataOption3` | Reads a 2-byte length and that many bytes, keeping at most max of them |
+| `LobbyMsg_RecvU16` | Reads the first field of the message received, a 2-byte number |
+| `__cnet_Recv_ByteByteString` | Reads the message received as two bytes and a text |
+| `LobbyPkt_Begin` | Starts a reply message with its command code, and with the sequence number of the message it answers |
 | `LobbyPkt_SetError` | Sets a reply's error byte: 255 refuses the server's request |
-| `LobbyPkt_End` | Ends the message: puts the payload's size in its header |
-| `LobbyPkt_PutU8` | Appends a byte to the payload |
-| `LobbyPkt_PutU16` | Appends a big-endian u16 to the payload |
-| `LobbyPkt_PutU32` | Appends a big-endian u32 to the payload |
-| `LobbyPkt_PutBytes` | Appends n bytes to the payload as they are |
-| `__cnet_RecvFromLbs` | Runs the handler of a message: the first entry of the command tables that is one to receive, with this code and category |
-| `Lobby_RequestShutDown` | Asks to close the connection (LOBBY_CMD_SHUT_DOWN, 0x6006); onReply gets the answer |
+| `LobbyPkt_End` | Ends a message: writes the payload's size into its header |
+| `LobbyPkt_PutU8` | Adds one byte to a message's payload |
+| `LobbyPkt_PutU16` | Adds a 2-byte number (high byte first) to a message's payload |
+| `LobbyPkt_PutU32` | Adds a 4-byte number (high byte first) to a message's payload |
+| `LobbyPkt_PutBytes` | Adds n bytes to a message's payload as they are |
+| `__cnet_RecvFromLbs` | Finds and runs the handler of a message received: the first entry of the command tables with this code and kind that is one the game receives |
+| `Lobby_RequestShutDown` | Asks the server to close the connection (LOBBY_CMD_SHUT_DOWN, 0x6006); onReply gets the answer |
 | `Annex_RequestExit` | Asks to leave the annex (LOBBY_CMD_ANNEX_EXIT, 0x6211); onReply gets the server's answer |
 
 ### [lobby_record.c](lobby_record.c)

@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_door_f2.c */
-/* Zombie (type 1). */
+/* Zombie (type 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -37,6 +43,7 @@ void Enemy_TurnTowardPoint(ActorF2 *a, f32 *pos, s16 step);
 extern IdList3 D_249DF0;
 
 /* Sets the actor's flags and a 90-frame wait, starts its motion and picks its scene program.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_OpenDoorStart(Thing *t) {
@@ -52,6 +59,7 @@ void Enemy45_OpenDoorStart(Thing *t) {
 
 /* Waits unkE frames at a door (0xAD0), then sends the enemy on by what is behind it: another action when the door leads
    nowhere, its usual choice for bank 0, otherwise through the door.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_LeaveByDoor(ActorF2 *t) {
@@ -80,6 +88,7 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
 }
 
 /* Sets the actor's flags and a 30-frame wait, starts its scene program and motion.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_StartDoorScript(Thing *t) {
@@ -93,8 +102,10 @@ void Zombie_StartDoorScript(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Starts motion 5 and moves the enemy toward the point at 0xABC by the offset D_0071CD50, unless it is within 5 units
+/* Starts motion 5 and moves the enemy toward the point at 0xABC by the offset D_0071CD50, unless it is within 5 game
+   units
    of it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_WalkToDoorStart(Thing *t) {
@@ -108,7 +119,8 @@ void Enemy45_WalkToDoorStart(Thing *t) {
 }
 
 /* Ticks the actor's animation and, unless f2_func_00687AD0 takes over, turns it toward the point at 0xC60 and routes it
-   to its handler once it is within 50 units of that point.
+   to its handler once it is within 50 game units of that point.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_GoToPointWalk(ActorF2 *a) {
@@ -123,6 +135,7 @@ void Zombie_GoToPointWalk(ActorF2 *a) {
 
 /* Waits unkE frames at a door (0xAD0), then sends the enemy on by what is behind it: another action when the door leads
    nowhere, its usual choice for bank 0, otherwise through the door.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_LeaveByDoor(ActorF2 *t) {
@@ -151,6 +164,7 @@ void Zombie_LeaveByDoor(ActorF2 *t) {
 }
 
 /* Picks a random variant, puts the actor in action 1 with its saved substate and publishes the change.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChooseIdleOrWalk(Thing *t) {
@@ -166,6 +180,7 @@ void Zombie_ChooseIdleOrWalk(Thing *t) {
 }
 
 /* Picks a random id from a fixed list for the actor; a pick is returned 100 lower, 0 is none.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Enemy_PickIdleMotion(Thing *t) {

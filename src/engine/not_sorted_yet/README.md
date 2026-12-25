@@ -162,20 +162,20 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `draw_list_entries_in_column` | Draws the lines of card message group 0x48, one under the other, below the save screen's own text |
-| `play_sound_table_entry` | Stops the sound on the channels, then plays what entry b of table a says: a bank sound (1), a stream (3), or one of eight others (4 to 11) that need the ... |
-| `start_save_of_file_n` | Sets the card job to extra file n of its save layout (entry n + 4): its path and size, and a bit in f2_unkE4 for each of the other extra files |
-| `draw_fade_overlay` | Draws the full-screen fade in its colour with its level as the alpha, when it is shown and not zero (File 1's LevelFade_Draw) |
-| `draw_brightness_overlay` | The brightness option: above 0x80 the screen is brightened (added white, alpha level - 0x80), below it darkened (black, alpha (0x80 - level) \* 2); 0x80 draws ... |
-| `draw_screen_effects_f2` | The frame's screen effects (File 1's Fade_DrawFullAndArea): clears the screen to black, draws the fade to black when the first option is 0, then the coloured ... |
-| `draw_save_yes_no_choice` | Draws the save screen's yes/no choice, the chosen one in red (File 1's draw_yes_no_choice), after the string D_00243830 or D_00243838 |
-| `load_next_timed_text` | Loads the next entry of a menu's list: its two numbers, and up to two of its message strings |
-| `TimedText_Update` | Runs the timed message list one frame: waits for the entry's start frame, shows its lines until its end frame, then loads the next one |
-| `card_confirm_msg37` | Save screen: asks whether to try again (message 0x37 or 0x35 by the first option; File 1's SaveScreen_AskQuitUnsaved), then starts job kind 1 on yes |
-| `card_confirm_msg37_twin` | Save screen: the same code as card_confirm_msg37, for another of the work's states |
-| `card_confirm_msg38` | Save screen: as card_confirm_msg37 with message 0x38 and job kind 2 (File 1's SaveScreen_AskQuitUnloaded) |
-| `card_confirm_msg38_twin` | Save screen: the same code as card_confirm_msg38, for another of the work's states |
-| `card_confirm_msg47_with_list` | Save screen: asks message 0x47, with the lines of group 0x48 drawn below it when offline; starts job kind 1 on no and returns 0 on yes |
+| `draw_list_entries_in_column` | Draws the lines of save screen text 0x48 ("saving writes over the scenario's save data") one under the other, 20 pixels apart, 80 pixels below the save ... |
+| `play_sound_table_entry` | Stops all sound and the three music streams, then plays what entry b of sound table a says: a bank 12 sound (kind 1), a stream (kind 3), or a voice (kinds 4 to ... |
+| `start_save_of_file_n` | Points the memory card job at extra file n of its save layout (entry n + 4): its path and size, and a bit in the job's mask for each of the other extra files |
+| `draw_fade_overlay` | Draws the full-screen fade (gLevelFade) in its colour, with its level (0.0 to 1.0) as the see-through amount, when it is up and not 0 |
+| `draw_brightness_overlay` | Draws the brightness option over the whole screen each frame: 0x80 draws nothing; above 0x80 adds white (strength level - 0x80), below it darkens with black ... |
+| `draw_screen_effects_f2` | Draws the frame's screen effects each frame: clears the screen to black once, draws the full-screen fade to black when not in a game (gOptions.inGame 0), then ... |
+| `draw_save_yes_no_choice` | Draws the save screen's yes/no line, the chosen answer in red: the line's start (D_00243830 when gOptions.unk3 is 2, else D_00243838), then YES, "/" and NO ... |
+| `load_next_timed_text` | Loads the next entry of a timed message list: its start and end frames, and up to two of its message texts (decoded from the list's strings) |
+| `TimedText_Update` | Runs the timed message list one frame: waits for the entry's start frame, shows its lines until its end frame, then loads the next one; an entry below 0 ends ... |
+| `card_confirm_msg37` | The save screen's question "quit without saving the main data?" (text 0x37, or 0x35 "quit the game without saving" in a game) |
+| `card_confirm_msg37_twin` | The same question as card_confirm_msg37, for another of the save screens' states (the same code) |
+| `card_confirm_msg38` | The save screen's question "quit without loading the main data?" (text 0x38) |
+| `card_confirm_msg38_twin` | The same question as card_confirm_msg38, for another of the save screens' states (the same code) |
+| `card_confirm_msg47_with_list` | The question "save your play so far?" (text 0x47), with text 0x48's warning below it when offline |
 
 ### [own4_f2.c](own4_f2.c)
 
@@ -191,6 +191,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `update_following_room_sound` | Keeps a bank 2 sound on its source: starts it at the source's position (or with none, and stops following), then every 5 frames sets its volume and pan again ... |
 | `request_bank0_event_sound` | Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the player's first counter is under 40 percent of the ... |
 | `load_npc_motion_table_if_allowed` | Loads the motion table of the character with this id (one of the ids listed in D_00247710, ended by -1) into the roster grid, from the file named after the id ... |
+| `count_text_cells` | Counts the cells a text takes on screen: a two-byte (Japanese) letter counts 2, a line break none, the two three-letter tags &lt;p> and &lt;c> (the strings at ... |
 | `count_text_cells_by_encoding` | The same count for the file's text encoding: with a UTF-8 font, glyphs the font has count 1 and others 2, a control character 2, the tags none; with any other ... |
 | `RoomSounds_EndAndClearF2` | File 2's RoomSounds_EndAndClear, for leaving the room: each of the four active slots whose sound does not loop plays its end sound (the next sound, id + 1) at ... |
 | `encode_profile_container` | Encodes a profile container in place (the decoder is Profile_DecodeInPlace): 16 random bytes, the header halfwords, then each halfword of the rest is added to ... |

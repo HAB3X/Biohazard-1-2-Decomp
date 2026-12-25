@@ -18,20 +18,23 @@ extern int sce_delete_sema(void);
 // src: SYPHON src/lib/func_0027D438.c sce_sync
 int sce_sync(int mode) {
     int r = 1;
+    /* No lock: no request is out. */
     if (g_sema_callrpc < 0) return -1;
     switch (mode) {
     case 0:
+        /* Wait at the lock until the answer is in, then delete the lock. */
         WaitSema(g_sema_callrpc);
         r = 0;
         sce_delete_sema();
         break;
     case 1:
+        /* Only look: a lock still shut answers 1 (not yet); an open one is passed and deleted. */
         if (PollSema(g_sema_callrpc) == -1) break;
         r = 0;
         sce_delete_sema();
         break;
     default:
-        return -0x65;
+        return -101;
     }
     return r;
 }

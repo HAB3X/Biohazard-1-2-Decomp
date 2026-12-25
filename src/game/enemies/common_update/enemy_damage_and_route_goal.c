@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > common update > enemy_damage_and_route_goal.c */
-/* What every enemy shares: taking damage, setting its target by id, and finding its way along a route or straight
- * to its target. */
+/* What every enemy shares: taking damage, setting its target from one number, finding its way along a route or
+   straight to its target, finding the door its route of rooms leads through, and starting its set's timer.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -25,10 +28,24 @@ void Zone_Trigger(f32 r, f32 *pos, Thing *t, s32 kind);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/common_update/enemy_hit_damage_f2.c. */
-/* Takes the hit's damage off the enemy's health unless it cannot die. Returns 1 when that kills an enemy this machine
-   runs (counted for the player who killed it; one another machine runs stays at 1 health), and 2 when its knock-down
-   counter reaches the limit given; 0 otherwise.
-   File 1 only. */
+/* Takes a hit's damage off the enemy's health.
+
+   When the game runs it: from each enemy type's hit answer.
+   In: t, the enemy; p, the player who hit it; lim, the knock-down count at which it falls over. Out: 1 when this hit
+   killed an enemy this machine runs (the kill is counted for the player); 2 when it is still alive and its knock-down
+   count has reached lim; else 0.
+
+   An enemy that cannot die (health 0x7FFF) loses nothing. When another machine runs the enemy, a hit that would kill
+   it leaves it at 1 health: the machine that runs it decides. Only the machine that runs it adds to its knock-down
+   count.
+
+   You see the enemy flinch, fall or die by what it answers.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in enemy_hit_damage_f2.c, which also tells the other players of the kill.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim) {
     s32 r = 0;
     s32 dead = 0;
@@ -59,8 +76,14 @@ s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim) {
     return r;
 }
 
-/* Makes a player or NPC the enemy's target from one id: bit 7 set is an NPC, otherwise a player.
-   File 1 only. */
+/* Makes a player or NPC the enemy's target from one number: with bit 7 (0x80) set it is NPC number (the rest, 0 to 9),
+   else player number (0 to 3).
+
+   Runs when a message or script names an enemy's target.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_SetTargetById(Thing *t, u8 who) {
     t->targetIndex = who & ~0x80;
     if (who & 0x80) {
@@ -73,10 +96,19 @@ void Enemy_SetTargetById(Thing *t, u8 who) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/common_update/enemy_route_goal_f2.c. */
-/* Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet
-   when restarting, else on to the next node once it is within 50 units of the one it walks to, and tells the other
-   players.
-   File 1 only. */
+/* Keeps an enemy walking along a route of the given group (any group when it is set to follow any).
+
+   When restarting it starts from the route point at its feet and picks the next one toward its goal. Otherwise, once
+   it is within 50 units of the point it walks to, it picks the next one. Each new point is sent to the other players
+   (message 0x38), except for an enemy a script moves.
+
+   Runs every frame an enemy walks a route; you see it walk from point to point. Distances are game units.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in enemy_route_goal_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
     s32 g;
     f32 dx;
@@ -107,11 +139,28 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
     }
 }
 
-/* Keeps the enemy on its way to its target. Restarting plans a route at once. After that, every fourth frame it checks
-   the line to the target: in sight, it walks straight at the target; blocked, it plans a route, and plans on each time
-   it is within 50 units of the point it walks to. File 1 tells the other players of a new route; in File 2 a wall
-   with flag 0x800 does not block type 45.
-   Both games. */
+/* Keeps an enemy on its way to its target: straight at it when it can see it, else along a route round what is in the
+   way.
+
+   When the game runs it: every frame an enemy chases.
+   In: t, the enemy; restart, 0 to plan afresh. Out: nothing (its goal point and route point change).
+
+   Steps:
+   - restart: plan a route at once, look again in 4 frames; File 1 sends the new point (message 0x38) unless a script
+     moves the enemy;
+   - every fourth frame: look along the line to the target, at 20 units up. It also sets off zones of kind 1 within
+     50 units of the point 55 units in front of it. When a wall blocks the line (or a zone says so), plan a route if it
+     was walking straight; when nothing blocks it, walk straight at the target;
+   - on a route: once within 50 units of the point it walks to, plan on.
+
+   You see the enemy come straight at you, or go round a wall. Distances are game units.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 sends each new route point to the other players; File 2 does not. In File 2 a wall with
+   flag 0x800 does not block type 45.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
     s32 hit;
     f32 from[3];
@@ -233,10 +282,17 @@ s32 Char_FindPosePlace(u8 id, DrawObjFull *o, Vec3 *out, s32 *frame, s32 flag);
 #pragma optimization_level 4
 #pragma optimize_for_size on
 
-/* When the enemy's route of rooms leads out of the room it is in, gives the door it takes, and the frame and place to
-   go through it from, and returns 1; 0 otherwise.
+/* Finds the door an enemy's route of rooms takes out of the room it is in.
+
+   In: o, the enemy. Out: 1 and the door, the animation frame and the place to go through it from, when the route leads
+   out of this room; else 0 (no route, the route not at this room, or the route staying here).
+
    Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s; the lower
-   level adds one instruction before the pose lookup. Both games.
+   level adds one instruction before the pose lookup.
+
+   Called when an enemy walking a route of rooms reaches its way out; you see it head for the door.
+   Name: worked out from what it does.
+
    Games: Both games.
    Versions: Japanese. */
 s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos) {
@@ -274,9 +330,14 @@ s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos)
 }
 #pragma pop
 
-/* Sets the timer of the enemy's set to one of eight values from the table of difficulty and enemy type, picked at
-   random.
-   Both games. */
+/* Sets the timer of the enemy's set to one of eight values, picked at random from the row for the difficulty and the
+   enemy type (gSetTimerByDifficulty).
+
+   Runs when an enemy set starts waiting; the timer decides when its enemies come back.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_StartSetTimerByDifficulty(Thing *t, u8 kind) {
     u8 r = random_number(1) & 7;
 

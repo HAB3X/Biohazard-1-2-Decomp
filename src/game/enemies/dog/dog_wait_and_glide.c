@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > dog > dog_wait_and_glide.c */
 /* Cerberus, the zombie dog (enemy type 2): waiting hidden for its enemy set (Dog_WaitOutDelayStep) and gliding to the
-   pose another machine sent (Dog_GlideToSentPose). */
+   pose another player's machine sent (Dog_GlideToSentPose).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,9 +23,20 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Dog_StartAction(Thing *t, s32 a, s32 b);
 void Dog_ChangeMotion(Thing *t, s32 id, f32 blend);
 
-/* A dog hidden until its enemy set calls it while this machine owns the room; after the number of seconds the set
-   gives it tells the others and enters action 5, step 3.
-   Both games. */
+/* Action 5, step 2: a hidden dog waits until its enemy set is let loose, then waits the set's start delay, then drops
+   in.
+
+   Pieces:
+     0  hide it
+     1  on the machine that runs the room: when the set is released, timer1 = the set's start delay, in seconds
+     2  when timer1 runs out: its hidden step is kept as 4 (step 3 plus 1), the other players are told (message 0x32)
+        and it drops in (action 5, step 3)
+   Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
+   Runs every frame of the step; you see nothing until the dog drops in. The delay is in seconds (60 frames each).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_WaitOutDelayStep(Thing *t) {
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
@@ -51,9 +65,22 @@ void Dog_WaitOutDelayStep(Thing *t) {
     }
 }
 
-/* Glides the dog over 20 frames to the pose another player sent, walking with motion 5 (8 when it is more than 200
-   away), then takes over the action and timers sent with it.
-   Both games. */
+/* Moves the dog smoothly to the place and pose another player's machine sent, then carries on with the action sent.
+
+   When the game runs it: online, when a dog this machine does not run must catch up. In: t, the dog. Out: nothing.
+
+   Pieces:
+     0  spread the move and the turn over 20 frames; walk (animation 5), or run (animation 8) when the sender said it
+        was running
+     1  each frame move and turn a share. On the last frame put it exactly where it was sent, and take the sent
+        action, step, piece, variant and timers
+   Each frame walls do not stop it, nothing can hit it and its animation does not move it.
+   Name: worked out from what it does.
+
+   How the games differ: File 2's running animation is 7.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_GlideToSentPose(Thing *t) {
 
     t->moveFlags = 5;

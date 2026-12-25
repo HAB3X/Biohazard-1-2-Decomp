@@ -202,19 +202,19 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flFCVGetValue2` | The channel's value at frame |
-| `flFCVGetValueLinear` | Float keys {value, frame}, linear |
-| `flFCVGetValueHermite` | Float keys {value, frame, in, out}, with tangents |
-| `flFCVGetValueComplex` | Float keys, each linear (0x10000) or with tangents (0x20000) |
-| `flFCVGetValueLinearShort` | 16-bit keys, linear |
-| `flFCVGetValueHermiteShort` | 16-bit keys, with tangents |
-| `flFCVGetValueComplexShort` | 16-bit keys, each linear (0x10000) or with tangents (0x20000) |
-| `flFCVSeekFcurveKeyLinear` | Finds the keys around frame: a the one at or before it, b the next (NULL when frame is on a or outside the keys) |
-| `flFCVSeekFcurveKeyHermite` | Finds the two float keys around a frame in a Hermite curve, starting the search from the last position |
-| `flFCVSeekFcurveKeyComplex` | Finds the two float keys around a frame in a complex curve, starting the search from the last position |
-| `flFCVSeekFcurveKeyLinearShort` | Finds the two 16-bit keys around a frame in a linear curve, starting the search from the last position |
-| `flFCVSeekFcurveKeyHermiteShort` | Finds the two 16-bit keys around a frame in a Hermite curve, starting the search from the last position |
-| `flFCVSeekFcurveKeyComplexShort` | Finds the two 16-bit keys around a frame in a complex curve, starting the search from the last position |
+| `flFCVGetValue2` | Gives a channel's value at a frame, by the channel's kind (0x21 to 0x23 float keys, 0x11 to 0x13 16-bit keys; 1 linear, 2 curved, 3 each key's own choice) |
+| `flFCVGetValueLinear` | A float channel's value at a frame, along straight lines between its keys {value, frame}; on or outside the keys, the nearest key's value |
+| `flFCVGetValueHermite` | A float channel's value at a frame, along curves between its keys {value, frame, in, out}: from the first key's out tangent to the next key's in tangent |
+| `flFCVGetValueComplex` | A float channel's value at a frame, each key choosing straight (0x10000) or curved (0x20000) to the next; any other type gives 0 |
+| `flFCVGetValueLinearShort` | As flFCVGetValueLinear, with 16-bit keys |
+| `flFCVGetValueHermiteShort` | As flFCVGetValueHermite, with 16-bit keys |
+| `flFCVGetValueComplexShort` | As flFCVGetValueComplex, with 16-bit keys |
+| `flFCVSeekFcurveKeyLinear` | Finds the keys around a frame in a float straight-line channel: a the key at or before it, b the next one (NULL when the frame is on a key, before the first or ... |
+| `flFCVSeekFcurveKeyHermite` | As flFCVSeekFcurveKeyLinear, for a float curved channel |
+| `flFCVSeekFcurveKeyComplex` | As flFCVSeekFcurveKeyLinear, for a float channel of mixed keys |
+| `flFCVSeekFcurveKeyLinearShort` | As flFCVSeekFcurveKeyLinear, for 16-bit keys |
+| `flFCVSeekFcurveKeyHermiteShort` | As flFCVSeekFcurveKeyLinear, for a 16-bit curved channel |
+| `flFCVSeekFcurveKeyComplexShort` | As flFCVSeekFcurveKeyLinear, for a 16-bit channel of mixed keys |
 
 ### [mesh_packets.c](mesh_packets.c)
 
@@ -302,30 +302,31 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `flCreateInitMotionSetHandle` | A skeleton (see chunk.c: hdr's word 2 points at it, word 3 is its size) copied to memory of its own: the handle |
-| `flCreateMotionSetHandle` | Copies a motion's data block into new memory and returns its handle |
-| `flReleaseInitMotionSetHandle` | Frees the memory block behind an initial motion set handle |
-| `flReleaseMotionSetHandle` | Frees the memory block behind a motion set handle |
-| `flSetSkinTransMatrixList` | Each bone's skinning matrix (its bind pose's inverse times its world matrix) into out, by its number, for the tree from root |
-| `flSetMatrixList` | The matrices a part uses (list: a count, then their numbers) into the scratchpad's area |
-| `get_skeleton_bone_count` | A skeleton handle's bone count |
-| `flCalcTransSI` | World matrices of the tree from b at scale 1, under parent |
-| `flCalcTransSISub` | Each bone's world matrix: its scale, the inverse of the parents' scale, its local translation, times its parent's |
-| `build_bone_run_maya` | The same into a run of bones |
-| `flGetHierarchy3` | build_bone_list for a run of bones |
-| `flGetHierarchy3_sub` | link_bone_list for a run of bones |
-| `build_bone_list_maya` | Set the skeleton's bones up in blocks |
-| `build_bone_list` | The bones from a skeleton handle: cleared, read from the skeleton, linked, and posed (mode 0 or 1) from the root |
-| `link_bone_list` | Link bone b (and, through it, its children and siblings) to its parent |
-| `flInitPostureHierarchySI` | Pose the tree from b at scale 1 (the two ways) |
-| `flInitPostureHierarchySISub` | The bind pose of the tree from b: each bone's matrix (scale from the parents' scales) times its parent's |
-| `flInitPostureHierarchyMAYA` | Sets up a bone tree's rest pose with unit scale, for skeletons in Maya format |
-| `flInitPostureHierarchyMAYASub` | The same with the local matrix only rotation and translation (the scale applied separately) |
-| `flGetMatrixWithoutScale` | Rotation (v[3..5]) and translation (v[6..8]) |
-| `flGetMatrixSI` | Scale (v[0..2] times s), rotation, then translation, the parents' scale taken back out |
-| `flGetMatrixMAYA` | The same without the parents' scale on this bone's own |
-| `flGetHierarchyData2` | Bone i of the skeleton: its ids, links and vectors |
-| `flGetFcurveValue` | Evaluates track at frame into cur (fixed-point tracks: angles to radians, the rest / 16) |
+| `flCreateInitMotionSetHandle` | Copies a model's skeleton (hdr's word 2 points at it; see chunk.c) into memory of its own and returns its handle (the number that names that memory) |
+| `flCreateMotionSetHandle` | Copies a motion's data block into memory of its own (whole 4-byte words) and returns its handle |
+| `flReleaseInitMotionSetHandle` | Frees the memory of a skeleton handle |
+| `flReleaseMotionSetHandle` | Frees the memory of a motion handle |
+| `flSetSkinTrans` | Works out each bone's skinning matrix for the tree from b and puts it in the scratchpad (a small, fast memory at 0x70000000), by bone number, where the drawing ... |
+| `flSetSkinTransMatrixList` |  |
+| `flSetMatrixList` | Copies the matrices one part of a model uses (list: how many, then their bone numbers) from mats into the scratchpad, one after the other, ready for drawing ... |
+| `get_skeleton_bone_count` | Gives how many bones a skeleton handle has (0 for no skeleton) |
+| `flCalcTransSI` | Works out the world matrices of the tree from b under parent, starting at scale 1 |
+| `flCalcTransSISub` | Works out one bone's world matrix and then its children's and siblings'. The bone's own scale, the parents' scale undone, its place, its turn, then its ... |
+| `build_bone_run_maya` | Sets up a run of bones from a Maya skeleton (flGetHierarchy3 with mode 1) |
+| `flGetHierarchy3` | Sets up a run of bones (one after the other in memory) from a skeleton handle: cleared, read from the skeleton, linked into a tree, and put in the bind pose ... |
+| `flGetHierarchy3_sub` | Links bone b to its parent, and through it its children and siblings, in a run of bones |
+| `build_bone_list_maya` | Sets up a Maya skeleton's bones held as a list of bone pointers (build_bone_list with mode 1) |
+| `build_bone_list` | As flGetHierarchy3, for bones held as a list of pointers: cleared, read from the skeleton, linked from bone 0, and put in the bind pose (mode 0 SI, 1 Maya) |
+| `link_bone_list` | Links bone b to its parent, and through it its children and siblings, for bones held as a list of pointers |
+| `flInitPostureHierarchySI` | Puts the tree from b in its bind pose the SI way, starting at scale 1 |
+| `flInitPostureHierarchySISub` | Puts one bone in its bind pose and notes that pose undone (pose), then its children and siblings |
+| `flInitPostureHierarchyMAYA` | Puts the tree from b in its bind pose the Maya way, starting at scale 1 |
+| `flInitPostureHierarchyMAYASub` | As flInitPostureHierarchySISub, but the bone's own matrix holds only its turn and place; its scale goes into the matrix passed to the children instead |
+| `flGetMatrixWithoutScale` | Builds a matrix from a bone's turn (v[3..5]) and place (v[6..8]), without its scale |
+| `flGetMatrixSI` | Builds a bone's matrix the SI way: its scale times the parents' scale, its turn, then the parents' scale undone with its place (v[6..8]) |
+| `flGetMatrixMAYA` | As flGetMatrixSI, but the bone's own scale is not multiplied by the parents'. Out: always 1 |
+| `flGetHierarchyData2` | Reads bone i of a skeleton file into b: its numbers, its links (first child, next sibling) and its scale, turn and place, as both its bind pose and its pose now |
+| `flGetFcurveValue` | Works out a bone's pose values at one frame of its motion track (an f-curve: a value that changes over time, kept as key points) |
 
 ### [thingdef.c](thingdef.c)
 

@@ -7,12 +7,14 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 extern void iSignalSema(void);
 
-/* Runs when the network settings driver has answered a request. Frees the lock the asker is waiting on.
+/* Runs when the network settings driver has answered a request. Frees the lock (a "semaphore": a gate the asking job
+   waits at) so the asker can go on. It runs inside an interruption, with other interruptions held off.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D2D0.c sce_cbfunc
 void sce_cbfunc(void) {
     iSignalSema();
+    /* Let every memory write finish ("sync"), then let interruptions in again ("ei", enable interruptions). */
     __asm__ __volatile__("sync");
     __asm__ __volatile__("ei");
 }

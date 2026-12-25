@@ -8,7 +8,9 @@
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_draw.c, whose BrowserDlg_DrawMsgBox, _DrawYesNo,
    _DrawOk and _DrawPortalTop have the same shape. File 1 centres some texts by the length of another text of the table;
-   File 2 measures the text it draws. Page_TileImage, which tiles a page picture, sits here too, as in the game. */
+   File 2 measures the text it draws. Page_TileImage, which tiles a page picture, sits here too, as in the game.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
@@ -24,11 +26,16 @@
 #define OK_MEASURED_LABEL 1
 #endif
 
-/* The message box of the network save and of the kept login: it asks (dialog kind 4 or 6 in BDLG_MODE_CHOICE, with
-   the chosen line lit), then shows the result or the error (BDLG_MODE_SAVE_LOGIN): a line of string table 5, or a
-   whole message page for the errors that have one. Kind 5 asks yes or no. gDlgQuestion remembers which question kind 4
-   asked last. An error kind it does not know draws nothing.
-   File 1 JP/US + File 2 only. */
+/* Draws the message box of the network save and of the kept login. Runs every frame while that box is up (DlgBox_Draw).
+   It first asks (dialog kind 4 or 6 in BDLG_MODE_CHOICE, with the chosen line lit), then shows the result or the error
+   (BDLG_MODE_SAVE_LOGIN): a line of string table 5, or a whole message page for the errors that have one. Kind 5 asks
+   yes or no. gDlgQuestion remembers which question was asked last. An error kind it does not know draws nothing. Places
+   are in pixels; text lines are 20 pixels apart. Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 2's texts are lists of lines, drawn centred; File 1 draws one text line.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00728EF0
 void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
     s8 msg;
@@ -36,6 +43,8 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
     s32 highlight = 0;
     s8 useMsgPage = 0;
 
+    /* Choose the text (msg), whether a line is lit, and which row the lit line starts at, by the box's kind and
+       step. */
     switch (gBrowserWork->dlgBoxKind) {
     case BDLG_KIND_YES_NO:
         msg = 3;
@@ -43,6 +52,8 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
         row = 10;
         break;
     case BDLG_KIND_MESSAGE:
+        /* The kept-login question: while asking, text 0; after the save, by the result (errorKind): message page 29 for
+           a success, others for the errors. */
         switch (gBrowserSub->dlgMode) {
         case BDLG_MODE_CHOICE:
             msg = 0;
@@ -133,6 +144,7 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
         }
         break;
     case BDLG_KIND_CLEAR_LOGIN:
+        /* Clearing the kept login: text 4 while asking; message page 29 after a success. */
         switch (gBrowserSub->dlgMode) {
         case BDLG_MODE_CHOICE:
             msg = 4;
@@ -162,11 +174,13 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
     default:
         return;
     }
+    /* The window (40 pixels taller at the top), then the lit line (green, partly see-through) on the cursor's row. */
     drawDialogMenu(dlgObj->x, dlgObj->y - 40.0f, dlgObj->x + dlgObj->w, dlgObj->y + dlgObj->h);
     if (highlight != 0) {
         Draw_RectClipped(0x6000FF00, 90.0f + dlgObj->x, dlgObj->y + (f32)((row + gBrowserSub->dlgCursor - 2) * 20),
                          10.0f + (420.0f + dlgObj->x), dlgObj->y + (f32)((row + gBrowserSub->dlgCursor - 1) * 20));
     }
+    /* One text, or a whole message page. */
     if (!useMsgPage) {
 #ifdef VERSION_F2
         /* File 2's message texts are lists of lines */
@@ -186,8 +200,15 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
     }
 }
 
-/* The yes/no box of the registration: its question (text 0) and the two buttons, Yes and No (texts 1 and 2).
-   File 1 JP/US + File 2 only. */
+/* Draws the registration's yes/no box: its question (text 0 of string table 7) and the two buttons, Yes and No (texts 1
+   and 2), 84 by 32 pixels each, with the chosen one lit. Runs every frame while it is up. Name: from Monster Hunter 2's
+   decomp. Texts are centred by their length at 10 pixels a byte.
+
+   How the games differ: File 1 draws the chosen button lit or dark as the box's glow pulses; File 2 draws it only while
+   the glow rises, so it blinks.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BrowserDlg_DrawYesNo(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -226,8 +247,14 @@ void BrowserDlg_DrawYesNo(BrowserObj *dlgObj) {
 #endif
 }
 
-/* The one-button box of the registration: its text (3) and the OK button (4).
-   File 1 JP/US + File 2 only. */
+/* Draws the registration's one-button box: its text (text 3 of string table 7) and the OK button (text 4). Runs every
+   frame while it is up. Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 1 lights the button by the glow and centres the two texts by the lengths of texts 0 and 1
+   (the @bug at the top); File 2 blinks it and measures the texts it draws.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BrowserDlg_DrawOk(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -261,9 +288,13 @@ void BrowserDlg_DrawOk(BrowserObj *dlgObj) {
 #endif
 }
 
-/* A yes/no box of the registration that asks text 5 (dialog kind 9) or text 6 (kind 10), with the buttons of texts 1
-   and 2.
-   File 1 JP/US + File 2 only. */
+/* Draws a yes/no box of the registration that asks text 5 (dialog kind 9) or text 6 (kind 10) of string table 7, with
+   the buttons of texts 1 and 2. Runs every frame while it is up. Name: worked out from what it does.
+
+   How the games differ: as BrowserDlg_DrawYesNo (File 1 lights the button by the glow, File 2 blinks it).
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BrowserDlg_DrawQuestion(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -309,9 +340,14 @@ void BrowserDlg_DrawQuestion(BrowserObj *dlgObj) {
 }
 
 #ifdef VERSION_F2
-/* The leave dialog. On the portal's top page, after the browser has ended its session without a network error, it asks
-   with two buttons (texts 2 to 4); otherwise it is File 1's box with one button.
-   File 2 only. */
+/* Draws the leave dialog. Runs every frame while it is up. On the portal's top page, after the browser has ended its
+   session for a reason other than a network error, it asks with two buttons (texts 2 to 4 of string table 8); otherwise
+   it shows the leaving text with one button, as File 1's. Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 1's copy (below) has only the one-button box.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
     s16 buttonX;
     f32 textX;
@@ -356,9 +392,14 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
     }
 }
 #else
-/* The leave dialog: the leaving text (kind 8, text 0) and one button (text 1).
-   @bug: the button's label is centred by the length of registration text 1, not of its own text.
-   File 1 JP/US only. */
+/* Draws the leave dialog: the leaving text (text 0 of string table 8) and one button (text 1). Runs every frame while
+   it is up. Name: from Monster Hunter 2's decomp. @bug: the button's label is centred by the length of registration
+   text 1 (table 7), not of its own text.
+
+   How the games differ: File 2's copy (above) can also ask with two buttons.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
     s16 buttonX;
     u32 color;
@@ -390,10 +431,13 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
 #define TEX_H(n) ((f32)(u32)gBrowserWork->texHeight[n])
 /* match: Page_TileImage compiles to the game's code only at the compiler's optimization level 4 */
 #pragma optimization_level 4
-/* Tiles the page texture in slot texSlot over the object's rectangle, from its top left corner, row by row; the tiles
-   of the last column and row are cut to the rectangle. Each tile reads one texel more than it draws, at its right and
-   bottom edges. It stops after 512 tiles. Page_DrawObjBack draws a table's or cell's background image with it.
-   File 1 JP/US + File 2 only. */
+/* Tiles a page picture (texture slot texSlot) over a page object's rectangle, from its top left corner, row by row, as
+   the background of a table or cell (Page_DrawObjBack). Runs every frame such a page is drawn. The tiles of the last
+   column and row are cut to the rectangle; each tile reads one texel (picture dot) more than it draws, at its right and
+   bottom edges. Places are in pixels. Name: from Monster Hunter 2's decomp. @bug: the count that should stop it after
+   512 tiles is a byte (0 to 255), so the test never passes and there is no limit.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072A0E0
 void Page_TileImage(BrowserObj *pageObj, u8 texSlot) {
     f32 overhang;
@@ -410,6 +454,7 @@ void Page_TileImage(BrowserObj *pageObj, u8 texSlot) {
     tileCount = 0;
     cutBottom = 0.0f;
     y = pageObj->y - gBrowserState->y;
+    /* Each row: how far its tiles pass the rectangle's bottom. */
     for (;;) {
         overhang = (y + TEX_H(texSlot)) - (pageObj->h + (pageObj->y - gBrowserState->y));
         if (overhang > 0.0f) {
@@ -419,6 +464,7 @@ void Page_TileImage(BrowserObj *pageObj, u8 texSlot) {
             }
         }
         cutRight = 0.0f;
+        /* Each tile of the row: how far it passes the right edge; cut it to fit, and draw. */
         x = pageObj->x - gBrowserState->x;
         for (;;) {
             overhang = (x + TEX_W(texSlot)) - (pageObj->w + (pageObj->x - gBrowserState->x));

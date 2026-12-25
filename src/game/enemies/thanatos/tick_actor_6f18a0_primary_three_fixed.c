@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > tick_actor_6f18a0_primary_three_fixed.c */
-/* GAME.BIN: the start of an enemy set's route through the rooms, and steps of several enemies. */
+/* GAME.BIN: the start of an enemy set's route through the rooms, and steps of several enemies.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,7 +19,9 @@ void Thanatos_ChooseNext(Thing *t);
 
 /* Plays motion 0x10 (turning the actor around when one motion had passed frame 40), then moves it on at the motion's
    event bit 0x40.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_FlinchMotion10(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     switch (t->act[2]) {

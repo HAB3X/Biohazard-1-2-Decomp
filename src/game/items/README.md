@@ -51,7 +51,7 @@ Drafts that do not match the game yet: `func_0061FFC0`.
 
 | Function | What it does |
 |---|---|
-| `func_00682750` | Loads the data file of weapon w for one player, into that player's 0x800-byte area |
+| `func_00682750` | Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd) for player kind, into that player's 0x800-byte area (D_00713FC0) |
 
 Drafts that do not match the game yet: `Item_StepWeaponParts`.
 

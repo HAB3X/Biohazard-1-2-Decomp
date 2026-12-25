@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > player > push and scripted > push_and_scripted_play_to_end_f2.c */
-/* Plays a set motion to its end, then goes on to action 2, step 0x10 (File 2). */
+/* File 2's two steps that play one set animation to its end and then hand the character to action 2.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "object.h"
 #include "alpha_hunter_actions.h"
@@ -11,9 +14,12 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Plays the motion D_0071E010 to its end and goes on to action 2, substate 0x10; from step 5 it goes to substate 0xF as
-   soon as frame 40 is past. Counts the action in D_00389660 for our own character.
-   File 2 only. */
+/* Plays the animation D_0071E010 to its end, then goes on to action 2, step 0x10; from piece 5 it goes to step 0xF as
+   soon as the animation is past frame 40. For this machine's own character the action is counted in D_00389660.
+   Runs once a frame while the character is in this step (File 2's step table in game_ptr_tables_f2.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0060D7E0(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -74,9 +80,12 @@ void func_0060D7E0(DrawObjFull *o) {
     }
 }
 
-/* Plays the motion D_0071E088 to its end and goes on to action 2, substate 0x14; from step 5 it goes to substate 0x13
-   as soon as frame 40 is past. Counts the action in D_00389660 for our own character.
-   File 2 only. */
+/* Plays the animation D_0071E088 to its end, then goes on to action 2, step 0x14; from piece 5 it goes to step 0x13
+   as soon as the animation is past frame 40. For this machine's own character the action is counted in D_00389660.
+   Runs once a frame while the character is in this step (File 2's step table in game_ptr_tables_f2.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0060E340(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {

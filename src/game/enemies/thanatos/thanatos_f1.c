@@ -1,14 +1,20 @@
 /* FILE 1 ONLY | game > enemies > thanatos > thanatos_f1.c */
 /* Thanatos Tyrant (type 43).
- *
- * t->act[0] is its action, t->act[1] the step of that action and t->act[2] the sub-step, where in the step it is (0xFF:
- * start, and tell the others). The functions of its actions are in D_00707AB0, in order: Thanatos_SetUp (setting up),
- * Thanatos_Roam (walking its route), Thanatos_Attack, Thanatos_Hurt (hurt), Thanatos_SlideToSavedSpot (sliding to
- * a
- * saved place), Thanatos_Wait (waiting), Thanatos_Chase, Thanatos_RunTargetAction, Thanatos_GoToNextRoom (heading for
- * the next
- * room),
- * Thanatos_ComeIntoRoom (coming into a room) and Thanatos_Hidden (hidden). */
+
+   t->act[0] is its action, t->act[1] the step of that action and t->act[2] the piece, where in the step it is (0xFF:
+   start, and tell the others). The functions of its actions are in D_00707AB0, in order: Thanatos_SetUp (setting up),
+   Thanatos_Roam (walking its route), Thanatos_Attack, Thanatos_Hurt (hurt), Thanatos_SlideToSavedSpot (sliding to
+   a
+   saved place), Thanatos_Wait (waiting), Thanatos_Chase, Thanatos_RunTargetAction, Thanatos_GoToNextRoom (heading for
+   the next
+   room),
+   Thanatos_ComeIntoRoom (coming into a room) and Thanatos_Hidden (hidden).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -58,19 +64,25 @@ void Camera_AskForKind5View(f32 a, s32 b, s32 c, s16 d);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the divisor is read first.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
     return v;
 }
 
 /* Action 0, setting up: runs the function of its current step.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_SetUp(Thing *t) {
     D_0023B298[t->act[1]](t);
 }
 
 /* Action 10: hides it and takes it out of play.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_Hidden(Thing *t) {
     t->visible = 0; /* not drawn */
     t->moveFlags = 0xF;
@@ -78,7 +90,9 @@ void Thanatos_Hidden(Thing *t) {
 }
 
 /* Action 1, walking its route: runs the function of its current step.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_Roam(Thing *t) {
     jtbl_00707AE0[t->act[1]](t);
 }
@@ -86,8 +100,10 @@ void Thanatos_Roam(Thing *t) {
 /* Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100.
    Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when
    Thanatos_ShouldLeaveForTarget
-   says so. Sub-steps 2 and 3 turn it half round when the first node is behind it.
-   File 1 only. */
+   says so. Pieces 2 and 3 turn it half round when the first node is behind it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_WanderStep(Thing *t) {
     GoalView *g = (GoalView *)t;
     f32 speed;
@@ -209,7 +225,9 @@ void Thanatos_WanderStep(Thing *t) {
 
 /* Whether attack kind (1 to 3) still reaches its target: returns kind, or 0 when the target is further than 300, 150 or
    200. An enemy that doesn't know the target well (under 250) always gets kind back.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 filter_kind_by_distance(Thing *t, s32 kind) {
     if (t->interest[0][t->targetIndex] < 250) {
         return kind;
@@ -235,13 +253,17 @@ s32 filter_kind_by_distance(Thing *t, s32 kind) {
 }
 
 /* Action 8, heading for the next room: runs the function of its current step.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_GoToNextRoom(Thing *t) {
     D_0023B2A0[t->act[1]](t);
 }
 
 /* Action 9, coming into a room: takes it out of play and runs the function of its current step.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_ComeIntoRoom(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -251,7 +273,9 @@ void Thanatos_ComeIntoRoom(Thing *t) {
 
 /* Puts it where it comes into the room: in rooms 0x51, 0x53, 0x56 and 0x5B at a fixed place and heading, returning 1 in
    0x53 and 0x5B while event flag 0x3E or 0x6C is not set yet, else 0; in any other room at door id, returning 2.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
     switch (t->room) {
     case 0x51:
@@ -298,10 +322,12 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
     }
 }
 
-/* Action 9, step 1: comes into room 0x53 or 0x5B. From frame 26 of the motion it sets the room's event flag (0x3E or
+/* Action 9, step 1: comes into room 0x53 or 91. From frame 26 of the motion it sets the room's event flag (0x3E or
    0x6C) and shakes the camera; after the motion and two seconds more it picks its next action, having forgotten
    everyone.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_BurstIntoRoom(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -340,7 +366,9 @@ void Thanatos_BurstIntoRoom(Thing *t) {
 
 /* Between frames 240 and 770 of the motion D_0070950A[0], turns it a quarter turn and clears the turn of bone 1.
    It takes the five arguments its caller passes (Thanatos_SetMotion) and reads only t.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void turn_yaw_quarter_in_frame_window(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     if (D_0070950A[0] == (u16)t->layers[0].motion) {
         if (!(t->layers[0].frame < 240.0f) && t->layers[0].frame <= 770.0f) {
@@ -352,7 +380,9 @@ void turn_yaw_quarter_in_frame_window(Thing *t, s32 motion, u8 set, f32 start, f
 }
 
 /* Online, tells the others about this frame's event (unkC36).
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void forward_actor_6f18a0_one(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
         Enemy_SendChangedMessage(t, t->tellOthers);
@@ -361,7 +391,9 @@ void forward_actor_6f18a0_one(Thing *t) {
 
 /* When another player's console runs this enemy, makes it wait (action 5) for a random time and returns 1; else returns
    0.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Thanatos_WaitIfNotRoomOwner(Thing *t) {
     if (!(Enemy_IsRunByThisMachine(t) & 0xFF)) {
         t->act[0] = THANATOS_ACT_WAIT;
@@ -376,7 +408,8 @@ s32 Thanatos_WaitIfNotRoomOwner(Thing *t) {
 }
 
 /* Whether bit 0x40 of byte 0x143 is set.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 func_006C4DA0(Thing *t) {
     return (t->hitFlags & 0x40) != 0;
 }
@@ -385,6 +418,7 @@ s32 func_006C4DA0(Thing *t) {
    File 1 only. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: both arms test the same
    actions, as the original has two copies.
+   Name: from a community label, not checked against the game.
    Games: File 1 only.
    Versions: Japanese. */
 s32 test_actor_6f18a0_target_class_is_one(Thing *t) {
@@ -413,7 +447,9 @@ s32 test_actor_6f18a0_target_class_is_one(Thing *t) {
 
 /* Action 4: slides to a saved place over 20 frames (position and heading in equal parts), walking when it is near and
    in motion 4 when it is far, then goes back to the saved action, step and timers.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_SlideToSavedSpot(Thing *t) {
     u8 step;
     s16 n;
@@ -474,6 +510,7 @@ s32 Enemy_IsSetInOtherRoom(Thing *t);
    File 1 only. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the action tests are
    switches, with the cases in the original's compare order.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Thanatos_Update(Thing *t) {

@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > scissortail > route_walk.c */
-/* Scissortail (type 36): walking along its route. */
+/* Scissortail (type 36): walking along its route.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "scissortail.h"
 
@@ -14,7 +20,9 @@ void func_0062FA30(Thing *t);
 
 /* Walks along the scissortail's route in motion 8, steering toward the next route node or switching to step 3 on a wall
    when routes are absent, until its timer expires or it spots a target.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_WalkRoute(Thing *t) {
     switch (t->act[2]) {
     case 0:

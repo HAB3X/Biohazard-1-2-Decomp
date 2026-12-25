@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > gamma hunter > grab_attack_steps.c */
-/* Gamma hunter (type 23): its two grab attacks (action 2, steps 3 and 5). */
+/* Gamma hunter (type 23): its two grab attacks (action 2, steps 3 and 5).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -32,7 +38,9 @@ s32 Enemy_TakeCachedTarget(Thing *t);
 /* Action 2, step 3: reaches for its target with one attack motion and its sound; when the motion ends it goes back
    to idling, and when the target answers the grab it takes the target and goes to action 2, step 4. File 2 also
    sets enemy flag 0x2000 when it takes the target.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_GrabAttackStep(Thing *o) {
     if (o->target != NULL) {
         o->noFloor = 1; /* it is not put on the floor */
@@ -66,7 +74,8 @@ void GammaHunter_GrabAttackStep(Thing *o) {
 #ifdef VERSION_F2
 /* Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17.
    File 2 also sets status bit 0x2000.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 2, step 4 standing swallow)
 void GammaHunter_GrabSwallowFront(Thing *t) {
     Thing *target = t->target;
@@ -126,7 +135,9 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
 /* Action 2, step 5: the same grab as step 3 with another motion and sound; when the target answers it takes the
    target and goes to action 2, step 6. File 2 also sets enemy
    flag 0x2000 when it takes the target.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_GrabAttackOtherStep(Thing *o) {
     if (o->target != NULL) {
         o->noFloor = 1; /* it is not put on the floor */
@@ -160,7 +171,8 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
 #ifdef VERSION_F2
 /* Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C.
    File 2 also sets status bit 0x2000.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 2, step 6 leaping swallow)
 void GammaHunter_GrabSwallowJump(Thing *t) {
     Thing *target = t->target;

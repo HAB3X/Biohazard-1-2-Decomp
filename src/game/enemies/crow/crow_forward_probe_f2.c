@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > enemies > crow > crow_forward_probe_f2.c */
-/* File 2 code that has no folder of its own yet: the crow's forward probe against the room. */
+/* File 2 code that has no folder of its own yet: the crow's forward probe against the room.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "object.h"
 #include "vu0.h"
 #include "enemy_ai.h"
@@ -8,7 +11,9 @@
 
 /* Casts a segment of the given length forward from the crow, turned by its pitch and by its heading plus an offset,
    against the room. On a hit it returns 1 with the hit point and the surface's normal.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Crow_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 length) {
     s32 kind;
     f32 point[3];

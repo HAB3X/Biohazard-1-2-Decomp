@@ -10,8 +10,9 @@ extern int GetMemorySize(void);
 extern int _InitTLB(void);
 extern long long InitTLB32MB(void);
 
-/* Sets up the processor's memory map at start-up. An ordinary console has 32 MB of memory and gets the map made for
-   it; any other size gets the general one. The symbol lists know it by Sony's name, InitTLB. Out: the set-up routine's
+/* Sets up the processor's memory map (its "TLB", the table that tells the processor where each part of the program's
+   memory really is) at start-up. An ordinary console has 32 MB of memory (0x02000000 bytes) and gets the map made
+   for it; any other size, such as a developer's console with more, gets the general one. Out: the chosen set-up's
    result.
    Games: Both games.
    Versions: Japanese. */

@@ -85,7 +85,8 @@ char *get_message_table_entry_text(u16 id);
 
 /* Draws the results screen: as File 1's draw_single_item_list_page, with the share's line by language, boxes under the
    facts for chapters 6-11 and the chapter's two captions.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_single_item_list_page_f2(void) {
     s32 i;
     s32 place;
@@ -194,10 +195,11 @@ void draw_single_item_list_page_f2(void) {
 /* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
 #pragma push
 #pragma optimization_level 4
-/* Runs one frame of the results screen after a game (File 2's run_results_screen; the render callback
-   ResultsScreen_Draw draws it). By the state in the work gSglText: set up, the stats and item pages, each note
-   found, the close. Returns 1 when the screen is done.
-   File 2 only. */
+/* Runs one frame of the results screen after an offline game (File 2's run_results_screen; the drawing function
+   ResultsScreen_Draw draws it each frame). Returns 1 when the screen is done, else 0. States (gSglText->state): 0 set
+   up, 1 the stats page and the item list, 2 each new note found, 3 close.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 run_results_screen_f2(void) {
     s32 i;
     s32 n;
@@ -209,6 +211,8 @@ s32 run_results_screen_f2(void) {
     gSglText->repeat = gMenuPadRepeat[0];
     switch (gSglText->state) {
     case 0:
+        /* State 0: the chapter, the items found (from the score records' bits), the play time as hours, minutes and
+           seconds (at most 999 hours), and the notes found; then the screen starts drawing. */
         i = func_34E4B0(gOptions.scenario);
         if (i == -1) {
             i = 0;
@@ -261,11 +265,13 @@ s32 run_results_screen_f2(void) {
         register_unique_render_callback_up(ResultsScreen_Draw);
         break;
     case 1:
+        /* State 1: the pages, after a short wait. */
         if (gSglText->wait > 0) {
             gSglText->wait--;
         }
         switch (gSglText->sub) {
         case 0:
+            /* The confirm button leaves the pages: to the first note found, or to the close when there is none. */
             if (gSglText->wait <= 0 && gSglText->pressed == 0x20) {
                 request_bank_twelve_sound_by_event(3);
                 if (gSglText->nfound == 0) {
@@ -282,6 +288,8 @@ s32 run_results_screen_f2(void) {
                 gSglText->timer = 10;
                 configure_stream_channel_level_ramp(0, 0, 10);
             } else {
+                /* Else button 0x200 turns between the stats page (step 0) and the item list (step 1); on the list, up
+                   and down move it a line. */
                 switch (gSglText->step) {
                 case 0:
                     if (gSglText->pressed == 0x200) {
@@ -307,6 +315,7 @@ s32 run_results_screen_f2(void) {
             }
             break;
         case 1:
+            /* After the fade, on to the notes. */
             if (--gSglText->timer <= 0) {
                 gSglText->state++;
                 gSglText->step = 0;
@@ -315,6 +324,8 @@ s32 run_results_screen_f2(void) {
         }
         break;
     case 2:
+        /* State 2: each note in turn: a sound as it opens, the confirm button closes it, then the next; after the last,
+           the close. */
         switch (gSglText->step) {
         case 0:
             if (--gSglText->timer <= 0) {
@@ -357,6 +368,7 @@ s32 run_results_screen_f2(void) {
         break;
     case 3:
         if (--gSglText->timer == 0) {
+            /* State 3: after 10 frames, stop drawing, free the pictures, done. */
             unregister_render_callback(ResultsScreen_Draw);
             release_assets_by_key_range(0x2600, 5);
             gSglText = NULL;

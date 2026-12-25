@@ -8,15 +8,16 @@
 #include "http/m2c.h"
 M2C_UNK sceNetcnfifInit();
 M2C_UNK sce_call_rpc(M2C_UNK *, M2C_UNK *, M2C_UNK);
-extern char D_006B9780[];
-extern char buf[];
+#include "sdk/libnetcnfif.h"
+extern char D_006B9780[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
-/* Tells the network settings driver to let go of the memory it was given to work in.
+/* Tells the network settings driver to let go of the memory it was given to work in (sceNetcnfifAllocWorkarea).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/func_002DA938.c func_002DA938
 void sceNetcnfifFreeWorkarea(void) {
     sceNetcnfifInit();
-    sce_call_rpc(((void *)D_006B9780), ((void *)buf), 0x66);
+    sce_call_rpc(((void *)D_006B9780), ((void *)buf), NETCNFIF_REQ_FREE_WORKAREA);
 }

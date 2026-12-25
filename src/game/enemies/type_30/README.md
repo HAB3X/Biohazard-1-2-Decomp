@@ -15,7 +15,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy30_RunMoveAction` | Action 1, moving: what enemy type 30 does each frame while it moves about |
 | `Enemy30_Idle` | Action 1, step 1: the enemy idles (animation 0) for a number of loops, then does something else at random |
 | `Enemy30_IdleTwoPart` | Action 1, step 2: the enemy idles another way (animation 1) for a number of loops, then plays animation 2 and does something else at random |
-| `Enemy30_ApproachStep` | Action 1, step 5: the enemy walks (animation 3) towards its target, turning as it goes, until its wait runs out or it is within 150 units |
+| `Enemy30_ApproachStep` | Action 1, step 5: the enemy walks (animation 3) towards its target, turning as it goes, until its wait runs out or it is within 150 game units |
 | `Enemy30_TurnToTargetStep` | Action 1, step 7: the enemy turns (animation 3) until it faces its target, within 0x800 (about 11 degrees) either side, or its wait runs out |
 | `Enemy30_Attack` | Action 2, attacking: shows the enemy at full height as a step starts and runs the current attack step |
 | `Enemy30_RunHurtAction` | Action 3, hurt: marks its enemy set as hurt (bit 0x10 of `dead`), shows the enemy at full height as a step starts, and runs the current hurt step |
@@ -46,7 +46,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy30_ChaseTurn` | Action 1, step 6: the enemy runs at its target (animation 4), weaving from side to side as it goes, until its wait runs out or it is within 150 units |
+| `Enemy30_ChaseTurn` | Action 1, step 6: the enemy runs at its target (animation 4), weaving from side to side as it goes, until its wait runs out or it is within 150 game units |
 | `Enemy30_StandAndWait` | Action 1, step 4: the enemy stands (animation 0) until its wait runs out, then chooses again |
 | `Enemy30_Roam` | Action 1, step 3: the enemy roams (animation 3), weaving round a random direction, until its wait runs out; then it does something else at random |
 

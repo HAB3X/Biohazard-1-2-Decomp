@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > items > room items > room_items_f2.c */
-/* Items lying in the room: setting them up, placing and drawing them. */
+/* File 2's own item functions: drawing an item with the lights near it, starting item objects (at once or after a
+   wait), changing an item object's model, and clearing every item table when a scenario starts.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "scene.h"
 #include "effect.h"
@@ -48,8 +52,14 @@ extern u8 gItemTypeById[];
 extern ItemValue gItemTypeProps[];
 extern u8 D_491146[];
 
-/* Draws a queued effect with the lighting it needs: a white copy of the first light, or the lights nearest it.
-   File 2 only. */
+/* Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it. A carried
+   item (flag 0x20000) uses the normal scene light plus those two; an item with flag 0x1000 is lit by a white copy of
+   the first scene light pointed along its D_006D5C00 direction.
+   Runs once a frame for each such item, when the queue is drawn.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomItem_DrawLit(RenderQueueEntry *q) {
     Light l;
     RenderEffect *e;
@@ -81,9 +91,14 @@ void RoomItem_DrawLit(RenderQueueEntry *q) {
     }
 }
 
-/* Makes the thing of an item that starts later: model id, update activate_delayed_item_at_zero, its animation at
-   `frame` (half of it at 30 frames a second), and x for func_005B1910. Returns NULL when there is no thing free.
-   File 2 only. */
+/* Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down).
+   In: frame, the wait in frames at 60 frames a second (halved when the game runs at 30); x, passed on to
+   func_005B1910.
+   Out: the object, NULL when none is free.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
     ItemObj *o;
 
@@ -115,9 +130,14 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
     return o;
 }
 
-/* Makes the thing of an item in a room: model id, update ItemActor_WaitToShow, its animation at `frame` (half of it
-   at 30 frames a second), and x for func_005B1910. Returns NULL when there is no thing free.
-   File 2 only. */
+/* Starts the object of an item lying in the room for model id, hidden until its wait ends (ItemActor_WaitToShow).
+   In: frame, the wait in frames at 60 frames a second (halved when the game runs at 30); x, passed on to
+   func_005B1910.
+   Out: the object, NULL when none is free.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     ItemObj *o;
 
@@ -149,9 +169,14 @@ ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     return o;
 }
 
-/* Points an item's thing at an item id: its update function, and its model's block set (File 1 finds the model's
-   root and copies its bone matrices instead).
-   File 2 only. */
+/* Changes the model an item object shows to model id: its update (by the item row's kind, D_006D5C30) and its model's
+   parts (RoomModel_LoadBlockSet). With no such model the object is marked as having none.
+
+   How the games differ: File 1 finds the model in the room's model list and copies its bones instead.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void rebind_room_item_to_id(ItemObj *o, u16 id) {
     if (o != NULL) {
         o->id = id;
@@ -164,9 +189,13 @@ void rebind_room_item_to_id(ItemObj *o, u16 id) {
     }
 }
 
-/* Clears the room's item tables for a new scene: the items, the item type and combination tables, the 0x81 default
-   values (0x32 each), and the fact words; then marks the last-picked id (0x491190) as none.
-   File 2 only. */
+/* Empties every item table as a scenario starts (Item_ReloadRoom): the 256 item slots (0x3C00 bytes, 60 each), the
+   combinations, the item rows, the item-by-id index (0xFF: none), the 129 item screen display rows (model size 50 and
+   no turns), and the four counted-use words; no item is counted (0xFFFF).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomItems_ClearAll(void) {
     s32 i;
 
@@ -191,7 +220,9 @@ void RoomItems_ClearAll(void) {
     gWorldState.countedItem = 0xFFFF;
 }
 
-/* Empty function.
-   File 2 only. */
+/* An empty function: does nothing.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00566D90(void) {
 }

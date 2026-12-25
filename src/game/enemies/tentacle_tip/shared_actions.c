@@ -4,6 +4,9 @@
 
    How the games differ: where File 2 differs, #ifdef VERSION_F2 marks it.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
@@ -221,7 +224,8 @@ void TentacleTip_ClingAndBite(Thing *t) {
     }
 }
 
-/* Action 4, step 2: the tentacle tip, killed, is thrown. It flies (animation 0xC) at 10 units a frame along the line
+/* Action 4, step 2: the tentacle tip, killed, is thrown. It flies (animation 0xC) at 10 game units a frame along the
+   line
    between it and the one who killed it (partner), lands, then splashes (animation 0xD, three effects and sound 0xC) and
    fades out (step 3).
 
@@ -305,6 +309,7 @@ extern s8 gCharacterCount;                   /* how many players */
 
    When the game runs it: when the tentacle tip looks for a target. In: t, the tentacle tip.
    Out: 1 when it found a player, 0 when not.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -337,10 +342,12 @@ u8 TentacleTip_PickNearestPlayer(Thing *t) {
     return found;
 }
 
-/* Action 5, steps 7 and 9: the tentacle tip drops into the room (animation 0xF) from 14.8 units above the floor, lands
+/* Action 5, steps 7 and 9: the tentacle tip drops into the room (animation 0xF) from 14.8 game units above the floor,
+   lands
    (animation 0x10) and starts to idle. It comes back with full health.
 
    When the game runs it: once a frame in those steps. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 2 also tells the other machines (message 8) and stands it up.
 
@@ -414,6 +421,9 @@ void TentacleTip_DropAndEnterRoom(Thing *t) {
 
    When the game runs it: when the leap touches a player. In: t, the tentacle tip. Out: 1 when it found a point
    (attachPlayer and attachNode are set), 0 when not.
+
+
+   How the games differ: File 2 has its own, not turned into C yet.
 
    Games: File 1 only.
    Versions: Japanese. */

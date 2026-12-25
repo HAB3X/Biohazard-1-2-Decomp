@@ -190,7 +190,7 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
 }
 #endif
 
-/* Slot s's box (its cells, at least 300 units high unless it has side areas) as collision
+/* Slot s's box (its cells, at least 300 game units high unless it has side areas) as collision
    walls; a side with something within 90 units in front of it is pushed out by that much.
    File 1 only. */
 void Grid_AddCollision(GridObject *s);

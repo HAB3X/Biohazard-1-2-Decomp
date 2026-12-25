@@ -7,27 +7,27 @@
    Games: File 2 only. Versions: Japanese. */
 char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-typedef struct { int x0; int x4; int x8; int xC; char name[0x100]; char name2[0x100]; char name3[0x100]; } McArg;
-extern RpcCd D_006B9780;
-extern McArg buf;
+extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf;
 extern int _f_no_decode;
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, McArg *, int);
+extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver to save a new connection setting. The settings screens call it when the player
-   saves a new connection. In: `name`, the settings file; `a1`, the kind (provider or network device); `name2`, the
-   entry's name. Out: the request's result.
+   saves a new connection. In: `fname`, the settings file; `type`, the kind (provider or network device); `entry`,
+   the setting's name. Out: the request's result.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CB80.c sceNetcnfifAddEntry
-int sceNetcnfifAddEntry(const char *name, int a1, const char *name2) {
-    McArg *p;
-    /* Fill in the request and send it as request 3. */
+int sceNetcnfifAddEntry(const char *fname, int type, const char *entry) {
+    NetcnfifRequest *p;
+    /* Wipe the request area and fill it in. The no-unscramble switch (sceNetcnfifSetFNoDecode) goes with it. */
     sceNetcnfifInit();
     p = &buf;
-    Libc_Strcpy__as_strcpy(p->name, name);
-    p->x8 = a1;
-    Libc_Strcpy__as_strcpy(p->name2, name2);
-    p->x4 = _f_no_decode;
-    return sce_call_rpc(&D_006B9780, p, 3);
+    Libc_Strcpy__as_strcpy(p->fname, fname);
+    p->type = type;
+    Libc_Strcpy__as_strcpy(p->name, entry);
+    p->noDecode = _f_no_decode;
+    return sce_call_rpc(&D_006B9780, p, NETCNFIF_REQ_ADD_ENTRY);
 }

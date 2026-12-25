@@ -1,7 +1,13 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_route_starts_f1.c */
-/* Zombie (type 1), File 1 only: the first sub-steps of several steps: the patrol (Zombie_PatrolStart), walking up to
+/* Zombie (type 1), File 1 only: the first pieces of several steps: the patrol (Zombie_PatrolStart), walking up to
    something solid (Zombie_ApproachObstacleStart), walking to a mark, waiting at a door (Zombie_WaitAtDoor), walking
-   out of a door and returning to the room. */
+   out of a door and returning to the room.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "zombie_script_f1.h"
@@ -63,7 +69,8 @@ void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Enemy_ResetColour(Thing *t);
 
-/* Action 1, step 0xA, sub-step 0: picks its next motion from a table and starts it.
+/* Action 1, step 10, piece 0: picks its next motion from a table and starts it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_PatrolStart(Thing *t) {
@@ -92,8 +99,9 @@ void Zombie_PatrolStart(Thing *t) {
     Enemy_UpdateRouteGoal(t, 0, t->unkB9D);
 }
 
-/* Action 1, step 0x12, sub-step 0: probes ahead; when it finds something solid it records that spot as its goal and
+/* Action 1, step 18, piece 0: probes ahead; when it finds something solid it records that spot as its goal and
    turns toward it, otherwise it picks what to do next.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ApproachObstacleStart(Thing *t) {
@@ -119,6 +127,7 @@ void Zombie_ApproachObstacleStart(Thing *t) {
 }
 
 /* Takes the next point of the zombie's route table as its goal, checks the path and starts the walking motion.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WalkToMarkStart(Thing *t) {
@@ -152,6 +161,7 @@ void Zombie_WalkToMarkStart(Thing *t) {
 }
 
 /* Action 7, waiting at a door: runs its motion and, by what the door is doing, starts the matching reaction.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitAtDoor(Thing *t) {
@@ -183,6 +193,7 @@ void Zombie_WaitAtDoor(Thing *t) {
 }
 
 /* Action 7: shows the zombie at its saved place and starts the walking motion for its slope.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WalkOutOfDoorStart(Thing *t) {
@@ -212,6 +223,7 @@ void Zombie_WalkOutOfDoorStart(Thing *t) {
 }
 
 /* Hides the zombie, puts its colour back to opaque white, and after 10 frames starts action 7, step 6.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ReturnToRoomStart(Thing *t) {

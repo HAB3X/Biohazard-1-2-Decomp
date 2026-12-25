@@ -25,6 +25,7 @@
    other. Out: nothing. A target more than an eighth of a turn off straight ahead is not looked at: the head goes
    straight. When the kind of look changes, the time for the head to get there is set from how far it has to turn (the
    bigger of the up-down and sideways angles; half as many frames when the game runs at 30 frames a second).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -16,6 +16,7 @@
    In: t, the enemy. Out: 1 when it is in action 2 (attack) at one of the steps and pieces listed for its type; 0 when
    not. The Neptune shark (type 0x1A) answers with its own flag instead. The list is by enemy type: for example the
    zombie (type 1) in attack steps 0, 1, 2 and 8.
+   Name: from a community label, not checked against the game.
 
    Games: File 1 only.
    Versions: Japanese. */

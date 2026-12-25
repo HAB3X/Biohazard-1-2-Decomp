@@ -2,6 +2,9 @@
 /* The scissortail: setting it up, what a hit does to it, picking a variant of its step, and testing a step sideways
    along a wall.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -30,6 +33,7 @@
         otherwise: active (action 1), with full health if it had none
    A scissortail that starts on a wall (posture 1) is put against the nearest wall; with no wall near, it starts on the
    floor.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -135,6 +139,7 @@ void Scissortail_Init(Thing *enemy) {
 
    Which hurt step (action 3): 0 or 1 for a light or middling hit; 4 when hit in the air during a leap; 5 when hit while
    it holds someone; "posture + 2" for a hard hit or one that kills or knocks it down.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -248,9 +253,10 @@ s32 Scissortail_TakeHit(Thing *t) {
    In: t, the scissortail. Out: nothing; act[3] is set:
         action 1, steps 0 and 4: 0 to 2 at random; step 3: 0 or 1 at random; step 5: 0 to 2 at random, but only when
         it plays animation 3, 4 or 5
-        action 2, step 1: 1 when the target is over 300 units away, else 0
+        action 2, step 1: 1 when the target is over 300 game units away, else 0
         action 3, step 0: 2 or 3 at random when it plays animation 3, 4 or 5; else 0 or 1
         action 4, step 3: 0 to 7 at random
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy also has a case for action 1, step 9.
 
@@ -303,6 +309,7 @@ void Scissortail_PickStepVariantF2(Thing *t) {
    it is not, in which case a new step has been started here.  The step is not fine
    when the place beside it is below the floor's height, or when no surface is found there. Then, from steps 4 to 7 it
    goes to step 8 of action 1; from any other step to step 3, with act[3] saying which way to turn.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

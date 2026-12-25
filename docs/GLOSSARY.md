@@ -3,6 +3,9 @@
 One word per thing. Names in code, comments and docs use the word on the left; the words on the right are older names
 still found in the code, and go as files are rewritten. docs/types.md says which header describes each type.
 
+What the game's numbers stand for (enemy types, items, scenarios, difficulty levels, characters, player actions,
+motion kinds, button bits) is on [VALUES.md](VALUES.md).
+
 | Word | What it is | Old words it replaces |
 |---|---|---|
 | actor | anything that stands in a room and is run and drawn each frame: a character, an NPC or an enemy | object, obj, entity |

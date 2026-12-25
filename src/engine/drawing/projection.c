@@ -1,6 +1,13 @@
 /* BOTH GAMES | engine > drawing > projection.c */
-/* The projection: a perspective matrix into one of the scratchpad's matrix slots, then the
-   matrices the renderer derives from it. */
+/* The projection: how the 3D world becomes the flat picture on screen. A matrix is a 4 by 4 table of numbers that
+   moves, turns, scales or squashes points; multiplying two puts one change after the other. The projection matrix makes
+   far things smaller (perspective: the field of view is the angle the camera sees, the aspect ratio the screen's width
+   over its height); the viewport matrix places the result in an area of the screen. The scratchpad (a small, fast
+   memory at 0x70000000) holds the renderer's matrix slots from 0x70003700. The graphics chip (the GS) draws in a
+   4096-pixel-wide area with the screen in its middle (2048 is its centre). Also small matrix helpers. Places are in
+   pixels, angles in radians.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "ps2mem.h"
 #include "system.h"
@@ -9,9 +16,11 @@
 #include "engine_drawing_types.h"
 #include "projection_decls.h"
 
-/* flmatMakeProjection: matrix maths, make projection.
-   A perspective matrix (fov in radians, aspect = width / height).
-   Both games. */
+/* Builds a perspective matrix: fov is the field of view in radians, aspect the screen's width over its height, and a
+   and b the near and far distances (in game units) the picture keeps. The game calls it when the camera's view is set
+   up. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00171660
 void flmatMakeProjection(void *lpmat, f32 a, f32 b, f32 fov, f32 aspect) {
     Mat44 *m = lpmat;
@@ -29,9 +38,11 @@ void flmatMakeProjection(void *lpmat, f32 a, f32 b, f32 fov, f32 aspect) {
     m->m[3][3] = 0;
 }
 
-/* flPS2MakeClipProjection: Capcom's PS2 hardware code, make clip projection.
-   The projection scaled to the screen.
-   Both games. */
+/* flPS2MakeClipProjection: flPS2 stands for Capcom's PS2 hardware code.
+   Makes the clip copy of a projection (flPS2CLIPPROJ), scaled to the screen's area, which the drawing uses to cut away
+   what lies off screen. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00171730
 void flPS2MakeClipProjection(void *m) {
     flmatCopy(&flPS2CLIPPROJ, m);
@@ -39,9 +50,11 @@ void flPS2MakeClipProjection(void *m) {
     flPS2CLIPPROJ.m[1][1] = 2.0f * flPS2CLIPPROJ.m[1][1] / (flViewportLY / (0.5f * flViewportDH));
 }
 
-/* Builds the projection matrix for a slot, with its clip version, from the near and far planes, field of view and
-   aspect ratio.
-   Both games. */
+/* Builds the projection for matrix slot slot (with its clip copy), then the two combined matrices the renderer uses
+   (view times projection, and projection times viewport). The game calls it when the camera's view is set up. Name:
+   from Auto Modellista's names (another Capcom game with the same library; map/names-automodellista.csv).
+   Games: Both games.
+   Versions: Japanese. */
 void flmatrMakeProjection(s32 slot, f32 a, f32 b, f32 fov, f32 aspect) {
     Mat44 *m = &((Mat44 *)PS2_SPR(0x70003700))[slot];
 
@@ -51,13 +64,15 @@ void flmatrMakeProjection(s32 slot, f32 a, f32 b, f32 fov, f32 aspect) {
     flmatMul(&gProjViewportMatrix, PS2_SPR(0x70003F00), &flACRVIEWPORT);
 }
 
-/* flmatMakeViewport: matrix maths, make viewport.
-   Builds the viewport matrix m that puts a picture in the screen area x, y, w, h with depths zn to zf, sets the
-   viewport
-   globals, the clip viewport and the matrix flACRVIEWPORT to it. Both games build this one (the Street Fighter donor's
-   copy that File 2 once held was never linked, so it is gone).
-   Both games. */
-/* match: the matrix is used through the parameter itself; a typed local copy of it changes the register order. */
+/* Builds the viewport matrix m that puts the picture in the screen area x, y, w, h (pixels) with depths zn to zf, and
+   sets the viewport globals, the clip viewport and flACRVIEWPORT to it. When the screen draws one field (every other
+   line) at a time, y and h are halved for the chip. Name: from Street Fighter III's decomp, the same library (both
+   games build this one; the Street Fighter donor's copy that File 2 once held was never linked, so it is gone).
+
+   match: the matrix is used through the parameter itself; a typed local copy of it changes the register order.
+
+   Games: Both games.
+   Versions: Japanese. */
 void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     s32 hw = w / 2;
     f32 fw;
@@ -68,6 +83,7 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 
     fw = hw;
     fh = h / 2;
+    /* The viewport in screen pixels: half the width and height, depth from zn to zf, centred on the area. */
     flmatInit(&flACRVIEWPORT);
     flACRVIEWPORT.m[0][0] = fw;
     flACRVIEWPORT.m[1][1] = -fh;
@@ -77,6 +93,8 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flACRVIEWPORT.m[2][2] = dz;
     flACRVIEWPORT.m[3][0] = (f32)x + fw;
     flACRVIEWPORT.m[3][1] = (f32)y + fh;
+    /* For the chip: halve the height for one field, scale depth to its range (zMax) and move to the middle of its
+       4096-wide area. */
     if (flPs2State.field == 0) {
         y /= 2;
         h /= 2;
@@ -96,6 +114,7 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     ((Mat44 *)m)->m[3][0] += 2048 - (flWidth >> 1);
     ((Mat44 *)m)->m[3][1] += 2048 - (flHeight >> 1);
     ((Mat44 *)m)->m[3][2] = 0.5f * flPs2State.zMax;
+    /* Keep the area and its distance from the chip's centre (2048) for the clip. */
     flViewportCX = ((Mat44 *)m)->m[3][0];
     flViewportCY = ((Mat44 *)m)->m[3][1];
     flViewportDX = fx;
@@ -115,8 +134,11 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flPS2MakeClipViewport(0, 0, flViewportLX, flViewportLY, zn, zf);
 }
 
-/* A viewport in matrix slot `slot` (and the GS scissor for it).
-   Both games. */
+/* Builds the viewport for matrix slot slot, the combined matrices, and the GS scissor (the box outside which nothing is
+   drawn) for the area, halved in height when the screen draws one field at a time. Name: from Auto Modellista's names
+   (another Capcom game with the same library; map/names-automodellista.csv).
+   Games: Both games.
+   Versions: Japanese. */
 void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flmatMakeViewport(&((Mat44 *)PS2_SPR(0x70003700))[slot], x, y, w, h, zn, zf);
     flPS2MakeClipProjection(PS2_SPR(0x70003F00));
@@ -129,8 +151,10 @@ void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flPS2SendRenderState_SCISSOR(x, y, w, h, 2);
 }
 
-/* Inverts a rotation + translation matrix in place.
-   Both games. */
+/* Undoes a matrix that only turns and moves (no scale), in place: the turn backwards, then the move backwards. Name:
+   worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Mat_InvertRigid(Mat44 *m) {
     Vec3 t;
 
@@ -141,16 +165,18 @@ void Mat_InvertRigid(Mat44 *m) {
     flvecApplyMat33(m->m[3], &t, m);
 }
 
-/* Moves a matrix by (x, y, z).
-   Both games. */
+/* Moves a matrix by (x, y, z) game units. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z) {
     m->m[3][0] += x;
     m->m[3][1] += y;
     m->m[3][2] += z;
 }
 
-/* Moves a matrix by v.
-   Both games. */
+/* Moves a matrix by the vector v (x, y, z). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00171EA0
 void flmatAddTrans2(void *lpmat, const void *trans) {
     Mat44 *m = lpmat;
@@ -161,8 +187,9 @@ void flmatAddTrans2(void *lpmat, const void *trans) {
     m->m[3][2] += v[2];
 }
 
-/* Sets the translation row.
-   Both games. */
+/* Sets a matrix's move part (its translation row) to (x, y, z). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00171E90
 void flmatSetTrans(void *lpmat, f32 x, f32 y, f32 z) {
     f32 *m = lpmat;
@@ -172,8 +199,9 @@ void flmatSetTrans(void *lpmat, f32 x, f32 y, f32 z) {
     m[14] = z;
 }
 
-/* A matrix's translation row.
-   Both games. */
+/* Gives a matrix's move part (its translation row). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00171EE0
 void flmatGetTrans(void *trans, const void *lpmat) {
     f32 *out = trans;
@@ -184,9 +212,10 @@ void flmatGetTrans(void *trans, const void *lpmat) {
     out[2] = m->m[3][2];
 }
 
-/* flmatCopy33: matrix maths, copy 33.
-   Copies a matrix's 3x3 part.
-   Both games. */
+/* Copies a matrix's 3 by 3 turn-and-scale part. Name: from the game's symbols (Monster Hunter 1's symbol table, the
+   same library).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1-SYM 0x00172CE0
 void flmatCopy33(void *lpdst, const void *lpsrc) {
     Mat44 *dst = lpdst;
@@ -206,11 +235,15 @@ void flmatCopy33(void *lpdst, const void *lpsrc) {
 /* The three axis words of a vector, for copying into aligned stack quadwords. */
 
 /* clang-format off */
-/* Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 2 is a x b normalised, and row 1 completes the
-   basis.
+/* Builds a matrix whose axes are at right angles and of length 1 (an orthonormal basis), from two directions: row 0 (x)
+   is a, made length 1; row 2 (z) is at right angles to both a and b, and row 1 (y) completes it. Written in VU0 (the
+   vector unit's) instructions. Name: worked out from what it does.
+
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column (in C the compiler
    merges the three 0.0f stores into one register or integer zero stores).
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
     register void *m = lpmat;
     f32 x[4];
@@ -262,10 +295,13 @@ void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
     }
 }
 
-/* Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 1 is b x a normalised, and row 2 completes the
-   basis.
+/* As Mat_MakeBasisXAxisXY, but row 0 is a and row 1 is at right angles to b and a; row 2 completes it. Name: worked out
+   from what it does.
+
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
     register void *m = lpmat;
     f32 x[4];
@@ -317,10 +353,13 @@ void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
     }
 }
 
-/* Builds an orthonormal 4x4 basis matrix: row 1 is a normalised, row 0 is a x b normalised, and row 2 completes the
-   basis.
+/* As Mat_MakeBasisXAxisXY, but row 1 (y) is a and row 0 is at right angles to a and b; row 2 completes it. Name: worked
+   out from what it does.
+
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
     register void *m = lpmat;
     f32 x[4];
@@ -372,10 +411,13 @@ void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
     }
 }
 
-/* Builds an orthonormal 4x4 basis matrix: row 2 is dir normalised, row 0 is up x dir normalised, and row 1 completes
-   the basis.
+/* As Mat_MakeBasisXAxisXY, but row 2 (z) is dir and row 0 is at right angles to up and dir; row 1 completes it (a
+   matrix that looks along dir with up kept up). Name: worked out from what it does.
+
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
     register void *m = lpmat;
     f32 x[4];
@@ -429,9 +471,12 @@ void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
 /* clang-format on */
 
 /* clang-format off */
-/* Every component of the 4x4 matrix m times s (VU0).
-   Both games. */
-/* match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly. */
+/* Multiplies every number of the 4 by 4 matrix m by s, with the VU0 vector unit. Name: worked out from what it does.
+
+   match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly.
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void Mat_ScaleAll(void *m, f32 s) {
     .set noreorder
     mfc1 a2, f12
@@ -455,10 +500,14 @@ asm void Mat_ScaleAll(void *m, f32 s) {
 /* clang-format on */
 
 /* clang-format off */
-/* flmatScale33: matrix maths, scale 33.
-   The 3x3 part of m times s (VU0).
-   Both games. */
-/* match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly. */
+/* flmatScale33: flmat stands for matrix maths.
+   Multiplies the 3 by 3 part of m by s, with the VU0 vector unit. Name: from Auto Modellista's names (another Capcom
+   game with the same library; map/names-automodellista.csv).
+
+   match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly.
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flmatScale33(void *m, f32 s) {
     .set noreorder
     mfc1 a2, f12
@@ -476,9 +525,9 @@ asm void flmatScale33(void *m, f32 s) {
 }
 /* clang-format on */
 
-/* flmatScaleFactor33: matrix maths, scale factor 33.
-   Scales m by (x, y, z).
-   Both games. */
+/* Scales a matrix by (x, y, z). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00171E50
 void flmatScaleFactor33(void *m, f32 x, f32 y, f32 z) {
     Mat44 s;
@@ -487,9 +536,11 @@ void flmatScaleFactor33(void *m, f32 x, f32 y, f32 z) {
     flmatMul33_2(m, &s);
 }
 
-/* v on screen: through the world-to-view (scratchpad 0x3700), view-to-screen (0x3F40) and
-   gProjViewportMatrix matrices.
-   Both games. */
+/* Works out where the point v appears on screen: through the world-to-view matrix (slot 0x3700), the view-to-screen one
+   (0x3F40) and the projection-viewport matrix. Name: from Auto Modellista's names (another Capcom game with the same
+   library; map/names-automodellista.csv).
+   Games: Both games.
+   Versions: Japanese. */
 void flvecrRotTransPers(void *out, const void *v) {
     Mat44 m;
 
@@ -498,8 +549,9 @@ void flvecrRotTransPers(void *out, const void *v) {
     flvecApplyMatTrans(out, v, &m);
 }
 
-/* Copies scratchpad matrix n (at 0x70003700) to dst.
-   Both games. */
+/* Copies scratchpad matrix slot n to dst. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Mat_CopySlot(Mat44 *dst, s32 n) {
     *dst = ((Mat44 *)PS2_SPR(0x70003700))[n];
 }

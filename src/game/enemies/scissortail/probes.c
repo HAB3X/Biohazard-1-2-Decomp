@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > scissortail > probes.c */
-/* Each of the four wall checks runs from the near point to the far point on the same axis. */
+/* Each of the four wall checks runs from the near point to the far point on the same axis.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "scissortail.h"
 
 /* Local offsets for the movement and knockback steps. */

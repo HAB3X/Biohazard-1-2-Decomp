@@ -6,25 +6,26 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 typedef struct { int a; int op; int x8; int xC; } R2B5160;
-extern int D_00211F90;
-extern R2B5160 D_0025BA00;
+extern int D_00211F90;            /* 1 once the card library is started (sceMc2Init) */
+extern R2B5160 D_0025BA00;  /* the one job record the card worker reads */
 extern int test_libmc2_handle_has_device_record(void);
-extern void signal_shared_libmc2_work_dispatch_semaphore_candidate(void);
+extern void mc2_WakeWorker(void);
 
-/* Starts the job of wiping a memory card's formatting (job 4) and returns at once. In: `a`, the card connection. Out:
-   0 when started; error codes as func_002B50E0.
-   Starts memory card job 4 on a card connection and returns at once; likely: wiping the card's formatting. Out: 0
-   when started, or an error code.
+/* Starts wiping a memory card's formatting (job 4) and returns at once; the card worker (basic_thread) does the work.
+   In: `a`, the card connection. Out: 0 when started; 0x81018001 the card library is not started; 0x81018002 no such
+   connection; 0x81010010 another card job is still running. Name: from Syphon Filter's decomp. The game's memory card
+   code (src/engine/memory_cards/card_jobs.c) calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/sceMc2UnformatAsync.c sceMc2UnformatAsync
 int sceMc2UnformatAsync(int a) {
-    /* The three checks; then write the job down and wake the worker. */
+    /* Refuse if the library is not started, the connection is unknown or the worker is busy. */
     if (D_00211F90 == 0) return 0x81018001;
     if (!test_libmc2_handle_has_device_record()) return 0x81018002;
     if (D_0025BA00.op) return 0x81010010;
+    /* Write the job into the shared job record, then wake the worker. */
     D_0025BA00.a = a;
     D_0025BA00.op = 4;
-    signal_shared_libmc2_work_dispatch_semaphore_candidate();
+    mc2_WakeWorker();
     return 0;
 }

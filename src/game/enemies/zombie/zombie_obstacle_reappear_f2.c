@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_obstacle_reappear_f2.c */
-/* Zombie (type 1). */
+/* Zombie (type 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "thing.h"
 #include "object.h"
@@ -8,6 +14,7 @@
 #include "enums/act_zombie.h"
 
 /* Tells whether event flag id is set.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s32 EvFlag_IsSet(s32 id) {
@@ -40,6 +47,7 @@ extern Row60S D_0071A06E[];
 
 /* Probes ahead of the actor; on a hit it records the target point and turns toward it, otherwise it routes to the
    category's default state.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ApproachObstacleStart(Thing *t) {
@@ -66,6 +74,7 @@ void Zombie_ApproachObstacleStart(Thing *t) {
 
 /* Reappearance tick (act[2] 0, 1, 5): parks the actor at its row's stored position, then, when the room owner
    allows and the slot is free, refills hp, shows it and enters state 1 with the saved action 0x18.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_Reappear(Thing *t) {
@@ -104,6 +113,7 @@ void Zombie_Reappear(Thing *t) {
 
 /* Fade-out tick (act[2] 0 to 3 and 5): starts motion 0x13, counts 20 frames, then lowers the colour bytes by 8 per
    frame until zero and hides the actor.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FadeOutBody(Thing *t) {
@@ -154,6 +164,7 @@ void Zombie_FadeOutBody(Thing *t) {
 }
 
 /* The zombie waits out of play for a new place in its first waiting step, running the part of the wait it is in.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_RunWaitStepA(Thing *t) {
@@ -166,6 +177,7 @@ void Zombie_RunWaitStepA(Thing *t) {
 }
 
 /* The zombie forgets everyone and lies down for 20 frames in its first lying motion.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_LieDownA(Thing *t) {
@@ -181,6 +193,7 @@ void Zombie_LieDownA(Thing *t) {
 
 /* The zombie waits out of play for a new place in its second waiting step, the same as the first with its second
    lying motion.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_RunWaitStepB(Thing *t) {
@@ -193,6 +206,7 @@ void Zombie_RunWaitStepB(Thing *t) {
 }
 
 /* The zombie forgets everyone and lies down for 20 frames in its second lying motion.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_LieDownB(Thing *t) {
@@ -208,6 +222,7 @@ void Zombie_LieDownB(Thing *t) {
 
 /* Hidden-actor wait (act[2] 0 to 2): copies the record's row values, keeps the actor hidden until its row is set,
    waits the row's seconds, then saves the state and enters state 7/6.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitThenEnterByDoor(Thing *t) {
@@ -248,6 +263,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
 
 /* The zombie waits hidden at its set's place until the set releases it, then plays the motion of the door it stands
    at, or starts its first action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitForRelease(Thing *t) {
@@ -319,6 +335,7 @@ void Zombie_WaitForRelease(Thing *t) {
 
 /* The zombie plays its two leaving motions, waits for its set to release it, sets the event flag its parameters name
    and goes on to its next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SetFlagAndLeave(Thing *t) {
@@ -388,6 +405,7 @@ void Zombie_SetFlagAndLeave(Thing *t) {
 
 /* Hides the actor until its record row is set and the row's seconds pass, then plays motion 0x14 and motion 0x37
    and enters state 4/0xC.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_HideThenGetUp(Thing *t) {
@@ -433,6 +451,7 @@ void Zombie_HideThenGetUp(Thing *t) {
 
 /* The zombie waits hidden for its set's delay, plays four motions in turn, sets the event flag its parameters name
    and goes on to its next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_RunMotionChain(Thing *t) {
@@ -509,6 +528,7 @@ void Zombie_RunMotionChain(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then walks to the route point its parameters name with one of
    four motions and hides again; a flag already set skips the walk.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WalkToRoutePoint(Thing *t) {
@@ -550,6 +570,7 @@ void Zombie_WalkToRoutePoint(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then appears and waits for an event flag, which starts its
    fall; a flag already set skips all of it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_DropOnFlag(Thing *t) {
@@ -617,6 +638,7 @@ void Zombie_DropOnFlag(Thing *t) {
 
 
 /* The zombie waits hidden for a scene flag, plays three motions with a visual effect, then fades out and hides.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FadeOutAfterMotions(Thing *t) {
@@ -687,6 +709,7 @@ void Zombie_FadeOutAfterMotions(Thing *t) {
 
 /* The zombie waits hidden for an event flag and a delay, then drops to the floor and plays its landing motions; a
    flag already set skips all of it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_DropToFloor(Thing *t) {
@@ -771,6 +794,7 @@ void Zombie_DropToFloor(Thing *t) {
 
 /* Wait step (act[2] 0 to 2): keeps the actor hidden until its record row is set, waits the row's number of seconds,
    then enters state 2/0xB.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitThenAttackIn(Thing *t) {

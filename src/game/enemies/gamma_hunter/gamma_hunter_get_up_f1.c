@@ -1,7 +1,13 @@
 /* FILE 1 ONLY | game > enemies > gamma hunter > gamma_hunter_get_up_f1.c */
 /* Gamma hunter (type 23), File 1: the steps of action 4 that collapse, lie down again and get up (steps 1 to 4, 6
    and 7).
- * File 2's twins of the get-up steps are in gamma_hunter_get_up_f2.c. */
+   File 2's twins of the get-up steps are in gamma_hunter_get_up_f2.c.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -22,7 +28,9 @@ void Enemy_ForgetTargets(Thing *t);
 
 /* Action 4, step 1: gets up with its first get-up motion, first turning round when it was lying in the motion 0x2C,
    refilling its health if it had none; when the motion ends it chooses its next action.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_GetUpTurnedStep(Thing *t) {
     s32 r = 0;
 
@@ -52,7 +60,9 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
 }
 
 /* Action 4, step 2: collapses with one motion, health set to 0, then goes to action 4, step 0 to lie there.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_CollapseStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
@@ -77,7 +87,9 @@ void GammaHunter_CollapseStep(Thing *t) {
 
 /* Action 4, step 3: lies in a second lying motion until its wait is over (or, with no wait, until its enemy set's
    timer is off), then gets up in action 4, step 4.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_LieDownAgainStep(Thing *t) {
     s16 n;
 
@@ -123,7 +135,9 @@ void GammaHunter_LieDownAgainStep(Thing *t) {
 
 /* Action 4, step 4: gets up with its second get-up motion, refilling its health if it had none; when the motion
    ends it chooses its next action.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_GetUpStep(Thing *t) {
     s32 r = 0;
 
@@ -151,7 +165,9 @@ void GammaHunter_GetUpStep(Thing *t) {
 
 /* Action 4, step 6: lies in a third lying motion until its wait is over (or its enemy set's timer is off), then
    gets up in action 4, step 7.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_LieDownLastStep(Thing *t) {
     s16 n;
 
@@ -199,7 +215,9 @@ void GammaHunter_LieDownLastStep(Thing *t) {
 
 /* Action 4, step 7: gets up with the last of its three get-up motions, refilling its health if it had none; when
    the motion ends it chooses its next action.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_GetUpLastStep(Thing *t) {
     switch (t->act[2]) {
     case 0:

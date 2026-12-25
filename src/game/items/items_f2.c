@@ -33,9 +33,11 @@ void Actor_EnterStepB8(DrawObjFull*);
         weapon numbers 0xC8 and up: the attack's own damage, times the attacker's damage scale
         weapon numbers 0x90 to 0xC7: no damage
         any other: the weapon's power (table D_00740E90) times a percentage from the enemy type's table, which has
-        three columns by distance (under 140 units, under 600, further), times the attacker's damage scale and mult
+        three columns by distance (under 140 game units, under 600, further), times the attacker's damage scale and mult
    A mult over 1 makes the reaction one step harder. The enemy also keeps the highest value any weapon that hit it has
    in the table D_0074C710 (at 0xC52).
+   Runs when a character's attack hits an enemy; no C function calls it yet (its callers are still assembly).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -98,6 +100,7 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
 /* Handles picking up one of a few special items, by the item's kind. Returns 1 when the kind was one of them.
 
    Not matched yet (see the note above).
+   Runs when a reaction step starts (Reaction2A_EnterStep41).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -127,6 +130,8 @@ s32 func_0061FFC0(ActorD *a, s32 id) {
 
    In: k, the points; t, the time; n, how many points; end, a flag to set. Out: the value at time t. Before the first
    point: the first value. Past the last point: the last value, and *end is set to 1.
+   Used by curve-driven motions (Curve_SetOwnerMatrixF2, evaluate_curve_matrix).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

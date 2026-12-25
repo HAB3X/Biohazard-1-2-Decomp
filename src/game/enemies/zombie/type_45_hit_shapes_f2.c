@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > zombie > type_45_hit_shapes_f2.c */
 /* Type 45 takes its shadow and hit list from 0x249AF8 and 0x249AFC,
-   then its drawing values from gEnemyDrawValues[45]. */
+   then its drawing values from gEnemyDrawValues[45].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "hit_shapes.h"
 #include "actor_hit_sphere.h"
 #include "thing.h"
