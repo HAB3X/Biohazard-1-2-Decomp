@@ -3,6 +3,7 @@
 #define GAME_ITEMS_INVENTORY_F2_DECLS_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "item.h"
 
 void ItemSlot_UseUp();
@@ -16,5 +17,10 @@ void Item_PutDownPlaced(DrawObjFull *o, s32 slot, f32 *pos);
 s32 transform_resource_to_template_half(DrawObjFull *o, s32 slot);
 void f2_func_0058A9A0(u8 slot);
 void RoomItem_BurnOut(DrawObjFull *o, s32 slot);
+
+extern WeaponFlags gWeapons[];
+
+s32 ItemSlot_SpendCount(ItemSlot *e, s16 step);
+s8 ItemSlot_UseUpShots(s32 slot, DrawObjFull *o, s16 shots);
 
 #endif

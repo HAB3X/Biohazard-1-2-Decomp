@@ -214,3 +214,93 @@ s32 Enemy18_TakeHitVariantB(ActorF2 *o, ActorF2 *by) {
     o->act[3] = 0;
     return 1;
 }
+
+/* Takes a hit: who did it, from which side, its effect, sound and damage. Goes to its death or a hurt step (returns 1),
+   or is only pushed (returns 2).
+   File 2 only. */
+u8 GiantSpider_TakeHit(ActorF2 *o) {
+    s32 death;
+    s32 r = 0;
+    u8 step;
+    ActorF2 *by;
+    s8 jerks;
+
+    by = Enemy_FindAttacker(o);
+    o->unk11C = (s32)by;
+    if (o->unkB36 == 1) {
+        o->unkB36 = 0;
+        by->unkB36 = 6;
+    }
+    o->unkB37 = (u32)(u16)(Enemy_GetPlayerAngleFromFacing(o, (s8)by->kind) + 0x4000) >> 15;
+    gHitEffects[o->hitKind](o, 7);
+    request_spatial_actor_sound_bank12(o, 6, 0);
+    if (o->damage > 0) {
+        Player_ClearFrameCounterD2C(by);
+    }
+    death = (s8)Enemy_ApplyHitDamage(o, by, 1000);
+    if (death == 1) {
+        gEnemySetsDead[o->set].v = 1;
+    } else if (death == 2) {
+        gEnemySetsDead[o->set].v = 2;
+    }
+    o->unkBFC = o->act[0];
+    o->unkBFD = o->act[1];
+    if (o->act[0] == 2) {
+        o->contactFlags |= 1;
+        if (o->act[1] == 1) {
+            o->act[0] = 4;
+            o->act[1] = 0;
+        } else if (death != 0) {
+            GiantSpider_StartDownAfterHit(o);
+        } else {
+            GiantSpider_StartHitReaction(o);
+        }
+    } else if (o->act[0] == 3) {
+        if (death != 0 && o->act[1] == 0) {
+            GiantSpider_StartDownAfterHit(o);
+        } else {
+            Knockback_StartRandomPair(D_24A080, &o->unkCF0);
+            r = 1;
+        }
+    } else if (o->act[0] == 4) {
+        if (death == 1 && (o->act[1] == 0 || o->act[1] == 3)) {
+            o->act[0] = 4;
+            o->act[1] += 2;
+        } else {
+            Knockback_StartRandomPair(D_24A080, &o->unkCF0);
+            r = 1;
+        }
+    } else if (o->act[1] == 7) {
+        Knockback_StartRandomPair(D_24A080, &o->unkCF0);
+        r = 1;
+    } else if (o->act[1] == 6) {
+        Knockback_StartRandomPair(D_24A080, &o->unkCF0);
+        r = 1;
+    } else if (death != 0) {
+        GiantSpider_StartDownAfterHit(o);
+    } else {
+        GiantSpider_StartHitReaction(o);
+    }
+    jerks = r;
+    if (jerks == 0) {
+        o->act[2] = 0;
+        o->act[3] = 0;
+    }
+    if (death == 1 || (death == 2 && gEnemySetTimer[o->set] != 0xFF)) {
+        if (o->act[0] == 3) {
+            if (o->act[1] == 0) {
+                step = 5;
+            } else {
+                step = 2;
+            }
+        } else if (o->act[0] == 4) {
+            if (o->act[1] < 3) {
+                step = 2;
+            } else {
+                step = 5;
+            }
+        }
+        Enemy_StartReactionTimerAtStep(o, step);
+    }
+    return jerks + 1;
+}

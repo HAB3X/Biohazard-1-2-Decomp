@@ -126,6 +126,7 @@ Drafts that do not match the game yet: `consume_item_by_type_flags`.
 | `Item_CanUse` | Whether a carried item can be used by the character, as the check for its type answers (type flag 4, 1, 8 or 0x40); 0 for an empty or used-up slot |
 | `Item_RunRemoteOperation` | In an online session, runs the item operation for the player the message names (File 1's dispatch_routed_resource_operation, with two more operations) |
 | `Item_LogUseEventF2` | Logs the use of our player's item (File 1's Item_LogUseEvent) |
+| `ItemSlot_UseUpShots` | Uses up `shots` of what is left in a weapon that keeps count; empty, it is marked so |
 
 ### [inventory_11_f2.c](inventory_11_f2.c)
 

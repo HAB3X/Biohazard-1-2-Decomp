@@ -95,4 +95,8 @@ void Job_KeepDoorWhole(Job *j);
 void Job_UseItemAtSpot(Job *j);
 void Job_FlagActionInZone(Job *j);
 
+void play_bank_sound_default(s32 id, s32 bank);
+void CodeMenu_BuildEntries();
+void CodeInput_EditDigits(Job *j, s16 max, s32 back, s32 msg);
+
 #endif

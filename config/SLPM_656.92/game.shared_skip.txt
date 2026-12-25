@@ -217,3 +217,6 @@ Placement_CreateRoomEnemies  # File 2's own copy differs: placement_create_f2.c
 Enemy_LoadTargetPriorities  # File 2 builds its own copy, in player_choice_f2.c
 Item_UseOne  # File 2's own copy differs: inventory_10_f2.c
 Char_FindEnemyInView  # File 2's is 216 instructions; not decompiled yet
+Talk_StartSpeech  # File 2 builds its own copy, in talk_start_and_choose_f2.c
+Talk_CheckInput  # File 2 builds its own copy, in talk_start_and_choose_f2.c
+Talk_UpdateChar  # File 2 builds its own copy, in talk_start_and_choose_f2.c

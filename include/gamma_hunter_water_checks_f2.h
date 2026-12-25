@@ -9,7 +9,7 @@ extern u8 gFrameStep;
 
 void GammaHunter_StartAction();
 s8 test_actor_target_floor_bit_clear();
-s8 Coll_IsBlockedOnGrid0();
+s32 Coll_IsBlockedOnGrid0();
 u16 random_number(s32 n);
 f32 flAbs(f32 x);
 

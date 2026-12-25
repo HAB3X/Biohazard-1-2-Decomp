@@ -74,6 +74,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [shot_offsets.c](shot_offsets.c)
 
+### [strike_throw_and_aim_steps_f2.c](strike_throw_and_aim_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `pick_aim_height` | Whether it aims up (0), ahead (1) or down (2) |
+| `count_own_shot` | Counts a blow of our own character |
+| `Char_StepRowOfBlows` | Strikes up to three times, each blow from its own frame on, high, ahead or low as it aims; a blow that hits a wall ends the row |
+| `Char_StepSingleShot` | Fires or throws once, then puts the weapon in place again; with empty hands it stands |
+| `Char_StepAimWhileWalking` | Step 0x32: walks with the weapon drawn, follows the target with it, and fires, again and again with a weapon that can |
+
 ### [weapon_motion_tables_f1.c](weapon_motion_tables_f1.c)
 
 **File 1 only.**

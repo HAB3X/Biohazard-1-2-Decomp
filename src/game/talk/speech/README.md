@@ -124,6 +124,21 @@ Drafts that do not match the game yet: `SlotTask_TurnSlotMatrix`.
 |---|---|
 | `Talk_CheckEntryConditions` | Joins the six conditions of a line of talk with and / or, and notes the line for its slot when it may be said: not one that is used up or was answered too often |
 
+### [talk_start_and_choose_f2.c](talk_start_and_choose_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Identity_S32` | Returns its argument unchanged |
+| `Talk_ApplyFlags` | Sets and clears the talk bits that go with line `kind`, up to eight of them |
+| `Talk_Silence` | Forgets what the character was about to say |
+| `Talk_GetEntryF2` | The talk entry for speaker `kind` (8: the room's own) and line `index`, from the second table when `second` is set; NULL when there is none |
+| `Talk_StartSpeech` | Starts the speech that the character has picked, when it is near enough to ours to be heard |
+| `Talk_CheckInput` | Reads the right stick: which of four ways to talk our character is to use |
+| `Talk_UpdateChar` | Runs the talk of one character: its timers, whom it talks to, and an answer, or a line of its own that fits |
+| `Talk_ChooseSpeechF2` | Chooses a line of the kinds that were found, the first kind first, and marks it as said |
+
 ### [talk_update_f2.c](talk_update_f2.c)
 
 **File 2 only.**

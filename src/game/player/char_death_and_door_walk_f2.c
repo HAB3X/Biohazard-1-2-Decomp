@@ -59,7 +59,7 @@ void Char_RunDeathAction(DrawObjFull *o) {
     }
     switch (o->act[1]) {
     case 0:
-        func_005A23B0(o);
+        Char_StepCollapse(o);
         break;
     case 1:
         Char_StepTerminalMotion(o);

@@ -32,7 +32,7 @@ void Thanatos_PickAttack(Thing *t);
 /* File 2's Thanatos has its own versions of these three. */
 s32 func_006D0950(Thing *t);
 void Thanatos_PickAttack(Thing *t);
-s16 Enemy_TurnTowardPosF2(Thing *t, void *pos, s32 a, u16 view, s32 b);
+s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames);
 #define Thanatos_IsRouteSetToDoor func_006D0950
 #define Thanatos_PickAttack Thanatos_PickAttack
 #define Enemy_TurnTowardPos Enemy_TurnTowardPosF2

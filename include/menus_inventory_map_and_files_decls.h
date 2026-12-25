@@ -73,7 +73,7 @@ void MapData_SaveSnapshot(void *buf);
 u8 * SpecialItem_CopyName(s32 n);
 void func_006B4C70(void);
 void func_006B5B60(s32 player, s32 slot);
-s16 func_006BBCB0(void);
+s32 func_006BBCB0(void);
 u8 * get_first_screen_pack(void);
 u8 * get_item_cell_text(s32 a);
 void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size);

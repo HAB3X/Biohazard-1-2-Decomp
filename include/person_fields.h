@@ -92,7 +92,7 @@
     union {
         u8 unkC4E[0x2];
         struct {
-            s16 unk_C4E;             /* 0xC4E / 0xC5E */
+            s16 easeHeading;         /* 0xC4E / 0xC5E: the heading an ease began at, or its turn a frame */
         };
     };
     u16 breathTimer;                 /* 0xC50 / 0xC60 */
@@ -101,7 +101,7 @@
     s32 targetId;                    /* 0xC54 / 0xC64: (partners) the watched character */
     u16 poisonTick;                  /* 0xC58 / 0xC68: (poison) frames to its next hurt */
     u16 poisonTime;                  /* 0xC5A / 0xC6A: (poison) frames left */
-    u8 unkC5C[0x2];
+    u16 collapseWait;                /* 0xC5C / 0xC6C: frames before a dying player collapses of the virus */
     u16 deathWait;                   /* 0xC5E / 0xC6E: frames before a dying player falls */
     u16 bleedTick;                   /* 0xC60 / 0xC70: (bleeding) frames to its next hurt */
     u16 turnTime;                    /* 0xC62 / 0xC72: (infected for good) frames before it turns */

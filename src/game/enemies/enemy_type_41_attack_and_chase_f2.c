@@ -152,7 +152,7 @@ void Enemy41_StepChase(ActorF2 *o) {
         o->unkC60[0] = D_0024B2C4->pos[0];
         o->unkC60[2] = D_0024B2C4->pos[2];
     }
-    o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF8 * 2, 0xE38, 0);
+    o->rot[1] += Enemy_TurnTowardPosF2((Thing *)o, o->unkC60, o->unkBF8 * 2, 0xE38, 0);
     c->frames++;
 }
 
@@ -219,7 +219,7 @@ void Enemy41_StepChaseB(ActorF2 *o) {
         o->unkC60[0] = D_0024B2EC->pos[0];
         o->unkC60[2] = D_0024B2EC->pos[2];
     }
-    o->rot[1] += Enemy_TurnTowardPosF2(o, o->unkC60, o->unkBF8, 0x6AA4, 1);
+    o->rot[1] += Enemy_TurnTowardPosF2((Thing *)o, o->unkC60, o->unkBF8, 0x6AA4, 1);
     if (func_00705AA0(o) != 0 && o->targetDist < 100.0f && Enemy_IsInView((Actor *)o, D_0024B2EC->pos, 0x5550) != 0) {
         Enemy_ResetShapesAndDecide(o);
         return;

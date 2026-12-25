@@ -4892,7 +4892,7 @@ void Char_StepDoor(DrawObjFull *o) {
 #endif
 #ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 319) */
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/walk_through_door_steps_f2.c. */
 /* (Char_StepToDoorSpot's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near
    enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's
    frames (0xF1); 1 once there.

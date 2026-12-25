@@ -3597,3 +3597,118 @@ Job_AskToResetSetCounter = 0x0058FA30; // type:func
 Zone_ShowMessageOnEntryF2 = 0x0059A800; // type:func
 gGamePlayFrames = 0x004912B8; // submain's name of the same data
 get_yaw_between_points = 0x00343140; // submain's name of the same function
+// src: BEHAVIOUR makes one of two sounds each time one of four sizes of an effect passes an edge, on its way up or down
+Task_SoundWhenSizePasses = 0x005AB730; // type:func
+// src: BEHAVIOUR what a character who holds an object does next: joins the one who pushes it already, begins to push, or lets go
+Char_CheckPushWhileHolding = 0x00603ED0; // type:func
+// src: BEHAVIOUR what a character who pushes does next: when two push, the one with the lower number leads; it lets go when the stick is let go, the object is stuck or the other one stops
+Char_CheckPushWhilePushing = 0x00604250; // type:func
+// src: BEHAVIOUR takes a hit: who did it, from which side, its effect, sound and damage
+GiantSpider_TakeHit = 0x006AF830; // type:func
+// src: BEHAVIOUR damages a door when we play together, a fifth as much while it burns, and tells the others
+Door_DamageAndTellOthers = 0x006600E0; // type:func
+// src: BEHAVIOUR where it goes in its chase: straight to its target while nothing is in between, else to the next nav point
+Enemy32_UpdateChaseGoal = 0x005DA220; // type:func
+// src: BEHAVIOUR enemy18_StepJump to one of four sides, that turns on the way for a while, then lands and goes on with its target
+Enemy18_StepJumpToSide = 0x00655070; // type:func
+// src: TWIN f1 Dog_BiteHeldTarget
+Dog_BiteHeldTarget = 0x005DC570; // type:func
+// src: BEHAVIOUR walks along its route until its time is up, then picks another idle step; a target it notices makes it choose what to do
+Dog_StepWalkRoute = 0x005DB170; // type:func
+// src: BEHAVIOUR appears at one of its spots, fading in only the first time, and fades out again, to appear elsewhere; when our player was the one who touched it, it goes to its last place instead
+Enemy32_StepAppearAtSpot = 0x005D8620; // type:func
+// src: TWIN f1 Job_SpawnEffectOnRoomPlayers
+Job_SpawnEffectOnRoomPlayers = 0x007144D0; // type:func
+// src: BEHAVIOUR applies message 47: the step in which an enemy holds its target, and whom
+Enemy_ApplyHoldStepMsg47 = 0x006ED460; // type:func
+// src: BEHAVIOUR writes message 6: an enemy's place, step, how it is tilted, and its interest in the players and the partners
+Enemy_WritePlaceTiltMsg6 = 0x006E9AD0; // type:func
+// src: BEHAVIOUR writes message 7: Enemy_WritePlaceTiltMsg6 without the interest in the partners
+Enemy_WritePlaceTiltMsg7 = 0x006E9EE0; // type:func
+// src: BEHAVIOUR applies message 2: an enemy's place, health and step after a hit, and who hit it, how
+Enemy_ApplyHitPlaceMsg2 = 0x006E92D0; // type:func
+// src: BEHAVIOUR applies message 3: Enemy_ApplyHitPlaceMsg2 with one value more
+Enemy_ApplyHitPlaceMsg3 = 0x006E97A0; // type:func
+// src: BEHAVIOUR applies message 45: an enemy's health and step after a hit, and who hit it, how
+Enemy_ApplyHitStepMsg45 = 0x006ECF10; // type:func
+// src: BEHAVIOUR the talk entry for speaker `kind` (8: the room's own) and line `index`, from the second table when `second` is set; NULL when there is none
+Talk_GetEntryF2 = 0x00692990; // type:func
+// src: TWIN f1 Talk_StartSpeech
+Talk_StartSpeech = 0x00692E90; // type:func
+// src: TWIN f1 Talk_CheckInput
+Talk_CheckInput = 0x006932F0; // type:func
+// src: TWIN f1 Talk_UpdateChar
+Talk_UpdateChar = 0x006937A0; // type:func
+// src: BEHAVIOUR chooses a line of the kinds that were found, the first kind first, and marks it as said
+Talk_ChooseSpeechF2 = 0x00693D40; // type:func
+// src: TWIN f1 GamePhase_ScenarioIntro
+GamePhase_ScenarioIntro = 0x005D3D80; // type:func
+// src: BEHAVIOUR step 0: turned the way a licker stands; free again, it staggers and stands, or falls when its health is gone
+Char_HeldByLicker = 0x00617530; // type:func
+// src: BEHAVIOUR step 2: turned to the enemy, who is told once the character is in place, and what its last movement was
+Char_HeldFacingEnemy = 0x00618BA0; // type:func
+// src: BEHAVIOUR step 6: held where it stands, bitten at each end of its motion
+Char_HeldWhereItStands = 0x0061A2F0; // type:func
+// src: BEHAVIOUR step 7: eased round to face the enemy, bitten, then pushes it away
+Char_HeldFaceToFace = 0x00619C50; // type:func
+// src: BEHAVIOUR step 14: held in the water; after four bites it is dead
+Char_HeldInWater = 0x0061B760; // type:func
+// src: BEHAVIOUR step 15: kept at a bone of the enemy, and thrown back at the end
+Char_HeldAtBoneThenThrown = 0x0061BC80; // type:func
+// src: BEHAVIOUR step 17: eased to a spot before the enemy or behind it, and turned as that one stands
+Char_HeldAtSpotOfEnemy = 0x0061F8B0; // type:func
+// src: BEHAVIOUR step 18: held as the enemy stands, then dropped into the water
+Char_HeldThenDroppedInWater = 0x0061C440; // type:func
+// src: TWIN f1 Actor_StepFall
+Actor_StepFall = 0x0059EB90; // type:func
+// src: BEHAVIOUR action 4, step 4: turns to whoever hit it, staggers and dies; a blow from behind only knocks it down
+Char_DieFromBlowAhead = 0x005A11B0; // type:func
+// src: BEHAVIOUR goes down with no health left and lies there
+Char_StepCollapse = 0x005A23B0; // type:func
+// src: BEHAVIOUR while it strikes: a press at the right time goes on with the next blow, one too early or too late spoils it
+Char_CheckNextBlow = 0x00556BE0; // type:func
+// src: BEHAVIOUR runs the check that goes with the step of action 2
+Char_CheckAimStep = 0x00554C20; // type:func
+// src: BEHAVIOUR step 0xC3: walks to its spot, waits there for five seconds unless it is told to go on, then plays the way out in two motions
+Char_WalkToSpotAndWaitThere = 0x0055CD70; // type:func
+// src: BEHAVIOUR step 0xBE: walks to its spot and plays a motion, and at its frame 130 goes on with one of three steps
+Char_WalkToSpotThenPart = 0x0055BF00; // type:func
+// src: BEHAVIOUR step 0x88: walks to its place at a door, plays the motion for that door, then waits at it (step 0x89)
+Char_WalkToDoorThenWait = 0x00607310; // type:func
+// src: BEHAVIOUR step 0x1A: walks to a spot, bends down to it and searches; the menu of what lies there comes up while it does
+Char_StepSearchSpot = 0x006441B0; // type:func
+// src: BEHAVIOUR steps 0x42 and 0x65: goes to the door, opens it unless it stands open, and walks out; the picture fades when it leads to another room
+Char_StepWalkOutThroughDoor = 0x00646040; // type:func
+// src: BEHAVIOUR step 0x67: goes to the door, waits until it has opened by itself, and walks out, forwards or backwards as it stands
+Char_StepWaitAndWalkOut = 0x0064CC50; // type:func
+// src: BEHAVIOUR steps 0x2C and 0x68: comes in through a door
+Char_StepWalkInFromDoor = 0x00646710; // type:func
+// src: TWIN f1 Char_StepWalkInUpToObstacle
+Char_StepWalkInUpToObstacle = 0x0064D1A0; // type:func
+// src: TWIN f1 Char_StepWalkOnThroughDoor
+Char_StepWalkOnThroughDoor = 0x00647090; // type:func
+// src: BEHAVIOUR steps 0x13 and 0x47: walks to its spot at an object and climbs over the low or the high one
+Char_StepClimbOnto = 0x0060B880; // type:func
+// src: BEHAVIOUR steps 0x14, 0x3B and 0x41: walks to its spot and climbs down, one motion for each
+Char_StepClimbDown = 0x0060BE10; // type:func
+// src: BEHAVIOUR step 0x36: walks to the object it is to climb, waits until it may when others play along, and climbs onto it; by a height of 100 or 200 units
+Char_StepClimbOntoRoomModel = 0x006487D0; // type:func
+// src: BEHAVIOUR step 0xB2: pushes an object, faster when someone helps; whoever comes second keeps in step with the first
+Char_StepPushRoomModel = 0x0060ABC0; // type:func
+// src: BEHAVIOUR steps 0x35, 0x5E and 0x63: climbs the rungs that are left, then steps off the ladder
+Char_StepLeaveLadder = 0x006482D0; // type:func
+// src: BEHAVIOUR step 0x60: lies down when it does not yet, waits, and gets up to the side its head is at
+Char_StepLieThenGetUp = 0x0060C370; // type:func
+// src: TWIN f1 Char_StepHoldMotionUntilTold
+Char_StepHoldMotionUntilTold = 0x00647650; // type:func
+// src: BEHAVIOUR turns the two about the place between them, faster for a player with status flag 0x800000, and puts both where they belong
+Char_TurnWithPartner = 0x0060F300; // type:func
+// src: BEHAVIOUR steps 0xA3 to 0xAC: is held at the shoulder by its partner, with some health back when it lay on the floor, and comes off when the partner lets go
+Char_StepLeanOnPartner = 0x006098B0; // type:func
+// src: BEHAVIOUR strikes up to three times, each blow from its own frame on, high, ahead or low as it aims; a blow that hits a wall ends the row
+Char_StepRowOfBlows = 0x00650B80; // type:func
+// src: BEHAVIOUR fires or throws once, then puts the weapon in place again; with empty hands it stands
+Char_StepSingleShot = 0x006502D0; // type:func
+// src: BEHAVIOUR step 0x32: walks with the weapon drawn, follows the target with it, and fires, again and again with a weapon that can
+Char_StepAimWhileWalking = 0x00651A50; // type:func
+D_0023AB4C = 0x00249B50; // File 1's name of the same data

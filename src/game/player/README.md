@@ -35,6 +35,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Actor_StartTrackOfBank` | Starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over, and its first pose |
 
+### [aim_action_checks_f2.c](aim_action_checks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Strike_GetEndFrame` | The frame up to which a new press goes on with the blow |
+| `Char_CheckNextBlow` | While it strikes: a press at the right time goes on with the next blow, one too early or too late spoils it |
+| `Char_CheckAimStep` | Runs the check that goes with the step of action 2 |
+
 ### [aim_and_strike_checks_f2.c](aim_and_strike_checks_f2.c)
 
 **File 2 only.**
@@ -183,6 +193,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepUseHandItem` | Step 0x24: uses the item it holds: a motion on two layers, with an effect; it is over when the item is used up |
 | `Char_NeedsPeriodicSync` | Whether the others have to be told again and again where the character is: in the steps in which it moves by itself |
 | `Char_PlaceInNewRoom` | Puts a character into the room that has been loaded: at its place when nobody else plays, else on with its step or back to standing |
+| `Char_CheckPushWhileHolding` | What a character who holds an object does next: joins the one who pushes it already, begins to push, or lets go |
+| `Char_CheckPushWhilePushing` | What a character who pushes does next: when two push, the one with the lower number leads; it lets go when the stick is let go, the object is stuck or the ... |
 
 ### [char_pushed_and_progress_f2.c](char_pushed_and_progress_f2.c)
 
@@ -227,6 +239,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_KeepOffWallAhead` | Moves the character back from what stands within 200 units ahead: 41 units away from it, or 141 from a thing of the room |
 | `Char_FindSideOfRoomModel` | Which side of a thing of the room is within 200 units ahead, 10 units to one side: 1 to 4, or 0 when there is none |
 
+### [climb_and_push_steps_f2.c](climb_and_push_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepClimbOnto` | Steps 0x13 and 0x47: walks to its spot at an object and climbs over the low or the high one |
+| `Char_StepClimbDown` | Steps 0x14, 0x3B and 0x41: walks to its spot and climbs down, one motion for each |
+| `Char_StepClimbOntoRoomModel` | Step 0x36: walks to the object it is to climb, waits until it may when others play along, and climbs onto it; by a height of 100 or 200 units |
+| `Char_StepPushRoomModel` | Step 0xB2: pushes an object, faster when someone helps; whoever comes second keeps in step with the first |
+| `Char_StepLeaveLadder` | Steps 0x35, 0x5E and 0x63: climbs the rungs that are left, then steps off the ladder |
+| `Char_StepLieThenGetUp` | Step 0x60: lies down when it does not yet, waits, and gets up to the side its head is at |
+| `Char_StepHoldMotionUntilTold` | Step 0x2E: plays one of five motions up to a frame, waits there until it is told to go on, and plays the rest |
+
 ### [delayed_render_ramp_and_uv_sequence_f2.c](delayed_render_ramp_and_uv_sequence_f2.c)
 
 **File 2 only.**
@@ -244,6 +270,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Effect_RampAndStepSheet` | Update of a delayed effect: a scalar ramps from 0 to 1 over 60 frames after a variant-set delay, while a 2 by 4 texture sheet steps |
 
 Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
+
+### [fall_and_collapse_steps_f2.c](fall_and_collapse_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Actor_StepFall` | Falls: into water, to the floor or into a pit, and gets up, swims or is gone there |
+| `Char_DieFromBlowAhead` | Action 4, step 4: turns to whoever hit it, staggers and dies; a blow from behind only knocks it down |
+| `Char_StepCollapse` | Goes down with no health left and lies there |
 
 ### [ground_vectors.c](ground_vectors.c)
 
@@ -292,6 +328,21 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `Char_HeldByDog` | Action 5, step 8: a dog has jumped at the character: it falls on its back or its face, is bitten while it struggles with the dog, and gets up, kicks the dog ... |
+
+### [held_by_enemy_steps_f2.c](held_by_enemy_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_HeldByLicker` | Step 0: turned the way a licker stands; free again, it staggers and stands, or falls when its health is gone |
+| `Char_HeldFacingEnemy` | Step 2: turned to the enemy, who is told once the character is in place, and what its last movement was |
+| `Char_HeldWhereItStands` | Step 6: held where it stands, bitten at each end of its motion |
+| `Char_HeldFaceToFace` | Step 7: eased round to face the enemy, bitten, then pushes it away |
+| `Char_HeldInWater` | Step 14: held in the water; after four bites it is dead |
+| `Char_HeldAtBoneThenThrown` | Step 15: kept at a bone of the enemy, and thrown back at the end |
+| `Char_HeldAtSpotOfEnemy` | Step 17: eased to a spot before the enemy or behind it, and turned as that one stands |
+| `Char_HeldThenDroppedInWater` | Step 18: held as the enemy stands, then dropped into the water |
 
 ### [held_by_gamma_hunter.c](held_by_gamma_hunter.c)
 
@@ -1674,6 +1725,15 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 |---|---|
 | `Char_ShoulderPartner` | Action 1, step 0x97: waits for the partner, steps beside it while both turn, plays the motions that put its arm over the character's shoulder, and goes on to ... |
 
+### [shoulder_partner_steps_f2.c](shoulder_partner_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_TurnWithPartner` | Turns the two about the place between them, faster for a player with status flag 0x800000, and puts both where they belong |
+| `Char_StepLeanOnPartner` | Steps 0xA3 to 0xAC: is held at the shoulder by its partner, with some health back when it lay on the floor, and comes off when the partner lets go |
+
 ### [step_to_door_spot.c](step_to_door_spot.c)
 
 | Function | What it does |
@@ -1682,5 +1742,34 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | `Char_StepToDoorSpot` | Brings a character to the spot (moveStart) and heading (moveHeading) from which it goes through a door, a step a call; `how` is 0 when it walks, 1 to slide ... |
 
 ### [turn_timer.c](turn_timer.c)
+
+### [walk_through_door_steps_f2.c](walk_through_door_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `stand_on_floor_at` | Finds the floor at `spot` for the character, who stays where it is |
+| `hold_model_back` | Draws our own character where its model still is on the way |
+| `draw_model_back` | Holds the model back by the way that is left |
+| `hold_until_there` | Lets the model come after the character; there, it goes on with its next step |
+| `Char_SlideToDoorSpot` | Goes to its place at a door by sliding there while its motion plays |
+| `Char_StepWalkOutThroughDoor` | Steps 0x42 and 0x65: goes to the door, opens it unless it stands open, and walks out; the picture fades when it leads to another room |
+| `Char_StepWaitAndWalkOut` | Step 0x67: goes to the door, waits until it has opened by itself, and walks out, forwards or backwards as it stands |
+| `Char_StepWalkInFromDoor` | Steps 0x2C and 0x68: comes in through a door |
+| `Char_StepWalkInUpToObstacle` | Step 0x3A: comes in through a door as far as what stands ahead of it lets it |
+| `Char_StepWalkOnThroughDoor` | Steps 0x43 and 0x66: goes on on the other side of a door while its model catches up |
+
+### [walk_to_spot_steps_f2.c](walk_to_spot_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_WalkToSpotThenSlideWithMotion` | Walks to its spot, sets the event flag it was given, and slides to where its motion is to start |
+| `Char_WalkToSpotAndWaitThere` | Step 0xC3: walks to its spot, waits there for five seconds unless it is told to go on, then plays the way out in two motions |
+| `Char_WalkToSpotThenPart` | Step 0xBE: walks to its spot and plays a motion, and at its frame 130 goes on with one of three steps |
+| `Char_WalkToDoorThenWait` | Step 0x88: walks to its place at a door, plays the motion for that door, then waits at it (step 0x89) |
+| `Char_StepSearchSpot` | Step 0x1A: walks to a spot, bends down to it and searches; the menu of what lies there comes up while it does |
 
 Made by `tools/signs.py`.

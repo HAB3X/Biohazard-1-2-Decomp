@@ -3,6 +3,7 @@
 #define ENEMY_TYPE_32_WAIT_AND_APPEAR_F2_H
 
 #include "common.h"
+#include "game.h"
 #include "enemy_f2_steps.h"
 #include "actord.h"
 #include "row_views_f2.h"
@@ -42,5 +43,8 @@ void Enemy32_StepLeaveAtSpot(ActorF2 *o);
 void Enemy32_StepLieInWait(ActorF2 *o);
 void Enemy32_StepLieInWaitForFlag(ActorF2 *o);
 void Enemy32_StepShowItself(ActorF2 *o);
+
+void *Char_Get();
+void Enemy32_StepAppearAtSpot(ActorF2 *o);
 
 #endif

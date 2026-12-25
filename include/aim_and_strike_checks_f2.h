@@ -24,7 +24,7 @@ extern WeaponRowKind D_006E5945[];
 s32 Char_CheckZonesAndIdle();
 s32 Char_StepReadyWeapon();
 void Char_SaveStart();
-void func_00556720();
+s32 func_00556720();
 s32 Char_StartOwnSpecialStep();
 s32 Char_PickAimTarget();
 

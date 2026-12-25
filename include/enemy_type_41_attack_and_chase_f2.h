@@ -55,7 +55,7 @@ s8 notice_if_run_by_this_machine(Thing *, void *, s32, s32, f32);
 void Enemy_ResetShapesAndDecide();
 s8 func_00708A50();
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
-s16 Enemy_TurnTowardPosF2(ActorF2 *o, f32 *pos, s16 step, s32 far, s32 kind);
+s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames);
 s32 func_00705AA0();
 void Sound_StartFromBank();
 s32 func_00701F00();

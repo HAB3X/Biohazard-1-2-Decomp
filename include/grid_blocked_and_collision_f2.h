@@ -46,7 +46,7 @@ extern RoomObjRec gRoomObjects[];
 
 void Vec3_Add();
 s32 Grid_FindOccupantUnder();
-s8 Coll_IsBlockedOnGrid0();
+s32 Coll_IsBlockedOnGrid0();
 void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 s32 Grid_AddRoomTriangle(Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *normal, s32 kind);
 void RoomObjects_UpdateStanders();

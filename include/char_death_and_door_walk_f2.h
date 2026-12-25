@@ -27,7 +27,7 @@ void Char_StartMotion(DrawObjFull *, s16, f32, f32);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
 s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how);
-void func_005A23B0();
+void Char_StepCollapse();
 void Char_StepTerminalMotion();
 void Player_DieWithoutMotion();
 void Char_StepDeathFall();

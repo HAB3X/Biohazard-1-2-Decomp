@@ -39,6 +39,7 @@
 #include "game_player_push_and_scripted_decls.h"
 #include "game_player_decls.h"
 #include "player_3_decls.h"
+#include "curve_matrix.h"
 #include "enums/actor_type.h"
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
@@ -89,16 +90,6 @@ s32 lookup_first_nonzero_motion_entry(DrawObjFull *o, s32 m, s32 x);
 static inline f32 Value(f32 x) {
     return x;
 }
-
-typedef struct CurveRef {
-    void *keys;
-    s32 count;
-} CurveRef;
-
-typedef struct CurveMatrixOwner {
-    u8 unk0[0x180];
-    f32 matrix[16];     /* 0x180 */
-} CurveMatrixOwner;
 
 /* The object whose texture is scrolled: the u and v offsets are at 0x228 and 0x22C. */
 typedef struct UvOwner {

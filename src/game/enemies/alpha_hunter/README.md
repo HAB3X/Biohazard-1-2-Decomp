@@ -177,6 +177,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `AlphaHunter_ChangeMotionNoBlendF2` | Starts the motion without blending, or steps the animation when the actor is already in it |
+| `AlphaHunter_TryStartAttackF2` | Starts an attack on its target when it may: by how far that one is, how much health it has left and which attack still has to wait; a leap from its run when it ... |
 
 ### [alpha_hunter_move_action.c](alpha_hunter_move_action.c)
 

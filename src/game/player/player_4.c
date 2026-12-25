@@ -13,6 +13,7 @@
 #include "game_player_types.h"
 #include "game_setup.h"
 #include "player_4_decls.h"
+#include "switch_message.h"
 #include "enums/character.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
@@ -64,21 +65,6 @@ typedef struct {
 /* Each frame: the room's switches being worked (their progress at D_00470090 + 0x4700) move
    on (RoomCounter_Decrease), and the switches their zones stand for; online, the changes go out in
    one message (up to 10). */
-
-typedef struct {
-    u8 room;
-    u8 bit;
-    s16 value;
-} SwitchMove;
-
-typedef struct {
-    u8 type;            /* 0x0 */
-    u8 len;             /* 0x1 */
-    u8 unk2[2];
-    u8 n;               /* 0x4 */
-    u8 unk5[3];
-    SwitchMove e[10];   /* 0x8 */
-} SwitchMsg;
 
 typedef struct {
     u8 unk0[0x30];

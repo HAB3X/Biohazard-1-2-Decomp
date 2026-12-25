@@ -964,8 +964,7 @@ void Char_StepUseItem(DrawObjFull *o) {
             case 4:
             case 5:
             case 0:
-                if (Motion_PassesFrame(
-                        o, 0, (u8)o->motionGroup == 0 ? 32.0f : 36.0f, o->motionSpeed)) {
+                if (Motion_PassesFrame(o, 0, (u8)o->motionGroup == 0 ? 32.0f : 36.0f, o->motionSpeed)) {
                     Char_ThrowHeldItem(o, 0);
                 }
             }
@@ -1203,7 +1202,7 @@ void Char_StepRaiseWeapon(DrawObjFull *o) {
             o->actionFlags |= 2;
 #endif
             evaluate_curve_matrix(gRoomItems[o->handItem].obj,
-                VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], 0.0f);
+                                  VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], 0.0f);
         }
         break;
     case 11:
@@ -1220,7 +1219,7 @@ void Char_StepRaiseWeapon(DrawObjFull *o) {
             o->actionFlags |= 2;
 #endif
             evaluate_curve_matrix(gRoomItems[o->handItem].obj,
-                VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], *(f32 *)o->unk204);
+                                  VER(D_006F16F0, D_007326E0)[o->condition][(u8)o->motionGroup], *(f32 *)o->unk204);
         }
         break;
     case 12:
@@ -1281,7 +1280,7 @@ void Char_StepShotEnd(DrawObjFull *o) {
             o->actionFlags |= 2;
 #endif
             evaluate_curve_matrix(gRoomItems[o->handItem].obj, D_006F1710[o->condition][(u8)o->motionGroup],
-                    *(f32 *)o->unk204);
+                                  *(f32 *)o->unk204);
         }
         switch (HOLD_STYLE(o)) {
         case 1:
@@ -1383,7 +1382,7 @@ void Char_StepAimBlend(DrawObjFull *o) {
     }
 }
 
-/* Not decompiled yet for File 2: func_006502D0 (times the status by a setting and reads event byte 0x116). */
+/* Not decompiled yet for File 2: Char_StepSingleShot (times the status by a setting and reads event byte 0x116). */
 
 /* A shot with a follow-up: fires at the aim's height, puts the hand item away if it was our own, then plays the
    recovery (the first weapon adds one more motion before lowering).
@@ -1514,7 +1513,7 @@ void Char_StepBurstFire(DrawObjFull *o) {
     }
 }
 
-/* Not decompiled yet for File 2: func_00650B80 (also looks up a per-character table and runs to 0x14 steps). */
+/* Not decompiled yet for File 2: Char_StepRowOfBlows (also looks up a per-character table and runs to 0x14 steps). */
 
 /* Up to three shots in a row, each counted; the motion's event byte (0x116) cuts it over to the last part.
    File 1 only. */
@@ -1535,8 +1534,8 @@ void Char_StepMultiShot(DrawObjFull *o) {
         event = o->unkF4[0x116 - 0xF4];
         if (event != 0) {
             o->unkF4[0x116 - 0xF4] = 0;
-            if (o->unkF4[0x117 - 0xF4] == 0xFF && o->unkF4[0x118 - 0xF4] == 0xFF &&
-                o->unkF4[0x119 - 0xF4] == 0xFF && o->unkF4[0x11A - 0xF4] == 0xFF) {
+            if (o->unkF4[0x117 - 0xF4] == 0xFF && o->unkF4[0x118 - 0xF4] == 0xFF && o->unkF4[0x119 - 0xF4] == 0xFF &&
+                o->unkF4[0x11A - 0xF4] == 0xFF) {
                 switch ((u8)event) { /* match: the cast re-masks the byte, as the original does */
                 case 1:
                     o->act[2] = 0x14;

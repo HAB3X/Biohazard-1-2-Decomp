@@ -410,14 +410,14 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 | Function | What it does |
 |---|---|
 | `load_screen_data_packs` | Reads pit_comn.dat and the scenario's pit_s%03d.dat (packs of the item messages, documents, doors, map and load messages) into one buffer, indexes their ... |
+| `load_door_records_f2` | Copies the pack's door entry into the door buffer and indexes its records, as File 1's door reader does for the door%03d.dat file |
 | `select_loading_message_pack` | Chooses the pack entry stored in D_0023BFC8 (what reads it is not known) and clears a 0xE8-byte block and sets D_0023BFCC. Mode 0 reads the packs with ... |
 | `cycle_ui_subpage` | Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2: remembers the old page, resets the state of the page it leaves, ... |
 | `draw_item_icon_entry` | For an entry in use whose record names an icon (its byte 1 is not 0xFF): draws that icon with append_consecutive_item_icon_uploads, or with ... |
 | `setup_image_packet_buffers` | Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload the picture's colour tables, whose alpha ... |
+| `setup_file_image_packet_buffers` | The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the first free address after the buffer, aligned ... |
 | `start_screen_data_load` | Starts loading the common item messages (mode 0) or the room's map (mode 1), marking the other as gone, unless it is loaded already; returns 1 if it started |
 | `reload_map_if_loaded` | Reloads the map when a map definition is set: points the loader at the file buffer and runs it |
-
-Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image_packet_buffers`.
 
 ### [map_view.c](map_view.c)
 

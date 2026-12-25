@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > targeting > player_choice_f2.c */
-/* How File 2's enemies choose a player to go for. */
+/* How File 2's enemies choose a player to go for, and turn towards a place. */
 
 #include "common.h"
 #include "player_choice_f2.h"
@@ -102,4 +102,40 @@ void Enemy_LoadTargetPriorities(ActorF2 *t) {
         }
         break;
     }
+}
+
+/* How far an enemy is to turn this frame towards a place: at once when it is out of view or a wall is in the way, else
+   every `frames` frames. Notes the angle, and whether the place is hidden (-1: to its left).
+   File 2 only. */
+s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames) {
+    SeePos p = *(SeePos *)goal;
+    s16 ang[4];
+    s16 turn;
+    f32 dx;
+    f32 dz;
+    f32 d;
+
+    t->targetHidden = 0;
+    if ((s8)Enemy_IsInView(t, p.v, view) == 0) {
+        t->targetHidden = 1;
+        t->timer3 = 1;
+    }
+    if (t->wallFlags) {
+        t->timer3 = 1;
+    }
+    if (--t->timer3 <= 0) {
+        dx = p.v[0] - t->pos[0];
+        dz = p.v[2] - t->pos[2];
+        d = Math_SafeSqrt(dx * dx + dz * dz);
+        t->timer3 = frames;
+        turn = Enemy_GetTurnRate(d, D_002492C0, step);
+        Geom_PitchAndHeadingTo(ang, t->pos, p.v);
+        t->targetAngle = ang[1];
+        turn = Enemy_GetTurnStep(t->rot[1], t->targetAngle, turn);
+        if ((s8)t->targetHidden != 0 && turn < 0) {
+            *(s8 *)&t->targetHidden = -1;
+        }
+        return turn;
+    }
+    return 0;
 }

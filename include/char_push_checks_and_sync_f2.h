@@ -3,6 +3,7 @@
 #define CHAR_PUSH_CHECKS_AND_SYNC_F2_H
 
 #include "common.h"
+#include "actord.h"
 #include "game.h"
 #include "enemy_f2_steps.h"
 #include "effect.h"
@@ -71,5 +72,14 @@ s32 Char_CheckPushTogether(DrawObjFull *o);
 void Char_StepUseHandItem(DrawObjFull *o);
 s32 Char_NeedsPeriodicSync(DrawObjFull *o);
 void Char_PlaceInNewRoom(DrawObjFull *o);
+
+extern RoomObjRec gRoomObjects[];
+extern const char D_00752C00[];
+extern const char D_00752C80[];
+
+s32 Grid_PushWeightOk();
+ActorD *func_0060F750();
+s32 Char_CheckPushWhileHolding(DrawObjFull *o);
+s32 Char_CheckPushWhilePushing(DrawObjFull *o);
 
 #endif

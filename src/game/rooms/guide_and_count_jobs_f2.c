@@ -417,3 +417,43 @@ void Job_WalkThroughList(Job *j) {
     for (i = 0; list[i].v >= 0; i++) {
     }
 }
+
+/* Makes effect 0x1F at the head of every player who is in the room.
+   File 2 only. */
+void Job_SpawnEffectOnRoomPlayers(Job *j) {
+    Vec3 at;
+    DrawObjFull *p;
+    Mat44 *bone;
+    Obj250L *e;
+    s32 i;
+    f32 *py = &at.y;
+    f32 *pz = &at.z;
+    s16 *t;
+
+    for (i = 0; i < 4; i++) {
+        p = &gPlayers[i];
+        if (p->room != *(u16 *)0x3137BC) {
+            continue;
+        }
+        if (p->status & 0x1C0) {
+            continue;
+        }
+        t = &(&j->unkC)[i];
+        if (--*t >= 0) {
+            continue;
+        }
+        bone = ((BonesOfModel *)p->model)->bones[21];
+        at.x = 0.0f;
+        *py = -10.0f;
+        *pz = 20.0f;
+        flvecApplyMat33_2(&at, bone->m);
+        at.x += bone->m[3][0];
+        *py += bone->m[3][1];
+        *pz += bone->m[3][2];
+        if ((e = Effect_SpawnStandard(0, &at, 0, 0x1F, 0, 0x1A193)) != NULL) {
+            e->target = p;
+            e->kind = 0x16;
+            *t = e->unk240 / 2 + (random_number(1) & 0xF);
+        }
+    }
+}

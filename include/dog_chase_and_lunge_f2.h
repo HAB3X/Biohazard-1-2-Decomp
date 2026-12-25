@@ -3,6 +3,13 @@
 #define DOG_CHASE_AND_LUNGE_F2_H
 
 #include "common.h"
+#include "options.h"
+#include "game.h"
+#include "job.h"
+#include "object.h"
+#include "item.h"
+#include "motion_ref.h"
+#include "row_views_f2.h"
 #include "vu0.h"
 #include "enemy_f2_steps.h"
 
@@ -30,5 +37,17 @@ void Dog_StepTurnRound(ActorF2 *o);
 void Dog_StepTurnAndLunge(ActorF2 *o);
 void Dog_ChooseNextStep(ActorF2 *o);
 void Dog_MoveByMotionStep(ActorF2 *o);
+
+extern Vec3 D_006DA988;
+extern EnemyRowByte D_0071A074[];
+extern f32 D_0024928C;
+extern f32 D_00249298;
+
+void Dog_BiteHeldTarget(ActorF2 *o);
+
+void Enemy_UpdateRouteGoal();
+s32 Enemy_PickTarget();
+void Dog_ChooseByDistance();
+void Dog_StepWalkRoute(ActorF2 *o);
 
 #endif

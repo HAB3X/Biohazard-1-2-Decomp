@@ -352,3 +352,182 @@ void Char_PlaceInNewRoom(DrawObjFull *o) {
         o->flags &= ~0x81;
     }
 }
+
+/* What a character who holds an object does next: joins the one who pushes it already, begins to push, or lets go.
+   Returns 1 when it has begun another step.
+   File 2 only. */
+s32 Char_CheckPushWhileHolding(DrawObjFull *o) {
+    s8 result;
+    u8 i;
+
+    if (o->unkCB0 == 0) {
+        stand_again(o, 10.0f);
+        return 1;
+    }
+    o->status &= ~0x20000000;
+    for (i = 0; i < gCharacterCount; i++) {
+        if (o->kind != i && (gPlayers[i].status & 0x20000000) && o->unkCB0 == gPlayers[i].unkCB0) {
+            result = Grid_GetPushStatus(o->unkCB0, (ActorF2 *)o);
+            printf(D_00752C00, gGame.playFrames, o->kind, result, o->status & 0x20000000 ? D_00752B48 : D_00752B58);
+            switch (result) {
+            default:
+            case 1:
+            case 2:
+            case 3:
+            case 6:
+                start_step(o, 1, 0xB1);
+                return 1;
+            case 0:
+            case 4:
+            case 5:
+                break;
+            }
+            switch (D_47BD39[i].v) {
+            case 0xB2:
+                o->act[0] = 1;
+                o->act[1] = *(u8 *)&D_47BD39[i];
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                return 1;
+            }
+            if (D_47C27B[i].v != 8) {
+                start_step(o, 1, 0xB1);
+                return 1;
+            }
+            return 0;
+        }
+    }
+    if (o->act[2] == 3) {
+        result = Grid_GetPushStatus(o->unkCB0, (ActorF2 *)o);
+        printf(D_00752C00, gGame.playFrames, o->kind, result, o->status & 0x20000000 ? D_00752B48 : D_00752B58);
+        switch (result) {
+        case 0:
+        case 4:
+        case 5:
+            o->status |= 0x20000000;
+            start_step(o, 1, 0xB2);
+            return 1;
+        case 1:
+        default:
+            start_step(o, 1, 0xB0);
+            return 1;
+        case 2:
+        case 3:
+        case 6:
+            start_step(o, 1, 0xB1);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* What a character who pushes does next: when two push, the one with the lower number leads; it lets go when the stick
+   is let go, the object is stuck or the other one stops. Returns 1 when that was decided.
+   File 2 only. */
+s32 Char_CheckPushWhilePushing(DrawObjFull *o) {
+    s8 result;
+    u8 i;
+    DrawObjFull *p;
+    RoomObjRec *r = &gRoomObjects[o->unkCB0];
+
+    if (o->unkCB0 == 0) {
+        stand_again(o, 10.0f);
+        return 1;
+    }
+    if (o->status & 0x20000000) {
+        for (i = 0; i < gCharacterCount; i++) {
+            if (o->kind != i) {
+                p = &gPlayers[i];
+                if ((p->status & 0x20000000) && o->unkCB0 == p->unkCB0 && p->kind < o->kind) {
+                    o->status &= ~0x20000000;
+                }
+            }
+        }
+    }
+    switch (o->act[2]) {
+    case 4:
+        result = Grid_GetPushStatus(o->unkCB0, (ActorF2 *)o);
+        printf(D_00752C80, gGame.playFrames, o->kind, result, o->status & 0x20000000 ? D_00752B48 : D_00752B58);
+        switch (result) {
+        case 0:
+        case 4:
+        case 5:
+            if (!(o->ctrl.cur & CTRL_FORWARD)) {
+                start_step(o, 1, 0xB1);
+                return 1;
+            }
+            if (!(o->ctrl.cur & CTRL_FORWARD)) {
+                start_step(o, 1, 0xB1);
+            } else {
+                o->act[2] = 0;
+                Char_SendUpdate(o, 1);
+            }
+            return 1;
+        case 1:
+        case 2:
+        case 3:
+        case 6:
+        default:
+            start_step(o, 1, 0xB1);
+            return 1;
+        }
+    case 2:
+        if (o->status & 0x20000000) {
+            if (!(r->flags & 2)) {
+                if (!(o->ctrl.cur & CTRL_FORWARD)) {
+                    start_step(o, 1, 0xB1);
+                    return 1;
+                }
+                if (Grid_PushWeightOk(r->index)) {
+                    o->act[2] = 5;
+                    Char_SendUpdate(o, 1);
+                    return 1;
+                }
+                return 1;
+            }
+            if (--o->timer0 <= 0) {
+                o->act[2] = 3;
+                Char_SendUpdate(o, 1);
+                return 1;
+            }
+            if (((ActorF2 *)o)->unkC58 > 50.0f) {
+                o->act[2] = 3;
+                Char_SendUpdate(o, 1);
+                return 1;
+            }
+            break;
+        }
+        p = (DrawObjFull *)func_0060F750(o);
+        if (p == NULL) {
+            if (!(o->ctrl.cur & CTRL_FORWARD)) {
+                start_step(o, 1, 0xB1);
+                return 1;
+            }
+            if (Grid_PushWeightOk(o->unkCB0)) {
+                start_step(o, 1, 0xB1);
+            }
+            return 1;
+        }
+        if (p->motionKind != 8) {
+            start_step(o, 1, 0xB1);
+            return 1;
+        }
+        if (!(r->flags & 2)) {
+            if (!(o->ctrl.cur & CTRL_FORWARD)) {
+                start_step(o, 1, 0xB1);
+                return 1;
+            }
+            return 1;
+        }
+        if ((r->flags & 2) && ((ActorF2 *)r->unk2C)->act[0] > 1) {
+            if (!(o->ctrl.cur & CTRL_FORWARD)) {
+                start_step(o, 1, 0xB1);
+                return 1;
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}

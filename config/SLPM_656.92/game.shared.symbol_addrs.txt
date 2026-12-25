@@ -1185,7 +1185,6 @@ set_control_gate_4bae8d = 0x005D4500; // type:func
 // src: BEHAVIOUR clears gGame.unkAC, unkAD, unkAE (loaded flags of the screen data) and unkBD, then calls the loader for the files screen (func_006AB4E0 with 0); one script operation calls it
 reset_screen_load_flags_and_reload = 0x005D4510; // type:func
 Actor_RunCollapse = 0x005D7CB0; // type:func guess
-f2_func_005DA220 = 0x005DA220; // type:func
 // src: BEHAVIOUR step 3 of action 1: plays motion 4, then chooses the next action
 Dog_MoveStep3 = 0x005DB330; // type:func
 // src: BEHAVIOUR step 6 of action 1: plays motion 0xD and goes on
@@ -1810,18 +1809,14 @@ func_0063F060 = 0x00645860; // type:func
 Char_GoThroughDoor = 0x00646480; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Player_LiftRecover = 0x00646E60; // type:func
-actor_action_one_states43_66_offset_motion2021_recovery_candidate = 0x00647090; // type:func
-actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate = 0x00647650; // type:func
 Char_HideAtAction1Step30 = 0x00647C70; // type:func
 actor_action_one_step31_motion2017 = 0x00647D00; // type:func guess
-f2_func_006482D0 = 0x006482D0; // type:func
 actor_action_one_step4a_motion1010_hold = 0x0064BBC0; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Player_TurnInPlace = 0x0064BC80; // type:func
 actor_action_one_states53_54_55 = 0x0064C070; // type:func guess
 actor_action_one_step59_motion101a = 0x0064C760; // type:func guess
 actor_action_one_step5a_halfturn = 0x0064C8C0; // type:func guess
-actor_action_one_state3a_contact_bounded_root_compensation_candidate = 0x0064D1A0; // type:func
 actor_action_two_step11 = 0x00651510; // type:func guess
 // src: BEHAVIOUR steps scripted breath-node sequence and local displacement vector
 Char_StepScriptedOffset = 0x00652700; // type:func
@@ -1857,7 +1852,6 @@ route_claim_slot_owner_timer_update = 0x0065F950; // type:func guess
 classify_timed_claim_slot_against_local = 0x0065FB50; // type:func guess
 Claim_WhoHolds = 0x0065FC30; // type:func
 decrement_remote_claim_timers = 0x0065FD20; // type:func guess
-f2_func_006600E0 = 0x006600E0; // type:func
 route_six_byte_type_six_two_argument = 0x006602B0; // type:func guess
 route_eight_byte_type_seven_three = 0x00660310; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does

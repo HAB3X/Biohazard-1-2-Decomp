@@ -148,3 +148,68 @@ void Enemy18_StepJumpDown(ActorF2 *o) {
         break;
     }
 }
+
+/* Enemy18_StepJump to one of four sides, that turns on the way for a while, then lands and goes on with its target.
+   File 2 only. */
+void Enemy18_StepJumpToSide(ActorF2 *o) {
+    Vec3 step;
+    Vec3 next;
+    f32 frames;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        Actor_ChangeMotion(o, o->act[3] + 6, 0.0f);
+        Actor_SetTrackRestartMarks(o);
+        ClearBytes(&step, 12);
+        if (o->unk5 == 0) {
+            o->unkC5C = 1.0f;
+            frames = o->unk1EC;
+        } else {
+            o->unkC5C = 0.82f;
+            frames = o->unk1EC / 0.82f;
+        }
+        if (frames > 0.0f) {
+            step.z = gFrameStep * (o->timer1 / frames);
+            flvecRotY(&step, D_0024928C * (f32)(s32)(u16)(o->rot[1] + (o->act[3] << 14)) / 65536.0f);
+        }
+        *(Vec3 *)&o->unkD18 = step;
+        o->timer0 = 20 / gFrameStep;
+        break;
+    case 1:
+        o->noFloor = 1;
+        Vec3_Add(o->pos, o->pos, &o->unkD18);
+        Actor_AdvanceMotionTracks((ActorF2 *)o, o->unkC5C);
+        if ((s8)func_0065B0A0(o) != 0 && o->motionTracks >= o->unk1EC) {
+            o->act[2]++;
+        } else if (--o->timer0 >= 0) {
+            ClearBytes(&next, 12);
+            o->rot[1] += S16_ClampAbs(o->unkBF4, 0x889);
+            if (o->unk5 == 0) {
+                frames = o->unk1EC;
+            } else {
+                frames = o->unk1EC / 0.82f;
+            }
+            if (frames > 0.0f) {
+                next.z = gFrameStep * (o->timer1 / frames);
+                flvecRotY(&next, D_0024928C * (f32)(s32)(u16)(o->rot[1] + (o->act[3] << 14)) / 65536.0f);
+                *(Vec3 *)&o->unkD18 = next;
+            }
+        }
+        break;
+    case 2:
+        o->act[2]++;
+        o->prevPos[1] = o->pos[1] = o->floorY;
+        if (o->unk5 == 0) {
+            Actor_ChangeMotion(o, 8, 0.0f);
+        } else {
+            Actor_ChangeMotion(o, 9, 0.0f);
+        }
+        break;
+    case 3:
+        if ((s8)Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f) > 0) {
+            hand_actor_over_to_target(o);
+        }
+        break;
+    }
+}

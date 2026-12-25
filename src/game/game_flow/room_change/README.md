@@ -65,6 +65,14 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `IsMarkInGame` | Whether Mark is one of the players (online it reads the roster of four) |
 | `ScenarioIntro_StartMusic` | Starts an opening tune on stream channel 1: Outbreak has one set of tunes by our character when Mark is not playing and another when he is; The Hive, Below ... |
 
+### [game_phase_scenario_intro_f2.c](game_phase_scenario_intro_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_ScenarioIntro` | Loads the scenario, plays its intro and the messages of its start until they end or everyone skips them, then goes to phase 1 |
+
 ### [game_phase_show_results.c](game_phase_show_results.c)
 
 | Function | What it does |

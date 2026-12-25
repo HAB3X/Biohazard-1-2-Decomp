@@ -96,10 +96,10 @@ void Char_HeldAndDragged(DrawObjFull *o) {
         }
         if (o->timer1 != 0) {
             o->timer1--;
-            o->rot[1] += o->unk_C4E;
+            o->rot[1] += o->easeHeading;
         } else if (Motion_PassesFrame(o, 0, 0.0f, 1.0f)) {
             o->timer1 = gOptions.halfRate ? 5 : 10;
-            o->unk_C4E = (s16)((u16)(by->rot[1] + 0x8000) - (u16)o->rot[1]) / o->timer1;
+            o->easeHeading = (s16)((u16)(by->rot[1] + 0x8000) - (u16)o->rot[1]) / o->timer1;
         }
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x1E);
@@ -256,10 +256,10 @@ void Char_HeldAtSideOfEnemy(DrawObjFull *o) {
         }
         if (o->timer1 != 0) {
             o->timer1--;
-            o->rot[1] += o->unk_C4E;
+            o->rot[1] += o->easeHeading;
         } else if (Motion_PassesFrame(o, 0, 0.0f, 1.0f)) {
             o->timer1 = gOptions.halfRate ? 5 : 10;
-            o->unk_C4E = (s16)((u16)(by->rot[1] - 0x4000) - (u16)o->rot[1]) / o->timer1;
+            o->easeHeading = (s16)((u16)(by->rot[1] - 0x4000) - (u16)o->rot[1]) / o->timer1;
         }
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x18);

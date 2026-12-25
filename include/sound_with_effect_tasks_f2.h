@@ -3,6 +3,7 @@
 #define SOUND_WITH_EFFECT_TASKS_F2_H
 
 #include "common.h"
+#include "task.h"
 
 /* A sound that waits for an effect: which one, and until when. */
 typedef struct {
@@ -35,12 +36,12 @@ typedef struct {
     f32 at;
 } SoundTask;
 
-void *Task_Alloc(s32 last);
+Task *Task_Alloc(s32 last);
 void Task_SoundWhenEffectDrops();
 void func_005AB190();
 void Task_SoundAtEffectSize();
 void Task_SoundAtEffectStage();
-void func_005AB730();
+void Task_SoundWhenSizePasses();
 
 void Sound_StartEffectTasks(SoundRow *row);
 

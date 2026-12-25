@@ -30,7 +30,7 @@ typedef struct {
 extern s32 D_0075FB84[];    /* by slot: the line to say, plus 1 */
 
 s16 TalkCond_CheckF2();
-TalkRef *func_00692990();
+TalkRef *Talk_GetEntryF2();
 s32 Talk_GetReplyLimit();
 
 void Talk_CheckEntryConditions(DrawObjFull *o, TalkConditions *c);

@@ -51,9 +51,9 @@ void Enemy32_StepChase(ActorF2 *o) {
         o->unk9A = (gFrameStep << 14) / 154 / 2;
         if (gNavNodeCount > 0) {
             if (o->unkBFC != 1 || o->unkBFD != 4) {
-                f2_func_005DA220(o, 0);
+                Enemy32_UpdateChaseGoal((Thing *)o, 0);
             } else {
-                f2_func_005DA220(o, 1);
+                Enemy32_UpdateChaseGoal((Thing *)o, 1);
             }
         }
         break;
@@ -63,7 +63,7 @@ void Enemy32_StepChase(ActorF2 *o) {
         } else if (o->motionTracks > o->unk1EC) {
             if (gNavNodeCount > 0) {
                 o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);
-                f2_func_005DA220(o, 1);
+                Enemy32_UpdateChaseGoal((Thing *)o, 1);
             } else {
                 o->rot[1] += S16_ClampAbs(o->unkBF4, o->unkBF8);
             }
@@ -167,5 +167,72 @@ void Enemy32_StepWalkToSpot(ActorF2 *o) {
             func_005D8C20(o);
         }
         break;
+    }
+}
+
+/* Where it goes in its chase: straight to its target while nothing is in between, else to the next nav point. 0 for
+   `again` starts anew.
+   File 2 only. */
+void Enemy32_UpdateChaseGoal(Thing *t, s32 restart) {
+    s32 hit;
+    f32 from[3];
+    f32 to[3];
+    Thing *p = t->target;
+    u8 blocked;
+    s32 ray;
+    f32 dx;
+    f32 dz;
+
+    if (restart == 0) {
+        t->lookTimer = 4;
+        t->hasGoal = 0;
+        t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
+        if (t->nextNode == 0xFF) {
+            return;
+        }
+        if (t->scripted == 1) {
+            return;
+        }
+        Enemy_SendChangedMessage(t, 0x38);
+        return;
+    }
+    if (--t->lookTimer <= 0) {
+        t->lookTimer = 4;
+        *(Vec3 *)from = *(Vec3 *)t->pos;
+        *(Vec3 *)to = *(Vec3 *)p->pos;
+        from[1] += 20.0f;
+        to[1] += 20.0f;
+        blocked = 0;
+        ray = Coll_IsBlockedOnGrid0(from, to, 0x20FFFF, 0, &hit);
+        if (ray == 1) {
+            if (get_collision_header_two_bits(hit) != 2) {
+                blocked = 1;
+            }
+        }
+        if (blocked) {
+            if (t->hasGoal) {
+                t->hasGoal = 0;
+                t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
+                if (t->nextNode == 0xFF) {
+                    return;
+                }
+                Enemy_SendChangedMessage(t, 0x38);
+            }
+        } else if (t->hasGoal == 0) {
+            t->hasGoal = 1;
+            t->goalPosVec = *(Vec3 *)p->pos;
+        } else {
+            t->goalPosVec = *(Vec3 *)p->pos;
+        }
+    }
+    if (t->hasGoal == 0) {
+        dx = (t->goalPos)[0] - t->pos[0];
+        dz = (t->goalPos)[2] - t->pos[2];
+        if (Math_SafeSqrt(dx * dx + dz * dz) <= 200.0f) {
+            t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
+            if (t->nextNode != 0xFF && t->scripted != 1) {
+                Enemy_SendChangedMessage(t, 0x38);
+            }
+        }
     }
 }

@@ -59,7 +59,11 @@ typedef struct ActorF2 {
     u8 pad0F4[0x115 - 0xF4];
     u8 contactFlags; /* 0x115 */
     u8 touched; /* 0x116 */
-    u8 pad117[0x11C - 0x117];
+    u8 touch1Type; /* 0x117: who touched it: the first one's type and number, 0xFF none */
+    u8 touch1Index; /* 0x118 */
+    u8 touch2Type; /* 0x119: the second one's */
+    u8 touch2Index; /* 0x11A */
+    u8 pad11B;
     s32 unk11C; /* 0x11C */
     u8 pad120[0x138 - 0x120];
     s32 damage; /* 0x138 */

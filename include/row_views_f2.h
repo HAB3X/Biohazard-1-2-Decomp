@@ -196,4 +196,36 @@ typedef struct {
     u8 shown[64];
 } RoomModelsShown;
 
+/* One layer of motion. */
+typedef struct {
+    f32 frame;          /* 0x00 */
+    u8 unk4[0xC];
+    s32 unk10;
+    f32 weight;         /* 0x14 */
+    s16 unk18;
+    u8 unk1A[6];
+} MotionTrackF2;
+
+/* A character, as far as its motion layers. */
+typedef struct {
+    u8 unk0[0x1E4];
+    MotionTrackF2 track[8];     /* 0x200 */
+    u8 unk2E4[0x4E4 - 0x2E4];
+    Vec3 rootMove;      /* 0x500 */
+    u8 unk4F0[0xC];
+    Vec3 keptMove;      /* 0x518 */
+    u8 unk508[0x522 - 0x508];
+    u8 layers;          /* 0x53E */
+    u8 unk523[0xBE0 - 0x523];
+    s16 pitch;          /* 0xBFC */
+} TrackedCharF2;
+
+/* A character, as far as how far its second motion is. */
+typedef struct {
+    u8 unk0[0x204];
+    f32 at;             /* 0x204 */
+    u8 unk208[4];
+    f32 end;            /* 0x20C */
+} SecondMotion;
+
 #endif

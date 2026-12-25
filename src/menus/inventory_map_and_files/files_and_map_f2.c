@@ -437,7 +437,7 @@ void copy_controller_to_menu_input_f2(void) {
 /* Returns the 16-bit value at offset 6 of the current map view record when its check passes and gOpenMenuPage is 2,
    otherwise -1.
    File 2 only. */
-s16 func_006BBCB0(void) {
+s32 func_006BBCB0(void) {
     if (gMapDefinition == NULL) {
         return -1;
     }

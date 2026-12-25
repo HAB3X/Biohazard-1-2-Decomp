@@ -7,5 +7,5 @@
 #include "common.h"
 
 void Talk_CheckEntryConditions();
-s32 func_00693D40(DrawObjFull *p);
+s32 Talk_ChooseSpeechF2(DrawObjFull *p);
 #endif

@@ -1336,7 +1336,8 @@ void Enemy_AlignToFloorByType(Thing *t) {
 /* Lets the player edit a four-digit code: up and down change the digit under the cursor (0 up to a limit,
    wrapping), left and right move the cursor, confirm moves on and cancel goes back to a step; then draws the code
    under a message.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 void CodeInput_EditDigits(CodeInput *e, s16 max, s8 back, s32 msg) {
     if ((gMenuPadRepeat[0] & 3) || (gMenuPad.pressed & 0xC)) {
         play_bank_sound_default(0xB, 0);
@@ -1383,7 +1384,8 @@ u16 random_number(s32 n);
 /* For each player in this room (unk1E2 the room's id) not flagged 0x160, counts its timer in the job (unkC, one
    s16 a player) down; past 0 it spawns effect 0x1F at (0, -10, 20) turned by the player's model matrix and
    following the player, and sets the timer again to half the effect's unk240 plus 0 to 15 frames.
-   File 1 only. */
+   Games: Both games.
+   Versions: Japanese. */
 void Job_SpawnEffectOnRoomPlayers(Job *j) {
     Vec3 at;
     f32 *py = &at.y;

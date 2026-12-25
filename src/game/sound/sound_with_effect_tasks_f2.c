@@ -13,7 +13,7 @@ void Sound_StartEffectTasks(SoundRow *row) {
     while (row->kind != 0xFF) {
         switch (row->kind) {
         case 0:
-            if ((t = Task_Alloc(1)) != NULL) {
+            if ((t = (void *)Task_Alloc(1)) != NULL) {
                 t->active = 1;
                 t->type = 5;
                 t->draw = NULL;
@@ -27,7 +27,7 @@ void Sound_StartEffectTasks(SoundRow *row) {
             row++;
             break;
         case 1:
-            if ((t = Task_Alloc(1)) != NULL) {
+            if ((t = (void *)Task_Alloc(1)) != NULL) {
                 t->active = 1;
                 t->type = 5;
                 t->draw = NULL;
@@ -42,7 +42,7 @@ void Sound_StartEffectTasks(SoundRow *row) {
             row++;
             break;
         case 2:
-            if ((t = Task_Alloc(1)) != NULL) {
+            if ((t = (void *)Task_Alloc(1)) != NULL) {
                 t->active = 1;
                 t->type = 5;
                 t->draw = NULL;
@@ -57,7 +57,7 @@ void Sound_StartEffectTasks(SoundRow *row) {
             row++;
             break;
         case 3:
-            if ((t = Task_Alloc(1)) != NULL) {
+            if ((t = (void *)Task_Alloc(1)) != NULL) {
                 t->active = 1;
                 t->type = 5;
                 t->draw = NULL;
@@ -71,7 +71,7 @@ void Sound_StartEffectTasks(SoundRow *row) {
             row++;
             break;
         case 4:
-            if ((t = Task_Alloc(1)) != NULL) {
+            if ((t = (void *)Task_Alloc(1)) != NULL) {
                 t->active = 1;
                 t->type = 5;
                 t->draw = NULL;
@@ -81,7 +81,7 @@ void Sound_StartEffectTasks(SoundRow *row) {
                 t->unk5 = row->b;
                 t->unkB = row->c;
                 t->at = row->at.f;
-                t->update = func_005AB730;
+                t->update = Task_SoundWhenSizePasses;
             }
             row++;
             break;

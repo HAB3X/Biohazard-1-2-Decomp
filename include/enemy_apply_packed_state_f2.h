@@ -55,8 +55,6 @@ typedef struct {
     s16 rot[3];         /* 0x90 */
 } StateActor;
 
-
-
 Thing *Enemy_FindActiveOfSet();
 s32 Enemy_FollowPendingTargetF2();
 void *Enemy_FindAttacker();
@@ -65,5 +63,33 @@ u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end);
 void create_three_model_works();
 
 ActorF2 *Enemy_ApplySetMessage(SetState *set, SetStateMsg *msg);
+
+typedef struct {
+    u8 act[4];          /* 0x00 */
+    s16 timer[2];       /* 0x04 */
+    s16 yaw;            /* 0x08 */
+    s16 hp;             /* 0x0A */
+    u8 hitter;          /* 0x0C */
+    u8 where;           /* 0x0D */
+    u8 packed[11];      /* 0x0E */
+    u8 unk19;
+    u8 unk1A;
+} HitPlaceMsg;
+
+typedef struct {
+    u8 act[4];          /* 0x00 */
+    s16 timer[2];       /* 0x04 */
+    s16 unk8;
+    s16 hp;             /* 0x0A */
+    u8 where;           /* 0x0C */
+    u8 hitter;          /* 0x0D */
+    u8 packed[11];      /* 0x0E */
+    u8 unk19;
+    u8 unk1A;
+} HitStepMsg;
+
+ActorF2 *Enemy_ApplyHitPlaceMsg2(NetRecord *rec, HitPlaceMsg *msg);
+ActorF2 *Enemy_ApplyHitPlaceMsg3(NetRecord *rec, HitPlaceMsg *msg);
+ActorF2 *Enemy_ApplyHitStepMsg45(NetRecord *rec, HitStepMsg *msg);
 
 #endif

@@ -4480,13 +4480,9 @@ Char_StepDoorMotion = 0x0063ECD0; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Player_LiftRecover = 0x00640580; // type:func
 // src: COMMUNITY unverified community label (probable)
-actor_action_one_states43_66_offset_motion2021_recovery_candidate = 0x006407B0; // type:func
-// src: COMMUNITY unverified community label (probable)
 actor_action_one_states45_5c_consume = 0x00640BB0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_step46_motion2018 = 0x00640D50; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate = 0x00640E80; // type:func
 // src: COMMUNITY unverified community label (probable)
 Char_HideAtAction1Step30 = 0x00641470; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -4534,8 +4530,6 @@ actor_action_one_step5a_halfturn = 0x00645890; // type:func guess
 Player_ConditionChangeMotion = 0x00645A20; // type:func
 // src: COMMUNITY unverified community label (probable)
 actor_action_one_state67_align_wait_and_consume_root_distance_candidate = 0x00645C10; // type:func
-// src: COMMUNITY unverified community label (probable)
-actor_action_one_state3a_contact_bounded_root_compensation_candidate = 0x00646150; // type:func
 // src: COMMUNITY unverified community label (probable)
 Char_StepAim = 0x00646AE0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -9549,3 +9543,9 @@ Door_PlaceModelByFirstKeys = 0x00682CC0; // type:func
 RoomLight_SetColours = 0x00547680; // type:func
 // src: TWIN f2 Thanatos_PickActionFromTable
 Thanatos_PickActionFromTable = 0x006D3B60; // type:func
+// src: TWIN f2 Char_StepWalkOnThroughDoor
+Char_StepWalkOnThroughDoor = 0x006407B0; // type:func
+// src: TWIN f2 Char_StepHoldMotionUntilTold
+Char_StepHoldMotionUntilTold = 0x00640E80; // type:func
+// src: TWIN f2 Char_StepWalkInUpToObstacle
+Char_StepWalkInUpToObstacle = 0x00646150; // type:func

@@ -27,4 +27,7 @@ void Enemy18_StepJump(ActorF2 *o);
 void Enemy18_StepJumpAtTarget(ActorF2 *o);
 void Enemy18_StepJumpDown(ActorF2 *o);
 
+s16 S16_ClampAbs();
+void Enemy18_StepJumpToSide(ActorF2 *o);
+
 #endif

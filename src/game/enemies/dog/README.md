@@ -123,6 +123,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_StepTurnAndLunge` | Turns to its target, lunges at it, and holds it when it catches it |
 | `Dog_ChooseNextStep` | Chooses the next step: without a target that interests it, an idle one; after an attack at close range a short move; else by distance, with a turn put before ... |
 | `Dog_MoveByMotionStep` | Moves the dog by its motion's step, turned by its heading and scaled by its size; while it leaps it keeps to the height of the floor |
+| `Dog_BiteHeldTarget` | Holds on to a target that lies on the floor and bites it four times, until it is kicked off or the target gets free |
+| `Dog_StepWalkRoute` | Walks along its route until its time is up, then picks another idle step; a target it notices makes it choose what to do |
 
 ### [dog_choose_and_return_f2.c](dog_choose_and_return_f2.c)
 

@@ -32,7 +32,7 @@ void Thanatos_ChooseNext();
 s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 b);
 s32 Enemy_IsRunHere();
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
 f32 Math_SafeSqrt(f32 x);
 u8 Actor_IsAtSavedPoint();

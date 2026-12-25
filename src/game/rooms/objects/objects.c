@@ -91,7 +91,7 @@ s32 create_active_type82_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32
 s32 create_active_type83_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
 void Grid_GetSideAreaQuads(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
 void Grid_BuildFootprintQuad(RoomExtraSlot *s, s32 (*c)[2]);
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 void Grid_AddCollision(RoomExtraSlot *s);
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_load_f2.c. */

@@ -3,6 +3,8 @@
 #define PLAYER_CHOICE_F2_H
 
 #include "common.h"
+#include "vu0.h"
+#include "enemy_angles.h"
 #include "enemy_f2_steps.h"
 #include "row_views_f2.h"
 #include "effect.h"
@@ -22,5 +24,15 @@ s32 Enemy_CanTargetPlayerF2();
 
 void Enemy_PickBestPlayer(ActorF2 *t, s16 range);
 void Enemy_LoadTargetPriorities(ActorF2 *t);
+
+extern f32 D_002492C0;
+
+s16 Enemy_GetTurnRate(f32 base, f32 scale, s16 offset);
+/* match: declared here with a signed angle, as the original's caller saw it. */
+s16 Enemy_GetTurnStep(s16 cur, s16 target, s16 step);
+s32 Enemy_IsInView();
+f32 Math_SafeSqrt(f32);
+void Geom_PitchAndHeadingTo();
+s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames);
 
 #endif

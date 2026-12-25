@@ -427,7 +427,7 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
    Tells whether anything on the first collision grid, or among the room objects' triangles, blocks the segment
    from-to.
    Both games. */
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which) {
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which) {
     s32 *cells[256];
     s32 n;
     s32 i;

@@ -70,7 +70,7 @@ extern GridShape D_006EF480[];
 extern GridNormals D_006E58C0;
 extern GridTris D_006E58F0;
 extern GridNormals D_006E5910;
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 extern GridType gRoomObjTypes[];
 extern GridDef gRoomGrid;
 

@@ -18,7 +18,6 @@ typedef struct {
 #include "game_enemies_alpha_hunter_file_types.h"
 #include "game_enemies_alpha_hunter_types.h"
 
-
 typedef struct {
     u8 pad0[8];
     u8 act[4];
@@ -110,5 +109,7 @@ typedef struct {
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void AlphaHunter_StepAimJoints(Thing *t, s16 *v);
+
+s32 AlphaHunter_TryStartAttackF2(Thing *t);
 
 #endif

@@ -93,7 +93,7 @@ typedef struct ContactTarget {
 extern u8 *D_003937A0[]; /* the targets that can be hit this frame */
 extern u8 gRuleBits;
 
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
 s32 Shot_MayHit();
 f32 func_0054C600(ContactTarget *t, HitPacket *p, u8 *kind);
 s32 Hit_FindPointOnBall(f32 r, const f32 *from,

@@ -17,7 +17,7 @@ void Talk_Update(void) {
     s8 v;
 
     if (is_session_offline() == 0) {
-        if (func_006932F0(&((TalkChar *)gPlayers)[gGamePlayerNo[0]]) == 0 && (D_0048C020[0] & 0x100)) {
+        if (Talk_CheckInput(&((TalkChar *)gPlayers)[gGamePlayerNo[0]]) == 0 && (D_0048C020[0] & 0x100)) {
             D_47CADC[gGamePlayerNo[0]].v = 1;
             if (D_003135F8[0] & 0x80) {
                 D_47CADD[gGamePlayerNo[0]].v = 8;
@@ -29,7 +29,7 @@ void Talk_Update(void) {
     } else {
         for (i = 0, p = ((TalkChar *)gPlayers); i < gCharacterCount; i++, p++) {
             if (p->kind == 0) {
-                if (func_006932F0(p) == 0 && (D_0048C020[0] & 0x100)) {
+                if (Talk_CheckInput(p) == 0 && (D_0048C020[0] & 0x100)) {
                     p->unkDAC = 1;
                     if (D_003135F8[0] & 0x80) {
                         p->unkDAD = 8;
@@ -68,17 +68,17 @@ void Talk_Update(void) {
     Talk_ScanIdleEntries();
     if (is_session_offline() == 1) {
         for (i = 0, q = ((TalkChar *)gPlayers); i < gCharacterCount; i++, q++) {
-            func_006937A0(q);
+            Talk_UpdateChar(q);
             Talk_AfterLine(q);
         }
     } else {
-        func_006937A0(&((TalkChar *)gPlayers)[gGamePlayerNo[0]]);
+        Talk_UpdateChar(&((TalkChar *)gPlayers)[gGamePlayerNo[0]]);
         for (i = 0, r = ((TalkChar *)gPlayers); i < gCharacterCount; i++, r++) {
             Talk_AfterLine(r);
         }
     }
     for (n = gNpcList; n != NULL; n = n->next) {
-        func_006937A0(n);
+        Talk_UpdateChar(n);
         Talk_AfterLine(n);
     }
     Speech_UpdateAll();

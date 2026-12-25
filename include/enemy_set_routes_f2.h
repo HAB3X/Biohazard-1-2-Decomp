@@ -7,6 +7,8 @@
    enemy_set_routes.h. */
 
 #include "common.h"
+#include "switch_message.h"
+#include "options.h"
 #include "actor_f2.h"
 #include "enemy_set_routes.h"
 
@@ -19,7 +21,7 @@ s32 EnemySet_InitRouteWorkPhase();
 s32 func_006B2460(void *set, void *work);
 /* The route's next rooms both ways: from `from` toward `to` into *fwd and back into *back; < 0 when there is none. */
 s8 Room_FindRouteStep(s8 from, s8 to, s8 *a, s8 *b);
-void f2_func_006600E0(u8 node, u8 edge, s32 value);
+void Door_DamageAndTellOthers(u8 node, u8 edge, s32 value);
 
 /* Room graph pointers and the two scenario 40 node lists in MAIN. */
 extern s8 *gDefaultRoomGraph[];
@@ -108,5 +110,8 @@ u8 *encode_float_xyz();
 void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 void EnemySet_ApplyToEnemy();
 s8 *Route_FindNodeList(s8 id, s8 *tbl);
+
+void Door_TakeDamage(u8 room, u8 slot, s32 amount);
+void Door_DamageAndTellOthers(u8 room, u8 slot, s32 amount);
 
 #endif

@@ -127,14 +127,14 @@ s32 Talk_AnswerOrStart(DrawObjFull *o) {
         if (o->type != ACTOR_TYPE_PLAYER) {
             continue;
         }
-        line = (TalkLine *)func_00692990(o->kind, i, 0);
+        line = (TalkLine *)Talk_GetEntryF2(o->kind, i, 0);
         if (line == NULL || line->id < 0 || line->kind != 6) {
             continue;
         }
         if (o->type == ACTOR_TYPE_PLAYER) {
-            reply = (TalkLine *)func_00692990(o->kind, line->id, 1);
+            reply = (TalkLine *)Talk_GetEntryF2(o->kind, line->id, 1);
         } else {
-            reply = (TalkLine *)func_00692990(8, line->id, 1);
+            reply = (TalkLine *)Talk_GetEntryF2(8, line->id, 1);
         }
         if (reply != NULL && Talk_GetReplyLimit(o) <= reply->answers) {
             continue;

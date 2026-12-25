@@ -36,10 +36,10 @@ extern PlayerByte D_47CADD[];
 extern PlayerWord D_47CB14[];
 
 s32 is_session_offline();
-s32 func_006932F0();
+s32 Talk_CheckInput();
 s32 func_006AC490();
 f32 Virus_GetPercent();
-void func_006937A0();
+void Talk_UpdateChar();
 void Talk_AfterLine();
 void Talk_ScanIdleEntries();
 void Speech_UpdateAll();

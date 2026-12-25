@@ -3,18 +3,11 @@
 #define CHAR_HOLD_FIRE_STEP_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "thing.h"
 #include "actor_f2.h"
 #include "options.h"
 #include "relation.h"
-
-/* A character, as far as how far its second motion is. */
-typedef struct {
-    u8 unk0[0x204];
-    f32 at;             /* 0x204 */
-    u8 unk208[4];
-    f32 end;            /* 0x20C */
-} SecondMotion;
 
 /* A character, as far as the item in its hand. */
 typedef struct {

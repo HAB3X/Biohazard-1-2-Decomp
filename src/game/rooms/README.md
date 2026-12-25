@@ -155,6 +155,8 @@ Drafts that do not match the game yet: `Door_PlaceModelByFirstKeys`, `start_door
 | `func_006B2B60` | The gate of an enemy set at a two-way door to room `to`: 0 when the route has no door either way; when its wait has run out, reloads the wait and puts the ... |
 | `run_underbelly_enemy_set_operation` | The enemy set operation of Underbelly (scenario 10): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1) and ... |
 | `run_desperate_times_enemy_set_operation` | The enemy set operation of Desperate Times (scenario 15): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1), ... |
+| `Flags_HasBit` | !! Flags_HasBit |
+| `Door_DamageAndTellOthers` | Damages a door when we play together, a fifth as much while it burns, and tells the others |
 
 ### [guide_and_count_jobs_f2.c](guide_and_count_jobs_f2.c)
 
@@ -174,6 +176,7 @@ Drafts that do not match the game yet: `Door_PlaceModelByFirstKeys`, `start_door
 | `Job_EnableZonesOfRoom` | Turns on zones of this room, one of each eight by chance, by the difficulty |
 | `Task_StartRoomSounds` | Starts the sounds that go with the room, then ends |
 | `Job_WalkThroughList` | Goes through the list that its argument names, and does nothing with it |
+| `Job_SpawnEffectOnRoomPlayers` | Makes effect 0x1F at the head of every player who is in the room |
 
 ### [lock_puzzle_jobs_f2.c](lock_puzzle_jobs_f2.c)
 
@@ -322,6 +325,7 @@ Drafts that do not match the game yet: `Door_PlaceModelByFirstKeys`, `start_door
 | `Job_KeepDoorWhole` | Keeps a door's health at 1000 and shakes its model at each blow, until the scenario's flag breaks it |
 | `Job_UseItemAtSpot` | Uses an item at a spot: the player who claims it loses the item and sets the flags |
 | `Job_FlagActionInZone` | Sets a flag when a player does action 0x2C in a zone, for 90 frames each; it clears another flag as long |
+| `CodeInput_EditDigits` | Lets the player set a code of four digits: up and down change one, left and right go to the next |
 
 ### [room_model_and_choice_jobs_f2.c](room_model_and_choice_jobs_f2.c)
 

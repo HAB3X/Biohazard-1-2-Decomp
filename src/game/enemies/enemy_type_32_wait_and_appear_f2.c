@@ -3,6 +3,7 @@
 /* File 2's enemy type 32: how it lies in wait, appears and leaves. */
 
 #include "common.h"
+#include "enums/actor_type.h"
 #include "enemy_type_32_wait_and_appear_f2.h"
 
 /* Whether event flag n is set.
@@ -216,6 +217,94 @@ void Enemy32_StepShowItself(ActorF2 *o) {
         } else {
             o->unkCE7 = o->timer1 * 255 / o->timer0;
         }
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        break;
+    }
+}
+
+/* Appears at one of its spots, fading in only the first time, and fades out again, to appear elsewhere; when our player
+   was the one who touched it, it goes to its last place instead.
+   File 2 only. */
+void Enemy32_StepAppearAtSpot(ActorF2 *o) {
+    s32 n;
+    ActorF2 *by;
+
+    o->moveFlags |= 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->motion = -1;
+        o->visible = 1;
+        n = o->act[3] & 3;
+        if (n >= 0) {
+            Enemy_SetSpawnSpot(o, n);
+            Enemy_SendChangedMessage(o, 0x35);
+            if (!EvFlag_IsSet(n + 0x41)) {
+                EvFlag_PutAsOurs(n + 0x41, 1);
+                o->unkCE7 = 255;
+                o->timer0 = 0;
+            } else {
+                o->unkCE7 = 0;
+                o->timer1 = o->timer0 = 30 / gFrameStep;
+            }
+        }
+        request_spatial_actor_sound_bank12(o, 0x34, 0);
+        Actor_ChangeMotionSlow((ActorD *)o, 0x19, 0.0f);
+        o->contactFlags &= ~1;
+        Sound_StartFromBank(o, 0x36, 1);
+        o->unkC56 = 0;
+        break;
+    case 1:
+        if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            if (o->unkC56 != 0) {
+                o->act[2] = 5;
+            } else {
+                o->act[2] = 2;
+            }
+            o->contactFlags |= 1;
+        }
+        if (o->unkC56 == 0 && o->touched != 0) {
+            if (o->touch2Index != 0xFF) {
+                by = Char_Get(o->touch2Type, o->touch2Index);
+            } else {
+                by = Char_Get(o->touch1Type, o->touch1Index);
+            }
+            if (by != NULL && by->type == ACTOR_TYPE_PLAYER && by->kind == gGame.playerNo) {
+                o->unkC56 = 1;
+            }
+        }
+        if (o->timer0 > 0 && --o->timer1 >= 0) {
+            o->unkCE7 = (o->timer0 - o->timer1) * 255 / o->timer0;
+        }
+        break;
+    case 2:
+        o->act[2]++;
+        Actor_ChangeMotionSlow((ActorD *)o, 0, 0.0f);
+        Actor_SetTrackRestartMarks(o);
+        o->timer1 = o->timer0 = 60 / gFrameStep;
+        break;
+    case 3:
+        if (--o->timer1 <= 0) {
+            o->unkC48 = 3;
+            D_0071A05A[o->set].v = 3;
+            Enemy_SendChangedMessage(o, 0x32);
+            Actor_SetAction(o, 5, 2);
+        } else {
+            o->unkCE7 = o->timer1 * 255 / o->timer0;
+        }
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        break;
+    case 5:
+        o->act[2]++;
+        o->pos[0] = 8607;
+        o->pos[1] = -82.0f;
+        o->pos[2] = 5764;
+        o->rot[1] = 0;
+        Actor_ChangeMotionSlow((ActorD *)o, 0x12, 0.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    case 6:
+        o->unkC9E = 1;
         Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }

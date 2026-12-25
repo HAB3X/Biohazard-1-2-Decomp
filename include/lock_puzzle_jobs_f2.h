@@ -30,7 +30,6 @@ void update_three_digit_menu_glyphs();
 void update_code_menu_glyphs();
 void set_or_clear_auxiliary_spk_bit();
 s32 Job_DigitsMatchCode();
-void CodeInput_EditDigits();
 void CodeMenu_BuildEntries();
 
 void Job_RunThreeDigitLock(Job *j);

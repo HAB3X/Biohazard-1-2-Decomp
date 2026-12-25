@@ -126,4 +126,7 @@ void Job_EnableZonesOfRoom(Job *j);
 void Task_StartRoomSounds(Job *j);
 void Job_WalkThroughList(Job *j);
 
+Obj250L *Effect_SpawnStandard();
+void Job_SpawnEffectOnRoomPlayers(Job *j);
+
 #endif

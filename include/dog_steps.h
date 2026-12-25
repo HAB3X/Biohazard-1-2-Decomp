@@ -75,7 +75,7 @@ void Dog_RunHiddenActionF2(ActorD *a);
 
 /* Movement. */
 void Dog_SearchIdleStepF2(Thing *t);
-void func_005DB170(Thing *t);
+void Dog_StepWalkRoute();
 void Dog_StepChase();
 void func_005DB5B0(Thing *t);
 void Dog_IdleWaitStepF2(Thing *t);

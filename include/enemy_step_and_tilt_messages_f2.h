@@ -67,4 +67,24 @@ ActorF2 *EnemyMsg_ApplyStepAndTilt(NetRecord *r, TiltMsg *m);
 void EnemyMsg_WriteHurtStep(ActorF2 *o, NetRecord *r);
 void EnemyMsg_WriteHurtStepB(ActorF2 *o, NetRecord *r);
 
+typedef struct {
+    u8 act[2];          /* 0x00 */
+    s16 timer[2];       /* 0x02 */
+    u8 unk6[2];
+    u8 packed[8];       /* 0x08 */
+    u8 unk10;
+    u8 target;          /* 0x11 */
+} HoldStepMsg;
+
+extern s16 D_0071A008[];
+extern s16 D_0076060A[];
+extern u8 D_00760628[];
+extern s8 D_0076060D[];
+extern u8 D_0071A00F[];
+
+u8 *Enemy_PackInterest();
+ActorF2 *Enemy_ApplyHoldStepMsg47(NetRecord *rec, HoldStepMsg *msg);
+void Enemy_WritePlaceTiltMsg6(ActorF2 *o, NetRecord *rec);
+void Enemy_WritePlaceTiltMsg7(ActorF2 *o, NetRecord *rec);
+
 #endif

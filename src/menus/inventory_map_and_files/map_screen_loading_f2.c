@@ -124,8 +124,6 @@ void load_screen_data_packs(void) {
     }
 }
 
-#ifdef NON_MATCHING /* load_door_records_f2: 2 words off: the game loads the entry's address and size before it stores
-   the buffer; only volatile casts on the two reads gave that order. Tried plain casts and the size as an element */
 /* Copies the pack's door entry into the door buffer and indexes its records, as File 1's door reader does for the
    door%03d.dat file.
    File 2 only. */
@@ -153,7 +151,6 @@ void load_door_records_f2(void) {
     d->end = d->buf + d->size;
     memset(d->end, 0, 0x80);
 }
-#endif
 
 /* Chooses the pack entry stored in D_0023BFC8 (what reads it is not known) and clears a 0xE8-byte block and sets
    D_0023BFCC. Mode 0 reads the packs with load_screen_data_packs when the first pack has an entry and uses that entry;
@@ -319,8 +316,6 @@ s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase)
     return ((s32)q + 0x3F) & ~0x3F;
 }
 
-#ifdef NON_MATCHING   /* setup_file_image_packet_buffers: constants and video mode byte load in another order */
-
 /* The display environment of the GS list (File 2 layout), named by offset. */
 typedef struct GsPacketList {
     u8 pad00[0xA0];
@@ -344,7 +339,7 @@ extern s32 D_007671AC[];
 extern s32 D_007671B0[];
 extern s32 D_007671B8[];
 extern s32 D_0076A6E8[];
-u32 *append_file_clut_upload_reference(u8*, u32*);
+u32 *append_file_clut_upload_reference();
 
 /* The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the
    first free address after the buffer, aligned to 64 bytes.
@@ -364,8 +359,11 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     D_007671A8[0] = 7;
     D_007671AC[0] = 0x4000;
     D_007671B0[0] = 7;
-    D_007671B8[0] = ((D_00720B44[0] = D_0076A6E8[0]) + D_007671AC[0] * D_007671A8[0] + 0x3F) & ~0x3F;
-    if (*(u8 *)0x49134C == 2) {
+    aligned = D_0076A6E8[0];
+    D_00720B44[0] = aligned;
+    aligned = (aligned + D_007671AC[0] * D_007671A8[0] + 0x3F) & ~0x3F;
+    D_007671B8[0] = aligned;
+    if (gGame.itemMessagesLoaded == 2) {
         for (alpha = buf->unkA8, alpha += 3, n = 0; n < (s32)(buf->unkA0 << 8); n++, alpha += 4) {
             a = *alpha;
             if (a != 0) {
@@ -402,7 +400,7 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
         *(s64 *)(list + 0x38) = 0x42;
         *(s64 *)(list + 0x40) = 5;
         *(s64 *)(list + 0x48) = 8;
-        *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50));
+        *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50), list);
     }
     buf->unkD0 = 0;
     buf->unkBC = 0;
@@ -410,7 +408,6 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     buf->unkCC = end - buf->unkA4;
     return ((u32)end + 0x3F) & ~0x3F;
 }
-#endif
 
 /* Starts loading the common item messages (mode 0) or the room's map (mode 1), marking the other as gone, unless it is
    loaded already; returns 1 if it started.

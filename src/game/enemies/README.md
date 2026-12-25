@@ -10,14 +10,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 124 |
+| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 125 |
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 79 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 150 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 156 |
 | [crow/](crow) | Crow (type 5) | 93 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
-| [dog/](dog) | Cerberus, the zombie dog (type 2) | 101 |
+| [dog/](dog) | Cerberus, the zombie dog (type 2) | 103 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
 | [gamma_hunter/](gamma_hunter) | Gamma hunter (type 23) | 62 |
 | [giant_bee/](giant_bee) | Giant bee (type 6) | 112 |
@@ -32,7 +32,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 80 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
-| [targeting/](targeting) | Angles, distances and choosing who to attack | 50 |
+| [targeting/](targeting) | Angles, distances and choosing who to attack | 51 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
 | [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 75 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
@@ -199,6 +199,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy35_TakeHit` | Takes the hit of an enemy of type 35, which lets go of who it holds |
 | `Enemy18_TakeHit` | Takes the hit of an enemy of type 18, doubled |
 | `Enemy18_TakeHitVariantB` | Enemy18_TakeHit for its second variant, which is thrown further by a deadly hit |
+| `GiantSpider_TakeHit` | Takes a hit: who did it, from which side, its effect, sound and damage |
 
 ### [enemy_hits_and_checks_f2.c](enemy_hits_and_checks_f2.c)
 
@@ -375,6 +376,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy18_StepJump` | Jumps ahead: its step is as long as its motion needs to cover `timer1` units, then it lands and picks its next action |
 | `Enemy18_StepJumpAtTarget` | Enemy18_StepJump at a character: with a sound, and it grabs whom it touches on the way |
 | `Enemy18_StepJumpDown` | Jumps down to the floor below, towards the character it goes for, and goes on with its step 4 there |
+| `Enemy18_StepJumpToSide` | Enemy18_StepJump to one of four sides, that turns on the way for a while, then lands and goes on with its target |
 
 ### [enemy_type_18_moves_f2.c](enemy_type_18_moves_f2.c)
 
@@ -403,6 +405,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy32_StepTurnToRoute` | Turns to the first point of its route, or to its target (variants 3 and 5), then goes on |
 | `Enemy32_ChooseNearStep` | Chooses its next step by where the target is: over the edge, behind it or near; a flag of the scenario sends it away |
 | `Enemy32_StepWalkToSpot` | Walks to its spot for at most 10 seconds and tells the others; a target in reach on the way is gone for |
+| `Enemy32_UpdateChaseGoal` | Where it goes in its chase: straight to its target while nothing is in between, else to the next nav point |
 
 ### [enemy_type_32_update_f2.c](enemy_type_32_update_f2.c)
 
@@ -423,6 +426,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy32_StepLieInWait` | Lies in wait for eight seconds where nobody can touch it, with a sound; it comes out sooner when it is touched or when somebody is within 450 units |
 | `Enemy32_StepLieInWaitForFlag` | Enemy32_StepLieInWait for 15 seconds, facing one of two spots: it comes out when that spot's event flag is set or when somebody is within 350 units |
 | `Enemy32_StepShowItself` | Shows itself at one of four spots: fades in unless it was seen there already, goes through its motion, and fades out again |
+| `Enemy32_StepAppearAtSpot` | Appears at one of its spots, fading in only the first time, and fades out again, to appear elsewhere; when our player was the one who touched it, it goes to ... |
 
 ### [enemy_type_35_idle_f2.c](enemy_type_35_idle_f2.c)
 

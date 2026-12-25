@@ -28,9 +28,9 @@ void Talk_CheckEntryConditions(DrawObjFull *o, TalkConditions *c) {
         }
     }
     if (((ActorF2 *)o)->type == ACTOR_TYPE_PLAYER) {
-        e = func_00692990(((ActorF2 *)o)->kind, c->text, 1);
+        e = Talk_GetEntryF2(((ActorF2 *)o)->kind, c->text, 1);
     } else {
-        e = func_00692990(8, c->text, 1);
+        e = Talk_GetEntryF2(8, c->text, 1);
     }
     if (e != NULL) {
         if (e->used != 0) {

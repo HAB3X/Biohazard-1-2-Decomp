@@ -3,6 +3,7 @@
 #define SOUND_AT_EFFECT_SIZE_F2_H
 
 #include "common.h"
+#include "job.h"
 #include "row_views_f2.h"
 #include "effect.h"
 
@@ -26,5 +27,7 @@ Obj250L *Effect_FindByKind(u8 kind);
 s32 Task_Free();
 
 void Task_SoundAtEffectSize(SizeSoundTask *t);
+
+void Task_SoundWhenSizePasses(SizeSoundTask *t);
 
 #endif

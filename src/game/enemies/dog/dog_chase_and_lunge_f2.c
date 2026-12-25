@@ -194,3 +194,119 @@ void Dog_MoveByMotionStep(ActorF2 *o) {
     o->pos[1] = Identity_F32(o->pos[1] + o->velocity[1]);
     o->pos[2] = Identity_F32(o->pos[2] + o->velocity[2]);
 }
+
+/* Holds on to a target that lies on the floor and bites it four times, until it is kicked off or the target gets free.
+   File 2 only. */
+void Dog_BiteHeldTarget(ActorF2 *o) {
+    ActorF2 *target = (ActorF2 *)o->target;
+    Vec3 ofs;
+
+    if (target == NULL) {
+        return;
+    }
+    o->moveFlags |= 4;
+    o->enemyFlags |= 0x2000;
+    switch (o->act[2]) {
+    case 0:
+        o->moveFlags |= 1;
+        if (target->motionKind != 0xB0) {
+            Dog_ChooseNextStep(o);
+        } else {
+            o->act[2]++;
+            o->unkC9E = 1;
+            Dog_ChangeMotion((Thing *)o, 0x14, 24.0f);
+            Actor_SetTrackRestartMarks(o);
+            o->timer1 = 4;
+            ofs = D_006DA988;
+            if (target->set == 1) {
+                ofs.z = -166.0f;
+            } else if (target->set == 6) {
+                ofs.z = -178.0f;
+            }
+            ofs.z += D_00249298;
+            Vec3_Scale(&ofs.x, &ofs.x, target->scaleZ);
+            flvecRotY(&ofs.x, D_0024928C * (s32)(u16)o->rot[1] / 65536.0f);
+            o->pos[0] = target->pos[0] + ofs.x;
+            o->pos[2] = target->pos[2] + ofs.z;
+        }
+        break;
+    case 1:
+        o->moveFlags |= 1;
+        if (o->unkB36 == 5) {
+            o->act[2] = 3;
+            o->hp -= 500;
+            if (o->hp <= 0) {
+                o->hp = 1;
+            }
+            Enemy_SendChangedMessage(o, 8);
+            Dog_ChangeMotion((Thing *)o, 0x16, 0.0f);
+        } else if (o->unkB36 == 4 || target->motionKind != 0xB0) {
+            o->act[2] = 3;
+            o->unkC9E = 1;
+            Dog_ChangeMotion((Thing *)o, 0x15, 0.0f);
+        } else if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) == 2 && --o->timer1 <= 0) {
+            o->act[2] = 2;
+            target->unkB36 = 0x63;
+        }
+        break;
+    case 2:
+        o->act[2]++;
+        o->unkC9E = 1;
+        Dog_ChangeMotion((Thing *)o, 0x15, 0.0f);
+        break;
+    case 3:
+        if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            if (o->hp <= 0 && D_0071A074[o->set].v == 1) {
+                Dog_StartAction(o, 4, 5);
+            } else if (o->hp > 0 && o->motion == 0x15) {
+                o->act[2]++;
+            } else {
+                Dog_StartAction(o, 4, 1);
+            }
+        }
+        break;
+    case 4:
+        o->act[2]++;
+        o->rot[0] = -o->rot[0];
+        o->rot[1] += -0x8000;
+        Dog_ChangeMotion((Thing *)o, 0x24, 102.0f);
+        Dog_StartAction(o, 4, 2);
+        break;
+    }
+}
+
+/* Walks along its route until its time is up, then picks another idle step; a target it notices makes it choose what to
+   do.
+   File 2 only. */
+void Dog_StepWalkRoute(ActorF2 *o) {
+    s16 add;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        Dog_ChangeMotion((Thing *)o, 5, 0.0f);
+        Actor_SetTrackRestartMarks(o);
+        if (o->motion != 5) {
+            add = o->unk1EC;
+            o->timer1 += add;
+        }
+        if (o->unkBFC != 1 || o->unkBFD != 1) {
+            Enemy_UpdateRouteGoal(o, 0, o->unkBB5);
+        } else {
+            Enemy_UpdateRouteGoal(o, 1, o->unkBB5);
+        }
+        break;
+    case 1:
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
+        if (--o->timer1 < 0 && o->motionTracks == 70.0f) {
+            Dog_PickIdleStepF2(o);
+        } else if (Enemy_PickTarget(o, 0xFA) != 0) {
+            Dog_ChooseByDistance(o);
+        } else if (gNavNodeCount > 0) {
+            Enemy_UpdateRouteGoal(o, 1, o->unkBB5);
+            o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], 0x16C);
+        }
+        break;
+    }
+    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(o, 0);
+}

@@ -437,3 +437,32 @@ void Job_FlagActionInZone(Job *j) {
         EvFlag_Clear(j->args[2]);
     }
 }
+
+/* Lets the player set a code of four digits: up and down change one, left and right go to the next. Confirming goes on
+   with the next step, cancelling with step `back`.
+   File 2 only. */
+void CodeInput_EditDigits(Job *j, s16 max, s32 back, s32 msg) {
+    CodeMenuWork *m = (CodeMenuWork *)j;
+
+    if ((gMenuPadRepeat[0] & 3) || (gMenuPad.pressed & 0xC)) {
+        play_bank_sound_default(0xB, 0);
+    }
+    if (gMenuPadRepeat[0] & 1) {
+        m->digits[m->digit] = max <= m->digits[m->digit] ? 0 : m->digits[m->digit] + 1;
+    } else if (gMenuPadRepeat[0] & 2) {
+        m->digits[m->digit] = 0 >= m->digits[m->digit] ? max : m->digits[m->digit] - 1;
+    } else if (gMenuPad.pressed & 4) {
+        m->digit = 0 >= m->digit ? 0 : m->digit - 1;
+    } else if (gMenuPad.pressed & 8) {
+        m->digit = m->digit >= 3 ? 3 : m->digit + 1;
+    } else if (D_00491360[0] & 0x20) {
+        j->step++;
+        play_bank_sound_default(0xC, 0);
+        return;
+    } else if (D_00491360[0] & 0x10) {
+        j->step = back;
+    }
+    CodeMenu_BuildEntries(j);
+    Prompt_ShowMessage(msg, 1);
+    Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
+}

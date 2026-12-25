@@ -23,7 +23,7 @@ s32 Menu_GetOpenPageNumber(void);
 void unregister_menu_draw(void);
 s32 scenario_silences_map_close(void);
 extern u8 *D_0076A6FC[];
-extern s32 D_0076A6BC[];
+extern u32 D_0076A6BC[];
 extern s32 D_0023BFC8;
 extern s32 D_0023BFCC;
 extern s32 D_0076A6C4[];

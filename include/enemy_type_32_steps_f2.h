@@ -3,6 +3,8 @@
 #define ENEMY_TYPE_32_STEPS_F2_H
 
 #include "common.h"
+#include "object.h"
+#include "gamedecl.h"
 #include "vu0.h"
 #include "enemy_f2_steps.h"
 #include "actord.h"
@@ -37,5 +39,8 @@ void Enemy32_StepChase(ActorF2 *o);
 void Enemy32_StepTurnToRoute(ActorF2 *o);
 void Enemy32_ChooseNearStep(ActorF2 *o);
 void Enemy32_StepWalkToSpot(ActorF2 *o);
+
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+void Enemy32_UpdateChaseGoal(Thing *t, s32 restart);
 
 #endif

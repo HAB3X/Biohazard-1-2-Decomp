@@ -18,16 +18,10 @@
 
 /* Memory the File 2 symbol lists do not name, read by absolute address. */
 void func_00693D30(ActorF2 *a, s32 mode);
-s32 func_00692E90(ActorF2 *a);
+s32 Talk_StartSpeech();
 void Char_SendUpdate(ActorF2 *a, s32 kind, s32 arg);
 
-extern s32 *D_007604DC[];
-extern s32 *D_007604C8[];
-extern s32 *D_007604CC[];
-extern s32 *D_007604B8[];
-extern u8 D_007604F4[];
-#define D_00313828 (*(u8 **)0x313828)
-TalkRef *func_00692990(s32 who, s32 i, s32 alt);
+TalkRef *Talk_GetEntryF2(s32 who, s32 i, s32 alt);
 
 /* Returns its argument unchanged.
    File 2 only. */
@@ -87,50 +81,6 @@ s8 Script_LookupRoomTalkByte(void) {
         return -1;
     }
     return *(s8 *)(base + table[index] + gOptions.room);
-}
-
-/* Returns the talk entry for speaker `kind` (8: the room's own) and line `index`, from the second table set when
-   `second`
-   is set; NULL when the speaker or line has none.
-   File 2 only. */
-/* match: the value through a call keeps the speaker block as the first operand of the last sum. */
-TalkRef *func_00692990(s32 kind, s32 index, s32 second) {
-    s32 *table;
-    TalkRef *r;
-
-    if (kind == 8) {
-        if (second != 0) {
-            table = D_007604DC[0];
-        } else {
-            table = D_007604C8[0];
-        }
-        if (table == NULL) {
-            r = NULL;
-        } else if ((kind = table[index]) == 0) {
-            r = NULL;
-        } else {
-            r = (TalkRef *)((s32)D_00313828 + 0x50000 + kind);
-        }
-    } else {
-        kind = D_007604F4[kind];
-        if (kind == 0xFF) {
-            r = NULL;
-        } else {
-        if (second != 0) {
-            table = D_007604CC[kind];
-        } else {
-            table = D_007604B8[kind];
-        }
-        if (table == NULL) {
-            r = NULL;
-        } else if ((index = table[index]) == 0) {
-            r = NULL;
-        } else {
-            r = (TalkRef *)((s32)D_00313828 + 0x6000 + kind * 0x12800 + Identity_S32(index));
-        }
-        }
-    }
-    return r;
 }
 
 /* Resets the talk state: clears the talk table, the auxiliary record pool, marks the 32 speech history keys and the
@@ -237,7 +187,7 @@ s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
 
 /* Runs the actor's func_00693D30 update: in mode 2 when byte 0xDD0 was raised, which it clears, and in mode 1
    otherwise. In mode 2 our own player also gets 60 frames at 0xDC0 (30 when Options.unkC is set) and sends state
-   message 0xB if func_00692E90 finds something.
+   message 0xB if Talk_StartSpeech finds something.
    File 2 only. */
 void Talk_AfterLine(ActorF2 *a) {
     s32 found;
@@ -245,7 +195,7 @@ void Talk_AfterLine(ActorF2 *a) {
 
     if (a->unkDD0 != 0) {
         func_00693D30(a, 2);
-        found = func_00692E90(a);
+        found = Talk_StartSpeech(a);
         if (a->type == ACTOR_TYPE_PLAYER) {
             if (a->kind == gGamePlayerNo[0] && found != 0) {
                 flag = gOptions.halfRate;
@@ -269,7 +219,7 @@ void Talk_ScanIdleEntries(void) {
 
     D_007195A4[0] = -1;
     for (i = 0; i < 3000; i++) {
-        t = func_00692990(((ActorF2 *)&gPlayers[gGamePlayerNo[0]])->kind, i, 0);
+        t = Talk_GetEntryF2(((ActorF2 *)&gPlayers[gGamePlayerNo[0]])->kind, i, 0);
         if (t != NULL && t->id >= 0 && t->kind == 3) {
             Talk_CheckEntryConditions((ActorF2 *)&gPlayers[gGamePlayerNo[0]], t);
             if (*(s32 *)(gTalkWork + t->kind * 4 + 0xC4) != 0) {

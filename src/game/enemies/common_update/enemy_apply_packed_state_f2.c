@@ -73,3 +73,179 @@ ActorF2 *Enemy_ApplySetMessage(SetState *set, SetStateMsg *msg) {
     Enemy_FollowPendingTargetF2(o);
     return o;
 }
+
+/* Applies message 2: an enemy's place, health and step after a hit, and who hit it, how. Returns the enemy, or NULL.
+   match: the constants without a sign give the original's order of the registers.
+   File 2 only. */
+ActorF2 *Enemy_ApplyHitPlaceMsg2(NetRecord *rec, HitPlaceMsg *msg) {
+    s8 left = 0;
+    s32 pos[3];
+    s32 bits[16];
+    ActorF2 *e;
+    u16 i;
+    u8 *p;
+
+    p = msg->packed;
+    p = decode_int_xyz(pos, p, 0, &left);
+    p = read_low_order_integer_bits(&bits[0], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[1], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[2], p, left, 3, &left);
+    p = read_low_order_integer_bits(&bits[3], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[4], p, left, 3, &left);
+    p = read_low_order_integer_bits(&bits[5], p, left, 10, &left);
+    read_low_order_integer_bits(&bits[6], p, left, 1, &left);
+    if (bits[0] & 0x10) {
+        bits[0] = bits[0] | 0xFFFFFFF0;
+    }
+    if (bits[1] & 0x10) {
+        bits[1] = bits[1] | 0xFFFFFFF0;
+    }
+    rec->posX = pos[0];
+    rec->posY = pos[1];
+    rec->posZ = pos[2];
+    rec->heading = msg->yaw;
+    rec->unk1C = msg->hp;
+    rec->unk45 = msg->unk19;
+    if ((e = (ActorF2 *)Enemy_FindActiveOfSet(rec)) == NULL) {
+        return NULL;
+    }
+    e->pos[0] = pos[0];
+    e->pos[1] = pos[1];
+    e->pos[2] = pos[2];
+    e->rot[1] = msg->yaw;
+    e->hp = msg->hp;
+    e->hitterOwnerIndex = msg->where;
+    e->hitterIndex = msg->hitter;
+    for (i = 0; i < 4; i++) {
+        e->act[i] = msg->act[i];
+    }
+    for (i = 0; i < 2; i++) {
+        (&e->timer0)[i] = msg->timer[i];
+    }
+    e->hitterType = bits[0];
+    e->hitterOwnerType = bits[1];
+    e->hitStrength = bits[2];
+    e->hitKind = bits[3];
+    e->unkB37 = bits[4];
+    e->unkC4C = bits[5];
+    e->unk11C = (s32)Enemy_FindAttacker(e);
+    e->contactFlags |= 1;
+    Enemy_FollowPendingTargetF2(e);
+    return e;
+}
+
+/* Applies message 3: Enemy_ApplyHitPlaceMsg2 with one value more.
+   match: the constants without a sign give the original's order of the registers.
+   File 2 only. */
+ActorF2 *Enemy_ApplyHitPlaceMsg3(NetRecord *rec, HitPlaceMsg *msg) {
+    s8 left = 0;
+    s32 pos[3];
+    s32 bits[16];
+    ActorF2 *e;
+    u16 i;
+    u8 *p;
+
+    p = msg->packed;
+    p = decode_int_xyz(pos, p, 0, &left);
+    p = read_low_order_integer_bits(&bits[0], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[1], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[2], p, left, 3, &left);
+    p = read_low_order_integer_bits(&bits[3], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[4], p, left, 3, &left);
+    p = read_low_order_integer_bits(&bits[5], p, left, 10, &left);
+    read_low_order_integer_bits(&bits[6], p, left, 1, &left);
+    if (bits[0] & 0x10) {
+        bits[0] = bits[0] | 0xFFFFFFF0;
+    }
+    if (bits[1] & 0x10) {
+        bits[1] = bits[1] | 0xFFFFFFF0;
+    }
+    rec->posX = pos[0];
+    rec->posY = pos[1];
+    rec->posZ = pos[2];
+    rec->heading = msg->yaw;
+    rec->unk1C = msg->hp;
+    rec->unk45 = msg->unk19;
+    rec->unk20 = msg->unk1A;
+    if ((e = (ActorF2 *)Enemy_FindActiveOfSet(rec)) == NULL) {
+        return NULL;
+    }
+    e->pos[0] = pos[0];
+    e->pos[1] = pos[1];
+    e->pos[2] = pos[2];
+    e->rot[1] = msg->yaw;
+    e->hp = msg->hp;
+    e->hitterOwnerIndex = msg->where;
+    e->hitterIndex = msg->hitter;
+    e->unkBBB = msg->unk1A;
+    for (i = 0; i < 4; i++) {
+        e->act[i] = msg->act[i];
+    }
+    for (i = 0; i < 2; i++) {
+        (&e->timer0)[i] = msg->timer[i];
+    }
+    e->hitterType = bits[0];
+    e->hitterOwnerType = bits[1];
+    e->hitStrength = bits[2];
+    e->hitKind = bits[3];
+    e->unkB37 = bits[4];
+    e->unkC4C = bits[5];
+    e->unk11C = (s32)Enemy_FindAttacker(e);
+    e->contactFlags |= 1;
+    Enemy_FollowPendingTargetF2(e);
+    return e;
+}
+
+/* Applies message 45: an enemy's health and step after a hit, and who hit it, how. Returns the enemy, or NULL.
+   match: the constants without a sign give the original's order of the registers.
+   File 2 only. */
+ActorF2 *Enemy_ApplyHitStepMsg45(NetRecord *rec, HitStepMsg *msg) {
+    s8 left = 0;
+    s32 pos[3];
+    s32 bits[16];
+    ActorF2 *e;
+    u16 i;
+    u8 *p;
+
+    p = msg->packed;
+    p = decode_int_xyz(pos, p, 0, &left);
+    p = read_low_order_integer_bits(&bits[0], p, left, 4, &left);
+    p = read_low_order_integer_bits(&bits[1], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[2], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[3], p, left, 3, &left);
+    p = read_low_order_integer_bits(&bits[4], p, left, 5, &left);
+    p = read_low_order_integer_bits(&bits[5], p, left, 1, &left);
+    read_low_order_integer_bits(&bits[6], p, left, 10, &left);
+    if (bits[1] & 0x10) {
+        bits[1] = bits[1] | 0xFFFFFFF0;
+    }
+    if (bits[2] & 0x10) {
+        bits[2] = bits[2] | 0xFFFFFFF0;
+    }
+    rec->unk1C = msg->hp;
+    rec->unk45 = msg->unk1A;
+    if ((e = (ActorF2 *)Enemy_FindActiveOfSet(rec)) == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < 4; i++) {
+        e->act[i] = msg->act[i];
+    }
+    for (i = 0; i < 2; i++) {
+        (&e->timer0)[i] = msg->timer[i];
+    }
+    e->hp = msg->hp;
+    e->hitterOwnerIndex = msg->where;
+    e->hitterIndex = msg->hitter;
+    e->unkB36 = msg->unk19;
+    e->unkBBB = bits[0];
+    e->hitterType = bits[1];
+    e->hitterOwnerType = bits[2];
+    e->hitStrength = bits[3];
+    e->hitKind = bits[4];
+    e->unkB37 = bits[5];
+    e->unkC4C = bits[6];
+    e->unk11C = (s32)Enemy_FindAttacker(e);
+    e->contactFlags |= 1;
+    Enemy_FollowPendingTargetF2(e);
+    return e;
+}

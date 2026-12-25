@@ -88,7 +88,7 @@ void Enemy_SendScenarioMessageOnce();
 void Actor_SetTrackRestartMarks();
 void Enemy_SwitchAction(ActorF2 *a, u8 act, u8 step);
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-s16 Enemy_TurnTowardPosF2(ActorF2 *o, f32 *pos, s16 step, s32 far, s32 kind);
+s16 Enemy_TurnTowardPosF2();
 s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *o, f32 frame);
 void AlphaHunter_SetMotion(ActorD *, s32, f32);
 void Player_CountHit();

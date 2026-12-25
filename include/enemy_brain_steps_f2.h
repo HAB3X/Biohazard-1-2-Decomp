@@ -37,7 +37,7 @@ s32 func_00701F00();
 s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Actor_RotateVector();
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which);
 s8 Enemy_FindPlayerInSight();
 s32 func_00708950();
 s32 func_00702650();

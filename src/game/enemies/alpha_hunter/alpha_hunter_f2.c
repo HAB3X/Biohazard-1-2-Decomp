@@ -36,7 +36,7 @@ void AlphaHunter_StartChase(ActorD *a);
 s32 Enemy_PickTarget(ActorD *a, s32 range);
 s16 Enemy_RollWaitFrames(u8 row);
 void AlphaHunter_AimBodyAtTarget();
-s32 AlphaHunter_TryStartAttackF2(ActorD *a);
+s32 AlphaHunter_TryStartAttackF2();
 extern u8 D_0071A06E[];
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(u8 *route, u8 node);

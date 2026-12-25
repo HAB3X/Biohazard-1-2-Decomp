@@ -27,10 +27,10 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
         o = EnemyMsg_ApplyStepOneInterest(set, body);
         break;
     case 2:
-        o = func_006E92D0(set, body);
+        o = Enemy_ApplyHitPlaceMsg2(set, body);
         break;
     case 3:
-        o = func_006E97A0(set, body);
+        o = Enemy_ApplyHitPlaceMsg3(set, body);
         break;
     case 4:
         o = Enemy_ApplyKillCreditMsg4(set, body);
@@ -111,13 +111,13 @@ void Enemy_ApplyMessage(s32 n, u8 *msg) {
         o = Enemy_ApplyInterestStepMsg44(set, body);
         break;
     case 45:
-        o = func_006ECF10(set, body);
+        o = Enemy_ApplyHitStepMsg45(set, body);
         break;
     case 46:
         o = Enemy_ApplyGrabStepMsg46(set, body);
         break;
     case 47:
-        o = func_006ED460(set, body);
+        o = Enemy_ApplyHoldStepMsg47(set, body);
         break;
     case 50:
         o = (ActorF2 *)Enemy_ApplyNumberByteMsg50(set, body);
@@ -258,10 +258,10 @@ void Enemy_WriteMessage(ActorF2 *o, s32 kind, u8 *count) {
         Enemy_WriteKillCreditMsg4(o, set);
         break;
     case 6:
-        func_006E9AD0(o, set);
+        Enemy_WritePlaceTiltMsg6(o, set);
         break;
     case 7:
-        func_006E9EE0(o, set);
+        Enemy_WritePlaceTiltMsg7(o, set);
         break;
     case 8:
         Enemy_WriteHealthMsg8(o, set);

@@ -63,7 +63,7 @@ s32 Npc_GetLifeStatus();
 void Npc_StepConversationTurn();
 void queue_actor_message_with_zero_payload(u8 slot);
 void Npc_SendActionToOthers();
-TalkRef *func_00692990();
+TalkRef *Talk_GetEntryF2();
 s32 Talk_GetReplyLimit();
 void Talk_CheckEntryConditions();
 

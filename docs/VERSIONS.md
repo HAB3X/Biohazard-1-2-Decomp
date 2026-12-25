@@ -181,11 +181,11 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 
 | First line says | Files |
 |---|---|
-| `BOTH GAMES` | 2,953 |
+| `BOTH GAMES` | 2,956 |
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,629 |
 | `FILE 1 JP/US ONLY` | 78 |
 | `FILE 1 ONLY` | 645 |
-| `FILE 2 ONLY` | 1,489 |
+| `FILE 2 ONLY` | 1,510 |
 
 ## Code that differs by region
 
@@ -193,7 +193,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 
 | Where | Asks | Holds for | Inside |
 |---|---|---|---|
-| include/alpha_hunter_actions.h:55 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
+| include/alpha_hunter_actions.h:54 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
 | include/character.h:235 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
 | include/enemy.h:222 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
 | include/enemy.h:504 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
@@ -209,7 +209,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | include/rusted_rods.h:20 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad44` |
 | include/severed_arms.h:10 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/ver.h:9 | `#elif defined(VERSION_F1_PAL) && defined(PAL_ENEMY_VER)` | File 1 PAL? | `#define VER(f1, f2) ((f1) > 0xB1C && (f1) < 0xD90 ? (f1) + 0` |
-| src/game/player/player_4.c:952 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
+| src/game/player/player_4.c:938 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
 
 ## Functions and tables for some regions only
 

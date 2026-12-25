@@ -13,7 +13,8 @@ extern u8 D_249728[2];
 extern u8 D_249760[2];
 
 void request_spatial_actor_sound_bank12();
-void Enemy_StartReactionTimerAtStep();
+/* match: declared here with a byte, as the original's caller saw it. */
+void Enemy_StartReactionTimerAtStep(ActorF2 *o, u8 step);
 void Knockback_StartRandomPair();
 s32 Enemy_ApplyHitDamage();
 void *Enemy_FindAttacker();
@@ -24,5 +25,12 @@ s32 Enemy13_TakeHit(ActorF2 *o);
 s32 Enemy35_TakeHit(ActorF2 *o);
 s32 Enemy18_TakeHit(ActorF2 *o, ActorF2 *by);
 s32 Enemy18_TakeHitVariantB(ActorF2 *o, ActorF2 *by);
+
+extern u8 D_24A080[2];
+
+u16 Enemy_GetPlayerAngleFromFacing();
+void GiantSpider_StartDownAfterHit();
+void GiantSpider_StartHitReaction();
+u8 GiantSpider_TakeHit(ActorF2 *o);
 
 #endif
