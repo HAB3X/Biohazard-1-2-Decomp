@@ -12,7 +12,7 @@ src/engine/maths:f2	0	0	0	0	3	8	0	0	0	0	0	0	0	0	0	1	0	0	0	0
 src/engine/memory	0	0	0	0	0	1	0	0	0	0	0	0	0	0	2	0	0	0	0	0
 src/engine/memory_cards	0	0	0	4	2	2	0	0	0	8	0	0	0	0	0	0	0	0	0	0
 src/engine/memory_cards:f2	0	0	0	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0	0	0
-src/engine/models_and_animation	0	0	0	38	108	205	0	7	0	22	0	0	0	0	106	11	0	2	0	0
+src/engine/models_and_animation	0	0	0	38	108	205	0	6	0	22	0	0	0	0	106	11	0	2	0	0
 src/engine/models_and_animation:f2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 src/engine/movies	0	0	0	2	12	82	0	0	0	1	0	0	0	0	49	1	0	2	0	0
 src/engine/movies:f2	0	0	0	0	3	18	0	0	0	0	0	0	0	0	1	0	0	0	0	0
@@ -90,7 +90,7 @@ src/game/enemies/regis_licker:f1	0	0	0	0	28	4	0	0	0	2	0	0	0	0	3	0	0	0	0	0
 src/game/enemies/regis_licker:f2	0	0	0	0	28	5	0	0	0	2	0	0	0	0	3	0	0	0	0	0
 src/game/enemies/rusted_rods	0	0	0	0	12	0	0	0	0	2	0	0	0	0	4	1	0	0	0	0
 src/game/enemies/rusted_rods:f1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0
-src/game/enemies/scissortail	0	0	0	10	52	48	0	0	0	8	0	0	0	0	44	0	0	0	0	0
+src/game/enemies/scissortail	0	0	0	10	53	49	0	0	0	8	0	0	0	0	44	0	0	0	0	0
 src/game/enemies/scissortail:f1	0	0	0	2	24	24	0	0	0	9	0	0	0	0	33	2	0	0	0	0
 src/game/enemies/scissortail:f2	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/enemies/severed_arms	0	0	0	0	11	0	0	0	0	3	0	1	0	0	6	1	0	0	0	0
@@ -116,7 +116,7 @@ src/game/enemies/type_60:f1	0	0	0	0	1	0	0	0	0	2	0	0	0	0	2	0	0	0	0	0
 src/game/enemies/zombie	0	0	0	15	180	57	0	0	0	30	0	2	0	0	149	3	0	0	0	0
 src/game/enemies/zombie:f1	0	0	0	49	208	80	0	0	0	35	0	0	0	0	175	2	0	0	0	0
 src/game/enemies/zombie:f2	0	0	0	30	397	102	0	0	0	95	0	0	0	0	221	1	0	0	0	0
-src/game/enemies:f1	0	0	0	0	2	5	0	0	0	1	0	0	0	0	1	0	0	0	0	0
+src/game/enemies:f1	0	0	0	0	2	7	0	0	0	1	0	0	0	0	1	0	0	0	0	0
 src/game/enemies:f2	0	0	0	7	1846	958	0	0	0	1	0	0	0	0	2	0	0	0	0	0
 src/game/game_flow	0	0	0	0	6	78	0	0	0	1	0	0	0	0	7	0	0	2	0	0
 src/game/game_flow/flags_and_messages	0	0	0	2	6	16	0	0	0	8	0	0	0	0	15	0	0	0	6	0
@@ -157,7 +157,7 @@ src/game/other_characters:f2	0	0	0	7	189	70	0	0	0	22	0	0	0	0	66	0	0	0	0	0
 src/game/partner_ai	0	0	0	19	294	114	0	6	0	9	0	0	0	0	25	0	0	8	4	0
 src/game/partner_ai:f1	0	0	0	0	19	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/partner_ai:f2	0	0	0	11	52	25	0	0	0	3	0	0	0	0	3	0	0	0	1	0
-src/game/player	0	0	0	89	608	446	0	6	0	69	5	1	0	0	117	21	3	20	3	0
+src/game/player	0	0	0	89	608	446	0	1	0	69	5	1	0	0	117	21	3	20	3	0
 src/game/player/commands	0	0	0	13	21	2	0	0	0	4	0	2	0	0	4	1	2	0	1	0
 src/game/player/commands:f1	0	0	0	0	15	1	11	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/game/player/commands:f2	0	0	0	0	22	1	0	0	0	3	0	0	0	0	3	0	0	0	1	0

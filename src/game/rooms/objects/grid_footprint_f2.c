@@ -34,7 +34,9 @@ s32 ItemActor_Free(void *o);
 
 extern RoomExtraSlot gRoomObjects[16];
 
-/* The four corners (x, z) of the floor room object obj covers, turned the way it faces, into out (as objects_f1.c's).
+/* The four corners (x, z) of the floor room object obj covers, turned the way it faces, into out (as objects_f1.c's:
+   from D_006E5860, the corners of a square one unit wide round its middle, sized to the object).
+   When the game runs it: as the object's areas are made or follow it, for its side areas and the area on top.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -58,9 +60,10 @@ void Grid_BuildFootprintQuad(RoomExtraSlot *obj, MapPoint *out) {
     sx = 50.0f * obj->w;
     sz = 50.0f * obj->h;
     Grid_GetPos(pos, obj);
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop keeps the
-       addresses of offset[1], offset[2] and pos[2] in registers. */
-    /* each corner: sized, turned by its quarter turns (dir; << 14 makes 0x4000 each) and moved to its middle */
+    /* match: (kept this way to rebuild the original exactly) the loop keeps where offset[1], offset[2] and pos[2] are,
+       as the original does. */
+    /* each corner: sized, turned by its quarter turns and moved to its middle. dir counts quarter turns (0 to 3);
+       "<< 14" multiplies it by 0x4000, a quarter turn in the game's angle units (0x10000 a full turn). */
     for (i = 0, offY = &offset[1], offZ = &offset[2], posZ = &pos[2]; i < 4; i++) {
         Mtx_SetAngles(0, obj->dir << 14, 0, (Mat44 *)rot);
         offset[0] = sx * unit.p[i].x;
@@ -73,7 +76,10 @@ void Grid_BuildFootprintQuad(RoomExtraSlot *obj, MapPoint *out) {
 }
 
 /* Takes room object id out of the room (as objects_f1.c's): not placed, its model slot's pose put back, its model
-   and three areas freed, and the room's walls rebuilt without it. A room script runs it (scripts_11_f2.c).
+   and three areas (the area round it and its two side areas, where a player reaches it) freed, and the room's walls
+   rebuilt without it.
+   What the player sees: the box or cabinet is gone from the room.
+   When the game runs it: when a room script takes an object away (Scr_DisableGridPart, scripts_11_f2.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -90,8 +96,10 @@ void Grid_Disable(s8 id) {
     model = (GridModel *)obj->obj;
     if (model != NULL) {
         if (model->flags & 8) { /* its model uses a shared model slot: give the slot back its pose */
+            /* the model's slot, from its model number (a raw label: a lookup in a table of 32) */
             slot = resolve_resource_byte_id_table32(model->modelId);
             Model_ClearSlotFlag(slot);
+            /* D_00470BB0: each slot's resting pose, 64 bytes each (slot << 6 is slot times 64) */
             *(Mat44 *)(D_00470BB0 + (slot << 6)) = model->pose;
         }
         /* its three areas */
@@ -110,8 +118,11 @@ void Grid_Disable(s8 id) {
     Grid_AddAllCollision();
 }
 
-/* Clears two bytes of each of the 16 room objects in use: the side a second player claimed (helperSide) and byte 0x28.
-   Name: worked out from what it does (a guess: it ends any push in the room).
+/* Clears two bytes of each of the 16 room objects in use: the side a helper pushes from (helperSide) and the helpers'
+   marks (unk28, byte 0x28: one mark for each player helping). So no one helps push any object any more.
+   What the player sees: as our player starts in a room, no box is left with a helper on it.
+   When the game runs it: as our own player starts in a room (Player_RoomStartOwn).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Grid_ClearPushes(void) {
@@ -126,7 +137,11 @@ void Grid_ClearPushes(void) {
     }
 }
 
-/* Sets flag 0x80 on room object i when it is in use (only the low 5 bits of i count).
+/* Sets flag 0x80 on room object i when it is in use (only the low 5 bits of i count, the object's number 0 to 31).
+   Flag 0x80 marks an object a push message from another machine has started moving; Grid_ResetPush clears it.
+   When the game runs it: when another player's machine tells us it pushes an object in our room (Char_ReceiveUpdate,
+   update kind 9).
+   Name: worked out from what it does (the name keeps the flag's number; a fitting name is not settled yet).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -28,9 +28,15 @@ typedef struct {
     u8 attackerSlot2;
 } DamageView;
 
-/* Takes the hit's damage off the enemy's health unless it cannot die. Returns 1 when that kills an enemy this machine
-   runs (counted for the player who killed it; one another machine runs stays at 1 health), and 2 when its knock-down
-   counter reaches the limit given; 0 otherwise.
+/* Takes the hit's damage off the enemy's health unless it cannot die (health 32767, the highest). Returns 1 when that
+   kills an enemy this machine runs, and 2 when its knock-down counter reaches the limit given; 0 otherwise. An enemy
+   whose health is already 0 or below answers 1 again. One that another machine runs stays at 1 health: that machine
+   decides.
+
+   On a kill it counts the kill for the player who made it, marks the enemy as killed here, and, when the killer is a
+   player, tells the other players who it was (message 4).
+
+   Runs from each enemy type's hit answer when it is hit; you see it flinch, fall or die by what it answers.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

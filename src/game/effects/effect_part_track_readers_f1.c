@@ -20,11 +20,16 @@ typedef struct {
 
 /* One animation channel of a track: where its keys are, how many and which quantity it drives. */
 
-/* Reads where an effect's part is at the effect's frame: for each channel of track index of group, its size or
-   position (the key's value over 16, game units for the position) or its angle (0x10000 a full turn). The part
-   placers (Effect_SamplePartPose, Eff_SampleChildTrack) call it each frame.
+/* Reads where an effect's part is at the effect's frame. A part's animation is stored as tracks: group picks a set of
+   tracks in the effect's animation file and index one track in it. A track has up to nine channels, each a list of
+   key frames for one number: 0-2 the size along each of the three directions, 3-5 the three angles, 6-8 the place.
+   For each channel it reads the value at this frame. Size and place are the value over 16 (game units for the place).
+   An angle is stored in 16384ths of a turn: times 0.02197265625 (360/16384) turns it into degrees, and then into the
+   game's angle units (65536 a full turn). The part placers (Effect_SamplePartPose, Eff_SampleChildTrack) call it each
+   frame.
    Not finished: a draft that behaves the same but does not rebuild the original yet, so the game uses the original's
-   code.
+   code. It comes out 72 steps away from the original, which turns each of the three angles into a whole number in
+   its own separate way.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

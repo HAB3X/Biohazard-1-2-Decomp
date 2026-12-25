@@ -2,7 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_rc4.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_rc4.c).
    RC4 block processing and EVP_rc4_40, the 40 bit export method.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_rc4.c */
@@ -64,7 +74,8 @@
  */
 #ifndef NO_RC4
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define r4_40_cipher D_00716908
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -87,7 +98,11 @@ typedef struct {
 
 extern EVP_CIPHER r4_40_cipher;
 
-/* Scrambles or unscrambles data with RC4 (the same step does both).
+/* Scrambles or unscrambles `inl` bytes with RC4, which mixes each byte with a stream of bytes made from the key; the
+   same step does both.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c rc4_cipher
@@ -101,7 +116,11 @@ unsigned int inl;
     RC4(&(k->ks), inl, in, out);
 }
 
-/* Gives the method record for RC4 with a 40-bit key, the weak strength once allowed for export.
+/* Gives the method record (the function table and sizes of one scrambling method) for RC4 with a 40-bit (5-byte) key,
+   the weak strength the USA once allowed for export. Out: the record.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_rc4.c EVP_rc4_40

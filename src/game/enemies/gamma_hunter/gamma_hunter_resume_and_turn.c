@@ -2,7 +2,8 @@
 /* Gamma hunter (type 23), both games: restarting the motion it should be playing and the side-step turn.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -34,8 +35,10 @@ void GammaHunter_PlayMotion(DrawObjFull *o, s32 motion,
                                                                                     f32 start);
 void GammaHunter_StartAction(DrawObjFull *o, s32 a, s32 b);
 
-/* Starts again the motion the gamma hunter should be playing for its action and step (a lying-down motion in action
-   4, otherwise an idle one, the water one in water) and switches its motion tracks on.
+/* Starts again the motion the gamma hunter should be playing for its action and step, and marks every animation layer
+   to start over: in action 4 a lying motion (0x2C, 0x2F or 0x32 by step; 0x32 in water, 0x2C on land for the others),
+   otherwise its idle (3 in water, 0 on land).
+   Called by GammaHunter_Init when the hunter is set up as you enter its room; you see it already standing or lying.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -71,8 +74,12 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
 }
 
 
-/* Action 1, step 5: turns toward its target with a side-step motion (which one depends on water and on the side the
-   target is on) until its wait ends or the target is nearly ahead, then returns to the step saved in act[3].
+/* Action 1, step 5: the gamma hunter turns toward a close target that is well to its side, with a side-step motion (9 /
+   0xA in water, 7 / 8 on land, by the side the target is on), until its wait ends or the target is nearly ahead (within
+   0x800 either side, about 11 degrees; 0x10000 is a full turn). Then it carries on with the step
+   GammaHunter_ChooseAction picked for it (kept in act[3]).
+   It turns at most 0xB6 a 60th of a second in water (about 1 degree), 0xA3 on land.
+   Runs every frame it is in action 1, step 5; you see it swing round to face you.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -108,11 +115,20 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
     }
 }
 
-/* Action 1, steps 6 and 7 (File 2: one of them): leaps. It crouches (motion 0xB, faster in scenario 0x29 room 8; File
-   2: scenario 0x1B room 0xB),
-   springs (motion 0xC) and falls ever faster once the motion has played, landing on its floor, or 135 below the
-   water's surface when it swims (motion 0xE; 0xD on land). On land it goes to step 5 when water lies ahead of where
-   it landed, deeper than its floor. Then it picks its next action.
+/* Action 1, steps 6 and 7 (File 2 has only step 6): the gamma hunter leaps into or out of the water.
+   It crouches (motion 0xB), springs (motion 0xC) and, once the spring has played to its end frame, falls faster each
+   frame (by gFrameStep, 2 game units a frame each frame in play) until it lands on its floor, or 135 game units under
+   the water's surface when it swims (landing motion 0xE in water, 0xD on land). On land, when water lies ahead of where
+   it landed (100 game units up, 78 ahead: D_006D6300) below its floor, it lands in piece 5, which holds it in place
+   instead of letting its animation carry it on. Then it chooses its next action.
+   How high it leaps: unkC37 picks a row of D_006D6360, the stretch of its animation's up and forward move
+   (GammaHunter_ApplyRootMotion): rows 0 and 1 on land, 2 and 3 in water (1.8 or 1.55 times higher), 4 and 5 in one room
+   (2.5 times higher). That room is scenario 0x29 (Decisions, Decisions) room 8 in File 1 and scenario 0x1B (Elimination
+   3) room 0xB in File 2; there its crouch also plays at 0.8 speed, slower than normal.
+   While it is in the air its collision mask is 0x848 (0x48 in File 2; the surfaces it ignores, not known yet), cleared
+   at the spring's end frame.
+   Runs every frame it is in action 1, step 6 or 7, started by GammaHunter_CheckWaterEdge; you see it jump into or out
+   of the water.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -125,6 +141,7 @@ void GammaHunter_LeapStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
+        /* The speed its crouch plays at (1, or 0.8 in that room), and the row of its leap stretch. */
         t->unkC40 = 1.0f;
         GammaHunter_PlayMotion((Character *)t, 0xB, 0.0f);
         if (t->inWater) {
@@ -137,6 +154,7 @@ void GammaHunter_LeapStep(Thing *t) {
         } else {
             t->unkC37 = t->act[3];
         }
+        /* Its collision mask while in the air. */
         t->collMask2 = VER(0x848, 0x48);
         t->timer2 = 0;
         break;
@@ -149,6 +167,7 @@ void GammaHunter_LeapStep(Thing *t) {
         t->act[2]++; /* on to the next piece */
         GammaHunter_PlayMotion((Character *)t, 0xC, 0.0f);
         Actor_SetTrackRestartMarks((Character *)t); /* mark every animation layer to start over */
+        /* Its pull down: 2 game units a frame faster each frame in play. */
         t->accel[1] = gFrameStep;
         v->fallSpeed = 0.0f;
         break;
@@ -157,6 +176,7 @@ void GammaHunter_LeapStep(Thing *t) {
         if (t->layers[0].frame == v->endFrame) {
             t->collMask2 = 0;
         }
+        /* Past the spring's end frame: fall until it reaches its floor (or 135 under the water's surface). */
         if (!(t->layers[0].frame <= v->endFrame)) {
             kind = t->floorKind;
             floor = t->floorY;
@@ -179,6 +199,7 @@ void GammaHunter_LeapStep(Thing *t) {
                 } else {
                     GammaHunter_PlayMotion((Character *)t, 0xD, 0.0f);
                 }
+                /* On land: water ahead of it lower than its floor lands it in piece 5. */
                 if (!t->inWater) {
                     Vec3 p = D_006D6300;
                     f32 h;
@@ -210,6 +231,7 @@ void GammaHunter_LeapStep(Thing *t) {
         if ((s8)Actor_AdvanceMotionTracks((Character *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
+        /* Piece 5: its animation does not carry it forward. */
         t->rootMove[2] = 0.0f;
         t->rootMove[0] = 0.0f;
         break;

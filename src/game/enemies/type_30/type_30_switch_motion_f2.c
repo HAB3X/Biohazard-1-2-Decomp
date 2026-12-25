@@ -16,11 +16,12 @@
 
 
 /* Start an animation for enemy type 30 (File 2's copy of the one in type_30_motion_and_target.c). While it moves
-   (action 1) the change blends over 10 frames, except from animations 7, 0xC and 0xF; in an attack (action 2) only from
+   (action 1) the change blends over 10 frames (a third of a second), except from animations 7, 0xC and 0xF; in an
+   attack (action 2) only from
    animation 8. When it is already playing that animation, it just moves on a frame.
 
    When the game runs it: as most steps begin. In: t, the enemy; motion, the animation's number. Out: nothing.
-   Name: from a community label, not checked against the game.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -97,10 +97,12 @@ void Dog_Update(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* Dog_Update's copy for another enemy, not identified yet: its hit answer, timers and action table are its own
-   (Enemy16_TakeHit, Enemy16_SetStepTimer, D_007186C0). It runs Enemy16_StayAtWaterSurface before its action, is not
-   tilted to the slope, and while it lies down (posture not 0) nothing can hit it or aim at it.
-   Runs every frame for that enemy.
+/* Dog_Update's copy for another enemy: the same order of work, but with that enemy's own hit answer, step timers and
+   table of actions (all still machine code). It also runs one more function of its own before its action (still
+   machine code), is not tilted to the slope, and while it lies down (its posture is not 0) nothing can hit it or aim
+   at it.
+   Runs every frame for that enemy. File 2's table of enemy updates (update_slots_f2.c) gives it to enemy type 20, the
+   type the enemy list names the regis licker; that it is a dog-like update for that type is not checked further.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -177,7 +179,8 @@ void Dog_RunMoveActionF2(Thing *t) {
     }
 }
 
-/* Action 3, step 2: the dog recoils from a hit (animation 0x1B once), then Dog_ChooseAfterHitF2 decides what follows.
+/* Action 3, step 2: the dog recoils from a hit (animation 0x1B, its recoil, once), then Dog_ChooseAfterHitF2 decides
+   what follows.
    Runs every frame of the step; you see the dog recoil from your shot.
    Name: worked out from what it does.
 
@@ -199,7 +202,7 @@ void Dog_RecoilStepF2(Thing *t) {
     }
 }
 
-/* Action 3, step 3: the dog falls over (animation 0x1C once), then goes down (Dog_StartDown).
+/* Action 3, step 3: the dog falls over (animation 0x1C, its fall, once), then goes down (Dog_StartDown).
    Runs every frame of the step; you see the dog fall over.
    Name: worked out from what it does.
 
@@ -222,8 +225,7 @@ void Dog_FallDownStepF2(Thing *t) {
 }
 
 /* Chooses what the dog does on finding a target: within 200 game units it chooses as usual (Dog_ChooseNextAction);
-   further
-   off it reacts to the target first (action 1, step 2).
+   further off it reacts to the target first (action 1, step 2).
    Called when the idle dog finds a target. Distances are game units.
    Name: worked out from what it does.
 
@@ -245,7 +247,7 @@ void Dog_ChooseByDistance(Thing *t) {
 }
 
 /* Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame
-   102 of animation 0x24); any other starts the animation in act[3].
+   102 of animation 0x24, lying); any other starts the animation number its set-up gave it (kept with its step).
    Called once, at set-up.
    Name: worked out from what it does.
 

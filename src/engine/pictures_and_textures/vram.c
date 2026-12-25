@@ -29,8 +29,9 @@ TexEntry *flPS2PullVramWork(void) {
 }
 
 /* flPS2PushVramWork: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
-   Takes texture record e off the list, joining its neighbours up, marks its texture as no longer in VRAM (flag 4),
-   clears the record and counts it out. Runs whenever a texture leaves VRAM.
+   Takes texture record e off the list, joining its neighbours up, marks its texture as no longer in VRAM (flag 4: kept
+   in main memory until it is next drawn), clears the record and counts it out of gVramNodeCount. Runs whenever a
+   texture leaves VRAM.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -39,7 +40,8 @@ void flPS2PushVramWork(TexEntry *e) {
     TexEntry *prev = e->prev;
     TexEntry *next = e->next;
 
-    /* Unlink: the one before skips to the next; with none before, the next becomes the list's first. */
+    /* Take it out of the chain: the one before now leads to the one after; with none before, the one after becomes
+       the list's first. */
     if (prev != NULL) {
         prev->next = next;
     } else if (next != NULL) {
@@ -60,7 +62,8 @@ void flPS2PushVramWork(TexEntry *e) {
 }
 
 /* flPS2SearchVramList: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
-   Answers the record holding texture t in VRAM, or 0 when t is not there.
+   Answers the record holding texture t in VRAM, or 0 (none) when t is not there. Runs when a picture is let go
+   (flPS2DeleteVramList).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -108,8 +111,8 @@ s32 flPS2DeleteAllVramList(void) {
 
 /* Takes the next fixed block of VRAM of size bytes and answers its address, or 0 when all 6 are taken. The size is
    counted in the chip's 256-byte units and rounded up to whole pages of 32 units (8 KB). Every texture is thrown out
-   first, as the block takes their room. Runs when the screen is set up (Gs_SetupDisplay) and when File 2's COLLECTION
-   pictures open.
+   of VRAM first, as the block takes their room (they are sent again when next drawn). Runs when the screen is set up
+   (Gs_SetupDisplay), for the font's picture, when a movie starts and when File 2's COLLECTION pictures open.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */

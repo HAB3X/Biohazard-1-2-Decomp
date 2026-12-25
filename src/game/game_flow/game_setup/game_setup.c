@@ -61,10 +61,10 @@ void func_1DABC0(DrawObjFull *o);
 
 /* Empties the game's data tables and clears every part of the game (characters, enemies, items, shots, sounds,
    zones, effects, tasks, jobs, lights, routes, the crowd, the messages) and sets the three music numbers to -1 (no
-   music). It runs when a game starts (Game_InitSession and func_005BA2B0).
+   music). It runs when a game starts (Game_InitSession, and the new-game reset below, func_005BA2B0, not named yet).
    Name: worked out from what it does.
-   How the games differ: File 2 clears a larger D_0039A3D0 (0x15A70 bytes against 0x129B0) and D_00470090 (0x7550
-   against 0x6D40).
+   How the games differ: File 2's copies of two of the cleared tables are larger: D_0039A3D0 (88,688 bytes against
+   76,208) and the room's scene data (D_00470090, 30,032 bytes against 27,968).
    Games: Both games.
    Versions: Japanese. */
 void Game_ClearAllSubsystems(void) {
@@ -114,10 +114,10 @@ void Game_ClearAllSubsystems(void) {
     gGame.bgm[0] = -1;
 }
 
-/* Resets everything for a new game: the model and motion stores, the scenario and room numbers, the game state, then
-   all the parts of the game (Game_ClearAllSubsystems). GameTask_Init calls it when the game task starts, and the
-   start-up's data clear.
-   How the games differ: File 2 clears only the first 0xD4 bytes of gGame.
+/* Resets everything for a new game: the lists of loaded models, motions (animations) and textures, the scenario and
+   room numbers, the game record (gGame), then all the parts of the game (Game_ClearAllSubsystems). GameTask_Init
+   calls it when the game task starts, and the start-up's data clear.
+   How the games differ: File 2 clears only the first 212 bytes (0xD4) of the game record, File 1 all of it.
    Games: Both games.
    Versions: Japanese. */
 void func_005BA2B0(void) {
@@ -214,8 +214,8 @@ void Scenario_LoadAllResources(void) {
     gOptions.unk3E = 0;
 }
 
-/* Draws the loading picture once per load (gOptions.unk3E notes that it is up; the end of the load clears it). The
-   loaders call it before they start.
+/* Draws the loading picture once per load: a "loading picture is up" mark in the options record (gOptions.unk3E) is
+   set here, and the end of the load clears it. The loaders call it before they start; you see the loading screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -226,8 +226,9 @@ void Loading_ShowStatusOnce(void) {
     }
 }
 
-/* Loads the effect textures and the default textures (asset key 0x2500), compacting memory before and after, when a
-   scenario loads.
+/* Loads the pictures (textures) that effects use and the game's default pictures (stored under the number 0x2500),
+   when a scenario loads. Before and after, it packs the used memory together (flCompact) so the free space is in one
+   piece.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -238,9 +239,12 @@ void Effects_LoadTextureLists(void) {
     flCompact();
 }
 
-/* When a scenario loads: gives each player a model slot, and online picks the room each player starts in from the
-   game mode's table (D_006D8630); then loads the common and scenario motions, the effects and the room objects'
-   textures and model.
+/* When a scenario loads: gives each player a model slot (and, when the game reads single files rather than
+   archives, loads the character's data), and picks the room each player starts in from the start-room table of the
+   game mode (D_006D8630). In a running game (session sub-mode 1 or 2, gOptions.unk3B) each player has a row of the
+   table (in mode 3 by whether the character's number is odd); otherwise every player takes the first row. When
+   D_002F88D0[0] is set (not known yet) the rooms are left as they are. Then it loads the common and the scenario's
+   motions (animations), marks the room seen, loads the item messages and clears the loading-picture mark.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -394,9 +398,10 @@ void Room_FinishLoading(void) {
 }
 
 /* When the players leave a room: hides them, saves the enemy sets and frees the models, then clears the shots,
-   sounds, zones, effects, tasks, jobs, routes, the room grid and the crowd. When D_0023BB98 is 1 or a message
-   (cutscene) is to play all models go; otherwise one set is kept for the next room. The play phase and the message
-   player call it.
+   sounds, zones, effects, tasks, jobs, routes, the room grid and the crowd. When the debug setting D_0023BB98 ("debug
+   checks"; the title screen and the online front end set it to 0) is 1, all models go. Otherwise the room's own
+   models go when gGame.unk65 is set (not known yet), and of the partners' and changing models all go when a message
+   (cutscene) is to play, else one set is kept for the next room. The play phase and the message player call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

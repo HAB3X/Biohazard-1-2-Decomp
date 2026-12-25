@@ -17,8 +17,10 @@
 #define IMAGE_H(n) (gBrowserWork->texHeight[n])
 
 /* Finds the page's background image and takes its picture and size once it has loaded, every frame while a page is up.
-   The background's own state: hidden while it waits or when there is no image (or it failed to load), drawn once it has
-   loaded, finished (99) when the page closes.
+   It follows the background's state (dlgBackImgState): 1 waiting for the image to load (BDLG_BACK_FIND), 2 shown
+   (BDLG_BACK_SHOWN), 3 no image or it failed (BDLG_BACK_NONE), 4 closing (BDLG_BACK_CLOSE). The object then shows
+   it: hidden (0) while waiting or with no image, drawn (1) once loaded, freed (99, BOBJ_STATE_FREE) when the page
+   closes. A fixed background stays put while the page scrolls (DlgBackImg_Draw).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -45,7 +47,8 @@ void DlgBackImg_Update(BrowserObj *back) {
                     /* Not loaded yet: look again next frame. */
                     return;
                 case PAGE_IMG_LOADED:
-                    /* Loaded: take its picture, its fixed flag (field) and its size, and show it. */
+                    /* Loaded: take its picture, whether it is fixed (field: not 0 when it stays put as the page
+                       scrolls) and its size, and show it. */
                     back->tex = item->tex;
                     back->field = ((BrowserObj *)gBrowserWork->pageObj[i])->field;
                     back->w = IMAGE_W(back->tex);
@@ -73,10 +76,11 @@ void DlgBackImg_Update(BrowserObj *back) {
     }
 }
 
-/* Draws the page's background every frame: the browser's plain picture over the whole screen first (unless the page's
-   style has bit 0x200, PAGE_STYLE_NO_MSG_ICON, or the page is closing), then the image repeated across the 640 by 448
-   screen. A fixed background (field set) stays put; otherwise it moves with the page's scroll. It stops after 512
-   tiles.
+/* Draws the page's background every frame: first the browser's own backdrop (page picture 1, 256 by 224 pixels,
+   stretched over the whole 640 by 448 screen), then the page's image repeated across the screen. The backdrop is left
+   out while the page is closing, and on a page whose style carries the "no message icon" mark (PAGE_STYLE_NO_MSG_ICON,
+   0x200): the mark's name speaks of the loading icon, but this code uses it to leave out the backdrop too. A fixed
+   background stays put; otherwise it moves with the page's scroll. It stops after 512 tiles.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

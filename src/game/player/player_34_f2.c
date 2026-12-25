@@ -1,11 +1,12 @@
 /* FILE 2 ONLY | game > player > player_34_f2.c */
-/* File 2's pieces of characters and monsters, not yet sorted: a character's lift, door and water steps (action 1), the
-   monster state runners and death steps of several kinds, slides back to a saved place, a boss's line attacks in the
-   Underbelly, hit answers, motion blends, and freeing claim slots of players who are gone.
+/* File 2's pieces of characters and monsters, not yet sorted into their own files: a character's lift, door and water
+   steps (action 1), the per-frame runners and death steps of one monster family, glides to a place another player's
+   machine sent, a monster's line attacks in the Underbelly, hit answers, animation blends, and freeing the online
+   "claims" of players who have gone.
 
-   A character or monster runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
-   Distances and places are in game units; frames at 30 a second (gOptionsHalfRate set; 60 only in
-   File 2's COLLECTION).
+   A character or monster runs one action at a time (act[0]), a step of that action (act[1]) and pieces of the step
+   (act[2]); each step below lists its pieces. Distances and places are in game units. Frames: 30 a second (gOptions
+   .halfRate set; 60 only in File 2's COLLECTION); animation blends are in animation frames.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -97,11 +98,11 @@ void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
-/*
-   Code note (match): an identity inline, so that the divisor is read first, as in the original. Called by
-   Caterpillar_GlideToSentPose, Char_GetTurnStepTo, Enemy_SlideToSavedPos10, Enemy_SlideToSavedPos10B,
-   Enemy_SlideToSavedPos10C and others.
+/* Gives back the number it is given, unchanged. It exists only so the rebuilt code matches the original: the glide
+   steps divide by it, and the call makes the compiler read the frame count first, as the original does.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) an inline that returns its input, so the divisor is
+   read first.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -118,9 +119,15 @@ void Enemy_EnterAction(ActorF2 *a, s32 act,
 s32 Npc_MayInteractWith(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
 void Enemy_StartMotionF2(ActorF2 *a, s16 motion, f32 start, f32 blend);
 
-/* Resets an actor's per-room state when it changes rooms: clears its flags and speed, clears its twelve motion layers,
-   clears the link words at 0xCF0 to 0xCF8 and the transition flags, then enters the room the way the session mode
-   calls for (Player_RoomStartOwn or Char_PlaceInNewRoom) and tells the session. Called by Players_RoomStart.
+/* Gets a character ready for the room it has just come into, once for each character as the room starts
+   (Players_RoomStart). The player sees their character appear in the new room, standing where the door put it. It
+   clears what the old room left: its movement, the model's animation links and the animation's move, all twelve
+   animation layers, three words whose use is not known yet (unkCF0 to unkCF8), a held hit and a waiting reaction. Then
+   it places the character in the room: offline, this machine's player through Player_RoomStartOwn and the others
+   through Char_PlaceInNewRoom, and a computer partner also joins the room (Partner_EnterOrLeaveRoom); online,
+   only this machine's own player uses Player_RoomStartOwn. Last it tells the game mode program the player is in the
+   room.
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -131,6 +138,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
     if (a->active != 0) {
         a->unkBB8 &= 0xFDFFFFFF;
         a->unkD36 = 0;
+        /* Forget the old room: the animation links, the animation's move, every layer. */
         clear_motion_links_over_node_tree(*(void **)((u8 *)a->model + 0x820));
         /* The animation must not move it this frame. */
         a->rootMove[0] = 0.0f;
@@ -155,6 +163,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
         if (a->reactionPending == 2) {
             a->reactionPending = 0;
         }
+        /* Put it in the new room: offline, the computer's partners come too. */
         if (is_session_offline() == 1) {
             if (a->kind == 0) {
                 Player_RoomStartOwn(a);
@@ -173,9 +182,15 @@ void Char_ResetForRoomChange(ActorF2 *a) {
     }
 }
 
-/* A player's step: piece 0 enters state 0x1A (byte 0x54B) and falls into step 1, which starts motion 0x205D, blending
-   over 6 frames unless it comes from motion 0x205C. When the motion has ended, step 3 asks Zone_CheckLiftFloor with 0:
-   on 1 it plays on from step 2, otherwise it goes to action 1 step 0x34. Runs from table jtbl_006DED10[0xf].
+/* Action 1, step 0xF: the character starts riding a lift up. Runs once a frame while the step lasts; the player sees
+   the character play the going-up animation (motion 0x205D) and rise with the lift.
+   Pieces (act[2]):
+     0  others are told it is "going through a door or a lift" (motion kind 0x1A); runs on into piece 1
+     1  start motion 0x205D, blended over 6 frames (at once when it comes from motion 0x205C)
+     2  play the animation to its end
+     3  ask the lift zone whether the top is reached (Zone_CheckLiftFloor going up): "not there yet" (1) plays one more
+        frame and goes back to piece 2; reached, or no lift (0, 2 or 3), goes on to step 0x34 (Player_LiftWait)
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -234,8 +249,10 @@ void Player_LiftEnterUp(ActorF2 *a) {
     }
 }
 
-/* The same steps as Player_LiftEnterUp with motion 0x205E, asking Zone_CheckLiftFloor with 1. Runs from table
-   jtbl_006DED10[0x10].
+/* Action 1, step 0x10: the same as Player_LiftEnterUp for riding a lift down. The player sees the going-down animation
+   (motion 0x205E); piece 3 asks the lift zone whether the bottom is reached (Zone_CheckLiftFloor going down), and
+   reached or no lift goes on to step 0x34 (Player_LiftWait).
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -294,10 +311,16 @@ void Player_LiftEnterDown(ActorF2 *a) {
     }
 }
 
-/* A step: piece 0 enters state 0xD, piece 1 starts motion 0x204B and starts adding up the root motion's x, piece 2
-   adds each frame's move until the sum reaches 120 and starts motion 0x2024, step 3 waits for the animation and ends
-   through Job_SendOwnKind4ToStep5F2, and step 0xFF restarts the action with motion 0x2050 (for the local player it
-   also drops the stick direction kept over a camera cut). Runs from table jtbl_006DED10[0x1b].
+/* Action 1, step 0x1B: the character goes through a sliding door. Runs once a frame while the step lasts; nothing can
+   hit the character meanwhile. The player sees it move 120 game units with animation 0x204B, play animation 0x2024 and
+   stand again.
+   Pieces (act[2]):
+     0     others are told it is doing motion kind 0xD (not named yet); runs on into piece 1
+     1     start motion 0x204B over 10 frames and begin adding up how far the animation moves it sideways
+     2     add each frame's sideways move; at 120 game units start motion 0x2024
+     3     when that animation ends, move the player's own job of kind 4 on (Job_SendOwnKind4ToStep5F2: the door job)
+     0xFF  back to standing (action 1, step 0); this machine's player also drops the stick way kept over a camera cut
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -364,10 +387,19 @@ void Player_DoorSlideOut(ActorF2 *a) {
     }
 }
 
-/* The step for entering a door: piece 0 enters state 0xB, requests the room owner when the actor has the byte at
-   0xABA, remembers the door spot from the actor's members and steps toward it; later steps keep stepping, start motion
-   0x2053 and run the animation (setting flag 0x10000 on the event frame), start the color fade, and step 4 either
-   restarts the action (type 1) or runs the admitted cross-room action. Runs from table jtbl_006DED10[0x2b].
+/* Action 1, step 0x2B: the character goes out through a door. Runs once a frame while the step lasts; nothing can hit
+   it. The player sees the character walk to the door, play the go-through animation (motion 0x2053) and fade out.
+   Pieces (act[2]):
+     0  others are told motion kind 0xB (not named yet); a player at a door tells the other players' machines it has
+        left its room (announce_own_player_left_room); it remembers the door's spot and heading and starts walking
+        there
+     1  keep walking to the spot (Char_StepToDoorSpot) until it is there
+     2  start motion 0x2053 (blend -8, -16 in danger)
+     3  at the animation's frame 500 a player stops (Char_SetStopStatus); when it ends the character fades out over
+        half a second (15 frames at 30 a second)
+     4  an NPC goes back to standing (action 1, step 0); a player with no partner going along (unkCF8 0) takes its
+        partner through the door (Npc_TakePartnerThroughDoor)
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -437,10 +469,17 @@ void Player_DoorExit(ActorF2 *a) {
     }
 }
 
-/* A step: piece 0 refreshes the actor's class, moves it to its saved position and starts the effect, piece 1 starts
-   motion 0x205D or 0x205E by the action step and remembers the distance at 0xACC, step 2 counts the distance down by
-   the speed at 0x4E8 and, when spent, restarts the action 1 step 0x34 and sends the state message. Runs from table
-   jtbl_006DED10[0x45], jtbl_006DED10[0x5c].
+/* Action 1, steps 0x45 and 0x5C: the character comes out of a lift in the new room. Runs once a frame while the step
+   lasts; the player sees the character fade in and ride the last stretch, up (step 0x45, motion 0x205D) or down (motion
+   0x205E).
+   Pieces (act[2]):
+     0  work out its health class (fine, caution, danger), put it at its standing place, and start fading it in over
+        half a second (15 frames); others are told motion kind 0x1A ("going through a door or a lift"); runs on into
+        piece 1
+     1  start the motion, blended over 6 frames, and note the distance still to ride (walkOn, game units)
+     2  take each frame's height change off that distance; when it is used up, the character cannot be hit for one
+        second (30 frames), goes on to step 0x34 (Player_LiftWait) and the other machines are told its new step
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -500,8 +539,10 @@ void Player_LiftArrive(ActorF2 *a) {
     }
 }
 
-/* A player's step: starts motion 0x205F (blending over 6 frames, or at once from motion 0x205C) and then plays it at
-   the speed at 0xBC0. Runs from table jtbl_006DED10[0x34].
+/* Action 1, step 0x34: the character stands in a moving lift. Runs once a frame while the step lasts; the player sees
+   the character's lift-riding animation (motion 0x205F), blended in over 6 frames (at once from motion 0x205C), loop at
+   normal speed.
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -535,10 +576,17 @@ void Player_LiftWait(ActorF2 *a) {
     }
 }
 
-/* A step: pieces 0 and 1 pick the motion by the action's step (0x48 or 0x49, the second possibly swapped for the value
-   at 0xFF2 and with a random wait of 5 to 14), set the bytes at 0xCE8 and 0xCE9 and start the motion; step 2 runs the
-   animation, then either counts the byte at 0xFD4 up or counts the wait down and returns to step 1. Runs from table
-   jtbl_006DED10[0x48], jtbl_006DED10[0x49].
+/* Action 1, steps 0x48 and 0x49: the character plays an animation it was given (motion unkFF0, set before the step
+   starts; what sets it is not worked out yet). Runs once a frame while the step lasts; others are told motion kind 0x20
+   (not named yet).
+   Pieces (act[2]):
+     0  note the start; runs on into piece 1
+     1  start the animation on every layer at once. Step 0x48 uses the character's own layer set; step 0x49 its normal
+        one, and when a second animation is given (unkFF2) it switches to it if the first is already playing, and waits
+        5 to 14 rounds of the animation (picked at random) before it switches again
+     2  play it; at each end of the animation, count a round (unkFD4) when unk1F0 is 0 (what it marks is not known
+        yet), or, for step 0x49 with two animations, count the wait down and go back to piece 1 when it is spent
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -597,9 +645,15 @@ void Char_PlayScriptedMotion(ActorF2 *a) {
     }
 }
 
-/* Action handler of a player going to a door: piece 0 keeps the spot at 0xABC and the heading at 0xAC8 and starts
-   walking there, and steps go on until the player has arrived. Then motion 0x1016 plays and action 1 step 0x4A
-   follows. Runs from table jtbl_006DED10[0x56].
+/* Action 1, step 0x56: the character walks to a spot by a door and plays animation 0x1016 there. Runs once a frame
+   while the step lasts; nothing can hit it. Others are told motion kind 0x21 (not named yet).
+   Pieces (act[2]):
+     0     keep the spot and heading to walk to (doorPos and doorTurn, at 0xC44 and 0xC5C) and start walking there
+     0xF0+ keep walking (Char_StepToDoorSpot's own pieces) until it is there, then piece 1
+     1     start motion 0x1016 (blend -8, -16 in danger)
+     2     play it to its end
+     3     go on to step 0x4A (not worked out yet)
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -655,10 +709,17 @@ void Player_DoorEnter(ActorF2 *a) {
     }
 }
 
-/* The step for leaving a door: on a motion change it restarts the action 1 step 0x4A; otherwise piece 0 remembers the
-   door spot from the actor's members and steps toward it, later steps keep stepping, then start motion 0x1017 and wait
-   for it, and step 0xFF restarts the action with motion 0x2050. Runs from table jtbl_006DED10[0x57].
-   Name: worked out from what it does.
+/* Action 1, step 0x57: the character walks to a spot by a door (in Char_StepToDoorSpot's way 3) and plays animation
+   0x1017, then stands. Runs once a frame while the step lasts; nothing can hit it. Others are told motion kind 0x21. An
+   animation change ordered from outside sends it straight to step 0x4A.
+   Pieces (act[2]):
+     0     keep the spot and heading to walk to and start walking there
+     0xF0+ keep walking until it is there, then piece 1
+     1     start motion 0x1017, blended over 20 frames
+     2     play it to its end
+     0xFF  back to standing (action 1, step 0), blended over 16 frames
+   In: a, the character. Out: nothing.
+   Name: worked out from what it does (whether this is going in or out is not settled; the name says in).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -722,9 +783,18 @@ void Player_DoorEnterQuick(ActorF2 *a) {
     }
 }
 
-/* The step for a door jump: piece 0 remembers the door spot and steps toward it; later steps start motion 0x1018, wait
-   for it, fall until the actor reaches the floor, start motion 0x1019 with the surface effects and wait again before
-   restarting the actor at action 1 step 0x4A. Runs from table jtbl_006DED10[0x58].
+/* Action 1, step 0x58: the character walks to a spot, drops down into water and lands with a splash. Runs once a frame
+   while the step lasts; nothing can hit it. Others are told motion kind 0x21.
+   Pieces (act[2]):
+     0     keep the spot and heading to walk to and start walking there
+     0xF0+ keep walking until it is there, then piece 1
+     1     note its height (Effect_RecordHeight) and start the drop, motion 0x1018 (blend -8, -16 in danger)
+     2     play it to its end
+     3     fall until it reaches the floor, then play the landing sound
+     4     start the landing, motion 0x1019 (over 20 frames), with a water splash
+     5     play it to its end
+     0xFF  go on to step 0x4A (not worked out yet)
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -805,9 +875,19 @@ void Player_DropIntoWater(ActorF2 *a) {
     }
 }
 
-/* A step: picks the motion from the table D_00728F40 by the byte at 0xBB3 and the actor's condition (column 3 while
-   flag 8 is set), starts it and waits for the animation; the motion 0x2050 or the end of the animation restarts the
-   action at step 1. Runs from table jtbl_006DED10[0x62].
+/* Action 1, step 0x62: the character's condition (fine, caution, danger) has just changed, and it plays the animation
+   for that change, then stands. Char_StepStand starts it, and the step table runs it once a frame while it lasts. The
+   player sees the character's change-of-condition animation, as when a character in danger is healed. The animation
+   comes from the table D_00728F40, by the old condition (prevCondition) and the new one (condition; the fourth column
+   while status bit 8, dying, is set): from danger to fine or caution it is motion 0x102A; from old conditions 3 and 4,
+   motion 0x102B to fine or caution and 0x102C to danger; every other change has none.
+   Pieces (act[2]):
+     0  others are told motion kind 0x29 (not named yet); runs on into piece 1
+     1  start the change's animation over 20 frames; with none (the table gives the standing animation, 0x2050), go
+        straight back to standing (action 1, step 0, piece 1)
+     2  play it to its end
+     3  back to standing (action 1, step 0, piece 1), blended over 16 frames
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -876,9 +956,17 @@ void Char_PlayConditionMotion(ActorF2 *a) {
     }
 }
 
-/* A step: piece 0 enters state 0x80 and clears the speed vector, piece 1 starts the motion reference D_0071E018; piece
-   2 jumps to step 3 (motion 0x307B) when the flag at 0x116 is set and restarts the action when the animation ends;
-   step 4 does the same after motion 0x307B. Runs from table D_0071FFB0[0xf], D_0071FFB0[0x10].
+/* Steps 0xF and 0x10 of File 2's second action-1 table (D_0071FFB0): the character plays a reaction animation
+   (D_0071E018), and a second one (motion 0x307B) if something touches it meanwhile. Runs once a frame while the step
+   lasts. What the reaction looks like is not worked out yet; the name says duck or crouch.
+   Pieces (act[2]):
+     0  others are told motion kind 0x80 (not named yet); it stops the character and the animation's move
+     1  start the reaction, blended over 10 frames
+     2  if it is touched meanwhile, piece 3; when the animation ends, back to standing
+     3  start motion 0x307B over 10 frames
+     4  when it ends, back to standing (action 1, step 0)
+   An animation change ordered from outside sends it straight back to standing.
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -959,9 +1047,12 @@ void Player_DuckOrCrouchReact(ActorF2 *a) {
     }
 }
 
-/* Start of an actor that belongs to an enemy of kind 0x40: builds its matrix, hides it, sets its defaults and takes
-   the first active enemy of that kind as its target. Without one, or when that enemy's set has flag 1, it goes
-   straight to action 3. Runs from table D_00720090[0x0].
+/* Action 0 of enemy type 63 (the start of its update table D_00720090): sets it up the first frame it exists. Type 63
+   is a hidden companion of an enemy of type 64 (which monsters these are is not worked out yet): it is not drawn, it
+   casts a shadow, and it follows the first type-64 enemy in the room, taking that enemy's variant. It builds its
+   place-and-turn table (matrix) from its angles, sets its starting values and finds the type-64 enemy. With none, or
+   when that enemy's group is already dead (gEnemySets flag 1), it goes straight to action 3.
+   In: a, the enemy. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1009,8 +1100,10 @@ void Enemy_InitFollower(ActorF2 *a) {
     }
 }
 
-/* Moves the actor by its speed at 0x4E4, turned by its rotation, with only the height kept and scaled by 0xC58, times
-   the factor at 0xF0. Called by Actor_UpdateByTable.
+/* Moves enemy type 63 by its animation's move for this frame, every frame from its update (Actor_UpdateByTable). The
+   animation's move (rootMove) is turned the way the enemy faces; only the up-and-down part is kept, scaled by unkC58,
+   and the whole is scaled by the enemy's size (moveScale).
+   In: a, the enemy. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1033,8 +1126,9 @@ void Actor_ApplyScaledRootMove(ActorF2 *a) {
     a->pos[2] += move[2];
 }
 
-/* Counts the visible enemies of kind 0x3F that are in action 2, for an actor whose variant byte at 5 is 2; 0 for any
-   other. Called by Enemy_WakeUp.
+/* Counts the shown enemies of type 63 that are in action 2. Only a variant-2 enemy (its variant byte, unk5) counts; for
+   any other variant the answer is 0. Enemy_WakeUp waits until this is 0 before it goes after its target.
+   In: a, the enemy asking. Out: how many there are.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1058,9 +1152,13 @@ s8 Enemy_CountActiveKind3F(ActorF2 *a) {
     return count;
 }
 
-/* The step that slides the actor to a saved place: piece 0 divides the move at 0xCC8 and the turn by 10 frames and
-   starts motion 2; piece 1 applies them each frame and then puts back the saved position, heading, action and timers.
-   Runs from table f2_D_00720130[0xe].
+/* Online: a monster glides to the place and heading another player's machine sent for it, over 10 frames (a third of a
+   second), then takes the action, step and timers that machine sent. Action 1, step 0xE of its family's table
+   (f2_D_00720130). The player sees the monster slide smoothly into place instead of jumping.
+   Pieces (act[2]):
+     0  split the whole move and turn into 10 equal parts and start motion 2
+     1  each frame add one part; after the tenth, put it exactly at the sent place and heading and take the sent action
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1101,8 +1199,11 @@ void Enemy_SlideToSavedPos10(ActorF2 *a) {
     }
 }
 
-/* State dispatcher: on the first step it shows the enemy at its type's size and sets its collision mask and its value
-   from D_00720940; every frame it runs the handler for its step from D_00720170. Runs from table D_00720110[0x2].
+/* Action 2 of one File 2 monster family (its action table D_00720110, entry 2): runs the monster's current step of
+   action 2 from the step table D_00720170, once a frame. On the step's first frame (piece 0) it shows the monster, runs
+   Enemy_ChangeShape (not named yet; 1 when unkBBB is past unkBC4, else 0), sets its size from its type
+   (Enemy_GetScale), offline its push weight, and for variant 0 its shadow (D_00720940).
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1130,11 +1231,14 @@ void Enemy_UpdateClassA(ActorF2 *a) {
             a->shadowDef = D_00720940[a->unk5];
         }
     }
+    /* Run the current step of action 2. */
     D_00720170[a->act[1]](a);
 }
 
-/* The same state dispatcher for the state with the handlers at D_00720190; every frame it also raises flag 0x10 of the
-   enemy's set and sets byte 0x32 to 0xFF once its health is gone. Runs from table D_00720110[0x3].
+/* Action 3 of the same monster family (D_00720110, entry 3): the same as Enemy_UpdateClassA, with the step table
+   D_00720190. Every frame it also marks the monster's group as hurt (gEnemySets flag 0x10), and once its health is gone
+   nothing can hit it any more.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1166,11 +1270,14 @@ void Enemy_UpdateClassB(ActorF2 *a) {
             a->shadowDef = D_00720940[a->unk5];
         }
     }
+    /* Run the current step of action 3. */
     D_00720190[a->act[1]](a);
 }
 
-/* The same state dispatcher for the state with the handlers at D_007201B0; it sets byte 0x32 to 0xFF once the health
-   is gone and only sizes the enemy in steps 0 to 3. Runs from table D_00720110[0x4].
+/* Action 4 of the same monster family (D_00720110, entry 4), its dying: the same as Enemy_UpdateClassA, with the step
+   table D_007201B0 (Enemy_DeathCollapse, Boss_DeathUnderbelly). Once its health is gone nothing can hit it, and it sets
+   its hit size and size only in steps 0 to 3.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1201,12 +1308,17 @@ void Enemy_UpdateClassC(ActorF2 *a) {
             a->shadowDef = D_00720940[a->unk5];
         }
     }
+    /* Run the current step of action 4. */
     D_007201B0[a->act[1]](a);
 }
 
-/* A dead monster's step: piece 0 clears its health and starts motion 0x13, turning it round when it came from motion
-   0x18; piece 1 starts motion 0x14 (variant 0) or 0x15 when the timer has counted enough passes; step 2 plays that out
-   and goes to state 4 step 3. Runs from table D_007201B0[0x2].
+/* Action 4, step 2 of the same monster family: the monster dies. Runs once a frame while the step lasts; nothing can
+   hit it. The player sees it play motion 0x13 over and over for a while, then motion 0x14 or 0x15.
+   Pieces (act[2]):
+     0  no health left; it turns round if it was in motion 0x18, and starts motion 0x13
+     1  each time the animation comes round, count timer1 down; when it passes 0, start motion 0x14 (variant 0) or 0x15
+     2  when that ends, go on to action 4, step 3
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1250,10 +1362,18 @@ void Enemy_DeathCollapse(ActorF2 *a) {
     }
 }
 
-/* A step: piece 0 clears the actor's health, marks its enemy set and, in room 0xA variant 0x20, puts the actor at its
-   fixed spot and raises event flag 0x2E if we own the room; step 1 waits for the animation and raises event flag 0x2F
-   if we own the room; step 2 runs the animation; step 5 repeats the placement and starts motion 0x16 at frame 350.
-   Runs from table D_007201B0[0x4].
+/* Action 4, step 4 of the same monster family: its death in the Underbelly scenario. Runs once a frame while the step
+   lasts; nothing can hit it. The player sees it play its death animation (motion 0x16) at a fixed spot of room 0x20.
+   Pieces (act[2]):
+     0  no health left, no shadow, its group marked dead. In the Underbelly's room 0x20 it is put at a fixed spot
+        (11650, -2700, 2150), facing a quarter turn round, and the room's runner raises event flag 0x2E if it is not
+        up yet; then motion 0x16 starts
+     1  when the animation ends, the room's runner raises event flag 0x2F if it is not up yet (what these two flags
+        start is not worked out yet)
+     2  the animation goes on playing
+     5  (set from elsewhere) the same spot, with motion 0x16 from its frame 350, then piece 1
+   The room's runner is the player whose machine runs the room (get_first_room_owner).
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1311,11 +1431,16 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
     }
 }
 
-/* A step: piece 0 shows the actor, restores its full health, sends the action record and, when Enemy18_ClingToWall
-   accepts, starts motion 0xA, otherwise it skips to step 0xFF; step 1 waits for the animation, drops the actor 150
-   units (times its scale) and starts motion 2; piece 2 starts motion 0xB when the actor has fallen to within 116 units
-   (times its scale) of the floor; step 3 sends the record and hands over to Enemy_PickNextAction; every call copies
-   the position into the matrix. Runs from table D_007201D0[0x1].
+/* Action 5, step 1 of the same monster family (D_007201D0): a monster comes back. Runs once a frame while the step
+   lasts; walls do not stop it. The player sees it appear (motion 0xA), fall (motion 2) and land (motion 0xB).
+   Pieces (act[2]):
+     0     show it, give it full health, tell the other machines (messages 8 and 0x32); when Enemy18_ClingToWall (not
+     named yet) says it may come, start motion 0xA, else piece 0xFF (it waits there); it forgets its old targets
+     1     when the animation ends, move it 150 game units down (times its size) and start motion 2 (the fall)
+     2     when it is within 116 game units (times its size) of the floor, start the landing, motion 0xB
+     3     when that ends, tell the other machines again and pick its next action (Enemy_PickNextAction)
+   Every frame it also puts its place into its place-and-turn table (matrix).
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1372,9 +1497,11 @@ void Enemy_Revive(ActorF2 *a) {
     a->mtx[14] = a->pos[2];
 }
 
-/* Picks the enemy's next action: remembers the current action and step, clears the phases, runs the chooser for its
-   variant (byte 5) and arms its timers. Called by Enemy_FollowRoute, Enemy_Reappear, Enemy_Revive, func_00654A80,
-   hand_actor_over_to_target.
+/* Picks what a monster of this family does next. It notes the action and step it was in, starts the next one from its
+   first piece, lets the chooser for its variant (D_00720238, by the variant byte unk5) pick the action, and sets the
+   waits that go with it (Enemy18_SetStepTimer). Runs when a step ends: after it comes back, follows a route or wakes
+   others.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1392,10 +1519,15 @@ void Enemy_PickNextAction(ActorF2 *a) {
     a->unkC54 = 1;
 }
 
-/* Picks the enemy's next state: 1 step 0xD while it is more than 50 short of the x limit 11488, 2 step 5 when the
-   player passes the interaction test, 2 step 6 when the timer at 0xD26 is spent and the target is closer than the
-   distance at 0xBD8, and otherwise what Boss_PickLineAttack picks or 1 step 3. An enemy that is not ours to run takes
-   1 step 3 instead of state 2. Runs from table D_00720210[0x10].
+/* Chooses the next action for the same monster family in its fight along a room's long side (entry 0x10 of D_00720210).
+   The player sees the monster start its next move.
+     more than 50 game units short of x 11488                          action 1, step 0xD
+     it notices a player within its reach (Npc_MayInteractWith)        attack 5 (action 2, step 5)
+     its wait (unkD26) is over and the target is nearer than unkBD8    attack 6 (action 2, step 6)
+     otherwise                                                         a move along a line (Boss_PickLineAttack), or
+                                                                       wait (action 1, step 3)
+   Only the machine that runs the room may start an action-2 move; any other machine waits (action 1, step 3) instead.
+   In: a, the monster; p, the player to test. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1420,9 +1552,13 @@ void Boss_ChooseNextAction(ActorF2 *a, void *p) {
     }
 }
 
-/* Starts the answer to a hit: remembers the player the enemy holds, passes a pending 1 at 0xB36 on to that player as
-   6, works out which side the player is on, runs the hit kind's handler (byte 0x141) and returns what the handler for
-   its variant (byte 5) returns.
+/* Starts a monster's answer to a hit, when one lands on it. It finds who hit it (Enemy_FindAttacker) and keeps it; if
+   the monster was holding someone (grab byte unkB36 1), it lets go and the attacker is told it is free (6). It works
+   out whether the hit came from in front or behind (unkB37: 0 front, 1 behind), plays the hit's effect for the kind of
+   hit (gHitEffects), and when the hit did damage clears the attacker's frame count (Player_ClearFrameCounterD2C). Last
+   it runs the hit answer for the monster's variant (D_00720258) and gives back that answer.
+   Called from Enemy18_Update (still in assembly), this family's per-frame update.
+   In: a, the monster. Out: the variant's answer.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1448,10 +1584,12 @@ u8 Enemy_OnHit(ActorF2 *a) {
     return table.fn[a->unk5](a, held);
 }
 
-/* Starts the given motion on the actor with the given start frame and a blend picked by the motion it comes from and
-   goes to (20 into or out of 0x1F or from 0x19, none out of 0x18, 0xA or 0xB, otherwise 10 for motions 6 to 9 and 0x1C
-   or when its first state byte is 1); when the motion is already playing it just plays the animation. Called by
-   Boss_DeathUnderbelly, Boss_PlayMoveClamped, Enemy_ChargeToLimit, Enemy_ChaseGoal, Enemy_DeathCollapse and others.
+/* Starts a monster's animation from frame start, with a smooth change (blend, in animation frames) that depends on the
+   animation it leaves and the one it starts: 20 into or out of motion 0x1F and out of 0x19; none out of 0x18, 0xA or
+   0xB; 10 into motions 6 to 9 and 0x1C (these two also put two marks on the main animation: 2 and 0x80, what they do is
+   not known yet); 10 in action 1; otherwise none. When that animation already plays, it only moves it on one frame.
+   Many of this family's steps call it.
+   In: a, the monster; motion, the animation; start, its first frame. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1482,9 +1620,10 @@ void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start) {
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
 }
 
-/* Finds which of the three z positions in D_007201F8 is nearest to the actor, within 1000. When there is one and `out`
-   is given, fills it with (11488, -2700, that z). Returns its number, or -1. Called by Boss_PickLineAttack,
-   Boss_PlayMoveClamped.
+/* Finds which of three lines across the fight room the monster stands nearest: lines at fixed depths (z, in
+   D_007201F8), counted only within 1000 game units. When it finds one and out is given, it fills out with that line's
+   point at x 11488 (11488, -2700, the line's z).
+   In: a, the monster; out, NULL or three numbers to fill. Out: the line's number (0 to 2), or -1 for none.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1512,9 +1651,11 @@ s8 Boss_NearestMarkerLine(ActorF2 *a, f32 *out) {
     return best;
 }
 
-/* When the room is ours to run and the timer at 0xD28 is spent, notes which of the three z positions the enemy is
-   nearest to and picks action 1 step 0xB or 0xC with a variant for the way to go from there. Returns 1 when it did,
-   otherwise 0. Called by Boss_ChooseNextAction, func_00658BA0.
+/* Picks a move along one of the three lines, when this machine runs the room and the monster's charge wait (unkD28) is
+   over. It notes the line it is nearest (Boss_NearestMarkerLine) and starts action 1 with step 0xC or 0xB, and a way
+   (act[3]) that sends it to another line: line 0 step 0xC way 1; line 1 step 0xB way 0 or step 0xC way 2 at random;
+   line 2 step 0xB way 1. The player sees the monster set off along the room.
+   In: a, the monster. Out: 1 when it picked a move, else 0.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1551,8 +1692,10 @@ s8 Boss_PickLineAttack(ActorF2 *a) {
     return 0;
 }
 
-/* Hides the actor, unless its variant byte at 5 is 2: while Options.scenario is 0x15 to 0x17 and the event flag
-   numbered like the current room is set, and in room 0x20 while Options.scenario is 0xA and the byte at 0x3B31D5 is 3.
+/* Hides a monster (not variant 2) in a room already cleared: in the Showdown scenarios (1 to 3) when the room's event
+   flag (bank 6, flag number = room number) is up, and in the Underbelly's room 0x20 while camera 3 is in use
+   (gRoomCamerasCurrent). Called from Enemy18_Update (still in assembly), this family's per-frame update.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1576,8 +1719,11 @@ void Enemy_HideIfRoomDone(ActorF2 *a) {
     }
 }
 
-/* Plays a sound once the actor's motion crosses `frame`: the base number plus 16 times the actor's variant (byte 5),
-   plus a random offset below `count` when that is 2 or more. Called by func_0065BE00, func_0065C450.
+/* Plays a monster's sound when its animation passes frame: sound number base plus 16 for each variant (variant byte
+   unk5), plus a random 0 to count - 1 when count is 2 or more, from the monster's place. Its steps call it
+   (func_0065BE00, func_0065C450); the player hears its cry or step.
+   In: frame, the animation frame; a, the monster; base, the first sound; count, how many to pick from; speed, the
+   animation's speed. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1594,8 +1740,11 @@ void Actor_VariantSoundAtFrame(s32 frame, ActorF2 *a, s32 base, s32 count, f32 s
     }
 }
 
-/* Frees the claim slots whose owner is gone: offline a character that is out of the game, online one that has left the
-   session. The slot's owner becomes 0xFF, its timer -1, and the others are told.
+/* Online: frees the claims held by players who are gone. A claim is a lock that lets only one player at a time use a
+   thing (a door, a choice) online. Each of the 16 claims held by a character out of the game (offline) or a player who
+   has left the session (online) gets no holder (0xFF) and no stamp (-1), and the others are told
+   (route_claim_slot_owner_timer_update). It runs only while a session is up (and in session sub-modes 1 and 2). Nothing
+   in the C or the call lists calls it by name yet (probably through a table not yet found).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1625,7 +1774,11 @@ void Session_ReleaseGoneSlots(void) {
     }
 }
 
-/* Walks the actor toward the point at 0xD84 and picks its next action when it is within 50 of it.
+/* A zombie's walk back to a point it keeps (goal, at 0xD84), once a frame (second half of the step pair D_00249D88,
+   after Zombie_ReturnHomeStart). The player sees it walk away to that spot. It plays its animation, turns toward the
+   point, and when it is within 50 game units it goes back to the action it had before (Enemy_SaveOldActionAndEnd); if
+   it can attack its target meanwhile (f2_func_00687AD0), that takes over instead.
+   In: a, the zombie. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1639,9 +1792,13 @@ void Enemy_WalkToGoal(ActorF2 *a) {
     }
 }
 
-/* Step of a slow chase: plays its motion, keeps its goal and turns toward it at a quarter of the turn limit. Once the
-   timer at 0xC is spent f2_func_00687AD0 may take over. It goes to state 1 step 0 when flag 0x800 at 0xCB0 is gone and
-   picks the next action when the timer at 0xE runs out.
+/* A zombie's slow chase, once a frame (second half of the step pair D_00249DB8, after Zombie_WalkAfterTargetStart). The
+   player sees it walk after its target. It plays its walk at its speed, keeps its goal on the target
+   (Enemy_UpdateChaseGoal) and turns toward it at a quarter of its turn speed. Once its first wait (timer0, frames) is
+   over it may attack (f2_func_00687AD0); until then the wait counts down. It stops chasing and goes back to action 1,
+   step 0 when it is no longer set to chase (enemyFlags 0x800 gone), and ends the chase when its time (timer1, frames)
+   runs out.
+   In: a, the zombie. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1675,8 +1832,10 @@ void Enemy_ChaseTarget(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 3 when byte 0xCE2 says the place is far
-   and motion 2 when it is near. Runs from table gZombieMoveSteps[0x25].
+/* Online: the same glide as Enemy_SlideToSavedPos10 for a zombie (step 0x25 of gZombieMoveSteps), over 20 frames (two
+   thirds of a second). It walks (motion 2) when the place is near, and runs (motion 3) when it is far (slideRun: over
+   200 game units).
+   In: a, the zombie. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1722,8 +1881,13 @@ void Enemy_SlideToSavedPos20(ActorF2 *a) {
     }
 }
 
-/* The same grab step as Zombie_SecondGrabHold, for the grab that Zombie_FirstGrabConnect (zombie/substeps_f2.c)
-   starts. Runs from table D_00726A60[0x3].
+/* A zombie holding the player it grabbed (piece 3 of the grab Zombie_FirstGrabConnect starts; step table D_00726A60,
+   entry 3), once a frame. The same as Zombie_SecondGrabHold. The player sees the zombie hang on while they struggle. It
+   keeps the zombie at its place beside the player and follows the player's struggle (grab byte unkB36): 5, the player
+   threw it off (action 3, step 5); 3, it turns to face the player (motion 0x28); 4 or 6, it lets go (piece 6, motion
+   0x20). Otherwise its two hold animations (0x1E and 0x1F) take turns until its count (timer1) runs out; then it lets
+   go and tells the player (0x63).
+   In: a, the zombie. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1770,8 +1934,9 @@ void Enemy_HoldTarget(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through Enemy_SetMotion. Runs from table
-   D_0074EC50[0xd].
+/* Online: the same glide as Enemy_SlideToSavedPos10 for a crow (step 0xD of the crow's table D_0074EC50), over 20
+   frames (two thirds of a second), with motion 7 from its frame 20.
+   In: a, the crow. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1812,8 +1977,10 @@ void Enemy_SlideToSavedPos20B(ActorF2 *a) {
     }
 }
 
-/* The step of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's
-   respawn byte is 1 (it comes back) and step 0 otherwise. Runs from table D_0074ECB0[0x6].
+/* A crow's fall (step 6 of the crow's table D_0074ECB0), once a frame. The player sees it play three animations in turn
+   (motions 0x11, 0x14, 0x17). Then it goes to action 4, step 1 when its group comes back (gEnemySets respawn 1), else
+   action 4, step 0.
+   In: a, the crow. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1848,10 +2015,12 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
     }
 }
 
-/* Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then
-   Enemy41_PickCloseAttack may start the next action when Enemy_NoticeBrainTargetA accepts the target within 150, and
-   func_00702220 starts it when not.
-   Runs from table D_0074FF30[0x5].
+/* One action of a File 2 monster that walks between rooms (entry 5 of the action table D_0074FF30; its steps are in
+   D_0074FF70, and func_00702220 is a copy of Thanatos's move picker). Once a frame it runs the current step, but first,
+   while it is free to pick (unkD6B 0) and finds a target (Enemy_PickTarget, with 250 as the interest a target must
+   hold), it decides: with the target within 150 game units and half a turn of its view (Enemy_NoticeBrainTargetA),
+   Enemy41_PickCloseAttack may start an attack; else it picks one of sixteen moves at random (func_00702220).
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1870,9 +2039,11 @@ void Enemy_UpdateBrain(ActorF2 *a) {
     D_0074FF70[a->act[1]](a);
 }
 
-/* Looks behind the actor: takes the position of the player at D_24B2C4 as its goal (0xC60) and returns the number of
-   the first of the four players that the actor, turned round for the test, notices within 500 units; -1 when there is
-   none.
+/* Checks whether a monster would notice any player if it turned round: it turns itself half a turn for the test, keeps
+   the position of its kept target (D_24B2C4) as its goal, and asks for each of the four players whether it notices them
+   within 500 game units (Enemy_NoticesIfRunHere), then turns back. Called by Enemy_ChaseOrPickStepA (still in
+   assembly).
+   In: a, the monster. Out: the first player's number (0 to 3), or -1 for none.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1893,7 +2064,9 @@ s8 Enemy_FindPlayerInSight(ActorF2 *a) {
     return -1;
 }
 
-/* The same steps as Enemy_SlideToSavedPos10, starting motion 5 through func_00701F10. Runs from table D_0074FF30[0xa].
+/* Online: the same glide as Enemy_SlideToSavedPos10, over 10 frames, for the monster whose steps are D_0074FF70 (entry
+   0xA of D_0074FF30), with motion 5 blended over 10 frames (func_00701F10).
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1933,8 +2106,10 @@ void Enemy_SlideToSavedPos10B(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_SlideToSavedPos10, starting motion 4 or 3 by byte 0xCE2 unless motion 0x6E or 0x6F already
-   plays. Runs from table D_00750110[0xa].
+/* Online: the same glide as Enemy_SlideToSavedPos10, over 10 frames, for another monster (entry 0xA of D_00750110): it
+   runs (motion 4) when the place is far and walks (motion 3) when near, unless motion 0x6E or 0x6F already plays, which
+   it only moves on.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1985,9 +2160,10 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, with the motion routines Enemy44_PickMotion and
-   Enemy44_AdvanceMotions.
-   Runs from table D_007507F0[0x8].
+/* Online: the same glide as Enemy_SlideToSavedPos10, over 20 frames (two thirds of a second), for another monster
+   (entry 8 of D_007507F0); its own motion routines (Enemy44_PickMotion and Enemy44_AdvanceMotions) start and play the
+   animation.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.

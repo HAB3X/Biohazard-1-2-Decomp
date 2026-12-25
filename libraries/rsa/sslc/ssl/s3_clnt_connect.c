@@ -119,6 +119,15 @@ int ssl3_check_cert_and_algorithm();
    server's certificate, key agreement, certificate request, the client's key message, the switch to the new keys and
    the two closing messages. It picks up where it stopped whenever data was not ready. Out: 1 when the connection is
    open; 0 or less while more data is needed or on an error.
+   Step map (each `case` is one step; `s->state` says which runs next, and each step that waits for data can be
+   re-entered): start (set up the message areas) -> send our greeting -> read the server's greeting -> read its
+   certificate -> read its key message and check both fit the cipher -> read its certificate request -> read "server
+   done" -> send our certificate if asked -> send our key message -> send proof of our key if we sent a certificate ->
+   switch to the new keys -> send our "finished" -> flush the output -> read the server's "finished" -> done. A
+   picked-up (resumed) session skips from the server's greeting straight to its "finished".
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSLv3_client_method and
+   TLSv1_client_method pass it on to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_connect
@@ -135,6 +144,7 @@ SSL *s;
     int new_state, state, skip = 0;
     ;
 
+    /* Stir the random source, clear old errors and find the watcher function (`cb`) told about each step. */
     R_rand_add_entropy(R_rand_get_default(), 2);
     ERR_clear_error();
     clear_sys_error();
@@ -147,15 +157,17 @@ SSL *s;
 
     s->in_handshake++;
 
+    /* Run steps until one finishes the link, waits for data (goto end) or fails. */
     for (;;) {
         state = s->state;
 
         switch (s->state) {
+        /* Start (or start again for fresh keys): make the 2,048-byte message area and the read and write areas. */
         case SSL_ST_RENEGOTIATE:
             s->quiet_shutdown = 1;
             s->state = SSL_ST_CONNECT;
             s->ctx->sess_connect_renegotiate++;
-            /* break */
+            /* break */ /* runs on into the start step */
         case SSL_ST_BEFORE:
         case SSL_ST_CONNECT:
         case SSL_ST_BEFORE | SSL_ST_CONNECT:
@@ -205,6 +217,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Send our greeting; after it, collect output in a holding area before sending. */
         case SSL3_ST_CW_CLNT_HELLO_A:
         case SSL3_ST_CW_CLNT_HELLO_B:
 
@@ -223,6 +236,7 @@ SSL *s;
 
             break;
 
+        /* Read the server's greeting. `s->hit`: it picked our old session up, so skip to its "finished". */
         case SSL3_ST_CR_SRVR_HELLO_A:
         case SSL3_ST_CR_SRVR_HELLO_B:
             ret = ssl3_get_server_hello(s);
@@ -237,6 +251,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Read the server's certificate, unless the cipher is unsigned (anonymous Diffie-Hellman). */
         case SSL3_ST_CR_CERT_A:
         case SSL3_ST_CR_CERT_B:
             /* Check if it is anon DH */
@@ -252,6 +267,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Read the server's key message, then check its certificate and keys fit the cipher. */
         case SSL3_ST_CR_KEY_EXCH_A:
         case SSL3_ST_CR_KEY_EXCH_B:
             ret = ssl3_get_key_exchange(s);
@@ -269,6 +285,7 @@ SSL *s;
             }
             break;
 
+        /* Read the server's request for our certificate, if it sent one. */
         case SSL3_ST_CR_CERT_REQ_A:
         case SSL3_ST_CR_CERT_REQ_B:
             ret = ssl3_get_certificate_request(s);
@@ -279,6 +296,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Read "server done"; send our certificate next if one was asked for. */
         case SSL3_ST_CR_SRVR_DONE_A:
         case SSL3_ST_CR_SRVR_DONE_B:
             ret = ssl3_get_server_done(s);
@@ -294,6 +312,7 @@ SSL *s;
 
             break;
 
+        /* Send our certificate. */
         case SSL3_ST_CW_CERT_A:
         case SSL3_ST_CW_CERT_B:
         case SSL3_ST_CW_CERT_C:
@@ -305,6 +324,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Send our key message; send proof of our key next only if we sent a real certificate (cert_req 1). */
         case SSL3_ST_CW_KEY_EXCH_A:
         case SSL3_ST_CW_KEY_EXCH_B:
             ret = ssl3_send_client_key_exchange(s);
@@ -326,6 +346,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Send proof that we hold our certificate's private key. */
         case SSL3_ST_CW_CERT_VRFY_A:
         case SSL3_ST_CW_CERT_VRFY_B:
             ret = ssl3_send_client_verify(s);
@@ -337,6 +358,7 @@ SSL *s;
             s->s3->change_cipher_spec = 0;
             break;
 
+        /* Tell the server "from here on I use the new keys", work the keys out and switch our sending to them. */
         case SSL3_ST_CW_CHANGE_A:
         case SSL3_ST_CW_CHANGE_B:
             ret = ssl3_send_change_cipher_spec(s, SSL3_ST_CW_CHANGE_A, SSL3_ST_CW_CHANGE_B);
@@ -359,6 +381,10 @@ SSL *s;
 
             break;
 
+        /* Send our "finished" (a fingerprint of the whole exchange), then flush. Options 0x400000 (picked-up session)
+           and 0x800000 (new session) are SSL-C's own, not in ssl.h: they end the exchange at once without waiting
+           for the server's "finished"; 0x800000 also sets flag 0x10 (skip the clean-up below) and 0x04 (keep the
+           holding area for now). */
         case SSL3_ST_CW_FINISHED_A:
         case SSL3_ST_CW_FINISHED_B:
             ret = ssl3_send_finished(s, SSL3_ST_CW_FINISHED_A, SSL3_ST_CW_FINISHED_B,
@@ -398,6 +424,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Read the server's "finished"; with a picked-up session we send our switch and "finished" after it. */
         case SSL3_ST_CR_FINISHED_A:
         case SSL3_ST_CR_FINISHED_B:
 
@@ -414,6 +441,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Send everything in the holding area, then go to the step noted for after it. */
         case SSL3_ST_CW_FLUSH:
             /* number of bytes to be flushed */
             num1 = BIO_ctrl(s->wbio, BIO_CTRL_INFO, 0, NULL);
@@ -433,6 +461,8 @@ SSL *s;
             s->state = s->s3->tmp.next_state;
             break;
 
+        /* Done: free the key block and message area, keep the session for next time, count it, tell the watcher.
+           Out: 1. */
         case SSL_ST_OK:
             /* clean a few things up */
             if (!(s->s3->flags & 0x10)) {
@@ -468,15 +498,16 @@ SSL *s;
 
             goto end;
 
+        /* Any other step number is an error. */
         default:
 #line 416 /* the line number is part of the binary */
-            SSLerr(132, 255);
+            SSLerr(132, 255); /* error note: ssl3_connect, "unknown state" */
             ret = -1;
             goto end;
             /* break; */
         }
 
-        /* did we do anything */
+        /* After a step that sent or read something: in debug mode flush at once; tell the watcher the step changed. */
         if (!s->s3->tmp.reuse_message && !skip) {
             if (s->debug) {
                 s->rwstate = SSL_WRITING;
@@ -514,6 +545,8 @@ end:
 
 /* SSL 3: builds and sends the client's greeting: version, 32 fresh random bytes (the first ones hold the time), the
    identity of a session to pick up, the cipher choices offered, and "no compression".
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_client_hello
@@ -576,7 +609,7 @@ SSL *s;
         i = ssl_cipher_list_to_bytes(s, SSL_get_ciphers(s), &(p[2]));
         if (i == 0) {
 #line 524 /* the line number is part of the binary */
-            SSLerr(131, 181);
+            SSLerr(131, 181); /* error note: ssl3_client_hello, "no ciphers available" */
             goto err;
         }
         s2n(i, p);
@@ -607,6 +640,8 @@ err:
    (the same identity as ours picks the old session up; a new one starts a fresh session), and checks the cipher the
    server picked is one we offered. Out: 1 when done; 0 or less while more data is needed or on an error (an alert
    goes to the server first).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_hello
@@ -632,6 +667,7 @@ SSL *s;
     d = p = (unsigned char *)s->init_buf->data;
 
     if ((p[0] != (s->version >> 8)) || (p[1] != (s->version & 0xff))) {
+        /* error note: ssl3_get_server_hello, "wrong ssl version" */
 #line 574 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_SERVER_HELLO, SSL_R_WRONG_SSL_VERSION);
         s->version = (s->version & 0xff00) | p[1];
@@ -652,6 +688,7 @@ SSL *s;
     if ((j != 0) && (j > SSL3_SESSION_ID_SIZE)) {
         al = SSL_AD_ILLEGAL_PARAMETER;
 
+        /* error note: ssl3_get_server_hello, "rcom session id too long" */
 #line 592 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_SERVER_HELLO, SSL_R_RCOM_SESSION_ID_TOO_LONG);
         goto f_err;
@@ -678,6 +715,7 @@ SSL *s;
         /* unknown cipher */
         al = SSL_AD_ILLEGAL_PARAMETER;
 
+        /* error note: ssl3_get_server_hello, "unknown cipher returned" */
 #line 620 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_SERVER_HELLO, SSL_R_UNKNOWN_CIPHER_RETURNED);
         goto f_err;
@@ -690,6 +728,7 @@ SSL *s;
         /* we did not say we would use this cipher */
         al = SSL_AD_ILLEGAL_PARAMETER;
 
+        /* error note: ssl3_get_server_hello, "wrong cipher returned" */
 #line 631 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_SERVER_HELLO, SSL_R_WRONG_CIPHER_RETURNED);
         goto f_err;
@@ -699,6 +738,7 @@ SSL *s;
         if (!(s->options & SSL_OP_NETSCAPE_REUSE_CIPHER_CHANGE_BUG)) {
             al = SSL_AD_ILLEGAL_PARAMETER;
 
+            /* error note: ssl3_get_server_hello, "old session cipher not returned" */
 #line 641 /* the line number is part of the binary */
             SSLerr(SSL_F_SSL3_GET_SERVER_HELLO, SSL_R_OLD_SESSION_CIPHER_NOT_RETURNED);
             goto f_err;
@@ -711,6 +751,7 @@ SSL *s;
     if (j != 0) {
         al = SSL_AD_ILLEGAL_PARAMETER;
 
+        /* error note: ssl3_get_server_hello, "unsupported compression algorithm" */
         SSLerr(SSL_F_SSL3_GET_SERVER_HELLO, SSL_R_UNSUPPORTED_COMPRESSION_ALGORITHM);
         goto f_err;
     }
@@ -719,6 +760,7 @@ SSL *s;
         /* wrong packet length */
         al = SSL_AD_DECODE_ERROR;
 
+        /* error note: ssl3_get_server_hello, "bad packet length" */
 #line 661 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_SERVER_HELLO, SSL_R_BAD_PACKET_LENGTH);
         goto err;
@@ -747,6 +789,8 @@ int ssl3_send_client_key_exchange();
 
 /* SSL 3: sends proof that the client holds the private key of the certificate it sent: a signature over the
    fingerprints of the exchange so far.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_send_client_verify
@@ -782,7 +826,7 @@ SSL *s;
                                     RSA_PKCS1_PADDING);
             if (i <= 0) {
 #line 1555 /* the line number is part of the binary */
-                SSLerr(154, 2052);
+                SSLerr(154, 2052); /* error note: ssl3_send_client_verify, reason 2052 (not in ssl.h) */
                 goto err;
             }
             s2n(i, p);
@@ -793,7 +837,7 @@ SSL *s;
             if (pkey->type == EVP_PKEY_DSA) {
             if (!DSA_sign(pkey->save_type, &(data[MD5_DIGEST_LENGTH]), SHA_DIGEST_LENGTH, &(p[2]), (unsigned int *)&j,
                           pkey->pkey.dsa)) {
-                SSLerr(154, 2058);
+                SSLerr(154, 2058); /* error note: ssl3_send_client_verify, reason 2058 (not in ssl.h) */
                 goto err;
             }
             s2n(j, p);
@@ -801,7 +845,7 @@ SSL *s;
         } else
 #endif
         {
-            SSLerr(154, 157);
+            SSLerr(154, 157); /* error note: ssl3_send_client_verify, "internal error" */
             goto err;
         }
         *(d++) = SSL3_MT_CERTIFICATE_VERIFY;

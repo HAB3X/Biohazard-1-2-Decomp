@@ -28,15 +28,19 @@
    In: t, the hunter. The room's record says which door. Out: nothing; once inside it starts idling or roaming.
 
    The pieces, by the number in act[2]:
-        0  stand at the door and look at what it is doing (the same reading of door kinds and states as
-           Zombie_ChooseDoorStep): come in (piece 1), wait (2), run the door's own program (3), or stand at the shut
-           door (4)
-        1  come in: animation 1 for 30 frames; then idle or roam
-        2  wait until the door's state changes
-        3  the door's own program runs for 30 frames; then come in
-        4  at the shut door: ask again each frame; when it opens, on to piece 5
-        5  let the animation end; then stand 30 frames (piece 6) and come in
+        0  stand at the door and look at what it asks for (a number the room's door zone gives). 7: come in (piece
+           1). 26 or 41 (0x1A, 0x29), a door with a switch, by the switch's state (Switch_GetStatus): 1 or 6 come in,
+           5 wait (piece 2), 4 the door's own opening (piece 3), any other the shut door (piece 4). 1 to 6, 39 or 40
+           (0x27, 0x28): the shut door (piece 4). 0 or nothing asked: stand and look again next frame. What each number
+           stands for in the game is not known yet beyond what it leads to here
+        1  come in: animation 1 (walking) for 30 frames (1 second); then idle or roam
+        2  wait until the switch's state changes
+        3  the door's own opening runs for 30 frames (1 second); then come in
+        4  at the shut door (animation 0x12, taking part in hits and collision): ask again each frame; when it opens,
+           on to piece 5
+        5  let the animation end; then stand 30 frames (1 second, piece 6) and come in
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_StepDoor(Thing *t) {

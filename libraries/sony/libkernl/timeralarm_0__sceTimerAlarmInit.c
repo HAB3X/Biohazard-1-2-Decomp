@@ -22,6 +22,8 @@ extern Alarm timerAlarms[TIMER_ALARMS];
 extern Alarm *freeAlarms;
 
 /* Gets the alarm records ready at start-up: all of them free, chained into one list. InitTimer calls it. Out: 0.
+   InitTimer calls it once at start-up.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c _InitAlarm

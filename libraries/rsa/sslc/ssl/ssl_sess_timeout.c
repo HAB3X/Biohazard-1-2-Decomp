@@ -87,6 +87,9 @@ typedef struct timeout_param_st {
 
 /* Removes one saved session from the store when it has grown too old, and tells the program's own function about it.
    Called for every session when the store is cleared out.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSL_CTX_flush_sessions passes it
+   on to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c timeout
@@ -111,10 +114,10 @@ TIMEOUT_PARAM *p;
             p->ctx->remove_session_cb(p->ctx, s);
         }
         SSL_SESSION_free(s);
-        /* match: a dead clearing store after the call (lead ruling 2026-12-23). This compiler turns a call into a
-           jump (a tail call) while it makes the first instruction list, and only when no statement at all follows
-           the call; its first pass dump (-da) already shows the choice. The game calls and returns, so the
-           original had a statement here that left no code. The reference text has none (5 words differ). */
+        /* Code note: this line makes no code. Without a statement here the compiler would end the
+           function with a jump to SSL_SESSION_free instead of a call and a return, and the game does
+           a call and a return. The original must have had a line here that left no code
+           (lead ruling 2026-12-23). */
         s = NULL;
     }
 }

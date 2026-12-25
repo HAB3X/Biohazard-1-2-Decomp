@@ -68,8 +68,10 @@ extern s32 D_24B1C4;
 void Talk_CheckEntryConditions();
 extern s8 D_00730690[];
 
-/* Answers the current room's byte in row gWorldState.speechRow of a table in the room script (the list of row places
-   at 0x60, ending in -1); -1 when there is no table or no such row. Nothing in our C calls it.
+/* File 2's Room_GetSpeechVariant: which variant of the scene's speech the current room uses. The room script holds
+   a table of rows (its header's entry at byte 0x60 lists where each row is, ending in -1); the world state says
+   which row is in use (speechRow), and the row has one byte per room. Answers that byte, or -1 when there is no
+   table or no such row. No caller has been found yet, in C or in the disassembly.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -167,9 +169,13 @@ void Talk_ResetKeepTable(void) {
     }
 }
 
-/* Picks a sound id for a character: one of six from 0xB8 when its 0xBC8 is set (and not 0x5B), one of three from
-   0x29 when value is set (and not 0x5B), else one of two from the table D_00730690 for its set and kind (-1 when
-   that entry is 0). Nothing in our C calls it.
+/* Picks a voice sound for a character as a line starts (Talk_StartSpeech, File 2's start of a chosen line, not
+   decompiled yet, calls it):
+   1. while a number the character keeps at 0xBC8 is not 0 and not 0x5B (what sets it is not known yet): one of the
+      six sounds from 0xB8 at random;
+   2. else while value is not 0 and not 0x5B: one of the three sounds from 0x29;
+   3. else one of two from the table D_00730690, by the character's set (16 entries a set) and kind (two each); -1
+      when that entry is 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -187,7 +193,7 @@ s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
     }
     pick = random_number(1) & 1;
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the sum is built in these
-       steps (operand order of the adds) */
+       steps, which adds the numbers in the original's order */
     idx = (u8)kind * 2;
     idx += pick;
     row = a->set * 0x10;
@@ -199,10 +205,10 @@ s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
     return id;
 }
 
-/* File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (unkDD0), starts it
-   (Talk_StartSpeech); when our own player says one, it waits 1 second (30 frames at 30 a second) before the next and
-   the other players' machines are told (update 0xB). Nothing in our C calls it yet (File 2's Talk_Update is still
-   assembly).
+/* File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (its "line picked" mark at
+   0xDD0 is set), starts it (Talk_StartSpeech); when our own player says one, it waits 1 second (30
+   frames at 30 a second) before the next and the other players' machines are told (update 0xB). Nothing in our C calls
+   it yet (File 2's Talk_Update is still assembly).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

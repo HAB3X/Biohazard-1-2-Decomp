@@ -43,14 +43,16 @@ typedef struct {
 } HeldView;
 #endif
 /* Character o lets go of all its items, as when it goes down: the item in hand is put away, and the first time only
-   (flag 0x2000000) its four slots (and Yoko's rucksack) go into the list of items others can take from it
-   (Item_AppendOwnedToBank), and the slots are emptied.
+   its four item places (and Yoko's rucksack) go into the list of items others can take from it
+   (Item_AppendOwnedToBank), and the places are emptied. The character's flag 0x2000000 ("items already dropped") makes
+   sure this happens once.
    In: a 0: run on o's own machine only; 1: on the others only; else always. Out: how many items went into the list, -1
-   when there was nothing (or o is not a player, or this machine skips it). Except in mode 1, o notes it (event
-   0x2000).
+   when there was nothing (or o is not a player, or this machine skips it). Except in mode 1, o sets the note 0x2000
+   ("dropped its items") in its item news (itemEvents), which its next update message carries to the other machines.
 
-   How the games differ: File 2 also calls func_00631CE0 on o's own machine, and for a character the computer plays
-   lets go of the three items it holds and its extra one (HeldView).
+   How the games differ: File 2 also runs func_00631CE0 (not turned into C yet; what it does is not known) on o's own
+   machine, and for a character the computer plays lets go of the three items it holds and its extra one (kept in
+   File 2's longer character record at 0x10AC and 0x10B6; HeldView names those two places).
    Runs when a character dies: killed, held down by an enemy, or sinking.
    Name: worked out from what it does.
 
@@ -123,7 +125,8 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     return n;
 }
 
-/* Closes the status screen and clears gGame.unk1E[0].
+/* Closes the status screen and clears the "player busy with a screen" mark (gGame.unk1E[0]: while it holds a player's
+   number + 1, room scripts treat that player as busy and ask it nothing).
    Runs when a door, a shutter or a story event cuts the status screen short.
    Name: worked out from what it does.
 
@@ -135,10 +138,12 @@ void ItemMenu_CloseStatus(void) {
 }
 
 /* Character o uses item with other (as when ammunition fills a weapon): the count moves between them.
-   In: mode 0: run on o's own machine only; mode 1: on the others only (NPCs skip the test); holder, who owns the
-   items.
-   Out: 0 nothing moved; 1 done; 2 item was used up (o lets go of it); 3 other was used up; -1 when this machine skips
-   it. Except in mode 1, o notes the use (event 0x1000) for the others.
+   In: mode 0: run on o's own machine only; mode 1: on the others only (computer-run characters skip the test);
+   holder, despite its name, the amount to move (ItemSlot_MovePairQuantity's n; also kept in o->itemHolder for the
+   update message).
+   Out: 0 nothing moved; 1 done; 3 other was used up (o lets go of it); -1 when this machine skips it. The code also
+   handles 2 (item used up), but the move functions never answer 2. Except in mode 1, o sets the note 0x1000 ("used an
+   item with another") in its item news (itemEvents), which its next update message carries to the other machines.
    Runs during the loading actions, and when another player's machine reports one.
    Name: worked out from what it does.
 
@@ -190,9 +195,12 @@ s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s16 holder) {
     return r;
 }
 
-/* Ends the map screen's request for character o: when D_0048BF7E[0] holds o's player number + 1 (1-4) and
-   func_006AC490 says it is done, the request is cleared. D_0023BB98 1 skips that.
+/* Lets player o move again once the map screen closes. While a screen keeps a player busy, gGame.unk1E[0] (read
+   here as D_0048BF7E[0]) holds that player's number + 1 (1-4); when it is o's and the map screen is no longer up
+   (func_006AC490, which other code reads as "map screen up"), the mark is cleared. With the debug switch D_0023BB98
+   at 1 nothing happens: that path closes the status screen only for a mark of 0, which cannot be the case there.
    When it runs: once a frame for each character this machine runs (Player_Step).
+   @bug: the debug path's close_status_menu can never run (the mark is 1-4 there, never 0).
 
    Games: File 1 only.
    Versions: Japanese. */

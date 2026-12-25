@@ -1,9 +1,11 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAFBF0.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    des_encrypt2: DES rounds without the initial and final permutations, for triple DES.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAFBF0.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
@@ -34,6 +36,8 @@ extern const Tables *get_common_global(void);
     }
 
 /* The 16 rounds of DES on one block without the opening and closing shuffles, for use inside triple DES.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by des_encrypt3 and des_decrypt3.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAFBF0.c func_00BAFBF0
@@ -44,12 +48,17 @@ void des_encrypt2(DES_LONG *data, const DES_LONG *ks, int enc) {
 
     const DES_LONG *s;
 
+    /* Take the block's two 32-bit halves and turn them 3 bits to the left (29 to the right), the form the round code
+       below expects. */
     r = data[0];
     l = data[1];
 
     r = ROTATE(r, 29) & 0xffffffffL;
     l = ROTATE(l, 29) & 0xffffffffL;
 
+    /* The 16 rounds, four to a pass of the loop. Each round (D_ENCRYPT) mixes one half with the next round key through
+       DES's eight fixed tables (the S-boxes) and adds the result into the other half. Scrambling takes the round keys
+       first to last; unscrambling, last to first. */
     s = ks;
 
     if (enc) {
@@ -69,6 +78,7 @@ void des_encrypt2(DES_LONG *data, const DES_LONG *ks, int enc) {
         }
     }
 
+    /* Undo the turn and store the block, then wipe the working values. */
     data[0] = ROTATE(l, 3) & 0xffffffffL;
     data[1] = ROTATE(r, 3) & 0xffffffffL;
     l = r = t = u = 0;

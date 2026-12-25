@@ -2,7 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_null.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_null.c).
    The null cipher's set-up and copy, and the getter EVP_rc4, whose object is the RC4 method.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_null.c */
@@ -63,7 +74,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/evp/evp_2.h"
@@ -84,7 +96,11 @@ void null_cipher();
 
 extern EVP_CIPHER D_007168D8;
 
-/* Gives the method record for RC4 with a 128-bit key.
+/* Gives the method record for RC4 with a 128-bit (16-byte) key. RC4 scrambles a stream of bytes, one at a time. SSL-C
+   put this function where SSLeay's e_null.c has EVP_enc_null, so the src tag below names that place. Out: the record.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c EVP_enc_null
@@ -92,7 +108,10 @@ EVP_CIPHER *EVP_rc4() {
     return (&D_007168D8);
 }
 
-/* Sets the "no scrambling" method up: there is nothing to prepare.
+/* Sets the "no scrambling" method up: there is no key to prepare, so it only clears the record's key area.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_init_key
@@ -101,12 +120,16 @@ unsigned char *key;
 unsigned char *iv;
 int enc;
 {
-    /* SSL-C: no key schedule (ctx_size 0); the cipher_data buffer is dropped. */
+    /* SSL-C's change: this method has no prepared key, so the record keeps no key area. */
     ctx->cipher_data = NULL;
     ctx->cipher_data_size = 0;
 }
 
-/* The "no scrambling" method: copies the data across unchanged.
+/* The "no scrambling" method: copies the data across unchanged. The secure-connection rules have it so both sides can
+   start talking before they have agreed any keys.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_null.c null_cipher

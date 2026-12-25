@@ -39,7 +39,10 @@ extern u_int rdata[16];
 extern u_int sdata[16];
 
 /* Asks how big the block of the second processor's memory at a given address is. In: `addr`. Out: the size in bytes; 0
-   when not connected; 0xFFFFFFFF when the request could not be sent.
+   when not connected; the largest number (0xFFFFFFFF), as an error, when the request could not be sent. It sends the
+   memory service its request 9 (Sony's number for "block size").
+   No code in File 2 calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/iopheap.c sceSifQueryBlockSize

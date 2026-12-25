@@ -1,7 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > not sorted yet > room_clear_work_f2.c */
-/* File 2's reset of the room work area (online/lobby/menus/obj_pools.c has File 1's): File 2's area is 0x810 bytes
-   bigger from 0x4730 on.
+/* File 2's reset of the room work area (online/lobby/menus/obj_pools.c has File 1's): File 2's area is 0x810 (2064)
+   bytes longer, starting 0x4730 bytes in. The area's parts are not all named yet, so the record below keeps number
+   names (unk) for them.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -46,9 +47,12 @@ typedef struct {
 
 extern RoomWork D_00470090;
 
-/* Clears the room work area: the model slot bindings, the style overrides, the model records and the 16 interaction
-   records. The room change, a message scene's load and the reload of a room call it (GamePhase_ChangeRoom,
-   Msg_LoadResources, Room_Reload and others).
+/* Resets the room work area (D_00470090) when the player goes into a room, so nothing from the last room stays: the
+   bindings of room models to moving poses and their looks (-1: none), the model records (copied back from the room's
+   saved starting set, not cleared), the 16 interaction records, the effect tints and effect flags, the game byte
+   gGame.unk3A (its use is not known yet) and any forced camera. It also sets three bytes at the start of the area to 1,
+   1 and 4 (their use is not known yet). The room change, a message scene's load and the reload of a room call it
+   (GamePhase_ChangeRoom, Msg_LoadResources, Room_Reload and others).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */

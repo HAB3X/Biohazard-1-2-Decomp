@@ -52,8 +52,10 @@ extern Cap8 D_00716001[];
 void Grid_IncrementCount(s32 id);
 s32 Grid_FindUnder(u8 *area, f32 *pos);
 
-/* The four corners (x, z) of the floor room object obj covers, turned the way it faces, into out. Nothing when obj is
-   not in use. The callers use the corners to make the object's areas.
+/* The four corners (x, z) of the floor room object obj covers, turned the way it faces, into out (from D_006E5860,
+   the corners of a square one unit wide round its middle, sized to the object). Nothing when obj is not in use.
+   When the game runs it: as the object's areas are made or follow it (Grid_MakeAreas, Grid_UpdateActor): its side
+   areas and the area on top of it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -77,10 +79,11 @@ void Grid_BuildFootprintQuad(RoomExtraSlot *obj, MapPoint *out) {
     sx = 50.0f * obj->w;
     sz = 50.0f * obj->h;
     Grid_GetPos(pos, obj);
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop keeps the
-       addresses of offset[1], offset[2] and pos[2] in registers. */
-    /* each corner: the unit square's corner, sized, turned by its quarter turns (dir; << 14 makes 0x4000 each) and
-       moved to its middle */
+    /* match: (kept this way to rebuild the original exactly) the loop keeps where offset[1], offset[2] and pos[2] are,
+       as the original does. */
+    /* each corner: the unit square's corner, sized, turned by its quarter turns and moved to its middle. dir counts
+       quarter turns (0 to 3); "<< 14" multiplies it by 0x4000, a quarter turn in the game's angle units (0x10000 a
+       full turn). */
     for (i = 0, offY = &offset[1], offZ = &offset[2], posZ = &pos[2]; i < 4; i++) {
         Mtx_SetAngles(0, obj->dir << 14, 0, (Mat44 *)rot);
         offset[0] = sx * unit.p[i].x;
@@ -93,8 +96,10 @@ void Grid_BuildFootprintQuad(RoomExtraSlot *obj, MapPoint *out) {
 }
 
 /* Takes room object id out of the room: clears its placed flag, puts its model slot's resting pose back, frees the
-   model and the object's three areas (the places a player can reach it from), and rebuilds the room's walls without
-   it. A room script runs it (scripts_f1.c).
+   model and the object's three areas (the places a player can reach it from: the area round it and its two side
+   areas), and rebuilds the room's walls without it.
+   What the player sees: the box or cabinet is gone from the room.
+   When the game runs it: when a room script takes an object away (Script_DisableGrid).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -111,8 +116,10 @@ void Grid_Disable(s8 id) {
     model = (GridModel *)obj->obj;
     if (model != NULL) {
         if (model->flags & 8) { /* its model uses a shared model slot: give the slot back its pose */
+            /* the model's slot, from its model number (a raw label: a lookup in a table of 32) */
             slot = resolve_resource_byte_id_table32(model->modelId);
             Model_ClearSlotFlag(slot);
+            /* D_00470BB0: each slot's resting pose, 64 bytes each (slot << 6 is slot times 64) */
             *(Mat44 *)(D_00470BB0 + (slot << 6)) = model->pose;
         }
         /* its three areas */
@@ -131,8 +138,11 @@ void Grid_Disable(s8 id) {
     Grid_AddAllCollision();
 }
 /* NOT USED BY THE BUILD: grid_occupancy_f1.c has the matching Grid_RebuildOccupancy. This draft is the same
-   function with other loop pointers. same 258 instructions, 25 words differ: the loop indexes and footprint pointers
-   land in other saved registers. */
+   function with other loop pointers: the same 258 compiled instructions, but 25 differ, as the loop counters and the
+   footprint's pointers end up in other places the compiler keeps numbers in.
+   MARK_OCCUPIED_CELLS: marks the grid squares under one character's footprint (eight points round it), when it
+   stands on the grid's floor level, in D_00710C00 (the squares taken this frame; 96 rows of three 32-bit words, square
+   c being mark c % 32 of word c / 32). */
 #ifdef NON_MATCHING
 #define MARK_OCCUPIED_CELLS(o)                                                                  \
     if ((o)->active != 0 && (o)->visible != 0 &&                                                \
@@ -148,9 +158,11 @@ void Grid_Disable(s8 id) {
         }                                                                                       \
     }
 
-/* Which grid squares are taken: the room's own, then every square a player, NPC or enemy stands on (see
-   grid_occupancy_f1.c).
-   Name: from a community label (not checked against the game).
+/* Which grid squares are taken: the room's own (D_00711080, copied in: 0x480 bytes, 96 rows of 12), then every square
+   a player, NPC or enemy stands on (MARK_OCCUPIED_CELLS). The draft of the function in grid_occupancy_f1.c, which says
+   when the game runs it.
+   What the player sees: a box will not slide into a person standing in its way.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_RebuildOccupancy(void) {
@@ -184,11 +196,12 @@ void Grid_RebuildOccupancy(void) {
 #endif
 
 /* How far player t climbs to get onto room object id: half the steps (of 50 game units) from t's level up to the
-   object's top (d). Unless the session is in sub-mode 1 or 2 (is_session_submode_1_or_2), it also counts one more
-   player on the object (Grid_IncrementCount). Runs when a player
+   object's top (d). Offline (is_session_submode_1_or_2 answers 0: not an online game) it also counts one more player
+   on the object (Grid_IncrementCount); online the shared-object messages count it. The limit comes from D_00716001
+   (byte 1 of each kind's row of gRoomObjTypes: how many may stand on it). Runs when a player
    asks to climb on (action_checks.c); 0 stops the climb: the object is not in use, is being moved (flag 2), or has
    as many players on it as its kind allows.
-   Name: from a community label (not checked against the game).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s8 Grid_EntryHalfHeight(s32 id, Actor *t) {
@@ -214,11 +227,11 @@ s8 Grid_EntryHalfHeight(s32 id, Actor *t) {
 }
 
 /* How far player t climbs down from the room object under it: half its level above the floor (in steps of 50 game
-   units). Unless the session is in sub-mode 1 or 2, it also counts one player fewer on that object
-   (Grid_DecrementCount). Runs when a player asks to
+   units). Offline it also counts one player fewer on that object (Grid_DecrementCount); online the shared-object
+   messages count it. D_00395EA4 is the height of the grid's floor. Runs when a player asks to
    climb down (action_checks.c); 0 stops it: t is on the floor, or the object under it is not in use or has no one on
    it.
-   Name: from a community label (not checked against the game).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 Grid_ExitHalfHeight(Actor *t) {
@@ -230,7 +243,8 @@ s32 Grid_ExitHalfHeight(Actor *t) {
         return 0;
     }
     Grid_FindUnder(&id, t->pos);
-    /* @bug: id is unsigned, so this never catches the 0xFF of "no object found"; entry 0x1F is used instead. */
+    /* @bug: id cannot be below 0 (it is a number from 0 to 255), so this never catches the 0xFF of "no object found";
+       entry 0x1F is used instead. */
     if (id < 0) {
         return 0;
     }

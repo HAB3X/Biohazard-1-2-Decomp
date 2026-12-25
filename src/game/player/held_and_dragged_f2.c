@@ -13,21 +13,26 @@
 /* The character is pulled to a spot in front of the enemy and turned round to face it, hurt there again and again,
    and when the enemy finishes with it either gets up or dies where it is.
    Runs every frame while the character is in action 5, step 13 (entry 13 of File 2's paired-motion table
-   D_0071EA20); you see it dragged to the enemy and attacked. Which enemy starts this step is not shown here. In: o,
-   the character. Out: nothing.
+   D_0071EA20, the table File 2 runs for a character held by an enemy); you see it dragged to the enemy and
+   attacked. It starts when an enemy grabs with grab kind 17; which enemy that is, is not traced yet. In: o, the
+   character. Out: nothing. The holder is kept in unkB24; unkB9D[2] is a byte of the grab's own (not named yet)
+   that starts at 0.
    Name: worked out from what it does.
 
    Pieces (act[2]):
      0      takes the enemy that hit it as its holder and tells it "caught"
      1, 2   starts the held animation and the slide to gHeldAndDraggedSpot in front of the enemy (8 frames)
-     3      slides there, turns to face the enemy over 10 frames, the first hit (kind 0x1E)
-     4      hurt (hit kind 0x1F at each mark of the animation) until the enemy sends GRAB_KILL
+     3      slides there, turns to face the enemy over 10 frames, the first hit (hit kind 0x1E, the number of this
+            grab's first hurt in the game's table of hits)
+     4      hurt (hit kind 0x1F, the grab's repeated hurt, at each mark of the animation) until the enemy sends
+            GRAB_KILL
      5, 6   gets up (more than 1 health point left)
      7, 8   dies at gHeldAndDraggedDeathSpot (1 point left)
      0xFF   stands
 
    Animations (gHeldAndDraggedMotions, three per motion set, motionGroup), by where this code uses them: 0 held, 1
-   dying, 2 getting up. Spots are in the enemy's own space (its matrix, mtx) in game units; 0x8000 is half a turn;
+   dying, 2 getting up. Spots are in game units measured from the enemy and turned with it (its matrix, mtx: the
+   numbers that hold its place and turn); 0x8000 is half a turn;
    frames at 30 a second (the turn's count is in sixtieths
    of a second, halved under gOptions.halfRate).
 
@@ -42,7 +47,8 @@ void Char_HeldAndDragged(DrawObjFull *o) {
     DrawObjFull *who;
     u8 step = o->act[2];
 
-    /* For this frame: walls do not stop it, its animation moves it its own distance, bit 0x10 (not known yet). */
+    /* For this frame: walls do not stop it, its animation moves it its own distance, movement mark 0x10 (not known
+       yet). */
     o->moveFlags |= 0x19;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
@@ -189,8 +195,8 @@ void Char_HeldAndDragged(DrawObjFull *o) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    /* Piece 8: health 0, drop what it holds, start dying (action 4, step 8). Status bits 0x140 and 0x400000: what
-       they are for is not known yet. */
+    /* Piece 8: health 0, drop what it holds, start dying (action 4, step 8). It gets the dead marks (status bits
+       0x140; File 1 uses 0x120) and the dying-here mark (0x400000; File 1 0x1000), as every hold's death does. */
     case 8:
         o->moveFlags |= 2; /* for this frame: it keeps its floor */
         o->hp = 0; /* no health left */

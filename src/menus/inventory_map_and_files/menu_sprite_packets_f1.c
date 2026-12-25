@@ -87,10 +87,12 @@ extern FileBgDraw *gFilesBackground;
 
 static void write_dma_tag(u32 *p, u32 n);
 
-/* Writes the start of a backdrop sprite's packet: the copy header and the chip's test settings for mode (0 the first
+/* Writes the start of a backdrop picture's list of drawing commands: the heading for the console's copier and the
+   graphics chip's test settings (which dots it draws at all) for mode (0 the first
    sprite of a frame; 1 the same kind as the last sprite; 2 and 3 a change of kind), then blend (0 to 5), the way the
-   sprite mixes with what is behind it (the chip's ALPHA setting). Answers the packet's next free place. Name: worked
+   picture mixes with what is behind it. Answers where the next command goes. Name: worked
    out from what it does (first given by a fan's label list).
+   Runs when the menu's background picture is drawn (append_background_sprite).
    Games: File 1 only.
    Versions: Japanese. */
 static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
@@ -174,10 +176,11 @@ static u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
     return p;
 }
 
-/* Writes the chip's picture settings for a w by h dot picture at tbp in its memory, with its palette (colour list) at
-   cbp: first a picture flush (flush 1, so the chip forgets the last picture) or not, then the picture's size as powers
-   of two and filter (0 sharp, 1 smooth). Answers the packet's next free place. Name: worked out from what it does
-   (first given by a fan's label list).
+/* Writes the graphics chip's picture settings for a w by h dot picture: where it is in the chip's memory (tbp) and
+   where its colour list is (cbp); first, when flush is 1, an order to forget the last picture, then the picture's size
+   as powers of two and filter (0 sharp, 1 smooth). Answers the packet's next free place. Name: worked out from what it
+   does (first given by a fan's label list).
+   Runs when the menu's background picture is drawn (append_background_sprite).
    Games: File 1 only.
    Versions: Japanese. */
 static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
@@ -229,11 +232,13 @@ static u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, 
     return p + 4;
 }
 
-/* Writes the box of one sprite: its corners on screen and in the picture (s[0] to s[7], in sixteenths of a dot), s[9]
-   as its colour and s[8] as its depth (append_background_sprite fills s[8] from the sprite's colour and s[9] from its
-   depth, so one of those two names is wrong). When uv is given it gets where the picture corners were written, so they
+/* Writes the box of one picture: its corners on screen and on the picture sheet (the first eight numbers, in
+   sixteenths of a dot), then its colour and its depth (the tenth and ninth numbers; append_background_sprite fills
+   the ninth from the colour and the tenth from the depth, so one of the two sides has them swapped, which is not
+   settled yet). When uv is given it gets where the picture corners were written, so they
    can be moved later (the scrolling). Answers the packet's next free place. Name: worked out from what it does (first
    given by a fan's label list).
+   Runs when the menu's background picture is drawn (append_background_sprite).
    Games: File 1 only.
    Versions: Japanese. */
 static u64 *append_sprite_geometry(u64 *p, s32 *s, void **uv) {
@@ -251,8 +256,10 @@ static u64 *append_sprite_geometry(u64 *p, s32 *s, void **uv) {
     return p + 8;
 }
 
-/* Writes the 4-word header of a block of n quadwords (16-byte pieces) for the graphics chip: a "copy n" tag for the DMA
-   (the chip's copier) and a "pass straight to the chip" (DIRECT) command. Name: worked out from what it does.
+/* Writes the 16-byte heading of a block of n 16-byte pieces for the graphics chip: an order to the console's copier
+   (DMA: it moves data without the main processor) to copy n pieces, and an order to pass them straight to the chip.
+   Name: worked out from what it does.
+   Runs when the menu's background picture is drawn (append_background_sprite).
    Games: File 1 only.
    Versions: Japanese. */
 static void write_dma_tag(u32 *p, u32 n) {
@@ -314,8 +321,8 @@ void append_background_sprite(FileBgSprite *spr) {
         body = (tag = append_sprite_blend_state(p, spr->blend, mode)) + 2;
         end = append_sprite_texture_setup(body, tbp, cbp, w, h, spr->flush, 1);
     }
-    /* The box: its place on screen (in the middle of the chip's 4096-dot area, in sixteenths of a dot), its picture
-       corners (swapped across when flipped), colour and depth. */
+    /* The box: its place on screen (the graphics chip measures in sixteenths of a dot, with the screen in the middle of
+       its 4096-dot drawing area), its picture corners (swapped across when flipped), colour and depth. */
     scale = (f32)D_00281DBC[0] / 640.0f;
     offX = (0x1000 - D_00281DBC[0]) / 2;
     offY = (0x1000 - D_00281DC0[0]) / 2;
@@ -346,8 +353,8 @@ void append_background_sprite(FileBgSprite *spr) {
 }
 #endif
 
-/* update_item_prompt: the question "pick this item up?" that comes up when the player's bag is open on an item
-   lying in the room.
+/* The question "pick this item up?" that comes up when the player's bag is open on an item lying in the room.
+   Name: worked out from what it does.
 
    What the player sees: the item screen with the found item waiting. The player either takes it into a slot or
    backs out, and the item stays on the floor.
@@ -413,7 +420,8 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
     return 0;
 }
 
-/* Sets up the model slot that shows an item in the menu: its bones' matrices from the room model, its scale, its tilt
+/* Sets up the model slot that shows an item in the menu: its bones' positions and turns (each kept as a matrix, a
+   4 by 4 table of numbers) from the room model, its scale, its tilt
    and the spin you turn it by (itemSpin; angles are in 0x10000 a full turn), all from the item's own settings, and its
    place (raised by the item's height, 100 game units back). The menu calls it when it shows an item. Name: worked out
    from what it does.

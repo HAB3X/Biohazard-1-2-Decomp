@@ -74,8 +74,9 @@ s32 *gTexSwizzle4Tbls[4] = {
 
 /* Tex_Size: Tex_ stands for textures.
    Answers how many bytes a picture takes: pixel kind psm (32, 24, 16, 8 or 4 bits a pixel), width by height pixels at
-   its biggest, over levels sizes (each smaller size, a mipmap, is half as wide and high as the one before; the GS uses
-   the smaller ones for far-away surfaces). The palette code (Pal_SetupRec) uses it.
+   its biggest, kept at levels sizes in all (each smaller size, a mipmap, is half as wide and high as the one before;
+   the GS uses the smaller ones for far-away surfaces). The palette code (Pal_SetupRec) and the texture set-up
+   (flPS2GetTextureInfoFromContext) use it when a texture or palette is made.
 
    Name: flPS2GetTextureSize, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name.
 

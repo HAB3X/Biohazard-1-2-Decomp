@@ -1,7 +1,11 @@
 /* BOTH GAMES | game > rooms > push_zone.c */
 /* Pushing a heavy object (a crate, a shelf) across the floor squares of the room: what the push zone round the
    object does when a character touches it. A "zone" is an invisible area of the room that runs a function when a
-   character is in it.
+   character is in it. A room object has three kinds of zone (Grid_MakeAreas, objects.c), whose functions are the
+   rows 1 to 3 of the zone table D_006D6D40 (File 1): the area round it (zone kind 0x81, Count_PushContact), its two
+   side areas (0x82, Zone_MarkTouchingCharacter: climbing on) and the area on top of it (0x83,
+   Char_TurnToGridExitSide: climbing down). gPushForward is the way a character faces before it is turned (straight
+   ahead along z).
 
    Games: Both games.
    Versions: Japanese. */
@@ -11,10 +15,14 @@
 
 Vec3 gPushForward = { 0.0f, 0.0f, 1.0f };
 
-/* Each frame a player stands in an object's push zone facing it (within 45 degrees) from a side it can be pushed
-   from, counts the frames (up to 0xFF) and remembers which object.
+/* Each frame a player stands in an object's push zone facing it (within 45 degrees, an eighth of a turn) from a side
+   it can be pushed from, counts the frames (pushFrames, up to 255; a plain count, 30 a second) and remembers which
+   object (pushObject). The push steps use the count to start a push.
    An enemy in the zone only notes that it touches a push object.
+   What the player sees: walking into a box and holding against it starts a push.
+   When the game runs it: every frame a character is in the area round a pushable object (zone kind 0x81).
    In: data, the zone.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -51,13 +59,18 @@ void Count_PushContact(void *data) {
     }
 }
 
-/* Asks the character in the push zone to start pushing the zone's object (asked action kind 1), when the object may
-   move (File 1: the grid has room; File 2: a push can start from where the character stands), unless it is already
-   pushing that object.
+/* Offers the character in an object's side area a climb onto it: it asks for action kind 1 (actionAskedKind; the
+   action button then starts step 0x36, climbing on, Char_CheckActionButton) with the zone's argument, and remembers
+   the object, when the object has room for one more on it (File 1: Grid_HasCapacity; File 2: Grid_CanStartPush, which
+   also wants the character's square free), unless the character already stands on that object (mark 0x4000 of its
+   status in File 1, 0x1000000 in File 2: standing on an object).
+   What the player sees: at the side of a box, the action button climbs onto it.
+   When the game runs it: every frame a character is in an object's side area (zone kind 0x82).
    In: data, the zone.
+   Name: worked out from what it does (first given by a fan's label list; "touching" is the character in the zone).
 
-   How the games differ: File 1 asks Grid_HasCapacity, File 2 Grid_CanStartPush; the "pushing" status bit is 0x4000 in
-   File 1 and 0x1000000 in File 2.
+   How the games differ: File 1 asks Grid_HasCapacity, File 2 Grid_CanStartPush; the "standing on an object" mark is
+   0x4000 in File 1 and 0x1000000 in File 2.
 
    Games: Both games.
    Versions: Japanese. */
@@ -85,12 +98,19 @@ void Zone_MarkTouchingCharacter(void *data) {
     }
 }
 
-/* Turns the character to face the object from the side it stands at, when the object can be pushed that way, and
-   asks for push action kind 2. Sides: 1 faces heading 0, 2 a quarter turn (0x4000), 4 a half turn, 8 three quarters.
+/* Offers the character on top of an object a climb down: it finds the side of the object the character faces
+   (Zone_FindFacedBoxSide: one of four marks), and when the squares beyond that side are free (File 1:
+   Grid_IsPushPathFree; File 2: Grid_CanPushFromCell) it asks for action kind 2 (the action button then starts step
+   0x37, climbing down) and sets the heading to climb down with (standHeading): side 1 heading 0, 2 a quarter turn
+   (0x4000), 4 a half turn (0x8000), 8 three quarters (0xC000). It does this while the character stands on an object
+   (mark 0x4000 of its status in File 1, 0x1000000 in File 2), or is in the zone of another object than its own.
+   What the player sees: at the edge of a box's top, the action button climbs down that side.
+   When the game runs it: every frame a character is in the area on top of an object (zone kind 0x83).
    In: data, the zone.
+   Name: worked out from what it does (the exit side is the side it climbs down).
 
-   How the games differ: File 1 asks Grid_IsPushPathFree, File 2 Grid_CanPushFromCell; the "pushing" status bit is
-   0x4000 in File 1 and 0x1000000 in File 2.
+   How the games differ: File 1 asks Grid_IsPushPathFree, File 2 Grid_CanPushFromCell; the "standing on an object"
+   mark is 0x4000 in File 1 and 0x1000000 in File 2.
 
    Games: Both games.
    Versions: Japanese. */

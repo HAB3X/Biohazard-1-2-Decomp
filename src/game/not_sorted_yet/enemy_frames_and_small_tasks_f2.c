@@ -85,17 +85,18 @@ void start_motion_on_all_tracks_set_two(ActorF2 *a, s32 motion, f32 start,
 /* File 2 near misses and unmatched drafts that behave like the original (build with -DNON_MATCHING to compile them),
    after those that match. */
 
-/* The every-frame update of one kind of enemy (row 23 of the enemy update table D_006D7110, which Placement gives it
-   by type): it measures the distance and angle to its target, runs the function of its current action (D_00715C60),
-   marks it as one that players and partners no longer aim at once its health is gone, and, online, sends what
-   changed to the other players' machines. Nothing can hit it and it is not put on the floor.
+/* The every-frame update of enemy type 34 (not named yet; File 2's enemy update table gives this function to that
+   type). It measures the distance and angle to its target, runs the function of its current action (D_00715C60: 0
+   start, 1 wait looking for a target, 2 a second action), marks it as one that players and computer partners no
+   longer aim at once its health is gone, and, online, sends what changed to the other players' machines. Nothing can
+   hit it and it is not put on the floor.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_RunFrameByAction(Thing *t) {
     void *target;
 
-    t->moveFlags = 0x17;
+    t->moveFlags = 0x17; /* this frame: walls do not stop it, it keeps its floor, nothing hits it, and bit 0x10 */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->tellOthers = 0;
@@ -106,16 +107,19 @@ void Enemy_RunFrameByAction(Thing *t) {
     }
     D_00715C60[t->act[0]](t);
     if (t->hp <= 0) {
-        t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
+        t->enemyFlags |= 0x201; /* mark 1: players' aim skips it; mark 0x200: partners' aim skips it too */
     } else {
         t->enemyFlags &= ~0x201;
     }
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* Switches an enemy to a new action (state), remembers the old one and clears the steps. For action 1 it also picks
-   a random variant (0 to 3) and a wait of 60 to 119 sixtieths of a second (one to two seconds; gFrameStep turns it
-   into frames). Enemy_WaitLookingForTarget and the code at 0x00548800 and 0x00548B10 call it.
+/* Switches enemy type 34 (not named yet) to a new action, remembers the old one and clears the steps and its two
+   counts. For action 1 (waiting) it also picks a random variant (0 to 3), sets its second count to 1 or 2 by that
+   variant, and sets a wait of 60 to 119 sixtieths of a second (one to two seconds; dividing by gFrameStep turns it
+   into frames). Online it then sends event 0x18 (a new action) to the other players' machines. Its actions 0 and 2
+   (Enemy_StartLurking, Enemy_StepLungeOut), its waiting action (Enemy_WaitLookingForTarget) and
+   Enemy_StepOrDieByHealth call it.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00548D70(Thing *t, u8 state) {
@@ -126,17 +130,20 @@ void func_00548D70(Thing *t, u8 state) {
     t->act[3] = 0;
     t->timer1 = 0;
     *(s16 *)t->unkC = 0;
-    if (t->act[0] == 1) {
+    if (t->act[0] == 1) { /* waiting: a random variant and a random wait */
         t->act[3] = random_number(1) & 3;
-        *(s16 *)t->unkC = ((t->act[3] >> 1) & 1) + 1;
+        *(s16 *)t->unkC = ((t->act[3] >> 1) & 1) + 1; /* 1 for variants 0 and 1, 2 for 2 and 3 */
         t->timer1 = (random_number(1) % 0x3C + 0x3C) / gFrameStep;
     }
-    t->tellOthers = 0x18;
+    t->tellOthers = 0x18; /* (online) send event 0x18, its new action */
 }
 
-/* Action 2 of one kind of enemy (row 2 of D_007173F0, which Enemy_RunActionTableAndTell runs every frame): nothing
-   can hit it; only the machine that owns its room counts its wait down, and when the wait ends it makes the enemy's
-   next move (Enemy_PickShotSpots) and sets a new wait of three to five seconds, then tells the other players' machines.
+/* Action 2 of enemy type 51 (not named yet; row 2 of its action table D_007173F0, which Enemy_RunActionTableAndTell
+   runs every frame). Nothing can hit it. Each frame it first runs Enemy_FireAtShotSpots (what that does is not known
+   yet). Only the machine whose player owns the enemy's room counts its wait down, and only in step 0; when the wait
+   runs out it makes the enemy's next move (Enemy_PickShotSpots; which move the player sees is not known yet), sets a
+   new wait of 180 to 299 sixtieths of a second (three to five seconds; dividing by gFrameStep turns it into frames)
+   and tells the other players' machines.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -144,7 +151,7 @@ void Enemy_TickWaitAsRoomOwner(Thing *t) {
     u8 me;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    Enemy_FireAtShotSpots(t);
+    Enemy_FireAtShotSpots(t); /* (what this does is not known yet) */
     me = gGame.playerNo;
     if (me == get_first_room_owner(t->room) && t->act[1] == 0) {
         if (--*(s16 *)t->unk10 < 0) {
@@ -155,10 +162,13 @@ void Enemy_TickWaitAsRoomOwner(Thing *t) {
     }
 }
 
-/* The job of a special item's text (D_00718820): while it runs it waits when the player is busy and keeps the player
-   in reaction 5. It asks a yes/no question with the item's name and the prompt line; on yes it files the item's id
-   in the list of collected items (D_00491166), takes the item's marker away and shows text line 0x1F for 60 frames
-   (2 seconds at 30 a second). At the end the player's reaction goes back to 0.
+/* The job that offers the player a fact item to file (job kind 0 of the item jobs, D_00718820), every frame while it
+   lives. File 2's facts are collectable notes: the results screen counts how many were filed (D_00490109).
+   It waits while the player is busy and holds the player still (reaction 5) while it asks a yes/no question with the
+   item's name and the prompt lines. On yes it adds the item to the list of filed facts (D_00491166), takes the item's
+   marker away and shows text line 0x1F for 60 frames (2 seconds at 30 a second). At the end the player gets reaction
+   0 (moving about again).
+   Steps: 0 start the choice; 1 ask; 2 file the fact; 3 end.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -169,10 +179,11 @@ void Item_RunTextTask(Job *task) {
     char *name;
 
     Job_WaitIfPlayerBusy((u8 *)task, 3, 1);
+    /* the game's hold-everything mark is on (set_control_gate_4bae8d): end the job now */
     if (D_0048C01D[0] != 0) {
         task->step = 3;
     }
-    task->unk3 = 3;
+    task->unk3 = 3; /* the step to come back to: the end */
     player = &gPlayers[gGamePlayerNo[0]];
     switch (task->step) {
     /* first frame: start the yes/no choice */
@@ -191,6 +202,7 @@ void Item_RunTextTask(Job *task) {
         create_text_message_unless_suppressed(0, 0x50, 0x17C, 1, 0x18, text);
         create_text_message_unless_suppressed(0, 0x50, 0x198, 1, 0x18, get_interaction_prompt_string(0x1E));
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
+        /* 2: still waiting, but dropped if the player goes into another room (1 would not be) */
         gPlayers[gGamePlayerNo[0]].reactionPending = 2;
         break;
     /* yes: file the item, take its marker away, show the notice */
@@ -209,10 +221,11 @@ void Item_RunTextTask(Job *task) {
     }
 }
 
-/* Finds the character's job that runs Job_RunClaimSteps (the job function in D_00718828), marks it (unk7) and runs one
-   more step of it (func_00590010). Offline every character has its own job list; online the local player's list (row
-   0) is used. Several player steps call it (Char_AlignAction30ToGoal, delay_action3d_motion and the code at
-   0x0055C520, 0x0055C870, 0x0055DA90, 0x0055DD90).
+/* Finds the character's running job of kind 2 in the item jobs (D_00718820; that kind runs Job_RunClaimSteps, kept in
+   D_00718828), marks it (its byte 7 set to 1, which that job reads; what it does there is not known yet) and runs one
+   more step of it (func_00590010). Offline every character has its own job list; online the local player's list
+   (row 0) is used. Several player steps call it when they finish a move: Char_AlignAction30ToGoal,
+   delay_action3d_motion and four more that have no name yet.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00590380(Thing *t) {
@@ -231,23 +244,27 @@ void func_00590380(Thing *t) {
     }
 }
 
-/* Does nothing: it is the handler of collision stand-in type 10 (row 10 of D_006D6D00).
+/* Does nothing: what zone kind 10 does when a character touches it (row 10 of the zones' touch table D_006D6D00; a
+   zone is an invisible area of the room that does something when touched).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CollisionProxy_DoNothingForType10(void) {
 }
 
-/* Runs Task_FlickerThenFadeLight on the task it is given. Light_SpawnFollowFlash uses it.
+/* Each frame of the flash light that Light_SpawnFollowFlash makes at a character (an orange glow): runs its flicker
+   and fade (Task_FlickerThenFadeLight). Nothing in the C code calls Light_SpawnFollowFlash yet.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005A90B0(void *task) {
     Task_FlickerThenFadeLight(task);
 }
 
-/* A task that counts down the allowance of its owner's kind (D_3134E4, one count a frame) and ends one frame after
-   it runs out. It ends at once when the owner is gone or has no health, or when D_003AEF75 is set. The code at
-   0x0068FCB0 starts it.
+/* A short per-player timer: when a character uses a healing item or takes a hit, func_0068FCB0 starts this task and
+   sets that player's count (D_3134E4, one count per player) to 15. Each frame the task takes one off (15 frames, half
+   a second at 30 a second) and ends the frame after it runs out. It also ends at once when its character is gone or
+   has no health left, or when the room camera has a special view (D_003AEF75). While it runs, func_0068FCB0 starts no
+   second one for that character.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -271,10 +288,18 @@ void OwnerTimer_Task(OwnerTask *t) {
     }
 }
 
-/* Plays what goes with each motion of enemy type 41 (caprado's notes call it the Tyrant; not confirmed) as the
-   listed frames of the motion pass: sounds, varied sounds, footsteps and attacks. Each case is one motion; the first
-   number of each call is the motion frame. Form 1 has sounds of its own and fewer footsteps. It is row 41 of the
-   motion-event table D_00718320, run every frame the enemy moves.
+/* Plays what goes with each animation of enemy type 41 (caprado's notes call it the Tyrant; not confirmed) as the
+   listed frames of the animation pass: sounds, footsteps and attacks. Each case is one animation (its number). How to
+   read a line:
+   - Enemy_PlayVariedSoundAtFrame(frame, t, sound, ...) plays sound row `sound` of the enemy's sounds when the
+     animation passes `frame` (an animation frame, 30 a second at normal speed); where it answers 1, a footstep sound
+     follows (Actor_PlayKindSound);
+   - Enemy_PlaySoundAtFrame(frame, t, sound, ...) plays a sound at that frame;
+   - Enemy_SetAttackAtFrame(frame, t, 0, sound) switches its attack on at that frame (it can hurt what it touches)
+     with that sound; (frame, t, 2, 0) switches it off.
+   Every form but form 1 plays the first list; in animation 0x82 the attack's sound depends on its action (7 and 8
+   have their own). Form 1 plays the second list: the same frames, its own sounds, no footsteps. It is row 41 of the
+   animation-event table D_00718320, run every frame the enemy moves.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -347,9 +372,9 @@ void Enemy41_PlayMotionEventsF2(MotionActor *t, f32 speed) {
             }
             break;
         case 0x82:
+            /* in actions 7 and 8 the attack starts with sound 0x3D, in the others with 0x2B */
             if (t->unk8 == 7 || t->unk8 == 8) {
                 Enemy_SetAttackAtFrame(0x14, t, 0, 0x3D, speed);
-            /* form 1: the same frames with its own sounds */
             } else {
                 Enemy_SetAttackAtFrame(0x14, t, 0, 0x2B, speed);
             }
@@ -534,6 +559,7 @@ void Enemy41_PlayMotionEventsF2(MotionActor *t, f32 speed) {
             break;
         }
     } else {
+        /* form 1: the same motions with sounds of its own and no footsteps */
         switch ((u16)t->layers[0].motion) {
         case 0x64:
             Enemy_PlayVariedSoundAtFrame(0x5A, t, 0x35, 1, speed);
@@ -632,7 +658,9 @@ void Enemy41_PlayMotionEventsF2(MotionActor *t, f32 speed) {
     }
 }
 
-/* Tells whether this machine runs the enemy (Enemy_IsRunByThisMachine). Enemy_WaitForTarget asks it.
+/* Answers 1 when this console runs the enemy: always in a game played alone, and online only when this console's
+   player owns the enemy's room (Enemy_IsRunByThisMachine) - which is why the name speaks of the room. Else 0.
+   Enemy_WaitForTarget asks it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -640,8 +668,10 @@ s32 Enemy_IsRoomOwnedHere(Thing *t) {
     return Enemy_IsRunByThisMachine(t);
 }
 
-/* Action 1 of one kind of enemy (row 1 of D_00750340, which Enemy_RunFrameSavingPlace runs every frame): on its
-   first frame it hides the enemy, turns off its shadow and starts motion 0x66 on all tracks.
+/* Action 1 of enemy type 62 (not named yet; row 1 of its action table D_00750340, which Enemy_RunFrameSavingPlace
+   runs every frame): on its first frame it hides the enemy, turns off its shadow, sets its byte 0xCE7 to 0xFF (what
+   that does is not known yet) and starts animation 0x66 on every animation layer; later frames do nothing. The
+   player does not see it until another action shows it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -649,7 +679,7 @@ void Enemy_HideAtStart(ActorF2 *a) {
     switch (a->act[1]) {
     case 0:
         a->act[1]++;
-        a->unkCE7 = 0xFF;
+        a->unkCE7 = 0xFF; /* (what this does is not known yet) */
         a->visible = 0; /* not drawn */
         a->castsShadow = 0;
         start_motion_on_all_tracks_set_two(a, 0x66, 0.0f, 0.0f);

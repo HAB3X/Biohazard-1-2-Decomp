@@ -21,13 +21,14 @@ void DPRINT(const char *fmt, ...);
 
 extern char D_0022A148[];
 
-/* Asks the driver to start a connection's device afresh. In: `socket`, the connection. Out: the driver's answer,
-   or 0 on failure.
+/* Asks the driver to start a connection's device afresh. No code in the game calls it; it comes with the library. In:
+   `socket`, the connection. Out: the driver's answer, or 0 on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
 int sceDbcInitSocket(int socket)  {
-    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    /* The request is a row of numbers: the first is the connection; the answer comes back in the second. */
     sif_buffer[0] = socket;
     if (sceSifCallRpc(&cd_base, DBC_RPC_INIT_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A148 /* "sceDbcInitSocket: rpc error\n" */);
@@ -38,13 +39,14 @@ int sceDbcInitSocket(int socket)  {
 
 extern char D_0022A168[];
 
-/* Asks the driver to reset a connection, as after a device is pulled out and put back. In: `socket`, the
-   connection. Out: the driver's answer, or 0 on failure.
+/* Asks the driver to reset a connection, as after a device is pulled out and put back. No code in the game calls it;
+   it comes with the library. In: `socket`, the connection. Out: the driver's answer, or 0 on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
 int sceDbcResetSocket(int socket)  {
-    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    /* The request is a row of numbers: the first is the connection; the answer comes back in the second. */
     sif_buffer[0] = socket;
     if (sceSifCallRpc(&cd_base, DBC_RPC_RESET_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A168 /* "sceDbcResetSocket: rpc error\n" */);
@@ -55,13 +57,14 @@ int sceDbcResetSocket(int socket)  {
 
 extern char D_0022A188[];
 
-/* Asks the driver for the state of the device on a connection (the driver's own number for it). In: `socket`, the connection. Out: the state, or
-   0 on failure.
+/* Asks the driver for the state of the device on a connection (the driver's own number for it). No code in the game
+   calls it; it comes with the library. In: `socket`, the connection. Out: the state, or 0 on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
 int sceDbcGetDeviceStatus(int socket)  {
-    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    /* The request is a row of numbers: the first is the connection; the answer comes back in the second. */
     sif_buffer[0] = socket;
     if (sceSifCallRpc(&cd_base, DBC_RPC_GET_DEV_STATUS, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_0022A188 /* "sceDbcGetDeviceStatus: rpc error\n" */);

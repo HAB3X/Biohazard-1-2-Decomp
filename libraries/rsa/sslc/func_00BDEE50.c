@@ -14,6 +14,8 @@ extern void sk_free(STACK *);
 extern STACK *extensions;
 
 /* Frees the list of handling records for certificate extras.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/X509v3_cleanup_extensions.c X509v3_cleanup_extensions

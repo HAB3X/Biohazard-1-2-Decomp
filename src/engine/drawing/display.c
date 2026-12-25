@@ -45,12 +45,13 @@ void flPS2VramFullClear(void) {
     flPS2ReleaseSystemMemory(handle);
 }
 
-/* flPS2DmaAddEndTag: Capcom's PS2 hardware code, DMA copy add end tag.
-   Starts a list of drawing commands by writing its heading (a "DMA tag"). DMA is the console's copier, which moves
-   data to the graphics chip while the processor gets on with other work; the heading tells it how long the list is
-   and that nothing follows it. In: tag, where to write; qwc, the list's length in 16-byte units (blocks of 16
-   bytes, the size the copier moves at once); irq, 1 to have the copier signal when it has finished the list; one
-   unused value. Out: the place just after the heading.
+/* flPS2DmaAddEndTag: Capcom's PS2 hardware code, DMA copy add end tag. Starts a list of drawing commands by writing its
+   heading (a "DMA tag"). DMA is the console's copier, which moves data to the graphics chip while the processor gets on
+   with other work; the heading tells it how long the list is and that nothing follows it. In: tag, where to write; qwc,
+   the list's length in 16-byte units (blocks of 16 bytes, the size the copier moves at once); irq, 1 to have the copier
+   signal when it has finished the list; one unused value. Out: the place just after the heading. Used when the screen
+   is set up (Gs_SetupDisplay), when a model's parts are packed for drawing (Model_BuildPartPackets) and when new
+   pictures are loaded (flPS2VIF1MakeEndLoadImage).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -72,12 +73,11 @@ u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused) {
    which of the two frame buffers the TV shows (two pictures in the graphics chip's memory: the game draws in one
    while the TV shows the other), so the finished frame appears all at once. It also gives the sound streaming code
    its regular turn.
-
-   Games: Both games.
-   Versions: Japanese. */
-/* Declared to give back a number, as the console's code that calls it expects, though it gives back nothing.
-   match: typed s32 as the handler type sceGsSyncVCallback takes; it returns no value, as in the original.
    Name: from Monster Hunter 1's symbols.
+
+   match: declared to give back a number, as Sony's code that calls it expects, though it gives back nothing (as in
+   the original).
+
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x0018C110
@@ -93,7 +93,8 @@ s32 flPS2VSyncCallback(s32 cause) {
         flPs2State.dispBuffer ^= 1;
         Gs_ShowFrame(flPs2State.dispBuffer, 0);
     }
-    /* The sound streaming's turn, then switch the console's interruptions back on (SYNC_EI) before leaving. */
+    /* The sound streaming's turn. Then switch interrupts back on before leaving (SYNC_EI: an interrupt is the console
+       stopping the game for a moment to run a short task like this one; they are held off while it runs). */
     service_adx_vblank();
     SYNC_EI();
 }

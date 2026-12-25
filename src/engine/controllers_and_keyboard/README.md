@@ -12,14 +12,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flConvertRtoS` | Turns an angle in radians into the game's angle units (0x10000 a full turn, so 0x4000 is a quarter turn), always 0 or more |
+| `flConvertRtoS` | Turns an angle in radians (the maths unit for angles: a full turn is about 6.28 radians) into the game's angle units (0x10000 a full turn, so 0x4000 is a ... |
 | `get_player_dead_zones` | Gives player i's three stick dead zones (how far a stick may move before it counts; flPADConfigSetACRtoXX stored them) |
 | `rescale_axis_past_dead_zone` | Answers one stick position with the dead zone taken off: 0 inside it, else the distance past it times scale, so a full push still reaches 127, with its sign ... |
-| `apply_stick_dead_zone` | Gives a copy of player's stick which (0 the right, 1 the left) with the player's dead zone taken off its push and its x and y |
-| `update_player_ctrls` | Updates every player's controls from the pads, every frame (charload.c, misc2.c) |
-| `repeat_menu_directions` | The menus' auto-repeat for the directions (pad bits 0xF000F: the d-pad and the stick's directions): a press counts at once, then a held direction counts again ... |
-| `copy_mapped_input_to_actor` | Copies a character's controls for this frame from its pad into the character's Ctrl, with confirm, cancel and the other mapped buttons (pad bits 0x100, 0x10 ... |
-| `build_menu_input_snapshot` | Builds the menus' controls (gMenuPad) from player 1's: three frames of history, pressed and let go, the sticks, the auto-repeat; then folds the stick's ... |
+| `apply_stick_dead_zone` | Gives a copy of one player's stick (which: 0 the right stick, 1 the left) with the player's dead zone (the small push near the middle that counts as no push) ... |
+| `update_player_ctrls` | Updates every player's controls from the controllers |
+| `repeat_menu_directions` | The menus' auto-repeat: holding a direction moves the menu cursor again and again |
+| `copy_mapped_input_to_actor` | Copies a character's controls for this frame from its controller into the character's own control record, with the three buttons the button-layout option moves ... |
+| `build_menu_input_snapshot` | Builds the menus' controls (gMenuPad) from player 1's: three frames of history, pressed and let go, the sticks, the auto-repeat |
 
 ### [flpad01.c](flpad01.c)
 
@@ -35,17 +35,17 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `PADDeviceInit` | Starts Sony's two controller libraries (sceDbcInit, then scePad2Init) |
-| `PADPortOpen` | Opens a socket for the controller in port port, slot slot, into pp, and notes it as opening (state 1) |
+| `PADPortOpen` | Opens a socket (Sony's name for an open line to one controller, which the game then reads it through) for the controller in one port (the socket on the ... |
 | `pad_copy` | Answers a copy of the controller data it is given (a helper for tarPADInit) |
 | `vec_copy` | Answers a copy of the dead-zone values it is given (a helper for tarPADInit) |
-| `tarPADInit` | Starts the controllers: the libraries, every controller's data set to "nothing pressed", and the sockets, opened by gPadOpenMode: -1 port 0 slot 0 only; 0 ... |
+| `tarPADInit` | Starts the controllers when the game starts (flPADInitialize): Sony's controller libraries, every controller's data set to "nothing pressed", and the sockets ... |
 | `is_pad_connected` | Answers 1 when controller n is plugged in, else 0 (no status, or a type of 0 or 0x8000, which is none) |
 
 ### [pad_memory.c](pad_memory.c)
 
 | Function | What it does |
 |---|---|
-| `flpad_ram_clear` | flpad_ram_clear: fills a block of memory with zeros, for the controller code |
+| `flpad_ram_clear` | flpad_ram_clear: fills a block of memory with zeros, for the controller code: flPADWorkClear and ps2PADWorkClear use it to wipe the controllers' records when ... |
 
 ### [pad_port.c](pad_port.c)
 
@@ -59,14 +59,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `flupdate_pad_button_data` | Updates a pad's buttons for the frame: last frame's, this frame's, the ones pressed just now, released just now, and either |
 | `count_button_hold_frames` | Counts how many frames each of the 24 buttons has been held (up to 255 frames, about 8.5 seconds at 30 a second), and puts a released one back to 0 |
-| `poll_port0_pad` | Reads the first controller (port 0) into the game's input record (the first of gPadInputPorts), once a frame after the frame is sent: whether a known pad is ... |
-| `scale_stick_axis` | Turns a stick axis (0 to 255) into -127 to 127, scaled by D_00239CAC: values 88 to 167 give 0 (the dead zone, so a stick resting near the middle does not move ... |
-| `compute_stick_angle_and_magnitude` | Works out a stick's angle (in radians, and in degrees 0 to 360) and how far it is pushed (0 to 127) |
-| `lever_analog_to_digital` | Answers the direction bits of a stick pushed past 37 (of 127), from the 16 slices of its angle (22.5 degrees each), so the stick can act as the direction ... |
-| `read_pad_port0` | Reads port 0 into gPadStates: drops opposite directions pressed together (gDpadCancelTable), works out both sticks' angles and adds their direction bits (the ... |
-| `read_pad_socket` | Reads one controller socket, once a frame: the first frame after a pad is found it reads the pad's button profile (which parts it has) and picks its kind and ... |
-| `decode_controller_packet` | Reads a port's controller for this frame: flips the buttons (the pad sends 0 for pressed), maps each of the 16 hardware buttons to the game's bit through the ... |
-| `tarPADFixedAnalogSelectSwitch` | Keeps the switch that locks the pads to analog mode (v 1 locked) |
+| `poll_port0_pad` | Reads the first controller (port 0) into the game's input record (the first of gPadInputPorts): whether a known controller is plugged in, its sticks, its ... |
+| `scale_stick_axis` | Turns a stick axis as the controller sends it (0 to 255, 128 the middle) into -127 to 127 |
+| `compute_stick_angle_and_magnitude` | Works out a stick's angle (in radians, the maths unit where a full turn is about 6.28, and in degrees 0 to 360) and how far it is pushed (0 to 127) |
+| `lever_analog_to_digital` | Answers which directions a stick is pushed in, as the same button codes the d-pad uses (gStickDirectionBits gives the code for each of the 16 slices of the ... |
+| `read_pad_port0` | Reads port 0 into gPadStates: drops opposite directions pressed together (gDpadCancelTable), works out both sticks' angles and adds the directions each stick ... |
+| `read_pad_socket` | Reads one controller socket (Sony's open line to one controller), once a frame for the first controller (decode_controller_packet) |
+| `decode_controller_packet` | Reads a port's controller for this frame: flips the buttons (the controller sends 0 for pressed), turns each of the 16 buttons on the controller into the ... |
+| `tarPADFixedAnalogSelectSwitch` | Keeps the switch that locks the controllers to analog mode (v: 1 locks it, 0 frees it) |
 | `flPADFixedAnalogSelectSwitch` | Sets the analog lock, as tarPADFixedAnalogSelectSwitch does |
 | `is_known_pad_in_port0` | Answers 1 when a controller of a known type is in port 0, else 0 |
 | `poll_pad_identify` | The boot's controller check, once a frame: answers -1 while the first pad is still being identified; then turns the analog lock on and answers 1 when a known ... |
@@ -110,7 +110,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `clear_vibration_state` | Clears the vibration's state (gVibration): no pattern, no controller noted |
 | `refresh_vibration_connection` | Notes that the controller in this port can vibrate while it is connected (state 1); when it is not, it notes it cannot and forgets the running pattern |
-| `submit_vibration_bytes` | Sends the two motor settings to the controller, when it is connected and has motors: motor[0] the small motor (bit 0: on or off), motor[1] the large motor's ... |
+| `submit_vibration_bytes` | Sends the two motor settings to the controller, when it is connected and has motors: motor[0] the small motor (its first on-off digit: 1 on, 0 off), motor[1] ... |
 | `stop_vibration_pattern` | Turns both motors off and ends the running pattern |
 | `advance_vibration_pattern` | Plays the running pattern on: counts the step's time down and, when it runs out, sends the next step's motor settings |
 | `run_vibration_task` | The vibration task, every frame: step 0 clears the state once and runs on into step 1, which checks the controller is still connected and plays the running ... |

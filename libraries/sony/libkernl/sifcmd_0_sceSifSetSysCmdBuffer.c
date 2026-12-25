@@ -17,6 +17,8 @@ extern sceSifCmdState _data_table;
 
 /* Gives the message link a table to hold the functions for Sony's kinds of message. In: `table`; `count`, how many it
    holds. Out: the table used before.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifSetSysCmdBuffer

@@ -14,8 +14,9 @@ void flPS2_Mem_move(u32 *src, u32 *dst, u32 count);
 /* Copies count words (4 bytes each) from src to dst; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move(u32 *src, u32 *dst, u32 count) {
@@ -35,8 +36,9 @@ void flPS2_Mem_move16(u32 *src, u32 *dst, s32 count);
 /* Copies count 16-byte blocks from src to dst, four words at a time; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move16(u32 *src, u32 *dst, s32 count) {
@@ -69,8 +71,9 @@ void flPS2_Mem_move16_8A(Block16 *src, Block16 *dst, s32 count);
    caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move16_8A(Block16 *src, Block16 *dst, s32 count) {
@@ -92,8 +95,9 @@ L_loop:
    frame, the mesh packets and the lobby's sprites use it.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n) {
@@ -113,8 +117,9 @@ void flPS2_Mem_move32(u32 *src, u32 *dst, s32 count);
 /* Copies count 32-byte blocks from src to dst, eight words at a time; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move32(u32 *src, u32 *dst, s32 count) {
@@ -147,8 +152,9 @@ L_loop:
 /* Copies count 32-byte blocks, each as four doublewords; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move32_8A(u64 *src, u64 *dst, s32 count) {
@@ -174,8 +180,9 @@ void flPS2_Mem_move32_16A(u128 *src, u128 *dst, s32 count);
 /* Copies count 32-byte blocks, each as two quadwords; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move32_16A(u128 *src, u128 *dst, s32 count) {
@@ -197,8 +204,9 @@ L_loop:
    and movie code use it.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop reads one block from src, writes it to dst, moves both on one block and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Mem_move64(u128 *src, u128 *dst, s32 count) {
@@ -223,8 +231,9 @@ L_loop:
 /* Zeroes count words (4 bytes each) from dst on; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop writes zero into one step's worth of memory at dst, moves on one step and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Clear_Mem(u32 *dst, u32 count) {
@@ -241,8 +250,9 @@ L_loop:
 /* Zeroes count quadwords (16 bytes each) from dst on; count must be at least 1. The display code uses it.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop writes zero into one step's worth of memory at dst, moves on one step and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Clear_Mem16_16A(u128 *dst, s32 count) {
@@ -260,8 +270,9 @@ void flPS2_Fill_Mem(u32 *dst, s32 count, u32 value);
 /* Stores the 32-bit value into count words in a row; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop writes value into one step's worth of memory at dst, moves on one step and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Fill_Mem(u32 *dst, s32 count, u32 value) {
@@ -278,8 +289,9 @@ L_loop:
 /* Stores the 16-byte value into count quadwords in a row; count must be at least 1. No caller in the C yet.
    Name: from Monster Hunter 1's symbols.
 
-   match: hand-written in the original (no compiler pads a loop this way)
-
+   Each pass of its loop writes value into one step's worth of memory at dst, moves on one step and
+   counts one down; it stops when the count reaches 0.
+   match: Capcom wrote it by hand in the PlayStation 2's machine steps (asm), and it is kept that way.
    Games: Both games.
    Versions: Japanese. */
 asm void flPS2_Fill_Mem16_16A(u128 *dst, s32 count, u128 value) {
@@ -317,8 +329,8 @@ void flMemset(void *p, u8 value, s32 size) {
 // src: MH1-SYM 0x0016F680
 void flMemcpy(void *dst, void *src, s32 n) {
     s32 i;
-    /* match: one array of two pointers, as the same library's debug data in Street Fighter III 3rd Strike (SF3) has
-       it; two separate pointers lose the copy of the source pointer the original makes before each read. */
+    /* Code note: the two places (where to read, where to write) are kept as a pair, as the same library's records
+       in Street Fighter III 3rd Strike have them; kept as two separate places, the rebuilt code differs. */
     s8 *cursor[2];
 
     cursor[0] = dst;

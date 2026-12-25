@@ -36,7 +36,8 @@ extern char D_0071A9A0[];
 
 extern char D_0071A9C8[];
 
-/* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages, and
+/* Starts the SSL library for secure connections. sceHTTPSInit and sceHTTPSInitCertFromMemory call it first, when the
+   lobby's web browser starts. It gives the SSL library the memory functions to use, loads its error messages, and
    picks the protocol version. In: `mode`, 0 for "any version the server accepts", 1 for SSL 2, 2 for SSL 3, 3 for TLS
    1. Out: 0, or a negative number on failure or an unknown mode.
    Name: Sony's, from Monster Hunter's symbol list.

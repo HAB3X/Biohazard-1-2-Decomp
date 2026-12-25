@@ -3,8 +3,8 @@
    is a list of keys: at frame F the value is V. Between two keys the value is worked out: along a straight line
    (linear), or along a smooth curve shaped by each key's in and out tangents (Hermite, the slope as the curve arrives
    at and leaves the key), or by each key's own choice (complex: type 0x10000 linear, 0x20000 curved). Keys come as
-   floats or as 16-bit whole numbers (Short). A channel remembers the key it was last at (state) to find the next one
-   fast. Frames are motion frames.
+   decimal numbers (floats, 4 bytes each) or as short whole numbers (2 bytes each: the Short forms). A channel remembers
+   the key it was last at (state) to find the next one fast. Frames are motion frames.
    Games: Both games.
    Versions: Japanese. */
 #include "common.h"
@@ -61,9 +61,9 @@ f32 flFCVGetValueHermiteShort(f32 frame, MotionChannel *c, s16 *state);
 f32 flFCVGetValueComplexShort(f32 frame, MotionChannel *c, s16 *state);
 
 /* flFCVGetValue2: fl stands for Capcom's low-level library, FCV for animation curve.
-   Gives a channel's value at a frame, by the channel's kind (0x21 to 0x23 float keys, 0x11 to 0x13 16-bit keys; 1
-   linear, 2 curved, 3 each key's own choice). The game calls it for each bone's moving value every frame a motion plays
-   (flGetFcurveValue). Name: from the game's symbols (Monster Hunter 1's symbol table, the same library).
+   Gives a channel's value at a frame, by the channel's kind (0x21 to 0x23 decimal-number keys, 0x11 to 0x13 short
+   whole-number keys; 1 linear, 2 curved, 3 each key's own choice). The game calls it for each bone's moving value every
+   frame a motion plays (flGetFcurveValue). Name: from Monster Hunter 1's symbols (the same library).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00170240
@@ -210,10 +210,11 @@ f32 flFCVGetValueComplexShort(f32 frame, MotionChannel *c, s16 *state) {
     return 0.0f;
 }
 
-/* Finds the keys around a frame in a float straight-line channel: a the key at or before it, b the next one (NULL when
-   the frame is on a key, before the first or after the last). It looks from key at (where the last lookup ended), one
-   key at a time forward or back, so a motion played in order finds its keys at once. Out: where it ended, kept for next
-   time. Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Finds the keys around a frame in a decimal-number straight-line channel: a the key at or before it, b the next one
+   (nothing, NULL, when the frame is on a key, before the first or after the last). It looks from key at (where the
+   last lookup ended), one key at a time forward or back, so a motion played in order finds its keys at once. Out:
+   where it ended, kept for next time. Called by flFCVGetValueLinear, every frame a motion plays.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x001707E0

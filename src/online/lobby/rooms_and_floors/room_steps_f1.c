@@ -41,7 +41,8 @@ void Room_EnterScreen(void) {
     gNetFrontStep4[0] = 0;
     Lb_mix_init_member();
     NetFront_ResetBackground((u8 *)gNetFront);
-    /* Reset the room's own state: its counts, waits and time left. */
+    /* Reset the room's own state: the two match entry counts, the time left, and turn the caption lines on; three
+       work numbers are set to 1, 60 and 20 (their use is not known yet). */
     D_0062E684[0] = 0;
     D_0062E682[0] = 0;
     D_0062EB7D[0] = 1;
@@ -72,6 +73,8 @@ void Room_RequestLists(void) {
     gNetFrontStep[0] = 2;
     gNetFrontStep4[0] = 0;
     NetFront_ResetBackground((u8 *)gNetFront);
+    /* The same resets as Room_EnterScreen: the two match entry counts, the time left, the caption lines on, and the
+       three work numbers 1, 60 and 20 (their use is not known yet). */
     D_0062E684[0] = 0;
     D_0062E682[0] = 0;
     D_0062EB7D[0] = 1;
@@ -88,11 +91,16 @@ void Room_RequestLists(void) {
     cnLBS_Read_MatchEntryJoinUser(id, MatchEntry_TakeJoinAnswer);
 }
 
-/* The quick entry's choice of room, made for the player: first a waiting room (state 3) for the chosen scenario
-   (attribute bits 20 to 23 against gOptions.unkB5) whose mark fits (attribute bit 17 only when options byte 0x11 is 2,
-   bit 16 only when it is not) and where none of its members' 4-bit values (the attribute's low 12 bits) equals the
-   work's unkC; else an open room (state 1). With neither, it counts down its tries (unk970) and gives up at the end.
-   Runs every frame while quick entry looks for a room.
+/* The quick entry's choice of room, made for the player. First a waiting room (status 3) that fits on three counts:
+   - its scenario (kept in the room's settings, bits 20 to 23) is the one the game's options hold;
+   - where its players read the game files fits this console: a "hard disk only" room (0x20000) only when the files
+     come from the hard disk (the setting PlazaList_CheckEntry also reads: 2), a "disc only" room (0x10000) only
+     when they do not;
+   - none of its members has the player's chosen entry: the room's settings keep one 4-bit number per member (up to
+     three), and a room where one equals the chosen entry's id (w->unkC, the character picked) is skipped.
+   Else an empty room (status 1), in which it makes its own room. With neither, it counts down its frames left (set
+   by the step before) and gives up when they run out (step 4, a notice). Runs every frame while quick entry looks for
+   a room (dispatch_auto_room_search).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -123,8 +131,7 @@ void QuickEntry_PickRoom(NetFrontWork *w) {
         }
         /* Skip a room where one of the members already has this value. */
         bits = r->prop & 0xFFF;
-        /* match: the test reads the count through the table, not through r; with r->joined the count and r swap
-           registers */
+        /* Code note: the member count is read through the table, not through r, as the original does. */
         for (j = 0, found = 0; j < PlazaInfo[i].joined; j++) {
             if ((bits & 0xF) == w->unkC) {
                 found = 1;
@@ -176,7 +183,9 @@ typedef struct {
 
 /* The friend list's "delete this friend?" question. On yes it removes the friend from the list of 50 (the rows after it
    move up), leaves the room's match, saves the network file to the memory card, enters the match again, and moves the
-   cursor back onto the list; then "deleted" (message -0x7D) for 76 frames. Runs every frame while the question is up.
+   cursor back onto the list; then "deleted" (message -0x7D) for 76 frames (about two and a half seconds). Runs every
+   frame while the question is up (dispatch_saved_member_list). The front end's work holds the yes/no cursor, the
+   "box answered" mark and the friend's id and name shown in the box.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -187,8 +196,8 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
 
     switch (m->sub) {
     case 0:
-        /* Step 0: open the yes/no box with the cursor on "no", and copy the friend's id and name for it; wait 16
-           frames. */
+        /* Step 0: open the yes/no box with the cursor on "no", and copy the friend's id (8 letters) and name (16)
+           into the box's text; wait 16 frames (about half a second). */
         m->sub++;
         w[0x43C] = 1;
         m->wait = 0x10;
@@ -237,7 +246,7 @@ void SavedMembers_StepDelete(u8 *w, SavedMemberMenu *m) {
         break;
     case 4:
         /* Step 4: remove the row: the rows after it move up one and the last row is cleared. */
-        /* match: the row and the one after it as two locals (in one expression the sum adds the other way) */
+        /* Code note: the row and the one after it are kept in two locals, as the original's code needs. */
         pos = m->top + m->cursor;
         next = pos + 1;
         memcpy(&tmp_friend_data[pos], &tmp_friend_data[next], (0x32 - next) * 0x30);

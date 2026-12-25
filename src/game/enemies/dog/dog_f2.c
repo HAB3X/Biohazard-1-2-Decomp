@@ -59,9 +59,8 @@ RelocDesc *Epp_LookUpRespawnPoint(u16 room, u16 variant, s32 slot);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* Action 3, hurt: runs the hurt step the dog is in (gDogHurtStepsF2). A dog with no health left can no longer be hit.
-   It
-   marks its set as hurt (bit 0x10 of the set's "dead" byte). On a step's first frame it is drawn at full colour with
-   its shadow.
+   It marks its set as hurt for this frame (a mark kept beside the set's dead mark, which the game clears every frame
+   before the enemy runs). On a step's first frame it is drawn at full colour with its shadow.
    Runs every frame while the dog is hurt.
    Name: worked out from what it does.
 
@@ -85,8 +84,8 @@ void Dog_RunHurtActionF2(ActorD *a) {
     gDogHurtStepsF2[a->act[1]](a);
 }
 
-/* Action 3, step 0: the dog flinches from a hit, with one of three animations (0x17 plus the variant). When it ends,
-   Dog_ChooseAfterHitF2 decides what follows.
+/* Action 3, step 0: the dog flinches from a hit, with one of three animations (0x17, 0x18 or 0x19, picked at random
+   by Dog_PickStepVariantF2). When it ends, Dog_ChooseAfterHitF2 decides what follows.
    Runs every frame of the step; you see the dog flinch when you hit it.
    Name: worked out from what it does.
 
@@ -108,8 +107,9 @@ void Dog_FlinchF2(ActorD *a) {
     }
 }
 
-/* Action 3, step 1: a hit throws the dog back. It turns to face away from whoever hit it and plays animation 0x1A
-   once, then goes down (Dog_StartDown). With no attacker kept it does nothing.
+/* Action 3, step 1: a hit throws the dog back. It turns back toward whoever hit it, to face them
+   (Enemy_GetBearingToPlayer gives the direction from the dog to them), and plays animation 0x1A (thrown back) once,
+   then goes down (Dog_StartDown). With no attacker kept it does nothing.
    Runs every frame of the step; you see the dog knocked back by your shot.
    Name: worked out from what it does.
 
@@ -137,8 +137,7 @@ void Dog_TurnBackToAttackerStepF2(ActorD *a) {
 }
 
 /* Action 4, down: runs the down step the dog is in (gDogDownStepsF2). On a step's first frame it is drawn at full
-   colour
-   with its shadow. A dog with no health left can no longer be hit.
+   colour with its shadow. A dog with no health left can no longer be hit.
    Runs every frame while the dog is down.
    Name: worked out from what it does.
 
@@ -161,8 +160,8 @@ void Dog_RunDownActionF2(ActorD *a) {
     gDogDownStepsF2[a->act[1]](a);
 }
 
-/* Action 4, step 0: the dog falls down (animation 0x1F once), then lies there or, dead, fades away (Dog_StartDown).
-   Nothing can hit it or aim at it meanwhile.
+/* Action 4, step 0: the dog falls down after a hit (animation 0x1F, its fall, once; the name's "hurt motion" is this
+   fall), then lies there or, dead, fades away (Dog_StartDown). Nothing can hit it or aim at it meanwhile.
    Runs every frame of the step; you see the dog fall.
    Name: worked out from what it does.
 
@@ -184,7 +183,8 @@ void Dog_PlayHurtMotionF2(ActorD *a) {
     }
 }
 
-/* Action 4, step 3: the dog falls down (animation 0x22 once), then lies there or, dead, fades away (Dog_StartDown).
+/* Action 4, step 3: the dog falls down (animation 0x22, its other fall, once), then lies there or, dead, fades away
+   (Dog_StartDown).
    Nothing can hit it or aim at it meanwhile.
    Runs every frame of the step; you see the dog fall.
    Name: worked out from what it does.
@@ -235,8 +235,8 @@ void Dog_RunHiddenActionF2(ActorD *a) {
 
    Pieces:
      0  hide the dog
-     1  on the machine that runs the room: when the set is released, its hidden step is kept as 2, the other players
-        are told (message 0x32) and the dog runs in (action 5, step 1)
+     1  on the machine that runs the room: when the set is released, its hidden step is kept as 2 (step 1 plus 1), the
+        other players are told (message 50, the hidden step) and the dog runs in (action 5, step 1)
    Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
    Runs every frame of the step; you see nothing until the dog appears.
    Name: worked out from what it does.
@@ -272,10 +272,11 @@ void Dog_WaitForSignalStepF2(ActorD *a) {
 
    Pieces:
      0  hide it and clear its knock-down count
-     1  on the machine that runs the room, when its set's timer reads 0xFF (stopped): look up the room's place for it
-        (Epp_LookUpRespawnPoint, by room, the room's variant and a key byte). With one, it moves there, its hidden step
-        is kept as 4, the other players are told (message 0x32) and it goes on to hidden step 3. Without one, piece
-        0xFF: it stays hidden for good
+     1  on the machine that runs the room, when its set's wait timer has stopped (it reads 255, "off"): look up the
+        room's place for it (Epp_LookUpRespawnPoint, by the room, the room's version and one of the dog's values whose
+        use is not known yet). With one, it moves there, its hidden step is kept as 4 (step 3 plus 1), the other
+        players are told (message 50) and it goes on to hidden step 3 (dropping in). Without one, the last piece
+        (0xFF): it stays hidden for good
    Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
    Runs every frame of the step; you see nothing until the dog comes back.
    Name: worked out from what it does.
@@ -320,7 +321,8 @@ void Dog_HiddenReturnStepF2(ActorD *a) {
 }
 
 /* Starts action 1 with a calm step. After step 4 it goes to step 5 (play animation 0xB, then idle). Otherwise it idles
-   (step 0) 7 times in 10, starting at piece 10 (animation 0xE first) when it was roaming, or else roams (step 1).
+   (step 0) 7 times in 10, starting at the idle step's piece 10, which plays animation 0xE first, when it was roaming;
+   or else it roams (step 1).
    Called when the dog calms down.
    Name: worked out from what it does.
 
@@ -349,8 +351,8 @@ void Dog_PickIdleStepF2(ActorD *a) {
     a->unkC54 = 1;
 }
 
-/* Picks the variant (act[3]) of a step that has one: idling (action 1, step 0) picks one of two idle animations at
-   random; a flinch (action 3, step 0) picks one of three.
+/* Picks the variant (which version of the step; kept with the step) of a step that has one: idling (action 1, step 0)
+   picks one of two idle animations at random; a flinch (action 3, step 0) picks one of three.
    Called each time the dog starts a step.
    Name: worked out from what it does.
 
@@ -371,8 +373,8 @@ void Dog_PickStepVariantF2(ActorD *a) {
    Called by steps that stop at walls. Distances are game units.
    Name: worked out from what it does.
 
-   How the games differ: File 1's Dog_IsPathBlocked uses other collision kinds (0x20FFFF, not 0x2FFFF) and looks along
-   the floor while tumbling.
+   How the games differ: File 1's Dog_IsPathBlocked tests against other kinds of wall (its collision mask is 0x20FFFF,
+   File 2's 0x2FFFF; which kinds those are is not known yet) and looks along the floor while tumbling.
 
    Games: File 2 only.
    Versions: Japanese. */

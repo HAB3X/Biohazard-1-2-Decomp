@@ -2,6 +2,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > lhash > lhash_lh_insert.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (lhash.c).
    The hash table's insert and delete, its growth step and the lookup of a key's chain slot.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - look-up table (hash table): a table that finds an entry fast through a number worked out from the entry (its
+     look-up number).
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/lhash/lhash.c */
@@ -86,8 +93,12 @@ LHASH_NODE **getrn();
 
 #endif
 
-/* Puts an entry into a look-up table, growing the table when it is getting full. Out: the older entry it replaced,
-   or nothing.
+/* Puts an entry into a look-up table. First, when the table holds more than its limit of entries a slot on average
+   (`up_load`, in 256ths), it grows by one slot. An entry equal to the new one is replaced. Out: the older entry it
+   replaced, or nothing; nothing also when memory runs out (then `lh->error` is set).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_insert
@@ -132,8 +143,11 @@ char *data;
     return (ret);
 }
 
-/* Takes an entry out of a look-up table, shrinking the table when it is getting empty. Out: the entry removed, or
-   nothing.
+/* Takes an entry out of a look-up table, then shrinks the table by one slot when it holds fewer than its limit of
+   entries a slot on average (`down_load`, in 256ths). Out: the entry removed, or nothing when it was not there.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c lh_delete
@@ -170,7 +184,12 @@ char *data;
     return (ret);
 }
 
-/* Grows a look-up table by one slot, moving across the entries that now belong in the new slot.
+/* Grows a look-up table by one slot (a slot holds a short list of the entries whose look-up numbers lead there). The
+   slot being split gives the new slot the entries that now belong in it. When every slot of the current round has
+   been split, the slot list doubles in size (on no memory, `lh->error` is set and the table stays as it is).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c expand
@@ -187,7 +206,7 @@ void expand(lh) LHASH *lh;
     p = (int)lh->p++;
     n1 = &(lh->b[p]);
     n2 = &(lh->b[p + (int)lh->pmax]);
-    *n2 = NULL;        /* 27/07/92 - eay - undefined pointer bug */
+    *n2 = NULL;        /* the new slot starts empty (SSLeay's 1992 fix) */
     nni = lh->num_alloc_nodes;
 
     for (np = *n1; np != NULL;) {
@@ -218,8 +237,8 @@ void expand(lh) LHASH *lh;
             return;
         }
         /* else */
-        for (i = (int)lh->num_alloc_nodes; i < j; i++) {/* 26/02/92 eay */
-            n[i] = NULL;            /* 02/03/92 eay */
+        for (i = (int)lh->num_alloc_nodes; i < j; i++) {/* the new half of the slot list starts empty */
+            n[i] = NULL;
         }
         lh->pmax = lh->num_alloc_nodes;
         lh->num_alloc_nodes = j;
@@ -231,8 +250,12 @@ void expand(lh) LHASH *lh;
 
 void contract();
 
-/* Finds the place in a look-up table where an entry is, or where it would go. Out: that place; the entry's look-up
-   number goes in `rhash`.
+/* Finds the place in a look-up table where an entry is, or where it would go: works out the entry's look-up number,
+   picks its slot from it, and walks that slot's list comparing entries (by number first, then with the table's
+   compare function). Out: that place; the look-up number goes in `rhash`.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/lhash/lhash.c getrn

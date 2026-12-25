@@ -47,10 +47,11 @@ s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 kind);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
-/* Returns its argument; it exists only so the position loads before the velocity, as in the original.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: identity helper plus a named
-   local make y and z load the position before the velocity (the original adds in that order)
+/* Hands back the number it is given. It changes nothing in the game.
+
+   Why it is here: Enemy_MoveByMotion passes the up-and-down and forward position through it, so the rebuilt game adds
+   the move in the same order as the original and matches it byte for byte. The game plays the same.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
@@ -61,7 +62,8 @@ static inline f32 Identity_F32(f32 v) {
    allows a change (GMutant_GetStaggerBlendFrames), then strikes (animation 8, its body able to hurt). When the strike
    ends, it takes the next move of its pattern, or chooses its next action.
 
-   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame in that step; you see it lash out as it walks. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -95,9 +97,10 @@ void GMutant_MoveStep5(Thing *t) {
 
 /* Action 2, step 1: the G mutant strikes at its target (animation 8, its body able to hurt), then takes the next move
    of its pattern or chooses its next action. At a fresh start (piece 0xFF) it first takes the route point towards the
-   target and tells the other players' machines (message 0x41).
+   target and tells the other players' machines (message 65, 0x41); the last piece (0xFF, 255) is the fresh start.
 
    When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -127,10 +130,13 @@ void GMutant_AttackStrike(Thing *t) {
     }
 }
 
-/* Action 3, hurt: its body does not hurt, its enemy set is marked as hurt (bit 0x10 of `dead`), the attacker is kept in
-   gGMutantAttacker, and the step it is in runs.
+/* Action 3, hurt: its body does not hurt, its enemy set is marked as hurt for this frame (a mark kept beside the set's
+   dead mark, cleared every frame before the enemy runs), the one who hit it is kept where the G mutant's other steps
+   read it (gGMutantAttacker), and the step it is in runs.
 
-   When the game runs it: once a frame while act[0] is 3. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame while it is hurt (action 3); you see it react to the hit. In: t, the G mutant.
+   Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -142,10 +148,11 @@ void GMutant_Hurt(Thing *t) {
 }
 
 /* Action 3, step 4: the G mutant is held back by hits. It plays one of eight stagger animations, taken in turn from the
-   list for the side it was hit on, until its wait (timer2) is over; then it recovers (animation 0x15 or 0x16) and
-   chooses its next action.
+   list for the side it was hit on, until its wait (its third timer) is over; then it recovers (animation 0x15 or 0x16,
+   by the side) and chooses its next action.
 
    When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -194,10 +201,12 @@ void GMutant_Stagger(Thing *t) {
 }
 
 /* Action 5, following: where it walks to, then the step it is in. When it can see its target, it walks straight at them
-   (goalPos takes the target's place). While the target is hidden from it, it goes from route point to route point
-   towards them: it takes the next point when within 40 units of the last one, or after 600 frames.
+   (its goal takes the target's place). While the target is hidden from it, it goes from route point to route point
+   towards them: it takes the next point when within 40 game units of the last one, or after 600 frames (20 seconds).
 
-   When the game runs it: once a frame while act[0] is 5. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame while it follows someone (action 5); you see it come after you. In: t, the G
+   mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -231,9 +240,11 @@ void GMutant_FollowTarget(Thing *t) {
 
 /* Action 5, step 2: as GMutant_MoveStep5, while it follows its target: it chases along its route until it may change
    animation, then strikes (animation 8). When the strike has ended and its wait is over, it takes the next move of its
-   follow pattern.
+   follow pattern (its wait was 3 to 10 seconds).
 
-   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame in that step; you see it lash out as it follows you. In: t, the G mutant. Out:
+   nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -260,11 +271,12 @@ void GMutant_FollowStep2(Thing *t) {
     GMutant_ChaseAlongRoute(t);
 }
 
-/* Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its
-   size (unless move flag 8 says to keep the animation's own distance), times moveScale. In action 3, step 5 only its
-   heading turns the move. The Queen Leech, Neptune and the caterpillar use it too.
+/* Moves an enemy by the distance its animation moves it this frame, turned the way it faces and stretched by its size
+   (unless its "unscaled" move mark, mark 8, says to keep the animation's own distance), times its speed factor. In
+   action 3, step 5 only its heading turns the move. The Queen Leech, Neptune and the caterpillar use it too.
 
    When the game runs it: once a frame, from those enemies' updates. In: t, the enemy. Out: nothing; pos changes.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -297,9 +309,11 @@ void Enemy_MoveByMotion(Thing *t) {
     t->pos[2] = pz + g->vel[2];
 }
 
-/* Online, sends the change the G mutant noted this frame (tellOthers) to the other players' machines.
+/* Online, sends the message the G mutant noted this frame (the message number its steps set, such as 65 for a strike)
+   to the other players' machines.
 
    When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -309,11 +323,12 @@ void GMutant_SendAction(Thing *t) {
     }
 }
 
-/* Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 units
-   away (the byte at 0xCCA notes whether it is 200 or less). But the first test, GMutant_GlideTestReturnsZero, always
-   says no, so in File 2 it never glides and the rest never runs.
+/* Tells whether the G mutant should glide to the place another machine sent: yes when the place is less than 500 game
+   units away (it also notes whether the place is far, more than 200 units, which picks the glide's animation). But the
+   first test, GMutant_GlideTestReturnsZero, always says no, so in File 2 it never glides and the rest never runs.
 
    When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: 1 glide, 0 not.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -338,7 +353,8 @@ s32 GMutant_CanGlideToSentPose(SavedTargetThing *t) {
 }
 
 /* The test that would let the G mutant glide to a place another machine sent. It always answers 0, so in File 2 it
-   never glides that way.
+   never glides that way. GMutant_CanGlideToSentPose asks it first.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -348,6 +364,7 @@ s32 GMutant_GlideTestReturnsZero(void) {
 
 /* Starts action 6, the glide to the place another machine sent. When the game runs it: from the list of glide starts by
    enemy type (enemy_handlers_f2.c).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

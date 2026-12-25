@@ -21,7 +21,10 @@ int salarm_handler();
 /* Receives data on a web connection with a time limit. The receive itself runs on the connection's helper job; this
    wakes the helper, sets an alarm, and sleeps until the data is in or the alarm rings.
    In: `conn`; `buf`, `len`, where to put the data and how much at most; `timeout`, the limit in seconds (-1 for none);
-   `flags`, options. Out: how many bytes came, or -1 on error, time-out or cancel.
+   `flags`, 1 to take whatever one receive brings, 0 to wait for the full amount. Out: how many bytes came, or -1 on
+   error, time-out or cancel.
+   Every receive of a reply goes through here (read_headers, read_response, hashed_recv, readline).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int timeout, int flags) {
@@ -31,7 +34,7 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
     /* Step 1. Already cancelled: refuse. */
     if (conn->abort_flag != 0) {
         conn->sock_flags |= 8;
-        HTTP_SET_ERROR(conn, -1011);
+        HTTP_SET_ERROR(conn, -1011); /* SCE_HTTP_ERR_ABORTED: the game cancelled */
         return -1;
     }
     /* Step 2. Leave the request for the helper. */
@@ -43,7 +46,7 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
         conn->io_timeout = timeout;
         conn->io_alarm = SetTimerAlarm(TimerUSec2BusClock(timeout, 0), http_receive_timeout_callback, conn);
         if (conn->io_alarm == -1) {
-            HTTP_SET_ERROR(conn, -1001);
+            HTTP_SET_ERROR(conn, -1001); /* SCE_HTTP_ERR_THREAD: a helper job could not be made */
             return -1;
         }
     } else {
@@ -54,7 +57,7 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
     tid = GetThreadId();
     prio = ChangeThreadPriority(tid, conn->thread_prio < 2 ? 1 : conn->thread_prio - 1);
     if (prio == -1) {
-        HTTP_SET_ERROR(conn, -1001);
+        HTTP_SET_ERROR(conn, -1001); /* SCE_HTTP_ERR_THREAD: a helper job could not be made */
         return -1;
     }
     SignalSema(conn->io_rwait);
@@ -63,25 +66,27 @@ int sceHTTPLibRecv(struct sceHTTPClient *conn, void *buf, unsigned int len, int 
     /* Step 5. Sort out what happened: the helper could not use the network; the game cancelled; the alarm rang (the
        receive is then broken off); or the receive finished. */
     if (conn->sock_flags & 0x40) {
-        HTTP_SET_ERROR(conn, -1016);
+        HTTP_SET_ERROR(conn, -1016); /* the network layer could not take the job (no name in the library) */
         return -1;
     }
     if (conn->abort_flag != 0) {
         conn->sock_flags |= 8;
-        HTTP_SET_ERROR(conn, -1011);
+        HTTP_SET_ERROR(conn, -1011); /* SCE_HTTP_ERR_ABORTED: the game cancelled */
         return -1;
     }
     if (conn->sock_flags & 4) {
         sceNetGlueAbort(conn->sock);
-        HTTP_SET_ERROR(conn, -1005);
+        HTTP_SET_ERROR(conn, -1005); /* SCE_HTTP_ERR_TIMEOUT: the time limit passed */
         return -1;
     }
     return conn->io_result;
 }
 
 /* Sends data on a web connection with a time limit, in the same way sceHTTPLibRecv receives. In: `conn`; `buf`, `len`,
-   the data; `timeout`, the limit in seconds (-1 for none); `flags`, options. Out: how many bytes went, or -1 on error,
-   time-out or cancel.
+   the data; `timeout`, the limit in seconds (-1 for none); `flags`, 1 for a single send, 0 to send it all. Out: how
+   many bytes went, or -1 on error, time-out or cancel.
+   Every send of a request goes through here (send_request, send_body, hashed_send, connect_proxy).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len, int timeout, int flags) {
@@ -91,7 +96,7 @@ int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len
     /* Step 1. Already cancelled: refuse. */
     if (conn->abort_flag != 0) {
         conn->sock_flags |= 8;
-        HTTP_SET_ERROR(conn, -1011);
+        HTTP_SET_ERROR(conn, -1011); /* SCE_HTTP_ERR_ABORTED: the game cancelled */
         return -1;
     }
     /* Step 2. Leave the request for the helper. */
@@ -103,7 +108,7 @@ int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len
         conn->io_timeout = timeout;
         conn->io_alarm = SetTimerAlarm(TimerUSec2BusClock(timeout, 0), salarm_handler, conn);
         if (conn->io_alarm == -1) {
-            HTTP_SET_ERROR(conn, -1001);
+            HTTP_SET_ERROR(conn, -1001); /* SCE_HTTP_ERR_THREAD: a helper job could not be made */
             return -1;
         }
     } else {
@@ -114,7 +119,7 @@ int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len
     tid = GetThreadId();
     prio = ChangeThreadPriority(tid, conn->thread_prio < 2 ? 1 : conn->thread_prio - 1);
     if (prio == -1) {
-        HTTP_SET_ERROR(conn, -1001);
+        HTTP_SET_ERROR(conn, -1001); /* SCE_HTTP_ERR_THREAD: a helper job could not be made */
         return -1;
     }
     SignalSema(conn->io_swait);
@@ -123,17 +128,17 @@ int sceHTTPLibSend(struct sceHTTPClient *conn, const void *buf, unsigned int len
     /* Step 5. Sort out what happened: the helper could not use the network; the game cancelled; the alarm rang (the
        send is then broken off); or the send finished. */
     if (conn->sock_flags & 0x40) {
-        HTTP_SET_ERROR(conn, -1016);
+        HTTP_SET_ERROR(conn, -1016); /* the network layer could not take the job (no name in the library) */
         return -1;
     }
     if (conn->abort_flag != 0) {
         conn->sock_flags |= 8;
-        HTTP_SET_ERROR(conn, -1011);
+        HTTP_SET_ERROR(conn, -1011); /* SCE_HTTP_ERR_ABORTED: the game cancelled */
         return -1;
     }
     if (conn->sock_flags & 4) {
         sceNetGlueAbort(conn->sock);
-        HTTP_SET_ERROR(conn, -1005);
+        HTTP_SET_ERROR(conn, -1005); /* SCE_HTTP_ERR_TIMEOUT: the time limit passed */
         return -1;
     }
     return conn->io_result;

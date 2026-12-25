@@ -1,8 +1,12 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_door_f2.c */
-/* Zombie (type 1).
+/* The zombie (enemy type 1) and enemy type 45, File 2: steps at doors, a walk to a point, and the idle choices. Type
+   45 (caprado's notes call it the axeman; not checked) shares much of the zombie's code, so some of its steps sit
+   here. Enemy45_GoOnWithMotion (File 2, still in machine code) starts a motion for it.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -42,7 +46,11 @@ void Enemy_TurnTowardPoint(ActorF2 *a, f32 *pos, s16 step);
 
 extern IdList3 D_249DF0;
 
-/* Sets the actor's flags and a 90-frame wait, starts its motion and picks its scene program.
+/* Type 45 at a door, first piece: for this frame walls do not stop it, it keeps its floor, nothing can hit it and its
+   move is not scaled (move marks 0xF); nothing can hit it and the players' aim and partners skip it. It waits 90
+   frames (3 seconds; this count is not divided by gFrameStep), starts its door motion (Enemy45_GoOnWithMotion) and
+   sets the door moving (Switch_SetUpFromZone).
+   Runs every frame it is in that piece of its door step (type_45_steps_f2.c); you see it push the door open.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -57,8 +65,10 @@ void Enemy45_OpenDoorStart(Thing *t) {
     Switch_SetUpFromZone(t, (u8)t->doorId);
 }
 
-/* Waits unkE frames at a door (0xAD0), then sends the enemy on by what is behind it: another action when the door leads
-   nowhere, its usual choice for bank 0, otherwise through the door.
+/* Type 45 at a door: waits its wait (timer1, the field at 0xE) at the door it uses (doorId), then goes on by what the
+   door's link says (read_zone_link_endpoint): no link, step 1 of action 5 (Enemy45_SetStep); a link to bank 0 (the
+   same room), it idles (Enemy45_GoIdle); else it goes through the door (Enemy45_MoveThroughDoor).
+   Runs every frame it is in that piece of its door step (type_45_steps_f2.c); you see it go through the door.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -87,7 +97,10 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
     }
 }
 
-/* Sets the actor's flags and a 30-frame wait, starts its scene program and motion.
+/* The first piece of a door's own program: for this frame walls do not stop it, it keeps its floor, nothing can hit it
+   and its move is not scaled; the players' aim and partners skip it. It waits 30 frames (1 second; not divided by
+   gFrameStep), starts the door model's program (Actor_StartDoorModelProgram) and its motion (Enemy45_GoOnWithMotion).
+   Runs every frame it is in that piece (type 45's step table, type_45_steps_f2.c); you see the door work.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -102,14 +115,15 @@ void Zombie_StartDoorScript(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Starts motion 5 and moves the enemy toward the point at 0xABC by the offset D_0071CD50, unless it is within 5 game
-   units
-   of it.
+/* Type 45 walks to a door: its attack is switched on (mark 1 of parts[33] off), it starts motion 5
+   (Enemy45_GoOnWithMotion), and it moves 5 game units toward its door spot (standPos, at 0xABC) plus the offset
+   D_0071CD50, unless it is within 5 game units of it already.
+   Runs every frame it is in that piece (type_45_steps_f2.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_WalkToDoorStart(Thing *t) {
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
@@ -118,8 +132,10 @@ void Enemy45_WalkToDoorStart(Thing *t) {
     move_actor_by_rotated_offset(&t->actor, 5.0f, &t->standPos[0], D_0071CD50);
 }
 
-/* Ticks the actor's animation and, unless f2_func_00687AD0 takes over, turns it toward the point at 0xC60 and routes it
-   to its handler once it is within 50 game units of that point.
+/* The zombie walks to a point: each frame its motion moves on; unless it finds a target to act on
+   (f2_func_00687AD0, File 2, still in machine code), it turns toward its goal (goalPos, unkC60, at its turn speed
+   unkBF6) and, within 50 game units of the goal, ends the action and chooses again.
+   No caller has been found by name in C or in the machine code.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -133,8 +149,10 @@ void Zombie_GoToPointWalk(ActorF2 *a) {
     }
 }
 
-/* Waits unkE frames at a door (0xAD0), then sends the enemy on by what is behind it: another action when the door leads
-   nowhere, its usual choice for bank 0, otherwise through the door.
+/* The zombie's copy of Enemy45_LeaveByDoor: it waits its wait (timer1) at the door it uses (doorId), then by the
+   door's link: no link, it waits at the door (action 7, step 2, Zombie_DoorDelay); a link to bank 0 (the same room),
+   it ends the action and chooses again; else it goes through the door (Zombie_MoveThroughDoor).
+   Runs every frame it is in that piece of action 7 (both games' piece tables); you see it go through the door.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -163,7 +181,9 @@ void Zombie_LeaveByDoor(ActorF2 *t) {
     }
 }
 
-/* Picks a random variant, puts the actor in action 1 with its saved substate and publishes the change.
+/* Chooses, at random, between idling (action 1, step 0) and walking its route (step 1, Zombie_WalkRoute); the
+   choice is kept in nextStep. Then it sets the step's wait and clears its event code.
+   Runs when the zombie's move ends: a row of File 2's gZombieChoosersAfterMove (substeps_f2.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -179,7 +199,10 @@ void Zombie_ChooseIdleOrWalk(Thing *t) {
     Enemy_SetEventCode(t, 0);
 }
 
-/* Picks a random id from a fixed list for the actor; a pick is returned 100 lower, 0 is none.
+/* Picks one of the zombie's idle motions at random from a short list (D_249DF0: motion numbers plus 100) that this
+   zombie has (pick_random_available_motion); the answer is the motion's number (the pick less 100), or 0 for none.
+   Called by Zombie_StartIdle, Zombie_IdleUntilSetReleased and Zombie_PauseStart (File 2) as a zombie starts to
+   idle; you see it sway or look about.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

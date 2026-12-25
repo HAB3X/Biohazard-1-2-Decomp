@@ -23,8 +23,11 @@ void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
 
 /* The friend picker, once a frame: while a friend's place is being asked for, it only runs that (FriendCheck_Run);
    otherwise the first of the seven shown rows whose answer has run out starts a new ask. Then the cursor moves over the
-   list. Confirm takes the chosen friend as the target (with its id and name), cancel leaves (answers 1), and button
-   0x200 goes to the delete question (part 3). Answers 0 while it asks, else -1. Name: worked out from what it does.
+   list. Confirm (CTRL_CONFIRM, 0x20) takes the chosen friend as the target (with its id and name), cancel
+   (CTRL_MENU_CANCEL, 0x10) leaves (answers 1), and button 0x200 (not yet tied to a named button) goes to the delete
+   question (part 3). A check is running while the lobby work's byte unk44F (gFriendCheckWaiting) is set. Answers 0
+   while it asks, else -1. Runs every frame while the friends page's picker is up (FriendPage_Run). Name: worked out
+   from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
@@ -194,8 +197,10 @@ s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {
 
 /* The question "go to this target's lobby?", once a frame, by pad or USB keyboard. Left (or the keyboard's left arrow,
    or Shift and Tab) picks yes, right (right arrow or Tab) picks no; cancel moves to no. Confirm on yes closes the
-   question and, after 8 frames, shows message 0x34 for 0x2E (46) frames; confirm on no goes back to the list. Name:
-   worked out from what it does.
+   question and, after 8 frames (about a quarter of a second), shows message 0x34 for 0x2E (46) frames (about 1.5
+   seconds); confirm on no goes back to the list. Runs every frame while that question is up, after the user search
+   found the target (JoinFound_Run). (The "kbd_menu3" in the label is not explained by the code.) Name: worked out
+   from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
 void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
@@ -252,11 +257,11 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
 /* Widget task of the mail screens' texts, once a frame, by the widget's number: 0 the received list (number, the
    sender's id and name, the unread count and the two rows below), 1 the mail being read, 2 the mail being written (its
    targets, its body and the send row), 3 the targets and the next row, 4 each target's lobby. Long text is cut into
-   lines of 0x30 (48) bytes, 22 dots apart.
+   lines of 0x30 (48) bytes, which is 24 full-width (two-byte) letters, 22 dots apart. The body being written is the
+   work's unkF6C. The screen's widget maker (ui_alloc_render_record) sets it up when a mail screen opens.
 
-   match: built at optimisation level 4, as the original keeps a target's address (w + k * 29) from the id test for the
-   whole body and across the calls; at level 3 the body works it out again. The targets' lobby loop starts
-   `k = 0, line = 0` (level 4 copies the second zero in that order).
+   Code note, match: the original was built at optimization level 4 for this function (the #pragma lines),
+   and its targets' loop starts `k = 0, line = 0` in that order; ours does the same so it rebuilds byte for byte.
 
    Games: File 2 only.
    Versions: Japanese. */

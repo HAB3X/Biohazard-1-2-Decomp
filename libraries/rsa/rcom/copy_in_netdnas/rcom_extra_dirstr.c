@@ -1,9 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_dirstr.c */
-/* netdnas: the BER and DER handlers of the ASN.1 DirectoryString choice, from the RSA RCOM library (the bodies are the
-   library's own). The four type names the handlers copy into the error field are the strings of the overlay's data, so
-   they are named by address here rather than written as literals.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: reading and packing name texts, from RSA's scrambling library (the code is the library's own, as open-bn has
+   it). Names in certificates (a certificate is a signed record that proves a server is who it says it is) can be stored
+   as one of four text kinds, each with its own kind number: 19 printable text, 20 an older text set (T.61), both 1 byte
+   a character; 30 text of 2-byte characters (BMP); 28 text of 4-byte characters (universal). On failure the routines
+   keep the kind's name ("bmpString" and so on, the four texts below) for the error report. The words these comments use
+   are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define BERDecodeDirectoryString func_007181B8
@@ -32,9 +34,11 @@ typedef struct DerStringIn {
     void *data;
 } DerStringIn;
 
-/* Reads a packed name text. Names in certificates can be stored in several text kinds (plain, printable, 2-byte or
-   4-byte characters); this gives the kind, the number of characters and the bytes. Out: 0; 2184 for a kind that is
-   not allowed or a length that does not fit the character size.
+/* Reads a packed name text: gives its kind number, its count of characters and where its bytes are. Out: 0; or 2184,
+   the bad-name-text error, for a kind that is not one of the four, or a 4-byte or 2-byte text whose length is not a
+   whole number of characters (the kind's name is then kept for the error report).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeDirectoryString
@@ -49,6 +53,8 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
     tag = item->tag;
     out->tag = tag;
 
+    /* 19 and 20 (1-byte characters): one character a byte. 28 (4-byte) and 30 (2-byte): the length must divide
+       evenly. */
     switch (tag) {
     case 19:
         out->count = item->len;
@@ -81,6 +87,7 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
         break;
     }
 
+    /* Keep a copy of the kind's name for the error report. */
     if (def != 0) {
         unsigned int len = T_strlen(def);
         char *buf = T_malloc(len + 1);
@@ -92,8 +99,11 @@ int BERDecodeDirectoryString(BER_ELEMENT *item, DerStringIn *out)
     return status;
 }
 
-/* Packs a name text of one of the allowed kinds; the length in bytes is the character count times 1, 2 or 4. Nothing
-   is written when no text is given. Out: 0, or an error.
+/* Packs a name text of the kind number the packing template expects: its length in bytes is the character count times 4
+   (kind 28), 2 (kind 30) or 1 (the others). Nothing is written when no text is given or it is of another kind. When the
+   write fails, it keeps the kind's name for the error report. Out: 0, or the packer's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeDirectoryString

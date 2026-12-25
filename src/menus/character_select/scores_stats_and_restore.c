@@ -638,12 +638,12 @@ void Results_AddToSystemSave(u8 file) {
         if (file == 0 && get_session_mode_byte() == 1) {
             set_session_time_clamped(g->playFrames);
         }
-        /* One more clear for the character. */
+        /* One more clear for the character: on row 8 when the player's unkBB4 is set, else on the row of the
+           character played (unkB98). */
         if (gPlayers[gGame.playerNo].unkBB4 != 0) {
             r->count[8][gGame.difficulty % 4]++;
             r->count[8][gGame.difficulty % 4] = FROM_0_TO(r->count[8][gGame.difficulty % 4], 9999);
         } else {
-            /* Not cleared. */
             r->count[gPlayers[gGame.playerNo].unkB98][gGame.difficulty % 4]++;
             r->count[gPlayers[gGame.playerNo].unkB98][gGame.difficulty % 4] =
                 FROM_0_TO(r->count[gPlayers[gGame.playerNo].unkB98][gGame.difficulty % 4], 9999);
@@ -1572,7 +1572,8 @@ void SuspendedGame_Restore(void) {
     copy_entire_room_entity_registry_state(&gSuspendedGame.enemy[256], 1);
     MapData_LoadSnapshot(gSuspendedGame.unk6548);
     g = &gSuspendedGame;
-    /* Each room's variants, then its timers (a timer at 500 or above is spent). */
+    /* Each room's variants, then its timers: a timer marked when saved (at 500 or below, see capture_game_state) comes
+       back as 500; the others keep the value the room loaded with. */
     for (i = 0; i < 128; i++) {
         for (j = 0; j < 4; j++) {
             if (g->unkF7A[i][j] != -1) {

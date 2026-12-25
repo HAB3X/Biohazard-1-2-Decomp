@@ -19,18 +19,19 @@
 
 /* Tells whether a character carries at least one item of a given sort.
 
-   When it runs: the talk and event conditions use it (conditions.c).
+   When it runs: the talk and event conditions use it (conditions.c), so a line of talk or an event can depend on what
+   the character carries.
    In: o, the character; sel, the sort, 0 to 7. Out: 1 when it does; 0 when not. It looks through the character's four
-   pockets and, for Yoko (who has a backpack), her 32 extra places as well. The sorts, by the item's flags in the item
-   table:
-        0  flag 1
-        1  any of flags 0xC02
-        2  flag 4, and any of the low four bits of its "becomes" number set (becomes & 0xF)
-        3  flag 4, and the 0x10 part of "becomes" set
-        4  flag 4, and none of those five parts set (becomes & 0x1F is 0)
+   pockets and, for Yoko (who has a backpack), her 32 extra places as well. Each sort is a test of the on/off marks
+   ("flags") of the item's row in the item table, and of its "becomes" number (the item it turns into):
+        0  mark 1 on
+        1  any of the marks 2, 0x400 and 0x800 on (0xC02)
+        2  mark 4 on, and "becomes" has any of its four lowest marks on (becomes & 0xF)
+        3  mark 4 on, and "becomes" has its mark 0x10 on
+        4  mark 4 on, and none of those five marks of "becomes" on (becomes & 0x1F is 0)
         5  anything at all in the first extra place
-        6  any of flags 0x208
-        7  flag 0x10
+        6  any of the marks 8 and 0x200 on (0x208)
+        7  mark 0x10 on
    Which kinds of item (herbs, keys, weapons...) each flag stands for is not checked yet.
    Name: worked out from what it does.
 

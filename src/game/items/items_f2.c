@@ -28,15 +28,20 @@ void Actor_EnterStepB8(DrawObjFull*);
 
 /* Works out the damage a character's attack does to an enemy.
 
-   In: a, the enemy; b, the attacker; rec, the attack's record (byte 0x13 is the weapon's number); mult, a multiplier.
-   Out: the damage; and in *out, how hard the enemy reacts (0 to 2).
-        weapon numbers 0xC8 and up: the attack's own damage, times the attacker's damage scale
-        weapon numbers 0x90 to 0xC7: no damage
-        any other: the weapon's power (table D_00740E90) times a percentage from the enemy type's table, which has
-        three columns by distance (under 140 game units, under 600, further), times the attacker's damage scale and mult
-   A mult over 1 makes the reaction one step harder. The enemy also keeps the highest value any weapon that hit it has
-   in the table D_0074C710 (at 0xC52).
-   Runs when a character's attack hits an enemy; no C function calls it yet (its callers are still assembly).
+   In: a, the enemy; b, the attacker; rec, the attack's record (its 20th byte, 0x13, is the weapon number); mult, a
+   multiplier. Out: the damage; and, through out, how hard the enemy reacts (0 to 2).
+   The damage, by weapon number:
+   - 200 and up (0xC8): attacks that carry their own damage in their record; that damage times the attacker's
+     damage scale;
+   - 144 to 199 (0x90 to 0xC7): no damage;
+   - below 144: the weapon's power (File 2's weapon power table, D_00740E90) times a percentage from the enemy type's
+     table, which has three columns by distance (under 140 game units, under 600, further), times the attacker's
+     damage scale and mult.
+   A mult over 1 makes the reaction one step harder. The enemy also keeps, in its record at byte 0xC52, the highest
+   number any weapon that hit it has in a second table by weapon number (D_0074C710; what that number stands for is not
+   known yet).
+   Runs when a character's attack hits an enemy; it is called only from File 2 code not yet turned into C
+   (Hit_AddDamage).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -89,8 +94,8 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
         }
     }
     if (FIELD(a, s16, 0xC52) < D_0074C710[rec[0x13]]) {
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: stored through an
-           integer address; FIELD(a, s16, 0xC52) gives 2 other words. */
+        /* Code note: kept this way to rebuild the original exactly: the store goes through the enemy's address worked
+           out as a plain number; the usual field form gives two different machine words. */
         *(s16 *)((s32)a + 0xC52) = D_0074C710[rec[0x13]];
     }
     return r;
@@ -146,10 +151,16 @@ s16 Attack_CalcPlainDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
 }
 #ifdef NON_MATCHING /* registers: the original masks the id into a2 and keeps a1 for the call; 14 words off */
 
-/* Handles picking up one of a few special items, by the item's kind. Returns 1 when the kind was one of them.
+/* Starts the character's step for using one of a few special items, by the item: the coin (0x193) starts step 0xB6
+   (two animations one after the other, Actor_EnterStepB6); the time bomb (0xA0) and the three scenario items that are
+   put down (0x3201, 0x2B02, 0x2CF4) start step 0xB8 (Actor_EnterStepB8). For the time bomb, when the character is run
+   by this machine, it first also sets one byte of the game's memory (at 0x38AE15) to 1 and adds one to a count (at
+   0x38ADE4); what those two record is not known yet. Returns 1 when the item was one of them, 0 for any other.
 
-   Not matched yet (see the note above).
-   Runs when a reaction step starts (Reaction2A_EnterStep41).
+   Not finished: this C does not rebuild the original yet, so the build uses the original's machine code (the
+   original keeps the item number in a different working place; 14 machine words differ).
+   Runs when a character uses an item from File 2's item screen (Item_UsePickedSlot, File 2's "use" action, not turned
+   into C yet).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -177,8 +188,9 @@ s32 func_0061FFC0(ActorD *a, s32 id) {
 
 /* Reads a value off a curve made of points (value, time), joined by straight lines.
 
-   In: k, the points; t, the time; n, how many points; end, a flag to set. Out: the value at time t. Before the first
-   point: the first value. Past the last point: the last value, and *end is set to 1.
+   In: k, the points; t, the time, in the curve's own frame count; n, how many points; end, the caller's "finished"
+   mark. Out: the value at time t. Before the first point: the first value. Past the last point: the last value, and
+   the caller's "finished" mark is set to 1.
    Used by curve-driven motions (Curve_SetOwnerMatrixF2, evaluate_curve_matrix).
    Name: worked out from what it does.
 

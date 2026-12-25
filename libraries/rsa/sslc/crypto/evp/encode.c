@@ -2,6 +2,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > encode.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (encode.c).
    Base64 contexts: freeing, starting an encoder or decoder, and encoding by lines of 64 characters.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
+     base-64 writes any 3 bytes as 4 letters or digits.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/encode.c */
@@ -65,7 +73,9 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/evp/evp_2.h"
 
-/* Frees a base-64 working record.
+/* Frees a base-64 working record (the record that holds a part-done base-64 job between calls).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_ENCODE_CTX_free
@@ -76,7 +86,11 @@ void EVP_ENCODE_CTX_free(ctx) EVP_ENCODE_CTX *ctx;
     R_free(ctx);
 }
 
-/* Starts turning bytes into base-64 text: 48 bytes to each 64-character line.
+/* Starts turning bytes into base-64 text (plain letters and digits, 3 bytes to 4 characters): 48 bytes to each
+   64-character line.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeInit
@@ -87,7 +101,11 @@ void EVP_EncodeInit(ctx) EVP_ENCODE_CTX *ctx;
     ctx->line_num = 0;
 }
 
-/* Feeds bytes into the base-64 writer; whole lines come out, and the rest waits for more.
+/* Feeds `inl` bytes into the base-64 writer: every full 48 bytes come out at once as a 64-character line and a line
+   end, and the rest waits in the record for more. `outl` gets the number of characters written.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_EncodeUpdate
@@ -137,7 +155,11 @@ int inl;
     *outl = total;
 }
 
-/* Starts turning base-64 text back into bytes.
+/* Starts turning base-64 text back into bytes: empties the record and sets its length value to 30, as SSLeay's code
+   does.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/encode.c EVP_DecodeInit

@@ -18,8 +18,10 @@
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start; 1 pick a turn, running on into 2; 2 fly.
+   Name: worked out from what it does.
 
-   How the games differ: File 2 looks for a wall only when the bee's unk5 is 0.
+   How the games differ: File 2 looks for a wall only when the bee's unk5 (a byte from its enemy set, not known yet) is
+   0.
 
    Games: Both games.
    Versions: Japanese. */
@@ -100,6 +102,7 @@ void GiantBee_WanderInAir(Thing *t) {
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start the fall; 1 until frame 18; 2 drop; 3 land; 4 die; 5 fall with no floor.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_DieInAir(Thing *t) {
@@ -204,6 +207,7 @@ void GiantBee_DieInAir(Thing *t) {
    3, step 0. A kill marks its enemy set dead and starts the set's timer at step 2 (respawn 1) or step 0.
 
    When the game runs it: from the bee's update when a hit is waiting. In: t, the bee. Out: always 1.
+   Name: worked out from what it does.
 
    How the games differ: File 1 stops after a hit while hurt; File 2 goes on to mark a kill there too.
 
@@ -224,10 +228,10 @@ s32 GiantBee_TakeHit(Thing *t) {
     }
     gHitEffects[t->hitKind](t, 6); /* the hit's effect, for enemy type 6 */
     if (t->damage > 0) {
-        Player_ClearFrameCounterD2C((DrawObjFull *)attacker);
+        Player_ClearFrameCounterD2C((DrawObjFull *)attacker); /* resets a counter of the attacker's (not known yet) */
     }
     /* res: 1 killed, else 0 (reaching the knock-down limit, 2, counts as 0 here). */
-    res = (s8)Enemy_ApplyHitDamage(t, attacker, 100);
+    res = (s8)Enemy_ApplyHitDamage(t, attacker, 100); /* knock-down limit 100 */
     if (res == 2) {
         res = 0;
     }

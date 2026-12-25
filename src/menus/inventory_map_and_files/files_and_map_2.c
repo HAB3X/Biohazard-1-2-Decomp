@@ -86,9 +86,10 @@ void draw_special_item_list_page(void);
 void draw_file_reader_page(void);
 void draw_menu_border(void);
 
-/* Marks the menu page as shown (v 1, when its draw hook is set up) or gone (0, when the menu closes) in
-   gMapScreen.shown; it stays 0 when the item icon area (gImagePacketBase) was never set up. While it is 1,
-   queue_menu_background skips its sparks-only pass. Name: worked out from what it does.
+/* Marks the menu page as shown (v 1, when the page's drawing job is added to the frame) or gone (0, when the menu
+   closes); it stays 0 when the item pictures' memory was never set up. While it is 1, queue_menu_background skips
+   the pass that draws only the background's sparks (the page draws them itself). Runs when the menu opens
+   (register_menu_draw) and closes (close_status_menu, both games). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void MenuPage_SetShown(s32 v) {
@@ -106,9 +107,9 @@ s32 find_npc_floor(Npc *n) {
     return find_floor_of_room(*(u8 *)&n->room, (s32)n->pos[1]);
 }
 
-/* Answers the map's next floor after the one shown (of its 16 slots, going round past the last) that exists (not 0xFF)
-   and is not the one shown, or -1 when there is none. The map screen calls it when you change floors. Name: worked out
-   from what it does.
+/* Answers the map's next floor after the one shown (of its 16 places, going round past the last) that exists (an
+   empty place holds 255) and is not the one shown, or -1 when there is none. The map screen calls it when you change
+   floors. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 find_next_map_view(void) {
@@ -168,10 +169,11 @@ void advance_background_scroll(ItemMsgBg *o) {
     }
 }
 
-/* Builds the drawing packet for a file's icon on the files page: it copies the 128 by 128 dot picture at src into the
-   graphics chip's memory (at icon->fileTbp), then draws it 256 dots in from the left (scaled to the screen's width over
-   640) and 184 dots down (152 in File 2; halved when the screen draws half its lines). clutIndex picks the icon's
-   palette (its colour list). Answers the packet's end. Name: worked out from what it does.
+/* Builds the list of drawing commands (a packet) for a file's icon on the files page: it copies the 128 by 128 dot
+   picture at src into the graphics chip's own memory, then draws it 256 dots in from the left (scaled to the screen's
+   width over 640) and 184 dots down (152 in File 2; halved when the screen draws half its lines). clutIndex picks
+   the icon's colour list. Answers where the list ends. Runs each frame the files page shows an open file
+   (append_file_icon_sprite). Name: worked out from what it does.
 
    How the games differ: the icon sits 184 dots down in File 1 and 152 in File 2.
 
@@ -249,8 +251,9 @@ u32 *build_file_icon_packet(MapState *icon, u32 *p, u32 src, s32 clutIndex) {
 }
 
 #ifdef VERSION_F1
-/* Writes the 4-word header of a block of n quadwords (16-byte pieces) for the graphics chip: a "copy n" tag for the DMA
-   (the chip's copier) and a "pass straight to the chip" (DIRECT) command. The menu's sprite packets start with it.
+/* Writes the 16-byte heading of a block of n 16-byte pieces for the graphics chip: an order to the console's copier
+   (DMA: it moves data without the main processor) to copy n pieces, and an order to pass them straight to the chip.
+   The menu's lists of drawing commands start with it (append_background_sprite).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -263,8 +266,9 @@ void write_dma_tag(u32 *p, u32 n) {
 #endif
 
 /* Keeps the menu's backdrop tinted for your virus level (0 to 3): it sets the tint's steps (4, 16, 24 or 32) and
-   recolours the backdrop only when the steps changed. Runs each frame while the virus meter is up. Name: worked out
-   from what it does.
+   recolours the backdrop (colours 1 to 15 of its second colour list) only when the steps changed. Runs each frame
+   while the virus meter is up, and each frame the item and file pages are open (gameplay_ui_update_dispatch). Name:
+   worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void update_files_background_tint(void) {
@@ -346,8 +350,9 @@ void reset_files_background_tint(void) {
 }
 
 /* Loads the scenario's door file (door%03d.dat, numbered by gOptions.scenario) into gOptions.door when a scenario
-   starts, and turns the file's offsets (places counted from its start) into addresses. Nothing happens when no door
-   area was set up. Name: worked out from what it does.
+   starts (Scenario_LoadAllResources). The file's first number is a place counted from byte 16, where the records
+   start; it is turned into a place in memory. Nothing happens when no door area was set up. Name: worked out from
+   what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void load_door_records(void) {
@@ -371,8 +376,8 @@ void load_door_records(void) {
         sprintf(name, D_0070DAA8, gOptions.scenario);
         size = read_room_file(name, gMapData.buf);
     }
-    /* The file starts with two words (the first an offset from byte 0x10, where the records start). The 128 bytes
-       after the file's end are cleared. */
+    /* The file starts with two 4-byte numbers (the first a place counted from byte 16, where the records start). The
+       128 bytes after the file's end are cleared. */
     d->size = size;
     buf = d->buf;
     d->unk4 = ((u8 **)buf)[0];
@@ -383,8 +388,10 @@ void load_door_records(void) {
     memset(d->end, 0, 0x80);
 }
 
-/* Clears three bytes of the menu's state (gMenu.ui.step and the two after it) and three halfwords (from unk3044). When
-   reset is 0 it first sets gUiScreen's byte 0x303B to 2 if it was 3, else to 0. Name: worked out from what it does.
+/* Puts the item screen's page back at its start: clears the menu's step and the two counters after it, and three of
+   the item screen's numbers (from unk3044, not named yet). When reset is 0 it first sets one more mark of the item
+   screen (byte 0x303B, not named yet) to 2 if it was 3, else to 0. Runs when the menu opens a page (func_006AE420,
+   the menu's opener, not named yet). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void reset_item_screen_marks(s32 reset) {
@@ -405,7 +412,8 @@ void reset_item_screen_marks(s32 reset) {
     }
 }
 
-/* Opens the menu through its opener (func_006AE420) in mode 3 for your player, with a in the upper half. It runs when
+/* Opens the menu on its files page for your player (through the menu's opener, func_006AE420, in mode 3), with a
+   (the file's number, as a guess) passed along in the upper half of the opener's input. It runs when
    you take the first choice of a pick-up question (item_use_prompt.c), just before a is marked done. Name: worked out
    from what it does (a guess: a is the file's number).
    Games: Both games.
@@ -430,8 +438,9 @@ void reset_item_screen_state(void) {
     request_bank_zero_sound_event_two();
 }
 
-/* Draws the icon of the first extra storage cell (at D_0023B218, D_0023B21A) when o is your character and no choice is
-   being made. Name: worked out from what it does.
+/* Draws the icon of the first extra storage cell (the spare place for an item beside the inventory) at its place on
+   screen, when o is your character and no choice is being made. Runs when the item screen draws (from its
+   drawing code that is not matched yet). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_local_extra_storage_icon(DrawObjFull *o) {
@@ -440,9 +449,9 @@ void draw_local_extra_storage_icon(DrawObjFull *o) {
     }
 }
 
-/* Answers 1 when four of the item page's state bytes hold 1, 1, 1 and 0x10 (D_00720BE1, D_00720BE2, D_00389744 and
-   D_00720BE5; what each is not known yet), else 0. File 2's "Obtained" line is not shown then. Name: worked out from
-   what it does.
+/* Answers 1 when four of the item page's state bytes hold 1, 1, 1 and 16 (what each is not known yet), else 0. File
+   2's "Obtained" line is not shown then. The item screen's code asks (func_006B4C70, not named yet). Name: worked out
+   from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 is_item_page_ready(void) {
@@ -460,7 +469,8 @@ s32 is_item_page_ready(void) {
 
 /* Answers 1 for these items: pesticide spray, flame spray, firebomb, the coloured bottles (File 2 also the empty
    bottle), recovery medicine, hemostat, antidote, large recovery medicine, antivirus, large antivirus, wrench, vinyl
-   tape and junk parts; else 0. Name: worked out from what it does (a guess: these are items with a count).
+   tape and junk parts; else 0. The item screen's code asks (func_006B4C70, not named yet). Name: worked out from what
+   it does (a guess: these are items with a count).
 
    How the games differ: File 2 also answers 1 for the empty bottle (0x9B).
 
@@ -485,9 +495,9 @@ s32 is_countable_item(s32 id) {
     return id == 0x1C;
 }
 
-/* Draws the item page's short message (20-dot letters, at 154, 370) while its time lasts, and takes one frame off the
-   time; when it runs out the message is cleared. Runs each frame the item page draws. Name: worked out from what it
-   does.
+/* Draws the item page's short message (20-dot letters, at 154 across, 370 down) while its time lasts. Each frame takes
+   one off the time (30 a second); when it runs out the message text is cleared. Runs each frame the item page draws
+   (draw_inventory_screen, both games). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_item_message(void) {
@@ -506,8 +516,9 @@ void draw_item_message(void) {
     }
 }
 
-/* Draws the menu's sprite table (D_006FF560: pictures and plain boxes) for page 5, then turns depth writing (the record
-   of what is in front) back on and sets the usual see-through blend. Name: worked out from what it does.
+/* Draws the menu's table of pieces (pictures and plain boxes) for page 5 of the menu, then turns depth writing (the
+   record of what is in front) back on and sets the usual see-through blend. What page 5 shows is not known yet. Runs
+   each frame File 2's menu shows page 5 (draw_menu_page). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_menu_page_five(void) {
@@ -518,13 +529,14 @@ void draw_menu_page_five(void) {
     set_blend_mode(4, 5);
 }
 
-/* draw_item_file_pages: draws whichever page of the in-game menu is showing.
+/* Draws whichever page of the in-game menu is showing.
 
    What the player sees: the menu opened during play has three pages, turned with the shoulder buttons: the items
    carried, the special items found, and the files (documents) found. This draws the one showing, then the frame
    around it.
-   When the game runs it: once a frame while the menu is open on these pages.
-   In: nothing. D_00723F9E is gMenu.page under its older name: 0, 1 or 2. Out: nothing.
+   When the game runs it: once a frame while the menu is open on these pages (draw_menu_page, both games).
+   In: nothing (it reads which page is showing: 0, 1 or 2). Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -547,8 +559,9 @@ void draw_item_file_pages(void) {
     set_blend_mode(4, 5);
 }
 
-/* Takes the menu page's draw hook (draw_menu_page) off the frame's draw list when it is on, so the page stops being
-   drawn; the menu calls it when it closes. Name: worked out from what it does.
+/* Takes the menu page's drawing job (draw_menu_page) off the frame's list of drawing jobs when it is on, so the page
+   stops being drawn; the menu calls it when it closes (close_status_menu, both games). Name: worked out from what it
+   does.
    Games: Both games.
    Versions: Japanese. */
 void unregister_menu_draw(void) {

@@ -23,6 +23,8 @@ typedef struct {
    number (a number past the last group counts as the last group, 9), then the item's record within the group, then
    its name. The name is stored scrambled (every 0 in its bytes turned to 1 and every 1 to 0) and is unscrambled
    into gItemLabel. Out: the name; 0 when the file is not loaded or has no such item.
+   Runs when the lobby writes a line of the player's play records that names an item (Result_FormatRecordLines, in
+   the game session code, calls it by its address).
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
@@ -30,7 +32,7 @@ typedef struct {
 char *lookup_item_label(u16 id) {
     s32 last;
     s32 item; /* the item's number, as a whole number of its own
-                 match: kept as an int (a u16 here would take another of the processor's working places) */
+                 Code note: kept as an int, as in the original */
     s32 i;
     s32 group;
     u8 *base;

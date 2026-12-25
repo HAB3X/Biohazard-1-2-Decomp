@@ -18,6 +18,8 @@
    match: the first of the four numbers is kept in a 16-bit variable; a 32-bit one gives the other numbers other
    registers (the processor's working places).
 
+   The game uses it when it looks up a server (an address typed as numbers needs no look-up) and when it fills in
+   the network settings screens.
    Games: Both games.
    Versions: Japanese. */
 u32 parse_ipv4_string(char *s) {

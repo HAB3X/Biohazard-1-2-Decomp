@@ -4,7 +4,15 @@
    BN_mod_inverse: the inverse of a modulo n by the extended Euclidean algorithm, using six of the context's scratch
    numbers; returns 0 when a and n are not coprime.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA3E40.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
+     first.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef struct bignum_st {
@@ -40,7 +48,14 @@ extern int BN_set_word(BIGNUM *a, unsigned long w);
 extern void BN_free(BIGNUM *a);
 
 /* Finds the number that, multiplied by `a`, leaves remainder 1 when divided by `n` (the "inverse" that key sums
-   need). Out: the number, or nothing when there is none.
+   need), into `in` or a new number. It borrows six scratch numbers from the pool `ctx` and runs Euclid's way of
+   dividing again and again: each round divides the last two remainders, swaps them along, and keeps a running
+   multiplier whose sign flips every round; at the end a negative multiplier is turned positive by taking it from
+   `n`. When the last remainder is not 1, `a` and `n` share a factor and there is no inverse. Out: the number, or
+   nothing when there is none or memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA3E40.c func_00BA3E40

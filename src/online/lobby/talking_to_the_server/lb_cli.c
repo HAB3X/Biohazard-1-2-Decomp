@@ -15,10 +15,10 @@
 #include "lb_cli_decls.h"
 
 
-/* Answers the number of the place the player chose at one level of the lobby: level 0 the plaza, 1 the lobby, 2 the
-   room (bytes 0, 4 and 8 of ClassInfo_by39). Runs when a room is opened or a match starts (ChosenRoom_Open,
-   AutoRoom_StartMatch).
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Gives back the number of the place the player chose at one level of the lobby: level 0 the plaza, 1 the lobby, 2 the
+   room (bytes 0, 4 and 8 of the chosen-place notes, ClassInfo_by39). Runs when a room is opened or a game starts or
+   ends (ChosenRoom_Open, AutoRoom_StartMatch, MatchStart_Run and others).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005C09B0
@@ -40,12 +40,12 @@ s32 cnLbc_CheckInFloorOrder(s32 level) {
 }
 
 
-/* Answers one of the three values the offline game takes back when the online play starts its game
-   (start_game_from_lobby keeps them at D_002F88B8, D_002F88C0 and D_002F88BC). The front end's byte 9 (D_0062E239)
-   chooses how: when set, value 0 is the entry the ID at 0xC (D_0062E23C) finds in the ID table gNpcIdRecords (the table
-   File 2's character choice lists; 0 when it is not there), value 1 is the ID itself and value 2 is 0; when clear,
-   value 0 is the ID, value 1 is 0 and value 2 is byte 8 (D_0062E238). What the three values are to the offline game is
-   not known yet, so the name is a placeholder.
+/* Gives back one of three values the offline game takes when an online game starts (start_game_from_lobby keeps them
+   for it; File 2's Session_PickVariant reads value 0). A setting byte of the lobby's notes picks how. When it is set,
+   value 0 is the entry the lobby's chosen id finds in the character id table (gNpcIdRecords; that table ends at id 999,
+   "not found", which gives 0), value 1 is the id itself and value 2 is 0. When it is clear, value 0 is the id, value 1
+   is 0 and value 2 is another byte of the lobby's notes. What the three values are to the offline game is not known
+   yet, so the name is a placeholder.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -76,8 +76,9 @@ s32 get_selected_room_field(s32 field) {
     return 0;
 }
 
-/* Handles the server's news kind 0x29: reads the properties of the room it names (the room the server named last) into
-   that room's PlazaInfo entry. The lobby hands it to the client while it logs in (LobbyLogin_RunStep).
+/* Hears event 0x29, news that a room's properties changed (the room's settings word; what each part holds is not known
+   yet): reads them for the room the server named last into that room's entry of the room table (PlazaInfo, rooms
+   counted from 1, so room 1 is entry 0). The login (LobbyLogin_RunStep) sets it to hear that event.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -89,9 +90,10 @@ void CallBack_Event_RoomProperty(void) {
     cnLBS_Get_RoomProperty(room, &PlazaInfo[room - 1].prop);
 }
 
-/* Handles the server's news kind 0x1D: reads the five player counts of the room it names into that room's PlazaInfo
-   entry (info->ri[0] to ri[4]). The lobby hands it to the client while it logs in.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Hears event 0x1D, news of how full a room is: reads the room's five player counts (what each counts is not known yet)
+   for the room the server named last into that room's entry of the room table (rooms counted from 1). The login
+   (LobbyLogin_RunStep) sets it to hear that event.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005C1600
@@ -104,10 +106,10 @@ void CallBack_Event_RoomCapacity(void) {
     cnLBS_Get_RoomJoinInfo(room, &info->ri[0], &info->ri[1], &info->ri[2], &info->ri[3], &info->ri[4]);
 }
 
-/* Answers 1 when the server's top information (the news the lobby shows at its start) is shown to this player, else 0.
-   level comes with the news; it lets through players by how they entered the lobby (gLobbyEntryKind): 1 only kind 1, 2
-   kinds 1 and 3, 3 all three kinds, 0 none. Runs when the lobby is about to show the top information
-   (TopInfo_StepNotice).
+/* Gives back 1 when the server's top information (the news the lobby shows at its start) is for this player, else 0.
+   level comes with the news and picks players by how they came into the lobby (gLobbyEntryKind: set to 1 at the account
+   choice, 2 at the start of the avatar scene, 3 when a game starts from a room): level 1 lets kind 1 through, 2 kinds 1
+   and 3, 3 all three kinds, 0 none. Runs when the lobby is about to show the top information (TopInfo_StepNotice).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

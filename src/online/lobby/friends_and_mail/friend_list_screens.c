@@ -11,16 +11,20 @@
 #include "engine_maths_decls.h"
 #include "online_lobby_friends_and_mail_decls.h"
 
-/* Shows the mark beside a row (one of two pictures by the row's flag) when the list has that row, otherwise hides
-   it.
-   Runs every frame for each row of a friend or mail list.
+/* The task (the code a widget runs every frame) of a mail list row's mark. w[3] is the row. While the list has that
+   row (the row is below the list's count, D_0062EBB0) the mark is shown, as picture 0x7A (File 2 0x82) when that
+   mail's first byte is 0 and picture 0x7B (0x83) when it is not; the mail rows (D_0062EBB4) are 0x9D bytes each. The
+   fan label calls it the unread mark; which picture is which state is not yet checked on screen. Step 2 frees the
+   widget. The mail list's table of widget tasks (lobby_ptr_tables_f2.c) names it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void update_unread_marker(s8 *w) {
     switch (w[4]) {
     case 0:
+        /* First frame: go on to step 1 at once. */
         w[4]++;
+        /* fallthrough */
     case 1:
         if (D_0062EBB0[0] > w[3]) {
             w[1] = 1;
@@ -41,8 +45,11 @@ void update_unread_marker(s8 *w) {
 
 s32 find_empty_name_slot(ObSlot30 *, u8);
 
-/* Puts name and comment in a list of 50 rows: 0 if the name was there, 1 if a free row was taken, -1 if none.
-   Called when the player adds a friend (the member page, a mail's sender).
+/* Puts a player in a friend list of 50 rows. name is the player's ID (8 letters, kept in the row's name field) and
+   comment their display name (kept in the row's comment field, 16 letters): the callers pass the ID and the name.
+   Answers 0 if the ID was already there (only its display name is written again), 1 if a free row was taken (its
+   count, unk18, starts at 0), -1 if the list is full.
+   Called when the player adds a friend (the member page, a mail's sender, the friends found by a search).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -63,9 +70,10 @@ s32 FriendList_PutName(NetFriendRow *list, char *name, char *comment) {
     return isNew;
 }
 
-/* Adds one to the counter of the friend with this name unless it is at -1; returns 1 if the friend is in the list,
-   else -1.
-   Called when the player adds friends from the member page.
+/* Adds one to the count kept with the friend whose ID is name (the row's unk18; what it counts is not yet worked out,
+   and -1 there stops it counting); returns 1 if the friend is in the list, else -1.
+   Called when the player adds friends from the member page opened in a room (the room's member screen, front end
+   screen 0xE; File 2 0xC), and when found friends are merged in (FriendList_MergeFound).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -81,8 +89,9 @@ s32 FriendList_CountName(NetFriendRow *list, char *name) {
     return -1;
 }
 
-/* Returns 0 when the name is among the 50 pending names or is our own name, otherwise 1.
-   Called when the member list is filled from the chat.
+/* Returns 0 when the player ID name is already on the member page's list (D_006A7330: the up to 50 players who have
+   a line in the chat window) or is the player's own (D_0062FC0C), otherwise 1. Called for each chat line when that
+   list is filled (MemberList_FillFromChat), so each player is listed once.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -150,8 +159,11 @@ s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
     return -1;
 }
 
-/* Returns 1 when any of the 50 pending names is in state 1, else 2 when any is in state 3, else 0.
-   Called when the player adds friends from the member page.
+/* Looks through the member page's list (D_006A7330, 50 rows) at each player's state (unk18: 0 not a friend, 1
+   marked by the player to add, 2 a friend under the same name, 3 a friend under another name). Returns 1 when any is
+   marked to add, else 2 when any is a friend under another name, else 0.
+   Called when the player presses cancel on the member page (MemberPage_AddFriends): 1 asks "add them?", 2 adds
+   them at once, 0 ends the page.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -174,9 +186,10 @@ void show_friend_row();
 void draw_friend_list_heading();
 
 /* Builds the friend list screen's widgets (things drawn on the screen, each with its own small task run every frame):
-   its frame, a row picture and a name line for each friend shown (up to 7: the front work's count at 0x8D5), the two
-   caption widgets and, with friends, the menu; then the room header and the black backdrop. Runs when the friend list
-   opens. Name: worked out from what it does.
+   its frame, a row picture and a name line for each friend shown (up to 7; the page's count of players, byte 0x8D5
+   of the lobby's work), the two caption widgets and, with players listed, the menu; then the room header and the
+   black backdrop. Every widget gets 1 in its unk30 (what reads it is not yet worked out). Runs when the member page
+   opens (MemberList_FillFromChat). Name: worked out from what it does.
 
    How the games differ: the pictures are numbered 4 higher in File 2 (0x6B to 0x6E and 0x64 for File 1's 0x67 to 0x6A
    and 0x60), and the menu's work sits one byte later.
@@ -201,7 +214,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
     if (n > 7) {
         n = 7;
     }
-    /* Each friend shown: its row picture (x 40, y from D_005E9C30) and its line. */
+    /* Each friend shown: its row picture (x 40, y from the table of row heights D_005E9C30) and its line. */
     for (i = 0; i < n; i++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
@@ -256,10 +269,11 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
 }
 
 
-/* Widget task: the friend list's pulsing cursor beside the chosen row: hidden when that friend's state (unk18) is over
-   1, shown otherwise; its see-through amount follows a sine wave, a 0x400 step a frame of a 0x8000 half turn (so 32
-   frames from clear to full and back). Runs every frame while the friend list is up. Name: worked out from what it
-   does.
+/* Widget task: the member page's pulsing cursor beside the chosen row: hidden when the chosen player is already a
+   friend (state, unk18, over 1), shown otherwise; its see-through amount follows a sine wave, a 0x400 step a frame
+   of a 0x8000 half turn (so 32 frames, about a second, from clear to full and back). When the widget's unk9 is set
+   the pulse jumps to full (0x4000, a quarter turn, where the sine is 1). Runs every frame while the page is up; the
+   lobby's tables of widget tasks name it. Name: worked out from what it does.
 
    How the games differ: File 1 stops after setting up (step 0) and starts pulsing the next frame; File 2 goes straight
    on to step 1.
@@ -297,7 +311,8 @@ void animate_friend_cursor(NetWidget *w) {
         } else {
             w->drawn = 1;
         }
-        /* match: the row read through the front work, so the store of unk1 reloads it */
+        /* Code note: the row is read through the lobby's work (gNetFront) as the original does, so the rebuilt code
+           matches. */
         w->y = D_005E9C40[((NetListedView *)gNetFront)->choice];
         *(u16 *)&w->fadeSpeed += 0x400;
         *(u16 *)&w->fadeSpeed &= 0x7FFF;
@@ -312,10 +327,12 @@ void animate_friend_cursor(NetWidget *w) {
     }
 }
 
-/* Widget task: draws the friend list's captions (channel 0): the count of names shown with the page when there is one,
-   the number of friends saved (of 50), and the fixed lines after them; its second widget (channel 1) is the shine that
-   pulses over the chosen row, fading in a loop of 64 steps. Runs every frame while the friend list is up. Name: worked
-   out from what it does.
+/* Widget task: draws the member page's captions (channel 0): the count of players listed (D_0062EB05, byte 0x8D5 of
+   the lobby's work) with the page number when there is one (D_0062EB14, byte 0x8E4), the number of friends saved (of
+   50), and the fixed lines after them, each line built with a text pattern (D_005FA808, D_005FA818, D_005FA828). Its
+   second widget (channel 1) is the shine over the chosen row (D_0062EB06, byte 0x8D6), in the colour 0xFF804000,
+   fading in a loop of 64 frames (about 2 seconds). Runs every frame while the page is up. Name: worked out from what
+   it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_friend_list_heading(NetWidget *w) {
@@ -337,6 +354,7 @@ void draw_friend_list_heading(NetWidget *w) {
             w->colour = 0xFF804000;
             w->fadeSpeed = 1;
         }
+        /* fallthrough */
     case 1:
         w->x = 0x28;
         w->y = D_005E9C50[D_0062EB06[0]];
@@ -375,8 +393,9 @@ void draw_friend_list_heading(NetWidget *w) {
     }
 }
 
-/* Shows the row's picture.
-   Called when the friend list's rows are made.
+/* The task (the code a widget runs every frame) of a member page row's picture, set when spawn_friend_list_widgets
+   makes the rows. Step 0 goes straight on to step 1; step 1 keeps the picture shown, every frame while the page is
+   up; step 2 does nothing.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -386,6 +405,7 @@ void show_friend_row(u8 *o) {
     switch (k) {
     case 0:
         o[4] = k + 1;
+        /* fallthrough */
     case 1:
         o[1] = 1;
         break;

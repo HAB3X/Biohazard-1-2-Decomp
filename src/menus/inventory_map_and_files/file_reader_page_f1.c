@@ -41,8 +41,8 @@ void String_CopyInverted();
 
 /* Draws the open file's text page: the title, the page counter ("2/5"), then the page's text with its line breaks and
    colour tags (<c0> grey, <c1> green), and the arrows when there is a page before or after. Runs every frame while a
-   file is open in the menu. Pages longer than 255 bytes are not drawn. The text is 20 pixels a line in Japanese, 18 in
-   other languages. Name: worked out from what it does.
+   file is open in the menu (draw_file_reader_page). Pages longer than 255 bytes (about 127 Japanese letters) are not
+   drawn. The text is 20 dots a line in Japanese, 18 in other languages. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_file_text_page(void) {
@@ -110,7 +110,8 @@ void draw_file_text_page(void) {
         set_active_font_cursor_xy(x, y);
         draw_text_at_cursor(line);
         /* Copy the page's text out and turn it the right way (String_CopyInverted). */
-        memcpy(line, (u8 *)(start + (s32)base), len);   /* match: the offset is added first */
+        memcpy(line, (u8 *)(start + (s32)base), len);   /* match: the place in the text is added first, as the
+                                                           original. */
         line[len] = 0;
         set_font_square_size(height);
         tx = 0x80;
@@ -173,10 +174,10 @@ void draw_file_text_page(void) {
     }
 }
 
-/* Draws the file list page each frame: the frame, then the open file (its icon and text page) when one is open (menu
-   step 3), or else up to six file names from the text bank (D_0023BFB4) from the scroll place, with the selection bars
-   on the chosen row and the scroll arrows. A file shows only when its flag is set (found) or developer switch 0x5B is
-   on. Name: worked out from what it does.
+/* Draws the file list page each frame while it is up (draw_item_file_pages): the frame, then the open file (its icon
+   and text page) when one is open (menu step 3), or else up to six file names from the scenario's file texts, from
+   the scroll place, with the selection bars on the chosen row and the scroll arrows. A file shows only when it has
+   been found, or when the game's switch 0x5B (a developer setting) is on. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_file_reader_page(void) {
@@ -256,9 +257,9 @@ void draw_file_reader_page(void) {
 
 
 /* Draws the chosen player's virus percentage at the bottom right of the item screen ("12.34%"), as picture digits: the
-   whole part 14 by 24 pixels, the dot and the fraction 10 by 16. Runs every frame while the item screen is up. Not
-   drawn when the player's flag 0x1000 is set or the four number pictures (0x2600 to 0x2603) are not loaded. Name:
-   worked out from what it does.
+   whole part 14 by 24 dots, the dot and the fraction 10 by 16. Runs every frame while the item screen is up. Not
+   drawn when the player's status mark 0x1000 (not named yet) is on, or the four number pictures (picture slots 0x2600
+   to 0x2603) are not loaded. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Inventory_DrawVirusPercent(void) {
@@ -308,7 +309,7 @@ void Inventory_DrawVirusPercent(void) {
         pw = &s.w;
         ph = &s.h;
         py = &s.y;
-        /* match: the sprite's members are written through pointers set before the loop. */
+        /* match: the picture's settings are written through pointers set before the loop, as the original. */
         /* Each digit as a picture (picture 0x26 + the digit; the dot is 0x30); after the dot they are smaller. Then the
            % sign (picture 0x31). */
         for (; i < len; i++) {
@@ -422,9 +423,8 @@ void update_file_reader_page(void) {
             /* Step 2: the player is looking through the list. repeat holds the directions pressed this frame, and
                again every so often while one is held down. */
             repeat = menu->repeat;
-            /* match: the row and the scroll are written through pointers of their own, and the list's address is
-               cast to its own type; without both, the compiler keeps the values in other registers than the game
-               does. */
+            /* match: the row and the scroll are written through pointers of their own, and the list is read as its
+               own type; without both the code comes out different from the game's. */
             if (repeat & CTRL_MENU_UP) {
                 /* Up: move the highlight up a row; on the top row, scroll the list up by one instead. Each plays
                    the cursor sound. */
@@ -511,7 +511,8 @@ void update_file_reader_page(void) {
 
 /* Draws the special item list page each frame: the frame, then either the chosen item's name and description (menu step
    3) or up to six names from the scroll place with the selection bars on the chosen row, and the scroll arrows. Without
-   developer switch 0x5B, the list holds only the items found (gWorldState.files). Name: worked out from what it does.
+   the game's switch 0x5B (a developer setting), the list holds only the items found. Runs each frame while the page is
+   up (draw_item_file_pages). Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_special_item_list_page(void) {

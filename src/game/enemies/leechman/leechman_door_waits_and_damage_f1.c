@@ -34,11 +34,12 @@ s32 Coll_DoorLockAhead(u8 *o, f32 *off, s16 ang, f32 *hit, f32 *normal);
 
 /* Action 1, step 13: the Leech Man goes to the special door and uses it.
 
-   What the player sees: in the scenario "The Hive", room 0x20, the Leech Man slides to the spot in front of the door in
-   one second while the door's own movement starts, then stays there two seconds.
+   What the player sees: in the scenario "The Hive", room 0x20 (32), the Leech Man slides to the spot in front of the
+   door in one second while the door's own movement starts, then stays there two seconds.
    When the game runs it: once a frame while the Leech Man is in action 1, step 13.
    In: o, the Leech Man. Out: nothing; afterwards it chooses its next action.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_UseSpecialDoorStep(DrawObjFull *o) {
@@ -107,6 +108,7 @@ void Leechman_UseSpecialDoorStep(DrawObjFull *o) {
         1  slide, swing; stop when the target is gone or no longer protected, or the surface is no longer there
         2  the other arm (motion 13, sound 0x4B), and back to piece 1
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_StrikeDoor(DrawObjFull *o) {
@@ -196,6 +198,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
                                                    (hurt step 1) for strength 2
       already hurt or down                         a knock-back
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Leechman_TakeHit(Thing *t) {
@@ -212,7 +215,7 @@ s32 Leechman_TakeHit(Thing *t) {
         ((Leechman *)attacker)->grabAnswer = 6;
     }
     angle = Enemy_GetPlayerAngleFromFacing(t, attacker->kind);
-    gHitEffects[t->hitKind](t, 0x1B); /* the effect for this kind of hit */
+    gHitEffects[t->hitKind](t, 0x1B); /* the effect for this kind of hit on enemy type 0x1B (27), the Leech Man */
     /* One time in three, a sound. */
     if (random_number(1) % 3 == 0) {
         request_spatial_actor_sound_bank12((DrawObjFull *)t, 6, 0);
@@ -240,7 +243,7 @@ s32 Leechman_TakeHit(Thing *t) {
     if (t->hitStrength == 0) {
         return 2;
     }
-    /* Offline, its weight goes back to the usual one for its kind. */
+    /* Offline, its weight (how hard others find it to push it aside) goes back to the usual one for its kind. */
     if (is_session_offline() == 1) {
         t->weight = Actor_GetPushWeight((DrawObjFull *)t);
     }

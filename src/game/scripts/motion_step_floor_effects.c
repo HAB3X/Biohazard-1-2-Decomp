@@ -5,10 +5,14 @@
 
 #include "motion_step_floor_effects_decls.h"
 
-/* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts
-   effect 0x81 on the floor under two bones of its model; then hands over to Enemy_RecoverFromHit unless feature 0x27 is
-   off. Alongside (act[3]), motion D_0070958E swaps its shadow from frame 104 to frame 284. Runs every frame while the
-   enemy is in this action; you see dust rise under its feet.
+/* A hit-reaction step of the room script's Thanatos (the third entry of its list of reaction steps). Its own step
+   number (act[2]) runs 255 (0xFF) or 0 to start, then 1 to 3. It starts motion 5 first when the motion now playing
+   is one particular motion (the first of a small fixed list), then motion 23 (0x17); at frame 110 of motion 23 it
+   puts a dust effect (effect 0x81) on the floor under two of his bones (joints of the model's skeleton).
+   Then it hands over to Enemy_RecoverFromHit, unless switch 0x27 of the game's feature switches says to hold. A
+   second step number (act[3]) runs beside it: while a second particular motion plays, it swaps his shadow from that
+   motion's frame 104 to its frame 284. Runs every frame while Thanatos is in this action; you see dust rise under
+   his feet.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

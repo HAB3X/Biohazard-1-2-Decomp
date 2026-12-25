@@ -56,6 +56,8 @@ extern u_char wbuf[TTY_BUFSZ];
 
 /* Sends text to the developer's debug screen. In: `buf`, `n`, the text. Out: how many characters went, or -1 when a
    send is already under way or the cable refused.
+   The C library's write (glue.c) calls it for printed debug text.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyWrite

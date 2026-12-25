@@ -81,8 +81,10 @@ void Thanatos_PickActionFromTable();
 extern u8 D_007092B0[][4];
 s8 Actor_FindPlayerBehind(Thing *t);
 
-/* Room script op 0x3E: finds the zone (kind 0x80) of the item lying in the room with key args[0] and sets its mode to 1
-   with args[1], args[2] and args[3]. Nothing happens in a room with no zones. Returns 0 (the script goes on).
+/* Room script op 0x3E: finds the pick-up spot (a zone of kind 0x80: the patch of floor where you can pick up an item)
+   of the live item with key args[0], and sets the spot's mode to 1 with the three numbers args[1], args[2] and
+   args[3]. The code that reads that mode and the numbers is not found yet, so what the player then sees is not known.
+   Nothing happens in a room with no zones. Runs when a room's script reaches the op. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -116,8 +118,9 @@ s32 script_op_set_matching_resource_triplet(u16 *args) {
     return 0;
 }
 
-/* Room script op 0x3F: as op 0x3E, with mode 2. Nothing happens in a room with no zones. Returns 0 (the script goes
-   on).
+/* Room script op 0x3F: the same as op 0x3E above, but it sets the item's pick-up spot to mode 2 (the code that reads
+   the mode is not found yet, so how mode 2 differs on screen is not known). Nothing happens in a room with no zones.
+   Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -151,7 +154,9 @@ s32 script_op_set_matching_resource_two(u16 *args) {
     return 0;
 }
 
-/* Room script op 0x44: sets flag args[0] of the flag bank (FlagBank_Set). Returns 0 (the script goes on).
+/* Room script op 0x44: sets flag args[0] of the flag bank (FlagBank_Set). The flag bank is a list of 128 on/off
+   marks the game keeps for the zones and story items that should happen only once; setting one stops that thing
+   happening again. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -160,9 +165,9 @@ s32 script_op_flag_value_adapter(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x49, an if: passes when flag args[0] of the flag bank (D_0048AE10) is set and args[1] is not 0, or is
-   clear and args[1] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on
-   from there); when it passes it returns 0.
+/* Room script op 0x49, an if: passes when flag args[0] of the flag bank (the 128 once-only marks of op 0x44) is set
+   and args[1] is not 0, or is clear and args[1] is 0. When the test fails it skips to the matching else or endif and
+   returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -185,7 +190,8 @@ s32 script_op_condition_byte_flag_bank(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x4C: shows floor args[0] of the map (Map_ShowLevel). Returns 0 (the script goes on).
+/* Room script op 0x4C: adds floor args[0] (0 to 15) to the map, as when you find a floor map (Map_ShowLevel). The map
+   screen does not open; the floor shows the next time you look at the map. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -244,7 +250,9 @@ s32 script_op_sound_with_optional_position(s32 *args) {
     return 0;
 }
 
-/* Room script op 0xA6: starts scene effect set args[0] (Room_StartEffectSet). Returns 0 (the script goes on).
+/* Room script op 0xA6: starts room effect set args[0] (Room_StartEffectSet): 0 makes the scrolling effects of
+   scenario 1's room 23, 1 the following effects of room 20 (moving pictures the room draws, such as smoke; which
+   picture each is has not been checked). Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -253,8 +261,8 @@ s32 script_op_call_scene_parameter_577ab0(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xA7: ends the effects that carry the flag (Effects_EndFlaggedEffects). Returns 0 (the script goes
-   on).
+/* Room script op 0xA7: makes every room effect marked to end (the value 0x20000 in its flags) go away
+   (Effects_EndFlaggedEffects). args[0] is passed on but not used. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -263,9 +271,10 @@ s32 script_op_call_scene_parameter_577b00(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xB7, an if: passes when bit args[1] of row args[0]'s flag word (D_0048AFB4) is set and args[2] is not
-   0, or is clear and args[2] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script
-   reads on from there); when it passes it returns 0.
+/* Room script op 0xB7, an if: each room keeps 16 marks for its switches (room args[0]'s entry in the room switch
+   table, gRoomState's third column; Switch_GetStatus answers 1 for a switch marked here). It passes when mark
+   args[1] is on and args[2] is not 0, or is off and args[2] is 0. When the test fails it skips to the matching else
+   or endif and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -294,8 +303,8 @@ s32 script_op_condition_strided_plus4(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xC0: switches on room object args[0] (a thing you can push or stand on) and rebuilds the room's
-   collision. Returns 0 (the script goes on).
+/* Room script op 0xC0: puts room object args[0] (a box or other thing you can push or stand on) back in the room and
+   rebuilds the room's walls, the shapes that stop you walking through things. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -313,7 +322,8 @@ s32 Script_DisableGrid(s8 *args) {
     return 0;
 }
 
-/* Room script op 0xC6: clears flag 0x10 of the room object with id args[0] (0 to 31). Returns 0 (the script goes on).
+/* Room script op 0xC6: unlocks the room object with id args[0] (0 to 31): it clears the value 0x10 in its flags,
+   which stops any push (Grid_ClassifyPush), so you can push it again. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -334,7 +344,9 @@ s32 script_op_clear_resource_flag10(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xC7: sets flag 0x20 of the room object with id args[0] (0 to 31). Returns 0 (the script goes on).
+/* Room script op 0xC7: adds the value 0x20 to the flags of the room object with id args[0] (0 to 31). With it set, a
+   push on the object answers 3 and the player lets go (Grid_ClassifyPush), so it cannot be pushed. Returns 0 (the
+   script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -355,8 +367,9 @@ s32 script_op_set_resource_flag20(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xF0: clears bit args[0] of the upper render mask, which picks the room parts drawn. Returns 0 (the
-   script goes on).
+/* Room script op 0xF0: turns off room switch args[0] of the four kept in the room word D_003938E8 (switches 28 to 31
+   of its 32; the jobs that slide pairs of doors use the same ones). The function name calls them the upper draw
+   mask; what each one changes on screen has not been checked. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -365,7 +378,8 @@ s32 script_op_word_adapter_5dcb60(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xF1: sets bit args[0] of the upper render mask. Returns 0 (the script goes on).
+/* Room script op 0xF1: turns on room switch args[0] of the same four as op 0xF0 above. Returns 0 (the script goes
+   on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -374,7 +388,9 @@ s32 script_op_word_adapter_5dcb90(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xF7: stores args[0] in the halfword at 0x470928. Returns 0 (the script goes on).
+/* Room script op 0xF7: sets the lock states of the room's doors to args[0] (D_00470928: two bits per door, a state of
+   0 to 3 each). Enemies read it when they reach a door, to see whether they can open it (Coll_DoorLockAhead). Returns
+   0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -383,7 +399,8 @@ s32 script_op_store_global_halfword_49f788(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x103: sets player args[0]'s form byte (0x54D) to args[1]. Returns 0 (the script goes on).
+/* Room script op 0x103: sets which of its models player args[0] uses (its form) to args[1]. Returns 0 (the script
+   goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -415,8 +432,9 @@ s32 script_op_set_actor_target_transform(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x108: gives our character flag 0x400, stops the map and the status screen opening (bits 1 and 2 of
-   D_0048C019) and closes the status screen. Returns 0 (the script goes on).
+/* Room script op 0x108: closes the game's menus before a scene: adds the value 0x400 to our character's flags (what
+   that does is not known yet), adds the values 1 and 2 to the menu lock byte (D_0048C019), so the map and the status
+   screen cannot open, and closes the status screen. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -427,7 +445,8 @@ s32 script_op_set_selected_actor_flag400(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x10B: gives player args[0] (4 is ours) flag 0x80000. Returns 0 (the script goes on).
+/* Room script op 0x10B: adds the value 0x80000 to the flags of player args[0] (4 is ours; a number above 3 after that
+   is ignored). What the flag does to the player is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -443,9 +462,9 @@ s32 script_op_set_bounded_actor_flag80000(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x159, an if: with args[0] 0 it fails when our character has status bit 0x80 (in no state to act); any
-   other args[0] always passes. When the test fails it skips to the matching else or endif and returns 2 (the script
-   reads on from there); when it passes it returns 0.
+/* Room script op 0x159, an if: with args[0] 0 it fails when our character's status has the value 0x80 (in no state to
+   act); any other args[0] always passes. When the test fails it skips to the matching else or endif and returns 2 (the
+   script reads on from there); when it passes it returns 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -462,10 +481,12 @@ s32 script_op_condition_selected_actor(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x160: sets up the enemies of type 0x33 that belong to owner args[0] and are not set up yet: health
-   args[2], radius args[3] (game units), mode args[4], value args[1]. Both the enemy set records and the enemies already
-   out get it; those out also get the radius on their first hit sphere and start action 1. Nothing happens for an owner
-   or health of 0 or less. Returns 0 (the script goes on).
+/* Room script op 0x160: arms the enemies of type 0x33 (51; which enemy this is has not been identified yet, see
+   docs/VALUES.md) that the room script gave id args[0] (the enemy's owner id) and that are not armed yet. Each gets
+   health args[2], a reach of args[3] game units, and two settings stored for its own code: args[4] and args[1] (what
+   they do is not known yet). Both the enemy set records (the room's list of enemies to place) and the enemies already
+   out get them; those out also get the reach as the size of their first hit sphere (the ball shots are tested
+   against) and start action 1. Nothing happens for an id or health of 0 or less. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -511,8 +532,9 @@ s32 Scr_ArmType33Enemies(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x162: switches the set-up type 0x33 enemies of owner args[0] on (args[1] bit 0 set) or off, in the
-   enemy set records and on those already out. Returns 0 (the script goes on).
+/* Room script op 0x162: switches the armed type 0x33 enemies (see op 0x160) with id args[0] on (args[1] odd) or off
+   (even), in the enemy set records and on those already out. What on and off change on screen is not known yet.
+   Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -548,8 +570,8 @@ s32 script_op_set_armed_type33_toggle(u8 *args) {
     return 0;
 }
 
-/* Room script op 0x171: the other glint switch of item place args[0] (ItemPlace_SetNoGlint, with args[1]). Returns 0
-   (the script goes on).
+/* Room script op 0x171: stops (args[1] 1) or lets (args[1] 0) the item at place args[0] sparkle (ItemPlace_SetNoGlint;
+   the sparkle shows an item you can pick up). Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -566,8 +588,8 @@ s32 script_op_secondary_noop_192(void) {
     return 0;
 }
 
-/* Room script op 0x193: drops what our game owns in the registry (invalidate_local_registry_ownership). Returns 0 (the
-   script goes on).
+/* Room script op 0x193: online, tells the other players' machines that we are leaving the game
+   (invalidate_local_registry_ownership), as when a player ends their game. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -577,8 +599,9 @@ s32 Script_InvalidateRegistryOwnership(u32 *args) {
 }
 
 /* Room script op 0x1A2: moves computer-controlled partner args[0] to room args[1], entry point args[2], starts it
-   afresh standing still, and sets it walking the way from there when one is known; then it enters or leaves the room. A
-   partner moved to a room other than ours is hidden. Returns 0 (the script goes on).
+   afresh standing still, and sets it walking the way from there when one is known; then it enters or leaves the room.
+   When the way on cannot be started it stops there and does not enter or leave. A partner moved to a room other than
+   ours is hidden. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -627,9 +650,10 @@ s32 script_op_warp_partner_to_room(s32 *args) {
     return 0;
 }
 
-/* Room script op 0x1A3: gives computer-controlled partner args[0] reaction args[1] and heading args[2] (0x1000 is a
-   full turn), starting it afresh. A partner in another room is hidden, and, when it is not player 0, reaction 0x25
-   starts at once. Returns 0 (the script goes on).
+/* Room script op 0x1A3: gives computer-controlled partner args[0] reaction args[1] (a short scripted move it plays)
+   and heading args[2] (0x1000 is a full turn), starting it afresh. A partner in another room is hidden, and, when it
+   is not player 0, reaction 0x25 starts at once instead of waiting until you see it (which move 0x25 is has not been
+   checked). Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -675,9 +699,10 @@ s32 script_op_set_partner_action(s32 *args) {
     return 0;
 }
 
-/* Picks the actor's target and, when found, runs Thanatos_PickActionFromTable on it; otherwise sets the stop bit and
-   runs the handler for the actor's substate. Runs every frame while the enemy is in that action; it looks 0xFA (250)
-   game units out.
+/* Action 5 (waiting) of Thanatos while the room script runs it (entry 5 of its action table D_00709210): you see it
+   stand and look about. Each frame it looks for a player within 250 game units (Enemy_PickTarget). When it finds one
+   it goes after them (Thanatos_PickActionFromTable). Otherwise it sets a mark (the value 1 in its part byte 33; what
+   the mark does is not known yet) and runs the step it is on (func_006D11C0 for steps 0 to 2).
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D1150(Thing *t) {
@@ -689,8 +714,9 @@ void func_006D1150(Thing *t) {
     D_00709240[t->act[1]](t);
 }
 
-/* Copies the target's position into the actor's route and runs the handler for its substate; without a target runs
-   Enemy_RecoverFromHit instead. Runs every frame while the enemy chases.
+/* Action 6 (chasing) of Thanatos while the room script runs it (entry 6 of its action table D_00709210): you see it
+   follow a player. Each frame it makes the player it targets the place it heads for, and runs the step it is on (one
+   of two). When it has lost its target it picks another action instead (Enemy_RecoverFromHit).
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D20F0(Thing *t) {
@@ -702,8 +728,11 @@ void func_006D20F0(Thing *t) {
     D_0023B3A0[t->act[1]](t);
 }
 
-/* Picks a new action for the 0x6D3A80 actor from the table row the dice choose, after the actor's own set-up, and arms
-   its wait. The wait is one of four from D_0023B3D0, divided by the frame step.
+/* Picks the next action of Thanatos while the room script runs it. Online, when another player's machine runs it,
+   it only waits (func_006D4380 in scripts_enemy_motion_change.c) and nothing more happens here. Otherwise it looks for
+   a player behind it, rolls one of 16 rows of its next-action table (D_007092B0: action and steps), and sets how long
+   to keep it: one of 120, 180, 180 or 300 sixtieths of a second (2 to 5 seconds) from D_0023B3D0, divided by gFrameStep
+   into frames. Enemy_RecoverFromHit calls it when a hit reaction ends.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D3A80(Thing *t) {

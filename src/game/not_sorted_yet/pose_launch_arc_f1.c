@@ -38,9 +38,13 @@ void request_spatial_actor_sound_bank12(DrawObjFull *owner, s32 a, s32 b);
 void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
 
-/* Launches a pose effect in an arc toward a stored position (step 0), then moves it along the arc until it reaches
-   the floor (step 1): there it makes a sound, creates four shots of kind 7 and ends. A shot step: Shot_Update runs
-   it every frame. Speeds are in game units a frame.
+/* The giant spider's spit in File 1 (shot kind 12, which GiantSpider_SpitStep fires): you see a blob thrown at you in
+   an arc that splashes where it lands. Runs every frame as the shot's step (Shot_Update). Step 0, on its first frame:
+   it faces the place stored in D_00476E08 (where the spit is aimed) and starts moving 15 game units a frame up and 9 a
+   frame forward; each frame after, it falls 1.4 a frame faster (D_00239D5C) and its forward speed drops by 0.01
+   (D_00239CCC) until it stops. Step 1: it moves along that arc until it reaches the floor; there it plays the spider's
+   landing sound, leaves four still shots of kind 7 (the splash: they do nothing each frame but live out their time) and
+   ends.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -64,6 +68,8 @@ void Pose_LaunchArc(PoseFx *e) {
         e->rot[1] = angle[1];
         e->rot[0] = 0;
         e->rot[2] = 0;
+        /* The throwing sound (sound 0x1B of sound table 1), and two extra parts the shot carries (numbers 0 and 1,
+           added by func_00548520, still in assembly). */
         Sound_StartFromBank((Thing *)e, 0x1B, 1);
         func_00548520(e->owner, e, 0, 0, 0);
         func_00548520(e->owner, e, 1, 0, 0);

@@ -2,6 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > x509_d2.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x509_d2.c).
    X509_STORE_load_locations: adds a certificate file and a directory to a store's lookups.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - text-armoured file (PEM), base-64: a key or certificate written as plain letters between BEGIN and END lines;
+     base-64 writes any 3 bytes as 4 letters or digits.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/x509/x509_d2.c */
@@ -69,7 +80,13 @@
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
 #ifndef NO_STDIO
 
-/* Tells a certificate store where its trusted certificates are: a file, a folder, or both. Out: 1, or 0 on failure.
+/* Tells a store of trusted certificates where its certificates are: a text-armoured file, a folder, or both. Out: 0 on
+   failure (and when neither is given, an error noted: part 11 certificates, function 226, reason 158); when only one
+   is given and it works, that look-up's answer (for a file, the number of certificates loaded, which can be more than
+   1); when both are given and neither fails outright, 1.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/x509/x509_d2.c X509_STORE_load_locations

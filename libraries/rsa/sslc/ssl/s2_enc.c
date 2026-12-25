@@ -66,6 +66,8 @@
 
 /* SSL 2: sets the two scrambling records (reading and writing) up with keys cut from the session's key material.
    Out: 1, or 0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_enc.c ssl2_enc_init
@@ -85,7 +87,7 @@ int client;
     if (!ssl_cipher_get_evp(s->session->cipher, &c, &md)) {
         ssl2_return_error(s, SSL2_PE_NO_CIPHER);
 #line 45 /* the line number is part of the binary */
-        SSLerr(124, 206);
+        SSLerr(124, 206); /* error note: ssl2_enc_init, "problems mapping cipher functions" */
         return (0);
     }
 
@@ -127,6 +129,6 @@ int client;
     s->s2->write_key = &(s->s2->key_material[(client) ? num : 0]);
     return (1);
 err:
-    SSLerr(124, 33);
+    SSLerr(124, 33); /* error note: ssl2_enc_init, "out of memory" */
     return (0);
 }

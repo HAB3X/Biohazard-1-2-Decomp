@@ -1,22 +1,26 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > asn_stream.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (asn_stream.c).
+/* NETDNAS.BIN and NETHTTP.BIN: packing to an output and unpacking from an input source, from RSA's scrambling library
+   (BSAFE). Packing (BER or DER, the standard way) writes each value as a kind number, its length, then its bytes;
+   unpacking reads them back. A packing template is a list that says which values a message holds, in what order, and
+   where each goes in the caller's list of values. An output is a record with a write routine; an input source hands
+   bytes over a piece at a time, and an input record keeps up to 32,000 bytes of them in its memory.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/asn_stream.c
-/*
- * The ASN.1 streams of BSAFE: encoding into an output stream (ASN_EncodeToStream/X), and decoding
- * from an input source through the flush stream.
- */
 #include "rcom/bsafe.h"
 #include "rcom/asn.h"
 
 
-/* The method table of the flush stream. */
+/* The routines of an input record. */
 extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
 
-/* Sets up an input that reads from a given source, with no memory taken yet.
+/* Sets up an input record that reads from the given source: notes the source, clears its memory notes (none taken yet)
+   and gives it the routines of an input record.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
@@ -26,7 +30,10 @@ void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
     ctx->vtbl = &asn_stream_asn_flush_stream_vtable;
 }
 
-/* Wipes and frees an input's memory.
+/* Wipes an input record's memory to zeros and gives it back.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void ASN_FlushStreamDestructor(AsnStream *ctx)
@@ -37,7 +44,11 @@ void ASN_FlushStreamDestructor(AsnStream *ctx)
     }
 }
 
-/* Packs values by a template and writes them to an output. Out: 0, or an error.
+/* Packs values by a packing template and writes them to an output, through a packing job made for this call and freed
+   after. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream)
@@ -58,7 +69,11 @@ int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, As
     return status;
 }
 
-/* Packs values by a template to an output, and on failure also gives the name of the item that failed.
+/* Packs values by a packing template to an output, like ASN_EncodeToStream, and on failure also gives the name of the
+   value that failed. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream, char **extraOut)
@@ -75,7 +90,11 @@ int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, A
     return status;
 }
 
-/* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
+/* Unpacks values by a packing template from an input source, fetching more bytes as it needs them, through an input
+   record made for this call and freed after. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
@@ -94,7 +113,11 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
     return status;
 }
 
-/* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
+/* Unpacks values by a packing template from an input source, like ASN_DecodeFromStream, and on failure also gives the
+   name of the value that failed. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values, char **name)
@@ -109,8 +132,12 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
     return status;
 }
 
-/* Refills an input: takes its 32,000-byte memory on first use, moves the unread bytes to the front, and asks the
-   source for more unless it has run dry. Out: 0, or an error.
+/* Refills an input record: takes its 32,000-byte memory on first use, moves the bytes not yet read to the front, and
+   asks the source for more unless the source has ended (a read that does not fill the room marks the end). Out: 0, with
+   where the bytes are and how many; the out-of-memory error; or the source's error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_FlushStreamFlush(ctx, pcur, pcount)

@@ -5,9 +5,14 @@
 
 #include "thanatos_jump_in_room_step_decls.h"
 
-/* A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 game units a
-   frame, 24 or 20 up, slowed by 4 or 3 a frame) until it lands on its floor, plays motion 0xF and puts effect 0x81
-   on its matrix, then hands over to Thanatos_ChooseNext when the motion says so. Nothing in the game points at it.
+/* Action 7, step 1: Thanatos jumps to another level of the room to reach its target.
+
+   What the player sees: it crouches (motion 0xE), leaps off at frame 36 of that motion (just over a second in),
+   flies across and lands (motion 0xF) with a burst of dust or debris (effect 0x81, at its feet), then picks what to
+   do next. In room 80 (0x50) it leaps 15 game units a frame forward and 24 up, gravity taking 4 a frame; in room 86
+   (0x56) 8 forward and 20 up, gravity 3.
+   Runs every frame it is in action 7, step 1: entry 1 of the table D_0023B290 (Thanatos_RunTargetAction) points at
+   it; func_006C0840 starts it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -17,9 +22,12 @@ void Thanatos_JumpInRoomStep(Thing *t) {
     Vec3 in;
 
     switch (t->act[2]) {
+    /* Piece 0xFF: started by its pickers: tell the other machines (event 0x40), then run on into piece 0. */
     case 0xFF:
         t->tellOthers = 0x40;
         /* fall through */
+    /* Piece 0: crouch (motion 0xE, unless it already plays the motion in D_00707EE8) and work out the leap: its
+       forward speed turned to the way it faces, its upward speed, and gravity in accel. */
     case 0:
         t->act[2] = 1;
         if (D_00707EE8[0] != (u16)t->layers[0].motion) {
@@ -53,12 +61,15 @@ void Thanatos_JumpInRoomStep(Thing *t) {
             break;
         }
         break;
+    /* Piece 1: wait for frame 36 of the crouch, when it leaves the ground. */
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 36.0f)) {
             t->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 2: rising: move by the leap each frame (walls do not stop it) while gravity slows the climb; once it
+       starts to come down, go on. */
     case 2:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->noFloor = 1; /* it is not put on the floor */
@@ -73,6 +84,8 @@ void Thanatos_JumpInRoomStep(Thing *t) {
             t->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 3: falling (now only up-and-down and forward); below its floor, stand on it and start landing
+       (motion 0xF). */
     case 3:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         t->noFloor = 1; /* it is not put on the floor */
@@ -87,10 +100,12 @@ void Thanatos_JumpInRoomStep(Thing *t) {
             Actor_ClearTrackRestartMarks(t);
         }
         break;
+    /* Piece 4: the landing's effect (number 0x81), placed where it stands; then on into piece 5. */
     case 4:
         t->act[2]++; /* on to the next piece */
         Effect_SpawnWithCounter(0x81, t->mtx, NULL, 0);
         /* fall through */
+    /* Piece 5: at the landing's 0x40 event mark (where the motion may end), choose what to do next. */
     case 5:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {

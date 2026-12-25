@@ -25,6 +25,8 @@ extern X509_EXTENSION_METHOD *find_by_nid(int nid);
 
 /* Gives the kind of data a certificate extra of a given number holds. Out: the kind, or -1 when the extra is not
    known.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by X509v3_data_type_by_OBJ.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDED58.c func_00BDED58

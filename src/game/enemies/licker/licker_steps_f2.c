@@ -193,7 +193,7 @@ void Licker_RunAttackAction(ActorD *a) {
 
 /* Action 2, step 0. Plays its close attack (motion 0x18 or 0x19, by act[3]) with the matching contact box, then
    picks the next action.
-   Where it sits: row 0 of gLickerAttackStepsF2.
+   Runs every frame it is in row 0 of gLickerAttackStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -246,7 +246,7 @@ void Licker_RunHurtAction(ActorD *a) {
 }
 
 /* Action 3, step 0. Plays a reaction motion (0x1F plus the variant in act[3]), then goes on by its health.
-   Where it sits: row 0 of gLickerHurtStepsF2.
+   Runs every frame it is in row 0 of gLickerHurtStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -288,7 +288,7 @@ void Licker_RunDownAction(ActorD *a) {
 
 /* Action 4, step 0. Puts the licker at its surface height (turned half round after the falling recoil, motion
    0x23), plays motion 0x29, then lies down: step 3 alive, step 2 dead.
-   Where it sits: row 0 of gLickerDownStepsF2.
+   Runs every frame it is in row 0 of gLickerDownStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -316,7 +316,7 @@ void Licker_FallDownStep(ActorD *a) {
 
 /* Action 4, step 3. Lies there (motion 0x2C) until its wait is over, then gets up (step 1). From act[2] 5 it lies
    there at once.
-   Where it sits: row 3 of gLickerDownStepsF2.
+   Runs every frame it is in row 3 of gLickerDownStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -349,7 +349,7 @@ void Licker_LieStep(ActorD *a) {
 }
 
 /* Action 4, step 7. Lies there (motion 0x30) until its wait is over, then gets up (step 5).
-   Where it sits: row 7 of gLickerDownStepsF2.
+   Runs every frame it is in row 7 of gLickerDownStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -383,7 +383,7 @@ void Licker_LieOtherSideStep(ActorD *a) {
 
 /* Action 4, step 8. Fades the dead licker out over one second, then marks its enemy set as hidden, tells the others
    and goes to action 5, step 1.
-   Where it sits: row 8 of gLickerDownStepsF2.
+   Runs every frame it is in row 8 of gLickerDownStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -441,7 +441,7 @@ void Licker_RunHiddenAction(ActorD *a) {
 }
 
 /* Action 5, step 0 (File 2): does nothing. File 1 uses this step to wait for the room to release the licker.
-   Where it sits: row 0 of gLickerHiddenStepsF2.
+   Runs every frame it is in row 0 of gLickerHiddenStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -449,7 +449,7 @@ void Licker_HiddenStepEmpty(ActorD *a) {
 }
 
 /* Action 5, step 1 (File 2): does nothing.
-   Where it sits: row 1 of gLickerHiddenStepsF2.
+   Runs every frame it is in row 1 of gLickerHiddenStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -457,7 +457,7 @@ void Licker_HiddenStepEmptyOne(void) {
 }
 
 /* Action 5, step 2 (File 2): does nothing.
-   Where it sits: row 2 of gLickerHiddenStepsF2.
+   Runs every frame it is in row 2 of gLickerHiddenStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -465,7 +465,7 @@ void Licker_HiddenStepEmptyTwo(void) {
 }
 
 /* Action 5, step 3 (File 2): does nothing.
-   Where it sits: row 3 of gLickerHiddenStepsF2.
+   Runs every frame it is in row 3 of gLickerHiddenStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -473,7 +473,7 @@ void Licker_HiddenStepEmptyThree(void) {
 }
 
 /* Action 5, step 5. Hides the licker and takes it out of play.
-   Where it sits: row 5 of gLickerHiddenStepsF2.
+   Runs every frame it is in row 5 of gLickerHiddenStepsF2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

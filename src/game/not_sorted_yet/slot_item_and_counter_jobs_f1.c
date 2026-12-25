@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > slot_item_and_counter_jobs_f1.c */
-/* File 1's room jobs that slide two room models by keyframes, set flags by an item count and who is here, watch a
-   room counter's alarm, and start a list of effects with a sound.
+/* File 1's Decisions, Decisions room jobs (scenario 41; its list of jobs is D_00708230): two room models slid in moves,
+   flags set by how much daylight our player carries and who is still here, a room counter watched for set marks, and a
+   list of effects started with a sound. A job is a small program a room's script starts; it runs every frame (30 a
+   second) until it ends, and the script hands it a few numbers (args[0], args[1] ...).
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -75,12 +77,15 @@ extern u32 gCharacterCount;
 #define PLAYERS ((DrawObjFull *)gPlayers)
 extern s8 D_00477968[][0x10E0]; /* gPlayers[0].character */
 
-/* Job: starts two Task_SlideModelSlotKeyframes tasks on the model slots from resource args[2] on, and raises player
-   flag args[1] while it runs. When the first moves are done it sets upper scene render mask bit args[3], when the
-   second are done it clears it, and after the third it waits and then lowers the flag and ends. Event flag args[4]
-   stops it and its tasks early. The wait is 600 or 1200 frames kept in a byte, so it is really 88 or 176. At normal
-   play that wait is 88 frames (about 3 seconds at 30 a second), and each task waits 120 frames (4 seconds) between
-   its moves. It is row 0 of the job tables D_00708230 and D_00708290; it runs every frame while the job lives.
+/* Decisions, Decisions (job 0 of its lists D_00708230 and D_00708290): slides two room models the script names (the
+   first is model args[2]; the second the one after it), each in moves by a list of positions over time
+   (Task_SlideModelSlotKeyframes, one small task per model); which models depend on the room. Each task waits 4 seconds
+   (120 frames at 30 a second) between its moves. While the job runs, player flag args[1] is set. After the first moves
+   it sets a mark the drawing code reads (render mask bit args[3]: which part of the room it shows or hides is not known
+   yet) and after the second clears it; after the third it waits, then clears the player flag and ends. The script's
+   event flag args[4] stops the models where they are and ends the job early.
+   @bug: the wait is 600 or 1200 frames, but it is kept in one byte, so it is really 88 frames (about 3 seconds) in
+   normal play and 176 at 60 a second.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -108,6 +113,7 @@ void Job_SlideModelSlotPair(Job *j) {
             }
         }
         PlayerFlag_Put(a->flag, 1, j->player);
+        /* The job's leaving step: if the room is left now, step 6 runs (it lets the mark and the flag go). */
         j->unk3 = 6;
         return;
     case 1:
@@ -167,12 +173,18 @@ void Job_SlideModelSlotPair(Job *j) {
     }
 }
 
-/* Job: counts our player's items 0x138. With player flag 0x1000 it raises player flag 0x40 for none or 0x41 for any;
-   otherwise 0x40 for one and 0x41 for two or more, and for none it raises 0x43 to 0x46 when both characters of our
-   character's pair are here and active, or 0x42 when not. Then it raises event flag 0x9E and ends. Item 0x138 is
-   ITEM_DAYLIGHT; the character pairs are 0 and 2, 1 and 4, 5 and 6, 3 and 7. It is row 16 of the job table
-   D_00708230; it runs every frame while the job lives.
+/* Decisions, Decisions (job 16 of its list, D_00708230): sets player flags by how much daylight (item 0x138,
+   ITEM_DAYLIGHT) our player carries and whether their character's partner is still here, then sets event flag 0x9E and
+   ends the same frame. The room's script then reads these flags.
+
+   When our character has mark 0x1000 (Player_ActiveWithFlag1000): flag 0x40 for no daylight, 0x41 for any. Otherwise:
+   0x40 for one, 0x41 for two or more; with none, it looks at our character's pair (Kevin and Jim, Mark and David,
+   Alyssa and Yoko, George and Cindy) and sets 0x45, 0x44, 0x46 or 0x43 when both of the pair are in the game and up
+   (not dying, dead or down: status bits 0x5E0), or 0x42 when not.
    Name: worked out from what it does.
+   match: (kept this way to rebuild the original exactly) the original reads our character through its own name for
+   gPlayers[0].character.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Job_PutFlagsByItemCountAndPair(Job *j) {
@@ -253,10 +265,11 @@ void Job_PutFlagsByItemCountAndPair(Job *j) {
     Job_Clear(j);
 }
 
-/* Job: watches room counter gRoomCounters[row][col]. Each change plays sound 0xCB; when it first drops to 0xA0 or
-   below it raises event flag 0xA0, at 0x50 or below 0xA1, and at 0 flag 0xA2 (each with sound 0xCC), after which the
-   job ends. Sounds 0xCB and 0xCC are bank 2. It is row 17 of the job table D_00708230; it runs every frame while the
-   job lives.
+/* Decisions, Decisions (job 17 of its list, D_00708230): watches one of the room's counters (gRoomCounters, row args[3]
+   and column args[4]; what it counts is set by the room's script). Each time it changes, sound 0xCB plays. The first
+   time it drops to 160 (0xA0) or below it sets event flag 0xA0, to 80 (0x50) or below 0xA1, and at 0 0xA2, each with
+   sound 0xCC; at 0 the job ends. Both sounds are in sound table 2. It also keeps the counter's first value (seen) but
+   never uses it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

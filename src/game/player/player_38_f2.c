@@ -71,7 +71,9 @@ void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
 void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
 void Enemy32_ChooseNextAction(Thing *t);
 void Actor_ChangeMotionSlow(Thing *t, f32 start, s32 motion);
-/* Answers its argument cut to 16 bits (0 to 0xFFFF): Char_ChangeVirusGauge uses it so its code rebuilds the original.
+/* Hands back the amount it is given, kept to the range 0 to 65,535 (the most the virus gauge's amount can hold). It
+   calls nothing and changes nothing in the game. Char_ChangeVirusGauge passes the virus amount through it (match:
+   kept this way to rebuild the original exactly).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -91,14 +93,19 @@ void Enemy18_SetStepTimer(ActorF2 *a);
 
 s16 IdList_IndexOf(s32 id);
 
-/* How far up or down this machine's player points the gun (aimPitch; 0x10000 is a full turn, so 0x2000 is an eighth, 45
-   degrees). Runs while the character aims; the player sees the gun tilt toward an enemy or with the up and down
-   buttons.
-   Steps: NPCs and the other players' characters are left alone; an offline computer partner in a special state aims
-   level. While the use-item button is held (or for an offline partner), the gun eases toward the aimed enemy's bone
-   unk551 (80 game units lower for an item with flag 0x1000000), at most 45 degrees up or down. Else the up and down
-   buttons set it: with `smooth`, it turns toward 45 degrees up or down (0x492 a frame) or back to level (0xAAA a
-   frame); without, it jumps there.
+/* Sets how far up or down this machine's player points the gun (aimPitch: 0x2000 is 45 degrees up, -0x2000 45 degrees
+   down; 0x10000 is a full turn). Runs every frame while the character readies or aims a weapon (Char_StepReadyWeapon,
+   Char_ItemStepReady, Char_EndItemUse, func_00557680); the player sees the gun tilt toward an enemy or with the up and
+   down buttons. In: o, the character; smooth, 1 to turn the gun gradually, 0 to set it at once. Out: nothing.
+   Steps:
+     1. NPCs and the other players' characters are left alone; an offline computer partner that is busy with its own
+        task (single_actor_special_reason_or_slot_flag) aims level.
+     2. While the use-item (fire) button is held, or for an offline partner, the gun turns gradually toward the aimed
+        enemy: from the gun hand (model bone 11; a bone is one moving part of a character's skeleton) to the part of
+        the enemy the game aims at (the bone the enemy keeps in byte unk551), 80 game units lower for an item whose
+        info has flag 0x1000000 (which items have it is not known yet). It stays within 45 degrees up or down.
+     3. Otherwise the up and down buttons set it. Gradually: toward 45 degrees up or down at about 6 degrees a frame
+        (0x492), or back to level at 15 degrees a frame (0xAAA). At once: straight to 45 degrees up, down or level.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -124,7 +131,8 @@ void Player_UpdateGunElevation(DrawObjFull *o, s32 smooth) {
     if (o->unkCDC != 0xFF) {
         t = Actor_FindByNumber(o->unkCDC);
     }
-    /* Aiming at an enemy: ease the gun toward it, from bone 11 (the gun hand, by this use) to the enemy's aim bone. */
+    /* Step 2, aiming at an enemy: turn the gun gradually toward it, from bone 11 (the gun hand) to the enemy's aim
+       bone. */
     if ((is_session_offline() == 1 && o->isNpc) || (o->ctrl.cur & CTRL_USE_ITEM)) {
         if (t != NULL && t->active != 0) {
             *(Vec3 *)from = *(Vec3 *)((FlBone **)((Slot1468 *)o->model)->blockTable)[11]->world[3];
@@ -153,7 +161,7 @@ void Player_UpdateGunElevation(DrawObjFull *o, s32 smooth) {
         }
         return;
     }
-    /* Else the up and down buttons tilt it: eased, or at once. */
+    /* Step 3: the up and down buttons tilt it, gradually or at once. */
     if (smooth) {
         switch (o->ctrl.cur & (CTRL_FORWARD | CTRL_BACK)) {
         case 1:
@@ -181,8 +189,9 @@ void Player_UpdateGunElevation(DrawObjFull *o, s32 smooth) {
     }
 }
 
-/* Turns a distance (game units) into a level from 10 up: 10 up to 100 game units, then one more for each 10 game units
-   (40 at 400). Nothing in the tree calls it by name.
+/* Turns a distance (in game units) into a number from 10 up: 10 for up to 100 game units, then one more for each 10
+   game units (40 at 400). Its one caller is File 2's Enemy_WaitForCharacterInView, so what the game uses the
+   number for is not known yet.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -194,9 +203,13 @@ s16 Distance_ToLevel(f32 d) {
     return (s16)(0x1E - (s16)((400.0f - d) / 10.0f)) + 10;
 }
 
-/* Runs the scenario's own enemy-set operation, for the five File 2 scenarios that have one (End of the Road,
-   Underbelly, Desperate Times, Flashback, Wild Things); the room's enemy sets call it. Out: what that operation
-   answers, 0 for the other scenarios.
+/* File 2's copy of EnemySet_RunScenarioOp (player_4.c holds File 1's): runs the scenario's own code for a room mark in
+   state 3 (an NPC or an enemy set, a group of monsters the room places, that the scenario moves itself). Five File 2
+   scenarios have such code: End of the Road, Underbelly, Desperate Times, Flashback and Wild Things. In: room, the
+   enemy set or NPC record; mark, its mark; a, the mark's operation; b, 0 to start the work and 1 to move it on one
+   frame. Out: what that code answers, or 0 for the other scenarios. Runs online for marks no player's machine owns,
+   from player_4.c's mark updates (EnemySetMark_InitTimers, EnemySetMark_UpdateRoute, NpcMark_InitTimers and
+   NpcMark_UpdateRoute).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -224,9 +237,11 @@ s32 EnemySet_RunScenarioOp(void *room, void *mark, u8 a, s32 b) {
     return result;
 }
 
-/* The once-a-frame update of an unidentified File 2 monster's normal action: it notes how near the players are
-   (Enemy_UpdatePlayerInterest), shows the monster in full colour on the step's first frame, runs the step (table
-   D_00249750) and tilts bone 3 one step further (Enemy_TiltBone).
+/* One frame of action 1 (its normal moves) for File 2's enemy type 35 (caprado's notes call it ivy, a plant monster;
+   not proven). It notes how near the players are and how much it wants each (Enemy_UpdatePlayerInterest), shows the
+   monster in full colour on the first frame of a step, runs the step's own function (from the monster's step list,
+   D_00249750) and bends model bone 3 (one moving part of its body) a little further down (Enemy_TiltBone), so it
+   droops while it moves. Runs every frame from the monster's action table (entry 1 of its action list).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -244,8 +259,10 @@ void Enemy_UpdateStepA(Thing *t) {
     Enemy_TiltBone(t, 0);
 }
 
-/* The same monster's other action: shows it in full colour on the step's first frame, runs the step (table D_00249758)
-   and tilts bone 3 one step back.
+/* One frame of action 2 for the same monster (enemy type 35): shows it in full colour on the first frame of a step,
+   runs the step's own function (from its second step list, D_00249758) and bends model bone 3 a little back up
+   (Enemy_TiltBone). What action 2 is in the game is not known yet. Runs every frame from the monster's action table
+   (entry 2 of its action list).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -262,8 +279,9 @@ void Enemy_UpdateStepB(Thing *t) {
     Enemy_TiltBone(t, 1);
 }
 
-/* Sets a monster's wait (timer1) when it starts an action (Enemy_SetAction): 0, or in action 4, step 0 a wait picked by
-   the game's difficulty (Enemy_RollWaitByDifficulty).
+/* Sets a monster's wait timer (timer1, in frames) when it starts a new move (Enemy_SetAction): 0, except at the start
+   of action 4 (its "dead" action), where the wait is picked by the game's difficulty (Enemy_RollWaitByDifficulty). How
+   long the wait is, and what it holds back, is in that function.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -275,9 +293,10 @@ void Enemy_InitDifficultyTimer(Thing *t) {
     }
 }
 
-/* Many File 2 monsters' steps call it (zombies, the scissortail and others): when the candidate the monster noted is a
-   player (class 0) or an enemy (class 1), the monster takes it as its target and it answers 1; else it clears byte
-   0xB36 and answers 0.
+/* Makes a monster go after the character it last noticed (the one its sight check kept, at 0xB3C), when that is a
+   player (kind 0) or another monster (kind 1): the monster takes it as its target and it answers 1. Otherwise it
+   clears the "noticed" byte (0xB36), so it stops noticing, and answers 0. Runs in the attack steps of many monsters
+   (zombies, the Gamma Hunter, the scissortail, lickers, severed arms and others) as they choose whom to attack.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -303,9 +322,12 @@ s32 Enemy_TakeCachedTarget(CacheView *o) {
     return found;
 }
 
-/* Step 4 of an unidentified File 2 monster's attack table (D_0071C450): it charges ahead (motion 0xA, sounds 0x33 and
-   0x34), its hit part off. Runs once a frame while the step lasts. When the way 450 game units ahead is blocked or it
-   passes z 4000, the hit part comes back on, player flag 0x2C is set and it goes to action 1, step 0xD.
+/* A charge of a File 2 monster not identified yet (one that charges, strikes and falls; its sounds pick Wild Things'
+   room 0xC, so it is likely one of that scenario's animals): step 4 of its attack list (D_0071C450). It runs straight
+   ahead with its charging animation (animation 0xA of its set) and two sounds (0x33 and 0x34 of its sound bank), with
+   its hitting part switched off (bit 1 of parts[33]). Each frame it checks: when something blocks the way 450 game
+   units ahead, or it is past 4000 game units along the room's depth (z), the hitting part comes back on, story flag
+   0x2C is set and it goes to action 1, step 0xD. Runs every frame while the step lasts.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -318,7 +340,7 @@ void Actor_RunDash(Thing *t) {
         t->act[2]++; /* on to the next piece */
         Actor_ChangeMotionSlow(t, 0.0f, 0xA);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        t->parts[33] &= 0xFE;
+        t->parts[33] &= 0xFE; /* its hitting part off while it runs */
         Sound_StartFromBank(t, 0x33, 1);
         Sound_StartFromBank(t, 0x34, 1);
         request_spatial_actor_sound_bank12(t, 0x33, 0);
@@ -335,9 +357,11 @@ void Actor_RunDash(Thing *t) {
     }
 }
 
-/* Step 6 of the same monster's attack table: a strike (motion 0xE, sounds 0x35 and 0x49). Runs once a frame while the
-   step lasts. When the hit lands it goes to action 1, step 0xF (before animation frame 60) or 0x10; at the animation's
-   end it goes on (Enemy32_ChooseNextAction).
+/* A strike of the same monster: step 6 of its attack list. It plays its striking animation (animation 0xE of its set)
+   with two sounds (0x35 and 0x49), its hitting part off. When its blow lands (bit 1 of parts[39]) the hitting part
+   comes back on and it goes to action 1, step 0xF if the animation was still before its 60th frame, else step 0x10.
+   When the animation ends without a hit it chooses its next move (Enemy32_ChooseNextAction). Runs every
+   frame while the step lasts.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -346,18 +370,20 @@ void Actor_RunStrike(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->parts[33] &= 0xFE;
+        t->parts[33] &= 0xFE; /* hitting part off */
         Actor_ChangeMotionSlow(t, 0.0f, 0xE);
         Sound_StartFromBank(t, 0x35, 1);
         Sound_StartFromBank(t, 0x49, 1);
-        t->parts[39] = 0;
+        t->parts[39] = 0; /* no hit landed yet */
         return;
     case 1:
+        /* the animation ended: hitting part on, choose the next move */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
             Enemy32_ChooseNextAction(t);
             return;
         }
+        /* the blow landed: hitting part on, and on to step 0xF or 0x10 by how far the animation got */
         if (t->parts[39] & 1) {
             t->parts[33] |= 1;
             if (t->layers[0].frame < 60.0f) {
@@ -370,9 +396,11 @@ void Actor_RunStrike(Thing *t) {
     }
 }
 
-/* The same monster's death: it has no health left, falls (motion 0x17) and stays down; its enemy set is marked dead.
-   Outside room 27 (unless D_0048FFF4 bit 0x100000) it sets event flag 0x34. Piece 5 starts the fall again without the
-   flag.
+/* The same monster's death: its health goes to 0, it plays its falling animation (animation 0x17 of its set) and stays
+   down, and its enemy set (the group the room placed it in) is marked dead so it does not come back. Outside room 27
+   (0x1B), and unless bit 0x100000 of the story-flag word D_0048FFF4 is set, it also sets story flag 0x34 (what that
+   flag opens is not known yet). Piece 5 starts the fall again without the flag (what sends it there is not known
+   yet). Runs every frame while the monster is dying.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -389,6 +417,7 @@ void Actor_RunCollapse(Thing *t) {
         if (t->room != 0x1B && !(D_0048FFF4[0] & 0x100000)) {
             EvFlag_PutAsOurs(0x34, 1);
         }
+        /* its lying-down shadow, and a weight of 100 (how hard it is for others to push it) */
         t->shadowDef = D_0071E3D0[0];
         t->weight = 0x64;
         gEnemySets[t->set].dead = 1;
@@ -400,17 +429,21 @@ void Actor_RunCollapse(Thing *t) {
         t->act[2] = 1;
         Actor_ChangeMotionSlow(t, 0.0f, 0x17);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
+        /* the same lying-down shadow and weight */
         t->shadowDef = D_0071E3D0[0];
         t->weight = 0x64;
         return;
     }
 }
 
-/* Changes a character's health: mode 0 takes delta off (answers 1 when it reaches 0), mode 1 adds it, never past the
-   maximum. With rule bit 8 a heal counts three quarters (mode 1, or a negative delta in mode 0). Status bit 0x10000000
-   stops damage. player_7.c calls it.
-   Code note (match): scale keeps 0.75 in its own float register; written this way so it rebuilds the original exactly.
+/* Changes a character's health: mode 0 takes delta off (a negative delta heals) and answers 1 when the health reaches
+   0; mode 1 adds delta. Health never goes past the character's maximum. When game rule bit 8 is on (one of the
+   options of the game's rules, gRuleBits; which one is not known yet) any heal counts three quarters. With status bit
+   0x10000000 mode 0 changes nothing at all, heals included (what sets that bit is not known yet). Runs when a
+   character is hurt or healed on the machine that runs it (Char_ChangeHealthIfOurs in player_7.c); the player sees the
+   health change on the status screen.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) the 0.75 is kept in its own variable.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -447,13 +480,17 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
     return 0;
 }
 
-/* Adds to (mode 0) or takes off (mode 1) this machine's player's virus gauge (it fills up to its character's maximum,
-   gVirusMax). Not for NPCs or the other players' characters. Adding is skipped while one of the three holds is on, with
-   flag 0x1000 or status 0x10000000; it sends the step messages (Virus_SendThresholdMessages), and answers 1 when the
-   gauge reaches the maximum (logging event 0x24 once). Taking off stops at 0.
-   Code note (match): the first use of the amount goes through Identity_U16 and the second through & 0xFFFF, so each
-   keeps its own mask; written this way so it rebuilds the original exactly.
+/* Adds to (mode 0) or takes off (mode 1) our player's virus gauge, the one that kills the character when it fills (up
+   to its character's maximum, gVirusMax). NPCs and the other players' characters are left alone. Runs when a hit
+   lands that carries the virus (Char_TakePendingHit); the player sees the virus percentage go up.
+   Adding: nothing happens while one of the three virus holds is on (things that stop the gauge for a while), with
+   flag 0x1000 or with status bit 0x10000000 (what those two are is not known yet). It records the percentages the
+   gauge passes (Virus_SendThresholdMessages). Once the gauge is past a set percentage (D_00239DC8) it is set to the
+   level actor_gauge_threshold gives for 100 percent. It answers 1 when the gauge is full, and the first time it fills
+   on this machine it records play-log event 0x24 (the virus full). Taking off stops at 0.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) one use of the amount goes through Identity_U16
+   and the other cuts it to 16 bits by hand.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -482,6 +519,7 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
         }
         Virus_SendThresholdMessages(o, o->virus, o->virus + Identity_U16(amount));
         o->virus = o->virus + (amount & 0xFFFF);
+        /* past the set percentage: the gauge jumps to the level for 100 percent */
         if (!(Player_GetVirusPercent() < D_00239DC8)) {
             o->virus = actor_gauge_threshold(o, 100.0f);
         }
@@ -508,14 +546,28 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
     return 0;
 }
 
-/* File 2's copy of Player_SetStickButtons (player.c holds File 1's): turns the analogue stick into the direction
-   buttons (ctrl.cur bits CTRL_FORWARD, CTRL_BACK, CTRL_LEFT, CTRL_RIGHT, CTRL_RUN), so pushing the stick works like
-   them. Runs once a frame for each player character; you see the character walk the way the stick points. The steps are
-   File 1's (see there).
-   How the games differ: File 2's stick-out status is bit 0x800000 and its free turn on a held back button is status bit
-   0x20 (not on a floor of kind 3); it reads the computer-partner flag from isNpc; it finds the nearest enemy with its
-   own search (Char_FindEnemyInView); after a camera cut it turns the kept heading (stickHeading) with the stick, and in
-   action 2, step 0x32 it leaves the heading alone.
+/* File 2's copy of Player_SetStickButtons (player.c holds File 1's): turns the analogue stick into the game's walking
+   controls (forward, back, left, right and run), so pushing the stick works like the direction buttons. Runs once a
+   frame for each player character; you see the character walk the way the stick points. In: o, the character. Out:
+   nothing (its controls for this frame are set again).
+   Steps:
+     1. During a scripted reaction (unkBD0) or while the game holds the controls (D_0048C01D), the controls are
+        cleared.
+     2. The stick barely pushed (under 16 of 255): the "stick in use" status (bit 0x800000) goes off and nothing else
+        changes, except that with the free-turn status (bit 0x20) and back held, off deep water (floor kind 3), back
+        becomes a turn to the left or right instead.
+     3. In some moves the stick is read as plain forward, back, left or right by its own angle: aiming (motion kind
+        0x80, except in step 0x32), being held by an enemy (0xB0), the sideways stance (0x27), kinds 0x1A and 0x31, and
+        Mark's kind 0x41.
+     4. Otherwise the stick's angle is turned into a direction in the room, using the camera, and compared with the
+        way the character faces. Straight ahead is forward; a little to either side is forward with a turn; behind is a
+        turn round while walking, or backing away when an enemy is within 300 game units (320 in motion kind 2) and run
+        is not held. Computer partners, and the free-turn status off deep water, always turn round.
+     5. After a camera cut the stick keeps its old direction while it stays within about 10 degrees (0x71C of the full
+        turn 0x10000) of where it was, so the character does not swing round when the view changes.
+   How the games differ: File 2 waits out deep water (floor kind 3) for the free turn; it reads the computer-partner
+   flag from isNpc; it finds the nearest enemy with its own search (Char_FindEnemyInView); after a camera cut it turns
+   the kept heading (stickHeading) with the stick, and in action 2, step 0x32 it leaves the heading alone.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -535,12 +587,14 @@ void Player_SetStickButtons(DrawObjFull *o) {
     hold = 1;
     walk = hold;
     eight = 0;
+    /* Step 1: controls held by a script */
     if (o->unkBD0 || D_0048C01D[0]) {
         memset(&o->ctrl, 0, sizeof(Ctrl));
     }
     if (is_locally_controlled_actor(o) == 1 && (D_0048BF7E[0] || func_006AC490())) {
         walk = 1;
     }
+    /* Step 2: the stick barely pushed */
     if (o->ctrl.rmag < 0x10) {
         o->keepDirection = 0;
         o->cutStick = 0;
@@ -556,6 +610,8 @@ void Player_SetStickButtons(DrawObjFull *o) {
         }
         return;
     }
+    /* Step 3: moves that read the stick by its own angle; motion kinds 0x15 and 0x16 (0x16: carrying a partner on
+       the shoulder) always walk */
     o->status |= 0x800000;
     switch (o->motionKind) {
     case 0x1A:
@@ -614,6 +670,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         o->ctrl.released = o->ctrl.prev[0] & ~o->ctrl.cur;
         return;
     }
+    /* Step 5, part 1: just after a camera cut, keep the stick's old direction */
     if (D_003AEF54[0] && !o->isNpc) {
         if (o->keepDirection) {
             o->stickHeading += (s16)((o->ctrl.rangle & 0xFFF0) - (o->cutStick & 0xFFF0));
@@ -622,6 +679,8 @@ void Player_SetStickButtons(DrawObjFull *o) {
         o->cutStick = o->ctrl.rangle;
     }
     D_003AEF54[0] = 0;
+    /* Step 4: the stick's direction in the room (by the camera), against the way the character faces; then which of
+       five slices round the character it falls in (0 straight ahead to 4 behind) */
     a = (s16)((s16)Geom_HeadingTo(gCameraPos, gCameraTarget) & 0xFFF0);
     a = a + (s16)(o->ctrl.rangle & 0xFFF0);
     d = a - o->rot[1];
@@ -641,6 +700,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
             }
         }
     }
+    /* Step 5, part 2: still within about 10 degrees of the stick's direction at the cut: keep going the same way */
     if (o->keepDirection) {
         if ((u16)(o->cutStick - o->ctrl.rangle + 0x71C) < 0xE39) {
             if (o->motionKind == 2) {
@@ -650,6 +710,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
             }
         }
     }
+    /* The slice gives the controls: forward, forward with a turn, or (behind) a turn round or a step back */
     switch (sect) {
     case 0:
         dir |= 1;
@@ -677,6 +738,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         if (o->keepDirection) {
             hold = 1;
         }
+        /* an enemy close in view: back away from it instead of turning round, unless run is held */
         r = (s32)Char_FindEnemyInView(o, 0, -0x8000, 0, o->motionKind == 2 ? 320.0f : 300.0f);
         if (r && !(o->ctrl.cur & CTRL_RUN)) {
             walk = 1;
@@ -707,10 +769,13 @@ void Player_SetStickButtons(DrawObjFull *o) {
     o->ctrl.released = o->ctrl.prev[0] & ~o->ctrl.cur;
 }
 
-/* Sets off the room's zones the character touches, at one of four places: `what` 0 at its feet (50 game units round), 1
-   in front (46 game units plus its size; 53 for kind 6), 2 the place 46 game units in front for the room's area exits
-   (dispatch_first_proxy_outside_polygon), 3 close in front (60 round). `kind` says what touch it is (passed on to
-   Zone_Trigger). The player and item steps call it.
+/* Sets off the room's trigger zones (marked areas of the room floor, such as a door or an item spot, that run their own
+   code when a character reaches them) that the character touches, at one of four places, by `what`: 0 where it
+   stands, within 50 game units around it; 1 in front, 46 game units plus its own size away (53 plus its size for touch
+   kind 6), within 50 around that point; 2 the point 46 game units in front, for the room's exit areas (which zone it
+   is in, by dispatch_first_proxy_outside_polygon); 3 just in front, its own size away, within 60 around that point.
+   `kind` says what kind of touch it is (passed on to Zone_Trigger). Runs when a character presses the action button
+   or uses an item (item_actions_4.c, player_zone_actions_f2.c).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -751,10 +816,12 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
     }
 }
 
-/* Runs once a frame after a character has moved: pushes it out of the walls (noting how far it really moved in
-   lastMove), puts it on the floor, and hides its shadow on floor kinds 2 and 3 (kind 3 is water: it sinks to 160 game
-   units under the water line). On those floors it goes half way each frame unless flag 0x80. Pos_AdjustForFloorBand has
-   the last word on where it stands. Skipped for characters outside our room (unless a message plays).
+/* Runs once a frame after a character has moved: pushes it out of the walls (noting in lastMove how far it really
+   moved), puts it on the floor, and hides its shadow on floor kinds 2 and 3 (kind 3 is deep water: the character
+   sinks to 160 game units under the water line). On those floors it sinks half the way each frame, or all of it at
+   once with flag 0x80 (what sets that flag is not known yet). Last, Pos_AdjustForFloorBand may move it once more, to
+   keep it inside the floor's height band. Skipped for characters outside our room, unless a message plays.
+   Runs once a frame for every player and NPC (not_sorted_yet_f2.c).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -774,7 +841,8 @@ void Char_SettleAfterMove(DrawObjFull *o) {
     if (gGame.msgPlaying == 0 && o->room != gOptions.room) {
         return;
     }
-    /* Push it out of the walls; unless moveFlags bit 1 is set, note how far it really moved (lastMove). */
+    /* Push it out of the walls. Unless this frame's move flags have bit 1 (walls do not stop it), note how far it
+       really moved (lastMove). */
     if (!(o->moveFlags & 1)) {
         *(Vec3 *)o->lastMove = *(Vec3 *)o->pos;
         if (o->status & 0x20) {
@@ -787,7 +855,8 @@ void Char_SettleAfterMove(DrawObjFull *o) {
     } else {
         Char_MoveCollSphere(o);
     }
-    /* Put it on the floor (moveFlags bit 2 keeps its height); in motionKind 0x14 only note the floor under bone 2. */
+    /* Put it on the floor, unless this frame's move flags have bit 2 (it keeps its height). In motion kind 0x14 (a
+       scripted motion, Char_StepScriptedMotion) only the floor under model bone 2 (its hips) is noted. */
     if (!(o->moveFlags & 2)) {
         if (o->motionKind != 0x14) {
             switch (o->floorKind) {
@@ -837,7 +906,7 @@ void Char_SettleAfterMove(DrawObjFull *o) {
         o->castsShadow = 0;
         break;
     }
-    /* The last word on where it stands. */
+    /* Last: keep it inside the floor's height band (Pos_AdjustForFloorBand). */
     if (!(o->moveFlags & 1) || ((o->moveFlags & 1) && (o->status & 0x1000000))) {
         if (!(o->moveFlags & 2)) {
             Pos_AdjustForFloorBand(o->pos, o->prevPos, &v.x);
@@ -851,9 +920,10 @@ void Char_SettleAfterMove(DrawObjFull *o) {
     }
 }
 
-/* Looks at the floor 30 game units ahead of the character (behind it when its animation moves it backwards) and 50 up:
-   answers 1 when that floor is kind 1 and within 50 game units of the character's height, else 0xFF. `out` gets the
-   place looked at. The player's steps use it.
+/* Answers 1 when the floor 30 game units ahead of the character (behind it when its animation moves it backwards),
+   looked at from 50 game units up, is of floor kind 1 (a slope, as its callers use it) and within 50 game units of
+   the character's height; else 0xFF (255, "no"). `out` gets the point looked at. Runs as a character walks, so the
+   walking steps can pick the slope animation (Char_StartWalkMotion and five steps of File 2's walking code).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -884,9 +954,11 @@ u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out) {
     return found;
 }
 
-/* Sends a File 2 monster after its target: it remembers its action and step (unkBFC, unkBFD), and runs its variant's
-   "go after" choice from table D_00720248 (unk5 picks the entry). When its interest in that target (row unkC42 of its
-   table at 0xC00) is under 250 it picks its next action instead. Many monster steps end in it.
+/* Sends a File 2 monster after its target. It keeps its current action and step (to come back to them later), then
+   checks how much it wants that target: its interest in it (a number per target, kept in the table at 0xC00 of the
+   monster; row unkC42). Under 250 it picks a new move instead
+   (Enemy_PickNextAction). Otherwise it runs the "go after" move of its own kind (from the list D_00720248; the
+   monster's byte unk5 picks the entry). Runs at the end of many of a monster's steps (player_9_f2.c).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -904,8 +976,8 @@ void hand_actor_over_to_target(ActorF2 *a) {
         a->act[2] = 0;
         a->act[3] = 0;
         slot = a->unkC42;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the array member
-           ActorAltF2.unkC00 swaps two operands. */
+        /* match: (kept this way to rebuild the original exactly) the table is reached by its place in the monster,
+           not by name, or the compiler orders the sum the other way. */
         if (((SlotRow *)((u8 *)a + 0xC00))[slot].value[a->targetIndex] < 0xFA) {
             Enemy_PickNextAction(a);
             return;
@@ -916,8 +988,10 @@ void hand_actor_over_to_target(ActorF2 *a) {
     }
 }
 
-/* Makes an effect from the resource table's entry for `id` (with its model and size reset). Out: the effect, or NULL
-   when the id is not in the table or no effect is free. player_4.c uses it.
+/* Starts an effect (a short-lived picture such as a spark or a splash) from loaded effect resource number `id`, with
+   its model and size set fresh. Out: the effect, or nothing (NULL, an empty pointer) when that resource is not loaded
+   or no effect slot is free. Its one caller,
+   instantiate_table_driven_render_effect_or_delayed_effect_spawner, starts effects listed in a table.
    Name: worked out from what it does.
 
    Games: File 2 only.

@@ -24,19 +24,22 @@ s32 FriendList_PutName(void *, char *, char *);
    player sees a yes/no question, then a message box. Always answers -1 (the mailbox goes on). Frames are 30 a second.
 
    Step map (d->step):
-     0     the sender is already listed with the same ID and name: message 5, then to step 9.
-     1, 2  ask yes or no (box 0x20, the cursor on "no"), and wait 16 frames (about half a second).
+     0     the sender is already listed with the same ID and name: message 5 (the box shown when the sender is already
+           a friend), then to step 9.
+     1, 2  ask yes or no (the yes/no question box, number 0x20, the cursor on "no"), and wait 16 frames (about half a
+           second).
      3     the player moves the cursor; confirm goes on, cancel closes the box and ends.
      4     after 8 frames: "yes" goes on; "no" ends.
-     5     after 16 frames, put the sender in a free row of the spare list (tmp_friend_data); a full list: message 0x16,
-           then to step 9.
+     5     after 16 frames, put the sender in a free row of the spare list (tmp_friend_data); a full list: message 0x16
+           (the box shown when the friend list is full), then to step 9.
      6     copy the spare list into the block saved to the card (CNFile).
      7     save it (SaveNetFile_ForLobby, one step a frame). Saved: the spare list becomes the list in use and it ends.
            Not saved: the spare list is set back from the list in use (the new friend is dropped) and step 8 follows.
-     8     message 0x15.
+     8     message 0x15 (the box shown when the save failed).
      9     after the message's 136 frames (about 4.5 seconds), close it.
      10    after 16 more frames, end.
-   Each end sets d->state 2 (done); the ends after step 6 also set w->unk45A (what that marks is not known yet).
+   Each end sets d->state 2 (done); the ends after step 6 also set the work's byte unk45A to 1 (what reads it is not
+   yet worked out).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -146,7 +149,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 8:
-        /* The save failed: show message 0x15. */
+        /* The save failed: show message 0x15 (the save-failed box). */
         d->step++;
         d->timer = 0x88;
         create_predefined_modal_text_callback(0x15);

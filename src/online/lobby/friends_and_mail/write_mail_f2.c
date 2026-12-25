@@ -92,8 +92,9 @@ s32 WriteMail_Step(u8 *w, s32 unk) {
 #pragma pop
 
 /* The write mail menu: rows 0 to 2 are the recipients, 3 the text, 4 send (refused with the error sound when there is
-   no recipient); cancel leaves (answer 1). Button 0x200 on a filled recipient asks whether to remove it. Runs every
-   frame while the menu is up. Out: 1 when the player leaves, else 0. Name: worked out from what it does.
+   no recipient); cancel leaves (answer 1). Button 0x200 (not yet tied to a named button) on a filled recipient asks
+   whether to remove it. Confirm is CTRL_CONFIRM (0x20) and cancel CTRL_MENU_CANCEL (0x10). Runs every frame while the
+   menu is up. Out: 1 when the player leaves, else 0. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 WriteMail_StepMenu(NetF2Work *w, NetF2Dialog *d) {
@@ -147,7 +148,7 @@ s32 WriteMail_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* Types the mail's text on the software keyboard (up to 0x60 letters), placed at x 76, y 280 (screen dots): step 0
+/* Types the mail's text on the software keyboard (up to 0x60, 96, letters), placed at x 76, y 280 (screen dots): step 0
    opens it, step 1 follows it until the player finishes or cancels, then goes back to the menu. Always answers 0. Name:
    worked out from what it does.
    Runs every frame while the player types the mail.
@@ -222,7 +223,8 @@ void WriteMail_TakeSendAnswer(NetResult res) {
     }
 }
 
-/* Builds the write mail screen's widgets from table kind of D_0024AB08 (each with its picture, task and place), then
+/* Builds the write mail screen's widgets from table kind of the screen's table of parts D_0024AB08 (each with its
+   picture, task and place), then
    the room header and the black backdrop. Name: worked out from what it does.
    Runs when the write mail screen opens or a recipient is filled.
    Games: File 2 only.
@@ -325,7 +327,8 @@ s32 Recipient_Pick(NetF2Work *w, NetF2Target *to) {
 #pragma pop
 
 /* Picks the recipient from the friend list: step 0 builds the list, step 1 runs the picker. Out: 1 when the picker is
-   done, else 0. Name: worked out from what it does.
+   done, else 0. Runs every frame while the player picks a recipient from the friend list (Recipient_Pick). Name:
+   worked out from what it does.
 
    @bug: r is not set when the step is neither 0 nor 1.
 
@@ -390,8 +393,9 @@ s32 MsgTarget_OpenKeyboard(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     return 0;
 }
 
-/* Takes the friend or mail sender chosen (w->edit) as the first recipient and opens write mail (or the user search when
-   dlg->unkE is not 0); the other two recipients are cleared. Always answers -1. Name: worked out from what it does.
+/* Takes the friend or mail sender chosen (w->edit) as the first recipient and opens write mail when the friends page's
+   menu cursor (dlg->unkE) is on its first entry, or the user search when it is on the second; the other two
+   recipients are cleared. Always answers -1. Name: worked out from what it does.
    Runs when the player chooses "write mail" on a friend or a mail's sender (FriendPage_Run).
    Games: File 2 only.
    Versions: Japanese. */

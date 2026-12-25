@@ -14,6 +14,8 @@
 extern int _sceSifInitCheck;
 
 /* Shuts down the request link to the second processor, and the message link under it.
+   sceSifRebootIop calls it once at start-up, just before the second processor restarts.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifExitRpc

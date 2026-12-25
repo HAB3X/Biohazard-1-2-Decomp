@@ -20,11 +20,16 @@
 void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_StartMotionsFromTable(Thing *t, s16 motion, u32 blend, f32 start);
 
-/* Starts motion motion on enemy t from frame start, blending in over blend, with each animation layer's motion bank
-   taken from variation set set (D_007092A0[set]). The same steps as Thanatos_SetMotion for another kind of enemy.
+/* Starts a motion (an animation, by its number) on enemy t from frame start of the motion, blending in from the
+   old motion over blend frames. Each animation layer (one part of the body's animation) first gets its motion bank
+   (the group of motions it plays from) from a fixed table, by the variation set number given. The same steps as
+   Thanatos_SetMotion, with this file's own tables.
+   Runs whenever the room script's Thanatos (the one scenes move) starts a new motion: walking, turning, leaping,
+   reacting to a hit. You see him change movement.
    Name: worked out from what it does.
-   How the games differ: File 2 calls func_006DDD20 first, and when the motion asked for (by D_00709504) already
-   plays, only moves it on by one frame.
+   How the games differ: File 1 first calls func_006D3800 (not turned into C yet) with the same values. File 2 first
+   calls func_006DDD20 (not turned into C yet), and when the motion asked for already plays, only moves it on by one
+   frame.
    Games: Both games.
    Versions: Japanese. */
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {

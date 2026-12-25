@@ -1,8 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_hide.c */
-/* Thanatos Tyrant (type 43). Its actions are listed at the top of thanatos_f1.c.
+/* Thanatos Tyrant (enemy type 43): choosing its next action afresh, and hiding it. Its actions are listed at the top
+   of thanatos.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -15,8 +18,13 @@
 
 
 /* NOT USED BY FILE 2: its own is in game/scripts/scripts_f2.c. */
-/* Picks its next action anew and gives it back its usual shadow and collision sphere; one that another player's console
-   runs waits instead.
+/* Thanatos chooses what to do next, afresh: it clears its "hold back" byte (unkD65, which Thanatos_PickSpottedAction
+   sets for a wait) and unkD68 (which stops Thanatos_Chase aiming at the player; what sets it is not known yet), and
+   its knock-down count; picks a calm action (Thanatos_PickCalmAction); and gets back its usual shadow (D_00707D70),
+   hit shape (D_0023B318) and collision sphere (from D_006F4D2C: four numbers, centre and size, kept in postureQuat
+   and copied to this and last frame's sphere, quat and prevQuat here). On a machine that does not run it, it waits
+   instead (Thanatos_WaitIfNotRoomOwner).
+   Called when a step ends: after a hit, a wait, an entrance, a swing and more (File 1).
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in scripts_f2.c.
@@ -36,7 +44,9 @@ void Thanatos_ChooseNext(Thing *t) {
     Thanatos_WaitIfNotRoomOwner(t);
 }
 
-/* Starts action 10: hidden, without a shadow and out of play.
+/* Hides Thanatos: it starts action 10, is not drawn, has no shadow and nothing can hit it.
+   Called by Thanatos_Update when Thanatos's enemy set is in another room than the one being played; you no longer
+   see it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

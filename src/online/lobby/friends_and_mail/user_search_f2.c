@@ -49,8 +49,10 @@ void UserSearch_OpenFromMenu(NetF2Work *work) {
 }
 
 /* Takes the server's answer to a search that comes without a message (request 0x24): on success (state 2) it keeps
-   where the user is, else marks a failure (state 1). Answers are ignored on screen 6 or when not waited for. Runs when
-   the answer comes in.
+   where the user is, else marks a failure (state 1). The state goes in the work's request result (D_0062EE34, byte
+   0x1044) and the place in the bytes after it (from D_0062EE38: level, area, floor and kind). Answers are ignored on
+   the connection-lost screens (screen 6) or when not waited for. Runs when the answer comes in, for the friend check
+   (FriendCheck_Run).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -66,8 +68,9 @@ void UserSearch_TakeResults(NetResult res) {
     }
 }
 
-/* Runs the user search inside another screen's dialog (the received mail screen); when the search ends, that dialog
-   goes back to its first state. Runs every frame while it is up; answers -1 (the screen goes on).
+/* Runs the user search inside the friends page's dialog (FriendPage_Run, part 5, when the player picks "search" for a
+   friend); when the search ends, that dialog goes back to its first state. The received mail screen has its own
+   (Mailbox_StepUserSearch). Runs every frame while it is up; answers -1 (the screen goes on).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -80,8 +83,10 @@ s32 UserSearch_RunInDialog(NetF2Work *work, NetF2Dialog *d) {
 }
 
 /* Takes the server's answer to a user search (request 0x1E): on success (state 2) where the user is, then it asks for
-   their place message; on a failure (state 1) it asks for the server's own message. Answers are ignored on screen 6 or
-   when not waited for. Runs when the answer comes in.
+   their place message; on a failure (state 1) it asks for the server's own message. The state goes in the work's
+   request result (D_0062EE34, byte 0x1044), the place in the bytes after it (from D_0062EE38) and the place message
+   in D_0062EE40. Answers are ignored on the connection-lost screens (screen 6) or when not waited for. Runs when the
+   answer comes in, for the user search's steps (UserSearch_StepAsk).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -141,7 +146,9 @@ s32 UserSearch_Step(NetF2Work *w) {
 #pragma pop
 
 /* The search menu: three ids and "send". Confirm on an id edits it; confirm on "send" starts the search (sound 5 when
-   no id is set); cancel leaves; and on a user found in another lobby the join button (pad bit 0x200) asks to go there.
+   no id is set); cancel leaves; and on a user found in another lobby the join button (button 0x200, not yet tied to
+   a named button) asks to go there, except on the room screen (front end screen 4), where it does nothing. Confirm is
+   CTRL_CONFIRM (0x20) and cancel CTRL_MENU_CANCEL (0x10).
    Runs every frame while the menu is up; answers 1 when the player leaves, else 0.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -196,8 +203,8 @@ s32 UserSearch_StepMenu(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Answers 1 when the chosen result was found in a plaza (kind 3) other than the one the player is in (another class,
-   area or floor), so the player can join them there; else 0. UserSearch_StepMenu asks it.
-   Called every frame of the user search's menu.
+   area or floor; the class is the lobby level), so the player can join them there; else 0. UserSearch_StepMenu asks
+   it when the player presses the join button.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -272,8 +279,8 @@ void UserSearch_StepKeepFailure(NetF2Work *w, NetF2Dialog *d) {
     d->sub = 0;
 }
 
-/* Makes the user search list's widgets (its rows) from the screen's list D_0024AB0C (by kind), each at its place, with
-   the list's heading (0x12) and the dark backing. Runs when the search list opens.
+/* Makes the user search list's widgets (its rows) from the screen's table of parts D_0024AB0C (by kind), each at its
+   place, with the list's heading (room header widget 0x12) and the dark backing. Runs when the search list opens.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -300,9 +307,9 @@ void List_BuildSearchRows(u8 *owner, s8 kind) {
     enable_special_black_overlay_pass();
 }
 
-/* Goes to a found user, by the dialog's step: 0 the "go there?" question (LobbyChoice_TakeEntry), 1
-   name_entry_kbd_menu3, 2 the entry check, 3 and 4 the result message, 5 leaving for the chosen plaza. Runs every frame
-   while it goes on; answers 0.
+/* Goes to a found user, by the dialog's step: 0 put up the "go there?" question (LobbyChoice_TakeEntry), 1 the player
+   answers it (name_entry_kbd_menu3), 2 the entry check, 3 and 4 the result message, 5 leaving for the chosen plaza.
+   Runs every frame while it goes on; answers 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -331,7 +338,8 @@ s32 JoinFound_Run(s32 unused, NetF2Dialog *dlg) {
 }
 
 /* After the wait, checks whether anything bars entry to the found user's plaza (Lobby_FindBlocker); enters it when
-   nothing does, else keeps the reason (unk1044, the blocker + 2) for the result message. Runs as the join's step 2.
+   nothing does, else keeps the reason for the result message (in the work's request result, unk1044: the number
+   Lobby_FindBlocker gives, plus 2). Runs as the join's step 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

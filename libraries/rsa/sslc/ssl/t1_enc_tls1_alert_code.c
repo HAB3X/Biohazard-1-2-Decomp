@@ -69,6 +69,9 @@
 
 /* TLS: turns the library's general alert number into the number TLS sends; -1 for an alert TLS does not send ("no
    certificate").
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_alert_code

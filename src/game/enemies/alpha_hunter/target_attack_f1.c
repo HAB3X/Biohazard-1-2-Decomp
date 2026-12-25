@@ -2,8 +2,9 @@
 /* FILE 1 ONLY | game > enemies > alpha hunter > target_attack_f1.c */
 /* Alpha Hunter (type 22): selecting an attack step when in range of its target.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   When the game runs it: every frame of the steps that look for an attack (standing and aiming, the chase, the
+   approach). Times are written in 60ths of a second divided by gFrameStep (2 at 30 frames a second), so 180 /
+   gFrameStep is 3 seconds. Distances are game units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -13,8 +14,22 @@
 #include "enums/act_alpha_hunter.h"
 #include "enums/scenario.h"
 
-/* Checks whether the hunter owns the room and can attack its target, choosing a close slash (fatal when the target is
-   at a quarter health or below), a mid-range cooldown slash, a 200-range low-health slash, or a forward pounce.
+/* Tries to start an attack at the hunter's target; returns 1 when it started one (the player sees the hunter swing or
+   pounce), 0 when not. The steps that look for an attack call it every frame (AlphaHunter_ChaseTarget,
+   AlphaHunter_ApproachTarget, AlphaHunter_StandAndAim), and AlphaHunter_ChooseNextAction when a step ends.
+   It starts none when: the hunter is run by another player's machine (online; that machine decides), it has no
+   target, its interest in the target (a score it keeps for each player and NPC from what it sees) is under 250, the
+   target is in one of several states (its status switches 0x02000178, or its action 5), or it is attacking already.
+   Otherwise, in this order:
+     - within 100 game units: step 0 (AlphaHunter_AttackWeakTarget) at a target on a quarter of its health or less,
+       else step 5 (AlphaHunter_CloseAttack)
+     - within 150, when the hunter's mid-range wait is over: step 3 at a target with nothing in its
+       hands, else a random one of steps 0, 1 and 5; that wait then starts again: 3 seconds
+     - within 200, when its second wait is over and the hunter has a third of its health or less or the target
+       a quarter or less: step 2 (the tracking attack); that wait then starts again: 5 seconds
+     - the pounce (step 4) at a target almost straight ahead (within 0x1000, about 22 degrees, either side): during
+       the approach (action 1, step 4) once its timer is down to 4 seconds or less, or just after a flinch (action 3,
+       step 0) at 150 game units or more. Not in room 24 (0x18) of Below Freezing Point, where it never pounces
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

@@ -68,9 +68,11 @@ extern f32 D_00239CCC;
 #ifdef VERSION_F1
 /* Runs one frame of the standard effect, the update most effects use: hidden for its delay, then shown at its
    offset, and each frame its parts' poses are read from their tracks.
-   At the end of its time it starts again, holds, or frees itself, as its end mode (unk1FF: 1 free, 2 hold, else
-   start again) says.
-   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
+   At the end of its time it starts again, holds, or frees itself, as its end mode says (1 free, 2 hold, else start
+   again). The end mode is set when the effect is made: Effect_Spawn gives 1, and some effect starters change it. Its
+   parts' records are freed with it only when the effect's switch 0x2000 is on.
+   Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame. File 1's standard effects
+   use it: the ones Effect_SpawnStandard starts (for items, characters and floors), Effect_SpawnInZone's and others.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -80,6 +82,8 @@ void Effect_UpdateStandard(Obj250L *e) {
 
     switch (e->act[0]) {
     case 0:
+        /* First frame: hidden, switch 0x8000 on (what the drawing code does with it is not known yet), and keep where
+           its animation data starts. */
         e->act[0]++;
         e->visible = 0; /* not drawn */
         e->flags |= 0x8000;
@@ -129,9 +133,10 @@ void Effect_UpdateStandard(Obj250L *e) {
 }
 
 /* Runs one frame of an effect like Effect_UpdateStandard whose second part gets a random roll (one of 16 steps of
-   0x1000, 0x10000 a full turn) when it appears. Nothing in the C calls it by name.
-   At the end of its time it starts again, holds, or frees itself, as its end mode (unk1FF: 1 free, 2 hold, else
-   start again) says.
+   0x1000, 0x10000 a full turn) when it appears. What it looks like in the game is not known yet. No code calls it by
+   name: the code that starts an effect stores it as that effect's every-frame update.
+   At the end of its time it starts again, holds, or frees itself, as its end mode says (1 free, 2 hold, else start
+   again; set when the effect is made).
    Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -201,7 +206,8 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
 
 /* Runs one frame of a contact effect (Effect_SpawnContactByKind): like Effect_UpdateStandard, but all its parts get
    one random size when it appears and are moved 45 game units toward the camera; it frees itself when its time runs
-   out.
+   out. The size is half the sine (Angle_Sin16, func_3400C0) of a random one of 16 angles, so it lies between -0.5
+   and 0.5.
    Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -263,11 +269,13 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
 #endif
 
 /* Runs one frame of an effect that shows, waits, then fades: after its delay its parts' poses are read until its
-   time runs out; then it waits timer3 frames and fades out by unkF0 a frame before it frees itself. Bursts, glints
-   and the poison cloud under a character use it.
+   time runs out; then it waits a number of frames its starter gives (its third timer) and fades out by a step its
+   starter gives (its see-through level drops by that much each frame, from 1 solid to 0 gone) before it frees itself.
+   Bursts, glints and the poison cloud under a character use it.
    Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
    Name: worked out from what it does.
-   How the games differ: File 2 sets no flag 0x8000 when it starts and always frees its parts at the end.
+   How the games differ: File 2 does not switch on the effect's switch 0x8000 when it starts (what the drawing code
+   does with that switch is not known yet), and always frees its parts at the end.
    Games: Both games.
    Versions: Japanese. */
 void Effect_UpdateThenFadeOut(Obj250L *e) {
@@ -334,8 +342,9 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
 }
 
 /* Runs one frame of a tumbling fragment (ceiling debris and the like): after its delay it starts in a random
-   direction with three random spins, then moves and speeds up under its acceleration until, after timer3 frames, it
-   has faded out (or run 1000 frames more).
+   direction with three random spins, then moves, and each frame its speed changes by a fixed amount (its
+   acceleration, set by its starter). After a number of frames its starter gives (its third timer) it fades out by
+   its fade step each frame, and it ends when it has faded away (or 1000 frames, about 33 seconds, later).
    Timers: timer0 counts frames; timer1 and timer2 count in 60ths of a second, 2 a frame.
    Name: worked out from what it does.
    How the games differ: File 2 does not free the fragment's parts when it ends.
@@ -384,9 +393,11 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
 
 #ifdef VERSION_F1
 /* Runs one frame of the poison cloud a poisoned character gives off (Effect_NewPoisonEffect): while its owner has
-   status bit 2 (poisoned) and is in our room, it drops a short-lived cloud effect on the floor under the owner every
-   30 to 37 frames (1 to 1.2 seconds) and plays a sound. It frees itself when the owner is gone or no longer
-   poisoned.
+   poisoned mark (bit 2 of its status) and is in our room, and while the poison works this frame
+   (Char_PoisonGivesOffEffect: it does only while the character walks, runs or is in some other motions), it drops a
+   cloud effect (effect 7) 5 game units above the floor under the owner every 30 to 37 frames (1 to 1.2 seconds) and
+   plays the owner's sound 22 (0x16). The cloud stays 90 frames (3 seconds) and then fades by 0.01 a frame (about 3
+   more seconds). It frees itself when the owner is gone or no longer poisoned.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -407,6 +418,7 @@ void Effect_SpawnUnderOwnerPeriodically(Obj250L *e) {
                 pos[1] = 5.0f + owner->floorY;
                 child = Effect_Spawn(
                     NULL, pos, 0xFFFF, 7, -1, 0x1A193, Effect_UpdateThenFadeOut);
+                /* The cloud waits 90 frames (3 seconds), then fades by 0.01 a frame (the word D_00239CCC). */
                 if (child != NULL) {
                     child->timer3 = 0x5A;
                     child->unkF0 = D_00239CCC;

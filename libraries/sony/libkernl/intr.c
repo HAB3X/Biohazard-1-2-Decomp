@@ -22,10 +22,11 @@ extern void EIntr(void);
 int DisableIntc(int ch) __asm__("DisableDmac");
 
 /* Switches off the "copy finished" signal of one of the console's fast memory copiers (DMA channels), from ordinary
-   code (an interruption is the hardware stopping the processor's work to run a handler). In: `ch`, the channel.
-   Out: the console's answer. The movie picture converter (csc.c), sceSifExitCmd and the reboot code of the network
-   settings (yn_scecom_reboot) call it.
-   Its C name is the donor's DisableIntc; the __asm__ line above links it as Sony's DisableDmac, its real job.
+   code. That signal is an interruption: the hardware stopping the processor's work to run a handler. In: `ch`, the
+   channel. Out: the console's answer. The movie picture converter (csc.c), sceSifExitCmd and the reboot code of the
+   network settings (yn_scecom_reboot) call it.
+   Its C name is the donor's DisableIntc; the __asm__ line above links it as Sony's DisableDmac, its real job. The src
+   line above it names SOCOM II's DisableIntc, whose code has the same shape.
    Name: Sony's DisableDmac, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */

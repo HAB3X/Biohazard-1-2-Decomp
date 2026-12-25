@@ -40,7 +40,8 @@ s32 read_image_alt_attribute(void *tag) {
 }
 
 /* tagAct_714: handles ALT="..." in an <AREA> tag (a part of a picture that can be chosen): its text is kept (tagAct:
-   web page, handle HTML tag). Out: always 0.
+   web page, handle HTML tag; 714 is Capcom's own number for the handler, how it was given is not known). Out: always 0.
+   Runs when the browser reads an <AREA ALT> setting.
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
@@ -58,7 +59,8 @@ s32 ignore_tag_end(void) {
 }
 
 /* tagAct_191: handles COLOR="..." in a <FONT> tag: the colour's name or number is kept as text for the layout to read
-   (tagAct: web page, handle HTML tag). Out: always 0.
+   (tagAct: web page, handle HTML tag; 191 is Capcom's own number for the handler, how it was given is not known). Out:
+   always 0. Runs when the browser reads a <FONT COLOR> setting.
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */

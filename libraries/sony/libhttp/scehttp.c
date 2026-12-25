@@ -69,8 +69,8 @@ unsigned char cattr[256] = {
 
 long laptime(struct sceHTTPClient *conn);
 
-/* Says whether a text is a proper web header name: not empty, and made only of the characters allowed in one. Out: 1
-   when it is.
+/* Says whether a text is a proper web header name: not empty, and made only of the characters allowed in one.
+   process_header asks it for each header line of a reply. Out: 1 when it is.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -85,7 +85,7 @@ int istoken(const char *p) {
     if (c == 0) {
         return 0;
     }
-    /* Every character must carry mark 2 in the table above. */
+    /* Every character must carry the "allowed in a name" mark (2) in the cattr table above. */
     while (c != 0) {
         if (!(cattr[c] & 2)) {
             return 0;
@@ -161,9 +161,10 @@ extern char D_0071A120[];
 
 extern char D_0071A158[];
 
-/* Removes from a request the headers the library added by itself, so that the next request starts clean. In: `conn`;
-   `mask`, one bit for each header that was added: Host, Accept, Accept-Charset, Accept-Encoding, Pragma with
-   Cache-Control, User-Agent, Content-Type, Content-Length.
+/* Removes from a request the headers the library added by itself, so that the next request starts clean. transaction
+   calls it after each request. In: `conn`; `mask`, one on-off value (bit) for each header that prepare_headers added:
+   0x01 Host, 0x02 Accept, 0x04 Accept-Charset, 0x08 Pragma with Cache-Control, 0x10 User-Agent, 0x20 Content-Type,
+   0x40 Content-Length, 0x80 Accept-Encoding.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -197,7 +198,8 @@ void delete_auto_headers(struct sceHTTPClient *conn, unsigned int mask) {
 }
 
 /* Sends the text of a web request (its first line and headers) to the server, within what is left of the connection's
-   time limit. In: `conn`; `buf`, the text. Out: 0 when all of it went, -1 on error or time-out.
+   time limit (in seconds). transaction calls it for each request. In: `conn`; `buf`, the text. Out: 0 when all of it
+   went, -1 on error or time-out.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -282,7 +284,8 @@ extern char D_0071A1D0[];
 
 extern char D_0071A1E8[];
 
-/* Takes in one line of the server's reply. The first line gives the protocol version and the status number (200 for
+/* Takes in one line of the server's reply. read_headers calls it for each line. The first line gives the protocol
+   version (HTTP/1.0 or HTTP/1.1, the edition of the web's rules the server follows) and the status number (200 for
    "OK", 404 for "not found"); each later line is a "name: value" header.
    In: `conn`; `line`, `len`, the line; `status_line`, 1 for the first line. Out: 0 when taken in; a negative number
    for a line that does not have the right form, or when memory ran out.
@@ -371,7 +374,8 @@ int io_interrupted(struct sceHTTPClient *conn);
 int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, int cont);
 
 /* Reads the first line and all the header lines of the server's reply, receiving more data from the network whenever
-   it runs out. A line that starts with a space carries on the header before it.
+   it runs out. read_response calls it first for each reply. A line that starts with a space carries on the header
+   before it.
    In: `conn`; `buf`, `bufsize`, the receive area; `avail`, how much unread data it already holds; `pdata`, `pline`,
    `plinelen`, where to report what is left over after the headers; `status_line`, 1 when the first line has not been
    read yet. Out: the size of the last receive, or -1 on failure.
@@ -475,8 +479,9 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
             data += consumed;
             break;
         }
-        /* getline answers 1 for a whole line, 2 for the empty line, 3 for a line cut off by the end of the data. Any
-           other answer is a lack of memory. A cut-off line: keep the piece and receive more. */
+        /* The line reader (getline, which takes one line out of the data) answers 1 for a whole line, 2 for the empty
+           line, 3 for a line cut off by the end of the data. Any other answer is a lack of memory. A cut-off line:
+           keep the piece and receive more. */
         if (r != 3) {
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
             goto free_line;
@@ -646,9 +651,10 @@ static __inline__ void http_notify_progress(struct sceHTTPClient *conn, long lon
 }
 
 /* Receives part of the body of the server's reply, a block at a time, within the time limit, reporting progress to the
-   game after each block. In: `conn`; `buf`, `len`, where to put the data and how much; `flags`, options for the
-   receive; `pnext`, the next progress boundary. Out: the bytes received (fewer when the server closed the connection
-   or time ran out), or a negative number on error.
+   game after each block. read_response calls it for the body. In: `conn`; `buf`, `len`, where to put the data and
+   how much; `flags`, 1 to take whatever one receive brings, 0 to wait for the full amount; `pnext`, the next progress
+   boundary. Out: the bytes received (fewer when the server closed the connection or time ran out), or a negative
+   number on error.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -768,18 +774,13 @@ static __inline__ int http_xdigit_val(unsigned char c) {
    A body comes in one of three forms: a stated length; "chunked", in pieces that each begin with their own length; or
    no length at all, ending when the server closes the connection.
    In: `conn`, the connection. Out: 0 when the reply was read, -1 on error, time-out or cancel.
+   transaction calls it after each request is sent.
    Step map:
    1 set up; 2 headers; 3 how long the server keeps the connection;
    4 is there a body; 5 which form; 6 a body of stated or unknown length;
    7 a chunked body; 8 the rest of an unchunked body; 9 finish.
-   match: the two read_headers failures free the buffer, clean up and return in place, like the aborted exits
-   beside them, instead of jumping to `fail`. The compiler joins the copies again, so the code is the same either
-   way, but the function is then 10 instructions longer when the compiler's gcse pass runs, and that pass sizes its
-   table from the instruction count (485 buckets, not 479), which decides the order of two of its temporaries on
-   the stack (sp+0x64 and sp+0x68: the response's address and &next). With every failure through `fail`, 25 words
-   differ. Other pairs of failure sites written out give the same code (9 of the 33 pairs that reach 485); these
-   two are the ones that stand beside exits already written out. Proof: api-run/rewrite/reports/nm-3.md and
-   fb-net.md.
+   Code note (for programmers): the two read_headers failures clean up and return in place instead of jumping to
+   `fail`; only that spelling rebuilds the game's code (proof in api-run/rewrite/reports/nm-3.md and fb-net.md).
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -852,7 +853,8 @@ int read_response(struct sceHTTPClient *conn) {
         goto done;
     }
     /* Step 3. Stamp the reply with the time. Then see how long the server will keep the connection: "close" marks it
-       to be closed; "keep-alive" reads the server's limits; HTTP/1.1 with no word keeps it open without limit. */
+       to be closed; "keep-alive" reads the server's limits. With no word, it stays open without limit only when both
+       the game's setting and the server's reply are HTTP/1.1 (conn->http11 is 1, version 1.1). */
     resp->date = sceHTTPLibGetTime();
     conn->ka_timeout = 0;
     conn->ka_max = 0;
@@ -1211,8 +1213,9 @@ fail:
     return -1;
 }
 
-/* Sets the memory size and the priority that every new web connection's helper jobs will get. In: `stack_size`;
-   `prio`, 1 to 127. Out: 0, or -1 for a priority out of range.
+/* Sets the memory size (in bytes) and the priority that every new web connection's helper jobs will get. No code in
+   the game calls it; it comes with the library. In: `stack_size`; `prio`, 1 to 127 (lower numbers run first). Out:
+   0, or -1 for a priority out of range.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -1231,8 +1234,8 @@ int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
     return 0;
 }
 
-/* Cancels a request that was started on a job of its own. In: `conn`. Out: 0, or -1 when the connection is set to wait
-   for its requests.
+/* Cancels a request that was started on a job of its own. No code in the game calls it (the lobby's web browser
+   uses sceHTTPAbort). In: `conn`. Out: 0, or -1 when the connection is set to wait for its requests.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -1240,7 +1243,7 @@ int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
 int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
     if (conn->request_async == 0) {
         /* -1004: the error for a connection that does not run its requests on a job of their own. */
-        HTTP_SET_ERROR(conn, -1004);
+        HTTP_SET_ERROR(conn, -1004); /* SCE_HTTP_ERR_INVALID */
         return -1;
     }
     /* Raise the "cancelled" mark and break off the send or receive in progress. */
@@ -1264,9 +1267,10 @@ long long sceHTTPGetTransferedBytes(struct sceHTTPClient *conn) {
     return conn->response.length;
 }
 
-/* Says how many bytes of a POST request's body have been sent so far, for a progress display. Out: the count, or
-   4294967295 (0xFFFFFFFF, the largest 32-bit number; not -1, as the code turns -1 into an unsigned 32-bit number
-   first) when the request is not a POST.
+/* Says how many bytes of a POST request's body (a form being sent) have gone so far, for a progress display. No code
+   in the game calls it; it comes with the library. Out: the count, or 4294967295 when the request is not a POST. The
+   code writes -1 there, but the count has no minus sign, so -1 comes back as the largest count it can hold
+   (0xFFFFFFFF).
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -1298,7 +1302,8 @@ int sceHTTPInit(void) {
 }
 
 /* Shuts the whole web library down: cancels its clock alarm, deletes its lock, and closes its network and memory
-   layers. Out: 0, or -1 when deleting the lock or closing a layer fails (the alarm's answer is not checked).
+   layers. The game calls it when it leaves the online lobby (HttpTaskCleanup, lb_z07.c). Out: 0, or -1 when deleting
+   the lock or closing a layer fails (the alarm's answer is not checked).
    Name: from Monster Hunter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

@@ -23,8 +23,15 @@ typedef struct {
 } ChaseArgView;
 
 
-/* Chases the target while enforcing the variant's D_006E5380 home-circle radius. The script argument it
-   tests sits at 0xD7A in File 2, which tests it against 2, not 5.
+/* Action 1, step 19 (Zombie_ChaseDirect), piece 2: the zombie chases its target but stays inside its home circle
+   (D_006E5380, its row picked by its variant unkBA7: a centre and a radius in game units). It walks at its speed
+   (times unkC40, its motion speed) and turns to its goal. When the target is in front of it (inside half its view each
+   side) and within 100 game units, it ends the action and chooses again. When it has no target (enemy mark 0x800
+   off) or has left the circle: chasing with its walk (arg0, the motion it chases with, the field at 0xD62; 5 in
+   File 1, 2 in File 2) it ends the action, chasing with anything faster it rushes (step 5, Zombie_Rush). When its
+   plays of the motion (timer1) run out it ends the action.
+   Runs every frame it is in that piece; you see it chase a player but turn back at the edge of its patch.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (action 1, step 0x13 home-limited chase)

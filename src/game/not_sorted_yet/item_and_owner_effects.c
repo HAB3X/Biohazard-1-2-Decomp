@@ -54,8 +54,9 @@ Obj250L *Effect_AllocForId(s16 id);
 void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
 
-/* Starts the effect a poisoned player carries (effect 7, kind 0x15): it waits 0 to 15 frames, then
-   Effect_SpawnUnderOwnerPeriodically runs it every frame. set_status_bit_or_start_poison calls it when a player is
+/* Starts the effect a poisoned player carries (effect 7, kind 0x15, the poison effect's list number): after a random
+   wait of 0 to 15 frames, Effect_SpawnUnderOwnerPeriodically runs it every frame and keeps making small effects under
+   the player (what they look like is not known yet). set_status_bit_or_start_poison calls it when a player is
    poisoned, and Players_RoomStart when a poisoned player enters a room.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
@@ -76,10 +77,11 @@ void Effect_NewPoisonEffect(DrawObjFull *player) {
     }
 }
 
-/* Starts the effect that some items carry where they lie, on the item's model: the Firebomb (ITEM_FIREBOMB), thing
-   0x3200, the Pesticide Spray, the Flame Spray (two effects), the First Aid Spray and the Stun Rod, each with its
-   own effect and offset. quiet 0 starts thing 0x3200's effect at once. ItemActor_New calls it when an item's model
-   is made.
+/* Starts the effect that some items carry where they lie, on the item's model, so the player can spot them: each item
+   has its own effect and offset. ItemActor_New calls it when an item's model is made.
+   Items (the case numbers): 0x72 the Firebomb; 0x3200 a thing that is not in the item list (what it is is not known
+   yet); 0x1C the Pesticide Spray; 0x1D the Flame Spray (two effects); 0x135 the First Aid Spray; 0x75 the Stun Rod.
+   For 0x3200, `quiet` 0 starts its effect at once: its timer1 moves into timer2 and timer1 becomes 2 frames.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -92,7 +94,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
     Obj250L *e2;
 
     e = NULL;
-    {   /* (an inlined byte-wise clear, as in many of the game's functions) */
+    {   /* the offset starts at 0: cleared a byte at a time, as the original does */
         u8 *q = (u8 *)ofs;
         s32 k = sizeof(ofs);
 
@@ -111,7 +113,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
     flmatCopy33(&m, (Mat44 *)o->mat);
 #endif
     switch (o->id) {
-    case 0x72:
+    case 0x72: /* the Firebomb */
         ofs[1] = D_00239CE8;
         e = Effect_Spawn(
             &m, ofs, 0, 0x27, 0, 0x1A193,
@@ -120,7 +122,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         kind = 0;
         n = 1;
         break;
-    case VER(0x3200, 0x2B01):
+    case VER(0x3200, 0x2B01): /* not in the item list (not known yet) */
         ofs[1] = -1.0f;
         e = Effect_Spawn(
             &m, ofs, 0xFFFF, 0x7F, 0, 0x1A193,
@@ -128,12 +130,12 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
                 func_00628FB0));
         kind = 6;
         n = 1;
-        if (quiet == 0) {
+        if (quiet == 0) { /* start it at once: its wait becomes 2 frames */
             e->timer2 = e->timer1;
             e->timer1 = 2;
         }
         break;
-    case 0x1C:
+    case 0x1C: /* the Pesticide Spray */
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
         e = Effect_Spawn(
@@ -143,7 +145,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         kind = 3;
         n = 0xE;
         break;
-    case 0x1D:
+    case 0x1D: /* the Flame Spray: two effects */
         ofs[1] = D_00239D08;
         ofs[2] = 3.5f;
         e2 = Effect_Spawn(
@@ -165,7 +167,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         kind = 3;
         n = 0x4E;
         break;
-    case 0x135:
+    case 0x135: /* the First Aid Spray */
         ofs[1] = D_00239D00;
         ofs[2] = D_00239D04;
         e = Effect_Spawn(
@@ -175,7 +177,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         kind = 3;
         n = 0xE;
         break;
-    case 0x75:
+    case 0x75: /* the Stun Rod */
         ofs[0] = D_00239D0C;
         ofs[1] = D_00239D10;
         e = Effect_Spawn(
@@ -224,6 +226,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         break;
 #endif
     }
+    /* the main effect follows the item */
     if (e != NULL) {
         e->kind = 0x1C;
         e->target = o;
@@ -233,9 +236,10 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
     }
 }
 
-/* Starts effect n that follows an actor (kind 0x32, run by Effect_SpawnCharacterSplashes), except for the forms of
-   thing kind 1 flagged in their table. The start steps of zombies, the queen leech, the gamma hunter and Neptune
-   call it.
+/* Starts effect `n` that follows an enemy around (kind 0x32 in the effect list; Effect_SpawnCharacterSplashes runs it
+   every frame and makes splashes at the enemy, by its name; what they look like is not known yet). Zombie variants
+   marked in the zombie's variant table (byte 5 is 1) get none. The start steps of zombies, the queen leech, the gamma
+   hunter and Neptune call it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -257,8 +261,10 @@ void Actor_StartFollowEffect(Thing *t, s8 n) {
     }
 }
 
-/* Sets an effect up as one of an owner's model-tint effects (kind 0xF): row k of D_006D5660 gives the effect and its
-   flags, b is its form, and JointEffect_Update runs it. create_three_model_works and Effect_UpdateModelWork call it.
+/* Sets an effect up as one of a character's model-tint effects (effect list kind 0xF): row `k` of D_006D5660 (the
+   table of these effects) gives the effect and its marks, `b` its variant, and JointEffect_Update runs it every frame
+   on the character's bones. create_three_model_works and Effect_UpdateModelWork call it; the player sees the
+   character's model glow or change colour (which effects these are is not known yet).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -276,12 +282,14 @@ void Effect_InitOwnerEffect(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
     p->target = owner;
     Effect_SelectVariant(p, D_006D5660[k].id, 0);
     Effect_FindDefinition((s32)p, def, (u16)p->unk206);
+    /* its parts: none of them on when the row has mark 0x800, all of them otherwise */
     Effect_InitParts(p, def[0], def[1], (p->flags & 0x800) ? 0 : -1);
-    FIELD(p, void *, 0x98) = owner;
+    FIELD(p, void *, 0x98) = owner; /* the character again, at 0x98 (what reads it there is not known yet) */
 }
 
-/* On its first frame it takes its owner's position as its own, then after 10 frames (a third of a second) it ends.
-   It is a shot step: Shot_Update runs it every frame.
+/* A shot step (Shot_Update runs it every frame for shots of its kind; which attack uses it is not known yet): on its
+   first frame it takes its owner's position as its own, then after 10 frames (a third of a second at 30 a second) it
+   ends.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -300,8 +308,10 @@ void Effect_HoldThenFree(Obj250L *e) {
     }
 }
 
-/* On its first frame it moves 400 game units back along z; after that its timer goes down one a frame while byte
-   0x116 is clear. It is a shot step: Shot_Update runs it every frame.
+/* A shot step (Shot_Update runs it every frame for shots of its kind; which attack uses it is not known yet): on its
+   first frame it moves the shot 400 game units back (along the room's z direction, one of the two floor directions);
+   after that its timer goes down by one each frame (30 a second) while its byte 0x116 is 0 (what sets that byte is
+   not known yet). Shot_Update ends the shot when its time is up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -319,9 +329,10 @@ void Effect_OffsetThenCountdown(Obj250L *e) {
     }
 }
 
-/* On its first frame it hides itself, starts effect 0x55 at its place and the orange light task there for its owner
-   (create_orange_light_task); 75 frames later (2.5 seconds at 30 a second) it ends. It is a shot step: Shot_Update
-   runs it every frame.
+/* A shot step (Shot_Update runs it every frame): on its first frame it hides itself, starts effect 0x55 at its place
+   (what it looks like is not known yet) and the orange light task there for its owner (create_orange_light_task);
+   75 frames later (2.5 seconds at 30 a second) it marks itself done (bit 1 of its byte 0x115) and ends. The player sees
+   an orange glow for two and a half seconds.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -337,7 +348,7 @@ void Effect_StepOrangeLight(Obj250L *e) {
     }
     if (e->timer0-- < 0) {
         e->act[0]++;
-        FIELD(e, u8, 0x115) |= 1;
+        FIELD(e, u8, 0x115) |= 1; /* done */
         Shot_HideAndFree(e);
     }
 }

@@ -4,7 +4,14 @@
    item messages players send each other online.
 
    How to read this file: carried_items_and_combining.c's top says what an item slot (gRoomItems), an item's row of
-   facts (gItemInfo) and a combination kind are.
+   facts (gItemInfo) and a combination kind are. Words used below:
+   - Item 0x3201 (12801) is one scenario's own item; the game's item list gives numbers from 10000 up no name. Put
+     down in a room it becomes item 0x3200 (12800), the item File 1's Leech Man goes for (leechman_find_target_f1.c).
+   - Slot flags: 1, the item is placed (in play; the room script commands in room_items.c set and clear it); 0x20000,
+     its model is shown in a hand.
+   - An "operation" is one of the item messages players' machines send each other online; Item_RunRemoteOperation
+     lists them (3 puts item 0x3201 down, 4 removes a placed 0x3200).
+   - "NULL" is the empty answer: no model, no slot.
 
    Games: Both games.
    Versions: Japanese. */
@@ -66,10 +73,12 @@ s32 Item_CanDeployType3201(ItemSlot *item);
 void Item_SendOperation(u8 slot, s32 player, s32 value);
 
 /* Makes a carried item's hand model again: the old model goes and a new one is made, marked "shown in the hand"
-   (flag 0x20000).
+   (slot flag 0x20000).
 
-   When it runs: no caller in our C yet.
-   In: slot, the item slot. Out: the new model, or NULL for an empty slot.
+   When it runs: only from a routine of both games not yet turned into C, which sits beside Char_ThrowHeldItem (the
+   symbol list calls it consume_actor_content_one_nine_eight_..._candidate); what the player sees then is not worked
+   out yet.
+   In: slot, the item slot. Out: the new model, or nothing (NULL) for an empty slot.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -95,13 +104,14 @@ void *ItemSlot_RemakeHandModel(u8 slot) {
     return it->obj;
 }
 
-/* Places item 0x3201 (not named yet) in the room where the character stands: it becomes item 0x3200 there. At most
-   11 can be placed at once.
+/* Puts the Leech Man's item 0x3201 down in the room where the character stands: it becomes the placed item 0x3200
+   there. At most 11 can be down at once.
 
-   When the game runs it: from Item_UseOnCharacter, for an item with flag 8.
-   In: item, the item slot; o, the character. Out: 4 when it was placed ("used up"), 0 when not (another item, or 11
-   are placed already).
-   The other players' machines are told, with the place (online, operation 3).
+   When the game runs it: when a character uses an item whose row has flag 8 ("put down in the room"), from
+   Item_UseOnCharacter; the player sees the item appear on the floor.
+   In: item, the item slot; o, the character. Out: 4 when it was put down ("used up"), 0 when not (another item, or 11
+   are down already).
+   Online, the other players' machines are told, with the place (operation 3, "put item 0x3201 down").
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -118,9 +128,11 @@ s32 Item_DeployType3201IfRoom(ItemSlot *item, DrawObjFull *o) {
     return 0;
 }
 
-/* Says whether a carried item can be used now: the test depends on the first of these flags its row has: 4 (healing),
-   1 (weapon), 8 (placed in the room: Item_CanDeployType3201), 0x40.
+/* Says whether a carried item can be used now. The test depends on the first of these flags in the item's row of
+   facts (its kind's entry in gItemInfo): 4 healing, 1 weapon, 8 put down in the room (Item_CanDeployType3201), 0x40 a
+   kind the code does not name yet (admit_use_flag40). Every test but flag 8's always says yes.
 
+   When it runs: every frame a character holds an item ready to use (Char_UpdateHeldItem); a "no" stops the use.
    In: slot, the item slot. Out: nonzero when it can be used; 0 when not, or when the slot is empty, used up or not
    carried.
    Name: worked out from what it does (first given by a fan's label list).
@@ -150,13 +162,14 @@ s8 ItemSlot_CanUseByTypeFlag(u8 slot) {
     return r;
 }
 
-/* Says whether an item can be placed in the room: item 0x3201 not while 11 of item 0x3200 are placed; any other item
-   always.
+/* Says whether an item can be put down in the room: the Leech Man's item 0x3201 not while 11 placed items 0x3200 are
+   down; any other item always.
 
+   When it runs: when a character readies an item with row flag 8 (ItemSlot_CanUseByTypeFlag); a "no" stops the use.
    Out: 1 yes, 0 no.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: `> 0xA` instead of `>= 0xB`
-   puts the compare in $at, as the original does.
+   Code note: match: (kept this way to rebuild the original exactly) the test is written "more than 10", not "11 or
+   more"; the original's machine code does it that way.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -176,9 +189,12 @@ s32 Item_CanDeployType3201(ItemSlot *item) {
     return r;
 }
 
-/* Combination kind 3: two stacks of the same item join, a filled first, the rest left in b. Nothing happens when
-   either stack is full.
+/* Combination kind 3 (the scenario's item table names the kind for each pair): two stacks of the same item join.
+   a is the first item the player picked, b the second; a is filled first and the rest stays in b. Nothing happens
+   when either stack is full.
 
+   When it runs: when the player combines two stacks of one item on the item screen (Item_Combine in both games); the
+   player sees one stack grow and the other shrink or go.
    Out: 0 when nothing happened; 1 when joined; 3 when b was emptied and used up.
    Name: worked out from what it does (first given by a fan's label list).
 
@@ -211,9 +227,12 @@ s32 ItemSlot_MergePair(ItemSlot *a, ItemSlot *b) {
     return r;
 }
 
-/* Combination kinds 11 and 12: the two items swap counts, when b is not full and a is not empty.
+/* Combination kinds 11 and 12: the two items swap counts (b takes a's count and a takes b's), when b is not full and
+   a is not empty. Kind 12 is kind 11 with the two items the other way round. Which item pairs use these kinds comes
+   from the scenario's item table, not the code.
 
-   When it runs: when the player combines two items of these kinds on the item screen (Item_Combine).
+   When it runs: when the player combines two such items on the item screen (Item_Combine); the player sees their
+   two numbers change places.
    Out: always 1.
    Name: worked out from what it does.
 
@@ -231,8 +250,12 @@ s32 Combine_SwapCounts(ItemSlot *a, ItemSlot *b) {
     return 1;
 }
 
-/* Combination kinds 13 and 14: as much of src's count as fits goes into dst.
+/* Combination kinds 13 and 14: as much of the giving item's count (src) as fits goes into the receiving item (dst).
+   Kind 14 is kind 13 with the two items the other way round.
 
+   When it runs: when the player combines two such items on the item screen (Item_Combine in both games) and when File
+   2 moves an amount between two items (ItemSlot_MovePairQuantity); the player sees one count go up and the other
+   down.
    Out: 0 when nothing moved (src empty or dst full); 1 when some moved; 3 when src was emptied and used up.
    Name: worked out from what it does.
 
@@ -267,11 +290,12 @@ s32 Combine_FillFirst(ItemSlot *dst, ItemSlot *src) {
 /* Combination kinds 15 and 16, George's medical set: used on a herb or medicine, it turns that into another medicine.
    The medical set itself stays.
 
+   When it runs: when the player combines the medical set with a herb or medicine on the item screen (Item_Combine).
    In: item, the item used (it must be the medical set); target, the item that changes; id, what it becomes (below 0:
    no change). Out: 1 when it changed, 0 when not.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the result variable is
-   returned from the early exit as well (the original keeps 0 in v0 across the type test).
+   Code note: match: (kept this way to rebuild the original exactly) the early exit also gives back the answer kept
+   so far (0), as the original does.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -289,8 +313,8 @@ s32 Combine_UseMedicalSet(ItemSlot *item, ItemSlot *target, s16 id) {
     return r;
 }
 
-/* Combination kind 20: a becomes item id; then, when b combined with the new a is of kind 0x14 as well, b changes
-   too, into the item that combination names.
+/* Combination kind 20: a becomes item id; then, when b combined with the new a is also kind 20 (0x14), b changes too,
+   into the item that combination names.
 
    When it runs: when the player combines two items of kind 20 on the item screen (Item_Combine, both games).
    Out: 1 when a changed, 0 when not (id below 0).
@@ -315,9 +339,11 @@ s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 id) {
 }
 
 /* Combines two items, carried or lying in the room, for the two kinds that need no holder: kind 3 joins stacks, kind
-   4 changes the first and removes the second.
+   4 changes the first and removes the second. Both items are first marked placed (slot flag 1), so they count as in
+   play while they combine.
 
-   When the game runs it: when a picked-up item joins one already carried (taking an item, using an item).
+   When the game runs it: when a picked-up item joins one already carried (taking an item, using an item); the player
+   sees the picked-up item go into the stack in hand.
    In: first and second, the two item slots. Out: what the kind's function answers (0 nothing happened).
    Name: worked out from what it does (first given by a fan's label list).
 
@@ -347,8 +373,10 @@ s32 ItemSlot_CombinePair(u8 first, u8 second) {
     return r;
 }
 
-/* Moves up to amount from src's count to dst, as much as dst has room for.
+/* Moves up to amount from the giving item's count (src) to the receiving item (dst), as much as dst has room for.
 
+   When it runs: when File 1 moves an amount between two items (ItemSlot_MovePairQuantity, for combinations that load
+   a set number, such as rounds into a gun); the player sees one count go up and the other down.
    Out: 0 when nothing moved; 1 when some did; 3 when src was emptied and used up.
    ItemSlot_MoveCountCopy is a copy of it.
    Name: worked out from what it does.
@@ -389,7 +417,8 @@ s32 ItemSlot_MoveCount(ItemSlot *dst, ItemSlot *src, s16 amount) {
     return r;
 }
 
-/* The two items swap counts, when a is not full and b is not empty.
+/* The two items swap counts (a takes b's count and b takes a's), when a is not full and b is not empty; the player
+   sees their two numbers change places.
 
    When it runs: when File 1 uses an item once or moves an amount between two (ItemSlot_UseOnceByKind,
    ItemSlot_MovePairQuantity).
@@ -413,8 +442,10 @@ s32 ItemSlot_SwapCounts(ItemSlot *a, ItemSlot *b) {
     return swapped;
 }
 
-/* A copy of ItemSlot_MoveCount: moves up to amount from src's count to dst.
+/* A second copy of ItemSlot_MoveCount, with the same steps: moves up to amount from the giving item's count (src) to
+   the receiving item (dst). The original program has both copies; why is not known.
 
+   When it runs: from ItemSlot_MovePairQuantity, for its other combination kinds.
    Out: 0 when nothing moved; 1 when some did; 3 when src was emptied and used up.
    Name: worked out from what it does.
 
@@ -452,13 +483,14 @@ s32 ItemSlot_MoveCountCopy(ItemSlot *dst, ItemSlot *src, s16 amount) {
     return r;
 }
 
-/* Spends one of an item as it leaves the hand, and starts its model moving off on its own
-   (ItemSlot_LetGoOfModel).
+/* Spends one of an item as it leaves the hand, and starts its model flying off on its own (ItemSlot_LetGoOfModel).
 
-   When it runs: no caller in our C yet.
-   In: slot, the item slot; a and b, the two sets of numbers for the model (see that function). Out: 0 for an empty
-   slot; 1 when that was the last one; 2 when some are left.
-   Offline, with the rule switch gRuleBits bit 1 on, nothing is spent.
+   When it runs: when a character throws the item it holds (Char_ThrowHeldItem, and a routine beside it not yet in
+   C); the player sees the thrown item fly from the hand.
+   In: slot, the item slot; a and b, the two groups of numbers that steer the flying model (see that function). Out:
+   0 for an empty slot; 1 when that was the last one; 2 when some are left.
+   Offline, with the "never runs out" setting on (gRuleBits bit 1: counts are not spent, and the item page hides
+   them), nothing is spent.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -478,12 +510,15 @@ s32 ItemSlot_SpendAndLetGo(s32 slot, void *a, void *b) {
     return it->count <= 0 ? 1 : 2;
 }
 
-/* Lets an item's model leave the hand: it is no longer "shown in the hand", and takes flags 0x80000 and 0x100000 and
-   two sets of numbers that steer it from now on (what they hold is not known yet; 12 bytes at 0x20C, 8 at 0x224;
-   zero when none is given).
+/* Lets an item's model leave the hand. The slot and the model are no longer "shown in the hand" (flag 0x20000); the
+   model also stops glinting (flag 0x800 off) and its counter (the number at byte 0xC) goes back to 0. It takes flag
+   0x80000 (each frame its turn and size set its shape) and 0x100000 (it is removed once it is marked done; see
+   ItemActor_Update). Two groups of numbers then steer it: three from vecA and two from vecB, copied into the model
+   (what each holds is not known yet; zeros when none is given).
 
-   When it runs: when an item is spent as it leaves the hand (ItemSlot_SpendAndLetGo, File 2's use_up_item_charge).
-   In: slot, the item slot; vecA and vecB, the two sets of numbers, or NULL. Out: nothing.
+   When it runs: when a thrown item is spent as it leaves the hand (ItemSlot_SpendAndLetGo, File 2's
+   use_up_item_charge).
+   In: slot, the item slot; vecA and vecB, the two groups of numbers, or none (NULL). Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -515,7 +550,8 @@ void ItemSlot_LetGoOfModel(s32 slot, void *vecA, void *vecB) {
     }
 }
 
-/* Puts a carried item where its holder stands, 90 units up, marks it with 9 (byte 0x2C) and makes its pick-up area.
+/* Puts a carried item where its holder stands, 90 game units up (about chest height), sets its look number (byte
+   0x2C, the number item looks are picked by) to 9, and makes its pick-up area.
 
    When the game runs it: from a character's item-use task (character_steps_and_update_lists.c), at its start.
    In: index, the item slot. Out: nothing.
@@ -550,9 +586,9 @@ void ItemSlot_PlaceAboveHolder(s32 index) {
 
    When it runs: when a character shows the item it holds and when it looks for where to use one (Char_ShowHeldItem,
    Char_FindItemPlaceForUse).
-   In: it, the item slot; id, the combination kind wanted; out, where that row's arg goes. Out: the other item's
-   number, or 0 when there is none.
-   The row is read as three numbers: the other item, the arg, the kind (as ItemCombo).
+   In: it, the item slot; id, the combination kind wanted; out, where that entry's extra number goes (usually the item
+   the result becomes). Out: the other item's number, or 0 when there is none.
+   Each entry of the combination list is three numbers: the other item, the extra number, the kind (as ItemCombo).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -583,8 +619,9 @@ s32 Item_FindComboByKind(ItemSlot *it, s16 id, s16 *out) {
     return r;
 }
 
-/* Gives how large the item screen draws an item's model (its kind's first number over 100); 0.5 for an item number
-   out of range. Item numbers from 10000 up count as (id % 100) + 500, as everywhere.
+/* Gives how large the item screen draws an item's model (its kind's first number over 100: 100 is full size); 0.5
+   (half size) for an item number out of range. An item number from 10000 up counts as its last two digits plus 500,
+   as everywhere.
    When it runs: when File 1's item screen sets up the model it shows (setup_item_preview_model).
    Name: worked out from what it does.
 
@@ -609,8 +646,10 @@ f32 ItemType_GetScale(u16 id) {
     return r;
 }
 
-/* Gives the item screen's first turn angle for an item's model (its kind's second number; the screen calls it rx);
-   0 for an item number out of range.
+/* Gives how far the item screen tips an item's model forward or back (its kind's second number: a turn about the
+   left-right line, in the game's angle units, 0x1000 a full turn); 0 for an item number out of range.
+
+   When it runs: when File 1's item screen sets up the model it shows (setup_item_preview_model).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -634,8 +673,10 @@ u16 ItemType_GetMenuTurnX(u16 id) {
     return r;
 }
 
-/* Gives the item screen's second turn angle for an item's model (its kind's third number; the screen calls it rz);
-   0 for an item number out of range.
+/* Gives how far the item screen tilts an item's model sideways (its kind's third number: a turn about the
+   front-back line, in the game's angle units, 0x1000 a full turn); 0 for an item number out of range.
+
+   When it runs: when File 1's item screen sets up the model it shows (setup_item_preview_model).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -659,8 +700,8 @@ u16 ItemType_GetMenuTurnZ(u16 id) {
     return r;
 }
 
-/* Gives how far up or down the item screen moves an item's model (its kind's fourth number, which can be below
-   zero, over 100); 0 for an item number out of range.
+/* Gives how far up or down the item screen moves an item's model, in game units (its kind's fourth number, which can
+   be below zero, over 100); 0 for an item number out of range.
    When it runs: when File 1's item screen sets up the model it shows (setup_item_preview_model).
    Name: worked out from what it does.
 
@@ -691,8 +732,7 @@ f32 ItemType_GetMenuRaise(u16 id) {
    In: a, the item slot; b, the player; c, the operation (Item_RunRemoteOperation lists them); pos, the
    place. Out: nothing. Nothing is sent outside an online game.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
-   bytes of locals (the message is the first 0x14).
+   Code note: the message area is 48 bytes, of which the message uses the first 20, as in the original.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -714,10 +754,12 @@ void Item_SendOperationWithPosition(u16 a, u8 b, u8 c, Vec3 *pos) {
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
 /* Online: does on this machine an item operation another player's machine reported.
 
+   When it runs: online, when an item message from another player's machine arrives (Net_RecvFlagMsg); this machine
+   then shows the same change, for example the other player's item count going down.
    In: slot, the item slot; who, the character (0-3 a player, from 4 a computer-run one); op, the operation; pos, the
    place (for operation 3). Out: nothing.
-   The operations: 0 use one, 1 use it by its kind (ItemSlot_UseOnceByKind), 2 take it out and close the gap, 3
-   place item 0x3201 in the room, 4 remove a placed item 0x3200, 5 turn it into its next item.
+   The operations: 0 use one, 1 use it by its kind (ItemSlot_UseOnceByKind), 2 take it out and close the gap, 3 put
+   the Leech Man's item 0x3201 down in the room, 4 remove a placed item 0x3200, 5 turn it into its next item.
    Name: worked out from what it does; one name for this function in both games (File 2's copy is in
    inventory_10_f2.c).
 
@@ -755,7 +797,8 @@ void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
     }
 }
 
-/* Removes a placed item 0x3200 and tells the other players' machines (operation 4).
+/* Removes a placed Leech Man's item 0x3200 from the room and tells the other players' machines (operation 4, "remove
+   a placed 0x3200"), so it goes on every screen.
 
    When it runs: when File 1's leechman takes or chases a placed item (leechman_steps_f1.c, leechman_find_target_f1.c).
    In: slot, the item slot. Out: nothing.
@@ -770,7 +813,8 @@ void ItemSlot_FreeType3200AndSendOp4(s32 slot) {
     Item_SendOperation(id, 0, 4);
 }
 
-/* Removes the item in a slot, model and all, when it is a placed item 0x3200; any other item is left alone.
+/* Removes the item in one item slot (its numbered record in gRoomItems), model and all, when it is a placed Leech
+   Man's item 0x3200; any other item is left alone.
    When it runs: from ItemSlot_FreeType3200AndSendOp4 and when another machine's item operation arrives.
    Name: worked out from what it does.
 
@@ -783,10 +827,11 @@ void ItemSlot_RemoveIfType3200(s32 slot) {
     }
 }
 
-/* Finds an item of one number lying in one room (nobody carries it, flag 1 on).
+/* Finds an item of one number lying placed in one room (nobody carries it, slot flag 1 on).
 
-   When the game runs it: when the leech man looks for an item to go for.
-   In: group, the room; content, the item number. Out: the first such item slot, or 0 when there is none.
+   When the game runs it: when the Leech Man looks for an item to go for.
+   In: group, the room; content, the item number. Out: the first such item slot, or 0 when there is none (slot 0 is
+   never a real item, so 0 can only be "none").
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.

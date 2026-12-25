@@ -53,8 +53,10 @@ void count_button_hold_frames(Input *in) {
 
 #pragma push
 #pragma opt_propagation off
-/* Reads the first controller (port 0) into the game's input record (the first of gPadInputPorts), once a frame after
-   the frame is sent: whether a known pad is in, its sticks, its buttons, the presses and releases and the hold counts.
+/* Reads the first controller (port 0) into the game's input record (the first of gPadInputPorts): whether a known
+   controller is plugged in, its sticks, its buttons, the presses and releases and how long each button is held. Runs
+   once a frame, just after the frame's picture has been handed to the screen (service_after_frame), so the next frame's
+   game logic sees the newest buttons.
    Name: worked out from what it does.
 
    match: needs `#pragma opt_propagation off` (set when matched; not re-tried in the review).
@@ -71,6 +73,7 @@ void poll_port0_pad(void) {
     gPadInputPorts->status = p->status;
     gPadInputPorts->flags = p->flags;
     gPadInputPorts->type = p->type;
+    /* Which port and slot this is: four bytes copied in one go (the original copies them as one 4-byte word). */
     *(f32 *)gPadInputPorts->id = *(f32 *)&p->port;
     in = gPadInputPorts;
     if (in->type != 0 && in->type != 0x8000) {
@@ -85,9 +88,10 @@ void poll_port0_pad(void) {
 }
 #pragma pop
 
-/* Turns a stick axis (0 to 255) into -127 to 127, scaled by D_00239CAC: values 88 to 167 give 0 (the dead zone, so a
-   stick resting near the middle does not move you). Name: worked out from what it does.
-   Runs every frame for each stick of the first controller.
+/* Turns a stick axis as the controller sends it (0 to 255, 128 the middle) into -127 to 127. Values 87 to 168 give 0
+   (the dead zone, so a stick resting near the middle does not move you). What is left, -87 to 87, is multiplied by the
+   stick scale D_00239CAC (1.46 in the game's data), which stretches it to -127 to 127. Name: worked out from what it
+   does. Runs every frame for each stick of the first controller.
    Games: Both games.
    Versions: Japanese. */
 static s32 scale_stick_axis(u32 v) {
@@ -110,8 +114,9 @@ static s32 scale_stick_axis(u32 v) {
 
 #pragma push
 #pragma opt_propagation off
-/* Works out a stick's angle (in radians, and in degrees 0 to 360) and how far it is pushed (0 to 127). Pushed less than
-   dead, it counts as centred: everything is 0. Name: worked out from what it does (first given by a fan's label list).
+/* Works out a stick's angle (in radians, the maths unit where a full turn is about 6.28, and in degrees 0 to 360) and
+   how far it is pushed (0 to 127). Pushed less than dead, it counts as centred: everything is 0. Name: worked out from
+   what it does (first given by a fan's label list).
 
    match: needs `#pragma opt_propagation off` (set when matched; not re-tried in the review).
 
@@ -148,10 +153,10 @@ void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
 }
 #pragma pop
 
-/* Answers the direction bits of a stick pushed past 37 (of 127), from the 16 slices of its angle (22.5 degrees each),
-   so the stick can act as the direction buttons; 0 near the middle. Name: from the game's symbols (Monster Hunter 1's
-   symbol table).
-   Runs every frame for each stick of the first controller.
+/* Answers which directions a stick is pushed in, as the same button codes the d-pad uses (gStickDirectionBits gives the
+   code for each of the 16 slices of the stick's angle, 22.5 degrees each), so the stick can act as the direction
+   buttons. A push of 37 or more (of 127) counts; below that it answers 0 (no direction). Name: from the game's symbols
+   (Monster Hunter 1's symbol table). Runs every frame for each stick of the first controller.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00195670
@@ -164,10 +169,10 @@ u8 lever_analog_to_digital(PadStick *s) {
 
 #pragma push
 #pragma opt_propagation off
-/* read_pad_port0: pad stands for controller.
-   Reads port 0 into gPadStates: drops opposite directions pressed together (gDpadCancelTable), works out both sticks'
-   angles and adds their direction bits (the right stick's from bit 16, the left's from bit 20). Name: worked out from
-   what it does.
+/* read_pad_port0: pad stands for controller. Reads port 0 into gPadStates: drops opposite directions pressed together
+   (gDpadCancelTable), works out both sticks' angles and adds the directions each stick is pushed in as button codes of
+   their own (the right stick's from 0x10000, the left's from 0x100000), so the game can treat a stick like the d-pad.
+   Name: worked out from what it does.
 
    match: needs `#pragma opt_propagation off` (set when matched; not re-tried in the review).
 
@@ -199,12 +204,14 @@ void read_pad_port0(void) {
 
 #pragma push
 #pragma optimization_level 4
-/* Reads one controller socket, once a frame: the first frame after a pad is found it reads the pad's button profile
-   (which parts it has) and picks its kind and button map; every frame after that it reads the buttons and sticks (and
-   on a pressure pad the 12 pressures), and stops the rumble when its time runs out. Ported from Monster Hunter 2's
-   decomp (mh2-decomp, CC0): Pad_ReadPort. Name: worked out from what it does.
+/* Reads one controller socket (Sony's open line to one controller), once a frame for the first controller
+   (decode_controller_packet). The first frame after a controller is found it reads the controller's button profile (a
+   list of which buttons, sticks and pressure-sensing buttons it has) and picks its kind and button map; every frame
+   after that it reads the buttons and sticks (and on a pressure-sensing controller the 12 pressures), and stops the
+   shaking when its time runs out. Ported from Monster Hunter 2's decomp (mh2-decomp, CC0): Pad_ReadPort. Name: worked
+   out from what it does.
 
-   match: built at optimization level 4, as MH2's pad code is; at level 3 the registers differ.
+   match: built at the compiler's optimization level 4, as MH2's controller code is; at level 3 the output differs.
 
    Games: Both games.
    Versions: Japanese. */
@@ -216,13 +223,13 @@ void read_pad_socket(s32 port) {
     s32 i;
 
     gPadRawData[port] = ps2pad_backup[port];
-    /* scePad2GetState: 1 goes on to read; 0 and the rest read as no pad */
-    /* The socket's state: 1 a pad ready to read; 0 or anything else no pad: clear the slot and stop. */
+    /* The socket's state: 1 a controller ready to read; 0 or anything else no controller: clear the slot and stop. */
     switch (scePad2GetState(ps2slot[port].socket)) {
     case 1:
         ps2slot[port].state = 2;
         break;
     case 0:
+        /* unk4: a word of the port's record whose use is not known yet; it is cleared with the rest. */
         ps2slot[port].state = 1;
         ps2slot[port].tries = 0;
         ps2slot[port].unk4 = 0;
@@ -261,8 +268,9 @@ void read_pad_socket(s32 port) {
         if (sceVibGetProfile(ps2slot[port].socket, vibBytes) >= 0) {
             ps2slot[port].actuators = vibBytes[0];
         }
-        /* the profile's high half lists the analog parts: the sticks from bit
-         * 16, the pressures from bit 20 */
+        /* The profile's top half lists the parts that send a range of values, not just on or off: the sticks (codes
+           from 0x10000) and the pressure-sensing buttons (codes from 0x100000). With pressures: kind 2; sticks only:
+           kind 1; neither: kind 0. */
         if (ps2slot[port].profile & 0xFFFF0000) {
             if (ps2slot[port].profile & 0xFFF00000) {
                 ps2slot[port].kind = 2;
@@ -273,6 +281,7 @@ void read_pad_socket(s32 port) {
             ps2slot[port].kind = 0;
         }
         switch (ps2slot[port].kind) {
+        /* Each map entry pairs a controller button (mask) with a second value (unk4, not named yet). */
         case 0:
             gPadStates[port].type = 1;
             gPadStates[port].flags = 0;
@@ -356,10 +365,11 @@ void read_pad_socket(s32 port) {
 
 #pragma push
 #pragma optimization_level 4
-/* Reads a port's controller for this frame: flips the buttons (the pad sends 0 for pressed), maps each of the 16
-   hardware buttons to the game's bit through the pad's map, and scales the sticks the pad has. A pad of an unknown type
-   (type 0x8000) gives no buttons. Answers 0 when the port is not open, else 1. Name: worked out from what it does
-   (first given by a fan's label list).
+/* Reads a port's controller for this frame: flips the buttons (the controller sends 0 for pressed), turns each of the
+   16 buttons on the controller into the game's own button code through the controller's map, and scales the sticks it
+   has. A controller of an unknown type (type 0x8000) gives no buttons. With no controller read this frame (status 0xFF)
+   everything is 0 and it still answers 1. Answers 0 when the port is not open, else 1. Name: worked out from what it
+   does (first given by a fan's label list).
 
    match: optimization level 4, as read_pad_socket (MH2 builds its pad code so).
 
@@ -427,8 +437,9 @@ s32 decode_controller_packet(s32 port) {
 }
 #pragma pop
 
-/* Keeps the switch that locks the pads to analog mode (v 1 locked). Name: from Monster Hunter G's symbols.
-   Called by flPADFixedAnalogSelectSwitch (File 2: forward_analog_select_switch).
+/* Keeps the switch that locks the controllers to analog mode (v: 1 locks it, 0 frees it). The code only keeps the
+   number: read_pad_port0 copies it each frame into gPort0FixedAnalog, which no C code reads yet. Name: from Monster
+   Hunter G's symbols. Called by flPADFixedAnalogSelectSwitch (File 2: forward_analog_select_switch).
    Games: Both games.
    Versions: Japanese. */
 // src: MHG 0x00157870

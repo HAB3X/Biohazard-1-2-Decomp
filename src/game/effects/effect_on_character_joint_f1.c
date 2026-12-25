@@ -15,10 +15,13 @@
 u16 RoomSound_FindAtPoint(f32 *p);
 void Effect_UpdateStandard(Obj250L *e);
 
-/* The every-frame update of an effect that follows a player (Effect_SpawnPlayerFollowers starts it): it runs only
-   while the current room's extended flag is set and the player stands in a room sound area of kind 0x43 or 0x44. It
-   sits on one of three joints (0x15, 0xD or 0x11, by the effect's kind), lifted by a height for that character
-   (D_006D5720), and then updates as the standard effect.
+/* The every-frame update of an effect that follows a player. Effect_SpawnPlayerFollowers starts three of them on a
+   player in scenario 24 (0x18); what they look like is not known yet. It runs only when two things hold: a room
+   script has switched on the current room's bit in the script flag list (gExtendedFlags; scripts set its bits with
+   their command 0xA4), and the player stands in a room sound area (a part of the room with its own sounds) whose kind
+   is 0x43 or 0x44. It sits on one of three joints of the character's skeleton, numbers 21, 13 or 17 (0x15, 0xD, 0x11;
+   which body parts these are is not known yet), picked by the effect's own number 0-2. It is lifted by a height from a
+   table of two heights for each character (D_006D5720), and then updates as the standard effect.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -54,8 +57,9 @@ void Effect_UpdateOnCharacterJoint(Obj250L *e) {
         word = c->character * 2 + 1;
         break;
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the byte address of
-       c->model->joint[bit]; indexing the array swaps two registers. */
+    /* Read the joint's place. Code note: the joint is reached by working out its place in memory by hand, as the
+       original does; written as a plain list lookup, two values swap places in the processor and it no longer
+       rebuilds exactly. */
     flmatGetTrans(&t[0], *(f32 **)((u8 *)c->model + (bit << 2) + 0x820));
     t[1] += D_006D5720[word];
     e->ofs[0] = t[0];

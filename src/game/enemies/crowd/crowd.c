@@ -28,8 +28,10 @@ extern s32 D_0023BF34;
 /* Empties both crowd tables.
 
    What the player sees: nothing by itself; the next room starts with no crowd left over from the last one.
-   When the game runs it: when the crowds are set up afresh.
+   When the game runs it: when the game clears everything for a new game, and when you leave a room
+   (Game_ClearAllSubsystems, Room_ClearForLeaving).
    In: nothing. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

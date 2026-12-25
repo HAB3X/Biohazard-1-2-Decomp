@@ -12,8 +12,8 @@
              3 skip_post_step_three, 4 skip_post_step_four, 5 wait_for_post_answer, 6 wait_for_last_post_answer
      File 2: 0 BsPoster00_PostData0, 1 skip_post_step_two, 2 BsPoster_NextStep (browser_dialog_steps_f2.c), 3 to 6 as
              in File 1
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"

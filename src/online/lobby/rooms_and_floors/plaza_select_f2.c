@@ -15,19 +15,20 @@
 void Lbs_RefreshLobbyList(s32, s32, void *);
 void cnLBS_Read_PlazaJoinUser(u16, void *);
 
-/* PlazaMenu_StepEnter: the step that opens the lobby's list of areas.
+/* PlazaMenu_StepEnter: the step that opens the plaza menu, the screen inside a plaza that lists its lobbies.
 
-   What the player sees: a short wait, then the list of lobbies in the chosen area, each with the scenario played
-   there. When the game runs it: once a frame during this step. The steps (w->step2):
-     0  clear the screen's pieces, build the menu, and ask the server for the list of lobbies
+   What the player sees: a short wait, then the plaza's lobbies, each with the scenario played there. When the game
+   runs it: every frame during this step (PlazaMenu_Run). The steps (w->step2):
+     0  clear the screen's pieces, build the menu, and ask the server for the list of lobbies (awaited request 7)
      1  wait for the answer
-     2  after a pause (a countdown from 10: 11 frames): ask who is in the area, work out which scenarios may be chosen,
-     and note for each
-        of the list's rows which scenario it shows (gLobbyRowScenarios: 0xFF no lobby in that row, 0 a lobby with
-        no scenario, else the scenario's number). Row 0 shows scenario 1 when it has a lobby. The scenarios allowed in
-        this area go, in order, into the rows from 1 that have a lobby with no scenario. A row that would show
-        scenario 5 is set to 0 when the player may not choose scenario 5. Then the screen moves on to its next step.
-   Every frame it also clears unk45A, a value of the screen not named yet.
+     2  after a pause (a countdown from 10: 11 frames, about a third of a second): ask who is in the plaza, work out
+        which scenarios may be chosen, and note for each of the menu's rows which scenario it shows
+        (gLobbyRowScenarios: 0xFF no lobby in that row, 0 a lobby with no scenario, else the scenario's number).
+        Row 0 shows scenario 1 when it has a lobby. Then the plaza's allowed scenarios are counted in number order:
+        the k-th allowed scenario goes into row k (k from 1) when that row has a lobby, and is dropped when it has
+        none. A row that would show scenario 5 is set to 0 when the player may not choose scenario 5. Then the screen
+        moves on to its next step.
+   Every frame it also marks the screen as one without a pop-up menu (w->unk45A = 0).
    Name: worked out from what it does.
 
    @bug: the row counter (n) moves on for every allowed scenario, so with more than 7 allowed it runs past the 8
@@ -49,6 +50,8 @@ void PlazaMenu_StepEnter(NetF2Work *w) {
         clear_overlay_callback_pool();
         memset(gLobbyRowScenarios, 0xFF, 8);
         PlazaMenu_Build(w);
+        /* No pop-up menu yet; turn the caption lines under the menus on; clear the mark that, when a page of the
+           plaza closes, sends the menu back into the first lobby (MemberPage_Run). */
         w->unk45A = 0;
         w->unk454 = 1;
         w->unk1043[0] = 0;

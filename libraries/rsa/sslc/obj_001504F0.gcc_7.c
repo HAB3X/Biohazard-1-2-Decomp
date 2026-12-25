@@ -7,6 +7,8 @@
 
 /* A step this build has no work for; it is there because the table of functions for the method needs an entry. Out:
    0.
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/adx/obj_001504F0.gcc.c func_00150540

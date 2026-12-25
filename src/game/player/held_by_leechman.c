@@ -15,15 +15,17 @@
 
 /* A Leechman has hold of the character: it is pulled into place, squeezed, and then breaks free or falls dead.
    Runs every frame while the character is in action 5, step 11 (entry 11 of the paired-motion tables D_006DD850 and
-   D_0071EA20); you see the Leechman wrap round it. In: o, the character. Out: nothing.
+   D_0071EA20, the tables the games run for a character held by an enemy); you see the Leechman wrap round it. In:
+   o, the character. Out: nothing. The holder is kept in unkB24.
    Name: worked out from what it does.
 
    Pieces (act[2]; act[3] is 1 when the Leechman is behind, 0 in front):
      0       takes the Leechman that hit it as its holder and tells it "caught"
      1       waits up to one second for the Leechman to say it is ready
-     2       is pulled into place over PLACE_FRAMES and turned to it; the first squeeze (hit kind 10)
+     2       is pulled into place over PLACE_FRAMES (8 frames, about a quarter of a second) and turned to it; the
+             first squeeze (hit kind 10, this hold's first hurt in the game's table of hits)
      3       squeezed (hit kind 11 at each mark of the animation) until health runs out or the Leechman ends it
-     10, 11  breaks free (set from outside this function)
+     10, 11  breaks free (only other code sets piece 10; which code is not traced yet)
      30, 31  falls dead beside the Leechman
      50      starts dying (action 4, step 6)
      0xFF    one second of not being hit, then stands
@@ -42,7 +44,7 @@ void Char_HeldByLeechman(DrawObjFull *o) {
     u8 step = o->act[2];
 
     /* This frame: walls do not stop it, it keeps its floor, its animation moves it its own distance and (File 1)
-       nothing can hit it (actor.h's MOVE_ bits). */
+       nothing can hit it (the frame's movement marks, moveFlags). */
     o->moveFlags |= VER(0xF, 0xB);
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
@@ -227,7 +229,8 @@ void Char_HeldByLeechman(DrawObjFull *o) {
         }
         break;
     /* Piece 30: tell the Leechman "it has me on the floor", put the character at gLeechmanFallOffset from it, and
-       start the falling-dead animation. Status bit 0x40000 (File 2 0x100000): what it is for is not known yet. */
+       start the falling-dead animation, with the "falling dead" mark (status bit 0x40000, File 2 0x100000), which
+       the end of a hold takes off again. */
     case 30:
         o->act[2]++; /* on to the next piece */
         o->status |= VER(0x40000, 0x100000);
@@ -257,8 +260,8 @@ void Char_HeldByLeechman(DrawObjFull *o) {
             o->act[2] = 50;
         }
         break;
-    /* Piece 50: drop what it holds and start dying (action 4, step 6). Status bits 0x120 and 0x1000 (File 2 0x140
-       and 0x400000): what they are for is not known yet. */
+    /* Piece 50: drop what it holds and start dying (action 4, step 6). It gets the dead marks (status bits 0x120,
+       File 2 0x140) and the dying-here mark (0x1000, File 2 0x400000), as every hold's death does. */
     case 50:
         o->status |= VER(0x120, 0x140);
         Char_DropHeldItems(o, 0); /* drop what it holds */

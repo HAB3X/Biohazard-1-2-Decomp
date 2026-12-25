@@ -26,6 +26,7 @@ void Lobby_ClearFrameCallbacks(void) {
    kSoftKeyboardPictureFile): the board of letters the player types chat and names with. It keeps it as picture
    number 0x4100, unless a picture with that number is already loaded. The file is read into the memory the options
    menu lends.
+   Called when the network screens load their pictures (load_net_pictures, NetScreens_LoadTextures).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

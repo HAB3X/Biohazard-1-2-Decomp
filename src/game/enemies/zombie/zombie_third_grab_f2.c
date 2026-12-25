@@ -21,7 +21,12 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Enemy_EnterAction(Thing *t, s32 act,
     s32 step);
 
-/* Sets the actor's flags and a 30-frame wait, starts its scene program and motion 0.
+/* A zombie at a door starts the door moving: it goes on to the next piece, cannot be hit, sets its mark f2_unkD92 to 1
+   (not known yet), sets a one-second wait (30 frames at 30 a second), starts the program that moves the door's model
+   (Actor_StartDoorModelProgram) and starts its idle motion.
+   Runs on the first frame of piece 7 of a door walk (action 7, Zombie_UseDoor, steps 0 and 3, Zombie_GoThroughDoor);
+   you see the door begin to open in front of the zombie. The B marks it as the second of two near-copies: the other,
+   Zombie_StartDoorScript (zombie_door_f2.c), also sets its movement marks.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -35,7 +40,11 @@ void Zombie_StartDoorScriptB(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Plays the motion out with flag 0x20 of unk54A off, then sends the enemy to action 1, substate 0x24.
+/* The zombie lets go after its third kind of grab: it plays its let-go motion out, no longer carried along with the
+   character it held (moveFlags mark 0x20, MOVE_CARRIED, off), then lies for a while (action 1, step 36,
+   Zombie_LieForAWhile) and clears enemy flag 0x2000 (not known yet; Zombie_ThrownOff sets it while it is thrown off).
+   Runs every frame of pieces 4 and 5 of the third grab (action 2, Zombie_RunGrab, step 2, Zombie_ThirdGrab); you see
+   the zombie drop away from you.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

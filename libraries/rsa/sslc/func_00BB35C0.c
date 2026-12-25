@@ -1,9 +1,12 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB35C0.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    err_get_error_values: the oldest recorded error with its file, line and attached text; consume removes it from the
    ring. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (get_error_values).
@@ -75,6 +78,9 @@ extern char D_0071C1A8[];
 
 /* Reads the oldest error on the list with its source place and extra text, and takes it off the list when asked.
    Out: its packed number, or 0 when the list is empty.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by ERR_get_error and
+   ERR_peek_error.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB35C0.c func_00BB35C0
@@ -82,15 +88,19 @@ unsigned long err_get_error_values(int consume, char **file, int *line, char **d
     ERR_STATE *state = ERR_get_state();
     unsigned long error;
     int index;
+    /* An empty list: 0. */
     if (state->bottom == state->top) {
         return 0;
     }
+    /* The oldest error sits one place past the bottom of the ring. When asked to take it off, move the bottom up to it
+       and clear it. */
     index = (state->bottom + 1) % ERR_NUM_ERRORS;
     error = state->err_buffer[index];
     if (consume) {
         state->bottom = index;
         state->err_buffer[index] = 0;
     }
+    /* Give its file and line when asked; "NA" and 0 when it has none. */
     if (file && line) {
         if (!state->err_file[index]) {
             *file = D_0071C1A0 /* "NA" */;
@@ -100,6 +110,7 @@ unsigned long err_get_error_values(int consume, char **file, int *line, char **d
             *line = state->err_line[index];
         }
     }
+    /* Give its extra text and that text's flags when asked; an empty text and 0 when it has none. */
     if (data) {
         if (!state->err_data[index]) {
             *data = D_0071C1A8 /* "" */;

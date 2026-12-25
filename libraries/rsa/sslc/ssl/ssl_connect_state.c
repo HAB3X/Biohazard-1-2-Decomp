@@ -11,6 +11,8 @@
 #include "ssl/ssl/ssl_locl_2.h"
 
 /* Sets a connection to act as the client side, at the start of the opening exchange.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_connect_state.c SSL_set_connect_state

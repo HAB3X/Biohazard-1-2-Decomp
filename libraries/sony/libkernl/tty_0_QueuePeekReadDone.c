@@ -22,6 +22,8 @@ void QueuePeekReadDone(Queue *queue);
 
 /* Marks one character as taken from a ring-shaped waiting line: one fewer waiting, and the "take from" place moves on,
    going back to the start at the end. In: `queue`, the line.
+   sceTtyRead calls it after it takes typed debug text.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c QueuePeekReadDone

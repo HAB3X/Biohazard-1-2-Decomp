@@ -64,15 +64,16 @@ void IkMiddleBone_NoOp(IkChain *ik, u8 *bone, f32 *parent);
 void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent);
 void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale,
         f32 x, f32 y, f32 z);
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the floor kind is passed
-   without a widening. */
+/* match: (kept this way to rebuild the original exactly) the floor kind is declared as a byte here, so it is passed
+   as the original passes it. */
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, u8 want);
 void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
 
-/* Works out where one bone of a model is in the world (its matrix: the numbers that place, turn and size it) from
-   its parent bone's: its own size (bytes 0x104 on, also handed down to its children in scale), turn (0x40) and place
-   (0x70), with the parent's size px, py, pz taken back out. walk_model_node_child runs it for each ordinary bone,
-   and the chain code runs it for a chain's last bone.
+/* Works out where one bone of a model is in the world from its parent bone's, as its matrix (16 numbers that place,
+   turn and size it). It multiplies, in order: the bone's own size (its three numbers at 0x104; also handed back in
+   `scale` for its children), its turn (the turn matrix at 0x40), its place (at 0x70) with the parent's size
+   (`px`, `py`, `pz`) undone so a big parent does not stretch the child, and the parent's matrix.
+   walk_model_node_child runs it for each ordinary bone, and the chain code runs it for a chain's last bone.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -82,11 +83,13 @@ void compose_model_node_matrix(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py
     f32 m90[16];
     f32 m50[16];
 
+    /* the bone's own size */
     flmatInit(m110);
     scale[0] = *(f32 *)(bone + 0x104);
     scale[1] = *(f32 *)(bone + 0x108);
     scale[2] = *(f32 *)(bone + 0x10C);
     flmatMakeScale(m110, scale[0], scale[1], scale[2]);
+    /* the parent's size undone, and the bone's place under its parent */
     flmatInit(mD0);
     mD0[0] = 1.0f / px;
     mD0[5] = 1.0f / py;
@@ -94,14 +97,16 @@ void compose_model_node_matrix(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py
     mD0[12] = *(f32 *)(bone + 0x70);
     mD0[13] = *(f32 *)(bone + 0x74);
     mD0[14] = *(f32 *)(bone + 0x78);
+    /* size, then turn, then place, then the parent's: the bone in the world */
     flmatInit(m90);
     flmatMul33(m90, m110, (f32 *)(bone + 0x40));
     flmatMul(m50, m90, mD0);
     flmatMul((f32 *)bone, m50, parent);
 }
 
-/* Places every bone of a skeleton again, from its root bone under the model's world matrix m
-   (walk_model_node_child). Char_PoseSkeletonWithFootIk calls it after it has moved a foot.
+/* Places every bone of a skeleton again, starting at its root bone (the first bone, which all others hang from) under
+   the model's own place and turn in the world (`m`), through walk_model_node_child. Char_PoseSkeletonWithFootIk calls
+   it after it has lifted a foot.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -109,9 +114,10 @@ void update_model_hierarchy(void *root, f32 *m) {
     walk_model_node_child(root, m, 1.0f, 1.0f, 1.0f);
 }
 
-/* Places a bone, then its children (under it) and its brothers (beside it), one after another. A bone with an active
-   chain runs the chain's own function for it (bytes 0x178): compose_model_node_matrix for an ordinary bone, which
-   also hands its size to its children.
+/* Places a bone, then its children (the bones that hang from it) and the bones beside it under the same parent, one
+   after another. Only a bone whose chain record (at 0x17C) is there and switched on is placed here: it runs the
+   function its chain stored (at 0x178), which is compose_model_node_matrix for an ordinary bone (that also hands the
+   bone's size to its children). A bone without a switched-on record keeps its old place.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -145,18 +151,23 @@ void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz) {
 }
 
 /* Does nothing: a leg chain's middle bone (the knee) is placed by the chain's first bone
-   (solve_two_link_model_constraint). construct_two_link_constraint_frames hangs it on that bone.
+   (solve_two_link_model_constraint). construct_two_link_constraint_frames stores this as the knee's bone function, so
+   the skeleton walk leaves the knee alone.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void IkMiddleBone_NoOp(IkChain *ik, u8 *bone, f32 *parent) {
 }
 
-/* Bends a two-bone chain (a leg: thigh and shin) so its end reaches the target point (bytes 0xAC): it aims the first
-   bone at the target and bends the middle by the cosine rule (the angle a triangle's three side lengths give), or
-   keeps the leg straight when the target is out of reach. The bend's side comes from mode: 0 none, 1 a direction in
-   the parent's frame, 2 a point. construct_two_link_constraint_frames hangs it on the chain's first bone; it runs as
-   the skeleton is placed every frame. A draft: the build uses the original code.
+/* Bends a two-bone chain (a leg: thigh and shin) so its end, the foot, reaches the target point (`tgt`, at 0xAC). It
+   places the thigh bone, aims it at the target, and bends the knee by the cosine rule (the angles a triangle's three
+   side lengths give: thigh, shin, and hip to target), or keeps the leg straight when the target is out of reach. The
+   way the knee points comes from `mode`: 0 no set way, 1 a direction turned with the parent bone, 2 toward a point.
+   construct_two_link_constraint_frames stores it as the chain's first bone function; it runs as the skeleton is placed
+   every frame, so the feet rest on steps and slopes.
+   Steps: place the thigh; aim it at the target; out of reach: straight leg; else: thigh angle, then knee angle.
+   A draft: it does not rebuild the original yet (the processor's working places and the order of steps differ; the
+   working follows the original's), so the build uses the original code.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -186,6 +197,7 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
     f32 c;
     f32 sn;
 
+    /* the foot's twist, and the thigh placed as an ordinary bone first */
     flmatInit(m70);
     flmatRotX33(m70, ik->unkBC);
     sc = D_006D7550;
@@ -193,6 +205,7 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
             + 0xC8) + 0x108),
                   *(f32 *)(*(u8 **)(bone + 0xC8) + 0x10C));
     flmatCopy(m1F0, (f32 *)bone);
+    /* the line from the hip to the target, and the way the knee should point */
     dy = &d[1];
     dz = &d[2];
     d[0] = ik->tgt[0] - m1F0[12];
@@ -210,6 +223,7 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
     case 0:
         break;
     }
+    /* aim along that line, turned by the chain's angle */
     Mat_MakeBasisXAxisXY(m1F0, d, u);
     flmatInit(m1B0);
     flmatRotX33(m1B0, ik->angle);
@@ -221,6 +235,7 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
     a2 = len0 * len0;
     b2 = len1 * len1;
     c = Math_SafeSqrt(l2);
+    /* out of reach: the leg goes straight toward the target */
     if (!(c < len0 + len1)) {
         flmatMul(m1B0, m70, m1F0);
         flmatCopy(m1F0, m1B0);
@@ -231,6 +246,7 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
         *(f32 *)(ik->b1 + 0x38) += m1F0[2] * len0;
         return;
     }
+    /* the thigh's angle from the cosine rule */
     flmatInit(m230);
     c = (a2 + l2 - b2) / (2.0f * c * len0);
     if (c == 1.0f) {
@@ -248,6 +264,7 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
     flmatMul(m170, m230, m1F0);
     flmatMul(mF0, m70, m170);
     flmatMul((f32 *)ik->b0, ik->m0, mF0);
+    /* the knee's angle from the cosine rule; the shin starts at the thigh's end */
     c = (b2 + a2 - l2) / (2.0f * len0 * len1);
     if (c == 1.0f) {
         sn = 0.0f;
@@ -267,13 +284,15 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
 }
 #endif
 
-/* Sets up a two-bone chain (a leg) on bones b0, b1 and b2 (hip, knee and foot) from how the model stands now: the
-   two bone lengths, each bone's frame against the leg's line, the bend side (mode, up x, y, z) and the angle. It
-   hangs the chain's functions on the three bones (solve_two_link_model_constraint, IkMiddleBone_NoOp,
-   compose_model_node_matrix) and turns the chain on. Char_SetupLegIk calls it once per leg. A draft: the build uses
-   the original code.
-   Code note: angle goes in register f12 wherever it is listed; listed third, the callers load it first, as the
-   original does.
+/* Sets up a two-bone chain (a leg) on bones b0, b1 and b2 (hip, knee and foot) from how the model stands now: the two
+   bone lengths, how each bone sits against the line from hip to foot (so the bend keeps the model's own look), the
+   way the knee points (`mode` and the direction or point x, y, z) and the chain's angle. It stores the chain's
+   functions on the three bones (solve_two_link_model_constraint on the hip, IkMiddleBone_NoOp on the knee,
+   compose_model_node_matrix on the foot) and switches the chain on. Char_SetupLegIk calls it once per leg when a
+   model is set up.
+   Name: worked out from what it does.
+   Code note: `angle` is listed third, so the callers load it first, as the original does.
+   A draft: it does not rebuild the original yet (254 of the original's 279 machine steps differ).
    Games: Both games.
    Versions: Japanese. */
 #ifdef NON_MATCHING /* first draft; 254 instructions differ (original: 279) */
@@ -350,11 +369,13 @@ void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *
 }
 #endif
 
-/* Places a character's skeleton every frame and keeps its feet on the floor: it poses the skeleton; when a leg chain
-   is on (0x560 left, 0x620 right) it aims each chain at its foot and, where the floor under a foot is higher than
-   the foot (by the foot's height above the floor, which differs by character and by condition 3), lifts the foot to
-   it, then places the bones again. With D_0048BF88 set, or no chain on, it only poses the skeleton.
-   Players_PoseSkeletons and Enemies_PoseSkeletons call it every frame.
+/* Places a character's skeleton every frame and keeps its feet on the floor. It poses the skeleton; when a leg chain is
+   on (0x560 the left, 0x620 the right) it aims each chain at its foot and, where the floor under a foot is higher than
+   the foot, lifts the foot to it, then places the bones again. The foot's height above the floor differs by character,
+   and players and NPCs in condition 3 (set while status bit 8 is on; not named yet) use a second table. While a
+   message scene (a scripted cutscene) plays (gGame.msgPlaying, seen here as D_0048BF88), or with no chain on, it only
+   poses the skeleton. Players_PoseSkeletons and Enemies_PoseSkeletons call it every frame; the player sees feet rest
+   on stairs and slopes.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -368,9 +389,7 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
     u8 *bones = (u8 *)o->model + 0x820;
     u32 i;
     u8 n;
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a byte, so the floor kind
-       loads with daddiu. */
-    u8 want;
+    u8 want; /* match: (kept this way to rebuild the original exactly) a byte, as the original's floor kind is */
     u8 r;
     f32 *py;
 
@@ -421,8 +440,8 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
     o->ik[1].up[2] = m50[14] + 50.0f * m50[2];
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: both arms give 0xFF,
-           and the original keeps the two branches */
+        /* match: (kept this way to rebuild the original exactly) both cases give 0xFF (any floor), as in the
+           original */
         switch (o->motionKind) {
         case 0:
             want = 0xFF;
@@ -474,9 +493,11 @@ void Char_PoseSkeletonWithFootIk(DrawObjFull *o) {
     }
 }
 
-/* Sets up the two leg chains of a character's model (bones 7 to 9 and 4 to 6), so the feet can follow the floor. It
-   does nothing during a message scene. initialize_or_restore_actor_slot_models, Msg_ApplyActorCommand and the code
-   at 0x005BF950 call it when a model is set up.
+/* Sets up the two leg chains of a character's model (bones 7 to 9 and 4 to 6), so the feet can follow the floor,
+   with the knee hints 1 and -1 across (Char_PoseSkeletonWithFootIk sets new ones each frame) and the chains' angles
+   D_00239E00 and D_00239E04 (turns in radians; their values are not listed here). It does nothing while a message
+   scene plays. Model set-up calls it: initialize_or_restore_actor_slot_models and Msg_ApplyActorCommand (both
+   games).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

@@ -1,7 +1,13 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9EE98.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: ASN1_UTCTIME_set; code derived from SSLeay / OpenSSL.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - string record: a record holding a run of bytes, its length and its kind.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -61,7 +67,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define func_00BC1448 R_time_export
 #include "http/ssleay_091b_types.h"
 #include "http/time_callbacks.h"
@@ -78,8 +85,12 @@ extern void ERR_put_error(s32 library, s32 function, s32 reason, const char *fil
 
 extern enum { UTC_TIME_TYPE = 23, UTC_BUFFER_SIZE = 17, UTC_ENCODE_LENGTH = 14 };
 
-/* Writes a given time into a string record as a short date-and-time text, making the record if none is given. Out:
-   the record, or 0 with an error noted.
+/* Writes a given time into a string record as a short date-and-time text (kind 23), making the record if none is
+   given. The text is made by the library's time writer (func_00BC1448, in its format 1). Out: the record; 0 with an
+   error noted when the time cannot be written; 0 with no error when no time is given or memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9EE98.c func_00B9EE98

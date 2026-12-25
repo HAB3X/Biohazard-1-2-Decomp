@@ -17,11 +17,11 @@
 #include "game_game_flow_messages_f1_decls.h"
 
 void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s32 flag);
-/* draft, same behaviour: the original writes the free-character search out four times (188 against 308 instructions) */
 #ifdef NON_MATCHING
-/* Gives set i of a message (cutscene) its character chr: takes a free player slot, marks chr as taken and sets the
-   slot up from the set. Msg_ReserveCharacters and ReserveFirstFreeCharacter use it. Part of the
-   Msg_ReserveCharacters draft.
+/* Gives character set i of a message (cutscene) its character chr. A message's characters come in sets: one record
+   per character the cutscene uses (gMsgWork.sets). It takes a free one of the message's 8 character places, marks chr
+   as taken and sets the place up from the set. Msg_ReserveCharacters and ReserveFirstFreeCharacter use it. Part of
+   the Msg_ReserveCharacters draft.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -33,8 +33,8 @@ static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
     configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);
 }
 
-/* Gives set i of a message the first of the game's players' characters that is not taken yet. Returns 1 when one was
-   given, 0 when all are taken. Part of the Msg_ReserveCharacters draft.
+/* Gives character set i of a message the first of the game's players' characters that is not taken yet. Returns 1
+   when one was given, 0 when all are taken. Part of the Msg_ReserveCharacters draft.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -50,13 +50,12 @@ static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
     return 0;
 }
 
-/* Chooses the characters of a message (cutscene) as it starts (the function at 0x005BF950, still in assembly, calls
-   it in File 1): each set entry of kind 0 gets the character it names; each of kind 3 gets a player's character, the
-   item holder's first when it is free, else the first one nobody has taken. The player sees the right people in the
-   scene.
-   Not finished: a draft that behaves the same but does not rebuild the original (the original writes the
-   free-character search out four times, 308 instructions against this draft's 188), so the game uses the original's
-   code.
+/* Chooses the characters of a message (cutscene) as it starts (func_005BF950, not named yet and still in the
+   original machine code, calls it): each set entry of kind 0 (a fixed character) gets the character it names; each
+   of kind 3 (any player) gets a player's character, the item holder's first when it is free, else the first one
+   nobody has taken. The player sees the right people in the scene.
+   Code note: an unfinished draft that plays the same but does not yet rebuild the original exactly (the original
+   writes the free-character search out four times over), so the game uses the original's code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -157,9 +156,11 @@ typedef struct {
 extern CueKind gThingKinds[];
 
 /* Does one command of a message (cutscene) to one of its characters, at the command's time (Msg_RunSetMoves): 0
-   places and turns it (angles in degrees, turned into 0x10000 a full turn); 1 sets its animation and size; 2 what it
-   aims at; 3 starts its voice file (VOsssaabb_c.adx) and binds the face motion that goes with it; 4 whether it casts
-   a shadow; 5 and 6 set two more timed values (not known yet). The character is taken over by the scene (action 6).
+   places and turns it (angles in degrees, turned into 0x10000 a full turn); 1 sets its animation and size (the values
+   go in its unkB40 to unkB44 fields, not named yet); 2 what it aims at; 3 starts its voice file (VOsssaabb_c.adx) and
+   ties the matching face animation to it (Char_BindFaceMotionSlot), so its lips move with the words; 4 whether it
+   casts a shadow; 5 and 6 set two more timed values (not known yet). The character is taken over by the scene
+   (action 6). You see and hear the character act out the cutscene.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

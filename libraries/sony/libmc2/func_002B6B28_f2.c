@@ -13,6 +13,9 @@ extern int func_00186E08(int, void *, int, int);
 /* Writes back to the card the piece of the card's "which block follows which" table that is held in memory, if it was
    changed. (A card stores a file as a chain of blocks, called clusters; this table records each chain.) In: `idx`, the
    card. Out: 1 when written or nothing needed writing, 0 when the write failed.
+   The card code calls it before it reads or changes another piece of that table, and at the end of the jobs that change
+   files (creating, writing, deleting).
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6B28.c _sceMcFatFlushFatCache

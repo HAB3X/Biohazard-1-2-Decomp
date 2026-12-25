@@ -47,7 +47,8 @@ void run_boot_task(Task *t) {
 }
 
 /* The boot task's first frame: loads SUBMAIN.BIN (overlay 0, a part of the program loaded when needed), starts the
-   memory card code, the text and the common sounds, and sets one player.
+   memory card code, the text and the common sounds, and sets one player. It also names the clean-up job that runs
+   when the task ends (BootTask_End in File 1, release_list_screen_assets in File 2).
    Name: worked out from what it does.
 
    How the games differ: File 1 also starts the vibration task (controller rumble); File 2 sets a black background.
@@ -74,8 +75,9 @@ void init_boot_task(Task *t) {
 #endif
 }
 
-/* Runs one step of loading the update patch (the fixes the game downloaded online, kept with the save) until it gives
-   an answer, and keeps the answer (gUpdatePatchResult). The boot sequence runs it each frame while the logos show.
+/* Runs one step of loading the update patch until it gives an answer, and keeps the answer (gUpdatePatchResult). The
+   update patch is up to 32 KB of fixes to the game's code, downloaded online and kept in the save; the DNAS code
+   decodes it (UpdatePatch_LoadStep). The boot sequence runs it each frame while the logos show.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -94,8 +96,9 @@ void load_dnas_overlay_and_reset_patch(void) {
     PatchLoadinDNAS_Init();
 }
 
-/* Sets the front end's pictures up again and loads the demo's shared pictures, ready for the title. The boot sequence
-   runs it after the memory card check.
+/* Sets the front end's pictures up again and loads the demo's shared pictures, ready for the title. File 1's boot
+   sequence runs it after the memory card check (step 5); File 2's runs it first, once a controller is found (step 0
+   or 11), before the hard disk and memory card checks.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

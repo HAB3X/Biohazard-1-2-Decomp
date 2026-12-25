@@ -36,6 +36,8 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    `max`, the most to return (0 to count only); `out`, where the list goes; `count`, where to put how many were found.
    Out: 0 when listed. 0x81010013 nothing plugged in. 0x8101006F card not readable. 0x81010016 bad path. 0x81010014 not
    a folder. 0x81019002 the folder is damaged.
+   The card worker (basic_thread) runs it for the "list a folder" job; deleting a folder uses it too.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA220.c _sceMcFatGetDir
@@ -87,7 +89,8 @@ int _sceMcFatGetDir(int dev, char *path, int start, int max, MCDirOut *out, int 
         if (count) *count = 0;
         return 0;
     }
-    /* Step 6. Walk the folder's chain of blocks, two entries to a block. Each entry that is in use, not hidden, and
+    /* Step 6. Walk the folder's chain of blocks, two entries to a block. Each entry that is in use, not hidden (no
+       hidden mark, 0x2000), and
        fits the pattern is copied to the list and counted. Stop at the most asked for or at the chain's end. */
     cl = st.f10;
     start += 2;

@@ -8,7 +8,8 @@
 #include "engine_sound_decls.h"
 
 
-/* request_net_menu_sound_2a: plays menu sound 2, the "cursor moved" sound.
+/* request_net_menu_sound_2a: plays menu sound 2, the "cursor moved" sound. The network settings list plays it when
+   the player moves its cursor (Yn_NetcnfMenuMove).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
@@ -17,7 +18,8 @@ void request_net_menu_sound_2a(void) {
 }
 
 /* request_net_menu_sound_2b: plays menu sound 2, the "cursor moved" sound (the same as request_net_menu_sound_2a:
-   the lobby's code has two copies under two names, each called from its own places).
+   the lobby's code has two copies under two names, each called from its own places). The network settings screens
+   play it when their cursor moves (Yn_NetcnfMenuMove, run_settings_screens).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
@@ -25,7 +27,8 @@ void request_net_menu_sound_2b(void) {
     request_bank_zero_sound_event_two();
 }
 
-/* request_net_menu_sound_0a: plays menu sound 0, the "chosen" sound.
+/* request_net_menu_sound_0a: plays menu sound 0, the "chosen" sound. The network settings screens play it when the
+   player picks an entry (offer_stored_settings, Yn_NetcnfMenuMove, run_settings_screens).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
@@ -51,7 +54,8 @@ void request_network_menu_sound_event_one(void) {
 }
 
 /* eft26_e: plays menu sound 0, the "chosen" sound (the same as request_net_menu_sound_0a). The name is Capcom's own
-   and is not explained.
+   and is not explained. The network settings screens play it when the player picks an entry, from the same places as
+   request_net_menu_sound_0a.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */

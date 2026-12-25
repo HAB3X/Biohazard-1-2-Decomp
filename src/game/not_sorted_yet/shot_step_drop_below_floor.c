@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > not sorted yet > shot_step_drop_below_floor.c */
-/* A shot step that throws a thing from its owner and lets it fall until it is below the floor.
+/* A thing an enemy throws or drops (shot kind 18) that falls until it is below the floor.
    Games: Both games.
    Versions: Japanese. */
 
@@ -19,9 +19,12 @@
 void Shot_HideAndFree(void *w);
 void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
 
-/* Launches a shot's pose effect by its owner's action, steps its velocity, and frees it once it drops below floor. A
-   shot step: Shot_Update runs it every frame. It falls by 1 game unit a frame more each frame (0.5 in 60ths), and
-   plays the owner's bank-12 sound 9 when it lands.
+/* A thing an enemy throws or drops (shot kind 18; the code that makes it is still in assembly). Runs every frame as the
+   shot's step (Shot_Update). On its first frame it looks at what its owner is doing: in action 2 step 0 it is thrown (2
+   game units a frame up and 15 the way the owner faces, D_006D5628); in action 2 step 2 it is just let go (no speed);
+   in anything else it ends at once. A thrown or dropped one then falls 1 game unit a frame faster each frame (at 30 a
+   second; 0.5 at 60), and once it is below the floor it plays its owner's own sound 9 (sound list 12: the enemy's own
+   sounds) and ends.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -46,6 +49,7 @@ void Shot_StepDropBelowFloor(LaunchPoseWork *e) {
             return;
         }
         e->acc[1] = gOptionsHalfRate[0] != 0 ? -1.0f : -0.5f;
+        /* Two extra parts the shot carries (numbers 0 and 1, added by func_00548520, still in assembly). */
         func_00548520((s32)o, e, 0, 0, 0);
         func_00548520((s32)o, e, 1, 0, 0);
     case 1:

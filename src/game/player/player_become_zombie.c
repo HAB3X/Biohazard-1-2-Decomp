@@ -7,9 +7,11 @@
 /* A player's virus gauge is full: the character dies and is out of play (its gauge set to the maximum). Runs from the
    item screen, the map and the online messages when that happens.
    Steps: for another machine's player, it leaves its room, drops its item claims and lets go of any push box or floor
-   grid it held. Then (once: status bit 4) it is set down, drops what it holds and starts dying (motionKind 0xA0,
-   "dying"): action 4, step 0 when it was free to fall at once (in our room with flag 0x100, or elsewhere in a normal
-   action 1 step), else action 4, step 8 with status bit 0x1000. This machine's own player tells the others.
+   grid it held. Then (once: status bit 4, "out of play", stops it running again) it is set down, drops what it holds
+   and starts dying (what others see it doing: 0xA0, "dying"): the dead action at its first step, step 0, when it was
+   free to fall at once (in our room with flag 0x100, or elsewhere in a normal action 1 step), else the dead action's
+   step 8 with status bit 0x1000 (what that bit is for is not known yet). This machine's own player tells the others.
+   What the player sees: the character collapses and dies; that player is out.
    Name: worked out from what it does.
 
    Games: Both games.

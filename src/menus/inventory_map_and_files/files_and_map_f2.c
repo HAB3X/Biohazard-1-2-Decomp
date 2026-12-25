@@ -68,7 +68,10 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r);
 void draw_menu_border(void);
 void draw_menu_backdrop(void);
 
-/* Starts the stream channel for the scene named by the current scenario and scene key, when it has a sound file.
+/* Gets the voice of the message on screen ready to play, as File 1's prepare_message_demo_stream does: it builds the
+   message's key from three numbers of the current message (the scenario and scene picked, kept by the message code),
+   looks up its sound file and, when there is one, starts reading it on sound channel 0. The player then hears the
+   character speak the shown line. Runs when such a message starts (Msg_Play).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -85,8 +88,11 @@ void prepare_message_demo_stream_f2(void) {
     }
 }
 
-/* Runs the handler for the enemy's action, sets flag 4 when it has no unk1A8 or no health left, and puts it back where
-   it was this frame after queueing it.
+/* One frame of an enemy that does not move by itself: runs the step of its current action (from a table of
+   actions), marks it to be left alone by the movement code (move mark 4) when it has no shadow or no health left,
+   adds it to the list of things that can be hit, and puts it back where it was at the frame's start, so it stays in
+   place. The game's per-frame update of enemies calls it from its table (update_slots_f2.c); it sits in this file
+   only because the original program has it here.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -103,7 +109,9 @@ void Enemy_RunActionAndRestorePos(Thing *t) {
     *(Vec3 *)t->pos = *(Vec3 *)t->prevPos;
 }
 
-/* Runs the handler for the enemy's variant and, when its health is gone, sends it to action 2 and passes event 2 on.
+/* One frame of an enemy by its kind: runs the step for its kind (from a table), and when its health is gone sends it
+   to action 2 (dying) and tells the other consoles (Enemy_SendChangedMessage, change 2). The game calls it from a
+   table of enemy updates.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -119,7 +127,9 @@ void Enemy_RunVariantHandler(Thing *t) {
     }
 }
 
-/* Kills the actor (health 0) when we own its room and the event flag in its byte at 0xBCC is up.
+/* Kills the actor (health 0) when this console looks after its room (online, the first player in a room runs its
+   enemies) and the story mark the actor names is on (bank 6 of the world's marks; 0 names none). The game calls it
+   from a table of enemy updates; the enemy then falls once the story reaches that point.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -139,15 +149,17 @@ void Actor_KillOnEventFlag(ActorF2 *a) {
     }
 }
 
-/* Empty function.
+/* An empty function: it does nothing. A table of the game's functions names it (game_ptr_tables_f2.c), so a place in
+   that table that needs no work calls this.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006B5390(void) {
 }
 
-/* Clears the 0x594-byte block whose address is in D_0076A70C, remembers it in gFilesBackground and starts
-   init_files_background on the
-   64-aligned end of the block.
+/* Sets up the files page's moving background: clears the background's notes (1,428 bytes, at a place the scenario's
+   loaded data gives), remembers them, and builds the background (init_files_background) on its picture, which
+   starts just after the notes on a multiple of 64 bytes. Runs when the scenario's screen data loads
+   (load_screen_data_packs).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -159,7 +171,9 @@ void start_files_background(void) {
     init_files_background(0, (base + 0x5D3) / 64 * 64, 0x20, *(u16 *)0x313806 + 0x400, 0);
 }
 
-/* Tells whether the current scene is none of 0, 6, 0xA, 0xF, 0x14, 0x1A and 0x28.
+/* Tells whether the map closes without its sound in this scenario: 1 for every scenario except scenario 0, Wild
+   Things, End of the Road, Desperate Times, Underbelly, Flashback and the training ground. When the map page closes
+   (close_status_menu), the closing sound plays only for those listed (the answer 0).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -187,8 +201,9 @@ s32 scenario_silences_map_close(void) {
     return s != SCENARIO_TRAINING_GROUND;
 }
 
-/* Whether map view id is not the current one: 1 for id 0xB in room 0xA, when the view's entry differs from the current
-   one (0x68), or when it has none (0xFF).
+/* Says whether the map's floor id cannot be chosen now: 1 for floor 11 in the Underbelly scenario (always), when the
+   floor belongs to another group of floors than the one shown, or when it has no group (255). Runs when the player
+   changes floor on the map (Map_RunScreen), which skips floors that answer 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -207,7 +222,8 @@ s32 MapView_DiffersFromCurrent(s32 id) {
     return cur == 0xFF;
 }
 
-/* Returns 1 in room 0xA variant 4 when the local player is character 2.
+/* Returns 1 in the Underbelly scenario's room 4 when the local player is Jim (character 2), else 0. The map asks each
+   frame (Map_RunScreen, Map_DrawScreen): there the floor buttons do nothing.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -218,7 +234,9 @@ s32 is_jim_in_underbelly_room_4(void) {
     return 0;
 }
 
-/* Appends upload packets for an item icon's palettes, one 16 by 16 block each, and returns the next packet.
+/* Adds copy orders that send an item icon's colour lists (palettes) to the graphics chip, one block of 16 by 16 colours
+   each, and gives where the next order goes. Runs when the item pictures' memory is set up
+   (setup_image_packet_buffers, both games).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -233,7 +251,9 @@ u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
     return p;
 }
 
-/* Appends upload packets for a file's palettes, one 16 by 16 block each, and returns the next packet.
+/* Adds copy orders that send a file picture's colour lists (palettes) to the graphics chip, one block of 16 by 16
+   colours each, and gives where the next order goes. Runs when the file pictures' memory is set up
+   (setup_file_image_packet_buffers, both games).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -256,7 +276,8 @@ u8 *get_first_screen_pack(void) {
     return D_0076A6E0[0];
 }
 
-/* Tells whether the map is loaded and has seen the given room.
+/* Tells whether the map is loaded and has seen the given room. The first input is not used. Runs each frame the map
+   draws a floor or its doors (Map_DrawFloor, Map_DrawDoors); rooms not seen yet are drawn differently.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -269,8 +290,9 @@ s32 test_room_seen(s32 a, s32 room) {
     return m->seen[room] != 0;
 }
 
-/* Copies the name of the current room (gOptionsRoom) from the map's room records (0x58 bytes each; the second form
-   of the name when D_003137DD is set) into the buffer; an empty name when the map is not loaded.
+/* Copies the name of the current room from the map's room records (88 bytes each) into dest; the name in the second
+   language when the player's language is not Japanese; an empty name when the map is not loaded. Runs when the save
+   summary text is built (build_save_summary_text); you see the room's name in the save's summary.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -305,8 +327,10 @@ void copy_map_room_name(void *dest) {
     }
 }
 
-/* Copies the local player's held buttons (or the first player's when the session is not mode 1 or 2) and the current
-   controller state into the menu's input record.
+/* Copies the local player's held buttons (or the first player's, when the game is in neither of its online modes, 1
+   and 2) and the current controller state into the menu's input notes, with one more menu setting (D_00491360, not
+   named yet). Unlike File 1's twin it does not swap buttons for the button layout. Runs every frame of play
+   (gameplay_ui_update_dispatch).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -331,8 +355,8 @@ void copy_controller_to_menu_input_f2(void) {
     in->lmag = c->lmag;
 }
 
-/* Returns the 16-bit value at offset 6 of the current map view record when its check passes and gOpenMenuPage is 2,
-   otherwise -1.
+/* Returns a number kept in the map's notes (2 bytes, from byte 6; what it is is not known yet) while the map page is
+   open, otherwise -1. A gameplay check asks it (func_005CDC80, not named yet).
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006BBCB0(void) {
@@ -345,8 +369,9 @@ s32 func_006BBCB0(void) {
     return -1;
 }
 
-/* Calls start_object_stream with the D_00740AD0 entry of the actor's character, or with 0xBD when it has an NPC model
-   (0xBC8) other than 0x5B.
+/* Starts a character's voice (a sound read from the disc as it plays): the voice its character set has, or sound
+   189 (0xBD) when it wears another character's look (any look but 0x5B). Runs when an item's confirm screen or
+   notice shows (the character says a line).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -360,8 +385,9 @@ void Char_PlayVoiceStream(ActorF2 *a) {
     }
 }
 
-/* Finds the first <xy> tag of the text that equals tag, copies the text after it to out and cuts the text there; out is
-   empty when no tag matches.
+/* Finds the first mark in the text of the form <xy> that equals tag (such as <I>, where an item's name goes), copies
+   the text after it to out and cuts the text there; out is empty when no mark matches. Runs when an item notice or
+   the "Obtained" line is built.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -383,7 +409,8 @@ void split_text_at_tag(s8 *text, s8 *out, s8 *tag) {
     out[0] = 0;
 }
 
-/* Clears 0x174 bytes of an object, marks it as in use and sets its id to -1.
+/* Clears an object's notes (372 bytes), marks it in use and sets its id to -1 (none yet). Which objects is not known
+   yet; two functions not yet named call it (func_0070F180, func_0070FE50).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006BDE30(u8 *p) {
@@ -392,8 +419,10 @@ void func_006BDE30(u8 *p) {
     *(s16 *)(p + 6) = -1;
 }
 
-/* Whether an inventory entry's detail is shown (File 1's version of the same name, plus item 0x13, which never is,
-   and 0x9B).
+/* Whether an item cell shows its count, as File 1's item_shows_count, with two changes: item 0x13 never shows one,
+   and the empty bottle (0x9B) does. Unless the rule mark 1 is on (then none does), the count shows for weapons (ids
+   below 0x64, Kevin's .45 and Mark's handgun) with the cell's mark 1, any cell with marks 0xC02, the bottles, the
+   firebomb, the wrench, the vinyl tape, the junk parts and the medicines. Runs each frame the item counts are drawn.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -424,7 +453,8 @@ s32 item_shows_count(s32 flags, s32 id) {
     return 0;
 }
 
-/* Draws four opaque black 16-pixel border rectangles (top, bottom, left, right) around the 640x448 screen.
+/* Draws four solid black strips, 16 dots wide, along the top, bottom, left and right edges of the 640 by 448 dot
+   screen. Runs each frame a menu page is drawn (draw_menu_backdrop_and_border and the menu pages).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -464,8 +494,10 @@ void draw_menu_border(void) {
     flSetRenderState(RS_ZWRITE, 1);
 }
 
-/* Runs draw_menu_backdrop, then draws the 16 pixel border of the screen.
-   Name: worked out from what it does.
+/* Draws the menu's backdrop (draw_menu_backdrop), then the 16-dot black border of the screen. Runs each frame the
+   results screens and the menu pages draw their frame.
+   Name: worked out from what it does (the code's layout came from Monster Hunter 1's decomp, as the src: tag below
+   says).
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH1 0x00194DF0
@@ -474,14 +506,17 @@ void draw_menu_backdrop_and_border(void) {
     draw_menu_border();
 }
 
-/* Empty function.
+/* An empty function: it does nothing. The item screen hands it over where a function is wanted but no work is needed
+   (ItemMenu_Run).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void empty_context_callback(void) {
 }
 
-/* Marks the local player's item work: sets bit 0x80 of what it did with items this frame and the byte at 0x491340.
+/* Notes that the local player's items changed this frame: sets mark 0x80 of what the player did
+   with items, and one more menu mark (the byte at 0x491340, not named yet).
+   Runs when the player combines items or uses the item screen (combine_selected_items, ItemMenu_RunScreen).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -492,7 +527,8 @@ void mark_own_items_changed(DrawObjFull *o) {
     }
 }
 
-/* Clears a 0x200-byte work area.
+/* Clears the map's item place records (512 bytes: the places of items the map marks). Runs when a scenario's
+   resources load (Scenario_LoadAllResources).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -500,7 +536,8 @@ void clear_position_records_f2(void) {
     memset(gPositionRecords, 0, 0x200);
 }
 
-/* Collects the positions of the room's flagged items that nobody owns.
+/* Collects the places of the room's marked items that nobody owns, for the map's item marks. Runs when the player's
+   own character starts in a room (Player_RoomStartOwn).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

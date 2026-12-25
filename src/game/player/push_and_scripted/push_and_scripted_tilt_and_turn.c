@@ -40,9 +40,11 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    f2_D_00720000). Jim's control check (Jim_CheckSpecialAction) sends it to piece 0xFF when the player lets go
    or his virus gauge reaches its limit.
    In: o, the character. Out: nothing; at the end he stands in the normal action.
-   What the player sees: the lie-down animation D_006DC480 (the body tilts flat over 32 frames), an effect at its frame
-   32 (Effect_Spawn41AtActor), the lying pose D_006DC488, then the get-up D_006DC490 (tilting back over 40 frames).
-   Name: worked out from what it does.
+   What the player sees: the lie-down animation (D_006DC480, its list; the body tilts flat over about half a second:
+   32 frames at 60 a second, 16 at 30), an effect as he lands at frame 32 of it (Effect_Spawn41AtActor: effect 0x41,
+   the one the fall and knock-down steps also start), the lying pose (D_006DC488), then the get-up (D_006DC490,
+   tilting back over two thirds of a second: 40 frames at 60 a second, 20 at 30).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Pieces (act[2]):
      0     start (runs on into 1)
@@ -54,8 +56,9 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
      6     stand
 
    How the games differ: File 1 keeps him unhittable in every piece until the get-up (noHitTimer 0xFF); File 2 makes
-   him unhittable only in pieces 0 and 1 and the first 30 frames of piece 2. The status bit set from piece 3 on is bit
-   0x20000000 in File 1, 0x800 in File 2 (what it does is not known yet).
+   him unhittable only in pieces 0 and 1 and the first 30 frames of piece 2. From piece 3 on he keeps a mark set in his
+   status: 0x20000000 in File 1, 0x800 in File 2 (in File 2 that mark is "cannot be hurt"; what File 1's mark changes
+   is not known yet).
 
    Games: Both games.
    Versions: Japanese. */
@@ -117,7 +120,7 @@ void Char_StepTilt(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        o->status |= VER(0x20000000, 0x800); /* a status bit, set every frame from here on (not known yet) */
+        o->status |= VER(0x20000000, 0x800); /* his status mark (see the opening), set every frame from here on */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC488); /* the lying pose */
@@ -170,15 +173,16 @@ void Char_StepTilt(DrawObjFull *o) {
 
    When the game runs it: once a frame in action 2, step 0x1A (File 1's D_006DF100). An outside change of animation
    ends it at once: she stands. File 2's copy is Char_StepTiltTurnF2.
-   In: o, the character. Out: nothing. The tilt takes the length of the animation (motionLength, in frames; half at 30
-   frames a second).
-   Name: worked out from what it does.
+   In: o, the character. Out: nothing. The tilt takes the length of the animation (motionLength, the animation's
+   length in frames at 60 a second; half as many frames at 30 a second).
+   What the player sees: Yoko leans to the ground, turns round, holds a second pose, then gets up.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Pieces (act[2]):
      0     start (runs on into 1)
-     1     start D_006DC4E0 and tilt down
+     1     start the lean (D_006DC4E0, its animation list) and tilt down
      2     play it to the end; unhittable from half way
-     3     turn half round; start D_006DC4E8
+     3     turn half round; start the second pose (D_006DC4E8)
      4     play it to the end
      0xFF  start getting up (D_006DC4F0), tilting back
      5     play the get-up to its end
@@ -281,10 +285,11 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     }
 }
 #ifndef VERSION_F2   /* File 2's copy is in push_and_scripted_f2.c */
-/* Steps 0x75 and 0x76 of action 1 (File 1): in the special way of moving of steps 0x74 to 0x7E (the one step 0x63
-   leads into after a climb; what it looks like in the game is not proven yet), the character turns on the spot at its
-   turn speed, one way in step 0x75 and the other in 0x76, holding the animation D_006DC188. File 2's copy has the same
-   name (push_and_scripted_f2.c).
+/* Steps 117 and 118 (0x75, 0x76) of action 1 (File 1): in the special way of moving of steps 0x74 to 0x7E (the one
+   step 0x63 leads into after a climb; what it looks like is not worked out yet), the character turns on the spot at
+   its turn speed, one way in step 0x75 and the other in 0x76, holding that move's animation (D_006DC188, its list:
+   animation 0x2DE). File 2's copy has the same name (push_and_scripted_f2.c).
+   What the player sees: the character turns on the spot while keeping that pose.
 
    When the game runs it: once a frame in one of these steps. An outside change of animation sends it back to step
    0x74.
@@ -318,12 +323,13 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
     case 0:
         o->motionKind = 0x2D; /* what others see it doing: number 0x2D (not named yet) */
         o->startingMotion = 1; /* 1 while a special animation is being started */
-        Char_ClearStart(o);
+        Char_ClearStart(o); /* forget the place it started from: this move travels */
         o->act[2]++; /* on to the next piece */
+        /* the animation does not move it this frame (rootMove: its own move, x, y and z) */
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the float zero is
-           shared with the motion calls below. */
+        /* match: (kept this way to rebuild the original exactly) the third zero is written as a decimal number, so the
+           game keeps one zero for it and for the animation calls below. */
         *(f32 *)&o->rootMove[2] = 0.0f;
         /* start the turning animation unless animation 0x2DE already plays (both steps use the same one) */
         if (o->motion != 0x2DE) {
@@ -350,9 +356,11 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
    on to step 0x90 (from 0x8E) or 0x91 (from 0x8F), where it finishes its work at the door.
 
    When the game runs it: once a frame in one of these steps. An outside change of animation ends it: it stands.
+   What the player sees: the character steps up to the door and starts its work there.
    In: o, the character (standPos and standHeading are the spot). Out: nothing. The animation is row 0 of D_006DC270
-   for step 0x8E, row 5 for 0x8F, three rows on when the character is in danger (CONDITION_DANGER).
-   Name: worked out from what it does.
+   (the door-hold and leaving animations) for step 0x8E, row 5 for 0x8F, three rows on when the character is in
+   Danger (CONDITION_DANGER).
+   Name: worked out from what it does (first given by a fan's label list; the numbers are its two steps).
 
    Pieces (act[2]):
      0  start; walk to the spot (runs on into the walk)
@@ -361,7 +369,8 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
      2  play it to the end
      3  go on to step 0x90 or 0x91
 
-   Code note: a draft (NON_MATCHING): 7 words differ, the order the animation call's arguments are loaded.
+   Code note: not yet rebuilt exactly (NON_MATCHING): 7 of the compiled instructions differ, in the order the game
+   gathers what it hands to the animation call.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -387,7 +396,7 @@ void align_states8e_8f(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x33; /* what others see it doing: number 0x33 (not named yet) */
+        o->motionKind = 0x33; /* what others see it doing: number 0x33, at a door (not named yet) */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         /* no movement from the animation; the door's spot, at the character's own height */

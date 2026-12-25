@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > not sorted yet > wait_for_player_then_link_sequence_f1.c */
-/* File 1's cocoon wait: it takes hold of a player who enters its scene step.
+/* File 1's cocoon (a moth cocoon holding a victim) waiting: it takes hold of a player who starts its scene.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -23,10 +23,12 @@
 
 void Cocoon_RunEventAction(Thing *t);
 
-/* A cocoon's wait (row 1 of the action table D_006D57B0, run every frame): it is shown only while flag bit 0x4000000
-   of D_0048AC18 is clear. When a player enters action 1 step 0xD7 or 0xD8 it takes hold of them (action 2 step 0,
-   Cocoon_RunEventAction); without one, once event flag 0x1B is set it starts action 2 step 1 with motion 2 and a
-   wait of 0x88 frames (about 4.5 seconds).
+/* A cocoon's wait (row 1 of its action list D_006D57B0, run every frame). It is hidden while player flag 0x5A (bit
+   0x4000000 of word 2 of the first flag bank, D_0048AC18) is set, else shown. When a player starts one of the scripted
+   motions of the cocoon's scene (action 1, step 0xD7 or 0xD8), the cocoon is shown, takes hold of that player and runs
+   its scene with them (action 2 step 0, Cocoon_RunEventAction). With no such player, once event flag 0x1B is set it
+   starts action 2 step 1 with its motion 2 and a wait of 0x88 frames (about 4.5 seconds) and a second timer of 0x41 (65
+   frames, about 2 seconds).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

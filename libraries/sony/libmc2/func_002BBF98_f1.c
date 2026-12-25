@@ -26,11 +26,14 @@ extern R2BBF98 *SyncDma(int);
 int _sceMcCoreReadClock(int idx, O2BBF98 *out) {
     int cmd[4];
     R2BBF98 *r;
+    /* Step 1. Nothing plugged in: give up. */
     if (sceDbcGetConnection(D_0026DDC8[idx].h) == 3) return 0;
+    /* Step 2. Send card command 10, trying until the controller-port layer takes it. */
     cmd[0] = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     D_002122A4 = 10;
     while (sceDbcSendData3(D_0026DDC8[idx].h, D_002122A4, cmd, D_0026DE00, sceMc2SifCallback) != 1);
+    /* Step 3. Wait for the answer. None: give up. Otherwise copy out the date and time. */
     r = SyncDma(D_0026DDC8[idx].h);
     if (r->n == 0) return 0;
     *out = r->v;

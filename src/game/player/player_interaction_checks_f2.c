@@ -33,12 +33,14 @@ u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
    Leechman, the Regis Licker, the tentacle tip and others), each with its own view angle and reach.
    In: t, the monster; p, the character; range, the view angle (0x10000 a full turn; callers pass 0x3FFC to 0x10000); a,
    not used here; far, the reach in game units. Out: 1 when it notices p, else 0.
-   Steps: no for no monster or character, a monster in action 2, a character with any of status bits 0x8DC8 (down,
-   dying, dead and others), in motion kind 0x90, 0xA0, 0xB0, 0xD or 0x2B, out of the game or in motion 0x41, or a view
-   angle of 0. Then p must be within reach; and once the view test (Char_GetSideOfRange) passes, the monster notices p
-   when p is within 300 game units and has status bit 0x800, or when nothing stands between them
-   (Enemy_IsHiddenFromPlayer).
-   Name: worked out from what it does (a monster is what calls it; a later rename can say so).
+   Steps: no for no monster or character, a monster in action 2, a character with any of status bits 0x8DC8 (the
+   dying, dead and down bits and others), one being shoved or knocked over (motion kind 0x90), dying (0xA0), held by an
+   enemy (0xB0), in motion kind 0xD or 0x2B (not named yet), out of the game (Char_IsOutOfGame), or in motion kind 0x41
+   (Char2_IsInMotion41), or a view angle of 0. Then p must be within reach; and once the view test
+   (Char_GetSideOfRange, not turned into C yet) passes, the monster notices p when p is within 300 game units and has
+   status bit 0x800 (not known yet in File 2), or when nothing stands between them (Enemy_IsHiddenFromPlayer).
+   Name: worked out from what it does. The name says "Npc" and "interact", but a monster is deciding whether it
+   notices a character; it is listed for a rename.
    How the games differ: File 1's is in not_sorted_yet/enemy_messages_knockback_and_motions.c and leaves the last tests
    to Enemy_Notices.
 
@@ -98,11 +100,14 @@ s32 Npc_MayInteractWith(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far) {
     return 0;
 }
 
-/* Whether the character cannot start item action what now (1, 3, 6, 7 or 9; 2 is allowed while status bit 8 is on). The
-   item actions (item_actions.c) ask it first.
-   Out: 1 when blocked: status bits 0x1C0 or 0x20 are on, it is not in action 1 (moving about), unkBD0 is set, bit 8 is
-   on (except for what 2), it is in step 0xBA, or for 1, 3, 6, 7 and 9 it is too busy (Char_IsBusyForItem; 9 skips that
-   while in step 0x98, and 7 is also refused on a floor of kind 1). Else 0.
+/* Answers 1 when the character cannot start item action `what` now, else 0. The item actions ask it first: 3 loading
+   or combining (item_pair_action.c, Char_DrawItemForUse), 6 using an item at a room spot (Item_UseAtSpotWithServer),
+   7 using the item picked on the item menu (ItemMenu_UseSelected), and 1 and 9 two more (Char_StartItemStep2F and
+   player.c; player_3.c). Action 2 is the only one allowed while dying (status bit 8).
+   Blocked when: status bits 0x1C0 or 0x20 are on (out of play: down, dead and the like), it is not in action 1
+   (moving about), it is in a scripted reaction (unkBD0 set), it is dying (status bit 8; except for action 2), it is in
+   step 0xBA (the mash hold), or, for 1, 3, 6, 7 and 9, it is too busy (Char_IsBusyForItem; 9 skips that test while in
+   step 0x98, and 7 is also refused on a slope, floor kind 1).
    Name: worked out from what it does.
    How the games differ: File 1's is in not_sorted_yet/effects_pools_and_room_camera.c.
 
@@ -153,12 +158,16 @@ s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what) {
     return 0;
 }
 
-/* File 2's scissortail picks what to do about its target. Without one it goes on as it was. While its set is quiet
-   (D_0071A069) or its interest in the target is under 250, it idles (reroll_actor_step). Otherwise it remembers its old
-   action and lets choose_response_action pick: before an attack it first runs (action 1, step 5, piece 5); while
-   running it turns (step 8) when the target is more than 0x800 (about 11 degrees; 0x10000 a full turn) to either side;
-   leaving the run for another step it starts at piece 10. Then Scissortail_SetStepTimersF2 runs and the change is sent
-   to the other players' machines (tellOthers 7).
+/* File 2's scissortail picks what to do about its target. Without one it goes on as it was. While its enemy set is held
+   quiet (the set's byte in D_0071A069) or its interest in the target (a number it keeps per
+   target) is under 250, it picks another idle step
+   (reroll_actor_step). Otherwise it remembers its old action and lets choose_response_action pick: before an attack it
+   first runs (action 1, step 5, piece 5); while running it turns (step 8) when the target is more than 0x800 (about 11
+   degrees; 0x10000 a full turn) to either side; leaving the run for another step it starts that step at piece 10.
+   Then Scissortail_SetStepTimersF2 (not turned into words yet) runs, and event code 7 is set to be sent
+   to the other players'
+   machines (tellOthers, the online message the monster sends next). Runs from the scissortail's steps as it walks,
+   waits, attacks or is hit (Scissortail_WalkRoute, Scissortail_AttackTarget, Scissortail_ReactToHit and others).
    Name: worked out from what it does.
    How the games differ: File 1's is in enemies/scissortail/scissortail_set_action.c.
 
@@ -201,14 +210,15 @@ void Scissortail_ReactToTarget(Thing *t) {
     t->tellOthers = 7;
 }
 
-/* Gives the character a status: mode 1 bleeding (status bit 1), mode 4 status bit 4, mode 2 poisoned. Poison starts
-   only once: it sets bit 2, the poison's hurt timer to 1 second (30 frames at 30 a second) and its length to a random
-   40 to 150 seconds (2400 to 8999 sixtieths of a second, halved to frames at the game's 30 a second), starts the poison
-   effect and tells the other players' machines (update kind 0xE). Runs when an enemy's hit poisons by chance
-   (player.c), and with mode 1 when a character is grabbed (Player_StartGrabbed) or hurt by certain hits.
-   Name: worked out from what it does.
-   Code note: the default case comes first and the countdown is one ?: so the compare chain's delay slots match the
-   original; written this way so it rebuilds the original exactly.
+/* Gives the character a status: mode 1 bleeding (status bit 1), mode 2 poisoned, mode 4 status bit 4 (what bit 4 is
+   in File 2 is not known yet). Poison starts only once: it sets bit 2, the poison's hurt timer to 1 second (30 frames
+   at 30 a second) and its length to a random 40 to 150 seconds (2400 to 8999 sixtieths of a second, halved to frames
+   at the game's 30 a second), starts the poison effect and tells the other players' machines (update kind 0xE). Runs
+   when a hit brings it (Char_TakeHitByKind, Char_TakePendingHit), when a character is grabbed (Player_StartGrabbed),
+   and from the bleeding and poison update (Char_UpdateBleedPoison).
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
+   Code note: match: (kept this way to rebuild the original exactly) the "any other mode" case comes first and the
+   length is one either-or expression, so the tests come out in the original's order.
 
    Games: File 2 only.
    Versions: Japanese. */

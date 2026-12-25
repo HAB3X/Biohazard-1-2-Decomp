@@ -27,14 +27,16 @@ s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
 void Enemy_ResetShapesAndDecide(ActorF2 *a);
 void Actor_ClearTrackRestartMarks(Actor *a);
 
-/* The per-frame update of enemy type 63 (File 2's update table, update_slots_f2.c): it is never hit and never put on
-   the floor; it runs the step of its action from D_00720090, then moves by its animation's root motion unless the step
-   said not to (skipRootMotion).
+/* The once-a-frame update of File 2's enemy type 63 (not identified yet; its entry in the update list by enemy type,
+   update_slots_f2.c). Nothing can hit it and it is never put on the floor. It runs the function of its current action
+   (from its action list, D_00720090), then moves as far as its animation carries it (its root motion), unless that
+   action said not to this frame (skipRootMotion).
    Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
 void Actor_UpdateByTable(Thing *t) {
+    /* for this frame: walls do not stop it, it keeps its height, nothing can hit it, flag 0x10 (not known yet) */
     t->moveFlags = 0x17;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
@@ -45,8 +47,9 @@ void Actor_UpdateByTable(Thing *t) {
     }
 }
 
-/* Starts an enemy's animation again: in action 4, step 4, motion 0x16 from frame 350; else motion 0 from the start. Its
-   callers are not in C yet.
+/* Starts a monster's animation again from the right place: in action 4, step 4 (one step of its "dead" action) it is
+   animation 0x16 of its set from its 350th animation frame; otherwise animation 0 from the start. Its callers are not
+   in C yet, so when it runs is not shown here.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -61,10 +64,14 @@ void Actor_RestartMotion(Thing *t) {
     }
 }
 
-/* A monster's turn round (entry 1 of D_0074FF60, for one monster family that starts motions through
-   func_00701F10). Pieces: 0xFF or 0 start motion 8 (0xFF also sets unkC54 to 60); 1 plays it to its end; 2 waits one
-   frame, turns half round (0x8000 of a full 0x10000) and starts motion 9 from frame 4; 3 plays it to its end; 4 waits
-   one frame and goes back to moving about (action 1, step 0), starting motion 5 unless unk1F2 is 0x6E.
+/* A monster turns round to walk back the way it came (entry 1 of the step list D_0074FF60, for a File 2 monster family
+   not identified yet; its animations start through func_00701F10, which keeps a playing animation going). Runs every
+   frame while the turn lasts.
+   Pieces (act[2]): 0xFF or 0 start its first turning animation (animation 8 of its set); 0xFF also sets the online
+   event code to send the other players' machines (tellOthers, the byte unkC54) to 0x3C. 1 plays it to its end. 2 waits
+   one frame, turns it half round at once (0x8000 of the full turn 0x10000) and starts the second turning animation (9)
+   from its 4th animation frame. 3 plays that to its end. 4 waits one frame and goes back to its normal moves (action 1,
+   step 0), starting its animation 5 unless the animation number it keeps (unk1F2) is 0x6E.
    Name: worked out from what it does. How it differs from Enemy_TurnAroundAndWait: the last wait is one frame, not 1
    second, and it ends back in action 1.
 
@@ -121,11 +128,12 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
     }
 }
 
-/* A monster turns on the spot to face the point unkC60 (entry 2 of D_0074FF60). Piece 0 picks the shorter way and
-   starts the turn animation (motion 6 left, 7 right) at 2 degrees a frame (0xB6, one degree, times gFrameStep, which is
-   2 at 30 frames a second). Piece 1 keeps turning until the point is within 0x71C (10 degrees) of its view
-   (Enemy_IsInView), then goes back to moving about (action 1, step 0, piece 1), starting motion 5 unless unk1F2 is
-   0x6E.
+/* The same monster family turns on the spot to face a point it keeps (unkC60; what sets it is not known yet). Entry 2
+   of the step list D_0074FF60. Runs every frame while it turns. Piece 0 picks the shorter way round and starts the
+   turning animation (animation 6 of its set to the left, 7 to the right) at one degree (0xB6) times gFrameStep a frame:
+   2 degrees a frame at 30 a second, 60 degrees a second. Piece 1 keeps turning until the point is within about 10
+   degrees (0x71C) of where it faces (Enemy_IsInView), then goes back to its normal moves (action 1, step 0, piece 1),
+   starting its animation 5 unless the animation number it keeps (unk1F2) is 0x6E.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -170,9 +178,10 @@ void Enemy_TurnToward(ActorF2 *a) {
     }
 }
 
-/* Another monster's turn round (entry 1 of D_00750140; motions through func_00708360). The same pieces as
-   Enemy_TurnAroundAndReturn up to piece 3; then it waits 1 second (60 divided by gFrameStep: 30 frames at 30 a second)
-   and hands over to Enemy_ResetShapesAndDecide.
+/* A second File 2 monster family's turn round (entry 1 of the step list D_00750140; not identified yet; its animations
+   start through func_00708360). The same pieces as Enemy_TurnAroundAndReturn up to piece 3; then it waits 1 second
+   (60 divided by gFrameStep: 30 frames at 30 a second) and lets Enemy_ResetShapesAndDecide choose what it
+   does next. Runs every frame while the turn lasts.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -222,8 +231,9 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
     }
 }
 
-/* The same turn as Enemy_TurnToward for the other monster (entry 2 of D_00750140): motions through func_00708360, and
-   it ends with motion 3 instead of 5.
+/* The same turn to face a point as Enemy_TurnToward, for the second monster family (entry 2 of the step list
+   D_00750140): its animations start through func_00708360, and at the end it starts its animation 3 instead of 5. Runs
+   every frame while it turns.
    Name: worked out from what it does.
 
    Games: File 2 only.

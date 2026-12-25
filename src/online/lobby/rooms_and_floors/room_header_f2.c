@@ -13,15 +13,16 @@ s32 PlazaTable_GetEntryBar(s32);
 
 /* draw_header_label: draws the heading at the top of a lobby screen.
 
-   What the player sees: the screen's title in large letters; on a room's screen also a line naming the area the
-   player chose and, for some areas, a line with a count. When the game runs it: once a frame while the heading is
-   up. In: w, the heading (one of the lobby's "widgets", things it runs every frame). Step 0 (first frame) looks up
-   which heading this is in a table (f2_D_005DE0B0); 0 there ends the heading at once. The heading's number carries
-   marks in its top bits (each bit is one on/off mark in the number): 0x8000 for a room's heading, 0x4000 for a title
-   from the table of titles, 0x2000 for a heading whose picture is not drawn. Any of the three hides the heading's
-   picture (drawn goes to 0). Then step 0 runs on into step 1. Step 1 draws it each frame: with mark 0x8000 the
-   room's text and the area lines; with 0x4000 the title (the number's low byte picks it). Step 2 ends the
-   heading.
+   What the player sees: the screen's title in large letters; on a room's screen also a line naming the plaza the
+   player chose and, for a plaza with a play limit, a line with the number of tries that limit allows. When the game
+   runs it: every frame while the heading is up. In: w, the heading (one of the lobby's "widgets", things it runs
+   every frame). Step 0 (first frame) looks up which heading this is in the game's list of headings, by the heading
+   kind its maker passed (for example 5 for the plaza menu); 0 there ends the heading at once. The heading's number
+   also carries three on/off marks, added to it as 0x8000, 0x4000 and 0x2000: 0x8000 a room's heading, 0x4000 a title
+   from the table of titles, 0x2000 a heading whose picture is not drawn. Any of the three hides the heading's picture
+   (drawn goes to 0). Then step 0 runs on into step 1. Step 1 draws it each frame: with mark 0x8000 the room's text and
+   the plaza lines; with 0x4000 the title (the rest of the number, below 0x100, picks which). Step 2 ends the heading.
+   Places and letter sizes are in dots.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
@@ -43,11 +44,12 @@ void draw_header_label(NetWidget *w) {
         if ((u16)w->pic & 0x8000 || (u16)w->pic & 0x4000 || (u16)w->pic & 0x2000) {
             w->drawn = 0;
         }
-        w->unk34 = -0x1A;           /* -26: a value of the widget not named yet */
+        w->unk34 = -0x1A;           /* -26: a widget setting whose use is not known yet */
         /* fallthrough: on into step 1 */
     case 1:
-        /* A room's heading: its text in 30-dot letters, then the area's line in 20-dot letters (the area's row in
-           the area table, 348 bytes each, and its name), and for some areas a count in 16-dot letters. */
+        /* A room's heading: its text in 30-dot letters, then the plaza's line in 20-dot letters (the plaza's name as
+           the server sent it, and its name from the plaza settings), and for a plaza with a play limit the tries it
+           allows, in 16-dot letters. */
         if ((u16)w->pic & 0x8000) {
             ui_draw_set_size(0x1E);
             ui_draw_set_color(0);

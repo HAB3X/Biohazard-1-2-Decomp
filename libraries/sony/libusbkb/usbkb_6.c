@@ -33,15 +33,15 @@ int SetResult_GetInfo(void)  {
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_SetLEDStatus
 int SetResult_SetLEDStatus(void)  {
-    /* match: only this spelling rebuilds the original. It is written step by step as the processor runs it: a0, v0
-       and v1 are named after the processor's slots, and the goto (a jump) leads straight to the end. File 2's copy
-       in usbkb_9_f2.c says the same in one line: RDATA[1] == SDATA[1] ? 0 : -1. */
+    /* Code note: only this step-by-step spelling rebuilds the original; File 2's copy in usbkb_9_f2.c does the
+       same test in one line. */
     int a0, v0, v1;
 
     /* Read byte 1 of the answer and of the request. */
     v1 = *(unsigned char*)(char*)RDATA_byte1;
     a0 = *(unsigned char*)(char*)SDATA_byte1;
-    /* The answer is -1 (not echoed) unless the two bytes are the same: x ^ y (exclusive or) is 0 only when x = y. */
+    /* The answer is -1 (not echoed) unless the two bytes are the same (the code combines them in a way that gives 0
+       only for equal bytes). */
     v0 = 0 + -1;
     v1 = v1 ^ a0;
     if (v1 == 0) v0 = 0;
@@ -56,7 +56,7 @@ ret:
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/usbkb_6.c SetResult_SetLEDMode
 int SetResult_SetLEDMode(void)  {
-    /* match: only this spelling rebuilds the original (see SetResult_SetLEDStatus above). */
+    /* Code note: only this step-by-step spelling rebuilds the original, as in SetResult_SetLEDStatus above. */
     int a0, v0, v1;
 
     /* Read byte 1 of the answer and of the request. */

@@ -2,8 +2,8 @@
 /* Effects, the shot pool, the room camera's special views and small character actions. A catch-all file whose subjects
  * are not split yet.
  *
- * The room camera's override (RoomCamera_UpdateOverride, once a frame) has five kinds: 1 follow a character using an
- * item, 2 look through a door (RoomCamera_RunItemOrDoorView runs both), 3 and 4 a timed forced camera, 5 a task with
+ * The room camera's override (RoomCamera_UpdateOverride, once a frame) has five kinds: 1 follow a character busy at
+ * a door, 2 look through a door (RoomCamera_RunItemOrDoorView runs both), 3 and 4 a timed forced camera, 5 a task with
  * four values (Camera_AskForKind5View).
  *
  * Other groups: effects (those that spawn the scenario 1 room effects, end the flagged ones, show one after a delay,
@@ -129,7 +129,7 @@ typedef struct {
     } entries[1];       /* 0x34 */
 } ItemUse;
 
-/* The camera task that follows a player while it uses an item. */
+/* The camera task that follows a player while it is busy at a door (the door zones ask for it). */
 typedef struct {
     u8 unk0[4];
     u8 kind;            /* 0x04: 1 behind our player, 2 at the door it went through */
@@ -168,8 +168,10 @@ void Zombie_SetWait();
 void Enemy_Wither(Thing *t);
 void Enemy_StartReactionTimerAtStep(Thing *t, u8 motion);
 
-/* Makes the room effects of scenario 1's room 23 (mode 0: Effect_SpawnRoom17Scrollers) or room 20 (mode 1:
-   Effect_SpawnRoom14Followers). The room script op and the event scenes (Msg_RunEffects) start them.
+/* Starts the moving room effects of one of two rooms in the scenario "Outbreak": mode 0 is room 23 (eight scrolling
+   effects), mode 1 is room 20 (seven effects that follow along). The two part names count rooms in hex: 0x17 is 23
+   and 0x14 is 20. A room script op and the event scenes (Msg_RunEffects) start it; the player sees the room's
+   effects start moving.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -184,8 +186,9 @@ void Room_StartEffectSet(s32 mode) {
     }
 }
 
-/* Sends every room effect with the end flag (0x20000) to its last step (2), so it goes away. The room script op that
-   ends effects calls it.
+/* Ends every room effect that carries the end mark (its flag bit 0x20000): it puts each one in step 2, its last
+   step, which takes it away. The room script op that ends effects calls it; the player sees those effects
+   go.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -199,14 +202,15 @@ void Effects_EndFlaggedEffects(void) {
     }
 }
 
-/* Each frame of an effect waiting to appear: counts its wait (timer0, frames, 30 a second) down, then shows it and runs
-   its first moving step (step 2).
+/* Each frame of a room effect that starts after a delay: counts its wait down by one (frames, 30 a second), then
+   shows it and runs its first moving step (step 2). It is step 1 of the room-effect step table (D_006D5480); the
+   player sees the effect pop up when the wait runs out.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Effect_WaitThenShow(DrawObjFull *o) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the s16 temporary gives
-       the original's sign re-extension of the decremented halfword. */
+    /* match: (kept this way to rebuild the original exactly) the count goes through a small signed number first, as
+       the original does; the game plays the same. */
     s16 n = o->timer0 - 1;
 
     o->timer0 = n;
@@ -217,8 +221,8 @@ void Effect_WaitThenShow(DrawObjFull *o) {
     }
 }
 
-/* Puts the character in action 1, step 0xD9 and saves where it starts (what the step does is not known yet). The game
-   runs it from an action table.
+/* Reaction 0x17 (Char_StartReaction runs it when that reaction is queued): puts the character into action 1, step
+   0xD9, where it gets up after a grab ends (Char_RecoverFromGrab), and saves where it starts.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -227,19 +231,21 @@ void Char_StartStepD9(DrawObjFull *o) {
     Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
-/* Puts the character in action 1, step 0xDA, saves where it starts and tells the other players' machines (update kind
-   3). The game runs it from an action table.
+/* Reaction 0x23 (Char_StartReaction runs it when that reaction is queued): puts the character into action 1, step
+   0xDA, where it walks to a spot and slides into place with an animation (Char_WalkToSpotThenSlideWithMotion), saves
+   where it starts and sends its new action and step to the other players' machines (online).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Char_StartStepDASynced(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDA);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
+    Char_SendUpdate(o, 3); /* (online) send its new action and step to the other players' machines */
 }
 
-/* Puts the character in action 1, step 0xDB and saves where it starts (what the step does is not known yet). The game
-   runs it from an action table.
+/* Reaction 0xB (Char_StartReaction runs it; placing a character at a zone of kind 6 queues it): puts the character
+   into action 1, step 0xDB, where it plays a short animation and then stands (Char_PlayShortMotionThenStand), and
+   saves where it starts.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -248,60 +254,67 @@ void Char_StartStepDB(DrawObjFull *o) {
     Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
-/* Puts the character in action 1, step 0xDC, saves where it starts and tells the other players' machines (update kind
-   3). The game runs it from an action table.
+/* Reaction 0x16 (Char_StartReaction runs it; Below Freezing Point's stand-the-player job queues it): puts the
+   character into action 1, step 0xDC, where it walks to its spot at a door and plays an animation there
+   (Char_WalkToDoorSpotThenPlayMotion), saves where it starts and sends its new action and step to the other players'
+   machines (online).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Char_StartStepDCSynced(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDC);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
+    Char_SendUpdate(o, 3); /* (online) send its new action and step to the other players' machines */
 }
 
-/* Puts the character in action 1, step 0xDF, saves where it starts and tells the other players' machines (update kind
-   3). The game runs it from an action table.
+/* Reaction 0x19 (Char_StartReaction runs it when that reaction is queued): puts the character into action 1, step
+   0xDF, where it walks to a spot, holds an animation for about 7 seconds and stands
+   (Char_WalkToSpotThenHoldMotionWithFlag), saves where it starts and sends its new action and step to the other
+   players' machines (online).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Char_StartStepDFSynced(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDF);
     Char_SaveStart(o); /* remember where it stands as this begins */
-    Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
+    Char_SendUpdate(o, 3); /* (online) send its new action and step to the other players' machines */
 }
 
-/* Every frame of a short action: plays the animation D_0023A7D0 with no blend, waits for it to end, then stands the
-   character (the standing animation blended in over 10 frames). Others see motion kind 0x26. The game runs it from an
-   action table.
+/* Action 1, step 0xDB, every frame (reaction 0xB starts it): the character plays one short animation from the
+   game's data (D_0023A7D0; which move it shows is not known yet) with no blend, waits for it to end, then stands
+   (the standing animation blended in over 10 frames, a third of a second). The other players' machines are told it
+   is doing move 0x26 (a number in the game's list of moves, not named yet) while it plays.
+   Pieces (act[2]): 0 set up, 1 start the animation, 2 play it to its end, 3 stand.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Char_PlayShortMotionThenStand(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
-       does, flag 0x10 (not known yet) */
+       does, and move bit 0x10 is on (what that bit does is not known yet) */
     o->moveFlags |= 0x1F;
-    o->unk31[1] = 0xFF;
+    o->unk31[1] = 0xFF; /* set to 0xFF every frame of this step (what it does is not known yet) */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x26; /* what others see it doing: number 0x26 (not named yet) */
+        o->motionKind = 0x26; /* what the other players' machines are told it is doing: move 0x26 (not named yet) */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
+        /* the animation's own movement for this frame is none, so it does not slide */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-    case 1:
+    case 1: /* (piece 0 runs on into this one) start the short animation from its first frame, with no blend */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D0);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
-    case 2:
+    case 2: /* play it one frame at a time until it ends */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
@@ -321,46 +334,54 @@ void Char_PlayShortMotionThenStand(DrawObjFull *o) {
     }
 }
 
-/* Every frame of an action at a door: walks the character to its spot in front of the door (Char_StepToDoorSpot), plays
-   the animation D_0023A7D8 there, then stands it. Others see motion kind 0x35. Nothing in our C names it.
+/* Action 1, step 0xDC, every frame (reaction 0x16 starts it; in File 1's step table the slot still carries the
+   address name func_0054F1C0): walks the character to its spot in front of a door (Char_StepToDoorSpot), plays one
+   animation from the game's data there (D_0023A7D8; which move it shows is not known yet), then stands (the standing
+   animation blended in over 10 frames, a third of a second). The other players' machines are told it is doing move
+   0x35 (not named yet).
+   Pieces (act[2]): 0 set up and take the first step of the walk; 0xF0 to 0xF3 the walk (Char_StepToDoorSpot's own
+   pieces; on arrival back to 1); 1 start the animation; 2 play it to its end; 3 stand.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
-       does, flag 0x10 (not known yet) */
+       does, and move bit 0x10 is on (what that bit does is not known yet) */
     o->moveFlags |= 0x1F;
-    o->unk31[1] = 0xFF;
+    o->unk31[1] = 0xFF; /* set to 0xFF every frame of this step (what it does is not known yet) */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x35; /* what others see it doing: number 0x35 (not named yet) */
+        o->motionKind = 0x35; /* what the other players' machines are told it is doing: move 0x35 (not named yet) */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
+        /* the animation's own movement for this frame is none */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
+        /* the walk's goal: the door's stand spot (across and along), at the height it stands at now, facing the way
+           the spot says */
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
         o->moveHeading = o->standHeading;
-        Char_StepToDoorSpot(o, 0);
-    default:
+        Char_StepToDoorSpot(o, 0); /* the first step of the walk */
+    default: /* (piece 0 runs on into this one) keep walking; on arrival go to piece 1 */
         if (Char_StepToDoorSpot(o, 0)) {
             o->act[2] = 1;
         }
         break;
-    case 1:
+    case 1: /* there: start the animation from its first frame, with no blend */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, &D_0023A7D8);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
-    case 2:
+    case 2: /* play it one frame at a time until it ends */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
@@ -380,11 +401,16 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
     }
 }
 
-/* Every frame of an action at a spot (others see motion kind 0x10): walks the character there (unless it is within 40
-   game units), slides it into place over 10 frames (a third of a second) while animation D_006D54D0 plays, plays
-   D_006D54E0 and holds it for 217 frames (about 7 seconds), then plays D_006D54F0 and stands. Starting the hold puts on
-   player flag unkAD6 (when below 0x200) for this console's player. Told to change its animation, it stands at once. The
-   game runs it from an action table.
+/* Action 1, step 0xDF, every frame (reaction 0x19 starts it): the character walks to its stand spot (unless it is
+   already within 40 game units of it), slides the last bit into place over a third of a second while its first
+   animation plays, then plays a second animation and holds it for about 7 seconds, then plays a third and stands.
+   The three animations are in the game's data (D_006D54D0, D_006D54E0, D_006D54F0; which moves they show is not known
+   yet). Starting the hold also turns on a player flag the character carries (its number at unkAD6, when below 0x200,
+   the player flags' range) for this console's own player. Told to change its animation, it stands at once. The other
+   players' machines are told it is doing move 0x10 (not named yet).
+   Pieces (act[2]): 0 set up (skip the walk when close); 0xF0 to 0xF3 the walk (Char_StepToDoorSpot's own pieces); 2
+   start the slide and the first animation; 3 slide and play it; 4 start the hold; 5 hold; 6 play the hold to its end;
+   7 start the last animation; 8 play it; 9 and 0xFF stand.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -392,10 +418,11 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    /* for this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, flag 0x10 (not
-       known yet) */
+    /* for this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, and move bit
+       0x10 is on (what that bit does is not known yet) */
     o->moveFlags |= 0x1D;
-    o->unk31[1] = 0xFF;
+    o->unk31[1] = 0xFF; /* set to 0xFF every frame of this step (what it does is not known yet) */
+    /* told to change its animation: stand at once */
 #ifdef VERSION_F2
     o->status |= 0x800;
 #endif
@@ -414,9 +441,10 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x10; /* what others see it doing: number 0x10 (not named yet) */
-        o->unkD10[0] = 1;
+        o->motionKind = 0x10; /* what the other players' machines are told it is doing: move 0x10 (not named yet) */
+        o->unkD10[0] = 1; /* set to 1 as the step begins (what it does is not known yet) */
         Char_SaveStart(o); /* remember where it stands as this begins */
+        /* the animation's own movement for this frame is none */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -424,19 +452,20 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
         o->moveStart[2] = o->standPos[2];
         o->moveStart[1] = o->pos[1];
         o->moveHeading = o->standHeading;
+        /* the goal is the stand spot at its present height; within 40 game units it skips the walk */
         if (flvecCalcDistance(o->moveStart, o->pos) <= 40.0f) {
             o->act[2] = 2;
             break;
         }
         Char_StepToDoorSpot(o, 0);
         break;
-    default:
+    default: /* walking to the spot; on arrival go to piece 2 */
         if (Char_StepToDoorSpot(o, 0)) {
             o->act[2] = 2;
         }
         break;
 #ifdef VERSION_F2
-    case 2:
+    case 2: /* start the first animation and the slide into place */
         o->act[2]++; /* on to the next piece */
         Char_StartMotion(o, 0x2051, 0.0f, ((ActorF2 *)o)->unkBB2 == 2 ? -16.0f : -8.0f);
         break;
@@ -449,21 +478,25 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
 #endif
     case VER(2, 4):
         o->act[2]++;
-        o->motionKind = 0x10; /* what others see it doing: number 0x10 (not named yet) */
+        o->motionKind = 0x10; /* what the other players' machines are told it is doing: move 0x10 (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, VER(10.0f, -8.0f), D_006D54D0);
+        Char_StartMotionRef(o, 0.0f, VER(10.0f, -8.0f),
+                            D_006D54D0); /* the first animation, blended in over 10 frames */
+        /* the slide starts where it stands now, facing as it faces now */
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->easeHeading = o->rot[1];
-        o->timer3 = gOptions.halfRate ? 10 : 20;
+        o->timer3 = gOptions.halfRate ? 10 : 20; /* the slide's time: a third of a second either way */
+        /* the slide ends where the animation's root bone has carried the character by its frame 20, turned to the
+           spot's heading (0x10000 is one full turn) and added to the spot */
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
         flvecRotY(v, VER(D_00239D30, kGpTwoPi) * (f32)(s32)(u16)o->moveHeading / 65536.0f);
         ((Vec3 *)o->moveStart)->x += ((Vec3 *)v)->x;
         ((Vec3 *)o->moveStart)->y += ((Vec3 *)v)->y;
         ((Vec3 *)o->moveStart)->z += ((Vec3 *)v)->z;
         break;
-    case VER(3, 5):
+    case VER(3, 5): /* slide a little each frame, easing in and out, while the first animation plays to its end */
         if (o->timer3 != 0) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
@@ -472,7 +505,7 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
-            if (o->timer3 == 0) {
+            if (o->timer3 == 0) { /* the slide is over: put it exactly on the spot */
                 *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
                 o->rot[1] = o->moveHeading;
             }
@@ -481,35 +514,36 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    case VER(4, 6):
+    case VER(4, 6): /* start the held animation (blended in over 4 frames) */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 4.0f, VER(D_006D54E0, D_006D54D0 + (o->act[3] != 0 ? 2 : 1) * 8));
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+        /* for this console's player: turn on the player flag the character carries, when it is one */
         if (*(u16 *)o->unkAD6 < 0x200 && o->kind == gGamePlayerNo[0]) {
             PlayerFlag_Put(*(u16 *)o->unkAD6, 1, o->kind);
         }
-        o->timer0 = gOptions.halfRate ? 0xD9 : 0x1B2;
+        o->timer0 = gOptions.halfRate ? 0xD9 : 0x1B2; /* the hold: 217 frames at 30 a second (434 at 60), about 7 s */
         break;
-    case VER(5, 7):
+    case VER(5, 7): /* hold: play on until the time runs out */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->timer0-- == 0) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    case VER(6, 8):
+    case VER(6, 8): /* let the held animation reach its end */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    case VER(7, 9):
+    case VER(7, 9): /* start the last animation (blended in over 4 frames) */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54F0);
         break;
-    case VER(8, 10):
+    case VER(8, 10): /* play it to its end, then stand */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 0xFF;
         }
@@ -530,8 +564,10 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     }
 }
 
-/* Returns the room model number for entry id (below 16) of the room data's first table; 0 for a higher id. The
-   Leechman's door test and the room script ops that show or hide room parts use it.
+/* Answers which of the room's 3D models (a door, a shelf, a part of the scenery) sits in place `id` of the room's
+   list of 16 parts that scripts can show, hide or move; 0 for a place past 16. The list is in the room's loaded data
+   (its first table). The Leechman's door test and the room script ops that show or hide room parts use it, so the
+   player sees the right part change.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -542,9 +578,10 @@ s32 Room_ModelOfTableEntry(u8 id) {
     return (*(u8 **)(gScreenWorkMem[0] + 0x8000))[id];
 }
 
-/* A new (cleared) shot with its place in the pool, put last in the list, or first when last is 0; NULL when none is
-   free. A shot is the short-lived object of an attack (a bullet, a swing); the shot makers (Shot_Create and others)
-   call this.
+/* Takes a free shot from the game's fixed store of shots (the pool), clears it, notes its place in the store, and
+   puts it in the line-up of live shots: at the back when `last` is not 0, else at the front. Answers the shot, or
+   nothing (NULL, an empty answer) when every shot is in use. A shot is the short-lived object of an attack (a bullet,
+   a swing's hit area); the shot makers (Shot_Create and others) call this whenever a weapon fires or swings.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -577,18 +614,19 @@ Shot *Shot_Alloc(s32 last) {
     return t;
 }
 
-/* Hides a shot (active and visible off) and gives it back to the free shots. The shot and effect tasks call it at their
-   end.
+/* Ends a shot or effect: clears its first byte (its in-use mark) and its second (its drawn mark), then gives it back
+   to the free shots (Shot_Free). The shot and effect tasks call it when their object's time is up or it has hit.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Shot_HideAndFree(u8 *w) {
-    w[0] = 0;
-    w[1] = 0;
+    w[0] = 0; /* not in use */
+    w[1] = 0; /* not drawn */
     Shot_Free(w);
 }
 
-/* The first frame of a shot's object (Shot_Update): shows it; later frames do nothing.
+/* For shots of kinds 0 and 3 to 5, every frame (Shot_Update runs it): on the shot's first frame it turns on its
+   drawn mark, so it shows from then on; later frames do nothing more.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -603,9 +641,10 @@ void Shot_ShowOnFirstFrame(DrawObjFull *o) {
     }
 }
 
-/* Ends the fade of a joint effect when its owner is gone (JointEffect_FadeOutWhenOwnerGone), then runs the effect's
-   step. Each frame of an effect stuck to a character's joint (Effect_InitOwnerEffect makes it); the step comes from
-   D_006D5680.
+/* Each frame of an effect stuck to a joint of a character's model (Effect_InitOwnerEffect makes it): first starts its
+   fade-out when its owner is gone, dead or no longer the one it was made for (JointEffect_FadeOutWhenOwnerGone),
+   then runs the effect's step from the joint-effect step table (D_006D5680: 0 show it on its bone, 1 update it each
+   frame, 2 update its parts, 3 free it). The player sees the effect ride along on the character.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -614,8 +653,8 @@ void JointEffect_Update(DrawObjFull *o) {
     D_006D5680[o->act[0]](o);
 }
 
-/* Updates the parts of an effect on a joint and moves it to its last step once they are through. The game runs it from
-   an effect table.
+/* Step 2 of the joint-effect step table (D_006D5680): updates the parts of an effect on a joint and, once they have
+   played through, moves it to step 3, which frees it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -625,8 +664,9 @@ void JointEffect_UpdateParts(DrawObjFull *o) {
     }
 }
 
-/* A control check for step 8 of action 2 (holding an item ready): answers 1 when the player character steps into a zone
-   or goes idle (Char_CheckZonesAndIdle), else 0. Nothing in our C names it.
+/* The check for step 8 of action 2 (holding an item ready), asked every frame of that step by Char_RunItemActionStep:
+   answers 1 when the player's character has stepped into a zone (an invisible area of the room that does something)
+   or has stood still long enough to stop (Char_CheckZonesAndIdle); else 0. 1 ends the step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -639,7 +679,8 @@ s32 Char_ItemStep8ZoneCheck(DrawObjFull *o) {
     return 0;
 }
 
-/* The same check as Char_ItemStep8ZoneCheck, for step 12 of action 2. Nothing in our C names it.
+/* The same check as Char_ItemStep8ZoneCheck, for step 12 of action 2 (another way of holding an item ready); asked
+   every frame of that step by Char_RunItemActionStep.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -653,11 +694,11 @@ s32 Char_ItemStep12ZoneCheck(DrawObjFull *o) {
 }
 
 /* Finds which of a character's four item places holds a given item with the smallest count (mode 0) or the largest
-   (mode 1), leaving out counts of 0; returns 0xFF when none does. Char_FindItemPlaceForUse uses it to pick which of
-   several stacks of one item to use.
+   (mode 1), leaving out counts of 0; answers 0xFF when none does. Char_FindItemPlaceForUse uses it to pick which of
+   several stacks of one item to use (the player sees that stack go down).
    Name: worked out from what it does (first given by a fan's label list).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: `q >= bestq` for the maximum
-   search (the compare lands in v1, not $at).
+   Code note: match: (kept this way to rebuild the original exactly) the largest-count test is written `q >= bestq`;
+   the game plays the same.
    Games: Both games.
    Versions: Japanese. */
 u8 Char_FindItemPlaceByCount(DrawObjFull *o, u8 mode, u16 id) {
@@ -702,8 +743,10 @@ u8 Char_FindItemPlaceByCount(DrawObjFull *o, u8 mode, u16 id) {
     return best;
 }
 
-/* Tells whether another active player is in action 1, step 0xC5 or 0xC8; always 0 for a job whose first argument is 10.
-   Job_End uses it, so a job does not end while another player is in one of those steps.
+/* Answers 1 when another active player is caught and struggling (action 1, step 0xC5 or the harder catch 0xC8), else
+   0; always 0 for a job whose first setting is 10 (which interaction that is is not known yet). Job_End asks it as an
+   interaction finishes: on 1 it sends the finishing character to a fixed spot (reaction 0x15) in place of showing
+   them a text.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -723,11 +766,14 @@ s32 Job_IsOtherPlayerInStepC5OrC8(Job *j, DrawObjFull *self) {
     return 0;
 }
 
-/* Runs a pose job's step; the job is cut short when the control lock is set. Each frame of a pose job (a job that holds
-   a character in a pose). The control lock test is Player_IsBusy in File 1. For our own player (not a computer
-   character) it sets D_0048C019 to 3. The steps come from D_006D5E70.
+/* Each frame of a pose job (a job that holds a character in a pose): when the game holds the player's controls (File
+   1: Player_IsBusy; File 2: func_0058EBD0) it jumps to step 2 (finish the pose) and clears its counter. For a human
+   player (not a computer partner) it sets gGame's byte 0xB9 (seen here as D_0048C019) to 3 each frame: that byte
+   locks the map (1: it cannot be opened); what 3 does is not known yet. Then
+   it runs its step from the pose-job step table (D_006D5E70: 0 start, 1 set up four poses, 2 finish the pose, 3
+   resume or cancel).
    Name: worked out from what it does.
-   How the games differ: File 2 tests func_0058EBD0 for the control lock in place of Player_IsBusy.
+   How the games differ: File 2 asks func_0058EBD0 where File 1 asks Player_IsBusy.
    Games: Both games.
    Versions: Japanese. */
 void PoseJob_Run(Job *j) {
@@ -735,13 +781,13 @@ void PoseJob_Run(Job *j) {
 
 #ifdef VERSION_F2
     if (func_0058EBD0()) {
-        j->step = 2;
-        FIELD(j, s16, 0xC) = 0;
+        j->step = 2; /* finish the pose now */
+        FIELD(j, s16, 0xC) = 0; /* and clear its counter */
     }
 #else
     if (Player_IsBusy()) {
-        j->step = 2;
-        FIELD(j, s16, 0xC) = 0;
+        j->step = 2; /* finish the pose now */
+        FIELD(j, s16, 0xC) = 0; /* and clear its counter */
     }
 #endif
     if (p->isNpc == 0) {
@@ -750,27 +796,31 @@ void PoseJob_Run(Job *j) {
     D_006D5E70[j->step](j, p);
 }
 
-/* A pose job's first step: goes to step 1, with step 3 to go back to, and gives the character reaction 5. The game runs
-   it from a job table.
+/* Step 0 of a pose job: moves on to step 1 (set up four poses), with step 3 (resume or cancel) as the step to come
+   back to, clears its two counts and queues reaction 5 for the character (a script takes its controls and a command
+   waits). Runs once, on the job's first frame; the player's character stops answering the controls.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void PoseJob_Start(Job *j, DrawObjFull *o) {
-    j->step = 1;
-    j->unk5 = 0;
+    j->step = 1; /* next: set up the four poses */
+    j->unk5 = 0; /* both counts start at 0 */
     j->count = 0;
-    j->unk3 = 3;
+    j->unk3 = 3; /* the step to come back to: resume or cancel */
     Actor_QueueReaction(o, 5);
 }
 
-/* A job that starts room model fades for an event scene: for event 0x2F (47) fade 1 (ends at event flag 0x12D); for
-   event 0x29 (41) fade 0 (flag 0x130) or fade 2 (flag 0x131) by args[3]. Then it ends.
+/* A job that starts a fading room effect for an event scene and ends at once. In event 0x2F (47) it starts fade 1;
+   in event 0x29 (41) fade 0 or fade 2, by the job's fourth setting (0 or 1). Each fade is a room effect (effect 0x51)
+   at one of the room's models (by its place in the room's list) that fades away once its event flag is set: 0x12D
+   for fade 1, 0x130 for fade 0, 0x131 for fade 2. Which models those are in the room is not known yet. A room script
+   starts it as job kind 23 (the job table of Outbreak and Hellfire, D_006D5CD0); the player sees the effect, then
+   sees it fade.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) a switch with one case; the game plays the same.
    Games: File 1 only.
    Versions: Japanese. */
 void Job_FadeRoomModelsByEvent(Job *j) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
-       original's branch over the return. */
     switch (j->step) {
     case 0:
         if (j->args[4] == 0x2F) {
@@ -789,22 +839,25 @@ void Job_FadeRoomModelsByEvent(Job *j) {
     }
 }
 
-/* Each frame of a sliding room object (a moving wall or shelf): runs its step (one of six, by act[1]), then pushes
-   anything touching it out of its rectangle (x and z) so nothing ends up inside.
+/* Action 2 of the sliding model (a big room part, run as an enemy, that slides back and forth along a track), every
+   frame: runs the phase it is in (its act[1], one of six: 0 wait, 1 start back along the track, 2 move, 3 slow to a
+   stop, 4 start the way back after a pause, 5 come back and snap home), then pushes any character touching it out of
+   its floor rectangle, so nobody ends up inside it. The player sees the part slide and gets pushed along by it.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) the six phases are copied into a local list
+   before use, as the original does; the game plays the same.
    Games: File 1 only.
    Versions: Japanese. */
 void SlidingModel_Update(Thing *t) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a struct copy of the
-       table stands for the original's local array initialiser */
-    Phase6 phases = D_006D5FF0;
+    Phase6 phases = D_006D5FF0; /* the six phases (see the code note) */
 
     phases.f[t->act[1]](t);
     push_shape_contacts_outside_sliding_model_xz_rectangle_candidate(t);
 }
 
-/* A sliding room object's last step: clears event flag 0x60 if set, plays sound 0x7B where it is and goes back to
-   action 1 (waiting).
+/* Action 3 of the sliding model, at the end of one run: clears event flag 0x60 when it is set (what else reads that
+   flag is not known yet), plays bank-2 sound 0x7B (the same sound as its stop) where it is, and goes back to action 1
+   to start the next slide.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -816,8 +869,10 @@ void SlidingModel_FinishCycle(DrawObjFull *o) {
     request_bank2_sound_remapped(o->pos, 0x7B);
 }
 
-/* In an online game, tells the other players about an enemy set (event 0x49), unless it is scripted. Enemy_UpdateAll
-   calls it every frame for each set; the message is 4 bytes.
+/* In an online game, tells the other players' machines that one enemy set's timer has run out (Enemy_UpdateAll
+   counts each set's timer down once every five seconds of game time and calls this at 0). An enemy set is a group
+   of enemies the room places. Sets run by a script are left out. What the other machines do with the message is not
+   known yet.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -826,15 +881,16 @@ void EnemySet_SendEvent49(EnemySet *rec) {
         if (rec->scripted == 1) {
             return;
         }
-        gNetMsg[0] = 0x49;
-        D_0071A001[0] = 6;
-        D_0071A003[0] = rec->index;
-        D_0071A004[0] = 0xFF;
+        gNetMsg[0] = 0x49;          /* the message's number */
+        D_0071A001[0] = 6;          /* 6, as in the other enemy-set messages */
+        D_0071A003[0] = rec->index; /* which set */
+        D_0071A004[0] = 0xFF;       /* no value goes with it */
         Session_SendMessage(8, gNetMsg, 0, 4);
     }
 }
 
-/* A job step that ends the job (only calls Job_Clear), the entry for job kind 20. The game runs it from a job table.
+/* Job kind 20 of Below Freezing Point's job table (D_006D65A0): it only ends the job (Job_Clear). A room script that
+   starts this kind of job gets one that stops at once.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -842,8 +898,8 @@ void Job_EndKind20(void *j) {
     Job_Clear(j);
 }
 
-/* Sends this console's player's job of kind 3 to step 7 (Job_SetStepOfOwnJob). A push step
-   (play_resource_release_descriptors2d7_26e) calls it.
+/* Moves this console's player's door job (job kind 3) on to its step 7. Step 0x6E of action 1, where the character
+   closes a door and turns half round, calls it at its end to tell the door job it is done.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -851,8 +907,8 @@ void Job_SendKind3ToStep7(void *h) {
     Job_SetStepOfOwnJob(h, 3, 7);
 }
 
-/* Sends this console's player's job of kind 4 to step 5. A step of action 1 (actor_action_one_step1b_root_distance)
-   calls it.
+/* Moves this console's player's job of kind 4 on to its step 5 (which job that is is not known yet). Step 0x1B of
+   action 1 (the character side-steps 120 game units, then goes back to standing) calls it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -860,7 +916,9 @@ void Job_SendOwnKind4ToStep5(void *h) {
     Job_SetStepOfOwnJob(h, 4, 5);
 }
 
-/* A job step that ends the job (only calls Job_Clear), for a second job kind. The game runs it from a job table.
+/* A job that only ends itself (Job_Clear). It fills six rows (3, 4 and 6 to 9) of the job table D_006D67D0 (which
+   scenario's table that is is not known yet); a room script that starts one of those kinds gets a job that stops at
+   once.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -868,8 +926,10 @@ void Job_EndRegistered(void *j) {
     Job_Clear(j);
 }
 
-/* Sets a push that moves a character to a point over a number of frames (at least 1), with no movement or turn per
-   frame yet. Frames are 30 a second. apply_auxiliary_actor_descriptor calls it.
+/* Starts gliding a character to a point over `frames` frames (at least 1; 30 a second); the step and turn for each
+   frame start at none and the moving code works them out. Online, when another machine sends where one of its
+   characters is, apply_auxiliary_actor_descriptor uses it to glide that character there over 15 frames (half a
+   second) in place of jumping it; the player sees it slide into place.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -887,14 +947,18 @@ void Char_StartPush(Person *o, f32 *pos, s32 frames) {
     o->pushTurn = 0;
 }
 
-/* Every frame of play (Game_UpdateFrame), runs the room camera's special views (gRoomCameras.mode): 1 follows our
-   player while it uses an item (motion kinds 0xA and 0x3A) and 2 looks through the door it opens (motion kind 0xA),
-   both by starting RoomCamera_RunItemOrDoorView and a door light; 3 ends a forced camera at once; 4 counts a forced
-   camera's time down (frames, 30 a second; 0xFFFF and 0xFFFE never run out; any time but 0xFFFE also ends when the
-   player's status bit 0x20000 is set); 5 starts the height curve (Task_StepCamHeightCurve). Then it picks the normal
-   room camera.
+/* Every frame of play (Game_UpdateFrame): runs the room camera's special view, if one is asked for, then picks the
+   normal room camera. The special views (gRoomCameras.mode):
+   1 follow our player while they are busy at a door (while the player's move is 0xA, busy at a door, or 0x3A);
+   2 look through the door they open (while the move is 0xA);
+   both start RoomCamera_RunItemOrDoorView and a door light, and the view ends when the move ends;
+   3 end a forced camera at once;
+   4 count a forced camera's time down (frames, 30 a second; the times 0xFFFF and 0xFFFE never run out; any time but
+     0xFFFE also ends when the player becomes busy, status bit 0x20000); the map cannot be opened meanwhile;
+   5 start the camera height curve (Task_StepCamHeightCurve) with the four values Camera_AskForKind5View left.
    Name: worked out from what it does.
-   A draft, not yet matching: in File 1, 145 of the original's 228 instructions differ; in File 2, 160 of 204.
+   A draft: it does not rebuild the original yet (File 1: 145 of the original's 228 machine steps differ; File 2: 160
+   of 204).
    Games: Both games.
    Versions: Japanese. */
 #ifdef NON_MATCHING
@@ -904,30 +968,30 @@ void RoomCamera_UpdateOverride(void) {
     u8 *o;
 
     switch (gRoomCameras.mode) {
-    case 1:
+    case 1: /* follow the player while they are busy at a door */
         switch (f->step) {
-        case 0:
+        case 0: /* wait for the door move to begin */
             if (p->motionKind != 0xA && p->motionKind != 0x3A) {
                 break;
             }
             f->step++;
-        case 1:
+        case 1: /* (step 0 runs on into this one) start the following camera and the door light */
             if (p->motionKind != 0xA && p->motionKind != 0x3A) {
                 f->mode = 0;
                 break;
             }
             o = create_callback_task(0, RoomCamera_RunItemOrDoorView);
             if (o != NULL) {
-                o[4] = 1;
+                o[4] = 1; /* the view's kind: 1, behind the player */
                 create_callback_task(0, Task_PlaceDoorLight);
-                f->unk3 = 0xFF;
+                f->unk3 = 0xFF; /* set to 0xFF as the view starts (what it does is not known yet) */
                 f->step++;
             } else {
                 f->mode = 0;
             }
             Camera_SendToRenderer();
             return;
-        case 2:
+        case 2: /* hold the view until the door move ends */
             if (p->motionKind == 0xA || p->motionKind == 0x3A) {
                 Camera_SendToRenderer();
                 return;
@@ -939,16 +1003,16 @@ void RoomCamera_UpdateOverride(void) {
             return;
         }
         break;
-    case 2:
+    case 2: /* look through the door the player opens */
         switch (f->step) {
-        case 0:
+        case 0: /* one frame of the normal camera first */
             f->step++;
             RoomCam_ChooseAndUpdate();
-        case 1:
+        case 1: /* (runs on from step 0) once the door move begins, start the door view and the door light */
             if (p->motionKind == 0xA) {
                 o = create_callback_task(0, RoomCamera_RunItemOrDoorView);
                 if (o != NULL) {
-                    o[4] = 2;
+                    o[4] = 2; /* the view's kind: 2, through the door */
                     create_callback_task(0, Task_PlaceDoorLight);
                     f->unk3 = 0xFF;
                     f->step++;
@@ -958,7 +1022,7 @@ void RoomCamera_UpdateOverride(void) {
             }
             Camera_SendToRenderer();
             return;
-        case 2:
+        case 2: /* hold the view until the door move ends */
             if (p->motionKind == 0xA) {
                 Camera_SendToRenderer();
                 return;
@@ -970,7 +1034,7 @@ void RoomCamera_UpdateOverride(void) {
             return;
         }
         break;
-    case 3:
+    case 3: /* end the forced camera at once */
         if (f->timer != 0) {
             f->entries[f->cur].active = 0;
             f->cur = 0xFF;
@@ -981,9 +1045,9 @@ void RoomCamera_UpdateOverride(void) {
         Camera_SendToRenderer();
         f->mode = 0;
         return;
-    case 4:
+    case 4: /* a forced camera with a time */
         if (f->timer != 0) {
-            gGame.unkB9 = 1;
+            gGame.unkB9 = 1; /* the map cannot be opened meanwhile */
             if (f->timer != 0xFFFF && f->timer != 0xFFFE) {
                 gRoomCameras.timer--;
             }
@@ -1000,15 +1064,16 @@ void RoomCamera_UpdateOverride(void) {
             f->unk3 = 0xFF;
         }
         break;
-    case 5:
+    case 5: /* the camera height curve */
         switch (f->step) {
         case 0:
             o = create_callback_task(0, Task_StepCamHeightCurve);
             if (o != NULL) {
-                o[4] = f->unk27;
-                *(s16 *)(o + 0x10) = f->unk2C;
-                *(s16 *)(o + 0x12) = f->unk2E;
-                *(f32 *)(o + 0x70) = f->unk30;
+                /* hand over Camera_AskForKind5View's four values */
+                o[4] = f->unk27;                    /* which curve */
+                *(s16 *)(o + 0x10) = f->unk2C;      /* the wait before it starts (frames) */
+                *(s16 *)(o + 0x12) = f->unk2E;      /* how long it runs (frames; -1 no end) */
+                *(f32 *)(o + 0x70) = f->unk30;      /* how strongly it moves the camera */
                 f->step++;
             } else {
                 f->mode = 0;
@@ -1023,23 +1088,28 @@ void RoomCamera_UpdateOverride(void) {
 }
 #endif
 
-/* Asks for the room camera's kind 5 view, which starts on the next frame: a height curve (bank b of D_0023A91C, scale
-   d) that RoomCamera_UpdateOverride hands to Task_StepCamHeightCurve with a and c. Thanatos bursting in, a sliding door
-   stopping and the scripted camera moves use it.
+/* Asks for the room camera's height-curve view (special view 5), which starts on the next frame: after `a` frames
+   (the wait), the camera's height follows curve `b` (0 or 1 of D_0023A91C, a list of heights at set frames) times `d`
+   (the scale), for `c` frames (-1: no end). Frames are 30 a second. RoomCamera_UpdateOverride hands the four values
+   to Task_StepCamHeightCurve. Thanatos bursting in, a sliding door stopping and the scripted camera moves use it; the
+   player sees the view bob or shake.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Camera_AskForKind5View(s16 a, u8 b, s16 c, f32 d) {
-    D_003AEF77[0] = b;
-    D_003AEF7E[0] = c;
-    D_003AEF75[0] = 5;
-    D_003AEF7C[0] = a;
-    D_003AEF80[0] = d;
-    D_003AEF52[0] = 0;
+    /* each value goes into the room camera's special-view record (gRoomCameras) */
+    D_003AEF77[0] = b; /* which curve */
+    D_003AEF7E[0] = c; /* how long it runs */
+    D_003AEF75[0] = 5; /* which special view: 5 */
+    D_003AEF7C[0] = a; /* the wait */
+    D_003AEF80[0] = d; /* the scale */
+    D_003AEF52[0] = 0; /* its step: start from the beginning */
 }
 
-/* When an event scene loads (Msg_LoadResources): forgets the two camera records RoomCamera_RememberRecord keeps, ends
-   the forced camera's time and clears the four camera switches.
+/* When an event scene loads (Msg_LoadResources): forgets the two event camera records RoomCamera_RememberRecord
+   keeps, ends the forced camera's time and turns off the four camera switches (on/off settings in the world state
+   that the room camera code reads; the two door views turn three of them on). The scene then starts from the
+   normal room camera.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1054,8 +1124,9 @@ void RoomCamera_ClearOverrides(void) {
     }
 }
 
-/* Keeps an event scene's camera record in one of two places, by its byte 1 (0: the first). Msg_RunSectionMoves calls
-   it.
+/* Keeps an event scene's camera record (the data of one camera move in the scene) in one of two places, chosen by
+   the record's second byte: 0 the first place, any other value the second. Msg_RunSectionMoves calls it as the scene
+   plays.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1067,7 +1138,8 @@ void RoomCamera_RememberRecord(s8 *p) {
     }
 }
 
-/* When an event scene loads (Msg_LoadResources): clears the event camera's work (gMsgCut).
+/* When an event scene loads (Msg_LoadResources): wipes the event camera's working record (gMsgCut, where the
+   scene's camera cuts keep their place and timers), so the new scene's camera starts fresh.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1075,9 +1147,10 @@ void CutWork_Clear(void) {
     memset(&gMsgCut, 0, sizeof(CutWork));
 }
 
-/* A zone's function: a player's character that steps in sets the room flag bit that the zone names, when its id is 0.
-   The game runs it when a character enters such a zone (a zone: an invisible area of the room that does something when
-   touched).
+/* A zone's function (a zone is an invisible area of the room that does something when touched). When a player's
+   character steps in and the zone's id is 0, it switches on one of the room script's on/off flags (the
+   "timer running" flags, gTimerRunningBits; which one is in the zone's data); an id of 1 does nothing. The room's
+   script then reads the flag and reacts, for example by starting an event.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1093,8 +1166,9 @@ void Zone_SetRoomBitOnEntry(Zone *z) {
     }
 }
 
-/* A zone's function: sets or clears the room flag bit that the zone names (by the zone's value) and turns the zone off
-   unless it is marked to stay on. The game runs it when a character enters such a zone.
+/* A zone's function: when a character steps in, switches one of the room script's "timer running" on/off flags
+   (gTimerRunningBits; which one is in the zone's data) on when the zone's value is not 0, or off when it is 0. Then
+   it turns the zone off, unless the zone's stay-on mark (its byte at 0x4C) is set. The room's script reads the flag.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1117,7 +1191,10 @@ void Zone_TurnOff(Zone *z) {
     z->on = 0;
 }
 
-/* Puts the character in action 1, step 0xF without saving where it starts. Nothing in our C names it.
+/* Online, when another machine sends where a Leechman (enemy type 27) is: Enemy_StartSlideToSavedPose runs this from
+   the slide-start table (gEnemySlideStarts, row 27). It puts the Leechman into action 1, step 0xF, its glide to the
+   sent place (Leechman_GlideStep), without saving where it starts. The player sees it glide there. (The name says
+   "Char", but only this enemy uses it.)
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1125,8 +1202,10 @@ void Char_StartStepF(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xF);
 }
 
-/* Sets event flags on the first two motion tracks of a character: the low four bits of the byte go to the first and the
-   high four to the second. Char_ApplyMotionRef uses it when it starts an animation.
+/* Adds event marks to a character's first two animation layers (each layer plays its own animation; an event mark
+   tells the game something happens at that point, such as a footstep sound): the low half of the byte (its last
+   four bits) goes to the first layer and the high half to the second. Char_ApplyMotionRef uses it when it starts an
+   animation.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1138,8 +1217,10 @@ void Char_OrMotionTrackEvents(DrawObjFull *o, s8 packed) {
     o->motionTracks[1].event |= hi;
 }
 
-/* Each frame of an orange light (create_orange_light_task) tied to a character: ends it once that character leaves
-   action 2, step 0xB, then runs the flicker step (Task_FlickerThenFadeLight).
+/* Each frame of the orange light that a shot step lays down for a character (Effect_StepOrangeLight starts it through
+   create_orange_light_task): ends the light once that character leaves action 2, step 0xB (the item step it was made
+   for), then runs the light's flicker and fade (Task_FlickerThenFadeLight). The player sees an orange glow flicker on
+   the character.
    Games: Both games.
    Versions: Japanese. */
 void func_005A7D30(DrawObjFull *o) {
@@ -1153,8 +1234,8 @@ void func_005A7D30(DrawObjFull *o) {
     Task_FlickerThenFadeLight();
 }
 
-/* Each frame of an orange light from construct_actor_surface_tagged_orange: only runs the flicker step
-   (Task_FlickerThenFadeLight).
+/* Each frame of the orange light that enemy type 60 lights as it appears (Enemy60_AppearStep starts it through
+   construct_actor_surface_tagged_orange): only runs the light's flicker and fade (Task_FlickerThenFadeLight).
    Games: File 1 only.
    Versions: Japanese. */
 void func_005A7D70(void) {
@@ -1162,9 +1243,11 @@ void func_005A7D70(void) {
 }
 
 #ifdef VERSION_F1
-/* The step of a flickering light (from func_005A7D30 and func_005A7D70): for 22 frames (about three quarters of a
-   second) its red and green swing with a sine of the phase around D_00239CF4 and D_00239CF8, then they fade to nothing
-   over 10 frames (a third of a second), and the light is freed and the task ends.
+/* The flicker and fade of an orange light (func_005A7D30 and func_005A7D70 run it each frame). For 22 frames (about
+   three quarters of a second at 30 a second) its red and green flicker: each is its base amount (D_00239CF4 for red,
+   D_00239CF8 for green) plus a swing (D_00239CF0) that follows a wave in eight steps. Then both fade to nothing over
+   10 frames (a third of a second), and the light and the task are freed.
+   Steps (state): 0 set the times; 1 flicker; 2 fade; 3 free.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1173,14 +1256,14 @@ void Task_FlickerThenFadeLight(FlickerTask *task) {
     f32 *from = task->from;
 
     switch (task->state) {
-    case 0:
+    case 0: /* the times; each pair is the same time at 30 and at 60 frames a second */
         task->state++;
-        task->flickerTime = gOptions.halfRate ? 0x16 : 0x2C;
-        task->phase = gOptions.halfRate ? 0xF : 0x1E;
-        task->fadeLeft = gOptions.halfRate ? 0xA : 0x14;
+        task->flickerTime = gOptions.halfRate ? 0x16 : 0x2C; /* flicker for 22 frames */
+        task->phase = gOptions.halfRate ? 0xF : 0x1E;        /* the wave's count starts at 15 */
+        task->fadeLeft = gOptions.halfRate ? 0xA : 0x14;     /* fade over 10 frames */
         task->fadeTime = task->fadeLeft;
         /* fall through */
-    case 1:
+    case 1: /* flicker: step the wave, set red and green from it, and start the fade when the time is up */
         if (--task->phase < 0) {
             task->phase = gOptions.halfRate ? 0xF : 0x1E;
         }
@@ -1192,7 +1275,7 @@ void Task_FlickerThenFadeLight(FlickerTask *task) {
             task->state++;
         }
         break;
-    case 2:
+    case 2: /* fade: red and green shrink evenly to nothing from where the flicker left them */
         if (--task->fadeLeft < 0) {
             task->state++;
             break;
@@ -1200,7 +1283,7 @@ void Task_FlickerThenFadeLight(FlickerTask *task) {
         l->color[0] = from[0] * ((f32)task->fadeLeft / (f32)task->fadeTime);
         l->color[1] = from[1] * ((f32)task->fadeLeft / (f32)task->fadeTime);
         break;
-    case 3:
+    case 3: /* done: free the light and the task */
         Light_FreeSlot(l);
         Task_Free(task);
         break;
@@ -1208,13 +1291,24 @@ void Task_FlickerThenFadeLight(FlickerTask *task) {
 }
 #endif
 
-/* Each frame, holds the room camera on this machine's player: behind and turning with the character while it uses an
-   item (kind 1), or looking through the door it opens (kind 2). Ends when the forced camera ends.
-   RoomCamera_UpdateOverride starts it. It turns the camera switches to this view each frame.
+/* Each frame, holds the room camera on this machine's player in one of two views: kind 1 sits behind the character
+   and turns with it while it is busy at a door; kind 2 looks through the door it opens. The door zones ask for them
+   (RoomCamera_SetOverride); the name's "item" is an older guess. It ends itself when the room
+   camera's special view is over or has become the timed forced camera (gRoomCameras.mode 0 or 4).
+   RoomCamera_UpdateOverride starts it. Each frame it also sets the four camera switches for this view (the first
+   off, the other three on).
+   Kind 1, step 0 (first frame): the camera looks at one bone of the character (the one its model keeps at 0x82C;
+   which bone is not known yet) plus a fixed lift (D_006D7AC0) and sits at a fixed offset behind it (D_006D7ACC, or
+   D_006D7AD8 for a player in danger), turned the way the character faces; it keeps that look-at point and the
+   character's turn. Step 1 (each later frame): it follows that bone's movement forward and back only (the sideways
+   and up-down parts are dropped), and the eye stays at the same offset.
+   Kind 2, step 0: the eye goes 95 game units above the door's spot (times the player's size) and both the eye and the
+   look-at point are set from the door's own turn and its view number (two lists of offsets, D_006D7A60 for the eye and
+   D_006D7A90 for the look-at point); step 1 keeps them.
    Name: worked out from what it does.
    How the games differ: File 2 puts the eye higher by its own number (D_00249800, or D_00249804 for a player in danger)
-   where File 1 uses 95 game units, picks the danger view from D_006D7A60's second half, and has its own lens width
-   (D_24980A).
+   where File 1 uses 95 game units, takes the danger eye offsets from D_006D7A60's second half (four rows on), and has
+   its own lens width for the door view (D_24980A).
    Games: Both games.
    Versions: Japanese. */
 void RoomCamera_RunItemOrDoorView(CamFollow *t) {
@@ -1224,35 +1318,40 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
     f32 a[3];
     DoorDef *d;
 
+    /* the special view is over, or the timed forced camera has taken over: end this view */
     if ((u8)gRoomCameras.mode == 0 || (u8)gRoomCameras.mode == 4) {
         Task_Free(t);
         return;
     }
     switch (t->kind) {
-    case 1:
+    case 1: /* behind the player while they are busy at a door */
         switch (t->step) {
-        case 0:
+        case 0: /* first frame: place the camera behind the character */
             t->step++;
+            /* look at the character's bone (see above), lifted by a fixed amount */
             flmatGetTrans((f32 *)&gCamera.target, (f32 *)p->model->unk82C);
             Vec3_Add((f32 *)&gCamera.target, (f32 *)&gCamera.target, D_006D7AC0);
+            /* the eye's offset: one for a player in danger, one for the rest */
             if (p->condition != CONDITION_DANGER) {
                 *(Vec3 *)a = *(Vec3 *)D_006D7ACC;
             } else {
                 *(Vec3 *)a = *(Vec3 *)D_006D7AD8;
             }
+            /* turn the offset the way the character faces and put the eye there; set the lens, no tilt */
             Mtx_SetAngles(0, p->rot[1], 0, (Mat44 *)m);
             flvecApplyMat33(b, a, m);
             Vec3_Add((f32 *)&gCamera.pos, b, (f32 *)&gCamera.target);
             gCamera.fov = D_0023A918;
             gCamera.roll = 0;
+            /* keep the character's turn (undone) and the look-at point for the later frames */
             flmatInvert(t->m, m);
             *(Vec3 *)t->at = gCamera.target;
             break;
-        case 1:
+        case 1: /* later frames: follow the bone forward and back only */
             flmatGetTrans(b, (f32 *)p->model->unk82C);
-            Vec3_Sub(b, b, t->at);
-            flvecApplyMat33(a, b, t->m);
-            a[0] = a[1] = 0.0f;
+            Vec3_Sub(b, b, t->at); /* how far the bone has moved since the first frame */
+            flvecApplyMat33(a, b, t->m); /* as seen from the character's first facing */
+            a[0] = a[1] = 0.0f; /* drop the sideways and up-down parts */
             Mtx_SetAngles(0, p->rot[1], 0, (Mat44 *)m);
             flvecApplyMat33(b, a, m);
             Vec3_Add((f32 *)&gCamera.target, t->at, b);
@@ -1266,10 +1365,12 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
             break;
         }
         break;
-    case 2:
+    case 2: /* through the door the player opens */
         switch (t->step) {
-        case 0:
+        case 0: /* first frame: place the camera from the door */
             t->step++;
+            /* the door's zone (for its view number) and the door model's place (its 64-byte place-and-turn record in
+               the room's model list) */
             d = Zone_FindDoor(Room_FindModelIndex((u8)p->doorModel));
             flmatGetTrans(b, (f32 *)(D_00470090 + (u8)p->doorModel * 64 + 0xB20));
 #ifdef VERSION_F2
@@ -1284,7 +1385,8 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
             b[1] += 95.0f * p->scale[1];
             flvecApplyMat33(a, D_006D7A60[d->unk54], (f32 *)(D_00470090 + (u8)p->doorModel * 64 + 0xB20));
 #endif
-            Vec3_Add((f32 *)&gCamera.pos, b, a);
+            Vec3_Add((f32 *)&gCamera.pos, b, a); /* the eye */
+            /* the look-at point: the view's second offset, turned the way the door faces */
             flvecApplyMat33(a, D_006D7A90[d->unk54], (f32 *)(D_00470090 + (u8)p->doorModel * 64 + 0xB20));
             Vec3_Add((f32 *)&gCamera.target, b, a);
 #ifdef VERSION_F2
@@ -1299,14 +1401,17 @@ void RoomCamera_RunItemOrDoorView(CamFollow *t) {
         }
         break;
     }
+    /* this view's camera switches */
     gWorldState.cameraSwitch[0] = 0;
     gWorldState.cameraSwitch[1] = 1;
     gWorldState.cameraSwitch[2] = 1;
     gWorldState.cameraSwitch[3] = 1;
 }
 
-/* Takes a cleared sound slot from the free ones and links it in (at the front when `at` is 0, else at the back); NULL
-   when none is free. A sound slot is a 64-byte (0x40) record of a sound playing. Sound_StartFromBank calls it.
+/* Takes a free sound slot from the game's fixed store, clears it, and puts it in the line-up of playing sounds: at
+   the front when `at` is 0, else at the back. Answers the slot, or nothing (NULL, an empty answer) when every slot is
+   in use, and then the sound does not play. A sound slot is a 64-byte (0x40) record of one sound playing.
+   Sound_StartFromBank calls it each time the game starts a sound.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1338,7 +1443,9 @@ Rec40 *SoundSlot_Alloc(s32 at) {
     return a;
 }
 
-/* Makes effect 0x62 (98) at pos and marks it (flag 0x80). Job_WatchRoomCounterWithBurstsB uses it.
+/* Makes effect 0x62 (98) at a point and gives it mark 0x80 (its byte at 0x23E; what the mark does is not known yet).
+   The room job that watches a room counter and makes bursts (Job_WatchRoomCounterWithBurstsB) makes one at each
+   burst; which effect 98 is on screen is not known yet.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1351,8 +1458,8 @@ void Effect_Spawn62AtPoint(f32 *pos) {
     }
 }
 
-/* Answers the first effect of kind kind in the first effect list (gRenderWorkHead[0]), or NULL. Nothing in our C calls
-   it.
+/* Answers the first effect of kind `kind` in the first list of live effects (gRenderWorkHead[0], the start of that
+   list), or nothing (NULL) when there is none. Nothing in either game's code calls it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1368,9 +1475,12 @@ Obj250L *Effect_FindFirstOfKind(s32 kind) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
-/* Tells whether a character cannot do an action now (what: 1 pick up, 3, 9, 6, 7): its status forbids it, it is not
-   standing, or it is too busy to use an item (kind 7 is also refused on a floor of kind 1). The item menu and the item
-   actions ask it before they start an action.
+/* Answers 1 when a character cannot start item action `what` now, else 0. The item screen and the item actions ask it
+   first: what 1 equip, 3 load or combine, 6 use on something in the room (online), 7 use, 9 use on another person;
+   2 is let through some of the busy marks. It answers 1 when: one of the character's status bits 0x20, 0x40 or 0x100
+   is on (the marks of being held up, not known in detail yet); it is not in action 1 (moving about); a script holds
+   its controls (unkBD0); status bit 0x80 is on; status bit 8 or 0x10 is on, except for what 2; or, for 1, 3, 6, 7 and
+   9, it is too busy to use an item (Char_TooBusyToUseItem); 7 is also refused on a floor of kind 1.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -1413,16 +1523,21 @@ s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what) {
     return 0;
 }
 
-/* Sets D_0048C01D to 1, which makes the item-text job end early. The room script op that picks a paired control action
-   calls it.
-   Name: worked out from what it does (first given by a fan's label list).
+/* Turns on the game's hold-everything mark (gGame's byte 0xBD, seen here as D_0048C01D) to 1: while it is on, the
+   computer partners pick no new goals
+   and the item-text job ends early. The room script op that picks a paired control action calls it.
+   Name: worked out from what it does (first given by a fan's label list; the number in it is the mark's address in
+   File 2).
    Games: Both games.
    Versions: Japanese. */
 void set_control_gate_4bae8d(void) {
     D_0048C01D[0] = 1;
 }
 
-/* The same code as Char_StartStepF (action 1, step 0xF, start not saved), a second copy for another table.
+/* Online, when another machine sends where a dog (enemy type 2) is: Enemy_StartSlideToSavedPose runs this from the
+   slide-start table (gEnemySlideStarts, row 2). It puts the dog into action 1, step 0xF, its glide to the sent place
+   (Dog_GlideToSentPose), without saving where it starts. The same code as Char_StartStepF, the Leechman's. (The name
+   says "Char", but only this enemy uses it.)
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1430,7 +1545,10 @@ void Char_StartStepFByTable(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xF);
 }
 
-/* Puts the character in action 1, step 8 without saving where it starts. Nothing in our C names it.
+/* Online, when another machine sends where an enemy of type 30 (not named yet) is: Enemy_StartSlideToSavedPose runs
+   this from the slide-start table (gEnemySlideStarts, row 30). It puts the enemy into action 1, step 8, its glide to
+   the sent place (Enemy30_GlideToSentPose), without saving where it starts. (The name says "Char", but only this enemy
+   uses it.)
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1438,9 +1556,10 @@ void Char_StartStep8(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 8);
 }
 
-/* While a character is drawn (Actor_DrawByKindF2): when the model part being drawn is the one the character names (its
-   byte at 0xCA0 in File 1, 0xCBA in File 2; -1 none), draws it see-through at the stored opacity (render state 0x67,
-   white with that opacity).
+/* While a character is drawn (Actor_DrawByKindF2 asks it for each part of its model): when the part being drawn is the
+   one the character has picked to show see-through (the part's number is in the character's byte at 0xCA0 in File 1,
+   0xCBA in File 2; -1 for none), it sets the drawing colour to white at the character's stored opacity (the next
+   byte), so that part is drawn faded. Which parts the game fades this way is not known yet.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1448,12 +1567,15 @@ void Char_SetPartOpacity(Thing *t, s32 selector) {
     s8 sel = FIELD(t, s8, VER(0xCA0, 0xCBA));
 
     if (sel != -1 && sel == selector) {
+        /* drawing setting 0x67, the colour: white, with the opacity in the top byte */
         flSetRenderState(0x67, (FIELD(t, u8, VER(0xCA1, 0xCBB)) << 24) | 0xFFFFFF);
     }
 }
 
-/* Empties the list of the room objects' collision triangles before the room's grid fills it (Grid_SetUpRoom,
-   Grid_AddAllCollision).
+/* Empties the list of the room objects' collision triangles (the flat pieces the game tests walls and floors
+   against) before the room's grid (the room cut into squares, each with the triangles inside it) fills it again:
+   Grid_SetUpRoom and Grid_AddAllCollision call it as a room loads. The count goes to 0 and the list's first entry
+   becomes -1, the end mark.
    Games: Both games.
    Versions: Japanese. */
 void func_005E8600(void) {
@@ -1465,10 +1587,18 @@ void func_005E8600(void) {
 s32 Zombie_IsDeadToRespawnB(Thing *t);
 #endif
 
-/* While its enemy set is flagged to wither, an enemy that is standing (action 1, or action 2 at step 7) loses 5 health
-   a frame; when that would kill it, and this machine runs it, it goes down. Kinds 6 and 9 go down in step 6 and 8 in
-   File 1, 7 and 9 in File 2. Zombie_Update runs it every frame; 5 health a frame is 150 a second.
+/* While its enemy set is marked to wither (the set's mark 8), an enemy that is standing (action 1, or action 2 at step
+   7) loses 5 health a frame (150 a second at 30 frames a second). An enemy whose health is 0x7FFF (32,767, the mark
+   of one that cannot be hurt) or already 0 is left alone. When the loss would kill it: on the machine that runs this
+   enemy it goes down (action 3) and the set is marked dead; on any other machine it keeps 1 health and waits for the
+   running machine's word. Zombie_Update runs it every frame; the player sees zombies fall.
+   The step of action 3 it goes to, by the enemy's variant (byte 4), and the step it saves for the online reaction
+   timer (Enemy_StartReactionTimerAtStep): variant 6 goes to step 6 (File 2: 7) and saves 8; variant 9 goes to step
+   8 (File 2: 9) and saves 9; any other goes to step 2 and saves 0xB when it will fade out and come back at a respawn
+   point, else 2.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) the two "leave alone" tests are written as one;
+   the game plays the same.
    Games: Both games.
    Versions: Japanese. */
 void Enemy_Wither(Thing *t) {
@@ -1484,9 +1614,7 @@ void Enemy_Wither(Thing *t) {
         return;
     }
     hp = t->hp;
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the two returns as one
-       test */
-    if (hp == 0x7FFF || hp <= 0) {
+    if (hp == 0x7FFF || hp <= 0) { /* cannot be hurt, or already down */
         return;
     }
     t->hp = hp - 5;
@@ -1542,7 +1670,8 @@ void Enemy_Wither(Thing *t) {
     }
 }
 
-/* Does nothing; a function table points at it. Door_SetLockedAndBindPose names it.
+/* Does nothing. It fills a row of a list of functions (a table the game picks a function from by number) where that
+   row needs no work; Door_SetLockedAndBindPose names it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1550,11 +1679,15 @@ void Overlay_EmptyStub(void) {
 }
 
 #ifndef VERSION_F2
-/* A zone's function, when a player touches a shutter or a lock: a shutter (kind 2) gets 200 lock points and the
-   player's door action 0x2A. A lock (kind 6) loses the lock pick's roll; at 0 it opens (door action 0x2C, message 2 for
-   this console's player, the zone's flag set), else it plays sound 0xD (door action 0x2B). The player is set at the
-   zone's stand spot and heading.
+/* A zone's function, when a player touches a shutter or a lock (any other character is ignored). A shutter (zone kind
+   2) gets 200 lock points, the item screen's status line is closed, and the player starts door action 0x2A (the row
+   of the door-animation table D_006E78F0 it plays, here pushing the shutter). A lock (kind 6) loses the points the
+   lock pick's roll gives (Lockpick_RollProgress, by the tool used); at 0 it opens: the player plays door action 0x2C,
+   this console's player sees text line 2 after 40 frames for 60 frames (2 seconds), and the lock's flag is set (an
+   event flag, or a player flag). Otherwise the player plays door action 0x2B (a failed try) and sound 0xD (bank 1)
+   plays at the lock. Last, the player is placed at the zone's stand spot and heading.
    Name: worked out from what it does.
+   How the games differ: File 2's copy is Zone_StepShutterHitF2 (collision_proxies_f2.c).
    Games: File 1 only.
    Versions: Japanese. */
 void Zone_StepShutterHit(ShutterZone *z) {
@@ -1603,9 +1736,13 @@ void Zone_StepShutterHit(ShutterZone *z) {
 #endif
 
 #ifndef VERSION_F2
-/* Each frame of the camera kind 5 view (from Camera_AskForKind5View): after its wait, moves the camera's height
-   (gCameraPos[1] and [4]) along the key curve (D_0023A91C, frames and heights, times scale), looping when it runs out,
-   until it reaches its time (maxAge frames, -1 for no end) or the kind 5 view ends.
+/* Each frame of the room camera's height-curve view (special view 5; Camera_AskForKind5View asks for it): after its
+   wait, it raises or lowers the camera's eye and look-at point together (gCameraPos[1], the eye's height, and
+   gCameraPos[4], the look-at point's height) by a curve: a list of heights at set frames (one of two lists,
+   D_0023A91C), read between its points and times the scale. The curve starts over when it runs out. It stops at its
+   time (maxAge frames, 30 a second; -1 for no end) or when the special view changes. The player sees the view bob or
+   shake, for example as Thanatos bursts in.
+   Steps: 0 the wait; 1 follow the curve.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

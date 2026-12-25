@@ -6,7 +6,10 @@
    Words: an item slot is the item's place in the room's item list (gRoomItems); a character's four slots are
    o->items[0..3], and some characters have extra ones (o->extraItems: Yoko's rucksack, Cindy's herb case). gItemCursor
    is the item screen's state: [0] the chosen item (0-3), [1] the chosen action, [2] a two-way choice or the target
-   character, [8..15] the chosen item's list of actions.
+   character, [8..15] the chosen item's list of actions. A character's "item news" (o->itemEvents) is a set of yes/no
+   notes its next update message carries to the other players' machines, so they copy what happened: 2 swapped an
+   item, 0x40 put the hand item away, 0x800 an item left the room, 0x1000 used one item with another, 0x2000 dropped
+   everything, 0x4000 took an item off a downed player's list. "NPC" is a computer-run person.
 
    Games: Both games.
    Versions: Japanese. */
@@ -61,8 +64,9 @@ void ItemSlot_RemoveActor(s32 i);
 s8 Item_RemoveFromBankList(s8 index, s8 id);
 u8 Char_GetItemPlace(DrawObjFull *o, u8 slot);
 
-/* The message that tells the player why an item cannot be used, copied into a shared text area (D_0070E550): the
-   second message for item kind 0x3201, the first for every other.
+/* The message that tells the player why an item cannot be used, copied into a text area the game keeps for it
+   (D_0070E550): the second message for the Leech Man's item 0x3201 (a scenario's own item; the item list gives it no
+   name), the first for every other.
    Out: the text.
    Runs when an item used on a character from the item screen fails (ItemScreen_UseOnCharacter).
    Name: worked out from what it does.
@@ -71,8 +75,8 @@ u8 Char_GetItemPlace(DrawObjFull *o, u8 slot);
    Versions: Japanese. */
 char *Item_CopyRejectionText(u8 slot) {
     strcpy(D_0070E550, get_item_use_rejection_text_unchecked(0));
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
-       the original's beq-over-jump layout; an if gives a short branch. */
+    /* Code note: kept this way to rebuild the original exactly: a choice with one case lays out the jumps the way
+       the original does; a plain "if" does not. */
     switch (*(u16 *)(gRoomItemId + slot * 60)) {
     case 0x3201:
         strcpy(D_0070E550, get_item_use_rejection_text_unchecked(1));
@@ -81,7 +85,7 @@ char *Item_CopyRejectionText(u8 slot) {
     return D_0070E550;
 }
 
-/* The weapon (row of gWeapons) the item in slot i is, as a signed number.
+/* The weapon kind (its row of the weapon table gWeapons) of the item in slot i; 0 for an item that is no weapon.
    Used when a character puts an item in its hand (Char_PlaceHandItem).
    Name: worked out from what it does.
 
@@ -188,8 +192,8 @@ u8 Char_FindItemSlot(DrawObjFull *o, u16 id) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/item_actions/item_actions_f2.c. */
-/* Where character o keeps the item in slot: 0-3 one of its four slots, 0x80 + n extra slot n, 0xFF when o does not
-   carry it.
+/* Where character o keeps the item in slot: 0-3 one of its four slots; 128 plus n (0x80 + n: the top bit marks an
+   extra place) for extra place n; 0xFF when o does not carry it.
    Used by Char_TakeOutItem.
    Name: worked out from what it does.
 
@@ -283,8 +287,9 @@ s32 Char_ExtraRoomForItem(DrawObjFull *o, s32 item) {
     return n;
 }
 
-/* Fills the item screen's action list (gItemCursor[8..15]) for the chosen item: its item row's field 0x10 (loadKind)
-   picks one of the eight-action rows of D_006D8AB0.
+/* Fills the item screen's list of actions (the eight places gItemCursor[8] to [15]) for the chosen item: the item's
+   action group (the byte item.h names loadKind, in its row of facts) picks one of the game's eight-action lists
+   (D_006D8AB0 in the program's data, one list per group: use, equip, combine and so on).
    Out: 1 when filled, 0 when the item offers no actions (row -1).
    Runs when the player picks an item on the item screen, before its action list shows.
    Name: worked out from what it does.
@@ -304,10 +309,12 @@ s32 ItemMenu_LoadActions(DrawObjFull *o) {
     return 1;
 }
 
-/* Runs the action the player chose on the item screen: its handler in D_006D8B30 gets character o and the chosen
-   item's slot. When the action changed o's items (o->itemEvents), the other players' machines are told (update kind
-   7).
-   Out: the handler's answer (1: the action is over); 1 when the chosen slot is empty.
+/* Runs the action the player chose on the item screen: the action's own function, found in the game's table of action
+   functions (D_006D8B30), gets character o and the chosen item's slot. When the action left notes in o's item news
+   (o->itemEvents), the other players' machines are told (update message kind 7, "items changed").
+   When it runs: once a frame while an item screen action runs (ItemMenu_RunScreen); the player sees the action play
+   out.
+   Out: the action's answer (1: the action is over); 1 when the chosen slot is empty.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -326,7 +333,8 @@ u8 ItemMenu_RunSelected(DrawObjFull *o) {
     return r;
 }
 
-/* An item screen action that does nothing and is over at once: always 1.
+/* An item screen action that does nothing and is over at once: always 1. It fills places in File 1's table of item
+   screen actions (game_ptr_tables_f1.c), which runs it when the player picks such an action.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -352,17 +360,17 @@ s32 ItemAction_ShowText(void *unused, u8 *p) {
 #ifdef VERSION_F1
 /* Using an item on something in the room in an online game of File 1, where the server decides whether the use counts.
 
-   What the player sees: the character puts its weapon away and plays the "use item" pose (action 1, step 0x24); the
-   player presses the run button to confirm; online, the game then waits up to 1200 frames (40 seconds at 30 frames a
-   second) for the server's yes or no. On a yes the item leaves the room. Then the character steps out of the pose
-   (step 0x25).
+   What the player sees: the character puts its weapon away and plays the "use item" pose (step 0x24 of action 1, the
+   normal actions); the player presses the run button to confirm; online, the game then waits up to 1200 frames (40
+   seconds at 30 frames a second) for the server's yes or no. On a yes the item leaves the room. Then the character
+   steps out of the pose (step 0x25).
    When the game runs it: once a frame while this item screen action runs.
    In: o, the character; item, the item's slot. Out: 1 when the use is over (or o cannot use items now), 0 while it
    runs.
 
-   Steps (D_00389745[0]):
-     0  put the item away if o holds it, and note that for the others
-     1  wait for the put-away motion (0x17) to end
+   Steps (its step counter is kept in D_00389745[0]):
+     0  put the item away if o holds it, and note that for the others; goes straight on to step 2
+     1  wait for the put-away motion (motion 23, 0x17) to end; never reached, since step 0 skips it
      2  start the pose, tell the others, and send the use; offline the item is let go at once
      3  wait for the run button; it sends the request and starts the 1200-frame wait; leaves when not online
      4  wait for the server: yes removes the item (step 5), no goes back to step 3, no answer in time too
@@ -488,7 +496,8 @@ s32 ItemMenu_UseSelected(DrawObjFull *o, s32 a) {
     return handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate(o, a);
 }
 
-/* An empty function: does nothing.
+/* An empty function: does nothing. Both games' item prompts (update_item_prompt, pickup_confirmation_ui_service) call
+   it with a character and 0; the original program has it, so it stays to rebuild the original exactly.
 
    Games: Both games.
    Versions: Japanese. */
@@ -586,8 +595,8 @@ void ItemMenu_MoveCursor(DrawObjFull *o, s32 mode) {
 /* Character o swaps an item it carries (held) for an item lying in the room (item), as when the player picks something
    up with full hands.
    In: kind 0: run on o's own machine only; kind 1: run on the other machines only (copying what o's machine did).
-   Out: the swap's answer (1 swapped; 0 or 2 not, and the player is told why); -1 when o is not a player or this
-   machine skips it.
+   Out: 1 swapped; 0 not (the swap answered 0 or 2; the player is told why); -1 when o is not a player or this machine
+   skips it.
    Runs when a pick-up swaps items (Item_TakeConfirmed), and on the others' machines.
    Name: worked out from what it does.
 
@@ -596,7 +605,7 @@ void ItemMenu_MoveCursor(DrawObjFull *o, s32 mode) {
 s8 Item_SwapRoomItemAndLog(DrawObjFull *o, u8 kind, u8 item, u8 held) {
     s8 result;
 
-    /* Only players; and only on the machine kind picks (gGamePlayerNo[0] is this machine's player). */
+    /* Only players; and only on the machine kind picks (gGamePlayerNo[0] is the number of this machine's player). */
     if (o->type != ACTOR_TYPE_PLAYER) {
         return -1;
     }
@@ -621,8 +630,8 @@ s8 Item_SwapRoomItemAndLog(DrawObjFull *o, u8 kind, u8 item, u8 held) {
     result = Item_SwapHeldWithRoomItem(item, held);
     switch (result) {
     case 1:
-        /* Swapped: o lets go of the old item, the player sees "got" text, and the pick-up goes in the game's record
-           (event 0x20). */
+        /* Swapped: o lets go of the old item, the player sees "got" text, and the pick-up goes in the player's file
+           (file event 32, 0x20: "picked up an item"). */
         Char_LetGoOfItem(o, held);
         if (is_session_up()) {
             ItemSlot_Release(held, o->kind);
@@ -649,9 +658,10 @@ s8 Item_SwapRoomItemAndLog(DrawObjFull *o, u8 kind, u8 item, u8 held) {
 
 /* NOT USED BY FILE 2: its own is in game/items/item_actions/item_actions_f2.c. */
 /* Takes the item in slot out of the room on behalf of character o (as when a used item is gone).
-   In: mode 0: only on o's own machine; mode 1: only on the others (copying it); any other mode always. NPCs skip the
-   mode test.
-   Out: 1, or -1 when this machine skips it. Except in mode 1, o notes the change (event 0x800) for the others.
+   In: mode 0: only on o's own machine; mode 1: only on the others (copying it); any other mode always. Computer-run
+   people (NPCs) skip the mode test.
+   Out: 1, or -1 when this machine skips it. Except in mode 1, o sets the note 0x800 ("an item left the room") in its
+   item news for the others.
    Runs when a used item is gone, and when another player's machine reports it.
    Name: worked out from what it does.
 
@@ -682,10 +692,12 @@ s32 Item_RemoveFromRoomForActor(DrawObjFull *o, u8 mode, s32 slot) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/item_actions/item_actions_f2.c. */
-/* Takes item id out of one of the lists of 8 ids (group, counted from 1) and puts the list back in order.
+/* Takes item id out of the list of items a downed player left behind (each player has one list of 8 items; group is
+   the player's number counted from 1) and puts the list back in order.
    In: mode 0: only on player o's own machine; mode 1: only on the others (copying it).
    Out: Item_RemoveFromBankList's answer (1 when the id was there); -1 when o is not a player or this machine skips it.
-   Except in mode 1, o notes the change (event 0x4000) for the others.
+   Except in mode 1, o sets the note 0x4000 ("took an item off a downed player's list") in its item news for the
+   others.
    Runs when another player's machine reports the change (Char_ReceiveUpdate).
    Name: worked out from what it does.
 
@@ -765,7 +777,7 @@ void remove_resource_position_marker(DrawObjFull *o, s32 slot) {
     remove_first_position_record_id(slot);
 }
 
-/* Whether action value is one of the eight actions in row row of the item screen's action lists (D_006D8AB0).
+/* Whether action value is one of the eight actions in list number row of the item screen's action lists (D_006D8AB0).
    Out: 1 yes, 0 no.
    Used by the item screen (ItemMenu_Run).
    Name: worked out from what it does.

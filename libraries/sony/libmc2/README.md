@@ -19,9 +19,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_002B5F48.c](func_002B5F48.c) | Both games | `sceMc2CheckAsync`, `sceMc2WaitAsync` |
 | [func_002B6B28_f1.c](func_002B6B28_f1.c) | File 1 only | `_sceMcFatFlushFatCache` |
 | [func_002B6B28_f2.c](func_002B6B28_f2.c) | File 2 only | `_sceMcFatFlushFatCache` |
-| [func_002B6BB0_f1.c](func_002B6BB0_f1.c) | File 1 only | `_sceMcFatReadFatData` |
+| [func_002B6BB0_f1.c](func_002B6BB0_f1.c) | File 1 only | `__attribute__`, `_sceMcFatReadFatData` |
 | [func_002B6D20_f1.c](func_002B6D20_f1.c) | File 1 only | `_sceMcFatGetNextClust` |
-| [func_002B6D60_f1.c](func_002B6D60_f1.c) | File 1 only | `_sceMcFatWriteFatData` |
+| [func_002B6D60_f1.c](func_002B6D60_f1.c) | File 1 only | `__attribute__`, `_sceMcFatWriteFatData` |
 | [func_002B6D60_f2.c](func_002B6D60_f2.c) | File 2 only | `_sceMcFatWriteFatData` |
 | [func_002B6FF0_f2.c](func_002B6FF0_f2.c) | File 2 only | `_sceMcFatGetFreeClustSize` |
 | [func_002B9F10_f2.c](func_002B9F10_f2.c) | File 2 only | `func_00185EB0` |

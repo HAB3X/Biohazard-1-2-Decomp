@@ -2,6 +2,9 @@
 /* Effects bound to an actor: the three effects that tint a model and change its colour back, three effects at a
    death or fall (0x72 to 0x74), a burst of small particles when an enemy is hit, and the coloured particle's two
    steps.
+   Effect numbers are rows of the game's effect table, each a picture or particle set; most have no name yet, and
+   which picture each is has not been checked in the game. An effect's "form" (its byte named unk4 or unk5) picks one
+   of a few ways the same effect behaves.
    Games: Both games.
    Versions: Japanese. */
 
@@ -65,7 +68,9 @@ typedef struct {
 } BoneModel;
 void integrate_local_effect_motion(Obj250L *e);
 
-/* Gives back v unchanged. It is there only for the build: see init_model_bound_effect's note.
+/* Gives back v unchanged. It exists only so the compiler adds the numbers in the original's order, to rebuild the
+   original exactly: see init_model_bound_effect's note.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) {
@@ -80,7 +85,8 @@ void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 
 /* Starts three to six small particles (effect 0xB9) at a point on an enemy: each waits 0 to 7 frames (30 a second)
    before it shows, sits 5 game units above the enemy's feet and follows it. Enemy_ShowHitEffect calls it when an
-   enemy is hit.
+   enemy is hit, so the player sees a small spray at the hit; which picture effect 0xB9 is has not been checked in the
+   game.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -105,7 +111,8 @@ void spawn_effect_b9_burst(DrawObjFull *src, f32 *at) {
 
 /* Starts three effects 5 game units above an actor: 0x74, lying flat (a quarter turn, 0x4000 of 0x10000) along its
    heading and following it (Effect_UpdateParentBoundFadeAndEmit), and 0x72 and 0x73; they are numbered 0, 1 and 2
-   and get the same tint. The death and fall steps of the tentacle tip and of enemy type 30 call it.
+   and get the same tint. The death and fall steps of the tentacle tip and of enemy type 30 call it, so the player
+   sees them where the enemy goes down (the same three effects as Effect_SpawnBurst72To75's burst and floor mark).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -138,10 +145,11 @@ void spawn_linked_effects_72_73_74(DrawObjFull *o) {
 }
 
 /* Starts the three effects that tint an actor's model (0x70, 0x6E and 0x6F), and sets the model to its start colour
-   (D_00239D14, D_00239D18). The first effect keeps the model's own colour (the second colour of its first material)
-   and the step a frame that brings the model back to it in 120 frames (4 seconds at 30 a second). The zombie's start
-   and hit steps call it (Zombie_Init, Zombie_ReactToHit, the door entrances), and so does Enemy_ApplyMessage in File
-   1.
+   (two fixed numbers kept in the program's data, D_00239D14 and D_00239D18). The first effect keeps the model's own
+   colour (the second colour of its first material, a material being the colour and surface settings a model is
+   drawn with) and the step a frame that brings the model back to it in 120 frames (4 seconds at 30 a second). The
+   zombie's start and hit steps call it (Zombie_Init, Zombie_ReactToHit, the door entrances), and so does
+   Enemy_ApplyMessage in File 1; the player sees the zombie's colour change and slowly come back.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -169,10 +177,12 @@ void create_three_model_works(DrawObjFull *o, s32 arg) {
     }
 }
 
-/* Step 0 of the coloured particle that Effect_SpawnRandomColourParticle starts (row 0 of the effect step table
-   jtbl_006D4F10): it shortens the particle's life by a random even number of frames, places it within 15 game units
-   of its bone on the character (form 3: within 7 of its offset), gives it a random turn and spin, a rise that grows
-   with its form and a slow drift, then moves it once (step 1 does that every frame after).
+/* Step 0 of the coloured particle that Effect_SpawnRandomColourParticle starts (the first entry of that particle's
+   list of steps, jtbl_006D4F10): it shortens the particle's life by a random even number of frames, places it within
+   15 game units of its bone on the character (form 3: within 7 game units of the point it was given), gives it a
+   random heading and a random tilt, a rising speed that grows with its form (0 to 3) and a slow sideways drift, then
+   moves it once (step 1 does that every frame after). Which particle the player sees has not been checked in the
+   game.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -227,11 +237,11 @@ void Effect_StartColourParticle(Obj250L *e) {
     integrate_local_effect_motion(e);
 }
 
-/* Step 1 of the coloured particle (row 1 of jtbl_006D4F10), run every frame: it moves the particle's offset by its
-   speed (which grows by its pull), places it at its point plus the offset turned by its own angle, and when it falls
-   to the floor level it lies there, turned a quarter turn left or right at random, and starts its 15-frame end (half
-   a second).
-   Name: worked out from what it does.
+/* Step 1 of the coloured particle (the second entry of its list of steps, jtbl_006D4F10), run every frame: it moves
+   the particle away from its start point by its speed, and the speed changes each frame by a fixed pull; it is drawn at
+   its start point plus that distance, turned by its own heading. When it falls to the floor level it lies there, turned
+   a quarter turn left or right at random, and starts its 15-frame end (half a second). Name: worked out from what it
+   does. Games: File 1 only. Versions: Japanese.
    Games: File 1 only.
    Versions: Japanese. */
 void integrate_local_effect_motion(Obj250L *e) {
@@ -260,13 +270,14 @@ void integrate_local_effect_motion(Obj250L *e) {
     Effect_TurnParts(e);
 }
 
-/* Step 0 of a model-tint effect (row 0 of the effect step table D_006D5680): it shows the effect on the bone it
-   follows with a copy of that bone's matrix, raises it by its table height (D_006D5690) less 0 to 5 game units, at
-   size 1, and sets its first wait to 15 frames (half a second). Forms 1 and 2 get flag 1; the others flags 0x21 and
-   a height of 10 game units.
+/* Step 0 of a model-tint effect (the first entry of its list of steps, D_006D5680): it shows the effect on the bone
+   it follows with a copy of that bone's position and turn, raises it by its form's height from the height table
+   (D_006D5690) less 0 to 5 game units, at full size, and sets its first wait to 15 frames (half a second). Forms 1 and
+   2 get drawing flag 1; the others drawing flags 0x21 and a height of 10 game units. When its byte unk32 is 0 or its
+   wait timer is set, it also gets its fading speed (a fixed number kept in the program's data, D_00239D1C).
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the joint table address goes
-   through an identity inline so the index is added first.
+   Code note: kept this way to rebuild the original exactly: the bone list's place is passed through Identity_S32,
+   so the bone's number is added first, as in the original.
    Games: Both games.
    Versions: Japanese. */
 void init_model_bound_effect(Obj250L *e) {
@@ -308,9 +319,10 @@ void init_model_bound_effect(Obj250L *e) {
     e->owner = parent;
 }
 
-/* Step 1 of the three model-tint effects create_three_model_works starts (row 1 of D_006D5680), run every frame. The
-   main one (form 0, later 4) puts out a helper 0x6E every 15 frames (half a second) while it follows its bone; forms
-   1 to 3 only follow it. Once fading starts (act[1]), after its wait the main one turns to form 4 and moves the
+/* Step 1 of the three model-tint effects create_three_model_works starts (the second entry of D_006D5680), run every
+   frame. The main one (form 0, and form 4 once it fades) puts out one more helper effect 0x6E every 15 frames (half a
+   second) while it follows its bone; forms 1 to 3 only follow it. Once fading starts (its "fading" mark, the
+   second number of its action state, act[1], is set), after its wait the main one turns to form 4 and moves the
    model's colour one step a frame toward its own, and each fading effect loses opacity until it hides.
    Name: worked out from what it does.
    Games: Both games.
@@ -368,9 +380,9 @@ void Effect_UpdateModelWork(Obj250L *e) {
                 break;
             case 4:
                 e->act[3]++;
-                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the third
-                   argument reads the same float through the pair it starts (two views of one address, so the
-                   compiler loads it again, as the original does) */
+                /* Code note: kept this way to rebuild the original exactly: the third value reads the second start
+                   colour through the first one's address, so the compiler reads it from memory again, as the
+                   original does. */
                 set_three_model_instance_scale_fields(owner,
                     D_00239D14 + ((BurstStep *)e)->step[0] * (f32)(u32)e->act[3],
                     D_00239D18 + ((BurstStep *)e)->step[1] * (f32)(u32)e->act[3],

@@ -1,10 +1,13 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAF0E0.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    des_encrypt: one DES block in place with a key schedule, either direction, with the initial and final
    permutations; the S-boxes come from RCOM's common data.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAF0E0.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/types_5.h"
@@ -58,6 +61,8 @@ extern const Tables *get_common_global(void);
 
 /* The heart of DES: scrambles or unscrambles one 8-byte block in 16 rounds, with the opening and closing shuffles of
    the bits.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAF0E0.c func_00BAF0E0
@@ -68,14 +73,20 @@ void des_encrypt(DES_LONG *data, const DES_LONG *ks, int enc) {
 
     const DES_LONG *s;
 
+    /* Take the block's two 32-bit halves and give them the opening shuffle of their bits (IP, a fixed reordering DES
+       starts with). */
     r = data[0];
     l = data[1];
 
     IP(r, l);
 
+    /* Turn both halves 3 bits to the left (29 to the right), the form the round code below expects. */
     r = ROTATE(r, 29) & 0xffffffffL;
     l = ROTATE(l, 29) & 0xffffffffL;
 
+    /* The 16 rounds, four to a pass of the loop. Each round (D_ENCRYPT) mixes one half with the next part of the key
+       schedule (the 16 round keys made from the key) through DES's eight fixed tables, the S-boxes, and adds the result
+       into the other half. Scrambling takes the round keys first to last; unscrambling takes them last to first. */
     s = ks;
 
     if (enc) {
@@ -95,11 +106,13 @@ void des_encrypt(DES_LONG *data, const DES_LONG *ks, int enc) {
         }
     }
 
+    /* Undo the turn, give the closing shuffle (FP, the reverse of the opening one) and store the block. */
     l = ROTATE(l, 3) & 0xffffffffL;
     r = ROTATE(r, 3) & 0xffffffffL;
 
     FP(r, l);
     data[0] = l;
     data[1] = r;
+    /* Wipe the working values so no key material is left behind. */
     l = r = t = u = 0;
 }

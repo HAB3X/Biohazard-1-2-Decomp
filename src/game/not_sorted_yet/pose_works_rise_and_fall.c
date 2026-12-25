@@ -1,6 +1,7 @@
 /* BOTH GAMES | game > not sorted yet > pose_works_rise_and_fall.c */
-/* Things that move on their own (shot steps): one rises for three seconds, two are thrown and fall until they reach
-   the floor, and a helper that steps toward a point.
+/* Things the enemies throw or drop that move on their own once made (shots, each run every frame by Shot_Update): one
+   that drops straight down for up to three seconds, two that are thrown and fall to the floor, and a helper that steps
+   a point toward another.
    Games: Both games.
    Versions: Japanese. */
 
@@ -73,9 +74,10 @@ void Shot_HideAndFree(void *w);
 void Actor_AddRotatedVelocity(void *w);
 void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
 
-/* A thing that rises: it starts moving at -0.8 game units a frame and its speed grows by D_00239D58 each frame;
-   after 3 seconds (90 frames at 30 a second), or as soon as it is hit, it ends. It is a shot step: Shot_Update runs
-   it every frame.
+/* File 1's queen leech spit (shot kind 11; the queen leech fires four at once from its head): each one drops straight
+   down, starting at 0.8 game units a frame and falling 0.07 a frame faster each frame (D_00239D58), and ends after 3
+   seconds or as soon as it hits something (byte 0x13F is set). Runs every frame as the shot's step (Shot_Update). Its
+   name says it rises, but the code moves it down.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -99,8 +101,11 @@ void tick_rising_pose_work(RisingWork *w) {
     }
 }
 
-/* When to is no further from from than step + slack (game units), writes into out a step of length step toward it
-   and answers 1; otherwise answers 0. Hit_SweepBall uses it to pull a hit point in.
+/* Takes one step from a start point toward an end point, but only when the end is close. When the distance between them
+   is no more than the step length plus a margin (both in game units), it writes a step of that length pointing at the
+   end and answers 1; when it is further it answers 0. Hit_SweepBall uses it when a swung weapon's hit ball is checked
+   against a character, to move the ball's centre toward the character. File 2 does not use it, so its build leaves it
+   out.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -120,9 +125,11 @@ s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f
     return 1;
 }
 
-/* A thing that is thrown and falls: it turns by its own number of quarter turns, starts moving 8 game units a frame
-   up and 4 back, slows by its pulls each frame (D_00239D74, D_00239D78), and when it reaches the floor it stops
-   there and ends. It is a shot step: Shot_Update runs it every frame.
+/* A thing an enemy throws that falls to the floor (shot kind 13; the code that throws it is still in assembly). Runs
+   every frame as the shot's step (Shot_Update). On its first frame it turns its start heading by its own number of
+   quarter turns and starts moving 8 game units a frame up and 4 a frame the way it faces; each frame after, it falls
+   1.4 a frame faster (D_00239D74) and moves 0.4 a frame faster the way it faces (D_00239D78). When it reaches the floor
+   it stops there and ends.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -130,6 +137,7 @@ void tick_falling_pose_work(FallingWork *w) {
     Mat44 unused;
     u8 kind;
 
+    /* A matrix (a grid of numbers for a place and a turn) that is set up but never used. */
     flmatInit(unused.m[0]);
     switch (w->state) {
     case 0:
@@ -157,9 +165,10 @@ void tick_falling_pose_work(FallingWork *w) {
     }
 }
 
-/* Like tick_falling_pose_work but thrown 4 game units a frame up and 8 forward, with its own pull (D_00239D7C), and
-   it starts two trails on its owner at the start (func_00548520). It is a shot step: Shot_Update runs it every
-   frame.
+/* Another thrown thing that falls to the floor (shot kind 16; the code that throws it is still in assembly). Runs every
+   frame as the shot's step (Shot_Update). It works as tick_falling_pose_work does, but starts 4 game units a frame up
+   and 8 a frame away from the way it faces, and moves 0.2 a frame faster that way each frame (D_00239D7C); and on its
+   first frame it adds two extra parts to itself (numbers 0 and 1, through func_00548520, still in assembly).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -167,6 +176,7 @@ void tick_upward_falling_pose_work(FallingWork *w) {
     Mat44 unused;
     u8 kind;
 
+    /* A matrix (a grid of numbers for a place and a turn) that is set up but never used. */
     flmatInit(unused.m[0]);
     switch (w->state) {
     case 0:

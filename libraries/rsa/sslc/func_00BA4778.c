@@ -3,7 +3,14 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BN_get_word: the number's value as one machine word, or all ones when it does not fit. Derived from SSLeay /
    OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
+     first.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_lib.c (BN_get_word).
@@ -65,11 +72,16 @@
  * [including the GNU Public Licence.]
  */
 
-/* the shared headers below still use these donor placeholders */
+/* The shared headers below still use the address names (func_...) of the decomp the code came from; these lines
+   turn them into the library's own names. */
 #define func_00BA4268 BN_num_bits
 #include "http/bignum.h"
 
-/* Gives a big number as an ordinary number when it fits; all ones when it does not.
+/* Gives a big number as an ordinary number when it fits in one; when it does not, the largest ordinary number (every
+   bit set).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4778.c func_00BA4778

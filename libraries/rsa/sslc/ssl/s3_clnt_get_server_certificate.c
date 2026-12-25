@@ -102,7 +102,10 @@ int ssl3_check_cert_and_algorithm();
 /* SSL 3: reads the server's certificate message: unpacks each certificate in the list, checks the chain against the
    trusted store, and keeps the server's certificate and public key for the session. Out: 1 when done; 0 or less
    while more data is needed or on an error (an alert goes to the server first).
-   @bug: a bad public key sends SSL3_AL_FATAL as the alert description. SSLeay does the same.
+   @bug: when the server's public key cannot be read, the alert sent gives the number for "fatal" (the alert's
+   level, SSL3_AL_FATAL) where the reason should go. SSLeay, the older library SSL-C grew from, does the same.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_server_certificate
@@ -117,18 +120,21 @@ SSL *s;
     CERT *c;
     EVP_PKEY *pkey = NULL;
 
-    /* RCOM/SSL-C: limite impostabile, come in ssl3_get_certificate_request */
+    /* The longest certificate list it accepts, in bytes: 102,400 (100 KB) unless the program set its own limit, as in
+       ssl3_get_certificate_request (an RCOM/SSL-C addition). */
     if (s->max_cert_list == 0) {
         l = 1024 * 100;
     } else {
         l = s->max_cert_list;
     }
+    /* Step 1: read the server's next message (or wait for more data). */
     n = ssl3_get_message(s, SSL3_ST_CR_CERT_A, SSL3_ST_CR_CERT_B, -1, l, &ok);
 
     if (!ok) {
         return ((int)n);
     }
 
+    /* A key message instead of a certificate: the server sent none; keep the message for the next step. */
     if (s->s3->tmp.message_type == SSL3_MT_SERVER_KEY_EXCHANGE) {
         s->s3->tmp.reuse_message = 1;
         return (1);
@@ -136,19 +142,24 @@ SSL *s;
 
     if (s->s3->tmp.message_type != SSL3_MT_CERTIFICATE) {
         al = SSL_AD_UNEXPECTED_MESSAGE;
+        /* error note: ssl3_get_server_certificate, "bad message type" */
         SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, SSL_R_BAD_MESSAGE_TYPE);
         goto f_err;
     }
     d = p = (unsigned char *)s->init_buf->data;
 
     if ((sk = sk_new_null()) == NULL) {
+        /* error note: ssl3_get_server_certificate, "out of memory" */
         SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, ERR_R_MALLOC_FAILURE);
         goto err;
     }
 
+    /* Step 2: the message is a 3-byte total length, then each certificate as a 3-byte length and its packed bytes.
+       Unpack each one into the list `sk`. */
     n2l3(p, llen);
     if (llen + 3 != n) {
         al = SSL_AD_DECODE_ERROR;
+        /* error note: ssl3_get_server_certificate, "length mismatch" */
         SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, SSL_R_LENGTH_MISMATCH);
         goto f_err;
     }
@@ -156,6 +167,7 @@ SSL *s;
         n2l3(p, l);
         if ((l + nc + 3) > llen) {
             al = SSL_AD_DECODE_ERROR;
+            /* error note: ssl3_get_server_certificate, "cert length mismatch" */
             SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, SSL_R_CERT_LENGTH_MISMATCH);
             goto f_err;
         }
@@ -164,15 +176,18 @@ SSL *s;
         x = SSLCERT_from_binary(NULL, &q, l);
         if (x == NULL) {
             al = SSL_AD_BAD_CERTIFICATE;
+            /* error note: ssl3_get_server_certificate, "the packed-item part failed" */
             SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, ERR_R_ASN1_LIB);
             goto f_err;
         }
         if (q != (p + l)) {
             al = SSL_AD_DECODE_ERROR;
+            /* error note: ssl3_get_server_certificate, "cert length mismatch" */
             SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, SSL_R_CERT_LENGTH_MISMATCH);
             goto f_err;
         }
         if (!sk_push(sk, (char *)x)) {
+            /* error note: ssl3_get_server_certificate, "out of memory" */
             SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, ERR_R_MALLOC_FAILURE);
             goto err;
         }
@@ -181,13 +196,16 @@ SSL *s;
         p = q;
     }
 
+    /* Step 3: check the chain against the trusted certificates; a failure ends the link when checking is on. */
     i = ssl_verify_cert_chain(s, sk);
     if ((s->verify_mode != SSL_VERIFY_NONE) && (!i)) {
         al = ssl_verify_alarm_type(s->verify_result);
+        /* error note: ssl3_get_server_certificate, "certificate verify failed" */
         SSLerr(SSL_F_SSL3_GET_SERVER_CERTIFICATE, SSL_R_CERTIFICATE_VERIFY_FAILED);
         goto f_err;
     }
 
+    /* Step 4: keep the chain in the session; the first certificate is the server's own. */
     c = ssl_cert_new();
     if (c == NULL) {
         goto err;
@@ -202,6 +220,7 @@ SSL *s;
     x = (X509 *)sk_value(sk, 0);
     sk = NULL;
 
+    /* Step 5: take the server's public key and its kind (RSA, DSA ...); reasons 239 and 247 are SSL-C's own. */
     pkey = SSLCERT_get_pubkey(x);
 
     if ((pkey == NULL) || SSL_EVP_PKEY_missing_parameters(pkey)) {
@@ -219,6 +238,7 @@ SSL *s;
         goto f_err;
     }
 
+    /* Step 6: file the certificate under its kind and as the session's "peer" (the other side). */
     c->cert_type = i;
     SSLCERT_reference_inc(x);
     if (c->pkeys[i].x509 != NULL) {
@@ -236,6 +256,7 @@ SSL *s;
     x = NULL;
     ret = 1;
 
+    /* On a fatal error: tell the server (alert), then free what was made. */
     if (0) {
     f_err:
         ssl3_send_alert(s, SSL3_AL_FATAL, al);
@@ -258,7 +279,15 @@ err:
 /* SSL 3: reads the server's key message, sent when its certificate alone is not enough: a temporary RSA key or
    Diffie-Hellman numbers, with the server's signature over them, which is checked. Out: 1 when done; 0 or less while
    more data is needed or on an error (an alert goes to the server first).
-   @bug: the temporary RSA key made for the server's parameters is leaked when its modulus or exponent is rejected.
+   Steps: 1 read the message (at most 102,400 bytes unless the program set a limit); 2 throw away any temporary keys
+   from before; 3 read the temporary RSA key (its modulus, the big number the key works with, then its exponent) or
+   the Diffie-Hellman numbers (p, g and the server's public value), each as a 2-byte length and its bytes; 4 check
+   the server's signature over both sides' 32-byte random values and those numbers (RSA: an MD5 and a SHA-1
+   fingerprint together; DSA: a SHA-1 one; see libraries/README.md).
+   @bug: the temporary RSA key made for the server's parameters is leaked (never freed) when its modulus or exponent
+   is rejected.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_key_exchange
@@ -277,8 +306,8 @@ SSL *s;
     DH *dh = NULL;
 #endif
 
-    /* SSL-C: a limit that can be set (SSL_CTRL_SET_RCOM_LIMIT), 100k by
-     * default, as in ssl3_get_certificate_request */
+    /* Step 1: the longest message it accepts, in bytes: 102,400 unless the program set a limit
+       (SSL_CTRL_SET_RCOM_LIMIT, an SSL-C addition), as in ssl3_get_certificate_request. */
     if (s->max_cert_list == 0) {
         max = 1024 * 100;
     } else {
@@ -290,6 +319,7 @@ SSL *s;
         return ((int)n);
     }
 
+    /* No key message: the server sent something else; keep it for the next step. */
     if (s->s3->tmp.message_type != SSL3_MT_SERVER_KEY_EXCHANGE) {
         s->s3->tmp.reuse_message = 1;
         return (1);
@@ -297,6 +327,7 @@ SSL *s;
 
     param = p = (unsigned char *)s->init_buf->data;
 
+    /* Step 2: throw away temporary keys from an earlier exchange (or make the session's key holder). */
     if (s->session->cert != NULL) {
 #ifndef NO_RSA
         if (s->session->cert->rsa_tmp != NULL) {
@@ -331,8 +362,10 @@ SSL *s;
     alg2 = s->s3->tmp.new_cipher->algorithm2;
 
 #ifndef NO_RSA
+    /* Step 3, RSA: read the temporary key's modulus (16) and exponent (17), each a 2-byte length and its bytes. */
     if (alg & SSL_kRSA) {
         if ((rsa = RSA_new()) == NULL) {
+            /* error note: ssl3_get_key_exchange, "out of memory" */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, ERR_R_MALLOC_FAILURE);
             goto err;
         }
@@ -340,10 +373,12 @@ SSL *s;
         param_len = i + 2;
         if (param_len > n) {
             al = SSL_AD_DECODE_ERROR;
+            /* error note: ssl3_get_key_exchange, "bad rsa modulus length" */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_RSA_MODULUS_LENGTH);
             goto f_err;
         }
         if (!RSA_set(rsa, 16, p, i)) {
+            /* error note: ssl3_get_key_exchange, reason 2051 (not in ssl.h) */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 2051);
             goto err;
         }
@@ -353,10 +388,12 @@ SSL *s;
         param_len += i + 2;
         if (param_len > n) {
             al = SSL_AD_DECODE_ERROR;
+            /* error note: ssl3_get_key_exchange, "bad rsa e length" */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_RSA_E_LENGTH);
             goto f_err;
         }
         if (!RSA_set(rsa, 17, p, i)) {
+            /* error note: ssl3_get_key_exchange, reason 2051 (not in ssl.h) */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 2051);
             goto err;
         }
@@ -368,10 +405,10 @@ SSL *s;
             pkey = SSLCERT_get_pubkey(s->session->cert->pkeys[SSL_PKEY_RSA_ENC].x509);
         } else {
 #line 944 /* the line number is part of the binary */
-            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 157);
+            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 157); /* error note: ssl3_get_key_exchange, "internal error" */
             goto err;
         }
-        /* SSL-C: the temporary key goes in the slot of its length */
+        /* SSL-C: the temporary key goes in the slot of its length (export choices: 0x400 picks the third slot). */
         if (alg & SSL_EXP) {
             if ((int)(alg2 & 0xff00) == 0x400) {
                 s->session->cert->rsa_tmp_c = rsa;
@@ -384,8 +421,10 @@ SSL *s;
     } else
 #endif
 #ifndef NO_DH
+        /* Step 3, Diffie-Hellman: read p (1), g (2) and the server's public value (3), each a 2-byte length. */
         if (alg & SSL_kEDH) {
         if ((dh = DH_new()) == NULL) {
+            /* error note: ssl3_get_key_exchange, reason 2053 (not in ssl.h) */
 #line 964 /* the line number is part of the binary */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 2053);
             goto err;
@@ -394,10 +433,12 @@ SSL *s;
         param_len = i + 2;
         if (param_len > n) {
             al = SSL_AD_DECODE_ERROR;
+            /* error note: ssl3_get_key_exchange, "bad dh p length" */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_DH_P_LENGTH);
             goto f_err;
         }
         if (DH_set(dh, 1, p, i)) {
+            /* error note: ssl3_get_key_exchange, reason 2051 (not in ssl.h) */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 2051);
             goto err;
         }
@@ -407,11 +448,13 @@ SSL *s;
         param_len += i + 2;
         if (param_len > n) {
             al = SSL_AD_DECODE_ERROR;
+            /* error note: ssl3_get_key_exchange, "bad dh g length" */
 #line 990 /* the line number is part of the binary */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_DH_G_LENGTH);
             goto f_err;
         }
         if (DH_set(dh, 2, p, i)) {
+            /* error note: ssl3_get_key_exchange, reason 2051 (not in ssl.h) */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 2051);
             goto err;
         }
@@ -421,11 +464,13 @@ SSL *s;
         param_len += i + 2;
         if (param_len > n) {
             al = SSL_AD_DECODE_ERROR;
+            /* error note: ssl3_get_key_exchange, "bad dh pub key length" */
 #line 1008 /* the line number is part of the binary */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_DH_PUB_KEY_LENGTH);
             goto f_err;
         }
         if (DH_set(dh, 3, p, i)) {
+            /* error note: ssl3_get_key_exchange, reason 2051 (not in ssl.h) */
             SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 2051);
             goto err;
         }
@@ -452,6 +497,7 @@ SSL *s;
         dh = NULL;
     } else if ((alg & SSL_kDHr) || (alg & SSL_kDHd)) {
         al = SSL_AD_ILLEGAL_PARAMETER;
+        /* error note: ssl3_get_key_exchange, "tried to use unsupported cipher" */
 #line 1041 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 235);
         goto f_err;
@@ -459,13 +505,14 @@ SSL *s;
 #endif
     if (alg & SSL_aFZA) {
         al = SSL_AD_HANDSHAKE_FAILURE;
+        /* error note: ssl3_get_key_exchange, "tried to use unsupported cipher" */
         SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 235);
         goto f_err;
     }
 
     /* p points to the next byte, there are 'n' bytes left */
 
-    /* if it was signed, check the signature */
+    /* Step 4: if it was signed, check the signature: a 2-byte length, then the signature itself. */
     if (pkey != NULL) {
         n2s(p, i);
         n -= 2;
@@ -475,7 +522,7 @@ SSL *s;
             /* wrong packet length */
             al = SSL_AD_DECODE_ERROR;
 #line 1067 /* the line number is part of the binary */
-            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 264);
+            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 264); /* error note: ssl3_get_key_exchange, "wrong signature length" */
             goto f_err;
         }
 
@@ -483,6 +530,8 @@ SSL *s;
         if (pkey->type == EVP_PKEY_RSA) {
             int num;
 
+            /* RSA: fingerprint the two random values and the numbers with MD5, then SHA-1, and compare them with
+               what the server's public key unlocks from the signature. */
             j = 0;
             q = md_buf;
             for (num = 2; num > 0; num--) {
@@ -500,12 +549,14 @@ SSL *s;
             i = RSA_public_decrypt((int)n, p, p, pkey->pkey.rsa, RSA_PKCS1_PADDING);
             if (i <= 0) {
                 al = SSL_AD_DECRYPT_ERROR;
+                /* error note: ssl3_get_key_exchange, "bad rsa decrypt" */
                 SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_RSA_DECRYPT);
                 goto f_err;
             }
             if ((j != i) || (memcmp(p, md_buf, i) != 0)) {
                 /* bad signature */
                 al = SSL_AD_DECRYPT_ERROR;
+                /* error note: ssl3_get_key_exchange, "bad signature" */
                 SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_SIGNATURE);
                 goto f_err;
             }
@@ -513,8 +564,9 @@ SSL *s;
 #endif
 #ifndef NO_DSA
             if (pkey->type == EVP_PKEY_DSA) {
-            /* lets do DSS */
+            /* DSA (DSS): fingerprint the same data with SHA-1 and have DSA check the signature. */
             if (!EVP_DigestInit(s->md_ctx, s->ctx->dss1)) {
+                /* error note: ssl3_get_key_exchange, reason 2054 (not in ssl.h) */
                 SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 2054);
                 al = SSL_AD_INTERNAL_ERROR;
                 goto f_err;
@@ -525,24 +577,25 @@ SSL *s;
             if (EVP_VerifyFinal(s->md_ctx, p, (int)n, pkey) <= 0) {
                 /* bad signature */
                 al = SSL_AD_DECRYPT_ERROR;
+                /* error note: ssl3_get_key_exchange, "bad signature" */
                 SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, SSL_R_BAD_SIGNATURE);
                 goto f_err;
             }
         } else
 #endif
         {
-            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 157);
+            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 157); /* error note: ssl3_get_key_exchange, "internal error" */
             goto err;
         }
     } else {
-        /* still data left over */
+        /* No signature: only allowed for unsigned (anonymous) choices, and nothing may be left over. */
         if (!(alg & SSL_aNULL)) {
-            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 157);
+            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 157); /* error note: ssl3_get_key_exchange, "internal error" */
             goto err;
         }
         if (n != 0) {
             al = SSL_AD_DECODE_ERROR;
-            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 153);
+            SSLerr(SSL_F_SSL3_GET_KEY_EXCHANGE, 153); /* error note: ssl3_get_key_exchange, "extra data in message" */
             goto f_err;
         }
     }
@@ -562,6 +615,8 @@ err:
 /* SSL 3: reads the server's request for a client certificate: the kinds it accepts and the names of the authorities
    it trusts. Out: 1 when done; 0 or less while more data is needed or on an error (an alert goes to the server
    first).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_get_certificate_request
@@ -577,8 +632,8 @@ SSL *s;
     STACK *ca_sk = NULL;
     X509_NAME *xn = NULL;
 
-    /* SSL-C: the limit of the certificate list can be set
-     * (SSL_CTRL_SET_RCOM_LIMIT), 100k by default */
+    /* Step 1: read the message, at most 102,400 bytes unless the program set a limit (SSL_CTRL_SET_RCOM_LIMIT, an
+       SSL-C addition). */
     if (s->max_cert_list == 0) {
         l = 1024 * 100;
     } else {
@@ -592,6 +647,8 @@ SSL *s;
 
     s->s3->tmp.cert_req = 0;
 
+    /* "Server done" instead: no certificate is asked for; keep that message for the next step. Any other kind is an
+       error (reasons 262 and 232 are SSL-C's own). */
     if (s->s3->tmp.message_type == SSL3_MT_SERVER_DONE) {
         s->s3->tmp.reuse_message = 1;
         return (1);
@@ -617,12 +674,13 @@ SSL *s;
     d = p = (unsigned char *)s->init_buf->data;
 
     if ((ca_sk = sk_new(ca_dn_cmp)) == NULL) {
+        /* error note: ssl3_get_certificate_request, "out of memory" */
 #line 1223 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_CERTIFICATE_REQUEST, ERR_R_MALLOC_FAILURE);
         goto err;
     }
 
-    /* get the certificate types */
+    /* Step 2: the certificate kinds the server accepts: a 1-byte count, then one byte per kind. */
     ctype_num = *(p++);
     if (ctype_num > SSL3_CT_NUMBER) {
         ctype_num = SSL3_CT_NUMBER;
@@ -632,10 +690,12 @@ SSL *s;
     }
     p += ctype_num;
 
-    /* get the CA RDNs */
+    /* Step 3: the names of the authorities (CAs, the bodies that sign certificates) the server trusts: a 2-byte total
+       length, then each name as a 2-byte length and its packed bytes. */
     n2s(p, llen);
     if ((llen + ctype_num + 2 + 1) != n) {
         ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECODE_ERROR);
+        /* error note: ssl3_get_certificate_request, "length mismatch" */
 #line 1242 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_GET_CERTIFICATE_REQUEST, SSL_R_LENGTH_MISMATCH);
         goto err;
@@ -648,6 +708,7 @@ SSL *s;
                 goto cont; /* netscape bugs */
             }
             ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECODE_ERROR);
+            /* error note: ssl3_get_certificate_request, "ca dn too long" */
             SSLerr(SSL_F_SSL3_GET_CERTIFICATE_REQUEST, SSL_R_CA_DN_TOO_LONG);
             goto err;
         }
@@ -660,6 +721,7 @@ SSL *s;
                 goto cont;
             } else {
                 ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECODE_ERROR);
+                /* error note: ssl3_get_certificate_request, "the packed-item part failed" */
                 SSLerr(SSL_F_SSL3_GET_CERTIFICATE_REQUEST, ERR_R_ASN1_LIB);
                 goto err;
             }
@@ -667,10 +729,12 @@ SSL *s;
 
         if (q != (p + l)) {
             ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_DECODE_ERROR);
+            /* error note: ssl3_get_certificate_request, "ca dn length mismatch" */
             SSLerr(SSL_F_SSL3_GET_CERTIFICATE_REQUEST, SSL_R_CA_DN_LENGTH_MISMATCH);
             goto err;
         }
         if (!sk_push(ca_sk, (char *)xn)) {
+            /* error note: ssl3_get_certificate_request, "out of memory" */
             SSLerr(SSL_F_SSL3_GET_CERTIFICATE_REQUEST, ERR_R_MALLOC_FAILURE);
             goto err;
         }
@@ -684,7 +748,7 @@ SSL *s;
         ERR_clear_error();
     }
 
-    /* we should setup a certficate to return.... */
+    /* Step 4: note that a certificate was asked for, and keep the kinds and the names for the reply. */
     s->s3->tmp.cert_req = 1;
     s->s3->tmp.ctype_num = ctype_num;
     if (s->s3->tmp.ca_names != NULL) {
@@ -713,6 +777,8 @@ int ca_dn_cmp();
    fits; 0 with an alert sent when not.
    @bug: the export checks compare RSA_size and DH_size, which are bytes, with a limit in bits, so keys up to eight
    times the export length pass.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_clnt.c ssl3_check_cert_and_algorithm
@@ -731,6 +797,7 @@ SSL *s;
     c = s->session->cert;
 
     if (c == NULL) {
+        /* error note: ssl3_check_cert_and_algorithm, "internal error" */
 #line 1691 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 157);
         goto err;
@@ -768,31 +835,37 @@ SSL *s;
 
     /* Check that we have a certificate if we require one */
     if ((algs & SSL_aRSA) && !has_bits(i, EVP_PK_RSA | EVP_PKT_SIGN)) {
+        /* error note: ssl3_check_cert_and_algorithm, "missing rsa signing cert" */
 #line 1731 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 170);
         goto f_err;
     }
 #ifndef NO_DSA
     else if ((algs & SSL_aDSS) && !has_bits(i, EVP_PK_DSA | EVP_PKT_SIGN)) {
+        /* error note: ssl3_check_cert_and_algorithm, "missing dsa signing cert" */
         SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 165);
         goto f_err;
     }
 #endif
 
     if ((algs & SSL_kRSA) && !(has_bits(i, EVP_PK_RSA | EVP_PKT_ENC) || (rsa != NULL))) {
+        /* error note: ssl3_check_cert_and_algorithm, "missing rsa encrypting cert" */
         SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 169);
         goto f_err;
     }
 #ifndef NO_DH
     else if ((algs & SSL_kEDH) && !(has_bits(i, EVP_PK_DH | EVP_PKT_EXCH) || (dh != NULL))) {
+        /* error note: ssl3_check_cert_and_algorithm, "missing dh key" */
         SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 163);
         goto f_err;
     } else if ((algs & SSL_kDHr) && !has_bits(i, EVP_PK_DH | EVP_PKS_RSA)) {
+        /* error note: ssl3_check_cert_and_algorithm, "missing dh rsa cert" */
         SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 164);
         goto f_err;
     }
 #ifndef NO_DSA
     else if ((algs & SSL_kDHd) && !has_bits(i, EVP_PK_DH | EVP_PKS_DSA)) {
+        /* error note: ssl3_check_cert_and_algorithm, "missing dh dsa cert" */
         SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 162);
         goto f_err;
     }
@@ -803,6 +876,7 @@ SSL *s;
 #ifndef NO_RSA
         if (algs & SSL_kRSA) {
             if ((rsa == NULL) || (RSA_size(rsa) > (unsigned int)(alg2 & 0xff00))) {
+                /* error note: ssl3_check_cert_and_algorithm, "missing export tmp rsa key" */
 #line 1777 /* the line number is part of the binary */
                 SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 167);
                 goto f_err;
@@ -812,6 +886,7 @@ SSL *s;
 #ifndef NO_DH
             if (algs & (SSL_kEDH | SSL_kDHr | SSL_kDHd)) {
             if ((dh == NULL) || (DH_size(dh) > (unsigned int)(alg2 & 0xff00))) {
+                /* error note: ssl3_check_cert_and_algorithm, "missing export tmp dh key" */
 #line 1789 /* the line number is part of the binary */
                 SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 166);
                 goto f_err;
@@ -819,6 +894,7 @@ SSL *s;
         } else
 #endif
         {
+            /* error note: ssl3_check_cert_and_algorithm, "unknown key exchange type" */
             SSLerr(SSL_F_SSL3_CHECK_CERT_AND_ALGORITHM, 250);
             goto f_err;
         }

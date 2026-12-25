@@ -23,8 +23,10 @@ typedef struct x509_extension_method_st {
 
 extern X509_EXTENSION_METHOD *find_by_nid(int nid);
 
-/* Gives how the contents of a certificate extra of a given number are wrapped. Out: the way; 1 when the extra is not
-   known.
+/* Gives the packing kind of a certificate extra's contents (the kind number its packed bytes are stored under), for
+   the extra with the number given. Out: that kind; 1 when the extra is not known.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by X509v3_pack_type_by_OBJ.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEDB8.c func_00BDEDB8

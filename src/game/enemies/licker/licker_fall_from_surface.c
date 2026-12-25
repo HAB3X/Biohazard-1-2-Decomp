@@ -3,7 +3,8 @@
    (Licker_FallFromSurfaceStep).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -49,8 +50,13 @@ void Licker_ChangeAction(DrawObjFull *t, s32 act, s32 step);
 
 void Char_BounceHeadingOffWall(Actor *o, f32 *v);
 void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
-/* Action 3, step 4. Falls from the surface it was knocked off (motion 0x26, then 0x27 while it falls) until its
-   timer ends or it reaches the floor, then goes down (action 4).
+/* Action 3, step 4: the licker falls from the surface it was knocked off. It plays its let-go motion (0x26); then it is
+   not put on the floor (noFloor, the byte at 0xBA5), counts as on the floor (posture 0), turns away from the surface it
+   left (Char_BounceHeadingOffWall) and falls (motion 0x27), from 10 game units a frame downward and faster each frame
+   (Licker_StartFall), until its fall time ends or it is down at 31.3 game units above its floor (D_00239E80); then it
+   goes down (action 4, step 0). Its drop height is its height above that point, or 0.001 (D_00239E14) when that is
+   nothing.
+   Runs every frame it is in action 3, step 4; you see it fall to the floor.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -66,6 +72,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++; /* on to the next piece */
+            /* Not put on the floor while it falls; the fall starts. */
             v->unkBA5 = 1;
             height = o->pos[1] - (D_00239E80 + v->surfaceOfs);
             v->dropHeight = height;
@@ -81,6 +88,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
         return;
     case 2:
         v->unkBA5 = 1;
+        /* Falling: faster each frame, until its time ends or it is down. */
         v->fallSpeed -= v->gravity;
         o->pos[1] += v->fallSpeed;
         if (--o->timer1 < 0 || o->pos[1] <= D_00239E80 + v->surfaceOfs) {

@@ -26,15 +26,17 @@ uintptr_t flPS2DmaAddCntTag(uintptr_t tag, s32 qwc, s32 irq, s32  );
 uintptr_t flPS2DmaAddRefTag(uintptr_t tag, s32 qwc, uintptr_t data_adrs, s32 irq, s32  );
 uintptr_t flPS2DmaAddRefeTag(uintptr_t tag, s32 qwc, uintptr_t data_adrs, s32 irq, s32  );
 
-// src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2dma.c flPS2VIF1MakeLoadImage
-/* Builds, at buff_ptr, the DMA chain that copies a picture of size bytes from data_ptr into the graphics chip's memory:
-   to block dbp (the memory's row width dbw, pixel format dpsm), at x, y, w by h pixels. A big picture goes in slices of
-   at most 0x70000 bytes (448 KB), each with its own headers. irq asks for an interrupt (a signal to the processor) when
-   the last slice is sent. Answers the address of the last slice's tag, where the chain ends. Runs when a texture is
-   sent to the graphics chip (Tex_SendLevels, flPS2VramTrans).
+/* Builds, at buff_ptr, the list of commands (a DMA chain: headings the copier follows one after another) that copies a
+   picture of size bytes from data_ptr into the graphics chip's memory. Where it goes: dbp, the place in the chip's
+   memory (counted in blocks of 256 bytes); dbw, how wide a row of that memory is (in 64-dot units); dpsm, how each dot
+   is stored (its colour format); then x, y, w by h dots inside it. A big picture goes in slices of at most 0x70000
+   bytes (448 KB), each with its own headers. irq asks for an interrupt (a signal to the processor) when the last slice
+   is sent. Answers the address of the last slice's tag, where the chain ends. Runs when a texture is sent to the
+   graphics chip (Tex_SendLevels, flPS2VramTrans).
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
+// src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2dma.c flPS2VIF1MakeLoadImage
 uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u32 size, s16 dbp, s16 dbw, s16 dpsm,
                                  s16 x, s16 y, s16 w, s16 h) {
     u_long* work_ptr;
@@ -111,12 +113,16 @@ uintptr_t Dma_BuildLoadImage(uintptr_t buff_ptr, u32 irq, uintptr_t data_ptr, u3
            size, the direction: into the chip). */
         load_image = (FLPS2LoadImageData*)work_ptr;
         flPS2DmaAddCntTag((uintptr_t)load_image, 6, 0, 0);
+        /* The data gate's two commands: 0x13000000 (FLUSHA: wait until the chip has finished drawing) and 0x51000006
+           (DIRECT: pass the next 6 16-byte units straight to the chip). */
         load_image->dmatag.data.UI32[2] = 0x13000000;
         load_image->dmatag.data.UI32[3] = 0x51000006;
 
         load_image->giftag.data.UI64[0] = SCE_GIF_SET_TAG(4, 0, 0, 0, SCE_GIF_PACKED, 1);
         load_image->giftag.data.UI64[1] = SCE_GIF_PACKED_AD;
 
+        /* The four settings, in Sony's names: BITBLTBUF where it goes, TRXPOS the place, TRXREG the size, TRXDIR the
+           direction (0: into the chip). */
         load_image->bitbltbuf.UI64[0] = SCE_GS_SET_BITBLTBUF(0, 0, 0, dbp, dbw, dpsm);
         load_image->bitbltbuf.UI64[1] = SCE_GS_BITBLTBUF;
 

@@ -39,8 +39,9 @@
 #include "result_screen_draw_event_list_decls.h"
 #include "game_phase_show_results_decls.h"
 
-/* Frees the error picture (resource 0x4000) and packs memory. Nothing in the C calls it; it sits with the results
-   code.
+/* Frees the error picture (the picture filed under 0x4000; which error it shows, the code here does not say) and
+   packs the used memory together. Only parts of the game still kept as the original machine code use it; it sits
+   with the results code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -49,9 +50,10 @@ void ErrorPicture_Release(void) {
     flCompact();
 }
 
-/* Loads the results screen's six pictures from result.tex into resources 0x2600 to 0x2605 and keeps their slots. It
-   also marks the files screen, the item messages and the map as not loaded (the results reuse their memory) and
-   loads the item message files again. ResultScreen_Init calls it as the online results screen opens.
+/* Loads the results screen's six pictures from result.tex, files them under the numbers 0x2600 to 0x2605 and keeps
+   where each one is. It also marks the files screen, the item messages and the map as not loaded (the results reuse
+   their memory), clears the "message playing" mark (msgPlaying) and the game record's byte unkCA (not known yet),
+   and loads the item message files again. ResultScreen_Init calls it as the online results screen opens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -80,9 +82,10 @@ void ResultScreen_LoadPictures(void) {
     }
 }
 
-/* Sets up the online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its work (0x540
-   bytes in the script buffer), loads the pictures, then reads the three text files one after the other: evelist.dat
-   (the list of events), spitem.dat (the special items) and newfact.dat (the new facts).
+/* Sets up the online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its working record
+   (1,344 bytes, kept in the memory the room script used), loads the pictures, then reads the three text files one
+   after the other: evelist.dat (the list of events), spitem.dat (the special items) and newfact.dat (the new facts).
+   Last it calls func_1D6CF0 and func_34BBC0 with 0 (neither named yet).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -138,9 +141,10 @@ void SaveNotice_ReleasePicture(void) {
 }
 
 /* Draws the picture in resource 0x2600 full screen, once a frame while the save screen runs. It is the save picture
-   (save.tm2) offline; online it is results picture 0, as the results pictures are loaded first. Online, while saving
-   is offered and D_008B90A3 is 0, it also writes the two lines that say the game can be continued from LOAD GAME
-   next time, at x 70, y 360 pixels.
+   (save.tm2) offline; online it is results picture 0, as the results pictures are loaded first. Online, unless both
+   the "scenario is ending" mark (gGame.unkA6) and ownCharOut (our character is out) are set, and while the lobby
+   byte D_008B90A3 (not known yet) is 0, it also writes the two lines that say the game can be continued from LOAD
+   GAME next time, at x 70, y 360 pixels.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -178,13 +182,15 @@ void SaveNotice_Draw(void) {
 /* Phase 13 in online play: the player sees the results screen (players, stats and events pages) until it closes,
    then the save picture fades in, the memory card save screen runs, the picture fades out and the game leaves for
    the title screen (phase 15). Runs once a frame from GamePhase_ShowResults.
-   Step map (the step lives in D_0023AAD0->step; step2 counts frames, 30 a second):
+   Step map (the step lives in the game record, reached through the pointer D_0023AAD0; step2 counts frames, 30 a
+   second):
    0 stop the fades and clear the screen;
    1 set up the results screen and run on into 2;
    2 run it until it closes;
-   3-4 wait a frame each, then load the save picture, start area fade 10 and wait 10 frames (a third of a second);
+   3-4 wait a frame each, then load the save picture, start screen fade kind 10 (the fade-in) and wait 10 frames (a
+     third of a second);
    5 set up the save screen;
-   6 run it until it returns 0, then start fade 9;
+   6 run it until it returns 0, then start fade kind 9 (the fade-out);
    7 a third of a second later release the picture;
    8 leave the game.
    Name: worked out from what it does.

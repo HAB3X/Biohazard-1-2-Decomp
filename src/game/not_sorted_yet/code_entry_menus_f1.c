@@ -1,7 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > code_entry_menus_f1.c */
 /* File 1's two four-character code entry menus, jobs of Below Freezing Point that run every frame. Steps (j->step):
    0 start, 1 confirm, 2 edit the characters, 3 compare with the codes, 4 wait after success, 5 and 6 clean up.
-   args[1] is the event flag a right code sets, args[3] the room camera to show, args[4] the first message.
+   The job keeps five numbers (args): args[1] is the story flag a right code sets, args[3] the room camera to show,
+   args[4] the first message; the alphanumeric menu uses args[0] to args[2] as its three codes' story flags.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -26,7 +27,11 @@ typedef struct {
     s32 args[5];        /* 0x60 */
 } CodeJob;
 
-/* Is flag n set? (The word is read into a local first: that is the original's operand order.)
+/* Is flag n set? The flags are kept 32 to a word: word n / 32, bit n % 32. The two code menus below use it to test
+   their story flags.
+   Name: worked out from what it does.
+   Code note: kept this way to rebuild the original exactly: the word is fetched first and then tested, the
+   original's order.
    Games: File 1 only.
    Versions: Japanese. */
 static inline u32 FlagTest(u32 *flags, u32 n) {
@@ -59,11 +64,14 @@ extern struct {
 
 #define OUR_ACTOR (&gPlayers[gGame.playerNo])
 
-/* The menu of a four digit number: confirm, edit, compare with the code of the game's mode; the right code sets the
-   event flag. It ends the same way when the flag is set meanwhile. Which of three codes is right (D_006D6570)
-   depends on flag bits 29 and 30 of flag word 0. After a right code (bank-2 sound 0x4F) it waits 120 frames (4
-   seconds at 30 a second); a wrong one shows the next message for 60 frames (2 seconds). It is row 0 of D_006D65A0,
-   the job table of Below Freezing Point (scenario 35); run_active_jobs runs it every frame while the job lives.
+/* The menu of a four digit number: confirm, edit, compare with the right code; the right code sets the story flag.
+   It ends the same way when the flag is set meanwhile. The game's list of codes is kept in the program's data
+   (D_006D6570); which of the first three is right depends on two world flags (numbers 29 and 30 of the world state's
+   flags; what sets them is not traced yet). After a right code
+   (sound 79, 0x4F, of sound bank 2) it waits 120 frames (4 seconds at 30 a second); a wrong one shows the next
+   message for 60 frames (2 seconds). It is the first job of Below Freezing Point's job table (scenario 35,
+   D_006D65A0); run_active_jobs runs it every frame while the job lives, so the player sees the number pad and types
+   a code.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -155,9 +163,13 @@ void tick_four_decimal_digit_code_menu(CodeJob *j) {
     }
 }
 
-/* The menu of a four character code: each of three codes sets its own event flag (args[0] to args[2]), the third
-   only after flag 0x13; message args[4] + n tells what happened. It is row 15 of D_006D65A0, the job table of Below
-   Freezing Point (scenario 35); run_active_jobs runs it every frame while the job lives.
+/* The menu of a four character code (letters and digits): each of three codes sets its own story flag (the job's
+   first three numbers, args[0] to args[2]); the third works only once story flag 19 (0x13) is set. The codes come
+   from the same list in the program's data (D_006D6570); which of them are right depends on two world flags (numbers
+   62 and 63; what sets them is not traced yet). The message shown afterwards is the job's first message (args[4])
+   plus a number that says what happened: 2, 3 or 4 a right code (the first, second or third), 5 its flag was set
+   already, 6 a wrong code, 7 the third code before its time. It is the sixteenth job (row 15) of Below Freezing
+   Point's job table (scenario 35, D_006D65A0); run_active_jobs runs it every frame while the job lives.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

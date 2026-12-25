@@ -44,9 +44,9 @@ extern u8 D_24AF3C[3];
    players' and then the computer-run partners' characters, costumes and models, the character count, the difficulty
    and a random number 0 to 2 (gRandomByte). Game_InitSession calls it as a game starts.
    Name: worked out from what it does.
-   How the games differ: File 2 builds the start flags (gGame.unkC6) here: offline, bit 4 for a scenario played
-   without partners (who are then dropped); online, the menus' flags; bits 1 and 8 from the two extra yes/no choices.
-   File 1 copies the menus' flags only.
+   How the games differ: File 2 builds the game's start flags (gGame.unkC6, read by the rest of the game) here:
+   offline, the mark 4 for a scenario played without partners (who are then dropped); online, the menus' flags; the
+   marks 1 and 8 from the two extra yes/no choices. File 1 copies the menus' flags only.
    Games: Both games.
    Versions: Japanese. */
 void Players_SetUpFromBootInfo(void) {
@@ -57,8 +57,8 @@ void Players_SetUpFromBootInfo(void) {
     s32 i;
 
 #ifdef VERSION_F2
-    /* File 2: the start flags are built here: offline, bit 2 for a scenario played without partners (who are
-       then dropped); online, the menus' flags; bits 0 and 3 from the two extra yes/no choices. */
+    /* File 2: the start flags are built here: offline, the mark 4 for a scenario played without partners (who are
+       then dropped); online, the menus' flags; the marks 1 and 8 from the two extra yes/no choices. */
     gGame.unkC6 = 0;
     if (get_session_mode_byte() == 0) {
         g->unk62 = 1;
@@ -104,11 +104,14 @@ void Players_SetUpFromBootInfo(void) {
 
 /* Starts a game session as a new game or a resumed one begins (GamePhase_Start, GamePhase_ScenarioIntro): clears
    every part of the game (Game_ClearAllSubsystems), sets the players up from the menus' choices, resets the talk
-   tables and the claim owners, sets gGame.unk36 and marks no speech played yet (gWorldState.speechPlayed 0xFF).
+   tables and the list of who has claimed which item or place ("claim owners"), sets the game record's byte unk36 to
+   1 (not known yet) and marks no speech played yet (gWorldState.speechPlayed 0xFF).
    Name: worked out from what it does.
-   How the games differ: File 1 also clears D_0023BD84 and D_0023BD85 (and calls is_session_submode_1_or_2, its
-   answer unused). File 2 clears the three bytes D_24AF3C and writes through raw addresses: 0x4912D6 is gGame.unk36,
-   and the half-word 0x3137BA gets the byte at 0x308073.
+   How the games differ: File 1 also clears two bytes (D_0023BD84 and D_0023BD85, not known yet) and asks
+   is_session_submode_1_or_2 without using the answer. File 2 clears three bytes (D_24AF3C, not known yet), writes
+   gGame.unk36 by its File 2 address, and copies the scenario number again from the menus' choices (gBootInfo's byte
+   3) into gOptions.scenario, also by address.
+   This copy is File 2's; File 1's copy follows.
    Games: File 2 only.
    Versions: Japanese. */
 #ifdef VERSION_F2
@@ -143,9 +146,11 @@ void Game_InitSession(void) {
 }
 #endif
 
-/* Loads a scenario's data as it starts or a saved game resumes (GamePhase_Start, GamePhase_ScenarioIntro): the sound
-   bank, the scenario's archives, the NPC set, the enemy list and the room script; clears the records; and loads the
-   single-player script unless the feature check 0x58 says to skip it.
+/* Loads a scenario's data as it starts or a saved game resumes (GamePhase_Start, GamePhase_ScenarioIntro): first
+   func_001AB970 (not named yet) with the scenario number, then the sound bank, the scenario's archives, the partners'
+   (NPC) set, the enemy list and the room script; it clears the records and loads the single-player script. The script
+   load sits behind a feature check (number 0x58) that is switched off in the released game
+   (disabled_feature_query_zero always answers 0), so the script always loads.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

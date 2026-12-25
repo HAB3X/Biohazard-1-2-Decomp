@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Leechman_WalkAlongRouteStep` | Action 1, step 3: the Leech Man walks about the room |
 | `Leechman_Update` | Runs one Leech Man for one frame |
-| `Leechman_IsFacingDoor` | Is the Leech Man walking into the special door? What the player sees: in the scenario "The Hive", room 0x20, a Leech Man that walks up to one particular door ... |
+| `Leechman_IsFacingDoor` | Is the Leech Man walking into the special door? What the player sees: in the scenario "The Hive", room 0x20 (32), a Leech Man that walks up to one particular ... |
 | `Leechman_ShouldLeaveRoom` | Should the Leech Man leave its room now? What the player sees: a Leech Man with nothing to do here walks off and turns up in another room |
 | `Leechman_EmergeAtSpawnPoint` | Action 5, step 3: the Leech Man comes out in a room |
 | `Leechman_Init` | Action 0: sets a new Leech Man up |
@@ -56,7 +56,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Leechman_PlayTurnedMotionStep` | Down, step 5: after lying turned one way, the Leech Man plays animation 0x21 to its end and goes back to the first "down" step |
+| `Leechman_PlayTurnedMotionStep` | Down, step 5: after lying turned one way, the Leech Man plays its turned-over animation (0x21) to its end and goes back to the first "down" step |
 | `Leechman_PlayTurnedOtherWayMotionStep` | Down, step 7: the same as Leechman_PlayTurnedMotionStep above, for the other direction (animation 0x22) |
 | `Leechman_GetUpStep` | Down, step 1: the Leech Man gets back up |
 | `Leechman_GetUpAfterLieStillStep` | Down, step 3: the Leech Man gets back up after lying still |
@@ -85,7 +85,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Leechman_Grab` | The Leech Man's grab, shared by its two grab steps |
 | `Leechman_GrabMotion15` | Action 2, step 2: the first of the Leech Man's two grabs, with motions 15 to 18, standing 90 units behind the victim (D_006D6FE8) |
-| `Leechman_GrabMotion19` | Action 2, step 3: the second grab, with motions 19 to 22, from the same place (D_006D6FF8) |
+| `Leechman_GrabMotion19` | Action 2, step 3: the second grab, with motions 19 to 22, from the same place: 90 game units behind the victim (D_006D6FF8 holds the same offset as D_006D6FE8) |
 | `Leechman_ReactToHit` | The Leech Man is knocked down by a hit |
 
 ### [leechman_leave_room_f1.c](leechman_leave_room_f1.c)

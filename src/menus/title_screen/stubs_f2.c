@@ -77,17 +77,18 @@ s32 CollectionScreen6_Run(void) {
     return Collection_SwitchScreen();
 }
 
-/* Render_EmptyCallbackF2: does nothing. It stands in where the drawing code wants a function to call and there is
-   nothing to draw.
+/* Render_EmptyCallbackF2: does nothing. run_opening_movie_and_title puts it on the list of jobs the drawing code runs
+   every frame while File 2's opening movie and title play, and takes it off when that part ends; it draws nothing.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Render_EmptyCallbackF2(void) {
 }
 
-/* Closes the select screen's last list and starts the game: stops drawing the select screen's steps (func_00554870),
-   lets three frames pass, puts the screen fades back to normal, leaves the select screen and marks the list's task
-   as finished (unk70 1). In: task, the list's notes.
+/* Closes the select screen's last list and starts the game: stops drawing the select screen's character and partner
+   steps (func_00554870), lets three frames pass, puts the screen fades back to normal, leaves the select screen and
+   marks the list as finished (its unk70 set to 1). In: task, the list's working memory. The partner step and the
+   two-row and main menu lists call it when the player's last choice is made.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -99,9 +100,10 @@ void ModeList_Leave(ListTask *task) {
     task->unk70 = 1;
 }
 
-/* Says whether one of the extras the save can unlock is unlocked: the mark worth 8 in the unlock byte D_00311D53
-   (which extra it is is not known yet; the select screen reads it into f2_unkACF0, which opens its second two-row
-   list). Out: not 0 when unlocked.
+/* Says whether one of the extras the save can unlock is unlocked: the mark worth 8 in the first unlock byte (eight
+   on/off marks of what the player has opened up). Which extra it is is not known yet; the select screen's lists
+   (build_select_listsF2) read it to decide whether the screen offers its second two-row list. Out: not 0 when
+   unlocked.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -123,10 +125,9 @@ void Choice_ShowElem84(SelectWork *w) {
 /* Says whether the hard disk option is switched off by developer switch 0x52 (switch number 82). In the shipped game
    the switches are all off, so the answer is always 0.
 
-   In plain words: a note to the compiler keeps this function's form as the original. match: without the tailcall
-   pragma the compiler turns the call into a jump; the original has a stack frame.
+   File 2's main menu runs it each time the cursor moves (where File 1 blinks the entry) and does not use the answer.
    Name: worked out from what it does.
-
+   match: a note to the compiler (tailcall off) keeps the call as an ordinary call, as the original has it.
    Games: File 2 only.
    Versions: Japanese. */
 s32 is_hdd_option_disabled(void) {

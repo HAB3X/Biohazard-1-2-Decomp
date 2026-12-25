@@ -31,6 +31,10 @@ void motion_event_callback_5a0b90_no_op(MotionActor *t, f32 speed);
 
 /* File 1's scenario motion events (motion set 10): the scenario now played (gOptions.scenario) picks its own list.
    Most are empty; scenario 1 (Outbreak) and 28 (The Hive) have events.
+   The called lists are named by their address: a name ending in _no_op does nothing (that scenario has no events);
+   scenario_one_motion640_position_audio34 is Outbreak's (a sound during animation 0x640) and
+   Char_PlayMotion64A64BFootsteps The Hive's (footsteps). Scenario numbers 4, 16, 18, 19, 24, 32, 34, 37 and 39 are in
+   neither game's list of scenario names.
    When the game runs it: once a frame for a character on motion set 10 (MotionEvents_Dispatch).
    In: t, the character; speed. Out: nothing. File 2's copy is in motion_events_3_f2.c.
    Name: worked out from what it does (the address keeps it apart; the job is the scenario's events).

@@ -20,8 +20,8 @@
 
 void *mflRetrieve(s32 handle);
 void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
-/* The distance an enemy has left to walk: the same place in its record, named wayLeft in File 2's struct and still
-   unkC40 in File 1's. */
+/* The distance an enemy has left to walk. Code note: File 2's record names that value wayLeft; File 1's still calls
+   the same place unkC40; this name picks the right one for each game. */
 #ifdef VERSION_F2
 #define DISTANCE_LEFT wayLeft
 #else
@@ -31,10 +31,12 @@ void Enemy_StartMotionOnAllTracks(Thing *t, s32 motion, f32 start, f32 blend);
 /* Counts down the distance an enemy has left to move, by how far its animation moved it this frame.
 
    What the player sees: an enemy walks a set distance and then stops (or does what comes next).
-   When the game runs it: once a frame from steps that walk a set distance.
+   When the game runs it: once a frame from steps that walk a set distance (a character's side roll,
+   Char_StepSideRoll, for one). The distance is in game units.
    In: t, the enemy; step, the piece of the step (act[2], how far through the step it is) to go to when the distance
    is used up. Out: nothing; at 0, act[2] becomes "step" and the animation does not move the enemy this frame.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Actor_CountDownMoveDistance(Thing *t, s32 step) {
@@ -53,10 +55,12 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
    (36 bones, or 73 when the enemy's form is 1). Model_ClearBonePartsForMotion below clears those numbers for one
    animation; this puts them back.
 
-   When the game runs it: from player_25_f1.c, right after Model_ClearBonePartsForMotion.
-   In: t, the enemy. Out: nothing. The bones are the list at 0x820 in its model (blockTable); each bone keeps its
-   part's number at 0xC6 (EmBone.id).
+   When the game runs it: from player_25_f1.c, right after Model_ClearBonePartsForMotion. What the player sees is not
+   known yet (the bones' part numbers decide which model part each bone carries).
+   In: t, the enemy. Out: nothing. Code note: the bones are read from the model's list of bones (blockTable, 0x820
+   into the model), and each bone's part number from its own record (EmBone.id, 0xC6 into it), by those places.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Model_RestoreBoneParts(Thing *t) {
@@ -80,13 +84,15 @@ void Model_RestoreBoneParts(Thing *t) {
 
 #ifdef VERSION_F1
 /* Clears the part number (EmBone.id, at 0xC6) of each bone of the model that one animation moves, so those bones are
-   no longer tied to their model part (Model_RestoreBoneParts above puts the numbers back). What the player sees is not
-   known yet.
+   no longer tied to their model part (Model_RestoreBoneParts above puts the numbers back). advance_motion_with_temp_
+   track_ids (player_25_f1.c) clears them, moves one animation on, then restores them, so that animation is moved on
+   by itself; what the player sees from that is not known yet.
 
    In: t, the enemy; n, the animation, as a number from 100 up: n / 100 is the set and n % 100 the animation in it.
-   Out: nothing. The sum finds the animation's entry in the enemy's animation file; mflRetrieve gives the animation's
-   data, whose count of bones (at 2) is how many bones to clear.
+   Out: nothing. It works out where that animation's entry sits in the enemy's animation file, gets the animation's
+   data (mflRetrieve), and clears as many bones as the animation moves (a count kept near the start of that data).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
@@ -109,8 +115,10 @@ void Model_ClearBonePartsForMotion(Thing *t, s16 n) {
    Enemy_StartMotionOnAllTracks.
 
    In: t, the enemy; motion, the animation's number. Out: nothing; when it starts the animation, the one that was
-   playing is noted in t->motion.
+   playing is noted as its last motion. The rat's idle and wander steps call it every frame (Rat_IdleStep,
+   Rat_Wander).
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Actor_KeepMotion(Thing *t, s32 motion) {
@@ -131,9 +139,10 @@ void Actor_KeepMotion(Thing *t, s32 motion) {
    (src/game/enemies/rusted_rods); they move with what it does. Which animations 0xD2, 0xD3, 0xD4 and 0xCA are is not
    known yet.
 
-   When the game runs it: once a frame from the rusted rods. In: nothing (gRustedRodsOwner is the Queen Leech). Out:
-   the code.
+   When the game runs it: once a frame from the rusted rods (RustedRods_SyncMotion). In: nothing (gRustedRodsOwner is
+   the Queen Leech). Out: the code.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 RustedRods_GetOwnerMotionCode(void) {

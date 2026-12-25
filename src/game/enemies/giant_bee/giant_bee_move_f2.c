@@ -25,10 +25,11 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
-/* Action 1, moving about: brings up to date how interested the bee is in each player, then runs the step of action 1
-   it is in (the table gGiantBeeMoveStepsF2).
-
-   When the game runs it: every frame of action 1. In: t, the bee. Out: nothing.
+/* Action 1, moving about: brings up to date how interested the bee is in each player (sight range, view, the near range
+   in unkBD0 where it senses players outside its view, and 0x18, passed on, not known yet), then runs the step of action
+   1 it is in (the table gGiantBeeMoveStepsF2).
+   When the game runs it: every frame of action 1; you see it idle, walk and fly about. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -37,13 +38,14 @@ void GiantBee_Move(Thing *t) {
     gGiantBeeMoveStepsF2[t->act[1]](t);
 }
 
-/* Sets the timers a step of action 1 starts with: timer1, its wait, and timer0, the flight
-   heading or side to keep. The steps' timers are those of File 1's copy in giant_bee_actions.c.
-
+/* Sets the timers a step of action 1 starts with: timer1, its wait, and timer0, the flight heading or side to keep.
+   Step 0: a random wait. Step 1: 5 to 15 seconds. Step 4: 30 frames, 1 second; its heading carries on from the last
+   flight or is its facing. Step 8: a random side for 30 or 60 frames, 1 or 2 seconds. Step 11: its heading only. Step
+   14: 1.5 to 4 seconds. Steps 15 and 16: 10, 20 or 30 frames (a third of a second to 1 second).
    When the game runs it: whenever the bee starts a step. In: t, the bee. Out: nothing.
-
-   This copy is a draft (not built): 148 instructions where the original has 174, because the step is compared in
-   another order and steps 15 and 16 share one block.
+   Code note: this copy is a draft, not built: the game uses the original's machine code. It is shorter than the
+   original, because the steps are tested in another order.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -99,10 +101,11 @@ void GiantBee_SetStepTimers(Thing *t) {
 
 /* Settles the bee's move for this frame. It builds its turn matrix (a grid of numbers that holds its rotation and
    place) from its heading and, off the floor, the surface it clings to. Then it moves the bee by this frame's pushes
-   (pushLocal in its own directions, pushWorld in the room's), clears them, and puts its new place in the matrix.
+   (one along its own directions, one in the room's), clears them, and puts its new place in the matrix.
 
    When the game runs it: after the bee moves or changes surface. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GiantBee_CommitMovement(Thing *t) {
@@ -112,7 +115,8 @@ void GiantBee_CommitMovement(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
 
     flmatInit(m);
-    /* In the air its turns are built one way; elsewhere from its angles, then lined up with its surface. */
+    /* In the air its turn is built from its angles by Actor_BuildRotationFromTurns; elsewhere by Mtx_SetAngles, then
+       lined up with its surface. */
     if (t->posture == 3) {
         Actor_BuildRotationFromTurns(t->rot[0], t->rot[1], t->rot[2], m);
     } else {
@@ -138,11 +142,13 @@ void GiantBee_CommitMovement(Thing *t) {
     m[14] = t->pos[2];
 }
 
-/* Looks for a wall the bee could hold on to, along a line len units ahead (turned yawOffset from its heading, and
-   tilted with its pitch).
-
-   When the game runs it: from its flying and swooping steps. In: t, the bee; normalOut and pointOut, where to put the
-   wall's facing and the point hit; yawOffset; len. Out: 1 when there is such a wall (the two are filled in), else 0.
+/* Looks for a wall the bee could hold on to, along a line ahead of it: len game units long, turned yawOffset from its
+   heading (0x10000 is a full turn) and tilted with its pitch. A wall counts when its surface kind has bit 0x100000 (the
+   climbable ones) and is not kind 2.
+   When the game runs it: from its flying and swooping steps, to see whether it can land on a wall; you see it fly onto
+   the wall. In: t, the bee; normalOut and pointOut, where to put the wall's facing and the point hit; yawOffset; len.
+   Out: 1 when there is such a wall (the two are filled in), else 0.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

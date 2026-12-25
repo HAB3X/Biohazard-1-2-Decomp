@@ -16,6 +16,11 @@
    answers, keeps what came back in CnetSys_w and tells the caller's callback. Start at cnLBS_RecvData, which runs
    one frame of the connection.
 
+   The names say the part: cnLBS_ and Cnet_ functions are the ones the game calls; __cnet_SendReq_ (and
+   __cnet_SendSet_) write a request; _cnet_RecvFromLbs_ handles a message received from the lobby server (Answer: the
+   answer to our request; Notice: news the server sends by itself; Both: either); _cnet_CallBack_ is an answer function
+   a burst job hands its requests; __cnet_bgProg_ is a burst job's step function. NumOf is "count of".
+
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbs.c.
    Games: File 1 JP/US + File 2 only.
@@ -31,7 +36,8 @@
 #include "cnlbs_decls.h"
 #include "capcom/lobby_cmd.h"
 
-/* cnetGet_Login_UserID: lobby client, get login user ID. Copies a login user's id.
+/* cnetGet_Login_UserID: cnetGet_ stands for lobby client, get.
+   Copies a login user's id. The game calls it from AccountChoice_RunStep.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -40,7 +46,9 @@ int cnetGet_Login_UserID(u8 i, char *d) {
     return 0;
 }
 
-/* cnetGet_Login_UserHandle: lobby client, get login user handle. Copies a login user's handle name.
+/* cnetGet_Login_UserHandle: cnetGet_ stands for lobby client, get.
+   Copies a login user's handle name. The game calls it from AccountChoice_RunStep.
+   The handle name is the player's name as other players see it in the lobby.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -49,7 +57,10 @@ int cnetGet_Login_UserHandle(u8 i, char *d) {
     return 0;
 }
 
-/* cnetGet_Login_UserMiniData: lobby client, get login user mini data. Copies a login user's mini data.
+/* cnetGet_Login_UserMiniData: cnetGet_ stands for lobby client, get.
+   Copies a login user's mini data. The game calls it from AccountChoice_RunStep.
+   The mini data is the player's short record (240 bytes: play numbers and the chosen character), sent when entering or
+   making a room.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -58,8 +69,10 @@ int cnetGet_Login_UserMiniData(u8 i, char *d) {
     return 0;
 }
 
-/* cnetGet_Login_DecideUserMiniData: lobby client, get login decide user mini data. Copies out the details of the
-   player chosen to log in with (the chosen user's entry of the login users).
+/* cnetGet_Login_DecideUserMiniData: cnetGet_ stands for lobby client, get.
+   Copies out the details of the player chosen to log in with (the chosen user's entry of the login users). The game
+   calls it from CallBack_Event_Login.
+   It always copies entry 3 of the login users (the fourth).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -68,9 +81,9 @@ int cnetGet_Login_DecideUserMiniData(void *d) {
     return 0;
 }
 
-/* Runs one frame of the lobby connection: takes up to four packets that have arrived from the server and handles
-   each, then runs a little of any burst job. Called every frame while the player is online. Out: 1 when a packet
-   came in, else 0 (also 0 while the client is not started).
+/* Runs one frame of the lobby connection: takes up to four packets that have arrived from the server and handles each,
+   then runs a little of any burst job. Called every frame while the player is online. Out: 1 when a packet came in,
+   else 0 (also 0 while the client is not started).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -101,7 +114,9 @@ s32 cnLBS_RecvData(s32 sock) {
     return got;
 }
 
-/* cnLBS_Get_ServerMessage: lobby server request, get server message. Copies the server's last message.
+/* cnLBS_Get_ServerMessage: cnLBS_ stands for lobby server request.
+   Copies the server's last message. The game calls it from LobbyList_TakeReply, PlazaListShort_OnResult,
+   PlazaList_OnResult, func_005D3010 and others.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -110,8 +125,9 @@ int cnLBS_Get_ServerMessage(char *d) {
     return 0;
 }
 
-/* cnLBS_RequestPersonalDataChange: lobby server request, request personal data change. Asks the server to change the
-   player's personal data; cb gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_RequestPersonalDataChange: cnLBS_ stands for lobby server request.
+   Asks the server to change the player's personal data; cb gets the answer. Returns the request's slot, -1 when none is
+   free. The game calls it from __cnet_bgProg_RegistPersonalData.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -127,8 +143,9 @@ int cnLBS_RequestPersonalDataChange(int cb) {
 }
 
 void __cnet_bgProg_ReadPlazaAllocation();
-/* _cnet_CallBack_Result_PersonalDataChange: lobby client, call back result personal data change. Burst job 9's
-   callback: the answer to changing or registering the personal data moves the job on.
+/* _cnet_CallBack_Result_PersonalDataChange: _cnet_ stands for lobby client.
+   Burst job 9's callback: the answer to changing or registering the personal data moves the job on. Runs when the
+   server answers a request it was handed to as the answer function (by __cnet_bgProg_RegistPersonalData).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -143,8 +160,10 @@ void _cnet_CallBack_Result_PersonalDataChange(CNET_RES res) {
 int cnLBS_RequestPersonalDataChange();
 
 /* Burst job 9, a little each frame: registers the player's personal details with the server (the form filled in when
-   signing up). It asks to change the personal data, sends each part of it (name, postcode, address, telephone, age,
-   mail address), asks to finish, and tells the job's callback how it went.
+   signing up). It asks to change the personal data, then sends all its parts (name, postcode, address, telephone, age,
+   mail address) with cnLBS_Send_PersonalData, which also asks to finish, and tells the job's callback how it went.
+   Steps (the job's step): 0 ask to change; 1 wait for that answer; 2 send the parts; 3 wait for that answer; 4 tell the
+   callback it worked; 5 tell it it failed. Runs every frame while its burst job is on (__cnetSub_Run_BgProcess).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -195,8 +214,12 @@ void __cnet_bgProg_RegistPersonalData(void) {
     }
 }
 
-/* Lbs_StartPlazaBurst: lobby server start plaza burst. Starts burst job 2, which reads what was asked for (val's
-   bits) about every plaza; cb hears each step. Returns -1 while the job is running.
+/* Lbs_StartPlazaBurst: Lbs stands for lobby server.
+   Starts burst job 2, which reads what was asked for (val's bits) about every plaza; cb hears each step. Returns -1
+   while the job is running. The game calls it from PlazaList_RunTask, PlazaList_StepRequest, PlazaList_StepEnterChosen,
+   PlazaMenu_RunSteps.
+   val's four bits ask for four things about each plaza: 1 its player count, 2 its status, 4 its name, 8 its
+   explanation.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -216,8 +239,9 @@ int Lbs_StartPlazaBurst(int unused, int val, int cb) {
 void __cnet_Recv_RoomMember();
 int __cnet_SendReq_RoomJoinInfo();
 void __cnet_bgProg_ReadLobbyAllocation();
-/* _cnet_RecvFromLbs_AnswerPlazaNumOfPlaza: message from the lobby server, answer plaza count of plaza. The server
-   answers with the number of plazas.
+/* The server answers with the number of plazas. Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
+   The count is kept in the lobby client's work (CnetSys_w) for the plaza list.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -228,7 +252,8 @@ void _cnet_RecvFromLbs_AnswerPlazaNumOfPlaza(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Copies out the number of players in a plaza.
+/* Copies out the number of players in a plaza. The game calls it from PlazaList_OnAnswer, store_plaza_joined_users,
+   handle_plaza_list_answer, PlazaList_TakeAnswer and others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -241,8 +266,11 @@ int Lobby_ReadPlazaJoinedUsers(int idx, u16 *d) {
 #endif
 #pragma push
 #pragma optimization_level 4 /* match: File 2 reloads nothing it already holds */
-/* _cnet_RecvFromLbs_BothPlazaJoinUser: message from the lobby server, both plaza join user. The server tells how
-   many users a plaza has.
+/* _cnet_RecvFromLbs_BothPlazaJoinUser: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server tells how many users a plaza has. Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
+   File 2's server sends a second count too, kept beside the first; both games then mark the plaza's player count as
+   received (flag 1). Code note: the #pragma lines around it keep the code the same as the original's.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -276,7 +304,10 @@ void _cnet_RecvFromLbs_BothPlazaJoinUser(void) {
 }
 #pragma pop
 
-/* Refreshes the lobby list: starts burst job 3 for the items the bit mask asks for; the callback gets the result.
+/* Refreshes the lobby list: starts burst job 3 for the items the bit mask asks for; the callback gets the result. The
+   game calls it from LobbyList_Step, Lobby_StepEnter, PlazaMenu_StepEnter, PlazaMenu_RunSteps.
+   Each bit of the mask asks for one thing about every lobby: 1 its player count, 2 its status, 4 its name, 8 its
+   explanation.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -292,8 +323,8 @@ int Lbs_RefreshLobbyList(int unused, int val, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyNumOfLobby: message from the lobby server, answer lobby count of lobby. The server
-   answers with the number of lobbies.
+/* The server answers with the number of lobbies. Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -304,7 +335,9 @@ void _cnet_RecvFromLbs_AnswerLobbyNumOfLobby(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Joined users of a lobby from its table entry (n - 1).
+/* Joined users of a lobby from its table entry (n - 1). The game calls it from LobbyList_TakeReply,
+   store_lobby_joined_users, handle_lobby_list_answer, LobbyList_TakeAnswer and others.
+   Copies out how many players are in lobby n (counted from 1).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -315,8 +348,10 @@ int Lobby_ReadLobbyJoinedUsers(int idx, u16 *d) {
 
 #pragma push
 #pragma optimization_level 4 /* match: File 2 reloads nothing it already holds */
-/* _cnet_RecvFromLbs_BothLobbyJoinUser: message from the lobby server, both lobby join user. The server tells how
-   many users a lobby has.
+/* The server tells how many users a lobby has. Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
+   File 2's server sends a second count too, kept beside the first; then the lobby's player count is marked as received
+   (flag 1).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -350,7 +385,8 @@ void _cnet_RecvFromLbs_BothLobbyJoinUser(void) {
 }
 #pragma pop
 
-/* Cnet_GetLobbyStatusAt: lobby client, get lobby status at. A lobby's status from its table entry (n - 1).
+/* A lobby's status from its table entry (n - 1). The game calls it from LobbyList_TakeReply, handle_lobby_list_answer.
+   Copies out the status of lobby n (counted from 1).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -359,7 +395,7 @@ int Cnet_GetLobbyStatusAt(int idx, u8 *d) {
     return 0;
 }
 
-/* Copies out a lobby's explanation text.
+/* Copies out a lobby's explanation text. The game calls it from LobbyList_TakeReply, handle_lobby_list_answer.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -368,8 +404,8 @@ int Lobby_CopyExplanation(int idx, char *d) {
     return 0;
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomNumOfRoom: message from the lobby server, answer room count of room. The server
-   answers with the number of rooms.
+/* The server answers with the number of rooms. Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -380,7 +416,9 @@ void _cnet_RecvFromLbs_AnswerRoomNumOfRoom(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Joined users of a room from its table entry (n - 1).
+/* Joined users of a room from its table entry (n - 1). The game calls it from PlazaListShort_OnResult,
+   PlazaList_OnResult, RoomMembers_TakeAnswer, RoomPlayers_TakeCount and others.
+   Copies out how many players are in room n (counted from 1).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -391,8 +429,11 @@ int Lobby_ReadRoomJoinedUsers(int idx, u16 *d) {
 
 #pragma push
 #pragma optimization_level 4 /* match: File 2 reloads nothing it already holds */
-/* _cnet_RecvFromLbs_BothRoomJoinUser: message from the lobby server, both room join user. The server tells how many
-   users a room has.
+/* _cnet_RecvFromLbs_BothRoomJoinUser: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server tells how many users a room has. Runs when that message from the server arrives (the connection code finds
+   it by the message's number in gLobbyCmdHandler).
+   File 2's server sends a second count too, kept beside the first; then the room's player count is marked as received
+   (flag 1).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -426,8 +467,11 @@ void _cnet_RecvFromLbs_BothRoomJoinUser(void) {
 }
 #pragma pop
 
-/* cnLBS_Get_RoomStatus: lobby server request, get room status. Copies out a room's status byte (from its table
-   entry, n - 1).
+/* cnLBS_Get_RoomStatus: cnLBS_ stands for lobby server request.
+   Copies out the status of room n (counted from 1). The game calls it from PlazaListShort_OnResult,
+   PlazaList_OnResult, CallBack_Event_RoomStatus, consume_room_browse_results and others.
+   The status is a number: 1 an empty room, 3 players waiting in it, 4 also counts as open (guard_selected_room_status);
+   others are rooms that cannot be entered.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -436,7 +480,8 @@ int cnLBS_Get_RoomStatus(int idx, u8 *d) {
     return 0;
 }
 
-/* Copies a room's name from its table entry (n - 1).
+/* Copies a room's name from its table entry (n - 1). The game calls it from PlazaList_OnResult, store_room_name,
+   RoomEntry_ReadRules, handle_room_name_answer and others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -446,7 +491,9 @@ int Lobby_ReadRoomName(int idx, char *d) {
 }
 
 /* Asks the server how full a room is (its five counts); the callback gets the answer. Returns the request's slot, -1
-   when none is free.
+   when none is free. The game calls it from __cnet_bgProg_ReadRoomAllocation, refresh_joined_room_directory,
+   Room_EnterScreen.
+   The five counts are 2-byte numbers whose meanings are not known yet.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -462,8 +509,12 @@ int cnLBS_Read_RoomJoinInfo(int room, int cb) {
 }
 
 int __cnet_SendReq_SetRoomProperty();
-/* cnLBS_Set_RoomProperty: lobby server request, set room property. Asks the server to set the property of the room
-   the player made; the callback gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Set_RoomProperty: cnLBS_ stands for lobby server request.
+   Asks the server to set the property of the room the player made; the callback gets the answer. Returns the request's
+   slot, -1 when none is free. The game calls it from QuickEntry_MakeRoom, RoomMembers_DropLeaver, Room_RemoveLeaver,
+   Room_TakeJoiner and others.
+   The property is the room's settings word: where its players read the game files (0x10000 the disc, 0x20000 the hard
+   disk) and its scenario (bits 20 to 23), as Room_Make builds it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -480,12 +531,16 @@ int cnLBS_Set_RoomProperty(int property, int cb) {
 
 int __cnet_SendReq_NumOfRule();
 /* A player came into or left the lobby, a room or the annex: reads the player's record (id, and for an arrival also
-   their name and play details) and reports the event to the front end. Kinds: 0 and 1 the lobby (events 0x26, 0x27),
-   2 and 3 a room (0x1F, 0x20), 4 and 5 the annex (0x24, 0x25); even kinds are arrivals, odd ones departures.
+   their name and play details) and reports the event to the front end. Kinds: 0 and 1 the lobby (events 0x26, 0x27), 2
+   and 3 a room (0x1F, 0x20), 4 and 5 the annex (0x24, 0x25); even kinds are arrivals, odd ones departures. The game
+   calls it from _cnet_RecvFromLbs_NoticeRoomCommer, _cnet_RecvFromLbs_NoticeRoomLeaver,
+   _cnet_RecvFromLbs_NoticeAnnexCommer, _cnet_RecvFromLbs_NoticeLobbyCommer and others.
+   The event goes to the front end only when the message's kind (rcat) is 0x10. The record
+   read is 268 bytes (0x10C): the id, and for an arrival the name and the 240-byte short record.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int.
+   Code note: written in the old C style (the inputs' types listed after the name), as in Monster Hunter's source,
+   so the code comes out as the original's.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -531,8 +586,9 @@ int kind;
     }
 }
 
-/* cnLBS_Read_RoomRuleCount: lobby server request, read room rule count. Asks the server how many rules a room has;
-   the callback gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_RoomRuleCount: cnLBS_ stands for lobby server request.
+   Asks the server how many rules a room has; the callback gets the answer. Returns the request's slot, -1 when none is
+   free. The game calls it from __cnet_bgProg_ReadRoomRule.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -548,8 +604,9 @@ int cnLBS_Read_RoomRuleCount(int room, int cb) {
 }
 
 int __cnet_SendReq_RoomNamePermission();
-/* cnLBS_Read_RoomNamePermission: lobby server request, read room name permission. Asks the server whether a room's
-   name may be changed; the callback gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_RoomNamePermission: cnLBS_ stands for lobby server request.
+   Asks the server whether a room's name may be changed; the callback gets the answer. Returns the request's slot, -1
+   when none is free. The game calls it from __cnet_bgProg_ReadRoomRule.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -564,7 +621,8 @@ int cnLBS_Read_RoomNamePermission(int room, int cb) {
     return -1;
 }
 
-/* Copies out whether a room has a password (its password information, from its table entry, n - 1).
+/* Copies out whether a room has a password (its password information, from its table entry, n - 1). The game calls it
+   from PlazaListShort_OnResult, PlazaList_OnResult, store_lobby_status, consume_room_browse_results and others.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -573,8 +631,10 @@ int cnLBS_Get_RoomPasswordInfo(int idx, u8 *d) {
     return 0;
 }
 
-/* A room's password information from the lobby server: kept in the room's entry (marked received with flag 0x10) and
-   as the last item received.
+/* A room's password information from the lobby server: kept in the room's entry (marked received with flag 0x10) and as
+   the last item received. Runs when that message from the server arrives (the connection code finds it by the message's
+   number in gLobbyCmdHandler).
+   Flag 0x10 is the room entry's mark that its password information came.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -598,8 +658,11 @@ void _cnet_RecvFromLbs_BothRoomPasswordInfo(void) {
     _cnet_Return_CallBack(0x1E);
 }
 
-/* cnLBS_Get_RoomMemberList: lobby server request, get room member list. Copies member idx of the room's list: id,
-   handle name and mini data.
+/* cnLBS_Get_RoomMemberList: cnLBS_ stands for lobby server request.
+   Copies member idx of the room's list: id, handle name and mini data. The game calls it from RoomMembers_TakeAllRooms,
+   RoomMembers_TakeList, handle_room_member_slots_answer, ChosenRoom_Open.
+   idx is the member's place in the list (0 to 3); the handle name is the name players see, the mini data the member's
+   240-byte short record.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -613,8 +676,9 @@ int cnLBS_Get_RoomMemberList(int idx, char *id, char *name, void *mini) {
     return 0;
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomMember: message from the lobby server, answer room member. The server's answer with a
-   room's members: reads them and reports to the request's callback.
+/* _cnet_RecvFromLbs_AnswerRoomMember: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer with a room's members: reads them and reports to the request's callback. Runs when that message
+   from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -627,8 +691,8 @@ void _cnet_RecvFromLbs_AnswerRoomMember(void) {
 }
 
 int __cnet_SendReq_RuleListHeadWord();
-/* Asks the server for the caption of one of a room's rules; the callback gets the answer. Returns the request's
-   slot, -1 when none is free.
+/* Asks the server for the caption of one of a room's rules; the callback gets the answer. Returns the request's slot,
+   -1 when none is free. The game calls it from __cnet_bgProg_ReadRoomRule.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -644,8 +708,8 @@ int RoomRule_RequestCaption(int room, int rule, int cb) {
 }
 
 int __cnet_SendReq_RuleNumOfChoice();
-/* Asks the server how many choices one of a room's rules has; the callback gets the answer. Returns the request's
-   slot, -1 when none is free.
+/* Asks the server how many choices one of a room's rules has; the callback gets the answer. Returns the request's slot,
+   -1 when none is free. The game calls it from __cnet_bgProg_ReadRoomRule.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -661,8 +725,8 @@ int RoomRule_RequestChoiceCount(int room, int rule, int cb) {
 }
 
 int __cnet_SendReq_RuleListNow();
-/* Asks the server which choice one of a room's rules has now; the callback gets the answer. Returns the request's
-   slot, -1 when none is free.
+/* Asks the server which choice one of a room's rules has now; the callback gets the answer. Returns the request's slot,
+   -1 when none is free. The game calls it from __cnet_bgProg_ReadRoomRule.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -677,8 +741,8 @@ int RoomRule_RequestChoice(int room, int rule, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomNumOfRule: message from the lobby server, answer room count of rule. The answer with
-   the number of rules in the room: keeps it and reports to the request's callback.
+/* The answer with the number of rules in the room: keeps it and reports to the request's callback. Runs when that
+   message from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -689,8 +753,11 @@ void _cnet_RecvFromLbs_AnswerRoomNumOfRule(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRuleListHeadWord: message from the lobby server, answer rule list head word. The server's
-   answer with a rule's caption: keeps it in the rule table and reports to the request's callback.
+/* _cnet_RecvFromLbs_AnswerRuleListHeadWord: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer with a rule's caption: keeps it in the rule table and reports to the request's callback. Runs
+   when that message from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   The head word is the rule's caption, the line that names it on the room screens; the rule is then marked as having
+   its caption (flag 1).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -707,8 +774,9 @@ void _cnet_RecvFromLbs_AnswerRuleListHeadWord(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomSetFinish: message from the lobby server, answer room set finish. The server's answer
-   to finishing a new room's settings: gives the result to the request's callback.
+/* _cnet_RecvFromLbs_AnswerRoomSetFinish: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to finishing a new room's settings: gives the result to the request's callback. Runs when that
+   message from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -718,8 +786,9 @@ void _cnet_RecvFromLbs_AnswerRoomSetFinish(void) {
 
 int __cnet_SendReq_RoomRestTime();
 
-/* Asks the server how much time a room has left; the callback gets the answer. Returns the request's slot, -1 when
-   none is free.
+/* Asks the server how much time a room has left; the callback gets the answer. Returns the request's slot, -1 when none
+   is free. The game calls it from RoomMembers_RunScreen, refresh_joined_room_directory, service_room_ready_menu,
+   Room_EnterScreen and others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -734,8 +803,9 @@ int Lobby_AskRoomTimeLeft(int room, int cb) {
     return -1;
 }
 
-/* __cnet_SendReq_RoomRestTime: request to the lobby server, room rest time. Asks how much time the room has left
-   (0x6409); returns the packet's sequence number.
+/* __cnet_SendReq_RoomRestTime: __cnet_SendReq_ stands for request to the lobby server.
+   Asks how much time the room has left (message number 0x6409); returns the packet's sequence number (the number that
+   matches the answer to this question). The game calls it from Lobby_AskRoomTimeLeft.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -748,8 +818,9 @@ int __cnet_SendReq_RoomRestTime(int id) {
     return seq;
 }
 
-/* __cnet_CallBack_Result_Plaza_NumOfPlaza: lobby client, call back result plaza count of plaza. Burst job 2's
-   callback for the plaza count: moves the job on.
+/* __cnet_CallBack_Result_Plaza_NumOfPlaza: __cnet_ stands for lobby client, Num for count.
+   Burst job 2's callback for the plaza count: moves the job on. Runs when the server answers a request it was handed to
+   as the answer function (by __cnet_bgProg_ReadPlazaAllocation).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -761,8 +832,11 @@ void __cnet_CallBack_Result_Plaza_NumOfPlaza(CNET_RES res) {
     CnetSys_w.burst[2].res = 2;
 }
 
-/* Cnet_GetAnnexMember: lobby client, get annex member. Copies member idx of the annex's list: id, handle name and
-   mini data.
+/* Cnet_GetAnnexMember: Cnet_ stands for lobby client.
+   Copies member idx of the annex's list: id, handle name and mini data. The game calls it from
+   handle_room_member_names_answer, RoomSlots_TakePlayers.
+   idx is the member's place in the list (0 to 3); the handle name is the name players see, the mini data the member's
+   240-byte short record.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -776,7 +850,8 @@ int Cnet_GetAnnexMember(int idx, char *id, char *name, void *mini) {
     return 0;
 }
 
-/* Receives the annex's member list.
+/* Receives the annex's member list. The game calls it from _cnet_RecvFromLbs_AnswerAnnexMember.
+   It empties the member list first.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -785,7 +860,8 @@ void __cnet_Recv_AnnexMember(void) {
     __cnet_Recv_MemberSub(&CnetSys_w.n_annex_member, CnetSys_w.annex_member);
 }
 
-/* Receives the lobby's member list.
+/* Receives the lobby's member list. The game calls it from _cnet_RecvFromLbs_AnswerLobbyMember.
+   It empties the member list first.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -794,7 +870,9 @@ void __cnet_Recv_LobbyMember(void) {
     __cnet_Recv_MemberSub(&CnetSys_w.n_lobby_member, CnetSys_w.lobby_member);
 }
 
-/* Reads a member list: up to 4 members of 0x110 bytes (id, handle name, mini data), skipping fields past the third.
+/* Reads a member list: up to 4 members, each a 272-byte record (0x110: id, handle name and 240-byte short record),
+   skipping any parts the server sends after the third. The game calls it from __cnet_Recv_AnnexMember,
+   __cnet_Recv_LobbyMember, __cnet_Recv_RoomMember.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -826,8 +904,10 @@ void __cnet_Recv_MemberSub(u8 *count, u8 *out) {
     }
 }
 
-/* _cnet_RecvFromLbs_NoticeMailMessage: message from the lobby server, notice mail message. Mail has come for the
-   player: reads it and raises event 3.
+/* _cnet_RecvFromLbs_NoticeMailMessage: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   Mail has come for the player: reads it and raises event 3, on which the front end keeps the mail, marks it new and
+   plays the arrival sound (File 2's handler, lobby_events_f2.c). Runs when that message from the server arrives (the
+   connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -843,10 +923,11 @@ void __cnet_Recv_MailMessage(void);
 
 void __cnet_Recv_SearchUser(void);
 
-/* cnLBS_Send_PersonalData: lobby server request, send personal data. Sends every part of the player's personal data
-   (name, postcode, address, telephone, age, mail address) and asks to register it; cb gets the answer. Returns the
-   request's slot, -1 when none is free. match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h
-   declares it without a prototype, so callers' arguments arrive promoted to int.
+/* cnLBS_Send_PersonalData: cnLBS_ stands for lobby server request.
+   Sends every part of the player's personal data (name, postcode, address, telephone, age, mail address) and asks to
+   register it; cb gets the answer. Returns the request's slot, -1 when none is free. Code note: written in the old C
+   style, as in Monster Hunter's source, so the code comes out as the original's. The game calls it from
+   __cnet_bgProg_RegistPersonalData.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -886,8 +967,9 @@ void __cnet_ClearEntryFloorInfo(int kind);
 
 void __cnet_ClearEntryFloorInfo(int kind);
 
-/* cnLBS_Read_PlazaJoinUser: lobby server request, read plaza join user. Asks the server how many users a plaza has;
-   the callback gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_PlazaJoinUser: cnLBS_ stands for lobby server request.
+   Asks the server how many users a plaza has; the callback gets the answer. Returns the request's slot, -1 when none is
+   free. The game calls it from __cnet_bgProg_ReadPlazaAllocation, PlazaMenu_StepEnter.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -902,8 +984,9 @@ int cnLBS_Read_PlazaJoinUser(int plaza, int cb) {
     return -1;
 }
 
-/* cnLBS_Read_PlazaStatus: lobby server request, read plaza status. Asks the server for a plaza's status; the
-   callback gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_PlazaStatus: cnLBS_ stands for lobby server request.
+   Asks the server for a plaza's status; the callback gets the answer. Returns the request's slot, -1 when none is free.
+   The game calls it from __cnet_bgProg_ReadPlazaAllocation.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -918,8 +1001,9 @@ int cnLBS_Read_PlazaStatus(int plaza, int cb) {
     return -1;
 }
 
-/* cnLBS_Get_PlazaStatus: lobby server request, get plaza status. Copies out the status the server last gave for a
-   plaza.
+/* cnLBS_Get_PlazaStatus: cnLBS_ stands for lobby server request.
+   Copies out the status the server last gave for a plaza. The game calls it from PlazaList_OnAnswer,
+   handle_plaza_list_answer, PlazaList_TakeAnswer.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -929,8 +1013,9 @@ int cnLBS_Get_PlazaStatus(int idx, u8 *d) {
     return 0;
 }
 
-/* cnLBS_Read_PlazaExplain: lobby server request, read plaza explain. Asks the server for a plaza's explanation; the
-   callback gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_PlazaExplain: cnLBS_ stands for lobby server request.
+   Asks the server for a plaza's explanation; the callback gets the answer. Returns the request's slot, -1 when none is
+   free. The game calls it from __cnet_bgProg_ReadPlazaAllocation.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -945,8 +1030,8 @@ int cnLBS_Read_PlazaExplain(int plaza, int cb) {
     return -1;
 }
 
-/* cnLBS_Read_LobbyJoinUser: lobby server request, read lobby join user. Asks the server how many users a lobby has;
-   the callback gets the answer. Returns the request's slot, -1 when none is free.
+/* Asks the server how many users a lobby has; the callback gets the answer. Returns the request's slot, -1 when none is
+   free. The game calls it from __cnet_bgProg_ReadLobbyAllocation.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -961,8 +1046,8 @@ int cnLBS_Read_LobbyJoinUser(int lobby, int cb) {
     return -1;
 }
 
-/* cnLBS_Read_LobbyStatus: lobby server request, read lobby status. Asks the server for a lobby's status; the
-   callback gets the answer. Returns the request's slot, -1 when none is free.
+/* Asks the server for a lobby's status; the callback gets the answer. Returns the request's slot, -1 when none is free.
+   The game calls it from __cnet_bgProg_ReadLobbyAllocation.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -977,8 +1062,9 @@ int cnLBS_Read_LobbyStatus(int lobby, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyExit: message from the lobby server, answer lobby exit. The server's answer to
-   leaving a lobby: forgets the lobby the player was in when it went well, and reports to the request's callback.
+/* The server's answer to leaving a lobby: forgets the lobby the player was in when it went well, and reports to the
+   request's callback. Runs when that message from the server arrives (the connection code finds it by the message's
+   number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -990,8 +1076,12 @@ void _cnet_RecvFromLbs_AnswerLobbyExit(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* cnLBS_Read_RoomAllocation: lobby server request, read room allocation. Starts burst job 4, which reads what was
-   asked for (val's bits) about every room; cb hears each step. Returns -1 while the job is running.
+/* cnLBS_Read_RoomAllocation: cnLBS_ stands for lobby server request.
+   Starts burst job 4, which reads what was asked for (val's bits) about every room; cb hears each step. Returns -1
+   while the job is running. The game calls it from PlazaList_Request, QuickEntry_Enter, validate_found_member_room,
+   start_room_list_request and others.
+   val's bits ask for things about each room: 1 players, 2 status, 4 name, 8 explanation, 0x10 password mark, 0x20 join
+   information, 0x40 match entries, 0x80 settings.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1008,8 +1098,10 @@ int cnLBS_Read_RoomAllocation(int unused, int val, int cb) {
     return -1;
 }
 
-/* cnLBS_Read_RoomName: lobby server request, read room name. Asks the server for a room's name; the callback gets
-   the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_RoomName: cnLBS_ stands for lobby server request.
+   Asks the server for a room's name; the callback gets the answer. Returns the request's slot, -1 when none is free.
+   The game calls it from __cnet_bgProg_ReadRoomAllocation, refresh_joined_room_directory.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A4D90
@@ -1023,8 +1115,9 @@ int cnLBS_Read_RoomName(int room, int cb) {
     return -1;
 }
 
-/* cnLBS_Read_RoomExplain: lobby server request, read room explain. Asks the server for a room's explanation; the
-   callback gets the answer. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_RoomExplain: cnLBS_ stands for lobby server request.
+   Asks the server for a room's explanation; the callback gets the answer. Returns the request's slot, -1 when none is
+   free. The game calls it from __cnet_bgProg_ReadRoomAllocation.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1039,8 +1132,10 @@ int cnLBS_Read_RoomExplain(int room, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_BothRoomExit: message from the lobby server, both room exit. The server's answer to leaving a
-   room: forgets the room the player was in when it went well, and reports to the request's callback.
+/* _cnet_RecvFromLbs_BothRoomExit: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to leaving a room: forgets the room the player was in when it went well, and reports to the
+   request's callback. Runs when that message from the server arrives (the connection code finds it by the message's
+   number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1052,8 +1147,8 @@ void _cnet_RecvFromLbs_BothRoomExit(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Sends a mail message to another player; the answer goes to the request's slot. Returns the slot, -1 when none is
-   free.
+/* Sends a mail message to another player; the request's answer function (cb) gets the server's answer. Returns the
+   slot, -1 when none is free. The game calls it from UserSearch_SendMessage.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1067,8 +1162,9 @@ int Mail_RequestSend(int user_id, int text, int cb) {
     return -1;
 }
 
-/* __cnet_SendReq_MatchEntry: request to the lobby server, match entry. Sends the request to enter the room's match
-   (enter 1) or take the entry back (enter 0); returns the packet's sequence number.
+/* __cnet_SendReq_MatchEntry: __cnet_SendReq_ stands for request to the lobby server.
+   Sends the request to enter the room's match (enter 1) or take the entry back (enter 0); returns the packet's sequence
+   number. The game calls it from Lobby_AskMatchEntry.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1081,8 +1177,9 @@ int __cnet_SendReq_MatchEntry(int enter) {
     return cmd;
 }
 
-/* _cnet_RecvFromLbs_AnswerSetRoomProperty: message from the lobby server, answer set room property. The server's
-   answer to setting a room's property: reports it to the request's callback.
+/* _cnet_RecvFromLbs_AnswerSetRoomProperty: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to setting a room's property: reports it to the request's callback. Runs when that message from
+   the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1091,7 +1188,10 @@ void _cnet_RecvFromLbs_AnswerSetRoomProperty(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Someone came into the player's room: reads who it was.
+/* Someone came into the player's room: reads who it was. Runs when that message from the server arrives (the connection
+   code finds it by the message's number in gLobbyCmdHandler).
+   It hands the work to _sub_InOutRoomMember, which reports event 0x1F; the front end then adds the new player to the
+   room's member list.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1100,8 +1200,9 @@ void _cnet_RecvFromLbs_NoticeRoomCommer(void) {
     _sub_InOutRoomMember(2);
 }
 
-/* _cnet_RecvFromLbs_NoticeRoomLeaver: message from the lobby server, notice room leaver. Someone left the player's
-   room: reads who it was.
+/* _cnet_RecvFromLbs_NoticeRoomLeaver: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   Someone left the player's room: reads who it was. Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1111,8 +1212,10 @@ void _cnet_RecvFromLbs_NoticeRoomLeaver(void) {
 }
 
 
-/* cnLBS_Read_RoomRuleAllocation: lobby server request, read room rule allocation. Starts burst job 5, which reads
-   all of the given room's rules; cb hears each step. Returns 0 when started, -1 while the job is already running.
+/* cnLBS_Read_RoomRuleAllocation: cnLBS_ stands for lobby server request.
+   Starts burst job 5, which reads all of the given room's rules; cb hears each step. Returns 0 when started, -1 while
+   the job is already running. The game calls it from QuickEntry_MakeRoom, refresh_joined_room_directory,
+   RoomEntry_ReadRules, ChosenRoom_Open.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1129,8 +1232,9 @@ int cnLBS_Read_RoomRuleAllocation(int room, int cb) {
     return -1;
 }
 
-/* __cnet_SendReq_RoomMember: request to the lobby server, room member. Sends the request for a room's member list;
-   returns the packet's sequence number.
+/* __cnet_SendReq_RoomMember: __cnet_SendReq_ stands for request to the lobby server.
+   Sends the request for a room's member list; returns the packet's sequence number.
+   Sent by cnLBS_Read_RoomMemberList when a room's member list is asked for.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1143,8 +1247,9 @@ int __cnet_SendReq_RoomMember(int room) {
     return cmd;
 }
 
-/* _cnet_RecvFromLbs_AnswerSearchUser: message from the lobby server, answer search user. The server's answer to a
-   player search: reads where the player is and reports to the request's callback.
+/* _cnet_RecvFromLbs_AnswerSearchUser: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to a player search: reads where the player is and reports to the request's callback. Runs when
+   that message from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1156,9 +1261,10 @@ void _cnet_RecvFromLbs_AnswerSearchUser(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerTopPageJump: message from the lobby server, answer top page jump. The server's answer to
-   jumping back to the top page: forgets the plaza, lobby and room the player was in, and reports to the request's
-   callback.
+/* The server's answer to jumping back to the top page: forgets the plaza, lobby and room the player was in, and reports
+   to the request's callback. Runs when that message from the server arrives (the connection code finds it by the
+   message's number in gLobbyCmdHandler).
+   A top page jump takes the player back to the lobby's first screen, outside every plaza.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1172,8 +1278,10 @@ void _cnet_RecvFromLbs_AnswerTopPageJump(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_BothGameJoin: message from the lobby server, both game join. The server's notice or answer about
-   joining a game: reports it with event 13.
+/* _cnet_RecvFromLbs_BothGameJoin: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's notice or answer about joining a game: reports it with event 13 (neither game's front end registers a
+   handler for event 13, so nothing more happens). Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1185,8 +1293,9 @@ void _cnet_RecvFromLbs_BothGameJoin(void) {
     _cnet_Return_CallBack(0xD);
 }
 
-/* _cnet_RecvFromLbs_NoticePlazaRemove: message from the lobby server, notice plaza remove. The server took a plaza
-   away: keeps its message and raises event 9.
+/* The server took a plaza away (closed it with the player in it): keeps its message and raises event 9; on File 2's
+   plaza menu the front end copies the message for the screen to show (PlazaScreen_TakeNotice). Runs when that message
+   from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1198,8 +1307,10 @@ void _cnet_RecvFromLbs_NoticePlazaRemove(void) {
     _cnetEvent_JumpCallBack(9, 0);
 }
 
-/* _cnet_RecvFromLbs_NoticeLobbyRemove: message from the lobby server, notice lobby remove. The server took a lobby
-   away: keeps its message and raises event 10.
+/* The server took a lobby away: keeps its message and raises event 10. Runs when that message from the server arrives
+   (the connection code finds it by the message's number in gLobbyCmdHandler).
+   Event 10: on the room list (screen 3) the front end reads the server's message the first time it comes
+   (latch_mode3_event).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1211,8 +1322,10 @@ void _cnet_RecvFromLbs_NoticeLobbyRemove(void) {
     _cnetEvent_JumpCallBack(0xA, 0);
 }
 
-/* _cnet_RecvFromLbs_NoticeRoomRemove: message from the lobby server, notice room remove. The server took a room
-   away: keeps its message and raises event 11.
+/* The server took a room away: keeps its message and raises event 11. Runs when that message from the server arrives
+   (the connection code finds it by the message's number in gLobbyCmdHandler).
+   Event 11: on the room list, the room screens and the automatic room choice the front end reads the server's message
+   the first time it comes (latch_mode_3_4_13_event).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1226,8 +1339,12 @@ void _cnet_RecvFromLbs_NoticeRoomRemove(void) {
 
 void _cnet_CallBack_Result_PersonalDataChange(CNET_RES res);
 
-/* _cnet_CallBack_Result_Plaza_PlazaStatus: lobby client, call back result plaza status. The answer to one of burst
-   job 2's plaza requests: tells the job's callback and marks the step done (1) or failed (2).
+/* _cnet_CallBack_Result_Plaza_PlazaStatus: _cnet_ stands for lobby client.
+   The answer to one of burst job 2's plaza requests: tells the job's callback and marks the step done (1) or failed
+   (2). Runs when the server answers a request it was handed to as the answer function (by
+   __cnet_bgProg_ReadPlazaAllocation).
+   While the job runs it reports a progress note (result 2, id 0xB: one more part done), which moves the progress bar
+   on.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1245,8 +1362,8 @@ void _cnet_CallBack_Result_Plaza_PlazaStatus(CNET_RES res) {
     CnetSys_w.burst[2].res = 2;
 }
 
-/* _cnet_CallBack_Result_LobbyCount: lobby client, call back result lobby count. The answer to burst job 3's lobby
-   count request: marks the step done (1) or failed (2).
+/* The answer to burst job 3's lobby count request: marks the step done (1) or failed (2). Runs when the server answers
+   a request it was handed to as the answer function (by __cnet_bgProg_ReadLobbyAllocation).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1259,8 +1376,11 @@ void _cnet_CallBack_Result_LobbyCount(CNET_RES res) {
     CnetSys_w.burst[3].res = 2;
 }
 
-/* _cnet_CallBack_Result_LobbyAllocation: lobby client, call back result lobby allocation. The answer to one of burst
-   job 3's lobby requests: tells the job's callback and marks the step done (1) or failed (2).
+/* The answer to one of burst job 3's lobby requests: tells the job's callback and marks the step done (1) or failed
+   (2). Runs when the server answers a request it was handed to as the answer function (by
+   __cnet_bgProg_ReadLobbyAllocation).
+   While the job runs it reports a progress note (result 2, id 0xB: one more part done), which moves the progress bar
+   on.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1278,8 +1398,9 @@ void _cnet_CallBack_Result_LobbyAllocation(CNET_RES res) {
     CnetSys_w.burst[3].res = 2;
 }
 
-/* _cnet_CallBack_Result_Room_NumOfRoom: lobby client, call back result room count of room. The answer to burst job
-   4's room count request: marks the step done (1) or failed (2).
+/* _cnet_CallBack_Result_Room_NumOfRoom: _cnet_ stands for lobby client, Num for count.
+   The answer to burst job 4's room count request: marks the step done (1) or failed (2). Runs when the server answers a
+   request it was handed to as the answer function (by __cnet_bgProg_ReadRoomAllocation).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1292,8 +1413,9 @@ void _cnet_CallBack_Result_Room_NumOfRoom(CNET_RES res) {
     CnetSys_w.burst[4].res = 2;
 }
 
-/* _cnet_CallBack_Result_RoomJoinJoinUser: lobby client, call back result room join user. The answer to one of burst
-   job 4's room requests: tells the job's callback and marks the step done (1) or failed (2).
+/* _cnet_CallBack_Result_RoomJoinJoinUser: _cnet_ stands for lobby client.
+   The answer to one of burst job 4's room requests: tells the job's callback and marks the step done (1) or failed (2).
+   Runs when the server answers a request it was handed to as the answer function (by __cnet_bgProg_ReadRoomAllocation).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1311,8 +1433,9 @@ void _cnet_CallBack_Result_RoomJoinJoinUser(CNET_RES res) {
     CnetSys_w.burst[4].res = 2;
 }
 
-/* _cnet_RecvFromLbs_MatchEntry: message from the lobby server, match entry. The server's answer to entering a match:
-   gives the result to the request's callback.
+/* _cnet_RecvFromLbs_MatchEntry: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to entering a match: gives the result to the request's callback. Runs when that message from the
+   server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1321,7 +1444,8 @@ void _cnet_RecvFromLbs_MatchEntry(void) {
 }
 
 
-/* Plays the cancel sound (sound 2 of bank 12).
+/* Plays the cancel sound (sound 2 of bank 12). The game calls it from Dialog_ChoiceStep, Dialog_PageStep,
+   net_shot_ng_ck, Dialog_Close and others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1330,8 +1454,12 @@ void Lobby_PlayCancelSound(void) {
 }
 
 
-/* _cnet_RecvFromLbs_AnswerRuleControl: message from the lobby server, answer rule control. The server's answer with
-   which choices of a rule go with which: keeps them in the rule table and reports to the request's callback.
+/* _cnet_RecvFromLbs_AnswerRuleControl: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer with which choices of a rule go with which: keeps them in the rule table and reports to the
+   request's callback. Runs when that message from the server arrives (the connection code finds it by the message's
+   number in gLobbyCmdHandler).
+   The answer's three numbers are kept in the rule table as a link between choices; which number is which is not
+   settled yet.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1359,11 +1487,11 @@ void _cnet_RecvFromLbs_AnswerRuleControl(void) {
 }
 
 
-/* The reply with the opponent's profile (3 strings, 2 bytes): fills the slot idx of the match's player table (File 1
-   and 2 stride 0x148, MH1's 0x98), then asks for the next one. From MH1's cnlbs_nm.c. */
-/* MH1's names for the data and the two requests these two replies end on; the game's lists name them so. */
-/* The answer with one player of the match: keeps their id, handle and details, then asks for the next player; after
-   the last one it asks for the players' status. A failure goes to burst job 7's callback.
+/* The answer with one player of the match: keeps their id, handle and details, then asks for the next player; after the
+   last one it asks for the players' status. A failure goes to the match's answer function
+   (__cnet_Return_MatchInformation). The details are kept in the match's player table, one record of 328 bytes (0x148)
+   per player. Runs when that message from the server arrives (the connection code finds it by the message's number in
+   gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1399,9 +1527,11 @@ void _cnet_RecvFromLbs_MatchOpponentInfo(void) {
     }
 }
 
-/* _cnet_RecvFromLbs_MatchOpponentStatus: message from the lobby server, match opponent status. The answer with one
-   player's status in the match: keeps it and asks for the next player's; after the last one it asks for the battle
-   code. A failure goes to burst job 7's callback.
+/* _cnet_RecvFromLbs_MatchOpponentStatus: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The answer with one player's status in the match: keeps it and asks for the next player's; after the last one it asks
+   for the battle code (a code the server gives the match; how the game uses it is not shown here). A failure
+   goes to the match's answer function (__cnet_Return_MatchInformation). Runs when that message from the server arrives
+   (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1436,11 +1566,12 @@ void _cnet_RecvFromLbs_MatchOpponentStatus(void) {
     }
 }
 
-/* Out: v as a whole number. Only here to give the compiler the original's order in the products below.
+/* Out: v as a whole number. It does nothing a player could see: it is here only so the code of the burst jobs below
+   comes out as the original's. The game calls
+   it from __cnet_bgProg_ReadLobbyAllocation, __cnet_bgProg_ReadPlazaAllocation, __cnet_bgProg_ReadRoomAllocation.
    Name: worked out from what it does.
 
-   match: the burst count is read through this function; with a plain read the compiler puts the count first in the
-   room and plaza count products, the original has the room count there.
+   Code note: the jobs read their count of items through this function, as the original's code needs.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1450,9 +1581,15 @@ int cnLBS_Read_RoomStatus();
 int cnLBS_Read_RoomPasswordInfo();
 int cnLBS_Read_RoomProperty();
 
-/* Burst job 4, a little each frame: fills in the room list the player sees. It asks how many rooms there are, then
-   asks about each room, one request at a time, for each item the job was asked for (bits of its mask: name, status,
-   players, password, property...), and reports each step and the end to the job's callback.
+/* Burst job 4, a little each frame: fills in the room list the player sees. It asks how many rooms there are, then,
+   one room a frame, sends a request for each item the job was asked for (the bits of its mask, see
+   cnLBS_Read_RoomAllocation), and reports each step and the end to the job's callback. Runs every frame while its burst
+   job is on (__cnetSub_Run_BgProcess).
+   Steps (the job's step): 0 count the items asked for, empty the room list and ask for the room count; 1 when the count
+   has come, work out the progress bar's total (items times rooms, kept in the client's work) and report a progress note
+   (result 2, id 0xA: the bar's start); a failure goes to 6; 2 no rooms goes to 5; 3 each frame, when enough request
+   slots are free, ask about the next room, until the last room or room 30 (the list holds 30); 4 wait until every room
+   has all its items (the room's received marks match the mask); 5 tell the callback it worked; 6 tell it it failed.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1589,7 +1726,10 @@ void __cnet_bgProg_ReadRoomAllocation(void) {
     }
 }
 
-/* Burst job 2, a little each frame: fills in the plaza list, as __cnet_bgProg_ReadRoomAllocation does for rooms.
+/* Burst job 2, a little each frame: fills in the plaza list, as __cnet_bgProg_ReadRoomAllocation does for rooms. Runs
+   every frame while its burst job is on (__cnetSub_Run_BgProcess).
+   It asks for up to four things about each plaza (1 players, 2 status, 4 name, 8 explanation), one plaza a frame, for
+   at most 2 plazas in File 1 and 10 in File 2.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1714,8 +1854,9 @@ void __cnet_bgProg_ReadPlazaAllocation(void) {
     }
 }
 
-/* Burst job 3, a little each frame: fills in the lobby list, as __cnet_bgProg_ReadRoomAllocation does for rooms,
-   asking about a few lobbies at a time.
+/* Burst job 3, a little each frame: fills in the lobby list, as __cnet_bgProg_ReadRoomAllocation does for rooms, asking
+   about a few lobbies at a time. Runs every frame while its burst job is on (__cnetSub_Run_BgProcess).
+   It asks for up to four things about each lobby (1 players, 2 status, 4 name, 8 explanation), one lobby a frame.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1841,8 +1982,9 @@ void __cnet_bgProg_ReadLobbyAllocation(void) {
 
 int __cnet_SendReq_AnnexJoinUser(void);
 
-/* _cnet_RecvFromLbs_AnswerAnnexExit: message from the lobby server, answer annex exit. The server's answer to
-   leaving the annex: gives the result to the request's callback.
+/* _cnet_RecvFromLbs_AnswerAnnexExit: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to leaving the annex: gives the result to the request's callback. Runs when that message from the
+   server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1851,7 +1993,8 @@ void _cnet_RecvFromLbs_AnswerAnnexExit(void) {
 }
 
 /* Asks how many players are in the annex; the callback gets the answer. Returns the request's slot, -1 when none is
-   free.
+   free. The game calls it from Annex_RequestLists, RoomPage_StepAskMembers.
+   The annex is the room where the four players of a match meet before it starts.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1866,8 +2009,9 @@ int Annex_RequestPlayerCount(int cb) {
     return -1;
 }
 
-/* __cnet_SendReq_MatchBattleCode: request to the lobby server, match battle code. Asks for the game session (0x6915
-   GAMESESSION).
+/* __cnet_SendReq_MatchBattleCode: __cnet_SendReq_ stands for request to the lobby server.
+   Asks for the game session (0x6915 GAMESESSION). The game calls it from _cnet_RecvFromLbs_MatchOpponentStatus.
+   The battle code is the number the server gives the match; how the game uses it is not shown here.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1878,8 +2022,10 @@ void __cnet_SendReq_MatchBattleCode(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendReq_AnnexExit: request to the lobby server, annex exit. Sends the request to leave the annex (0x6211);
-   returns the packet's sequence number.
+/* __cnet_SendReq_AnnexExit: __cnet_SendReq_ stands for request to the lobby server.
+   Sends the request to leave the annex (0x6211); returns the packet's sequence number. The game calls it from
+   Annex_RequestExit.
+   Name: worked out from what it does, in the pattern of Capcom's names around it.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern; the same shape as MH1 0x005A3470
@@ -1891,8 +2037,8 @@ int __cnet_SendReq_AnnexExit(void) {
     return cmd;
 }
 
-/* __cnet_SendReq_RoomProperty: request to the lobby server, room property. Asks for a room's property; returns the
-   packet's sequence number.
+/* __cnet_SendReq_RoomProperty: __cnet_SendReq_ stands for request to the lobby server.
+   Asks for a room's property; returns the packet's sequence number. The game calls it from cnLBS_Read_RoomProperty.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1906,7 +2052,8 @@ int __cnet_SendReq_RoomProperty(int room) {
     return cmd;
 }
 
-/* The answer to the registration of the personal data: reports the result to the request's callback.
+/* The answer to the registration of the personal data: reports the result to the request's callback. Runs when that
+   message from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1914,8 +2061,9 @@ void _cnet_RecvFromLbs_AnswerPersonalDataRegisted(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* cnLBS_Read_RoomStatus: lobby server request, read room status. Asks for a room's status; cb is the callback.
-   Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_RoomStatus: cnLBS_ stands for lobby server request.
+   Asks for a room's status; cb is the callback. Returns the request's slot, -1 when none is free. The game calls it
+   from __cnet_bgProg_ReadRoomAllocation.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1932,7 +2080,9 @@ int cnLBS_Read_RoomStatus(int room, int cb) {
 
 int __cnet_SendReq_RoomProperty();
 
-/* Sends request 0x6501, which leaves the room; cb is the callback. Returns the request's slot, -1 when none is free.
+/* Sends request 0x6501 (the message number of "leave the room"), which leaves the room; cb is the callback. Returns the
+   request's slot, -1 when none is free. The game calls it from QuickEntry_Enter, leave_joined_room_after_fade,
+   Room_ShowMessageThenLeave, Room_StepLeave and others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1947,8 +2097,9 @@ int Room_RequestLeave(int cb) {
     return -1;
 }
 
-/* cnLBS_Read_RoomProperty: lobby server request, read room property. Asks for a room's property; cb is the callback.
-   Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_RoomProperty: cnLBS_ stands for lobby server request.
+   Asks for a room's property; cb is the callback. Returns the request's slot, -1 when none is free. The game calls it
+   from __cnet_bgProg_ReadRoomAllocation, refresh_joined_room_directory.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1965,7 +2116,8 @@ int cnLBS_Read_RoomProperty(int room, int cb) {
 
 int __cnet_SendReq_RoomPasswordInfo();
 
-/* Asks for a room's password information; cb is the callback. Returns the request's slot, -1 when none is free.
+/* Asks for a room's password information; cb is the callback. Returns the request's slot, -1 when none is free. The
+   game calls it from __cnet_bgProg_ReadRoomAllocation.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1980,8 +2132,10 @@ int cnLBS_Read_RoomPasswordInfo(int room, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerRuleListName: message from the lobby server, answer rule list name. The name of one choice
-   of a room's rule: stores it in the rule table and marks it received.
+/* _cnet_RecvFromLbs_AnswerRuleListName: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The name of one choice of a room's rule: stores it in the rule table and marks it received. Runs when that message
+   from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005BEB60 (same shape as _cnet_RecvFromLbs_AnswerRuleListName)
@@ -1998,7 +2152,8 @@ void _cnet_RecvFromLbs_AnswerRuleListName(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Gives the time the room has left; a is not used.
+/* Gives the time the room has left, as the server last sent it (its unit is not shown in the code); a is not
+   used. The game calls it from func_005B3DB0, handle_room_count_answer.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2007,8 +2162,9 @@ s32 Room_GetRestTime(u16 a, u16 *out) {
     return 0;
 }
 
-/* __cnet_SendReq_SendMail: request to the lobby server, send mail. Sends a mail to the user with the 6-byte id
-   user_id (request 0x6704); returns the packet's sequence number.
+/* __cnet_SendReq_SendMail: __cnet_SendReq_ stands for request to the lobby server.
+   Sends a mail to the user with the 6-byte id user_id (request 0x6704); returns the packet's sequence number. The game
+   calls it from Mail_RequestSend, Mail_RequestSendF2.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2022,8 +2178,9 @@ int __cnet_SendReq_SendMail(int user_id, int text) {
     return seq;
 }
 
-/* __cnet_SendReq_SearchUser: request to the lobby server, search user. Searches for the user with the 6-byte id
-   user_id (request 0x6703); returns the packet's sequence number.
+/* __cnet_SendReq_SearchUser: __cnet_SendReq_ stands for request to the lobby server.
+   Searches for the user with the 6-byte id user_id (request 0x6703); returns the packet's sequence number. The game
+   calls it from LobbyReq_SearchUser.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2036,9 +2193,9 @@ int __cnet_SendReq_SearchUser(int user_id) {
     return seq;
 }
 
-/* Starts the registration of the personal data in burst slot 9; -1 when one is already running. match: an old-style
-   definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so callers' arguments
-   arrive promoted to int.
+/* Starts the registration of the personal data as burst job 9; -1 when one is already running. Code note: written in
+   the old C style, as in Monster Hunter's source. The game calls it from save_personal_data_and_load_dictionary,
+   PersonalData_Run.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2060,8 +2217,10 @@ int cb; {
     return -1;
 }
 
-/* __cnet_SendSet_PersonalDataName: lobby client, send set personal data name. Sends the name of the personal data
-   (0x6182).
+/* __cnet_SendSet_PersonalDataName: __cnet_ stands for lobby client.
+   Sends the name of the personal data (0x6182).
+   Sent by cnLBS_Send_PersonalData, when the player registers their personal details.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3570
@@ -2074,7 +2233,8 @@ void __cnet_SendSet_PersonalDataName(void) {
     Write_Socket(&send_work);
 }
 
-/* Sends the postcode of the personal data (0x6183).
+/* Sends the postcode of the personal data (message number 0x6183).
+   Sent by cnLBS_Send_PersonalData, when the player registers their personal details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2088,8 +2248,9 @@ void __cnet_SendSet_PersonalDataZip(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendSet_PersonalDataAddress: lobby client, send set personal data address. Sends the address of the
-   personal data (0x6184).
+/* __cnet_SendSet_PersonalDataAddress: __cnet_ stands for lobby client.
+   Sends the address of the personal data (0x6184).
+   Sent by cnLBS_Send_PersonalData, when the player registers their personal details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2103,8 +2264,9 @@ void __cnet_SendSet_PersonalDataAddress(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendSet_PersonalDataTelephone: lobby client, send set personal data telephone. Sends the telephone number
-   of the personal data (0x6185).
+/* __cnet_SendSet_PersonalDataTelephone: __cnet_ stands for lobby client.
+   Sends the telephone number of the personal data (0x6185).
+   Sent by cnLBS_Send_PersonalData, when the player registers their personal details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2119,6 +2281,7 @@ void __cnet_SendSet_PersonalDataTelephone(void) {
 }
 
 /* Sends the age of the personal data (0x6186).
+   Sent by cnLBS_Send_PersonalData, when the player registers their personal details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2130,8 +2293,9 @@ void __cnet_SendSet_PersonalDataAge(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendSet_PersonalDataMailAddress: lobby client, send set personal data mail address. Sends the mail address
-   of the personal data (0x6187).
+/* __cnet_SendSet_PersonalDataMailAddress: __cnet_ stands for lobby client.
+   Sends the mail address of the personal data (0x6187).
+   Sent by cnLBS_Send_PersonalData, when the player registers their personal details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2146,6 +2310,7 @@ void __cnet_SendSet_PersonalDataMailAddress(void) {
 }
 
 /* Ends the registration of the personal data (request 0x6188); returns the packet's sequence number.
+   Sent last by cnLBS_Send_PersonalData, when the player registers their personal details.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2157,7 +2322,9 @@ int __cnet_SendReq_PersonalDataRegisted(void) {
     return seq;
 }
 
-/* Forgets the plaza (kind 0), lobby (1) or room (2) the player is in.
+/* Forgets the plaza (kind 0), lobby (1) or room (2) the player is in. The game calls it from
+   _cnet_RecvFromLbs_AnswerLobbyExit, _cnet_RecvFromLbs_AnswerTopPageJump, _cnet_RecvFromLbs_BothRoomExit,
+   _cnet_RecvFromLbs_AnswerPlazaExit.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2176,7 +2343,9 @@ void __cnet_ClearEntryFloorInfo(int kind) {
     }
 }
 
-/* The plaza (kind 0), lobby (1) or room (2) the player asked to enter is now the one the player is in.
+/* The plaza (kind 0), lobby (1) or room (2) the player asked to enter is now the one the player is in. The game calls
+   it from _cnet_RecvFromLbs_AnswerAppointJump, _cnet_RecvFromLbs_AnswerLobbyEntry, _cnet_RecvFromLbs_AnswerPlazaEntry,
+   _cnet_RecvFromLbs_AnswerRoomCreate and others.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2195,8 +2364,10 @@ void __cnet_SetEntryFloorInfo(int kind) {
     }
 }
 
-/* _cnet_RecvFromLbs_AnswerPlazaName: message from the lobby server, answer plaza name. A plaza's name: stores it in
-   the plaza table and as the last received item.
+/* _cnet_RecvFromLbs_AnswerPlazaName: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A plaza's name: stores it in the plaza table and as the last received item. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3CF0
@@ -2215,8 +2386,9 @@ void _cnet_RecvFromLbs_AnswerPlazaName(void) {
     _cnet_Return_CallBack(0xE);
 }
 
-/* _cnet_RecvFromLbs_BothPlazaStatus: message from the lobby server, both plaza status. A plaza's status: stores it
-   in the plaza table and as the last received item.
+/* _cnet_RecvFromLbs_BothPlazaStatus: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A plaza's status: stores it in the plaza table and as the last received item. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2236,8 +2408,9 @@ void _cnet_RecvFromLbs_BothPlazaStatus(void) {
     _cnet_Return_CallBack(0x10);
 }
 
-/* _cnet_RecvFromLbs_BothPlazaExplain: message from the lobby server, both plaza explain. A plaza's explanation:
-   stores it in the plaza table.
+/* _cnet_RecvFromLbs_BothPlazaExplain: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A plaza's explanation: stores it in the plaza table. Runs when that message from the server arrives (the connection
+   code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2255,8 +2428,10 @@ void _cnet_RecvFromLbs_BothPlazaExplain(void) {
     _cnet_Return_CallBack(0x11);
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyName: message from the lobby server, answer lobby name. A lobby's name: stores it in
-   the lobby table and as the last received item.
+/* _cnet_RecvFromLbs_AnswerLobbyName: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A lobby's name: stores it in the lobby table and as the last received item. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A4480
@@ -2275,8 +2450,9 @@ void _cnet_RecvFromLbs_AnswerLobbyName(void) {
     _cnet_Return_CallBack(0x13);
 }
 
-/* _cnet_RecvFromLbs_BothLobbyStatus: message from the lobby server, both lobby status. A lobby's status: stores it
-   in the lobby table and as the last received item.
+/* _cnet_RecvFromLbs_BothLobbyStatus: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A lobby's status: stores it in the lobby table and as the last received item. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2296,8 +2472,9 @@ void _cnet_RecvFromLbs_BothLobbyStatus(void) {
     _cnet_Return_CallBack(0x15);
 }
 
-/* cnLBS_Read_LobbyExplain: lobby server request, read lobby explain. Asks for a lobby's explanation; cb is the
-   callback. Returns the request's slot, -1 when none is free.
+/* cnLBS_Read_LobbyExplain: cnLBS_ stands for lobby server request.
+   Asks for a lobby's explanation; cb is the callback. Returns the request's slot, -1 when none is free. The game calls
+   it from __cnet_bgProg_ReadLobbyAllocation.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2312,8 +2489,9 @@ int cnLBS_Read_LobbyExplain(int lobby, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyExplain: message from the lobby server, answer lobby explain. A lobby's explanation:
-   stores it in the lobby table.
+/* _cnet_RecvFromLbs_AnswerLobbyExplain: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A lobby's explanation: stores it in the lobby table. Runs when that message from the server arrives (the connection
+   code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2331,8 +2509,9 @@ void _cnet_RecvFromLbs_AnswerLobbyExplain(void) {
     _cnet_Return_CallBack(0x16);
 }
 
-/* _cnet_RecvFromLbs_BothRoomStatus: message from the lobby server, both room status. A room's status: stores it in
-   the room table and as the last received item.
+/* _cnet_RecvFromLbs_BothRoomStatus: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A room's status: stores it in the room table and as the last received item. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2352,8 +2531,10 @@ void _cnet_RecvFromLbs_BothRoomStatus(void) {
     _cnet_Return_CallBack(0x1A);
 }
 
-/* _cnet_RecvFromLbs_BothRoomName: message from the lobby server, both room name. A room's name: stores it in the
-   room table and as the last received item.
+/* _cnet_RecvFromLbs_BothRoomName: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A room's name: stores it in the room table and as the last received item. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A4E50
@@ -2372,8 +2553,9 @@ void _cnet_RecvFromLbs_BothRoomName(void) {
     _cnet_Return_CallBack(0x18);
 }
 
-/* _cnet_RecvFromLbs_BothRoomExplain: message from the lobby server, both room explain. A room's explanation: stores
-   it in the room table.
+/* _cnet_RecvFromLbs_BothRoomExplain: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A room's explanation: stores it in the room table. Runs when that message from the server arrives (the connection
+   code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2391,8 +2573,9 @@ void _cnet_RecvFromLbs_BothRoomExplain(void) {
     _cnet_Return_CallBack(0x1B);
 }
 
-/* Gives the five halfwords of a room's join information. match: an old-style definition, as in Monster Hunter's
-   source; lbnet_proto.h declares it without a prototype, so callers' arguments arrive promoted to int.
+/* Gives the five numbers of a room's join information (each a 2-byte number; what each counts is not known yet). Code
+   note: written in the old C style, as in Monster Hunter's source. The game calls it from PlazaList_OnResult,
+   CallBack_Event_RoomCapacity, handle_room_join_info_answer, consume_room_browse_results.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2412,7 +2595,9 @@ u16 *e; {
     return 0;
 }
 
-/* cnLBS_Get_RoomProperty: lobby server request, get room property. Gives a room's property.
+/* cnLBS_Get_RoomProperty: cnLBS_ stands for lobby server request.
+   Gives a room's property. The game calls it from PlazaListShort_OnResult, PlazaList_OnResult,
+   CallBack_Event_RoomProperty, validate_found_member_room and others.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2422,8 +2607,9 @@ int cnLBS_Get_RoomProperty(int idx, int *d) {
     return 0;
 }
 
-/* _cnet_RecvFromLbs_BothRoomProperty: message from the lobby server, both room property. A room's property: stores
-   it in the room table.
+/* _cnet_RecvFromLbs_BothRoomProperty: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   A room's property: stores it in the room table. Runs when that message from the server arrives (the connection code
+   finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2442,8 +2628,9 @@ void _cnet_RecvFromLbs_BothRoomProperty(void) {
     _cnet_Return_CallBack(0x29);
 }
 
-/* cnLBS_Get_RoomLeaveUser: lobby server request, get room leave user. Copies out the record of the user who left the
-   room.
+/* cnLBS_Get_RoomLeaveUser: cnLBS_ stands for lobby server request.
+   Copies out the record of the user who left the room. The game calls it from RoomMember_Leave, RoomMembers_DropLeaver,
+   Room_RemoveLeaver, Room_TakeJoiner and others.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2453,9 +2640,11 @@ int cnLBS_Get_RoomLeaveUser(CNET_B5C *d) {
     return 0;
 }
 
-/* __cnet_SendReq_RoomPasswordPermission: request to the lobby server, room password permission. Asks whether the
-   room's password may be set (0x6602); returns the packet's sequence number.
-   Name: from Monster Hunter 2's decomp.
+/* __cnet_SendReq_RoomPasswordPermission: __cnet_SendReq_ stands for request to the lobby server.
+   Asks whether the room's password may be set (0x6602); returns the packet's sequence number. The game calls it from
+   cnLBS_Read_RoomPasswordPermission.
+   Name: from Monster Hunter's code: the symbol list cites Monster Hunter 2's decomp (0x00716A10) and the line below
+   cites Monster Hunter 1 (0x005A5DC0); both give this name.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5DC0
@@ -2467,10 +2656,11 @@ int __cnet_SendReq_RoomPasswordPermission(int room) {
     return seq;
 }
 
-/* cnLBS_Read_RoomMemberList: lobby server request, read room member list. Clears the room's member list and asks for
-   it; cb is the callback. Returns the request's slot, -1 when none is free. match: an old-style definition, as in
-   Monster Hunter's source; lbnet_proto.h declares it without a prototype, so callers' arguments arrive promoted to
-   int.
+/* cnLBS_Read_RoomMemberList: cnLBS_ stands for lobby server request.
+   Clears the room's member list and asks for it; cb is the callback. Returns the request's slot, -1 when none is free.
+   Code note: written in the old C style (the inputs' types listed after the name), as in Monster Hunter's source,
+   so the code comes out as the original's. The game calls it from refresh_joined_room_directory, ChosenRoom_Open,
+   Room_EnterScreen, Room_RequestLists and others.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2489,8 +2679,9 @@ int cb; {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerAppointJump: message from the lobby server, answer appoint jump. The answer to a jump to a
-   chosen place: the player is now in its plaza, lobby and room.
+/* The answer to an "appoint jump", a jump straight to a chosen place (as when following another player): the player is
+   now in its plaza, lobby and room, and the server's message is kept. Runs when that message from the server arrives
+   (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2505,8 +2696,9 @@ void _cnet_RecvFromLbs_AnswerAppointJump(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Sends a binary message to one user (to is the user's 6-byte id); cb is the callback. Returns the request's slot,
-   -1 when none is free.
+/* Sends a binary message (data for the game, not text for the player to read, such as the match data) to one user (to
+   is the user's 6-byte id); cb is the callback. Returns the request's slot, -1 when none is free. The game calls it
+   from Room_SendMatchData, Room_TakeJoiner.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -2521,8 +2713,9 @@ int cnLBS_Send_ChatBinaryTU(int to, int data, int len, int cb) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerRuleListPermission: message from the lobby server, answer rule list permission. The
-   permission of a room's rule: stores it in the rule table.
+/* _cnet_RecvFromLbs_AnswerRuleListPermission: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The permission of a room's rule (whether the room's maker may change it): stores it in the rule table. Runs when that
+   message from the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2539,8 +2732,9 @@ void _cnet_RecvFromLbs_AnswerRuleListPermission(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRuleListNow: message from the lobby server, answer rule list now. The current choice of a
-   room's rule: stores it in the rule table.
+/* _cnet_RecvFromLbs_AnswerRuleListNow: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The current choice of a room's rule: stores it in the rule table. Runs when that message from the server arrives (the
+   connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2557,8 +2751,8 @@ void _cnet_RecvFromLbs_AnswerRuleListNow(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRuleListNumOf: message from the lobby server, answer rule list count of. The number of
-   choices of a room's rule: stores it in the rule table.
+/* The number of choices of a room's rule: stores it in the rule table. Runs when that message from the server arrives
+   (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2575,8 +2769,10 @@ void _cnet_RecvFromLbs_AnswerRuleListNumOf(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomRestTime: message from the lobby server, answer room rest time. The time a room has
-   left: stores it.
+/* _cnet_RecvFromLbs_AnswerRoomRestTime: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The time a room has left: stores it (the answer's first number is read and thrown away; the unit of the time is
+   not shown in the code). Runs when that message from the server arrives (the connection code finds it by
+   the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2590,7 +2786,9 @@ void _cnet_RecvFromLbs_AnswerRoomRestTime(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Sends a binary message to the user with the 6-byte id to (request 0x670D); returns the packet's sequence number.
+/* Sends a binary message to the user with the 6-byte id to (request 0x670D); returns the packet's sequence number. The
+   game calls it from LobbyReq_ChatData, cnLBS_Send_ChatBinaryTU.
+   A binary message is data for the game (such as the match data), not text for the player to read.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2604,7 +2802,9 @@ int __cnet_SendSet_ChatBinaryTU(int to, int data, int size) {
     return seq;
 }
 
-/* The answer to a binary message to one user: reports the result to the request's callback.
+/* The answer to a binary message to one user: reports the result to the request's callback. Runs when that message from
+   the server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   A binary message is data for the game (such as the match data), not text for the player to read.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2612,7 +2812,10 @@ void _cnet_RecvFromLbs_AnswerChatBinaryTU(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* A binary message from one user: keeps the sender and the data and raises event 0xC.
+/* A binary message from one user: keeps the sender and the data and raises event 0xC. Runs when that message from the
+   server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   A binary message is data for the game, not text for the player to read. Event 0xC: the front end keeps it
+   (ChatBinary_OnReceive): one value, or part of a longer message on the room screen.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -2622,7 +2825,8 @@ void _cnet_RecvFromLbs_NoticeChatBinaryTU(void) {
     _cnetEvent_JumpCallBack(0xC, 0);
 }
 
-/* Asks for the game session's information (0x6916 GSINFO).
+/* Asks for the match's game server address (message 0x6916, which the server's own list calls GSINFO; the name says MCS
+   IP address, a network address). The game calls it from _cnet_RecvFromLbs_MatchGameRule.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2633,8 +2837,9 @@ void __cnet_SendReq_MatchMcsIpAddr(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendReq_AnnexJoinUser: request to the lobby server, annex join user. Asks for the number of players (0x6212
-   AGLPLAYERCNT); returns the request's command index.
+/* Asks for the number of players in the annex (message 0x6212, which the server's own list calls AGLPLAYERCNT); returns
+   the request's sequence number (the number that matches the answer to this question). The game calls it from
+   Annex_RequestPlayerCount.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2647,8 +2852,8 @@ int __cnet_SendReq_AnnexJoinUser(void) {
     return cmd;
 }
 
-/* __cnet_SendReq_SetRoomProperty: request to the lobby server, set room property. Sets the room's property; returns
-   the packet's sequence number.
+/* __cnet_SendReq_SetRoomProperty: __cnet_SendReq_ stands for request to the lobby server.
+   Sets the room's property; returns the packet's sequence number. The game calls it from cnLBS_Set_RoomProperty.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2662,7 +2867,9 @@ int __cnet_SendReq_SetRoomProperty(int property) {
     return cmd;
 }
 
-/* A room's join information: stores its five halfwords in the room table.
+/* A room's join information: stores its five halfwords in the room table. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
+   The join information is five 2-byte numbers whose meanings are not known yet.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2681,8 +2888,9 @@ void _cnet_RecvFromLbs_BothRoomJoinInfo(void) {
     _cnet_Return_CallBack(0x1D);
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyMatchEntry: message from the lobby server, answer lobby match entry. The server's
-   answer to entering a lobby's match entry: gives the result to the request's callback.
+/* The server's answer to signing up for a match in the lobby (the lobby's match entry, the list of players waiting to
+   start): gives the result to the request's answer function. Runs when that message from the server arrives (the
+   connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2690,8 +2898,9 @@ void _cnet_RecvFromLbs_AnswerLobbyMatchEntry(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* __cnet_SendReq_MatchGameRule: request to the lobby server, match game rule. Asks for the match's game rule
-   (request 0x6914).
+/* __cnet_SendReq_MatchGameRule: __cnet_SendReq_ stands for request to the lobby server.
+   Asks for the match's game rule (request 0x6914; the src line's GAMEDIFF suggests the rule is the difficulty, which
+   the code here does not show). The game calls it from _cnet_RecvFromLbs_MatchBattleCode.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2702,8 +2911,9 @@ void __cnet_SendReq_MatchGameRule(void) {
     Write_Socket(&send_work);
 }
 
-/* __cnet_SendReq_RoomSetFinish: request to the lobby server, room set finish. Ends the settings of a new room
-   (request 0x660C); returns the packet's sequence number.
+/* __cnet_SendReq_RoomSetFinish: __cnet_SendReq_ stands for request to the lobby server.
+   Ends the settings of a new room (request 0x660C); returns the packet's sequence number. The game calls it from
+   cnLBS_Set_RoomRuleFinish.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2715,7 +2925,8 @@ int __cnet_SendReq_RoomSetFinish(void) {
     return seq;
 }
 
-/* Asks for a room's join information (request 0x640B); returns the packet's sequence number.
+/* Asks for a room's join information (request 0x640B); returns the packet's sequence number. The game calls it from
+   cnLBS_Read_RoomJoinInfo.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2728,7 +2939,9 @@ int __cnet_SendReq_RoomJoinInfo(int room) {
     return seq;
 }
 
-/* Clears the room's member list and reads it from the received packet.
+/* Clears the room's member list and reads it from the received packet. The game calls it from
+   _cnet_RecvFromLbs_AnswerRoomMember.
+   The message that came is the server's answer in the receive area (recv_work).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2738,8 +2951,9 @@ void __cnet_Recv_RoomMember(void) {
     __cnet_Recv_MemberSub(&CnetSys_w.n_room_member, CnetSys_w.room_member);
 }
 
-/* __cnet_SendReq_AnnexMember: request to the lobby server, annex member. Asks for the members of the annex (request
-   0x6213); returns the packet's sequence number.
+/* __cnet_SendReq_AnnexMember: __cnet_SendReq_ stands for request to the lobby server.
+   Asks for the members of the annex (request 0x6213); returns the packet's sequence number. The game calls it from
+   Annex_RequestMemberList.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2751,8 +2965,9 @@ int __cnet_SendReq_AnnexMember(void) {
     return seq;
 }
 
-/* __cnet_SendReq_RoomNamePermission: request to the lobby server, room name permission. Asks whether the room's name
-   may be changed (0x6601); returns the packet's sequence number.
+/* __cnet_SendReq_RoomNamePermission: __cnet_SendReq_ stands for request to the lobby server.
+   Asks whether the room's name may be changed (0x6601); returns the packet's sequence number. The game calls it from
+   cnLBS_Read_RoomNamePermission.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2765,8 +2980,9 @@ int __cnet_SendReq_RoomNamePermission(int room) {
     return seq;
 }
 
-/* __cnet_Send_PatchFinish: lobby client, send patch finish. Answers the server's 0x6125, the end of a patch; returns
-   the packet's sequence number.
+/* __cnet_Send_PatchFinish: __cnet_ stands for lobby client.
+   Answers the server's message 0x6125, the end of a patch (a download of updated game files from the server); returns
+   the packet's sequence number. The game calls it from cnLBS_Answer_PatchFinish.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2778,7 +2994,8 @@ int __cnet_Send_PatchFinish(void) {
     return seq;
 }
 
-/* Asks for a room's password information (request 0x6405); returns the packet's sequence number.
+/* Asks for a room's password information (request 0x6405); returns the packet's sequence number. The game calls it from
+   cnLBS_Read_RoomPasswordInfo.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2791,8 +3008,9 @@ int __cnet_SendReq_RoomPasswordInfo(int room) {
     return seq;
 }
 
-/* __cnet_SendReq_RuleListHeadWord: request to the lobby server, rule list head word. Asks for the caption of a
-   room's rule (request 0x6604); returns the packet's sequence number.
+/* __cnet_SendReq_RuleListHeadWord: __cnet_SendReq_ stands for request to the lobby server.
+   Asks for the caption of a room's rule (request 0x6604); returns the packet's sequence number. The game calls it from
+   RoomRule_RequestCaption.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2806,8 +3024,9 @@ int __cnet_SendReq_RuleListHeadWord(int room, int rule) {
     return seq;
 }
 
-/* __cnet_SendReq_RuleNumOfChoice: request to the lobby server, rule count of choice. Asks how many choices a room's
-   rule has (request 0x6607); returns the packet's sequence number.
+/* __cnet_SendReq_RuleNumOfChoice: __cnet_SendReq_ stands for request to the lobby server, Num for count.
+   Asks how many choices a room's rule has (request 0x6607); returns the packet's sequence number. The game calls it
+   from RoomRule_RequestChoiceCount.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2821,8 +3040,9 @@ int __cnet_SendReq_RuleNumOfChoice(int room, int rule) {
     return seq;
 }
 
-/* __cnet_SendReq_RuleListNow: request to the lobby server, rule list now. Asks for the current choice of a room's
-   rule (request 0x6606); returns the packet's sequence number.
+/* __cnet_SendReq_RuleListNow: __cnet_SendReq_ stands for request to the lobby server.
+   Asks for the current choice of a room's rule (request 0x6606); returns the packet's sequence number. The game calls
+   it from RoomRule_RequestChoice.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2836,7 +3056,8 @@ int __cnet_SendReq_RuleListNow(int room, int rule) {
     return seq;
 }
 
-/* Asks whether one of a room's rules may be changed (0x6605); returns the packet's sequence number.
+/* Asks whether one of a room's rules may be changed (0x6605); returns the packet's sequence number. The game calls it
+   from RoomRule_RequestEditable.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2850,8 +3071,8 @@ int RoomRule_AskEditable(int room, int rule) {
     return seq;
 }
 
-/* Lbs_RequestFileList: lobby server request file list. Asks the server for the list of files to download (0x6881);
-   returns the packet's sequence number.
+/* Asks the server for the list of files to download (0x6881); returns the packet's sequence number. The game calls it
+   from Download_RequestFileList.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2863,8 +3084,9 @@ int Lbs_RequestFileList(void) {
     return seq;
 }
 
-/* __cnet_SendReq_NumOfRule: request to the lobby server, count of rule. Asks how many rules a room has (request
-   0x6603); returns the packet's sequence number.
+/* __cnet_SendReq_NumOfRule: __cnet_SendReq_ stands for request to the lobby server, Num for count.
+   Asks how many rules a room has (request 0x6603); returns the packet's sequence number. The game calls it from
+   cnLBS_Read_RoomRuleCount.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2877,7 +3099,8 @@ int __cnet_SendReq_NumOfRule(int room) {
     return seq;
 }
 
-/* Copies out the received mail: a, b and c may each be 0 when not wanted.
+/* Copies out the received mail: a the sender's id (8 letters), b the sender's name (20), c the text; each may be 0 when
+   not wanted. The game calls it from func_0054DA20, func_0054CAC0, capture_session_text_notice.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2894,8 +3117,9 @@ void cnLBS_Get_RecvMessage(char *a, char *b, char *c) {
     }
 }
 
-/* _cnet_RecvFromLbs_AnswerSendMail: message from the lobby server, answer send mail. The answer to a sent mail:
-   reports the result to the request's callback.
+/* _cnet_RecvFromLbs_AnswerSendMail: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The answer to a sent mail: reports the result to the request's callback. Runs when that message from the server
+   arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2903,7 +3127,8 @@ void _cnet_RecvFromLbs_AnswerSendMail(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Reads a mail's three strings from the received packet.
+/* Reads a mail's three texts (the sender's id, the sender's name and the body) from the message that came. The game
+   calls it from _cnet_RecvFromLbs_NoticeMailMessage.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2912,7 +3137,8 @@ void __cnet_Recv_MailMessage(void) {
     GetRecvDataString(CNWP(0x30900), GetRecvDataString(CNWP(0x308EC), GetRecvDataString(CNWP(0x308E4), &recv_work)));
 }
 
-/* Gives the place of the user a search found: three ids and a byte.
+/* Gives the place of the user a search found: the numbers of their plaza, lobby and room, and a byte for the kind of
+   place. The game calls it from MemberSearch_TakeAnswer.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -2924,7 +3150,8 @@ void cnLBS_Get_SerchUserPlace(u16 *arg0, u16 *arg1, u16 *arg2, u8 *arg3) {
     *arg3 = CNW(u8, 0x30987);
 }
 
-/* Copies out the text that came with the user a search found.
+/* Copies out the text that came with the user a search found. The game calls it from MemberSearch_TakeAnswer,
+   UserSearch_TakeAnswer.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2933,7 +3160,9 @@ void cnLBS_Get_SerchUserPlaceMessage(char *d) {
     strcpy(d, CNWP(0x30988));
 }
 
-/* Reads a user search's answer: the place of the user and a text; the leading string is dropped.
+/* Reads a user search's answer: the place of the user and a text; the leading string is dropped, and one byte (just
+   before the kind of place) is read but given out by nothing here. The game calls it from
+   _cnet_RecvFromLbs_AnswerSearchUser.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -2946,7 +3175,9 @@ void __cnet_Recv_SearchUser(void) {
         GetRecvDataString(&name, recv_work)))))));
 }
 
-/* A message from the server's administrator: keeps its two strings and raises event 4.
+/* A message from the server's administrator: keeps its two texts (the sender's name and the body) and raises event 4,
+   on which the front end keeps it as a message waiting (capture_session_text_notice). Runs when that message from the
+   server arrives (the connection code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

@@ -17,6 +17,11 @@
                after dying
    File 2 has fewer steps in actions 1 to 3 and numbers them its own way (step_tables_f2.c).
 
+   Words used: animations are known by their number, written 0x... (in hexadecimal, counting in sixteens) as the game
+   stores them; the list above and each step's comment say what they show. Message 50 (0x32) tells the other players'
+   machines the dog's hidden step (the step of action 5 it waits in, plus one). Timers count frames at 30 a second; a
+   count written N / gFrameStep (the frame step, 2 in play) is N 60ths of a second.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -79,9 +84,9 @@ void Dog_RunMoveAction(Thing *t) {
     }
 }
 
-/* Action 1, step 2: the dog plays animation 0x12 once, then goes on to the step kept in act[3]. Dog_StartReactToTarget
-   sends a dog here first when it was in animation 0x11.
-   Runs every frame of the step.
+/* Action 1, step 2: the dog plays animation 0x12 once then goes on to the step it keeps to go to
+   next. Dog_StartReactToTarget sends a dog here first when it was in animation 0x11.
+   Runs every frame of the step; you see the dog play that move before it reacts to the one it has spotted.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -122,9 +127,9 @@ void Dog_ReactToTargetStep(Thing *t) {
     }
 }
 
-/* Action 1, step 6: the dog plays animation 0xD once, at the speed its enemy set gives, then goes on to the step kept
-   in act[3].
-   Runs every frame of the step.
+/* Action 1, step 6: the dog plays animation 0xD once, at the animation speed its row of the enemy speed table gives,
+   then goes on to the step it keeps to go to next.
+   Runs every frame of the step; you see the dog play that one move before it carries on.
    Name: worked out from what it does.
 
    How the games differ: File 2 plays animation 0xB.
@@ -147,7 +152,7 @@ void Dog_MoveStep6(Thing *t) {
 
 /* Action 1, step 8: with a target, the dog plays animation 0xB once, then chooses what to do next. Without a target it
    does nothing.
-   Runs every frame of the step.
+   Runs every frame of the step; you see the dog play that move, then come at you.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -169,7 +174,7 @@ void Dog_MoveStep8(Thing *t) {
 }
 
 /* Action 1, step 10: the dog stands and watches its target, its head turned to it (animation 2). Each time the
-   animation ends it counts down timer1 (1 to 3 rounds, set by Dog_StartStepTimers). When the count runs out, or the
+   animation ends it counts down its timer (1 to 3 rounds, set by Dog_StartStepTimers). When the count runs out, or the
    target is more than a quarter turn to the side, it chooses what to do next.
    Runs every frame of the step; you see the dog stand and stare at you.
    Name: worked out from what it does.
@@ -199,8 +204,8 @@ void Dog_WatchTargetStep(Thing *t) {
     Dog_UpdateHeadTrack(t, 1);
 }
 
-/* Action 1, step 11: the same as step 10 with animation 3. It counts a round each time the animation comes round to
-   its start again (answer 2 from Actor_AdvanceMotionTracks).
+/* Action 1, step 11: the same as step 10 with animation 3. It counts a round each time the animation loops back to
+   its start (the animation code answers 2 for that).
    Runs every frame of the step; you see the dog stand and stare at you.
    Name: worked out from what it does.
 
@@ -249,14 +254,15 @@ void Dog_EmptyMoveStep14(void) {
 
 /* Action 2, step 1: the dog lunges at its target to grab it.
 
-   What the player sees: the dog springs forward with a sound (bank sound 0x12). If it gets hold of the character it
-   goes on to bite them (action 2, step 2); if not, it recovers and chooses again. In: t, the dog. Out: nothing.
-   Without a target it does nothing.
+   What the player sees: the dog springs forward with a sound (sound 0x12 of its sound set). If it gets hold of the
+   character it goes on to bite them (action 2, step 2); if not, it recovers and chooses again. In: t, the dog. Out:
+   nothing. Without a target it does nothing.
 
    Pieces:
-     0  start the lunge (animation 0x16); its bite can hurt (contact bit 1 off) and its sound plays
-     1  the lunge. When the animation ends its bite stops hurting; if it grabbed a player or partner first
-        (grabAnswer 1) and takes them as its target, on to the bite (action 2, step 2)
+     0  start the lunge (animation 0x16); its bite can hurt (it is no longer kept from touching things) and its sound
+        plays
+     1  the lunge. When the animation ends its bite stops hurting; if it got hold of a player or partner first (its
+        grab answer is 1, "holding") and takes them as its target, on to the bite (action 2, step 2)
      2  start the recovery (animation 0x17)
      3  when that ends, choose the next action
    Name: worked out from what it does.
@@ -295,7 +301,8 @@ void Dog_LungeAndGrabStep(Thing *t) {
     }
 }
 
-/* Action 3, step 1: a hit throws the dog back. It turns to face away from its attacker and plays animation 0x1F once.
+/* Action 3, step 1: a hit throws the dog back. It turns to face its attacker (Enemy_GetBearingToPlayer gives the
+   direction from the dog to them) and plays animation 0x1F (thrown back) once.
    Then a dog on a slope (tilted) tumbles off the ledge (action 3, step 5); on level ground it goes down
    (Dog_StartDown).
    Runs every frame of the step; you see the dog knocked back by your shot.
@@ -326,8 +333,8 @@ void Dog_ThrowBackStep(Thing *t) {
     }
 }
 
-/* Action 3, step 2: the dog recoils from a hit (animation 0x20 once), then Dog_ChooseAfterHit decides: back to the
-   fight, or down.
+/* Action 3, step 2: the dog recoils from a hit (animation 0x20, its recoil, once), then Dog_ChooseAfterHit decides:
+   back to the fight, or down.
    Runs every frame of the step; you see the dog recoil from your shot.
    Name: worked out from what it does.
 
@@ -349,8 +356,8 @@ void Dog_RecoilStep(Thing *t) {
     }
 }
 
-/* Action 3, step 3: the dog falls over (animation 0x21 once). On a slope it then tumbles off the ledge (action 3, step
-   5); on level ground it goes down (Dog_StartDown).
+/* Action 3, step 3: the dog falls over (animation 0x21, its fall, once). On a slope it then tumbles off the ledge
+   (action 3, step 5); on level ground it goes down (Dog_StartDown).
    Runs every frame of the step; you see the dog fall over.
    Name: worked out from what it does.
 
@@ -382,7 +389,7 @@ void Dog_FallDownStep(Thing *t) {
    health. In: t, the dog. Out: nothing.
 
    Pieces:
-     0  start getting up; its set's revive timer is set to 0xFF (stopped), its knock-down count and its set's
+     0  start getting up; its set's wait timer is switched off (255, "off"), its knock-down count and its set's
         "down" mark are cleared
      1  when the animation ends: with the target more than about 30 degrees to the side, turn to it first (step 12,
         then step 10); else watch it (step 10)
@@ -416,8 +423,8 @@ void Dog_GetUpStep(Thing *t) {
     }
 }
 
-/* Action 4, step 3: the dog goes down (animation 0x29 once). Nothing can hit it meanwhile. Then it lies there or,
-   dead, fades away (Dog_StartDown).
+/* Action 4, step 3: the dog goes down (animation 0x29, dropping to the ground, once). Nothing can hit it meanwhile.
+   Then it lies there or, dead, fades away (Dog_StartDown).
    Runs every frame of the step; you see the dog drop to the ground.
    Name: worked out from what it does.
 
@@ -438,7 +445,7 @@ void Dog_DownStep3(Thing *t) {
     }
 }
 
-/* Action 4, step 4: the same as step 3 with animation 0x2A.
+/* Action 4, step 4: the same as step 3 with animation 0x2A, another drop to the ground.
    Runs every frame of the step; you see the dog drop to the ground.
    Name: worked out from what it does.
 
@@ -465,10 +472,13 @@ void Dog_DownStep4(Thing *t) {
    dog. Out: nothing.
 
    Pieces:
-     0  start a one-second count (kept in timer0 and timer1); its health is 0
+     0  start a one-second count (60 / frame step frames, 30 at the normal 30 a second, kept in two timers); its
+        health is 0
      1  each frame its colour and see-through level drop with the count. At the end it goes hidden (action 5, step 5,
         where it waits to come back); its hidden step is kept as 6 (step 5 plus 1) for the set and the other players
-        are told (message 0x32)
+        are told (message 50)
+   Every frame the animation is held still on its frame (a speed of 0).
+   Runs every frame of the step.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -500,11 +510,11 @@ void Dog_FadeAwayStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: the animation is held still on its frame */
 }
 
 /* Starts action 1 with a calm step: idling (step 0) 7 times in 10, else roaming (step 1). A dog that was roaming and
-   goes to idle starts at piece 5, which plays animation 0x10 first.
+   goes to idle starts at the idle step's piece 5, which plays animation 0x10 first.
    Called when the dog calms down.
    Name: worked out from what it does.
 
@@ -534,8 +544,8 @@ void Dog_PickIdleStep(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Starts action 1, step 3: the dog reacts to the target it has just found. From animation 0x11 it plays step 2 first,
-   which then goes on to step 3.
+/* Starts action 1, step 3: the dog reacts to the target it has just found. From animation 0x11 it plays step 2
+   first, which then goes on to step 3.
    Called the moment the dog spots a target.
    Name: worked out from what it does.
 
@@ -581,9 +591,9 @@ void Dog_ChooseAfterHit(Thing *t) {
     }
 }
 
-/* Picks the variant (act[3]) of a step that has one: idling (action 1, step 0) picks one of two idle animations at
-   random; circling (step 9) and step 13 pick the side the target is on (1 when its angle is below 0, else 0); a flinch
-   (action 3, step 0) picks one of three at random.
+/* Picks the variant (which version of the step; kept with the step) of a step that has one: idling (action 1, step 0)
+   picks one of two idle animations at random; circling (step 9) and step 13 pick the side the target is on (1 when its
+   angle is below 0, else 0); a flinch (action 3, step 0) picks one of three at random.
    Called each time the dog starts a step.
    Name: worked out from what it does.
 
@@ -625,10 +635,10 @@ void Dog_PickStepVariant(Thing *t) {
    the difficulty; a dead dog lies with no end (-1).
    Name: worked out from what it does.
 
-   How the games differ: the step numbers differ. File 1: roam, approach and circle (steps 1, 7, 9) 2 to 5 seconds;
-   turn to the target (12) the same, and timer0 takes timer3; chase and rush (4, 5) 2 to 10 seconds; idle and watch (0,
-   10, 11) 1 to 3 rounds. File 2: idle and wait (0, 6) 1 or 2 rounds; roam (1) 2 to 5 seconds; steps 3 and 4 2 to 10
-   seconds.
+   How the games differ: the step numbers differ. File 1: roam, approach and circle (steps 1, 7, 9) 2 to 5 seconds; turn
+   to the target (12) the same, and its second timer takes the value of its fourth; chase and rush (4, 5) 2 to 10
+   seconds; idle and watch (0, 10, 11) 1 to 3 rounds. File 2: idle and wait (0, 6) 1 or 2 rounds; roam (1) 2 to 5
+   seconds; steps 3 and 4 2 to 10 seconds.
 
    Games: Both games.
    Versions: Japanese. */
@@ -689,9 +699,10 @@ void Dog_StartStepTimers(Thing *t) {
 #endif
 }
 
-/* Starts a jump or a fall: keeps the dog's upward speed and the pull down (one unit a frame, times the frame step) and
-   sets timer1 to the frames it takes to come down the given height. Never fewer than 1 frame.
-   Called when the dog leaps, is knocked into the air or drops in. Heights are game units; the pull is per game frame.
+/* Starts a jump or a fall: keeps the dog's upward speed and the pull down (one game unit a frame, times the frame
+   step: 2 a frame in play) and sets its timer to the time it takes to come down the given height, counted in 60ths of
+   a second (the frames it takes, times the frame step). Never less than 1.
+   Called when the dog leaps, is knocked into the air or drops in. Heights are game units.
    Name: worked out from what it does.
 
    Games: Both games.

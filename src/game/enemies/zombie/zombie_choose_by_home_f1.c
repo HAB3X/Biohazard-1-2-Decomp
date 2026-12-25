@@ -3,7 +3,9 @@
    the zombie is from home. It is a NON_MATCHING draft.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -16,9 +18,8 @@
 #include "enums/act_zombie.h"
 #ifdef NON_MATCHING
 
-/* Chooses the first state of an actor that walks inside a home circle (centre and radius from the room's home table):
-   state 0x14 when it starts outside the circle, state 0 when inside. Same length; the order of the integer-to-float
-   conversions and subtractions differs (FLOAT-ORDER, 8 words differ). */
+/* Not rebuilt exactly yet: the length is right, but 8 machine words come out in another order (the sums that turn
+   whole numbers into decimals). */
 typedef struct {
     u8 pad0[0xBA0];
     u8 unkBA0; /* 0xBA0 */
@@ -26,7 +27,8 @@ typedef struct {
     u8 home;   /* 0xBA7 */
 } HomeView;
 
-/* Returns its argument unchanged; keeps the compiler from folding the value away.
+/* Hands back the number it is given. Zombie_ChooseStepByHomeDistance passes the home circle's numbers through it.
+   Code note: written as the original seems to do; the rebuilt program still differs (see the note above).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -34,8 +36,10 @@ static inline f32 Identity_F32(f32 x) {
     return x;
 }
 
-/* Picks its next step by how far it is from home: idling when it is within its circle, going back home when it is
-   outside it.
+/* Picks its next step by how far it is from home (its home circle, D_006E5380, by its variant: a centre and a
+   radius): idling (action 1, step 0) when it is within its circle, going back home (step 20, 0x14, Zombie_ReturnHome)
+   when it is outside it. The step is kept in unkBA0 (nextStep, the step its wait leads to).
+   Runs when a kind 7 zombie's move ends (row 7 of gZombieChoosersAfterMove, which Enemy_SaveOldActionAndEnd runs).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

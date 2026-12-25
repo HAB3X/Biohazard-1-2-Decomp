@@ -9,8 +9,9 @@
 #include "capcom/arena.h"
 #include "capcom/libkernl_2.h"
 
-/* SlashToBackslash: changes every "/" in a file's path into "\", the form the console's disc code wants. In: path,
-   the text, changed in place. Out: always 0.
+/* SlashToBackslash: changes every "/" in a file's path into "\", the form the console's disc-reading code wants. The
+   web-page code uses it when a page's address points at a file on the game disc rather than the internet (cp_http.c):
+   the file is then read from the disc. In: path, the text, changed in place. Out: always 0.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -27,8 +28,8 @@ s32 SlashToBackslash(char *path) {
 }
 
 /* InetDbgPrint: does nothing. It was the network code's log for the developers, emptied for the finished game; the
-   calls to it are still there. In: three numbers (the calls seen pass 1, 26, 1 or 1, 27, 1 or 1, 7, 0; their use is
-   not known), then a text pattern and its values.
+   calls to it are still there. In: three numbers (the calls seen pass 1, 26, 1 or 1, 27, 1 or 1, 7, 0; their use is not
+   known), then the message's text with places for numbers, and the numbers.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

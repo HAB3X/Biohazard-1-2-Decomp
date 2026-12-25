@@ -33,7 +33,13 @@
      7    item request answers, the host's time, players' places, flags, and rooms entered or left.
      8    room marks (a sender with bit 0x80) or enemy news (Enemy_ApplyMessage).
      9    an NPC's news (apply_auxiliary_actor_descriptor).
-   Several kinds are skipped when they come from this console's own player (from == gGame.playerNo).
+   Several kinds are skipped when they come from this console's own player (from == gGame.playerNo, our number).
+   A channel is one of the nine numbered lines the consoles' messages travel on.
+   The notes it writes, by their place in gGame where they have no name yet: unk62 a count of players still in (one
+   less as each leaves); unkB6 one mark per player (seen in set-up step 3, or gone from the game); unkBF the count of
+   characters in the game; unkB7, unkBB and unkC5 marks that a set-up message came. While gGame.unkA6 is set (what
+   sets it is not known yet), scenario flags and enemy and NPC news are ignored. D_00825D28 holds one "still in the
+   game" mark per player, D_00825CF5 is 1 on the host and D_00825CF8 is the session's time count.
    Name: worked out from what it does.
 
    How the games differ: in set-up, File 1's kind 5 sets the difficulty; File 2 has no difficulty message and treats
@@ -93,7 +99,7 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
                 gPeerCharacters[m[4]][2] = m[7];
                 break;
             case 2:
-                /* Kind 2: gGame.unk62 (what it counts is not known yet). */
+                /* Kind 2: the count of players taking part (gGame.unk62; kind 4 counts it down as players leave). */
                 gGame.unk62 = m[4];
                 break;
             case 3:
@@ -150,8 +156,9 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
 #endif
                 break;
             case 4:
-                /* Kind 4: marks player m[4]'s bit in gGame.unkB6 once and counts down the characters in the game
-                   (unkBF); clears their byte in D_00825D28 and counts down unk62. */
+                /* Kind 4: player m[4] has gone from the game: mark their bit in gGame.unkB6 once and count down the
+                   characters in the game (unkBF); clear their "still in" mark (D_00825D28) and count down the players
+                   taking part (unk62). */
                 slot = m[4];
                 bit = 1 << slot;
                 if (!(gGame.unkB6 & bit)) {
@@ -240,9 +247,11 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
     }
 }
 
-/* Copies the data in control message m (at most 0x20 bytes) into a passed-on message and, when flag is 0, hands it to
-   sync_host_sub, which answers item and time requests and the like, for player m->player. Runs for control channels 1
-   to 4 and 7.
+/* Copies the data in control message m (a request from another console for the host: an item, the time, a place, a flag
+   or a room change; at most 32 bytes) into a message in sync_host_sub's form and, when flag is 0, hands it to
+   sync_host_sub, which answers it for the player who sent it (counted from 0 there, from 1 in m). Runs for control
+   channels 1 to 4 and 7 (dispatch_received_control_channel), each frame of an online game; the player sees the answers,
+   such as an item they asked for being theirs.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -271,9 +280,10 @@ void set_other_data(ControlMsg *m, int flag) {
 }
 
 /* Acts on one control message d that came in on channel id during an online game: channels 1 to 4 and 7 carry a request
-   for the host (an item, the time, a place, a flag or a room change), handed to set_other_data. Channels 0, 5, 6 and 8
-   do nothing here. You see nothing directly; it keeps the consoles in step. Runs for every control message that arrives
-   (process_received_messages).
+   for the host (an item, the time, a place, a flag or a room change), handed to set_other_data. A control message is
+   one about the session itself rather than a character's moves; a channel is one of the nine numbered lines the
+   messages travel on. Channels 0, 5, 6 and 8 do nothing here. You see nothing directly; it keeps the consoles in step.
+   Runs for every control message that arrives (process_received_messages).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. File 1's European disc has no online play. */

@@ -18,6 +18,8 @@ extern int _cmd_init_check;
 extern int sif0_handleid;
 
 /* Shuts down the message link from the second processor. Runs when the game hands the console to another program.
+   sceSifExitRpc calls it, and so does the network settings' restart code (yn_scecom_reboot).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifExitCmd

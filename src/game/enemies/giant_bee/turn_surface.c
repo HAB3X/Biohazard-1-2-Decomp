@@ -6,15 +6,17 @@
 
 #include "giant_bee.h"
 
-/* Action 1, step 7: the bee moves onto another surface round a corner, or between the floor, a wall and the ceiling.
-   It plays a corner motion with its own movement switched off, then goes back to the step and motion it had before
-   (kept in act[3] and savedMotion), lined up with the new surface, and tells the other players.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
-   Pieces (the first piece is set by whoever starts the step):
+/* Action 1, step 7: the bee moves onto another surface round a corner, or between the floor, a wall and the ceiling. It
+   plays a corner motion (9, or 0xA for an outside corner) that carries it round; on the first and last frame its
+   animation does not move it. Then it goes back to the step it was in (kept in act[3]) at that step's piece 1, with the
+   motion it had (savedMotion), lined up with the new surface, and tells the other players' machines.
+   When the game runs it: every frame of the step; you see it crawl round the corner. In: t, the bee. Out: nothing.
+   Pieces (the first piece is set by whoever starts the step, start_surface_turn):
      0 a corner on the same kind of surface (motion 9), then 4;  1 an outside corner (motion 0xA), then 4;
-     2 from the floor onto a wall or back (motion 9), then 5;    3 from a wall onto the ceiling or back (motion 9),
-     then 6. Pieces 4, 5 and 6 wait for the motion's end; 5 and 6 also change where it holds on (posture).
+     2 from the floor onto a wall or back (motion 9), then 5;    3 from a wall onto the ceiling or back (motion 9), then
+       6.
+     Pieces 4, 5 and 6 wait for the motion's end; 5 and 6 also change where it holds on (posture).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -99,7 +101,7 @@ void GiantBee_ChangeSurfaceStep(Thing *t) {
         }
         break;
     }
-    /* Every frame: the matrix's place column follows its position. */
+    /* Every frame: its drawing matrix's place (the last column of the grid) follows its position. */
     t->mtx[12] = t->pos[0];
     t->mtx[13] = t->pos[1];
     t->mtx[14] = t->pos[2];

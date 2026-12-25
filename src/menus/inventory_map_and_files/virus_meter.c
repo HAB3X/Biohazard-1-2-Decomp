@@ -20,14 +20,16 @@
 #include "menus_inventory_map_and_files_decls.h"
 #include "src/engine/memory_cards/save_work.h"
 
-/* show_virus_meter: makes the virus meter pop up on screen for five seconds (0x12C, 300 frames).
+/* Makes the virus meter pop up on screen for ten seconds (0x12C, 300 frames at 30 a second).
 
    What the player sees: the meter showing how far the infection has gone, with a warning sound the first time (sound
-   9; not played when the character's status has the mark worth 8 set). If the meter is already up, its five seconds
-   start again. It does not appear when the option byte unk10[2] is on, when the game has the meter switched off
-   (gGame.unkBD), or while the in-game menu is open. When the game runs it: from update_virus_meter
-   (files_and_map.c), when the percentage reaches a mark.
+   9; not played when the character's status mark 8 is on, not named yet). If the meter is already up, its ten
+   seconds start again. It does not appear when one of the options (byte 0x12, not named yet) is on, when the game has
+   the meter switched off (gGame.unkBD), or while the in-game menu is open. When the game runs it: from
+   update_virus_meter (files_and_map.c), when the percentage reaches a mark, and when the player is hit
+   (Char_TakePendingHit, Net_ReportHit).
    The game's notes: unkB0 is 1 while the meter is up, unkB1 is set when it first shows, unkB2 is the frames left.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -37,7 +39,7 @@ void show_virus_meter(void) {
     if (gOptions.unk10[2] == 0 && g->unkBD == 0 && gOpenMenuPage[0] == 0) {
         /* Load the texts the meter shows. */
         load_item_message_files(0);
-        /* Already up: start its five seconds again. Otherwise show it, with the warning sound. */
+        /* Already up: start its ten seconds again. Otherwise show it, with the warning sound. */
         if (g->unkB0 != 0) {
             g->unkB2 = 0x12C;
         } else {

@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_r8a.c */
-/* netdnas: the constructor of the ASN.1 flush stream, from the RSA RCOM library (the body is the library's own).
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: setting up an input source for unpacking, from RSA's scrambling library (the code is the library's own, as
+   open-bn has it). Unpacking reads packed values (each a kind number, a length and its bytes) back; an input source
+   hands the bytes over a piece at a time, so a message need not be in memory all at once. The words these comments use
+   are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define ASN_FlushStreamConstructor func_0071B818
@@ -20,7 +22,10 @@ void *T_memset_ret(void *s, int c, unsigned int n) __asm__("T_memset");
 extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
 #define T_memset T_memset_ret
 
-/* Sets up an input that reads from a given source, with no memory taken yet.
+/* Sets up an input record that reads from the given source: notes the source, clears its holding memory (none taken
+   yet) and gives it the routines of this kind of input.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 ASN_FlushStreamConstructor

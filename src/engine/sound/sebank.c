@@ -4,7 +4,9 @@
    archive) holding a set of sounds: a header, the recorded sound data (waves) and a table saying how to play each
    sound. The sound driver (sdr.c, the code that talks to the PlayStation 2's sound chip) keeps a bank in a numbered
    slot; the game then plays sound `id` of bank `bank`. Which bank holds what: bank 0 the menu sounds, banks 1 and 2
-   the game's own effects, 3 the footsteps, 4 + player each player's own sounds, 12 the voices, 13 the enemies'.
+   the game's own effects (2 the scenario's), 3 the footsteps, 4 + player each player's voice, 8 + player each
+   player's weapon sounds (players 0 to 3), 12 the room's enemies (on a menu screen, that screen's own sounds), 13 the
+   NPCs (people who are not players: the bank s01_npc00).
 
    In the order of the file:
      - loading: enqueue_sound_bank_load puts a bank's name in a queue of eight; the queue's service function, once a
@@ -16,7 +18,7 @@
      - room sounds (a looping sound at a place, or following a character), footsteps and hits, and the scenario's own
        sound numbers (remap_sound_event_by_scenario);
      - the sounds of a room's enemies are put together into one bank: combine_sound_payloads, merge_sound_bank_metadata
-       (a draft that does not match yet) and stage_enemy_sound_bank_data; enemysnd.c picks the files.
+       and stage_enemy_sound_bank_data; enemysnd.c picks the files.
    Games: Both games.
    Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
@@ -113,8 +115,11 @@ s32 combine_sound_payloads(u8 *data, u8 *work, u32 slot);
 
 void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 se);
 
-/* Looks a file name up in a partition's name table (stored XORed with 0xFF). Leading ROM\, RDT\ or EDIT\ is dropped
-   and \ / . - become _.
+/* Finds a file's place in a disc partition's list of names. The name is made capitals first. Where ROM\, RDT\ or
+   EDIT\ (or the same with /) turns up anywhere in it, that folder and everything before it is dropped. Then \ / . and -
+   all become _. The list keeps its names scrambled (each letter's bits flipped), so each is unscrambled before the
+   compare. Out: the name's place in the list (0 is the first), or -1 when it is not there. The game uses it to find
+   a sound, movie or room file on the disc.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -190,7 +195,9 @@ s32 find_archive_name_in_table(char **table, s32 n, const char *name) {
     return -1;
 }
 
-/* Returns the index of a sound archive member in the game's name table, or a negative number when it is not listed.
+/* Answers a sound or movie file's place in the disc's list of sound names, or -1 when it is not listed. The movie and
+   scene-music code calls it before playing one.
+   How the games differ: File 1's list has 420 names; File 2 uses its own list of 1,853 (0x73D) names.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -202,7 +209,8 @@ s32 lookup_sound_archive_name(const char *name) {
 #endif
 }
 
-/* Looks a sound archive member name up in partition 3's table of 420 names.
+/* Answers a sound bank file's place in disc partition 3's list of 420 names, or -1 when it is not there. Runs when a
+   sound bank loads (SoundBank_ServiceQueue, read_snd_file_and_install_bank).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -210,7 +218,10 @@ s32 find_sound_archive_member(const char *name) {
     return find_archive_name_in_table(gSoundPartitionNames, 420, name);
 }
 
-/* Queues loading sound bank name into slot (-1 if it can't now).
+/* Adds a request to the queue of banks to load: load the sound bank file `name` into the driver's numbered place
+   `slot`. Only the name's first 15 letters are kept. The queue's service function loads it over the next frames.
+   Runs when a character's weapon sounds are needed. Out: 0 queued; -1 not now (no name given, a movie is using the
+   graphics memory, or the queue already holds 8 requests).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -246,7 +257,7 @@ s32 enqueue_sound_bank_load(char *name, s32 slot) {
 }
 
 /* Takes the next request off the bank queue (eight places, used round and round). Out: its place, or -1 when the
-   queue is empty (the queue is then marked idle).
+   queue is empty (the queue is then marked idle). The queue's service functions call it each time a load ends.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -266,9 +277,10 @@ s32 pop_sound_bank_queue_slot(SoundBankQueue *q) {
 }
 
 // src: PAL-SERVER 0x001A5440 GUESS (confidence: medium)
-/* Clears sound port `slot`: it only calls SdrPortClr. The name is the PAL server's guess (a command ring is not
-   visible here); the new name is in review-46-names-for-lead.tsv. match: the old-style (K&R) parameter list is what
-   the original compiled from; a prototype form gives other code.
+/* Empties the driver's numbered place `slot` (its "port") before a new bank goes in: it only calls SdrPortClr. Runs
+   just before a bank loads into that place. The name ("push a byte on a command ring") does not fit what it does; a
+   better one waits for the lead.
+   Code note: the parameter is written the old way, outside the brackets; the normal way builds different code.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
@@ -277,7 +289,9 @@ void cmdring_push_byte(slot) u8 slot;
     SdrPortClr(slot);
 }
 
-/* Send a loaded .snd file to the driver as bank `slot`; keeps its sound table for the game.
+/* Sends a loaded .snd file to the sound driver as bank `slot`, and keeps the bank's table of sounds for the game to
+   play from. Runs as each bank finishes loading. Only places 0 to 13 exist; 14 and up answer -1. Out: the table's
+   entry count plus one (its 16-byte header counts as one), or below 0 when the driver's queue is full.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -294,6 +308,7 @@ s32 queue_sound_bank_transfers(u8 *snd, u32 slot) {
     if (slot >= 14) {
         return -1;
     }
+    /* The file's header says where its table of sounds is and how big (16-byte header, then 16 bytes a sound). */
     base = (s8 *)snd;
     h = (SndHead *)snd;
     src = (s8 *)(base + h->tblOff + 0x10);
@@ -302,6 +317,8 @@ s32 queue_sound_bank_transfers(u8 *snd, u32 slot) {
     memset(tbl, 0, sizeof(gBankSoundTable[0]));
     n = (u32)h->tblSize >> 4;
     i = 0;
+    /* Copy each sound's settings (at most 128) into the game's table; SeInfo in engine_sound_types.h says what each
+       field is. */
     while (i < 128 && (u32)i < (u32)(h->tblSize - 0x10) >> 4) {
         i++;
         dst->b0 = src[0];
@@ -316,18 +333,24 @@ s32 queue_sound_bank_transfers(u8 *snd, u32 slot) {
         src += 0x10;
         dst++;
     }
+    /* Ask the driver to copy the file's three parts across; if it cannot, mark the whole table unusable (all 0xFF). */
     r = SdrDmaLoadReq(slot, (u32)(base + h->off0), h->n0, (u32)(base + h->off1), h->n1, (u32)(base + h->off2), h->n2);
     if (r < 0) {
         memset(tbl, 0xFF, sizeof(gBankSoundTable[0]));
         return r;
     }
+    /* Write the file out of the processor's fast copy (its cache) into main memory, so the copy sends the real bytes,
+       then send the request. */
     FlushCache(0);
     SdrSendReq(1);
     return n;
 }
 
 /* Once a frame, works on the bank queue: reads the next queued bank's file and sends it to the sound driver, a step
-   at a time, so loading a bank never stops the game. File 2's is SoundBank_ServiceQueueF2.
+   at a time, so loading a bank never stops the game. Runs every frame from service_sound_bank_queue. File 2's is
+   SoundBank_ServiceQueueF2.
+   Steps: 0 nothing queued; 1 take the next request and start reading its file; 2 wait for the read, then send it to
+   the driver; 3 wait for the send; 4 wait for the driver to take it in; 5 mark the bank loaded, back to step 1.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -341,14 +364,17 @@ void SoundBank_ServiceQueue(void) {
     case 0:
         break;
     case 1:
+        /* Step 1: take the next request; none left stops here. */
         q->cur = pop_sound_bank_queue_slot(q);
         if (q->cur < 0) {
             return;
         }
+        /* The same bank is already in that place: nothing to load. */
         slot = q->slot[q->cur];
         if (slot < 15 && q->loaded[slot] != NULL && strcmp(q->name[q->cur], q->loaded[slot]) == 0) {
             return;
         }
+        /* Empty the place, find "<name>.snd" on the disc and start reading it without waiting. */
         cmdring_push_byte(slot);
         sprintf(path, gSndFileNameFmt, q->name[q->cur]);
         fid = find_sound_archive_member(path);
@@ -365,6 +391,8 @@ void SoundBank_ServiceQueue(void) {
         q->slotUsed[slot] = 1;
         return;
     case 2:
+        /* Step 2: wait until the read ends (CRI's file state 3), then send the bank; on failure free the place and go
+           back to step 1. */
         if (ADXF_GetStat(q->adxf) != 3) {
             return;
         }
@@ -381,17 +409,24 @@ void SoundBank_ServiceQueue(void) {
             q->loaded[slot] = q->name[q->cur];
         }
         q->state++;
+        /* Runs on into step 3. */
     case 3:
+        /* Step 3: wait while the send is still going. */
         if (SdrChkSendReq(1) > 0) {
             return;
         }
         q->state++;
+        /* Runs on into step 4. */
     case 4:
+        /* Step 4: wait while the driver is still taking the bank in (it answers question 0x8000000C with more than 0
+           while busy). */
         if (SdrGetState(0x8000000C, 1) > 0) {
             return;
         }
         q->state++;
+        /* Runs on into step 5. */
     case 5:
+        /* Step 5: the bank is ready to play; look at the queue again next frame. */
         q->slotState[q->slot[q->cur]] = 2;
         q->state = 1;
         break;
@@ -399,15 +434,14 @@ void SoundBank_ServiceQueue(void) {
 }
 
 #ifdef VERSION_F2
-/* Once a frame, works on the bank queue: reads the next queued bank's file and sends it to the sound driver. As File
-   1's SoundBank_ServiceQueue, but the file is looked up among the room part names in partition 0xB, and each slot
-   keeps a copy of its bank's name.
-
-   match: it returns nothing, but func_001AC9C0 passes on "its result", so it is declared with one.
-
+/* Once a frame, works on the bank queue: reads the next queued bank's file and sends it to the sound driver. Runs
+   every frame from func_001AC9C0. The same six steps as File 1's SoundBank_ServiceQueue, with two differences: the
+   file ("../data/rom/sound/ps2/snd/<name>.snd") is looked up among the room part names in partition 11 (0xB), and
+   each place keeps its own copy of its bank's name.
+   Name: worked out from what it does (File 2's copy of SoundBank_ServiceQueue).
+   Code note: it gives back no answer, but its one caller passes on "its answer", so it is written as giving one.
    Games: File 2 only.
    Versions: Japanese. */
-/* match: it returns nothing, but func_001AC9C0 passes on "its result", so it is declared with one. */
 s32 SoundBank_ServiceQueueF2(void) {
     SoundBankQueue *q = &gSoundBankQueue;
     char path[256];
@@ -418,15 +452,18 @@ s32 SoundBank_ServiceQueueF2(void) {
     case 0:
         break;
     case 1:
+        /* Step 1: take the next request; none left stops here. */
         q->cur = pop_sound_bank_queue_slot(q);
         if (q->cur < 0) {
             return;
         }
+        /* The same bank is already in that place: nothing to load. */
         slot = q->slot[q->cur];
         if (slot < 15 && q->loaded[slot] != NULL && strcmp(q->name[q->cur], q->loaded[slot]) == 0) {
             memcpy(q->loaded[slot], q->name[q->cur], sizeof(q->loaded[0]));
             return;
         }
+        /* Empty the place, build the file's path (D_0023DB30 is the pattern), find it and start reading it. */
         cmdring_push_byte(slot);
         sprintf(path, D_0023DB30, q->name[q->cur]);
         fid = lookup_room_part_name(path);
@@ -443,6 +480,8 @@ s32 SoundBank_ServiceQueueF2(void) {
         q->slotUsed[slot] = 1;
         return;
     case 2:
+        /* Step 2: wait until the read ends (CRI's file state 3), then send the bank; on failure free the place and go
+           back to step 1. */
         if (ADXF_GetStat(q->adxf) != 3) {
             return;
         }
@@ -459,16 +498,21 @@ s32 SoundBank_ServiceQueueF2(void) {
             memcpy(q->loaded[slot], q->name[q->cur], sizeof(q->loaded[0]));
         }
         q->state++;
+        /* Runs on into step 3. */
     case 3:
+        /* Step 3: wait while the send is still going. */
         if (SdrChkSendReq(1) > 0) {
             return;
         }
         q->state++;
+        /* Runs on into step 4. */
     case 4:
+        /* Step 4: wait while the driver is still taking the bank in (more than 0 to question 0x8000000C). */
         if (SdrGetState(0x8000000C, 1) > 0) {
             return;
         }
         q->state++;
+        /* Runs on into step 5: the bank is ready to play. */
     case 5:
         q->slotState[q->slot[q->cur]] = 2;
         q->state = 1;
@@ -477,8 +521,10 @@ s32 SoundBank_ServiceQueueF2(void) {
 }
 #endif
 
-/* Takes the ADXM lock on the first call and counts each nested call. The mc code compiled from the Street Fighter
-   III decomp calls it as ADXM_Lock.
+/* While a movie plays, takes CRI's sound library lock (ADXM_Lock: while held, CRI's code that streams the movie and
+   its sound waits), so a disc read or a sound bank load is not broken into. Calls inside calls are counted; only the
+   first takes the lock. Does nothing when no movie plays. Runs around disc reads, memory card work and bank loads.
+   The memory card code (taken from the Street Fighter III decomp) calls it by the name ADXM_Lock.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -493,8 +539,9 @@ void adxm_lock_counted(void) {
     }
 }
 
-/* Counts one nested lock down and releases the ADXM lock on the last one. The Street Fighter III decomp's mc code
-   calls it as ADXM_Unlock.
+/* Undoes adxm_lock_counted: counts one call down and lets go of CRI's sound library lock on the last one (the count
+   never goes below 0). Does nothing when no movie plays. The memory card code (taken from the Street Fighter III
+   decomp) calls it by the name ADXM_Unlock.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -512,7 +559,8 @@ void adxm_unlock_counted(void) {
     }
 }
 
-/* Sends a loaded bank to the sound driver as slot `slot` and waits until the driver has it.
+/* Sends a loaded bank to the sound driver as place `slot` and waits until the driver has it; the game stops for that
+   time. Runs when a bank must be ready at once (read_snd_file_and_install_bank). Out: as queue_sound_bank_transfers.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -520,10 +568,13 @@ void adxm_unlock_counted(void) {
 s32 install_sound_bank_and_wait(u8 *snd, u32 slot) {
     s32 r;
 
+    /* Ask the driver its load state once (question 0x8000000C), then send the bank. */
     SdrGetState(0x8000000C, 1);
     if ((r = queue_sound_bank_transfers(snd, slot)) < 0) {
         return r;
     }
+    /* Holding the movie lock, wait one TV picture (a 60th of a second) at a time until the send ends and the driver
+       has taken the bank in. */
     adxm_lock_counted();
     while (SdrChkSendReq(1) > 0) {
         sceGsSyncV(0);
@@ -535,10 +586,10 @@ s32 install_sound_bank_and_wait(u8 *snd, u32 slot) {
     return r;
 }
 
-/* Load a .snd file into bank `slot` now. */
 #ifdef VERSION_F2
 
-/* Reads a bank's .snd file into the load buffer and installs it in the given sound slot.
+/* Reads a bank's .snd file into the work memory and installs it in the given place now, waiting for both. Runs when
+   a room, scenario, character's voice or weapon needs its bank at once.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -546,6 +597,7 @@ void read_snd_file_and_install_bank(const char *name, u32 slot) {
     char path[128];
     u8 *buf;
 
+    /* The path is the sound folder (D_002479E0), the name, then the file ending (D_002479F8). */
     strcpy(path, D_002479E0);
     strcat(path, name);
     strcat(path, D_002479F8);
@@ -555,7 +607,8 @@ void read_snd_file_and_install_bank(const char *name, u32 slot) {
     }
 }
 #else
-/* Reads a bank's .snd file into the load buffer and installs it in the given sound slot.
+/* Reads a bank's .snd file into the work memory and installs it in the given place now, waiting for both. Runs when
+   a room, scenario, character's voice or weapon needs its bank at once.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -576,6 +629,7 @@ void read_snd_file_and_install_bank(const char *name, u32 slot) {
     if (adxf == NULL) {
         return;
     }
+    /* Start the read, then wait here until it ends (CRI's file state 3). */
     ADXF_ReadNw(adxf, ADXF_GetFsizeSct(adxf), buf);
     while (ADXF_GetStat(adxf) != 3) {
     }
@@ -584,7 +638,8 @@ void read_snd_file_and_install_bank(const char *name, u32 slot) {
 }
 #endif
 
-/* Installs the common sound bank, in slot 0.
+/* Installs the bank "common" (the menu sounds) in place 0. Runs at power-on (init_boot_task) and when the menus
+   start again (reset_front_end_graphics).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -592,7 +647,9 @@ void load_common_sound_bank(void) {
     read_snd_file_and_install_bank(gCommonBankName, 0);
 }
 
-/* Sets the reverb mode, depth, delay and feedback of one sound core.
+/* Sets the echo (reverb) of one of the sound chip's cores: its kind, depth (how loud the echo is), delay and feedback
+   (how long it rings on), in the driver's own units (SdrSetRev). Runs when a menu screen, the lobby or a room sets
+   its echo.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -601,7 +658,9 @@ s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback) {
     return SdrSetRev(core, mode, depth, delay, feedback);
 }
 
-/* The sound bank and reverb of a front-end screen.
+/* Loads a menu screen's own sounds into place 12 and sets the echo (reverb kind 4 on core 1) for it. screen: 0 the
+   start screens ("start", echo depth 0x2000), 1 the download screen ("download"), 2 the results ("result"), 3 the
+   shop ("shop"); the last three get the deeper echo 0x2500 (driver units). Runs as each of those screens opens.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -631,7 +690,8 @@ void load_front_end_sound_bank(s32 screen) {
     flSndSetRev(1, 4, depth, 0, 0);
 }
 
-/* Loads front-end sound bank 0.
+/* Loads the start screens' sounds (bank "start"). Runs when the title screen, character select or the HDD install
+   screen opens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -639,8 +699,11 @@ void load_start_sound_bank(void) {
     load_front_end_sound_bank(0);
 }
 
-/* Plays sound `id` of sound effect bank `bank`, then the sounds chained after it. vol (scaled from the table's, -1:
-   as is) and pan (-1: the table's) apply to all of them; pitch and volume get the table's random spread.
+/* Plays sound `id` of sound effect bank `bank`, then each sound chained after it in the bank's table. Every sound
+   the game plays comes through here. In: vol, 0 to 128 as a share of the table's volume (-1: the table's as it is);
+   pan, used only for sounds whose table gives none (0xFF); flag, passed on to the driver. Each sound's pitch and
+   volume get the table's random spread, so a sound repeated does not sound the same. Out: -1 when the bank was
+   queued and is still loading, else 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -652,6 +715,8 @@ s32 play_bank_sound(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2,
     s32 v;
     u8 *st;
 
+    /* A bank queued for loading plays only once it has loaded (state 2); else answer -1. The code goes on at
+       "start" below. */
     st = (u8 *)&gSoundBankQueue;
     if (gSoundBankSlotUsed[bank] == 0) {
         goto start;
@@ -661,17 +726,22 @@ s32 play_bank_sound(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2,
     }
     return -1;
 loop:
+    /* One sound of the chain (a bank has 128, 0 to 127). */
     if ((u32)id < 0x80) {
         if (e->b0 == 0) {
+            /* A sound to play: the table's pan, unless it has none. */
             if (e->b5 != 0xFF || pan == -1) {
                 pan = e->b5;
             }
+            /* Pitch: the table's, from the middle (0x2000), moved up or down at random by up to its spread (in steps
+               of 32), and kept within the driver's range 0 to 0x3FFF. */
             if (e->b7 != 0) {
                 sign = (random_number(1) & 1) ? 1 : -1;
                 pitch = ((u16)e->h2 + 0x2000 + (random_number(1) % e->b7) * sign * 32) & 0x3FFF;
             } else {
                 pitch = ((u16)e->h2 + 0x2000) & 0x3FFF;
             }
+            /* Volume: the table's, moved at random by up to its spread, kept within 0 to 127. */
             sign = (random_number(1) & 1) ? 1 : -1;
             if (e->b6 != 0) {
                 v = e->b4 + (random_number(1) % e->b6) * sign;
@@ -683,22 +753,27 @@ loop:
             } else if (v > 0x7F) {
                 v = 0x7F;
             }
+            /* The caller's volume is a share of that, out of 128. */
             if (vol == (u32)-1) {
                 vol = v;
             } else {
                 vol = (f32)v * ((f32)vol / 128.0f);
             }
+            /* Ask the driver to play it (bank, place in the table and the driver's sound number packed in one
+               number); stop at the first refusal. */
             if (SdrSeReq((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan, pitch,
                               flag) < 0) {
                 goto out;
             }
         } else if (e->b0 == 1) {
+            /* An entry that stops the sound instead. */
             if (SdrSeCancel((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
                 goto out;
             }
         } else {
             return 0;
         }
+        /* Go on to the next sound of the chain, if any (0xFF, or the sound itself, ends it). */
         if (e->bB == 0xFF || e->bB == id) {
             goto out;
         }
@@ -709,14 +784,17 @@ loop:
 out:
     return 0;
 start:
-    /* match: two steps, which gives key the first saved register. */
+    /* The bank's number goes into the third byte of the driver's sound number. Code note: written in two steps, as
+       the original was built. */
     key = bank & 0x7F;
     key <<= 16;
     goto loop;
 }
 
-/* Changes sound `id` of bank `bank` (and those chained after it) as it plays: volume (scaled from the table's) and
-   pan (-1: the table's), with the table's random spread.
+/* Changes sound `id` of bank `bank` (and those chained after it) while it plays: used for sounds that move, such as
+   a room sound as the camera turns. As play_bank_sound, with two differences: vol is always a share of the table's
+   volume (out of 128; there is no "-1: as it is"), and the chain ends only at 0xFF. Out: -1 while the bank is still
+   loading, else 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -728,6 +806,7 @@ s32 change_bank_sound(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused
     s32 v;
     u8 *st;
 
+    /* A bank queued for loading changes only once it has loaded (state 2); else answer -1. */
     st = (u8 *)&gSoundBankQueue;
     if (gSoundBankSlotUsed[bank] == 0) {
         goto start;
@@ -737,6 +816,7 @@ s32 change_bank_sound(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused
     }
     return -1;
 loop:
+    /* One sound of the chain: pan, pitch and volume worked out as in play_bank_sound. */
     if ((u32)id < 0x80) {
         if (e->b0 == 0) {
             if (e->b5 != 0xFF || pan == -1) {
@@ -759,18 +839,22 @@ loop:
             } else if (v > 0x7F) {
                 v = 0x7F;
             }
+            /* Always a share of the table's volume, out of 128. */
             vol = (f32)v * ((f32)vol / 128.0f);
+            /* Ask the driver to change the playing sound. */
             if (SdrSeChg((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F)), vol, pan, pitch) <
                 0) {
                 goto out;
             }
         } else if (e->b0 == 1) {
+            /* An entry that stops the sound instead. */
             if (SdrSeCancel((key | ((id & 0x7F) << 8)) | (((e->b9 & 1) << 7) | (e->b8 & 0x7F))) < 0) {
                 goto out;
             }
         } else {
             return 0;
         }
+        /* The next sound of the chain; 0xFF ends it. */
         id = e->bB;
         if (id == 0xFF) {
             goto out;
@@ -781,13 +865,15 @@ loop:
 out:
     return 0;
 start:
-    /* match: two steps, which gives key the first saved register. */
+    /* The bank's number goes into the third byte of the driver's sound number. Code note: written in two steps, as
+       the original was built. */
     key = bank & 0x7F;
     key <<= 16;
     goto loop;
 }
 
-/* Plays a sound effect with the volume and pan (left-right place) its table gives.
+/* Plays a sound effect with the volume and pan (left-right place) its table gives. Runs for sounds with no place in
+   the room: menu sounds and the bank helpers below.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -795,8 +881,10 @@ s32 request_sound_default_params(s32 bank, s32 id, s32 unused) {
     return play_bank_sound(bank, id, unused, -1, -1, -1, 0);
 }
 
-/* Plays a sound effect at place pos: as loud and as far left or right as the listener hears it from there (falloff
-   table k), once, or (once 0) with flag.
+/* Plays a sound effect at place pos, as loud and as far left or right as the listener hears it from there. k picks
+   the fall-off table (how fast the sound fades with distance). once 0: start the sound, passing flag on; once not 0:
+   change a sound already playing (change_bank_sound) to the new loudness and pan instead. Nothing plays when the
+   place is too far to be heard. Runs for every sound with a place in the room (enemies, effects, room sounds).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -804,19 +892,23 @@ void attenuate_spatial_sound_and_request(s32 bank, s32 id, s32 unused, f32 *pos,
     s32 pan;
     s32 vol;
 
+    /* This step does nothing (k stays the same); it is in the original. */
     if (k == 1) {
         k = 1;
     }
+    /* Loudness and pan from the distance and side; 0 when out of hearing. */
     if (compute_placed_sound_volume_pan(pos, gSoundFalloffTables[k], &vol, &pan)) {
         if (once == 0) {
             play_bank_sound(bank, id, unused, vol, pan, -1, flag);
         } else {
+            /* The last value (0x2000, the middle pitch) is not used by change_bank_sound. */
             change_bank_sound(bank, id, unused, vol, pan, 0x2000);
         }
     }
 }
 
-/* Plays a sound from bank 12 at an actor's position.
+/* Plays sound id of bank 12 (on a menu screen, that screen's sounds) at a character's place. Runs on the online menu
+   screens (play_actor_sound_unless_dialog).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -824,7 +916,9 @@ void request_bank12_actor_sound(DrawObjFull *o, s32 id) {
     attenuate_spatial_sound_and_request(12, id, o->kind, o->pos, 1, 0, 0);
 }
 
-/* Plays at o one of two sounds of bank 12, picked at random from the pair of o's character.
+/* Plays at character o's place one of the two bank 12 sounds of that character, picked at random: sounds 10 and 11
+   for Kevin, Mark, George and David, 12 and 13 for Jim and Yoko, 14 and 15 for Alyssa and Cindy. Runs on an online
+   menu screen at a set frame of a character's animation (play_random_sound_at_frame).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -853,8 +947,10 @@ void request_bank12_random_actor_sound(DrawObjFull *o) {
     attenuate_spatial_sound_and_request(12, id, o->kind, &pos.x, 1, 0, 0);
 }
 
-/* Plays a nearby player's sound se (0: the one their held item asks for) when it isn't ours and is within 2000 of
-   us.
+/* Lets you hear another player who is in a different room from yours but no more than 2000 game units away. se 0
+   plays bank 1's sound 4; any other se plays the sound of the kind of weapon they hold instead (bank 1's sounds 5 to
+   7, from the weapon's sound kind 1 to 3); nothing plays when they hold nothing or a weapon with no such sound. Runs
+   when an online update about that player arrives (Player_PlayOffRoomSound).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -864,6 +960,8 @@ void play_other_room_character_sound(DrawObjFull *o, s32 se) {
     s32 i;
     s8 k;
 
+    /* se not 0: swap in the held weapon's sound kind (func_00584790 gives the weapon's sound set, D_002170A0 its
+       kind); stop when nothing is held or the kind is 4 or more. */
     if (se != 0) {
         if (o->handItem == 0xFF) {
             return;
@@ -877,6 +975,8 @@ void play_other_room_character_sound(DrawObjFull *o, s32 se) {
             return;
         }
     }
+    /* Only for a player in another room from ours, at most 2000 game units away (func_634380 gives the distance),
+       as loud and as far left or right as we would hear it. */
     i = gGamePlayerNo[0];
     if (o->room != gPlayers[i].room) {
         if (!(2000.0f < func_634380(&gPlayers[i], o->pos))) {
@@ -887,7 +987,11 @@ void play_other_room_character_sound(DrawObjFull *o, s32 se) {
     }
 }
 
-/* Takes a free one of the four sound slots for bank 2's sound id at pos; a non-zero low byte of a sets unk3 to 3.
+/* Starts a sound placed in the room: takes the first free one of the four room sound records for sound id at pos.
+   The id first goes through the scenario's own sound numbers (remap_sound_event_by_scenario). a: 0 a sound effect on
+   bank 2, else music; music also gets placing kind 3 (unk3, else 0). b picks how fast it fades with distance.
+   service_room_sound_spatial then plays it and keeps its loudness right each frame. Nothing happens when all four are
+   taken. Runs in the Below Freezing Point scenario for its room sounds.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -898,6 +1002,8 @@ void reserve_room_sound_record(s32 id, s32 a, s16 b, f32 *pos) {
     for (i = 0; i < 4; i++) {
         s = &gRoomSounds[i];
         if (s->used == 0) {
+            /* unk1 is the kind (0 a sound effect, else music), unk38 the fall-off choice, unk24 the object it
+               follows (0: none). */
             s->used = 1;
             s->unk1 = a;
             if ((s8)a) {
@@ -915,8 +1021,10 @@ void reserve_room_sound_record(s32 id, s32 a, s16 b, f32 *pos) {
     }
 }
 
-/* A slot's bank 2 sound: starts it at the position copy_sound_source_position gives for unk24, then keeps its volume
-   and pan up to date every fifth frame.
+/* Runs one room sound that follows an object: starts the record's bank 2 sound at the object's place (the object is
+   in unk24; copy_sound_source_position gives its place), then every fifth frame (6 times a second) changes its
+   loudness and pan to the object's new place. With no object found it plays once, unplaced, and stops following.
+   It is room sound kind 2: thingdef.c's table D_002170D0 gives it to a room's sound record, which runs it each frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -924,11 +1032,12 @@ void service_room_sound_following_actor(SeSlot *s) {
     s32 vol;
     s32 pan;
     f32 pos[3];
-    s32 k = D_00239F91;
+    s32 k = D_00239F91; /* the fall-off table for this kind of room sound (entry 1 of the table D_00239F90) */
     s32 found = copy_sound_source_position(s->unk24, pos);
 
     switch (s->state) {
     case 0:
+        /* State 0: start the sound; then runs on into state 1. */
         s->state++;
         if (found) {
             attenuate_spatial_sound_and_request(2, s->sound, 0, pos, 1, 0, 0);
@@ -938,6 +1047,7 @@ void service_room_sound_following_actor(SeSlot *s) {
         }
         s->timer = 4;
     case 1:
+        /* State 1: every fifth frame, follow the object. State 2: nothing more. */
         if (--s->timer < 0) {
             s->timer = 4;
             if (compute_placed_sound_volume_pan(pos, gSoundFalloffTables[k], &vol, &pan)) {
@@ -950,7 +1060,8 @@ void service_room_sound_following_actor(SeSlot *s) {
     }
 }
 
-/* Plays a sound from bank 8 plus the given bank number at a position.
+/* Plays sound id of player `bank`'s weapon sounds (bank 8 + player) at pos. Runs when a hit's effect shows
+   (Effect_SpawnTableHitWithSound).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -958,7 +1069,9 @@ void request_bank8_sound_at_pos(s32 bank, f32 *pos, s32 id) {
     attenuate_spatial_sound_and_request(bank + 8, id, bank, pos, 1, 0, 0);
 }
 
-/* Plays a bank 13 sound at a type-1 actor's position; other actors make no sound.
+/* Plays sound id of bank 13 (the NPCs' sounds) at an NPC's place; for anyone else nothing plays. The value passed as
+   the third number is 9 minus the NPC's kind (that number is not used by the sound code). Runs when an NPC repeats a
+   sound (repeat_npc_sound).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -968,7 +1081,8 @@ void request_class1_actor_sound(Actor *o, s32 id, s32 flag) {
     }
 }
 
-/* Plays sound id of bank 2, at pos when there is one.
+/* Plays sound id of bank 2 at pos, or unplaced when pos is none, without the scenario's own sound numbers. Runs when
+   a character pushes a box or pushes against someone.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -980,7 +1094,8 @@ void request_bank2_sound_unremapped(f32 *pos, s32 id, s32 flag) {
     }
 }
 
-/* Plays a bank 1 sound at a position, or at default settings when no position is given.
+/* Plays a bank 1 sound at a position (with fall-off table 2), or with its table's settings when no position is
+   given. Runs when a scenario plays a sound at a place.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -992,7 +1107,9 @@ void request_bank1_sound_at_pos(f32 *pos, s32 id) {
     }
 }
 
-/* Tells whether the floor sound under the actor (the low byte of func_5445D0's answer) is anything but 1.
+/* Answers 1 when the kind of floor under the actor is anything but kind 1, else 0. func_5445D0 (main's code calls it
+   RoomSound_FindAtPoint) gives the floor kinds at a point, the first in its low 8 bits. Runs when an enemy picks one
+   of two sounds at a frame of its animation (Enemy_PlayEitherSoundAtFrame).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1000,7 +1117,9 @@ s32 test_actor_sound_selector_not_one(Actor *o) {
     return (u8)func_5445D0(o->pos) != 1;
 }
 
-/* Sound se of bank 12 at o's position, when o has a voice (unk554) or a flag (unk31[2], byte 0x33).
+/* Plays sound se of bank 12 (the room's enemies' sounds) at o's place, when either of two numbers in o is set: its
+   first unk554 byte (passed on as the sound's third number) or its unk31[2] byte (passed on to the driver). Runs
+   when an enemy is hit, falls or bursts (68 callers, Zombie_HoldSetOffset and Dog_TakeHit among them).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1010,8 +1129,8 @@ void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused) {
     }
 }
 
-/* Plays a sound from the given bank with default settings. The name is Monster Hunter's: its symbols give a 20-byte
-   function of this name, called with the same ids from its village code.
+/* Plays sound id of the given bank with the settings its table gives. Runs for menu sounds (cursor and confirm sounds
+   through camq0.c) and item screen sounds.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1019,7 +1138,7 @@ void play_bank_sound_default(s32 id, s32 bank) {
     request_sound_default_params(bank, id, 0);
 }
 
-/* Plays sound 0 of bank 0 (a menu sound) with default settings.
+/* Plays the menu's "chosen" sound (sound 0 of bank 0, the menu sounds). Runs when a menu choice is accepted.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1027,7 +1146,7 @@ void request_bank_zero_sound_event_zero(void) {
     request_sound_default_params(0, 0, 0);
 }
 
-/* Plays sound 1 of bank 0 with default settings.
+/* Plays the menu's "back" sound (sound 1 of bank 0). Runs when the player cancels or closes a menu.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1035,7 +1154,7 @@ void request_bank_zero_sound_event_one(void) {
     request_sound_default_params(0, 1, 0);
 }
 
-/* Plays sound 2 of bank 0 with default settings.
+/* Plays the menu's "cursor moved" sound (sound 2 of bank 0). Runs when the menu cursor moves.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1043,7 +1162,8 @@ void request_bank_zero_sound_event_two(void) {
     request_sound_default_params(0, 2, 0);
 }
 
-/* Plays sound 3 of bank 0 with default settings.
+/* Plays the menu's "not allowed" sound (sound 3 of bank 0). Runs when a choice is refused, such as picking an empty
+   item cell.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1051,7 +1171,7 @@ void request_bank_zero_sound_event_three(void) {
     request_sound_default_params(0, 3, 0);
 }
 
-/* Plays sound 4 of bank 0 with default settings.
+/* Plays sound 4 of bank 0, the item menu's sound for its swap and store choices.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1059,7 +1179,8 @@ void request_bank_zero_sound_event_four(void) {
     request_sound_default_params(0, 4, 0);
 }
 
-/* Plays sound id of bank 12 (a voice) with default settings.
+/* Plays sound id of bank 12 (on a menu screen, that screen's own sounds) with its table's settings. Runs on File
+   1's character select and COLLECTION screens and other menus.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1067,7 +1188,8 @@ void request_bank_twelve_sound_by_event(s32 id) {
     request_sound_default_params(12, id, 0);
 }
 
-/* Plays sound id of bank 12 with default settings; the same as request_bank_twelve_sound_by_event.
+/* Plays sound id of bank 12 with its table's settings: a second copy of request_bank_twelve_sound_by_event, built
+   from the same code (the original program has both). Runs on the online screens (account, mail and chat).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1075,11 +1197,12 @@ void request_bank12_sound_by_event(s32 id) {
     request_sound_default_params(12, id, 0);
 }
 
-/* Bank 2's sound as the scenario has it. File 1 remaps the sounds of Outbreak, Hellfire, The Hive, Below Freezing
-   Point and Decisions, Decisions; File 2 those of eleven scenarios (the cases below). */
 #ifdef VERSION_F2
 
-/* File 2's scenarios and tables.
+/* Swaps a bank 2 sound number for the one the current scenario uses: each scenario has its own table (D_73D0D0 and
+   the others), giving for each sound number the sound that scenario's bank holds. File 2's twelve scenarios: Wild
+   Things, End of the Road, Underbelly, Desperate Times, Showdown 1 to 3 (one table), Flashback, Elimination 1 to 3
+   (one table) and Training Ground. Any other scenario answers 0. Runs before a room sound or scenario sound plays.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -1120,7 +1243,10 @@ s32 remap_sound_event_by_scenario(s32 sound) {
     return sound;
 }
 #else
-/* Swaps a sound id for the one the current scenario uses; five scenarios have their own tables (File 1).
+/* Swaps a bank 2 sound number for the one the current scenario uses: each scenario has its own table (D_006FC730 and
+   the others), giving for each sound number the sound that scenario's bank holds. File 1's five scenarios: Outbreak,
+   Hellfire, The Hive, Below Freezing Point and Decisions, Decisions. Any other scenario keeps the number as it is.
+   Runs before a room sound or scenario sound plays.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -1146,7 +1272,9 @@ s32 remap_sound_event_by_scenario(s32 sound) {
 }
 #endif
 
-/* Plays a sound effect of bank 2 (remap_sound_event_by_scenario picks it; 0xFF: none), at pos if given.
+/* Plays scenario sound id: bank 2's sound for it in this scenario (remap_sound_event_by_scenario; 0xFF: none, so
+   nothing plays), at pos if given, else unplaced. Keeps the sound it played in gLastRemappedSound. Runs for doors,
+   lifts, code locks and other room objects.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1163,7 +1291,9 @@ void request_bank2_sound_remapped(f32 *pos, s32 id) {
     }
 }
 
-/* One of two sounds at random: a player's own (1 or 2), or an enemy's (request_class1_actor_sound_bank13, 0 or 1).
+/* Plays one of two sounds at random at a character: for a player, sound 1 or 2 of their own bank (4 + player); for
+   an NPC, sound 0 or 1 of the NPC bank 13 (request_class1_actor_sound_bank13). Anyone else makes no sound. Runs when
+   a character is hurt, knocked down, shoved or grabbed (the cry you hear).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1177,7 +1307,8 @@ void request_random_actor_sound_variant(DrawObjFull *o) {
     }
 }
 
-/* A player's own sound se (their bank, 4 + player) at their position.
+/* Plays a player's own sound se (from their bank, 4 + player) at their place; for anyone else nothing plays ("class
+   0" in the name is the player type). Runs for player actions such as firing or collapsing.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1187,7 +1318,9 @@ void request_class0_actor_sound(DrawObjFull *o, s32 se) {
     }
 }
 
-/* The footstep sound's offset for a character (NPCs by model, players by character and costume).
+/* Answers where a character's own footstep sounds start in bank 3: the step's sound number is added to it. NPCs go
+   by their model (table D_006FCF50), players by character and costume (table D_006FD080, three costumes each). Runs
+   for each footstep (play_footstep_sound).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1200,8 +1333,11 @@ s8 get_footstep_sound_offset(DrawObjFull *o) {
     return *(&D_006FD080[0][o->costume] + o->character * 3);
 }
 
-/* A character's footstep (kind 0/1 left and right foot, 2, 3, 4): bank 3's sound for it (players add their floor's,
-   get_footstep_sound_offset) at its feet, plus the floor's (func_5445D0: low byte, high byte a second sound).
+/* Plays a character's footstep from bank 3 at its feet. kind picks the sound: 0 one of sounds 0 and 1 at random, 1
+   one of 2 and 3, 2 sound 4, 3 sound 5, 4 one of 6 and 7. A player's own sounds start further on (by character and
+   costume, get_footstep_sound_offset). The floor under the feet (func_5445D0) can give two floor kinds, one in each
+   half of its answer; the sound plays once with the first passed to the driver, and once more with the second when
+   there is one. Runs at the frame of an animation where a foot lands.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1228,6 +1364,7 @@ void play_footstep_sound(DrawObjFull *o, s8 kind) {
         id = (random_number(1) & 1) + 6;
         break;
     }
+    /* A player in one special animation (motion 0x2B during action 0x6D) is heard at the camera, not at the feet. */
     at = 0;
     if (o->type == ACTOR_TYPE_PLAYER) {
         se = id + get_footstep_sound_offset(o);
@@ -1238,6 +1375,7 @@ void play_footstep_sound(DrawObjFull *o, s8 kind) {
         se = id;
     }
     floor = func_5445D0(o->pos);
+    /* The camera's place is the last row of the inverted view (the camera's own position). */
     if (at) {
         flmatInvert(&m, &gViewMatrix);
         pos.x = m.m[3][0];
@@ -1252,7 +1390,9 @@ void play_footstep_sound(DrawObjFull *o, s8 kind) {
     }
 }
 
-/* Merges the pieces into work and sends them as bank slot (waiting until the driver has it).
+/* Puts the room's enemy sound pieces together into one bank in work (combine_sound_payloads) and sends it to the
+   driver as place `slot`, waiting until the driver has it (as install_sound_bank_and_wait). Runs while a room loads
+   (load_enemy_type_sounds, place 12). Out: below 0 when the bank could not be sent, else 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1275,8 +1415,10 @@ s32 install_merged_sound_bank_and_wait(u8 *data, u8 *work, u32 slot) {
     return r;
 }
 
-/* Builds a bank's sound info table from two payloads and prepares the combined bank for the sound driver; returns -1
-   for a slot above 15.
+/* Builds the room's enemy sound bank and sends it to the driver as place `slot`. The staged file in the work memory
+   (stage_enemy_sound_bank_data) gives the sound table (enemy.tsb) and the shared part (enemy.tq); the pieces added
+   with flSndJointSet give each enemy kind's sound headers and waves. Runs from install_merged_sound_bank_and_wait.
+   Out: -1 for a place above 15, below 0 when the driver's queue is full, else 0. (data is not used.)
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1292,6 +1434,9 @@ s32 combine_sound_payloads(u8 *data, u8 *work, u32 slot) {
     if (slot >= 0x10) {
         return -1;
     }
+    /* The staged file's header: at byte 0x18 where the shared part is, 0x1C its size, 0x20 where the sound table
+       is, 0x24 its size (as SndHead's off2, n2, tblOff, tblSize). Copy the table (16-byte header, then 16 bytes a
+       sound, at most 128) into the game's table, as queue_sound_bank_transfers does. */
     snd = gOptionsWorkMemory[0];
     d0 = gBankSoundTable[slot];
     dst = d0;
@@ -1309,11 +1454,15 @@ s32 combine_sound_payloads(u8 *data, u8 *work, u32 slot) {
         src += 0x10;
         dst++;
     }
+    /* Clear 256 KB (0x40000 bytes) of work and merge every piece's header into it; n is the merged header's size. */
     memset(work, 0, 0x40000);
     n = merge_sound_bank_metadata(hdpack.count, hdpack.seqs, work);
+    /* The sound chip's room for this bank is 786,400 bytes (0xBFFE0, about 768 KB): when the three parts are bigger,
+       print "SND DATA OVER!" with the three sizes (a debug message; the bank is still sent). */
     if (*(s32 *)(snd + 0x1C) + (n + hdpack.waveSize) > 0xBFFE0) {
         cScriptBase_sm_printf(gSndDataOverMsg, n, hdpack.waveSize, *(s32 *)(snd + 0x1C));
     }
+    /* Send the merged header, all the waves and the shared part; if the driver refuses, empty the table. */
     r = SdrDmaLoadReq(slot, (u32)work, n, (u32)hdpack.waveBase, hdpack.waveSize, (u32)(snd + *(s32 *)(snd + 0x18)),
                       *(s32 *)(snd + 0x1C));
     if (r < 0) {
@@ -1325,8 +1474,10 @@ s32 combine_sound_payloads(u8 *data, u8 *work, u32 slot) {
     return 0;
 }
 
-/* Gets the enemy sound bank ready to send: the bank's table and its first piece's waves, at the places its header
-   gives (the table at 0x18, its size at 0x1C, the info at 0x20).
+/* Sets up the staged enemy sound file in the work memory from the two shared files just read (src holds both): first
+   a 64-byte header, then enemy.tq (size bytes) at byte 64, then enemy.tsb (size2 bytes, the sound table) at the next
+   64-byte boundary. The header says where each is: byte 0x18 enemy.tq's place, 0x1C its size, 0x20 enemy.tsb's
+   place, 0x24 its size. combine_sound_payloads reads it later. Runs in step 0 of load_enemy_sounds_step.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1344,7 +1495,8 @@ void stage_enemy_sound_bank_data(u8 *src, s32 size, s32 size2) {
     memcpy(p, src + size, size2);
 }
 
-/* Starts a merged sound bank by recording where the sequence and wave data go and clearing the counts.
+/* Starts a merged sound bank (the room's enemy sounds) by recording where the sound headers and the waves go and
+   clearing the counts. Runs in step 0 of load_enemy_sounds_step, as a room loads.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -1357,7 +1509,8 @@ void flSndJointInit(u8 *seqs, u8 *waves) {
     hdpack.waveSize = 0;
 }
 
-/* Loads the sound bank s01_npc00 (from its name, the voices of the people who are not players) into slot 13.
+/* Loads the NPC sound bank s01_npc00 (the sounds of the people who are not players) into place 13, waiting for it.
+   Runs when a scenario places its NPCs (Npc_PlaceFromScenario).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -1365,7 +1518,7 @@ void load_s01_npc00_sound_bank_slot13(s32 unused) {
     read_snd_file_and_install_bank(gNpcBankName, 0xD);
 }
 
-/* Stops every sound on the sound driver.
+/* Stops every sound on the sound driver. Runs when a room changes, a game phase ends, or a menu needs silence.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -1374,15 +1527,21 @@ void flSndAllStop(void) {
 }
 
 #pragma push
-/* match: built at optimization level 4 while the rest of the file is at level 3 (209 words differ at level 3). Each
-   chunk has its own counters, table pointer, record pointer and write pointer; their declaration order sets the
-   registers (within a chunk: base, table, record, write pointer), and the sample sets walk their sets with k and
-   each set's entries with their own counter. The programs' write pointer starts from an integer sum
-   (`(u32)table + count * 4`): as a pointer sum the compiler adds the table's 0x10 last. */
+/* match: built at a higher optimisation setting (4) than the rest of the file (3), as the original was; the
+   order the working values are written in keeps the original's layout. */
 #pragma optimization_level 4
-/* Combines the headers of several sound banks into the single header of the merged bank: the waves, samples, sample
-   sets and programs of each bank after the ones before, renumbered; each chunk padded with 0xFF to 16 bytes. Returns
-   the header's size, or -4 when two banks use one program number. Capcom's name is HdMerge (Monster Hunter's).
+/* Combines the headers of several sound banks (one per enemy kind in the room) into the single header of the merged
+   bank. Each header is Sony's .hd layout: a version part, a main part saying where each list is, then four lists:
+     - wave info (VAGI): where each recorded wave starts among the waves, and its rate;
+     - samples (SMPL): how a wave plays (pitch, volume, the rise and fade of the sound);
+     - sample sets (SSET): groups of samples played together;
+     - programs (PROG): an "instrument", which sample sets play for which notes.
+   Steps: 1 find each bank's lists; 2 copy bank 0's version and main parts, marking every list "none" for now; 3-6
+   each list in turn: the entries of every bank one after the other, each renumbered to point past the earlier banks'
+   entries (a wave's place moves past their waves, a sample's wave number past their waves, and so on), the list
+   padded with 0xFF to a whole 16 bytes; 7 fill in where the lists are. Runs while a room loads
+   (combine_sound_payloads). Out: the merged header's size in bytes, or -4 when two banks use one program number.
+   Capcom's name for it is HdMerge (Monster Hunter's).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1419,6 +1578,7 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     s32 *srcOff;
     s32 *dstOff;
 
+    /* Step 1: clear the counts (16 banks at most) and find where each bank's lists are (-1: none). */
     flMemset(vcnt, 0, 0x20);
     flMemset(scnt, 0, 0x20);
     flMemset(sscnt, 0, 0x20);
@@ -1440,6 +1600,8 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
                                                           : (s32)(SrcHd[i].top + SrcHd[i].head->vagi));
     }
 
+    /* Step 2: the merged header starts with bank 0's 16-byte version part and its main part; the main part's sizes
+       and list places are -1 until step 7, and its last 24 bytes are filled with 0xFF. */
     DstHd.top = dst;
     DstHd.vers = (HDVERS *)DstHd.top;
     {
@@ -1482,7 +1644,8 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
         *fill++ = 0xFF;
     }
 
-    /* wave info */
+    /* Step 3, wave info: count every bank's waves, then copy each wave's 8-byte record, moving its place past the
+       earlier banks' waves (body counts their bytes). */
     DstHd.vagi = (HDLIST *)fill;
     {
         HDLIST *d;
@@ -1536,7 +1699,7 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     }
     DstHd.vagi->size = vagiOut - (u8 *)DstHd.vagi;
 
-    /* samples */
+    /* Step 4, samples: copy each 42-byte (0x2A) sample, moving its wave number past the earlier banks' waves. */
     DstHd.smpl = (HDLIST *)vagiOut;
     {
         HDLIST *d;
@@ -1621,7 +1784,8 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     }
     DstHd.smpl->size = smplOut - (u8 *)DstHd.smpl;
 
-    /* sample sets */
+    /* Step 5, sample sets: copy each set's 4-byte head and its list of sample numbers, each moved past the earlier
+       banks' samples. */
     DstHd.sset = (HDLIST *)smplOut;
     {
         HDLIST *d;
@@ -1680,7 +1844,9 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     }
     DstHd.sset->size = ssetOut - (u8 *)DstHd.sset;
 
-    /* programs */
+    /* Step 6, programs: programs keep their own numbers (the highest number of any bank sizes the list); each
+       36-byte (0x24) program and its 20-byte (0x14) note ranges are copied, the ranges' sample set numbers moved past
+       the earlier banks' sets. A number two banks both use stops the merge with -4. */
     DstHd.prog = (HDLIST *)ssetOut;
     {
         HDLIST *d;
@@ -1783,6 +1949,7 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     }
     DstHd.prog->size = progOut - (u8 *)DstHd.prog;
 
+    /* Step 7: the merged header's size, all the waves' size, and where each list is. */
     DstHd.head->header_size = progOut - DstHd.top;
     DstHd.head->body_size = body;
     DstHd.head->prog = (u8 *)DstHd.prog - DstHd.top;
@@ -1794,7 +1961,8 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
 }
 #pragma pop
 
-/* Sends a bank into slot 3 (the room's).
+/* Sends a loaded bank into place 3 (the footsteps' bank) and waits until the driver has it. No code calls it that
+   we have found.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1802,7 +1970,8 @@ s32 install_room_sound_bank_3(u8 *snd) {
     return install_sound_bank_and_wait(snd, 3);
 }
 
-/* Sends a bank into slot 2.
+/* Sends a loaded bank into place 2 (the scenario's sound effects) and waits until the driver has it. No code calls it
+   that we have found.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1810,7 +1979,8 @@ s32 install_room_sound_bank_2(u8 *snd) {
     return install_sound_bank_and_wait(snd, 2);
 }
 
-/* Plays sound id of bank 1: at pos when one is given, else with default settings.
+/* Plays sound id of bank 1 (the game's own effects) at pos when one is given, else with its table's settings; "no
+   owner" because no character is passed. Runs for doors, shutters, chat and other sounds that belong to no one.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1822,11 +1992,12 @@ void request_bank1_sound_no_owner(f32 *pos, s32 id) {
     }
 }
 
-/* Sound se of bank 13 at an enemy's (type 1) position, its kind giving 9 - kind as the third value. File 2 leaves
-   out enemies with byte 0x1177 set and passes its model's flag (D_00724131, 0x14 bytes each). */
 #ifdef VERSION_F2
 
-/* Plays a bank 13 sound at a type-1 actor's position.
+/* Plays sound se of bank 13 (the NPC sounds) at an NPC's place; anyone else makes no sound. The third number passed
+   on is 9 minus the NPC's kind. Runs when an NPC's animation or an effect on it plays a sound.
+   How the games differ: File 2 also stays silent for an NPC whose byte 0x1177 is set (what that byte marks is not
+   known yet), and passes the driver a number from the NPC's model (byte 0 of its 20-byte entry in D_00724131).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -1836,7 +2007,9 @@ void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se) {
     }
 }
 #else
-/* Plays a bank 13 sound at a type-1 actor's position.
+/* Plays sound se of bank 13 (the NPC sounds) at an NPC's place; anyone else makes no sound. The third number passed
+   on is 9 minus the NPC's kind. Runs when an NPC's animation or an effect on it plays a sound. File 2's copy is
+   above.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -1847,8 +2020,10 @@ void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se) {
 }
 #endif
 
-/* A hit's sound se: an enemy's own (se 0, 6, 0x19: its sounds 6, 8, 9), or for a player the item in hand's (bank 8 +
-   kind) when func_00584790 knows the item.
+/* Plays the sound se of a character's weapon. For a player: sound se of their weapon bank (8 + player), when the
+   item in hand has a sound set (func_00584790 finds one). For anyone else it goes to the NPC bank
+   (request_class1_actor_sound_bank13, which plays only for NPCs): se 0 plays its sound 6, se 6 its sound 8, se 25
+   (0x19) its sound 9, any other nothing. Runs when a character aims, fires or swaps weapons.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1870,8 +2045,10 @@ void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 se) {
     }
 }
 
-/* A character's sound se at its position: a player's from its bank (8 + player; with rnd 1, se or the one after it
-   at random), an NPC's or enemy's (types 2 and 3) from bank 12 with its voice. None for type 1 or se 0.
+/* Plays a character's sound se at its place. A player: from their weapon bank (8 + player); with rnd 1, se or the
+   one after it at random. An enemy (type 2) or type 3: from bank 12 (the room's enemies), passing on its first
+   unk554 byte and its unk31[2] byte as the sound's numbers. An NPC (type 1), or se 0: nothing. Runs for the sound
+   numbers in attacks and shots (dispatch_packed_actor_sound, route_packed_sound_byte).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1903,8 +2080,10 @@ void request_actor_sound_by_type(DrawObjFull *o, s32 se, s32 rnd) {
     }
 }
 
-/* Plays the sound a motion event asks for: bit 0x40 a player's own (request_class0_actor_sound), else
-   request_actor_sound_by_type with bit 0x80 as its random flag; the low six bits are the sound.
+/* Plays the sound a packed sound number ev asks for. ev holds three things: its lowest 6 bits (0 to 63) the sound;
+   the next bit (64, 0x40) set: a player's own voice (request_class0_actor_sound), clear: the weapon or enemy sound
+   (request_actor_sound_by_type); the top bit (128, 0x80) set: pick the sound or the one after it at random. Runs from
+   route_packed_sound_byte for a player.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1919,9 +2098,11 @@ void dispatch_packed_actor_sound(DrawObjFull *o, u8 ev) {
     }
 }
 
-/* Plays the sound of picture i of the collection's record viewer (entry i of D_557C00): stops every sound, then by
-   the entry's kind plays a bank 12 sound (1), an archive member on stream channel 0 (3), or a voice archive's member
-   on channel 2 (4 to 11).
+/* Plays track i of the COLLECTION's soundtrack window (the tracks you have bought). Each track's entry in D_557C00
+   gives a kind and a number. Every sound stops first, then by kind: 1 the menu's bank 12 sound; 3 a piece of music
+   streamed from the disc on stream channel 0 (played as it is read, not loaded first); 4 to 11 a voice from voice
+   archive kind - 4, loaded first when it is not the one already loaded, on stream channel 2. Runs when you press O
+   in that window (run_collection_purchased_soundtrack). Always answers 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1954,7 +2135,10 @@ s32 play_collection_picture_sound(s32 i) {
     return 0;
 }
 
-/* Motion event ev for o, or for the thing it carries when o is a kind 9.
+/* Plays packed sound number ev (as dispatch_packed_actor_sound reads it) for o. A player goes to
+   dispatch_packed_actor_sound. Type 9 (the type a shot's work has, actor_shots.c) plays it for the character its
+   unk28 names, the one who fired it. Anyone else plays it as a weapon or enemy sound, the top bit picking at random.
+   Runs while an attack or a shot is in progress.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1986,7 +2170,8 @@ void route_packed_sound_byte(DrawObjFull *o, u8 ev) {
     }
 }
 
-/* Plays sound 0 (a = 0) or 1 of bank 1, or sound 2 or 3 when our character's health is under 40 % of its maximum.
+/* Plays a bank 1 sound that depends on how hurt our character is: a 0 plays sound 0, any other a sound 1; when health
+   is under 40% of its most, sound 2 and 3 play instead. Runs when you change rooms (GamePhase_ChangeRoom).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -2006,7 +2191,7 @@ void play_health_state_sound(s32 a) {
     }
 }
 
-/* Loads front-end sound bank 1.
+/* Loads the download screen's sounds (bank "download"). Runs when the HDD install screen opens.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -2014,7 +2199,7 @@ void load_download_sound_bank(void) {
     load_front_end_sound_bank(1);
 }
 
-/* Loads front-end sound bank 2.
+/* Loads the results screen's sounds (bank "result"). Runs when a one-text screen opens (init_single_text_screen).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -2022,7 +2207,7 @@ void FrontEnd_LoadSoundBank2(void) {
     load_front_end_sound_bank(2);
 }
 
-/* Loads front-end sound bank 3.
+/* Loads the shop's sounds (bank "shop"). Runs when the shop opens from the main menu (run_menu_entry_2).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -2030,7 +2215,8 @@ void load_shop_sound_bank(void) {
     load_front_end_sound_bank(3);
 }
 
-/* A positioned looping sound: a start sound (or a stream), then calls every 60 frames and the loop every 4. */
+/* A room sound that repeats (room sound kind 1): every 61 frames one of three sounds, and its loudness kept right
+   every 5 frames. */
 typedef struct {
     u8 unk0;
     s8 stream;          /* 0x01: 0 sound effects of bank 2, else the stream table's volume */
@@ -2058,7 +2244,11 @@ typedef struct {
 #endif
 extern s8 D_00239F90[8];
 
-/* Runs one looping room sound: plays it, then replays it at fixed intervals until it is cleared.
+/* Runs one repeating room sound, such as a call heard now and then (room sound kind 1: thingdef.c's table
+   D_002170D0 gives it to a record, which runs it every frame). A sound effect record (stream 0) plays sound id at
+   its place, then every 61 frames (about 2 seconds at 30 a second) plays one of id, id + 1 and id + 2 at random, and
+   every 5 frames (6 times a second) sets its loudness and pan for where the listener is. A stream record is cleared
+   at once in state 0 instead. Nothing calls it directly.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -2069,6 +2259,7 @@ void service_room_sound_retrigger(SoundLoop *s) {
 
     switch (s->state) {
     case 0:
+        /* State 0: start it (a stream record is cleared instead); then runs on into state 1. */
         s->state++;
         if (s->stream == 0) {
             attenuate_spatial_sound_and_request(2, s->id, 0, s->pos, 1, 0, 0);
@@ -2078,6 +2269,7 @@ void service_room_sound_retrigger(SoundLoop *s) {
             clear_one_room_sound_work_record(s);
         }
     case 1:
+        /* State 1: the counts run down past 0, so 60 gives 61 frames and 4 gives 5. */
         if (--s->callWait < 0) {
             s->callWait = 60;
             attenuate_spatial_sound_and_request(2, s->id + random_number(1) % 3, 0, s->pos, 1, 0, 0);
@@ -2098,7 +2290,7 @@ void service_room_sound_retrigger(SoundLoop *s) {
     }
 }
 
-/* An object's owner references: (type, number) pairs looked up with func_631920. */
+/* An object's owner references: (type, number) pairs; func_631920 finds the actor of a type and number. */
 typedef struct {
     u8 unk0[0x117];
     u8 type2;           /* 0x117: 0xFF none */
@@ -2107,8 +2299,9 @@ typedef struct {
     u8 num;
 } OwnerRef;
 
-/* Returns 1 when the actor the reference names exists and is not hidden or disabled: 0 when it is missing, has
-   status bit 8 set (types 0 and 1), or has enemyFlags bit 0x400 set (type 2, a thing).
+/* Answers 1 when the actor an attack's owner reference names (the first pair, else the second) is still there and
+   active; 0 when it is missing, when a player or NPC has its status value 8 set, when an enemy has its enemyFlags
+   value 0x400 set, or when it is any other type. Runs while an attack is in progress (Attacks_UpdateInProgress).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -2142,7 +2335,8 @@ s32 is_owner_active(OwnerRef *r) {
 }
 
 #ifdef VERSION_F2
-/* Looks a file name up in the table of 1397 names at gRoomPartNames (the movie player's lookup).
+/* Answers a file's place in the list of 1,397 room part names (gRoomPartNames), or -1. File 2 finds its sound bank
+   files with it (SoundBank_ServiceQueueF2).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

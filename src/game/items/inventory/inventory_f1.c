@@ -18,8 +18,9 @@
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 s32 ItemSlot_SwapEmptyWeapon(u8 slot, DrawObjFull *o);
 
-/* Sorts a used item by its row's flags: 1 for the kinds with flag 0x01000000 or any of 0x700000, 2 for the others
-   (ItemSlot_TakeUseCost's answer).
+/* Says whether one use of a weapon costs one off its count: 1 (one comes off) for the kinds whose row has flag
+   0x01000000 or any of 0x100000, 0x200000 and 0x400000; 2 (nothing comes off) for the others. Item_UseOne takes one
+   off only for 1. Which weapons have which flag comes from the scenario item tables, not the code.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -36,12 +37,14 @@ static inline s32 ClassifyUse(u32 flags) {
 
 /* Takes the cost of one use off a carried weapon's count.
 
-   What the player sees: the weapon's count goes down. For a weapon with flag 0x02000000 the cost depends on who uses
-   it: 6 for Mark, 2 for David, 4 for everyone else (never below 1 left). A weapon that changes when empty (flag
+   What the player sees: the weapon's count goes down. For a weapon whose row has flag 0x02000000 the cost depends on
+   who uses it: 6 for Mark, 2 for David, 4 for everyone else (never below 1 left), so it wears out fastest for Mark
+   and slowest for David. A weapon that changes when empty (flag
    0x80000) and has fewer than 2 left becomes its next item (ItemSlot_SwapEmptyWeapon).
    When the game runs it: from Item_UseOne, each time a character uses a weapon.
-   In: it, the item slot; user, the character. Out: 3 when the weapon ran out and changed; otherwise 1 or 2
-   (ClassifyUse). Offline, with the rule switch gRuleBits bit 1 on, nothing is spent and the answer is 2.
+   In: it, the item slot; user, the character. Out: 3 when the weapon ran out and changed; otherwise ClassifyUse's
+   answer: 1 one more comes off the count, 2 nothing more comes off. Offline, with the "never runs out" setting on
+   (gRuleBits bit 1: counts are not spent, and the item page hides them), nothing is spent and the answer is 2.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -79,10 +82,15 @@ s32 ItemSlot_TakeUseCost(ItemSlot *it, DrawObjFull *user) {
 void ItemSlot_SetItem(void *slot, s32 item);
 s32 Combine_ChangeLauncherRounds(ItemSlot *a, ItemSlot *b, s32 item);
 
-/* Combination kinds 7 and 8: loads other rounds into a grenade launcher.
+/* Combination kinds 7 and 8: loads other rounds into a grenade launcher (kind 8 is kind 7 with the two items the other
+   way round).
+
+   When it runs: when the player combines a grenade launcher with a box of grenade rounds on the item screen
+   (Item_Combine).
 
    What the player sees: the launcher now fires the new rounds (b's), as many as it holds; the rounds it had come out as
-   a loose box of their own kind (items 0x101-0x105), or b keeps what did not fit, or b is used up.
+   a loose box of their own kind (burst, flame, acid, extinguisher or gas rounds), or b keeps what did not fit, or b is
+   used up.
    In: a, the launcher; b, the rounds loaded; item, the launcher's item number for the new rounds. Out: 0 when a is no
    grenade launcher (or b's count is below 0); 1 when loaded; 3 when b was used up.
    Name: worked out from what it does (combination kinds 7 and 8 change a grenade launcher's rounds).
@@ -157,15 +165,18 @@ s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 s32 ItemSlot_UseOnceByKind(void *o, s32 slot);
 #ifdef NON_MATCHING
 #include "game_items_inventory_f1_decls.h"
-/* Uses an item up by its kind: one comes off an item that gets used up (flag 0x40000; the last one goes), or the item
-   turns into its next item (flag 0x80000; the timed item 0x3717 also gets a full count).
+/* Uses an item up by its kind: one comes off an item that gets used up (row flag 0x40000; the last one goes), or the
+   item turns into its next item (row flag 0x80000; the timed item 0x3717, a Decisions, Decisions item of its own,
+   also gets a full count).
 
-   When the game runs it: when another player's machine reports operation 1 (Item_RunRemoteOperation).
+   When the game runs it: when a room's script uses an item the character carries (send_item_operation_if_held), and
+   online when another player's machine reports operation 1, "use it once" (Item_RunRemoteOperation).
    In: o, the character; slot, the item slot. Out: 1 when something happened, 0 when not.
-   The player at this machine also starts the scenario's event for the item.
+   When the character is run by this machine, the scenario's event for the item also starts.
 
-   Not finished: this C does not rebuild the original yet. The answer lands in a different working place (register s0
-   for s1, swapped), and the two early answers of 0 are laid out differently (about 41 of 83 instructions differ).
+   Not finished: this C does not rebuild the original yet, so the build uses the original's machine code. The
+   compiler keeps two working values in each other's places, and the two early "nothing happened" exits come out in
+   a different order (about half of its 83 instructions differ).
    Name: worked out from what it does (uses an item once, by its kind flags).
 
    Games: File 1 only.
@@ -212,12 +223,16 @@ s8 ItemSlot_SwapCounts(ItemSlot *a, ItemSlot *b);
 s8 ItemSlot_MoveCount(ItemSlot *a, ItemSlot *b, s16 n);
 s8 ItemSlot_MoveCountCopy(ItemSlot *a, ItemSlot *b, s16 n);
 
-/* Moves some of one carried item's count to another, the way the two combine: kind 13 or 1 moves up to n,
-   kinds 11 and 12 swap the two counts.
+/* Moves some of one carried item's count to another, the way the two combine (the combination kind the scenario's
+   item table gives the pair): kind 13 ("fill up from") or kind 1 ("top up") moves up to n, kinds 11 and 12 swap the
+   two counts.
 
+   When it runs: when a character loads one carried item from another, such as rounds into a gun (Char_UseItem, and
+   the partners' apply_item_partner_operation); the player sees one count go up and the other down.
    In: item and other, the two item slots; n, how much to move. Out: what the moving function answers (0 nothing moved,
    1 some moved, 3 the item given from was used up).
-   Only items with any of the flags 0xC01 and with flag 0x100000 move counts this way.
+   Only items whose row has flag 1 (a weapon), 0x400 or 0x800 (two kinds not named yet), and also flag 0x100000
+   (counts can move), move counts this way.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.

@@ -55,10 +55,12 @@ s32 Talk_ChooseSpeech(DrawObjFull *p);
 s32 Talk_StartSpeech(DrawObjFull *p);
 
 /* NOT USED BY FILE 2: its own is in game/talk/speech/talk_start_and_choose_f2.c. */
-/* Answers 1 when our player p asks for an ad-lib (a spoken line, "talk" command) this frame, and notes which:
-   control bit 0x2000 gives the fifth one, a push of the stick (bits 0xF00000) one of four by its direction (the
-   stick angle in quarter turns, 0x10000 a turn). Holding control bit 0x80 picks the second set of lines (D_0023AFB0,
-   else D_0023AFA8); offline, the first set's command 0x82 is not allowed. Answers 0 while a menu page is open.
+/* Answers 1 when our player p asks for an ad-lib (a spoken line, "talk" command) this frame, and notes which. It
+   reads the menu pad (gMenuPad): the button with the value 0x2000 gives the fifth one; a push of the left stick (the
+   four values from 0x100000 to 0x800000) one of four by its direction (the stick angle in quarter turns, 0x10000 a
+   turn). Holding the button with the value 0x80 picks the second set of five calls (the table D_0023AFB0, else the
+   first, D_0023AFA8); offline, the first set's command 0x82 is not allowed. Which physical buttons these are
+   depends on the button map. Answers 0 while a menu page is open.
    Talk_Update calls it every frame.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -96,11 +98,12 @@ s32 Talk_CheckInput(DrawObjFull *p) {
 
 /* NOT USED BY FILE 2: its own is in game/talk/speech/talk_update_f2.c. */
 /* Every frame of play (Game_UpdateFrame): runs the ad-libs. First who asks to talk: online our own player from the
-   pad; offline every human player, and each computer partner from the command its AI queued (unk1098, through the
-   table D_006EF7B0). Then the automatic kind-3 lines, every character's and NPC's choice of what to say
-   (Talk_UpdateChar) and saying it (Talk_SayPicked), the speeches on screen (Speech_UpdateAll) and how long each line
-   has run (Talk_CountSaid). Game flag 0x100 (gGame at 0xC0) makes a player with no input still "talk" with no
-   command.
+   pad; offline every human player, and each computer partner from the call its brain asked for (a number the
+   partner keeps at 0x1098, turned into a talk command by the table D_006EF7B0). Then the automatic kind-3 lines,
+   every character's and NPC's choice of what to say (Talk_UpdateChar) and saying it (Talk_SayPicked), the speeches
+   on screen (Speech_UpdateAll) and how long each line has run (Talk_CountSaid). While the game's flag word (at 0xC0
+   of gGame) holds the value 0x100, a player who pressed nothing still "talks" with no command, so their automatic
+   lines can play; what sets that value has not been checked.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -155,9 +158,10 @@ void Talk_Update(void) {
     Talk_CountSaid();
 }
 
-/* Answers which of the two characters speaking now (which bit 1: channel 1's speaker, bit 2: channel 0's) is talking
-   to listener model: a 1 looks for one talking to a non-player character, a 0 for one talking to a player. NULL when
-   neither is. The NPC conversation steps ask it (Npc_StepConversationTurn).
+/* Answers which of the two characters speaking now is talking to listener model. which picks whom to look at: the
+   value 1 the speaker of channel 1 (the others' line, kept in D_00719578), the value 2 the speaker of channel 0 (our
+   own player's, D_00719574). a 1 looks for one talking to a non-player character, a 0 for one talking to a player.
+   NULL when neither is. The NPC conversation steps ask it (Npc_StepConversationTurn).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -190,7 +194,8 @@ static inline s32 Identity_S32(s32 v) {
 
 /* Answers talk entry i of character who from the room's speech data, or NULL when it has none: who 8 is the
    non-player characters' own list. alt 1 reads the second table (the entry's limits and replies) instead of the
-   first (the lines). Static so its callers keep a value in a register it does not touch.
+   first (the lines). Code note: it is private to this file ("static"), which lets its callers keep a number in a
+   working slot of the processor across the call, as the original does.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -230,8 +235,13 @@ static TalkEntry *Talk_GetEntry(s32 who, s32 i, s32 alt) {
 }
 
 /* Checks whether character p may say talk entry e now: its four conditions (TalkCond_Check), joined by "and" or "or"
-   as e->ops say; not blocked by its limit entry; and, for a once-to-each-player line (perPlayer 2), not said to this
-   listener before. Notes the answer in the slot for e's kind (e->id + 1, or 0). Every talk choice calls it.
+   as e->ops say; not blocked by its limit entry; and, for a line with perPlayer 2, not said to this listener before
+   (its list of who heard it, saidTo). Notes the answer in the slot for e's kind (e->id + 1, or 0). Every talk choice
+   calls it.
+   Code note: Talk_ChooseSpeech marks who heard a line only for perPlayer 1 (once to each player), while this test
+   reads the list only for perPlayer 2. So in the code we have, a perPlayer 2 line is held back only when the
+   room's speech data comes with that list already filled; whether the original game meant 1 here has not been
+   checked.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -394,8 +404,10 @@ typedef struct {
 extern TalkWhoView D_47BD33[];
 TalkEntry *Talk_GetEntryF2(s32 who, s32 i, s32 alt);
 #endif
-/* For our own player: the limit number of the talk entry asked for (D_0071956A, its unkA); 0x63 (99) for anyone else
-   or when none is asked for. Talk_CheckEntry, Talk_PickReply and Talk_ChooseSpeech compare a line's limit with it.
+/* For our own player: the reply limit of the talk entry being answered (the entry whose number D_0071956A holds:
+   its number at 0xA); 0x63 (99) for anyone else or when none is being answered. A line whose own limit number is at
+   or above this is held back, so a reply can only use lines below a set level. Talk_CheckEntry, Talk_PickReply and
+   Talk_ChooseSpeech compare a line's limit with it.
    Name: worked out from what it does.
    How the games differ: File 2 finds the entry through its own copy (Talk_GetEntryF2) and its own character table.
    Games: Both games.
@@ -472,8 +484,10 @@ s32 Talk_PickReply(DrawObjFull *p) {
 }
 
 /* Takes the first line picked this frame (kinds 0 to 4; kind 3 not for non-player characters) that is within its
-   limit and whose listener can hear (not status 0x20), and marks it to be said. A once-only line is used up; a
-   once-to-each-player line is used up when every other player has heard it. Answers 1 when a line was chosen.
+   limit and whose listener can hear (a player listener must not be dead: the value 0x20 in its status), and marks
+   it to be said. A once-only line is used up; a once-to-each-player line is used up when every other player has
+   heard it. Kind 4 lines (replies) are never used up, and kind 1 lines are not counted towards once to each player.
+   Answers 1 when a line was chosen.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -550,8 +564,9 @@ s32 Talk_ChooseSpeech(DrawObjFull *p) {
     return r;
 }
 
-/* Character p answers o when o's last line was to p (or to everyone): checks the kind-4 lines that o's line lists as
-   its replies and chooses one (any other pick this frame is dropped). Answers 2 when p answers, else 0.
+/* Character p answers o when o's last line was to p (or to everyone): checks the kind-4 lines (replies) that o's line
+   lists and chooses one. When a reply is found, every other pick of kinds 3, 5, 6 and 7 this frame is dropped, so
+   the reply is said. Answers 2 when p answers, else 0.
    Talk_AnswerLast calls it.
    Name: worked out from what it does.
    Games: Both games.
@@ -861,8 +876,10 @@ Speech *Speech_Alloc(void) {
     return NULL;
 }
 
-/* Sets or clears the eight talk flags that a line (kind) lists in the speech data (top bit set: set the flag, else
-   clear it; 0xFFFF: none). Talk_StartSpeech calls it when a line starts.
+/* Sets or clears the eight talk flags that a line (kind) lists in the speech data. Each is a flag number, plus
+   0x8000 to set it (without 0x8000: clear it); 0xFFFF is none. The flags are the 512 marks the trigger zones also
+   use (set_or_clear_auxiliary_spk_bit), so a line can set off later events and lines. Talk_StartSpeech calls it when
+   a line starts.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -888,7 +905,8 @@ static inline void Talk_ApplyFlags(u8 *base, s32 kind) {
 /* Starts character p's chosen line as a speech you see on screen: only when p is within 800 game units of our player
    and, in another room, within 200 game units in height. Takes its text from the room's speech data (players' or
    non-player characters' part), its colour from the talk command and its name mark (ours or another's, by p's motion
-   group). Answers 1, or 0 when nothing starts or the text starts with the mark D_0070BF08 (then it is shown whole).
+   group). Answers 1, or 0 when nothing starts or the text starts with the full-width bracket "（" (the mark
+   D_0070BF08; such a text, a thought, is shown whole).
    Talk_SayPicked calls it.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -947,7 +965,8 @@ s32 Talk_StartSpeech(DrawObjFull *p) {
         textOfs = (s32 *)(base + 4);
     }
     t = base + *(s32 *)(base + textOfs[*(u16 *)&e->kind * 2]);
-    /* A commanded line stays up longest (timer 9999) and takes its colour from the command. */
+    /* A commanded line stays up longest (timer 9999 frames, over 5 minutes at 30 a second, so in practice until it
+       ends or is cut) and takes its colour from the command. */
     if (p->talkCmd != 0) {
         s->timer = 9999;
         if (p->talkCmd & 0x80) {
@@ -1055,13 +1074,14 @@ s32 check_code(u8 c) {
 }
 
 /* Every frame (from Speech_UpdateAll), plays speech s on screen on channel ch (0 our own player's; 1 the others',
-   one line lower): each line of its text fades in over 8 frames, appears letter by letter in the middle of
-   the screen with the speaker's voice, stays for the line's time, fades out over 8 frames, then the next line
-   starts. When the speaker's unkDB8 is set (what sets it is not known yet) some
-   letters are replaced by a garble mark, unless the text is shown whole. A line is cut short in its last second when
-   another speech waits behind it on its channel.
-   Not finished: a first draft that does not rebuild the original yet (registers and order differ; 405 against
-   409 instructions), so the game uses the original's code.
+   one line lower): each line of its text fades in over 8 frames (about a quarter of a second at 30 a second),
+   appears letter by letter in the middle of the screen with the speaker's voice, stays for the line's time, fades
+   out over 8 frames, then the next line starts. When the speaker's garble number (at 0xDB8; what sets it is not
+   known yet) is not 0, some letters are replaced by a garble mark, unless the text is shown whole. A line is cut
+   short in its last second when another speech waits behind it on its channel.
+   Code note: a draft (written but not yet rebuilding the original exactly): its compiled code is 405 steps where
+   the original's is 409, with numbers in other working slots and some steps in another order, so the game uses
+   the original's code.
    Steps (s->unk2): 0 count the lines, then on into 1; 1 set up a line (length, centre, voice, garble), then on
    into 2; 2 fade in; 3 hold until all letters show and the time runs out; 4 fade out, then the next line or the end.
    Name: worked out from what it does.
@@ -1287,7 +1307,8 @@ void Speech_Queue(Speech *s, s32 ch) {
 }
 
 /* Every frame (from Talk_Update), unless a message scene is playing (D_0048BF88, cleared by MsgPlay_End) or the game
-   holds speeches (gGame.unkBD, bit 4 of gGame.unkB9): ages each live speech by a frame, queues it on its channel (0
+   holds speeches (gGame.unkBD not 0, or the value 4 in gGame.unkB9; what sets these has not been checked): ages each
+   live speech by a frame, queues it on its channel (0
    our own player's, 1 the others'), drops all but the first on each channel, and plays that one (Speech_Update). It
    notes who is speaking on each channel, for the answers.
    Name: worked out from what it does.

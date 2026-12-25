@@ -26,14 +26,16 @@ int sceHTTPLibCleanUpThreads(struct sceHTTPClient *conn);
 
 int sceHTTPLibLaunchThreads(struct sceHTTPClient *conn, int stack, int prio);
 
-/* Stops a web connection's helper jobs and starts fresh ones, as needed when their size or priority is changed. Only
+/* Stops a web connection's helper jobs and starts fresh ones, as needed when their size or priority is changed.
+   sceHTTPSetOption calls it when the game changes those settings. Only
    allowed while no request is under way. In: `conn`. Out: the result of starting them, or -1 when a request is
    running.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
     if (conn->request_busy != 0) {
-        HTTP_SET_ERROR(conn, -1013);
+        HTTP_SET_ERROR(conn, -1013); /* SCE_HTTP_ERR_BUSY: a request is under way */
         return -1;
     }
     sceHTTPLibCleanUpThreads(conn);
@@ -42,6 +44,7 @@ int sceHTTPLibRestartThreads(struct sceHTTPClient *conn) {
 
 /* Cancels a web request. The lobby calls it when the player backs out while a page is loading. In: `conn`, the
    connection. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPAbort(struct sceHTTPClient *conn) {
@@ -62,18 +65,20 @@ int sceHTTPAbort(struct sceHTTPClient *conn) {
 }
 
 /* Closes a web connection: the secure layer, the network connection, and the jobs of the last request and the last
-   open. In: `conn`. Out: 0, or -1 when no connection was given or a request is still running.
-   @bug: with a null conn, the error is stored through it.
+   open. The lobby's web browser calls it when a page has been read (http_test_07) or after an error (http_test_11).
+   In: `conn`. Out: 0, or -1 when no connection was given or a request is still running.
+   @bug: when given no connection (0), it still writes the error into that missing record.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPClose(struct sceHTTPClient *conn) {
     if (conn == 0) {
-        HTTP_SET_ERROR(conn, -1004);
+        HTTP_SET_ERROR(conn, -1004); /* SCE_HTTP_ERR_INVALID: no connection given */
         return -1;
     }
     /* Step 1. Refuse while a request is running. */
     if (conn->request_busy != 0) {
-        HTTP_SET_ERROR(conn, -1013);
+        HTTP_SET_ERROR(conn, -1013); /* SCE_HTTP_ERR_BUSY: a request is under way */
         return -1;
     }
     /* Step 2. Close the secure layer and then the network connection. */

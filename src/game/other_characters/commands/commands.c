@@ -1,6 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > other characters > commands > commands.c */
-/* A scene's phase step and the first phase of a scene, shared by both games.
+/* A scene's phase step and the first phase of a scene, shared by both games. Words used in these folders (state, way,
+   request, held) are explained in ../command_steps/command_steps.c.
    Games: Both games.
    Versions: Japanese. */
 
@@ -14,9 +15,13 @@
 #include "object.h"
 #include "gamedecl.h"
 
-/* Moves a character's scripted scene on to its next phase and clears the phase's steps.
+/* Moves a character's scene on to its next phase and clears the phase's steps. The scene steps of computer-run
+   characters call it when each part of a scene ends (approach_fixed_exit_then_deactivate, Npc_WalkInToWaitPoint,
+   approach_scenario29_fixed_position and others).
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: The bytes sit at other places in File 2 (0xFEC to 0xFEF, phase at 0x1168).
+
+   How the games differ: the step bytes and the phase sit further on in File 2's character record.
+
    Games: Both games.
    Versions: Japanese. */
 static void Npc_AdvanceScriptPhase(void *o) {
@@ -31,12 +36,14 @@ typedef struct {
     u8 phase;           /* 0 and 1 are handled here */
 } ScenView;
 
-/* Phase 0 of a scene (Decisions, Decisions room 0x50, and File 2's func_006A4720): the character stands, and the
-   scene moves on at once.
+/* Phase 0 of a scene (File 1's Decisions, Decisions room 0x50 scene of NPC model 0xCB, and File 2's func_006A4720): the
+   character stands (way 0) and is shown, unless it is held, and the scene moves on to phase 1 the same frame.
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 keeps the bytes at other places and its "held" bit is 0x8000000.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: unkFB7 is read through FIELD
-   and cleared through an integer address; the phase as a view member.
+
+   How the games differ: the bytes sit further on in File 2's record, and its "held" bit is 0x08000000 (File 1 0x80000).
+   match: (kept this way to rebuild the original exactly) the way byte is read and cleared through two different forms
+   of its place, and the phase by its name, as the original's instructions need.
+
    Games: Both games.
    Versions: Japanese. */
 void idle_then_advance_script_phase(Actor *t) {

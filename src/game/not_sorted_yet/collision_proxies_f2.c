@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > not sorted yet > collision_proxies_f2.c */
 /* File 2's collision stand-ins (zones the room data places): the loader that builds one for each record of the
    room's list, and three touch handlers (clear the zone, a shutter or a lock, start a job).
+   Words: a collision stand-in (the code also says "proxy" or "zone") is an invisible shape the room's data places,
+   such as the space in front of a door or a lock, that does something when a character touches it. Its touch handler
+   is the function the game runs then, picked by the zone's type from a table (D_006D6D00 or D_006D6D40).
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -63,11 +66,16 @@ Aot *create_inactive_type85_proxy(Aot *p);
 void Zone_ResetKind5(Aot *p);
 void reproject_only_proxy_corners_one(Aot *p);
 
-/* Builds one collision proxy for each record in the room's proxy list. Each kind sets up its own state, and kinds 0
-   and 2 also build the model-side proxy. The three blocks of the record are copied into the proxy. It runs when a
-   room's data is loaded; no caller or table naming it was found in File 2's code. A draft: the normal build uses the
-   original code. Raw addresses still to name: 0x313814 (the room data's model table), 0x3137BA and 0x3137BC,
-   0x47507C.
+/* Builds one collision stand-in for each record in the room's list of them. Each record starts with its kind (0 to
+   13) and is copied into the new zone in three parts (its shape, its size and its settings). Each kind then sets up
+   its own state: most are switched on or off; kinds 0 and 2 also make a second stand-in tied to a room model
+   (create_type84_proxy and create_inactive_type85_proxy) and note the model's number; kind 2 starts
+   off when two numbers of the game's memory (at 0x3137BA and 0x3137BC, not named yet) are both 1; kind 10 sets the
+   height a flying giant bee keeps to (the number at 0x47507C, which File 1's code calls D_0047092C). What each kind is
+   in the game is not worked out yet. It runs when a room's data is loaded; no caller or table naming it was found in
+   File 2's code.
+   Not finished: this C is a first draft that does not rebuild the original, so the build uses the original's machine
+   code. It still reads the room data's model table through a bare address (0x313814).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -161,8 +169,10 @@ void CollisionProxy_LoadRoomRecords(u8 *list) {
 }
 #endif
 
-/* Clears the touched zone's active byte (0x3C). It is the touch handler of collision stand-in type 12 (row 12 of
-   D_006D6D00), run when a character touches it.
+/* Switches the touched zone off (clears its "on" mark), so it does not act again until
+   something switches it back on. It is the touch handler of collision
+   stand-in type 12 (entry 12 of the touch table D_006D6D00), run when a character touches it; what the player sees
+   depends on what the room set the zone up for.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -170,12 +180,13 @@ void CollisionProxy_ClearTouch(ZoneTouch *z) {
     z->unk3C = 0;
 }
 
-/* What a player does at a shutter or a lock zone they touch (row 13 of D_006D6D00): at a shutter (kind 2) the player
-   starts door action 0x2A and the shutter's strength is set to 200; at a lock (kind 6) each try takes some strength
-   off (Lockpick_RollProgress, by the tool used). When none is left the lock opens (door action 0x2C), our player
-   sees text line 2 after 40 frames for 60 frames (2 seconds), and the lock's flag is set (an event flag, or a player
-   flag); otherwise the player starts action 0x2B and the scenario's lock sound plays. The player then stands at the
-   zone's spot and heading.
+/* What a player does at a shutter or a lock zone they touch (entry 13 of the touch table D_006D6D00): at a shutter
+   (kind 2) the player starts door action 42 (0x2A) and the shutter's strength is set to 200; at a
+   lock (kind 6) each try takes some strength off (Lockpick_RollProgress, by the tool used). When none is left the
+   lock opens (door action 44, 0x2C), our player sees the game's short message 2 after 40 frames for 60 frames (2
+   seconds at 30 a second), and the lock's flag is set (a story flag, or a player's own flag); otherwise the player
+   starts door action 43 (0x2B, a try that does not open it) and the scenario's lock sound plays. The player then
+   stands at the zone's spot and heading.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -230,9 +241,11 @@ void Zone_StepShutterHitF2(ShutterZone *z) {
     o->doorPending = 1;
 }
 
-/* When a player this machine controls touches the zone (row 6 of D_006D6D40), it starts job kind 9 in slot 8 with
-   function Job_AskToResetSetCounter (D_00718824) and gives it the zone's two values (at the raw addresses 0x3896D0 and
-   0x3896D4).
+/* When a player this machine controls touches the zone (entry 6 of the touch table D_006D6D40), it starts a job (a
+   small task the game runs each frame) of kind 9 in place 8 of that player's job list, whose step function is
+   Job_AskToResetSetCounter (not turned into C yet; the first entry of the job function table D_00718824), and writes
+   the zone's two values into two places in the game's memory (0x3896D0 and 0x3896D4, not named yet). What
+   the job does for the player is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

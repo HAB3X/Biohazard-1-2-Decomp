@@ -11,18 +11,19 @@
 
 /* The shark has the character: it is turned round to face it, bitten, and then gets away, kicks free or dies. While
    it is held the shark is moved along with the character's animation.
-   Runs every frame while the character is in action 5, step 3 (entry 3 of File 1's paired-motion table D_006DD850);
-   you see the shark's jaws close on it. In: o, the character. Out: nothing.
+   Runs every frame while the character is in action 5, step 3 (entry 3 of File 1's paired-motion table D_006DD850,
+   the table it runs for a character held by an enemy); you see the shark's jaws close on it. In: o, the character.
+   Out: nothing. The holder is kept in unkB24.
    Name: worked out from what it does.
 
    Pieces (act[2]):
      0      takes the shark that hit it as its holder and tells it "caught"
      1      turns round to face the shark over 10 frames, then waits until 16 have passed
-     2      caught, until the shark is ready (or the animation's mark 0x40)
-     3      the first bite (hit kind 0x12)
+     2      caught, until the shark is ready (or the animation reaches its mark 0x40, a point the animation marks)
+     3      the first bite (hit kind 0x12, this hold's first hurt in the game's table of hits)
      4      bitten (hit kind 0x13 at each mark of the animation) until the shark ends it or health runs out
      5, 6   gets away
-     7, 8   kicks the shark off (set from outside this function)
+     7, 8   kicks the shark off (only other code sets piece 7; which code is not traced yet)
      9, 10  dies of the bites
      0xFF   one second of not being hit, then stands
 
@@ -79,7 +80,10 @@ void Char_HeldByNeptune(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     /* Piece 0: work out the turn per frame to face the shark over 10 frames (timer1), pair with the shark (its grab
-       kind 4), and wait 16 frames (timer2). The turn is worked out before `by` is set, from an empty `by`. */
+       kind 4), and wait 16 frames (timer2).
+       @bug: the turn is worked out before the shark is looked up, while `by` still holds nothing (NULL), so it reads
+       a heading from the console's memory near address 0, not the shark's; the turn the character makes comes from
+       that. */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */

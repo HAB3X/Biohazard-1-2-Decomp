@@ -2,7 +2,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD210.c */
 /* netdnas: frees a certificate lookup through its method. Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c
    (X509_LOOKUP_free). licence: ssleay (see THIRD_PARTY.md)
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -65,9 +76,11 @@
 
 extern void func_006F0A40(void *block); /* R_free */
 
-/* Frees a certificate look-up record, through its way's own "free" function.
-   likely: X509_LOOKUP_free (high; same instructions as nethttp's X509_LOOKUP_free; name held: already a symbol of
-   the game)
+/* Frees a certificate look-up record (see func_0070C8A0): first the way's own release step, when it has one, then the
+   record.
+   Likely library name: X509_LOOKUP_free. The secure web program has the same code under that name; this copy keeps its
+   address as its name, because that name is already taken.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD210.c func_00BDD210

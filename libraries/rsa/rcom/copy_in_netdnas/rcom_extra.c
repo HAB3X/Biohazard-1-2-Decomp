@@ -1,8 +1,22 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra.c */
-/* netdnas: the RSA RCOM library's RSA padding set-up, algorithm and key objects, ASN.1 decoding, BER and DER
-   converters, memory pool and modular exponentiation. The bodies are the library's own; the #defines below give this overlay's
-   names.
+/* netdnas: part of RSA's scrambling library (RCOM, with its BSAFE layer), which the DNAS check uses (Sony's online disc
+   check, run before the game goes online). The code is the library's own, as open-bn has it; the #defines below give
+   the names the game's lists use in this program.
+   Words used here. To scramble is to encrypt: to turn data into bytes only the holder of the right key (a secret
+   number) can turn back. An algorithm record is the record of one scrambling job: which scrambler, its settings and how
+   far it has got; a key record holds one key. Both start with a check mark (a pointer to themselves and a fixed tag),
+   so the library can tell a real record from stray memory. A descriptor is a fixed table that names one kind of setting
+   (a scrambler and its settings, or a key in one form) and holds the routines that store, read and convert it.
+   Packing (BER or DER, the standard way) writes each value as a kind number, its length, then its bytes; a container is
+   a packed value that holds others; a packing template is a list that says which values a message holds, in what order,
+   and where each goes; a packing job is the record of one such write. A memory pool is a list of the memory blocks one
+   job takes, so all of them can be given back together.
+   RSA is a public-key scrambler: the public key scrambles data or checks a signature, and only the private key turns it
+   back or signs. Its sums use big numbers (too long for the processor, kept as rows of 8-byte pieces): the data is
+   raised to a power (the exponent) and only the remainder after dividing by the modulus is kept, the way a clock wraps
+   around at 12. This is the power sum below. The filling (padding) is the extra bytes the RSA standard adds so the data
+   fills a whole block.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -167,7 +181,11 @@ extern void *bsafe_alg_bsafeAlgObjTag;
 /* The tag KeyWrapCheck checks in a key object. */
 extern void *bsafe_key_bsafeKeyObjTag;
 
-/* Starts an RSA scrambler for scrambling with a key. The chosen implementation may bring its own filling function.
+/* Starts an RSA scrambling job with a key: lets the library pick its way of doing the sums (the record's chosen
+   implementation), takes that way's own filling routine when it brings one, then sizes the job's collecting memory
+   (AH_RSAEncryptionInitCommon). Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionEncryptInit
@@ -186,8 +204,11 @@ int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *choose
     return AH_RSAEncryptionInitCommon(this_, 1);
 }
 
-/* Starts an RSA scrambler for unscrambling with a key. The chosen implementation may bring its own function for
-   taking the filling off.
+/* Starts an RSA unscrambling job with a key: lets the library pick its way of doing the sums, takes that way's own
+   routine for taking the filling off when it brings one, then sizes the job's collecting memory
+   (AH_RSAEncryptionInitCommon). Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionDecryptInit
@@ -207,8 +228,11 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
 }
 
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionInitCommon
-/* Sizes an RSA scrambler's collecting memory to the key's block size; for scrambling, 11 bytes less, the room the
-   standard filling needs. Out: 0, or an error.
+/* Sizes an RSA job's collecting memory (where data waits until a whole block is there) to the key's block size in
+   bytes. A block under 12 bytes is refused as not supported. For scrambling the job takes 11 bytes less per block than
+   that, the room the standard filling needs. Out: 0, the not-supported error, or the out-of-memory error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
@@ -235,7 +259,10 @@ int AH_RSAEncryptionInitCommon(AH_RSAEncryption *this_, int isEncrypt)
     return 0;
 }
 
-/* Frees an algorithm record and sets the caller's pointer to nothing. A record that is not valid is left alone.
+/* Frees an algorithm record and everything it holds, and clears the caller's note of where it was. A record without a
+   good check mark is not touched (only the note is cleared).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_DestroyAlgorithmObject
@@ -253,8 +280,10 @@ void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
     *pObj = 0;
 }
 
-/* Gives an algorithm record its algorithm and settings, named by a descriptor function. Out: 0, or an error for an
-   invalid record or descriptor.
+/* Gives an algorithm record its scrambler and settings, named by a descriptor. Out: 0; or an error number for a record
+   without a good check mark, a descriptor that is not known, or bad settings.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_SetAlgorithmInfo
@@ -269,7 +298,10 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
     return B_AlgorithmSetInfo(obj, typeId, info);
 }
 
-/* Gives back an algorithm record's settings in the form a descriptor names. Out: 0, or an error.
+/* Gives back an algorithm record's settings in the form a descriptor names. Out: 0; or an error number for a record
+   without a good check mark, a descriptor that is not known, or settings that are not there.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_GetAlgorithmInfo
@@ -284,7 +316,10 @@ int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser info
     return B_AlgorithmGetInfo(obj, info, typeId);
 }
 
-/* Checks that a pointer really is an algorithm record, by its mark and its pointer to itself. Out: 0, or an error.
+/* Checks that the memory given really is an algorithm record: it must not be missing, it must point at itself, and it
+   must carry the algorithm records' fixed tag. Out: 0 when it is, else the bad-algorithm-record error (516, 0x204).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 AlgorithmWrapCheck
@@ -304,8 +339,10 @@ done:
     return status;
 }
 
-/* Checks an optional random-number maker: none at all is allowed; one that is given must be a valid algorithm
-   record. Out: 0, or an error.
+/* Checks an optional random-byte maker (an algorithm record that makes random bytes): none at all is allowed; one that
+   is given must pass AlgorithmWrapCheck. Out: 0, or the bad-random-maker error (539, 0x21B).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 RandomAlgorithmCheck
@@ -319,7 +356,11 @@ int RandomAlgorithmCheck(BsafeAlgorithmObj *randomAlg)
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_GetSubTemplate
-/* Finds the first top-level entry of a template with a given kind number; gives the entry, or nothing.
+/* Looks through the top level of a packing template (not into its containers) for the first entry whose value place
+   (where its value goes in the caller's list) equals the number given; the code calls the number tag. Out: the entry,
+   or nothing when there is none.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
@@ -343,7 +384,10 @@ notfound:
 }
 
 // src: OPENBN ref/rcom-1.1.0 DEREncodeItem
-/* Packs a value given as plain bytes. Nothing is written when no value is given.
+/* Packs a value the caller gives as plain bytes (their place and length) under the kind number given. When no value is
+   given, it is left out of the message and nothing is written. Out: 0 when it worked, else the packer's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int DEREncodeItem(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
@@ -353,7 +397,10 @@ int DEREncodeItem(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in
     return ASN_AddElement(ctx, tag, tagBytes, in->data, in->len);
 }
 
-/* Reads a packed whole number that fits in 32 bits. Out: 0, or an error.
+/* Unpacks a whole number from 0 to about 4 billion (it must fit in 4 bytes). Out: 0 with the number, or an error number
+   (wrong data, or too big).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeUint
@@ -375,7 +422,10 @@ int BERDecodeUint(BER_ELEMENT *item, unsigned int *out)
     return 0;
 }
 
-/* Packs a 32-bit number as a whole number. Nothing is written when no value is given.
+/* Packs a whole number from 0 to about 4 billion. When no number is given, it is left out of the message and nothing is
+   written. Out: 0 when it worked, else the packer's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeUint
@@ -394,7 +444,10 @@ int DEREncodeUint(void *ctx, unsigned int tag, unsigned char *tagBytes, unsigned
     return DEREncodeUnsignedInt(ctx, tag, tagBytes, &octets);
 }
 
-/* Reads a packed date and time in the short form with a two-digit year, as used in certificates.
+/* Unpacks a date and time written in the short form (a two-digit year, as certificates use) into the caller's
+   date-and-time record. Out: 0 when it worked, else the wrong-data error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeUTCTime
@@ -403,7 +456,10 @@ int BERDecodeUTCTime(BER_ELEMENT *item, void *out)
     return ber_decode_utctime_body((int *)out, item->data, item->len);
 }
 
-/* Packs a date and time in the short form with a two-digit year. Nothing is written when no value is given.
+/* Packs a date and time in the short form (a two-digit year). When no time is given, it is left out of the message and
+   nothing is written. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeUTCTime
@@ -420,7 +476,10 @@ int DEREncodeUTCTime(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM 
     return ASN_AddElement(ctx, tag, tagBytes, buf, len);
 }
 
-/* Reads a packed date and time in the long form with a four-digit year. Out: 0, or an error for an empty value.
+/* Unpacks a date and time written in the long form (a four-digit year) into the caller's date-and-time record. Out: 0
+   when it worked, else an error number (also for a value with no bytes).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeGeneralizedTime
@@ -432,7 +491,10 @@ int BERDecodeGeneralizedTime(BER_ELEMENT *item, void *out)
                                    item->len);
 }
 
-/* Packs a date and time in the long form with a four-digit year. Nothing is written when no value is given.
+/* Packs a date and time in the long form (a four-digit year). When no time is given, it is left out of the message and
+   nothing is written. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeGeneralizedTime
@@ -449,7 +511,10 @@ int DEREncodeGeneralizedTime(void *ctx, unsigned int tag, unsigned char *tagByte
     return ASN_AddElement(ctx, tag, tagBytes, buf, len);
 }
 
-/* Adds bytes that are already fully packed, header and all, to a packing job as they are.
+/* Adds bytes that are already fully packed (kind number, length and all) to a packing job as they are. Out: 0 when it
+   worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeFull
@@ -458,7 +523,11 @@ int DEREncodeFull(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in
     return ASN_AddElement(ctx, 256, tagBytes, in->data, in->len);
 }
 
-/* Reads a packed container and gives it back whole, with its header put on again, in freshly taken memory.
+/* Takes a packed container (kind 48, a list of values) and gives it back as one stretch of bytes, with its kind and
+   length put on again, in newly taken memory, for code that wants the whole packed container. Out: 0 when it worked,
+   else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeSequence
@@ -467,8 +536,11 @@ int BERDecodeSequence(BER_ELEMENT *item, ITEM *out)
     return ASN_EncodeAnyAlloc(48, item->data, item->len, &out->data, &out->len);
 }
 
-/* Adds a container that is already packed to a packing job, without its outer header (the job writes that). Nothing
-   is written when no value is given.
+/* Adds a container that is already packed (kind 48) to a packing job: takes off its own kind and length and adds its
+   inside under the kind number given, because the job writes the outer kind and length itself. When no value is given,
+   nothing is written. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeSequence
@@ -484,7 +556,10 @@ int DEREncodeSequence(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM
     return ASN_AddElement(ctx, tag, tagBytes, local.data, local.len);
 }
 
-/* Packs one character. Nothing is written when none is given.
+/* Packs one character. When no character is given, or it is the 0 character, nothing is written. Out: 0 when it worked,
+   else the packer's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeChar
@@ -495,7 +570,10 @@ int DEREncodeChar(void *ctx, unsigned int tag, unsigned char *tagBytes, char *da
     return ASN_AddElement(ctx, tag, tagBytes, data, 1);
 }
 
-/* Packs a yes-or-no value as one byte (0xFF for yes, 0 for no). Nothing is written when no value is given.
+/* Packs a yes-or-no value as one byte: 255 (0xFF) for yes, 0 for no. When no value is given, nothing is written. Out: 0
+   when it worked, else the packer's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBool
@@ -512,8 +590,12 @@ int DEREncodeBool(void *ctx, unsigned int tag, unsigned char *tagBytes, int *dat
 }
 
 // src: OPENBN ref/rcom-1.1.0 der_encode_gentime_body
-/* Writes a date and time as the text "YYYYMMDDhhmmss" with an optional fraction of a second and a closing "Z";
-   trailing zeros of the fraction are left off. Out: 0, or an error.
+/* Writes a date and time as the text the long form uses: first moves the time by its time-zone offset so it is in world
+   time (UTC), then writes YYYYMMDDhhmmss (year, month, day, hour, minute, second), then, when there is a part of a
+   second, a dot and six digits of millionths of a second with the zeros at the end left off (so half a second is .5),
+   then a closing Z (for world time). Out: 0, or the time-zone step's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
@@ -559,9 +641,11 @@ int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_Decode
-/* Unpacks bytes by a template: a list that says which items to expect, in what order, and where to put each. In: the
-   template; the bytes; where to put the values. `outVal`, when given, receives the number of bytes used. Out: 0, or
-   an error code.
+/* Unpacks bytes by a packing template: the template says which values to expect, in what order, and where in the
+   caller's record to put each. When the caller asks, it also gives the number of bytes used. Out: 0 when it worked,
+   else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 ASN_Decode
@@ -584,7 +668,10 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeX
-/* Unpacks bytes by a template, and on failure also gives the name of the item that failed.
+/* Unpacks bytes by a packing template, like ASN_Decode, and on failure also gives the name of the value that failed,
+   for the error report. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
@@ -602,7 +689,10 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
 }
 
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStream
-/* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
+/* Unpacks values by a packing template from a source that hands over bytes a piece at a time (an input source),
+   fetching more as it needs them. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
@@ -621,7 +711,10 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
     return status;
 }
 
-/* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
+/* Unpacks values by a packing template from an input source, like ASN_DecodeFromStream, and on failure also gives the
+   name of the value that failed. Out: 0 when it worked, else an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStreamX
@@ -637,8 +730,10 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
     return status;
 }
 
-/* Checks that an algorithm record has its algorithm set and that it is of the expected class (scrambler,
-   random-number maker and so on). Out: 0, or an error.
+/* Checks that an algorithm record has its scrambler set, and that it is of the kind the caller expects (a scrambler or
+   a random-byte maker, say), by its clean-up routine. Out: 0; the not-set error; or the wrong-kind error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_AlgorithmCheckType
@@ -650,7 +745,10 @@ int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
     return ((void *)sub->base.destroy == expectedTag) ? 0 : BE_ALG_OPERATION_UNKNOWN;
 }
 
-/* Checks that an algorithm record has an algorithm of the expected class and has been started. Out: 0, or an error.
+/* Checks an algorithm record as B_AlgorithmCheckType does, and also that its job has been started (its started mark is
+   set). Out: 0; or the not-set, wrong-kind or not-started error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_AlgorithmCheckTypeAndInitFlag
@@ -662,7 +760,10 @@ int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
     return (obj->flags & 1) ? 0 : BE_ALGORITHM_NOT_INITIALIZED;
 }
 
-/* Takes a block of memory that the pool will own. Out: 0, or an error when memory runs out.
+/* Takes a block of memory of the given size in bytes and puts it on a memory pool's list, so it is given back when the
+   pool is freed. Out: 0, or the out-of-memory error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolAlloc
@@ -675,7 +776,11 @@ int B_MemoryPoolAlloc(BsafeMemoryPool *pool, void **outPtr, unsigned int size)
     return B_MemoryPoolAdoptData(pool, outPtr, size);
 }
 
-/* Changes the size of a block in a pool; a block the pool does not own yet is adopted. Out: 0, or an error.
+/* Changes the size of a block of memory (in bytes). When the pool already has the block, its entry is updated to the
+   new place and size; a block the pool does not have yet is put on its list. Out: 0, or the out-of-memory error (the
+   pool's entry is then cleared).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_MemoryPoolRealloc
@@ -697,10 +802,14 @@ int B_MemoryPoolRealloc(BsafeMemoryPool *pool, void **pData, unsigned int newSiz
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExp
-/* The power sum RSA is built on: `out` becomes `base` to the power `e`, remainder taken by `mod`. Small powers take
-   a shortcut; otherwise the Montgomery speed-up is prepared, the power is cut into groups of bits (windows), and the
-   work is handed on. The table of groups is wiped and freed. Out: 0, or an error (also when the base is not smaller
-   than the modulus).
+/* The power sum RSA is built on: the answer is the base raised to the power (the exponent), with only the remainder
+   after dividing by the modulus kept. Powers of 0 and 1 take a shortcut. For the rest, the Montgomery speed-up is set
+   up (a way to take remainders without slow division), the power is cut into groups of bits (windows) so several bits
+   are handled at once, and the work is handed on. The table of groups is wiped and freed at the end. Long sums ask the
+   caller's "may I carry on" routine first. Out: 0, or an error number (264, 0x108, when the base is not smaller than
+   the modulus).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExp
@@ -719,24 +828,29 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
     table = 0;
 
     do {
+        /* Stop when the caller asks; a base not smaller than the modulus is refused. */
         if ((rc = CheckSurrender(ctx)) != 0)
             break;
         if (CMP_Compare(base, mod) >= 0) {
             rc = 0x108;
             break;
         }
+        /* A power of 0 or 1 (under 2 bits long) has its own quick routine. */
         ebits = CMP_BitLengthOfCMPInt(e);
         if (ebits < 2)
             return CMP_ModExpSpecialExponent(base, e, mod, out, ebits, ctx);
+        /* Set up the Montgomery speed-up for this modulus, then cut the power into groups of bits. */
         if ((rc = CMP_ComputeMontCoeff(mod, &n0)) != 0)
             break;
         if ((rc = CMP_ComputeWindowTable(e, &wbits, (unsigned int **)&table,
                                          &tableLen, &extra)) != 0)
             break;
+        /* Do the sum, a group of bits at a time. */
         rc = CMP_ModExpPrecomp1(base, (unsigned int *)table, tableLen, wbits,
                                 extra, mod, n0, out, ctx);
     } while (0);
 
+    /* Wipe the table (it holds pieces of the secret power) and give it back. */
     if (table != 0) {
         T_memset(table, 0, tableLen * 4);
         T_free(table);
@@ -745,8 +859,13 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExpCRT
-/* The fast power sum for a private key with its two secret primes: does the sum for each prime and joins the
-   answers, about four times quicker than the plain way. Out: 0, or an error.
+/* The fast power sum for an RSA private key, which knows the two secret prime numbers that make up its modulus: does a
+   smaller power sum for each prime and joins the two answers (the Chinese remainder method). It hands the work to
+   CMP_ModExpMultiPrimeCRT. Watch out: that routine takes the number to raise first and the answer's place last, so this
+   routine's first value (named out) is the number to raise and its seventh (named base) receives the answer. Out: 0, or
+   an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
@@ -763,8 +882,12 @@ int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExpMultiPrimeCRT
-/* The fast power sum for a private key with two or more secret primes: one smaller power sum for each prime, then
-   the answers are joined step by step. Out: 0, or an error.
+/* The fast power sum for an RSA private key whose modulus is made of two or more secret prime numbers: one smaller
+   power sum for each prime, then the answers are joined one prime at a time (the Chinese remainder method), using the
+   key's helper numbers (coefficients). The first two primes and powers are swapped while it works and swapped back at
+   the end. Out: 0, or an error number (256, 0x100, when memory runs out).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExpMultiPrimeCRT
@@ -778,6 +901,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
     int i;
     int rc;
 
+    /* Two work numbers; the first two primes and powers trade places while this works. */
     CMP_Constructor(&A);
     CMP_Constructor(&B);
     CMP_SwapContents(primes, primes + 1);
@@ -787,6 +911,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
     do {
         if ((rc = CheckSurrender(ctx)) != 0)
             break;
+        /* A list of one answer per prime: the first is the caller's answer, the others get new numbers. */
         r = (CMPInt **)T_malloc(nprimes * 4);
         if (r == 0) {
             rc = 0x100;
@@ -804,6 +929,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
                 }
                 CMP_Constructor(r[i]);
             }
+            /* The smaller sum for this prime: the base's remainder by the prime, raised to this prime's power. */
             if ((rc = CMP_ModularReduce(base, &primes[i], &A)) != 0)
                 break;
             if ((rc = CMP_ModExp(&A, &exps[i], &primes[i], r[i], ctx)) != 0)
@@ -811,10 +937,14 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
         }
         if (rc != 0)
             break;
+        /* Join the answers one prime at a time. B is the product of the primes joined so far; the running answer
+           grows in r[0] (the caller's answer). */
         if ((rc = CMP_Move(primes, &B)) != 0)
             break;
         i = 1;
         for (;;) {
+            /* The difference between this prime's answer and the running answer, kept between 0 and the prime
+               (the sums cannot hold numbers below zero, so a negative difference is turned around). */
             if ((rc = CMP_SubtractSigned(r[i], 1, r[0], 1, &A, &sign)) != 0)
                 break;
             if (sign < 0) {
@@ -831,6 +961,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
             } else {
                 CMP_SwapContents(&A, r[i]);
             }
+            /* Times this prime's helper number, remainder by the prime; times B, added to the running answer. */
             if ((rc = CMP_Multiply(r[i], &coeff[i - 1], &A)) != 0)
                 break;
             if ((rc = CMP_ModularReduce(&A, &primes[i], r[i])) != 0)
@@ -839,6 +970,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
                 break;
             if (CMP_AddInPlace(&A, r[0]) != 0)
                 break;
+            /* After the last prime the running answer is done; otherwise B takes in this prime too. */
             if (i >= nprimes - 1)
                 break;
             if ((rc = CMP_Multiply(&B, &primes[i], &A)) != 0)
@@ -849,6 +981,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
         }
     } while (0);
 
+    /* Give back the extra answers and the list, and put the primes and powers back in their places. */
     if (r != 0) {
         for (i = 1; i < nprimes; i++) {
             if (r[i] != 0) {
@@ -866,8 +999,11 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeGCD
-/* Finds the largest number that divides two big numbers exactly, by Euclid's method: keep replacing the larger by
-   its remainder on division by the smaller. Out: 0, or an error.
+/* Finds the largest number that divides two big numbers exactly (their greatest common divisor), by Euclid's method:
+   keep replacing the larger by its remainder on division by the smaller, until a remainder is 0; the last number that
+   was not 0 is the answer. Out: 0, or an error number (266, 0x10A, when both numbers are 0).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeGCD
@@ -882,6 +1018,7 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
     CMP_Constructor(&B);
 
     do {
+        /* A takes the larger number, out the smaller. */
         if (CMP_Compare(a, b) >= 0) {
             if ((rc = CMP_Move(a, &A)) != 0)
                 break;
@@ -893,6 +1030,9 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
             if ((rc = CMP_Move(a, out)) != 0)
                 break;
         }
+        /* Take remainders round the three numbers in turn (A by out into B, out by B into A, B by A into out) until one
+           is 0. `state` notes which number holds the last remainder that was not 0. The loop test reads the top
+           piece of out, which is 0 only when the whole number is. */
         state = 3;
         while (out->value[out->length - 1] != 0) {
             if ((rc = CMP_ModularReduce(&A, out, &B)) != 0)
@@ -911,6 +1051,8 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
         }
         if (rc != 0)
             break;
+        /* Give the last number that was not 0 as the answer; 3: the smaller number was 0 from the start, so the answer
+           is the larger, unless it too is 0. */
         switch (state) {
         case 1:
             rc = CMP_Move(&A, out);
@@ -933,8 +1075,13 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_UpdateCoefficients
-/* One step of keeping the two extra numbers up to date in the extended Euclid method. Big numbers here have no sign,
-   so the signs are carried alongside. Out: 0, or an error.
+/* One step of the extended Euclid method, which finds, besides the common divisor, two helper numbers that RSA needs
+   (to undo a multiply by a number, with remainders): the new helper is the old one minus the quotient (how many times
+   one number went into the other) times the last one. Big numbers here are never below zero, so each helper's sign
+   (plus or minus) is kept beside it. Out: 0, or an error number. Code note: one test compares with the status (still 0
+   there) instead of the number 0, to match the original.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 CMP_UpdateCoefficients
@@ -955,7 +1102,6 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
                 break;
             *signB = -*signB;
         } else {
-            /* match: compared with rc (still 0 here), not with the constant 0 */
             if (CMP_AbsDifference(C, B, &sign, A) != rc)
                 break;
             *signB = *signB * sign;
@@ -967,7 +1113,10 @@ int CMP_UpdateCoefficients(CMPInt *A, CMPInt *B, CMPInt *q, int *signA,
     return rc;
 }
 
-/* Frees a key record and sets the caller's pointer to nothing. A record that is not valid is left alone.
+/* Frees a key record, its error record and its store of key forms, and clears the caller's note of where it was. A
+   record without a good check mark is not touched (only the note is cleared).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_DestroyKeyObject
@@ -988,8 +1137,11 @@ void B_DestroyKeyObject(BsafeKeyObj **pKey)
     }
 }
 
-/* Gives a key record its key, in the form a descriptor function names. Out: 0, or an error for an invalid record or
-   descriptor.
+/* Puts a key into a key record, in the form a descriptor names (8 key bytes, or an RSA key's numbers, say). Out: 0; or
+   an error number for a record without a good check mark, a descriptor that is not known, or a record that already
+   holds a key.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_SetKeyInfo
@@ -1004,7 +1156,11 @@ int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
     return B_KeySetInfo(key, typeId, info);
 }
 
-/* Gives back a key record's key in the form a descriptor names. Out: 0, or an error.
+/* Gives back a key record's key in the form a descriptor names, converting it when the record does not have that form
+   yet. Out: 0; or an error number for a record without a good check mark, a descriptor that is not known, or a record
+   with no key.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 B_GetKeyInfo
@@ -1019,8 +1175,10 @@ int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
     return B_KeyGetInfo(key, info, typeId);
 }
 
-/* Checks that a pointer really is a key record, by its mark and its pointer to itself; no pointer at all is allowed.
-   Out: 0, or an error.
+/* Checks that the memory given really is a key record: it must point at itself and carry the key records' fixed tag.
+   None at all is allowed. Out: 0 when it is (or none is given), else the bad-key-record error (530, 0x212).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0 KeyWrapCheck

@@ -1,8 +1,10 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_walk_to_door.c */
-/* Thanatos Tyrant (type 43): walking to the door to the next room (action 8, step 0).
+/* Thanatos Tyrant (enemy type 43): walking to the door to the next room (action 8, step 0).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -44,9 +46,13 @@ s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 frames);
 #define Enemy_TurnTowardPos Enemy_TurnTowardPosF2
 #endif
 
-/* Action 8, step 0: walks to the door to the next room, from route point to route point, and starts step 1 when it gets
-   there. The first player it notices within 170 becomes its target instead. File 2 calls its own versions of three
-   helpers.
+/* Action 8, step 0: Thanatos walks to the door to the next room, from route point to route point (within 100 game
+   units of one it takes the next), and goes through it (step 1) when it gets there. When the first point is behind
+   it, it turns round first (pieces 2 and 3). The first player it notices within 170 game units, inside a view 0x4718
+   wide (about 100 degrees), becomes its target and it attacks (Thanatos_PickAttack).
+   Runs every frame it is in action 8, step 0: entry 0 of the table D_0023B2A0 (Thanatos_GoToNextRoom) points at it;
+   you see it stride off towards a door.
+   How the games differ: File 2 calls its own versions of three helpers.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -60,14 +66,18 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             Thanatos_ChooseNext(t);
             return;
         }
-        t->tellOthers = 0x47;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: pieces 0xFF and 0
-           share one copy of the block below. */
+        t->tellOthers = 0x47; /* tell the others (event 0x47) */
+        /* Code note: pieces 0xFF and 0 share one copy of the block below, as in the original; the game plays the
+           same. */
         goto start;
+    /* Piece 0: find where to stand for the door it remembers (Char_FindPosePlace); not found: try again next frame. */
     case 0:
         if (Char_FindPosePlace(v->link, t, &v->saved, &v->savedYaw, 0) == 0) {
             return;
         }
+    /* Both: aim at the door's spot, a walk time of 10 seconds (600 sixtieths), the next route point towards it; with
+       that point outside its view (0x7FF8, about half of all round) turn round first (motion 7); else walk (motion 3,
+       unless it plays the motion in D_00707EA6 already). Piece 0xFF first found the door (none: choose again). */
     start:
         t->act[2] = 1;
         t->unkD68 = 0;
@@ -85,6 +95,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         break;
+    /* Piece 1: walk; watch the four players (the 0x14 is File 2's extra value, which Enemy_Notices does not read). */
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
@@ -99,6 +110,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             }
         }
         break;
+    /* Piece 2: when the turning motion ends, walk again and wait 4 sixtieths (2 frames). */
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
@@ -106,6 +118,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         return;
+    /* Piece 3: then face the other way (half a turn) and walk on. */
     case 3:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
@@ -114,6 +127,9 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         }
         return;
     }
+    /* Pieces 0, 0xFF and 1 go on here: near the point (100 game units), go through the door when the point is the
+       door's spot, else take the next point and a new 10-second walk time. Then turn towards the point, as
+       Thanatos_WanderStep does. */
     gThanatosDx = g->goal.x - t->pos[0];
     gThanatosDz = g->goal.z - t->pos[2];
     gThanatosDistance = Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz);

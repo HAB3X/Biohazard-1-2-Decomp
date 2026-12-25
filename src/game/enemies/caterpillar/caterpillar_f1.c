@@ -38,11 +38,13 @@ void Caterpillar_TellOthersOfAction(Thing *t);
    crawls, update how interested it is in each player; take a hit that landed; run its action; let its animation move
    it; let players' shots find it; tell the other players what changed.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_Update(Thing *t) {
-    /* This frame's marks: movement flags (MOVE_NO_HITS and 0x10, not known yet), it can be hit, its animation moves
-       it, nothing to tell, and players and partners may aim at it. */
+    /* This frame's marks: its move switches (MOVE_NO_HITS, 4: "nothing can hit it" for this frame's move switches,
+       and 0x10, whose use is not known yet), its no-hit timer cleared, its animation moves it, nothing to tell, and
+       players and partners may aim at it. */
     t->moveFlags = MOVE_NO_HITS | 0x10;
     t->noHitTimer = 0;
     t->skipRootMotion = 0;
@@ -67,7 +69,7 @@ void Caterpillar_Update(Thing *t) {
     if (t->hitPending != 0) {
         Caterpillar_TakeHit(t);
     }
-    /* Run its action (the table in step_tables_f1.c). */
+    /* Run its action (the table of actions in step_tables_f1.c, D_006D7470). */
     D_006D7470[t->act[0]](t);
     /* Move it by its animation, unless the action moved it itself; then clear the move at 0xC0. */
     if (t->skipRootMotion == 0) {
@@ -82,9 +84,11 @@ void Caterpillar_Update(Thing *t) {
 /* Action 7: online, the caterpillar glides to the pose another player's machine sent, over 20 frames, playing its
    crawl motion. Then it takes that pose's place, heading, action and timers, so both machines show it alike.
 
-   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing. The slide's end and
-   whole move arrive in Enemy's slide members (slideEnd, slideStep, slideTurn and the rest).
+   When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing. The message that sent the
+   pose left in the caterpillar's record where to end (slideEnd), the whole move and turn to cover (slideStep,
+   slideTurn), and the action and timers to take at the end.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_GlideToSentPose(Thing *t) {
@@ -126,19 +130,21 @@ void Caterpillar_GlideToSentPose(Thing *t) {
    When the game runs it: on its first frame, and each frame after while act[1] is not 0 and it waits for its set to
    be let loose. In: t, the caterpillar. Out: nothing.
 
-   Steps: a caterpillar already dead stays hidden in action 4 with nothing to hit. A set-up one starts moving when
-   its set is let loose. Otherwise it clears its timers, takes the first player in play as its target and sets its
-   turn. A caterpillar that does not wait hidden stands in action 0, step 1, playing its idle motion; one that waits
-   hangs hidden in action 6 above the floor, with its drop delay (the set's start delay in seconds) and the floor's
-   height below it, playing motion 0xE. Then it is drawn with a shadow, aim and partners skip it, and it gets its
-   health, its hit sphere and its collision sphere.
+   Steps: a caterpillar already dead stays hidden (not drawn) in action 4 with nothing to hit. A set-up one starts
+   moving when its set is let loose. Otherwise it clears its timers, takes the first player in play as its target and
+   sets its turn. A caterpillar whose set gives it no hiding place stands in action 0, step 1, playing its idle motion;
+   one with a hiding place hangs there above the floor in action 6, waiting to drop in, with its drop delay (the
+   set's start delay in seconds) and the floor's height below it, playing motion 0xE. It is drawn while it hangs:
+   "hidden" is the set's word for a caterpillar that drops in, not "out of sight". Then it is drawn with a shadow, aim
+   and partners skip it, and it gets its health, its hit sphere and its collision sphere.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_Init(Thing *t) {
     u8 kind;
 
-    /* Dead already: hide it in action 4, finished (piece 0x63), with nothing to hit. */
+    /* Dead already: hide it in action 4 at its last piece (99, 0x63: the death is over), with nothing to hit. */
     if (t->hp <= 0) {
         t->act[0] = CATERPILLAR_ACT_DIE_AND_SHRINK;
         t->act[1] = 0;
@@ -146,7 +152,7 @@ void Caterpillar_Init(Thing *t) {
         t->act[3] = 0;
         t->visible = 0; /* not drawn */
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        t->hitShape = D_0023A840[1]; /* the empty hit list */
+        t->hitShape = D_0023A840[1]; /* the second of its two hit shapes (a table in the game's data): none */
         return;
     }
     /* Set up already: start moving once its set is let loose. */
@@ -196,7 +202,8 @@ void Caterpillar_Init(Thing *t) {
     for (gCaterpillarLoop = 0; gCaterpillarLoop < ((u8 *)t->anims)[1]; gCaterpillarLoop++) {
         t->motionTracks[gCaterpillarLoop].unk1B = 0;
     }
-    /* No shadow shape, one hit sphere (radius 30, 20 up), and its collision sphere (radius 30), kept at 0xC70 and as
+    /* No shadow shape, one hit sphere (radius 30 game units, 20 up: the first of its two hit shapes, D_0023A840), and
+       its collision sphere (radius 30: from the game's table of collision spheres, D_006F4CA8), kept at 0xC70 and as
        this and last frame's sphere. */
     t->shadowDef = NULL;
     t->hitShape = D_0023A840[0];
@@ -211,10 +218,12 @@ void Caterpillar_Init(Thing *t) {
 }
 
 /* Ends the caterpillar's current move and picks the next (Caterpillar_ChooseMoveStep). It may look for targets again
-   (unkCE6 = 0), and its hit sphere and collision sphere go back to their first values.
+   (its "busy" mark cleared), and its hit sphere and collision sphere go back to their first values (the first of its
+   hit shapes and the first collision sphere from the game's tables, D_0023A840 and D_006F4CA8).
 
    When the game runs it: whenever one of its moves ends. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_ChooseNext(Thing *t) {

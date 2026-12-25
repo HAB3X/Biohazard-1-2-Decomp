@@ -102,9 +102,11 @@ void draw_list_entries_in_column(void) {
     }
 }
 
-/* Stops all sound and the three music streams, then plays what entry b of sound table a says: a bank 12 sound (kind 1),
-   a stream (kind 3), or a voice (kinds 4 to 11), first loading the voices of member kind - 4 when they are not the ones
-   loaded. A table below 0 only stops the sound. Out: always 0. Name: worked out from what it does.
+/* Stops all sound and the three music streams, then plays what entry b of sound table a says: a sound from sound bank
+   12 (a bank is a set of short sounds loaded together; kind 1), a stream (music or speech played straight from the
+   disc as it goes; kind 3), or a voice (kinds 4 to 11), first loading the voices of voice file kind - 4 (a member of
+   the voice archive) when they are not the ones loaded. A table below 0 only stops the sound. Out: always 0. Name:
+   worked out from what it does.
    Runs when the player plays a sound in the shop's sound player (Shop_SoundPlayerStep).
    Games: File 2 only.
    Versions: Japanese. */
@@ -149,9 +151,10 @@ s32 play_sound_table_entry(s32 a, s32 b) {
     return 0;
 }
 
-/* Points the memory card job at extra file n of its save layout (entry n + 4): its path and size, and a bit in the
-   job's mask for each of the other extra files. With clear set, the job's buffer is wiped first. Runs before the card
-   writes one of the extra files. Name: worked out from what it does.
+/* Points the memory card job at extra file n of its save layout (entry n + 4): its path and size. It also turns on, in
+   the job's list of files (its mask: one on/off switch a file), every other extra file, and leaves this one off;
+   what the card code does with those marks is not shown here. With clear set, the job's buffer is wiped first. Runs
+   before the card writes one of the extra files. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void start_save_of_file_n(s32 n, s32 clear) {
@@ -170,7 +173,7 @@ void start_save_of_file_n(s32 n, s32 clear) {
         }
     }
     if (clear != 0) {
-        /* match: the cast makes the size load before the buffer */
+        /* Code note: the cast makes the size load before the buffer, as in the original */
         memset((void *)m->buf, 0, (u32)m->size);
     }
 }
@@ -198,8 +201,9 @@ void draw_fade_overlay(void) {
     }
 }
 
-/* Draws the brightness option over the whole screen each frame: 0x80 draws nothing; above 0x80 adds white (strength
-   level - 0x80), below it darkens with black (strength (0x80 - level) * 2). Name: worked out from what it does.
+/* Draws the brightness option over the whole screen each frame. The level runs around 128 (0x80), the normal
+   brightness: 128 draws nothing; above 128 it adds white (strength: level less 128), below it darkens with black
+   (strength: 128 less level, times 2). Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_brightness_overlay(void) {
@@ -234,9 +238,11 @@ void draw_brightness_overlay(void) {
     }
 }
 
-/* Draws the frame's screen effects each frame: clears the screen to black once, draws the full-screen fade to black
-   when not in a game (gOptions.inGame 0), then the coloured fade over its area, or a clear full-screen box when no area
-   fade runs. Name: worked out from what it does. (File 1's Fade_DrawFullAndArea.)
+/* Draws the frame's screen effects each frame. Steps: set the blend setting (set_alpha_render_state_two), let the
+   loading screen ask for its next piece (Loading_Request), set the see-through test and blend mode, clear the screen
+   to black once, draw the full-screen fade to black when not in a game (gOptions.inGame 0), then the coloured fade
+   over its area, or a clear full-screen box when no area fade runs (debug switch 0x58 leaves this last part out).
+   Name: worked out from what it does. (File 1's Fade_DrawFullAndArea.)
    Games: File 2 only.
    Versions: Japanese. */
 void draw_screen_effects_f2(void) {
@@ -279,8 +285,9 @@ void draw_screen_effects_f2(void) {
     }
 }
 
-/* Draws the save screen's yes/no line, the chosen answer in red: the line's start (D_00243830 when gOptions.unk3 is 2,
-   else D_00243838), then YES, "/" and NO (save screen text 1, lines 4 to 6). Runs every frame while a question is up.
+/* Draws the save screen's yes/no line, the chosen answer in red: the line's start (one of two short texts, D_00243830
+   when the option gOptions.unk3 is 2, else D_00243838; which option that is and what the two texts are is not known
+   yet), then YES, "/" and NO (save screen text 1, lines 4 to 6). Runs every frame while a question is up.
    Name: worked out from what it does. (File 1's draw_yes_no_choice.)
    Games: File 2 only.
    Versions: Japanese. */
@@ -445,8 +452,10 @@ s32 card_confirm_msg37(SaveScreenWork *w) {
     return 1;
 }
 
-/* The same question as card_confirm_msg37, for another of the save screens' states (the same code). Out: 0 for YES,
-   else 1. Name: worked out from what it does.
+/* The same question as card_confirm_msg37 (save screen state 8), for state 12: the one the save screens move to after
+   a save is written over (SaveScreen_Rewrite) while the work's switch wide is on (not identified yet). The same
+   code. Out: 0 for YES, else 1.
+   Name: worked out from what it does.
    Runs every frame while the question is up.
    Games: File 2 only.
    Versions: Japanese. */
@@ -528,8 +537,10 @@ s32 card_confirm_msg38(SaveScreenWork *w) {
     return 1;
 }
 
-/* The same question as card_confirm_msg38, for another of the save screens' states (the same code). Out: 0 for YES,
-   else 1. Name: worked out from what it does.
+/* The same question as card_confirm_msg38 (save screen state 9), for state 13: the one the save screens move to after
+   a save's unlocks are loaded (SaveScreen_LoadFlags) while the work's switch wide is on (not identified yet). The
+   same code. Out: 0 for YES, else 1.
+   Name: worked out from what it does.
    Runs every frame while the question is up.
    Games: File 2 only.
    Versions: Japanese. */

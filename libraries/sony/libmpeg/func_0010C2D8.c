@@ -16,6 +16,8 @@
    colour parts. The first two pictures share the start of the memory; the third starts further in. In: `p0` to `p8`,
    where to store the nine addresses (p0-p2 the first picture's brightness and two colour parts, p3-p5 the second's,
    p6-p8 the third's); `y`, `cb`, `cr`, the memory for each part; `w`, `h`, the picture's size in dots.
+   _initSeq calls it when a film starts, once its picture size is known.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010C2D8.c _initRefImages

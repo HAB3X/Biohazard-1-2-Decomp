@@ -4,9 +4,10 @@
 
 #include "job_spawn_effect_list_then_sound_decls.h"
 
-/* Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and
-   ends the job. Each effect is effect 0x5C with a burst (Effect_SpawnTurned5CAndBurst); sound 165 is bank 2. It is
-   row 18 of the job table D_00708230; it runs every frame while the job lives.
+/* Decisions, Decisions (job 18 of its list, D_00708230): starts an effect at a set spot (D_00708420) for each of the
+   script's five numbers that is not 0 (each counts from 1). Each is effect 0x5C with a burst
+   (Effect_SpawnTurned5CAndBurst); what it looks like is not known yet. It then plays sound 165 (0xA5) of sound table 2
+   and ends the same frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

@@ -40,10 +40,12 @@ void Lobby_GetTimeLimit(s32 *arg0) {
 
 /* Match_TakeRoomMembers: hands the list of players in a lobby room over to the game about to start.
 
-   It empties the game's player list, adds each member of the room (with two values from the member's details, the
-   name and a block of data), and keeps for the game this player's chosen entry (gMatchEntryId, gMatchEntryKind,
-   gMatchEntrySub: the values the login sends as the player's id, kind and sub) and the room's rule (gMatchRule). In: w,
-   the lobby's notes. func_823FD0 and func_823FF0 are the game-side functions that clear the list and add a player.
+   It empties the game's player list, adds each member of the room (MatchPlayer_Set's inputs: the member's code and
+   coded mark, bytes 200 and 202 of the member's details, then their user id and handle), and keeps for the game this
+   player's chosen entry (gMatchEntryId, gMatchEntryKind, gMatchEntrySub: the values the login sends as the player's id,
+   kind and sub, at the lobby notes' 0x1AC0, 0x1AC2 and 0x1AC4) and the room's rule (gMatchRule). The member count is
+   the notes' 0x960. In: w, the lobby's notes. It calls the online program's Lb_shop_init (clear the list) and
+   MatchPlayer_Set (add a player) by their addresses, func_823FD0 and func_823FF0.
 
    Runs when the lobby leaves for a game, just before the game starts.
    Name: worked out from what it does.
@@ -63,9 +65,9 @@ void Match_TakeRoomMembers(u8 *w) {
     gMatchRule[0] = ((NetFrontWork *)w)->unk6;
 }
 
-/* func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not. What the
-   settings are is not known, so the function keeps its address name.
-   Called when a game starts from the lobby.
+/* func_005BE100: gives one of two lobby settings, bytes of the lobby's notes: D_0062E6C9 when D_0062E6C8 is set,
+   D_0062E6CA when not. What the settings are is not known, so the function keeps its address name. Called when a game
+   starts from the lobby.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s8 func_005BE100(void) {
@@ -76,9 +78,8 @@ s8 func_005BE100(void) {
 }
 
 #ifndef VERSION_F2
-/* func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address
-   name.
-   Called when a game starts from the lobby.
+/* func_005BE130: gives the lobby setting D_0062E6CB, the byte after func_005BE100's three. What it is is not known, so
+   the function keeps its address name. Called when a game starts from the lobby.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s8 func_005BE130(void) {

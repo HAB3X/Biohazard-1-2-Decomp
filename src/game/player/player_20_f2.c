@@ -1,7 +1,8 @@
 /* FILE 2 ONLY | game > player > player_20_f2.c */
 /* Three File 2 monster steps of the hidden action (action 5: the monster is out of sight until its moment comes) and
    a draft that restarts a monster's normal moves. Which monster the first belongs to is not known yet; the second is
-   the scissortail's. Ticks: a sixtieth of a second; the game runs at 30 frames a second, two ticks a frame.
+   the scissortail's. Times: counts divided by gFrameStep (2 in normal play) are written in sixtieths of a second, so
+   they count down once a frame at the game's 30 frames a second.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -27,7 +28,9 @@ void request_spatial_actor_sound_bank12(ActorD *a, s32 bank, s32 id);
 void Sound_StartFromBank(ActorD *a, s32 bank, s32 x);
 #ifdef NON_MATCHING
 /* Picks step 1 for seven rolls in eight and step 0 for the eighth (the roll's low three bits all 0). Only the draft
-   below uses it.
+   below (func_0070D990) uses it, to pick which normal move a monster starts over in; the game itself still runs the
+   original machine code of that draft, so this copy is not in the built game.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -41,12 +44,12 @@ static inline u8 Pick_Step(u16 roll) {
 }
 #endif
 
-/* A monster's entrance: step 1 of its hidden action (table jtbl_0071C470, after hold_actor_hidden_until_scene_ready).
-   Runs once a frame; the player sees it appear at its spawn spot and play its entrance animation (motion 0x19).
+/* A monster's entrance: step 1 of its hidden action (picked from the hidden action's list of steps, after
+   hold_actor_hidden_until_scene_ready). Runs once a frame; the player sees it appear at its spawn spot and play its
+   entrance animation (motion 0x19).
    Pieces: 0 shows it, sets event flag 0x43 (unless set), plays sounds 0x34 and 0x4A and starts the animation; 1 waits
-   for the animation to end, notes in its enemy set that it is at hidden step 2 (told to the other players'
-   machines), goes on to
-   action 5 step 2 and sets event flag 0x7A (unless set). Walls do not stop it while it runs.
+   for the animation to end, notes 3 as its hidden step in its enemy set (and sends 3 to the other players' machines),
+   goes on to action 5 step 2 and sets event flag 0x7A (unless set). Walls do not stop it while it runs.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -54,7 +57,7 @@ void func_005D7F70(ActorD *a) {
     s32 slot;
 
     a->moveFlags |= 1; /* for this frame: walls do not stop it */
-    a->unkCB0 |= 0x301;
+    a->unkCB0 |= 0x301; /* three more of its flags on (1, 0x100 and 0x200; what they do is not known yet) */
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
@@ -85,12 +88,12 @@ void func_005D7F70(ActorD *a) {
     }
 }
 
-/* The scissortail coming back: step 2 of its hidden action (table jtbl_0071F708, run by Actor_UpdateInvulnerable).
-   Runs once a frame; the player sees it reappear with full health and play motion 8 for 3 seconds. Pieces: 0 shows
-   it in full colour, restores its health, marks its enemy set as alive, forgets its targets and sets a 180-tick
-   (3-second) wait; 1 counts the wait down, then goes for a target if it sees one (Scissortail_ReactToTarget) or picks
-   its next step, and notes in its enemy set that it is no longer hidden (told to the other players'
-   machines).
+/* The scissortail coming back: step 2 of its hidden action (picked from the scissortail's list of hidden steps, run
+   by Actor_UpdateInvulnerable). Runs once a frame; the player sees it reappear with full health and play motion 8 for
+   3 seconds. Pieces: 0 shows it in full colour, restores its health, marks its enemy set as alive, forgets its
+   targets and sets a 3-second wait (180 sixtieths of a second, divided by gFrameStep so it counts down once a frame);
+   1 counts the wait down, then goes for a target if it sees one (Scissortail_ReactToTarget) or picks its next step,
+   and notes in its enemy set that it is no longer hidden (told to the other players' machines).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -104,6 +107,7 @@ void func_0062D980(ActorD *a) {
         a->visible = 1; /* drawn */
         Scissortail_StartMotion(a, 8);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
+        /* four of its one-byte records set to 0xFF, the game's "none" (what each holds is not known yet) */
         a->unkCE6 = 0xFF;
         a->unkCE5 = 0xFF;
         a->unkCE4 = 0xFF;
@@ -137,11 +141,12 @@ void func_0062D980(ActorD *a) {
 #ifdef NON_MATCHING
 
 /* Draft (does not rebuild the original yet). Unless the monster is dying or hit (Enemy_CheckDeathOrHit), keeps its
-   action and step, then, when another player's machine runs its room, its value at 0xD24 is above 0 or
-   Enemy44_AnswerNearestPlayer says no, starts it over in normal moves (action 1) at step 1 (seven times in eight) or
-   step 0, and tells the others (message 1). Nothing in the built game shows when it runs.
-   Code note: 4 words off; the original picks the step with a conditional move (movn: step = 0, then 1 if the roll
-   says so), a register-only difference.
+   action and step, then starts it over in normal moves (action 1) at step 1 (seven times in eight) or step 0, and
+   tells the others (message 1), when any of these holds: another player's machine runs its room; a count the monster
+   keeps (its field unkD24, not known yet) is above 0; or a test of the monster (Enemy44_AnswerNearestPlayer)
+   answers no. Nothing in the built game shows when it runs.
+   Code note: 4 machine words still differ from the original, only in which of the processor's working slots
+   (registers) hold the step; the game plays the same.
 
    Games: File 2 only.
    Versions: Japanese. */

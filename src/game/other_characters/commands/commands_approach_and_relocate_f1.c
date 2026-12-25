@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > other characters > commands > commands_approach_and_relocate_f1.c */
-/* Walk steps of the room 1, room 2 and Decisions, Decisions scenes of computer-run characters.
+/* File 1: walk steps of the scenes of NPC models 0xCE (rooms 1 and 2) and 0xCB (Decisions, Decisions room 0x50). Places
+   are given as (across, height, along) in game units. Words used here (state, way, request, held) are explained in
+   ../command_steps/command_steps.c.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -36,9 +38,12 @@ void save_actor_6d6de0_transform();
 
 extern NpcRec78 gNpcRecords[];
 
-/* Phase 1 of the room 1 scene, every frame: the character walks to a fixed exit; within 50 game units (or at once
-   when our player has status bit 0x10000) it is hidden, put in room 2 facing -0x4000 (a quarter turn) (angles:
-   0x10000 is a full turn), the scene moves on and its place is saved. @bug: it saves without passing the character.
+/* Phase 1 of the room 1 scene (NPC model 0xCE), every frame: the character walks (way 1) to a set exit (5327, -3700,
+   9195). Within 50 game units of it, or at once when our player is at a door (status bit 0x10000), it is hidden, put in
+   room 2 at (4695, -3600, 8844) facing -0x4000 (a quarter turn; 0x10000 is a full turn), the scene moves on and its
+   place is saved to its record.
+   @bug: it calls save_actor_6d6de0_transform without handing over the character; the save works only because the
+   character is still in the processor's first argument place from the call before.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -76,9 +81,10 @@ void approach_fixed_exit_then_deactivate(Actor *t) {
     }
 }
 
-/* Phase 0 of the room 2 scene, every frame: the character appears at the entry point and walks to the waiting point;
-   within 50 game units it stands and goes to phase 1. With event flag 0x2A already set it goes straight to phase 2.
-   Its place is saved either way.
+/* Phase 0 of the room 2 scene (NPC model 0xCE), every frame: the character appears at the room's entry (4695, -3600,
+   8844) facing -0x4000 and walks (way 1) to its waiting place (4432, -3600, 8749); within 50 game units it stands (way
+   0) and goes to phase 1. When event flag 0x2A is already set, it goes straight to phase 2. Its place is saved to its
+   record either way. "Held" (status bit 0x80000) keeps its way unchanged while a scripted action runs.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -153,9 +159,10 @@ void Npc_WalkInToWaitPoint(Actor *t) {
     }
 }
 
-/* Phase 2 of the Decisions, Decisions room 0x50 scene: the character turns to 0x4000 (a quarter turn) (angles:
-   0x10000 is a full turn) on way 3; when that ends it is hidden and put at a fixed place (D_006FBB68) facing -0x4370
-   (about 95 degrees back), and its saved record moves it to room 0x4C.
+/* Phase 2 of the Decisions, Decisions room 0x50 scene (NPC model 0xCB): the character turns to face 0x4000 (a quarter
+   turn; 0x10000 is a full turn; way 3) and marks that a scripted move is under way (byte 0xFCC set to 1, the way sets
+   it back to 0 when it is done). When the turn ends it is hidden and put at a set place (4200, -1200, 9241) facing
+   -0x4370 (about 95 degrees the other way), and its saved record moves it to room 0x4C (room 76), phase 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

@@ -4,10 +4,12 @@
    0x38, 0x3E and 0x3F, Char_StepReload), or by combining two items on the item screen (step 0x40,
    Char_StepCombineItems). The player sees the character put in a whole magazine, or push in rounds one at a time.
    Both games list these functions at the same steps of their step tables.
-   Each gun has a loading style (bits 0x20 to 0x200 of its gWeapons row; which guns have which style is not worked
-   out yet, except that File 2's Shotgun E and Hunting Rifle use style 0x100): each style has its own parts and
-   animations. Animations: the motion numbers (0x2062 to 0x2072) are the hands' loading animations, named here by
-   where the code plays them. Blends ("over 10") are in animation frames.
+   Each gun has a loading style, a mark in the flags of its gWeapons row (the table of weapon properties): 0x20 the
+   guns loaded with a magazine (handguns, the submachine gun, the assault rifle, the nail gun, the shooters); 0x40 the
+   revolvers; 0x80 the grenade launchers (and in File 1 also the Shotgun E and the Hunting Rifle); 0x100 the shotguns
+   (File 2 also the Shotgun E and the Hunting Rifle); 0x200, set beside 0x20, the submachine gun alone. Each style
+   has its own parts and animations. Animations: the motion numbers (0x2062 to 0x2072) are the hands' loading
+   animations, named here by where the code plays them. Blends ("over 10") are in animation frames.
    Frames: 30 a second.
 
    Games: Both games.
@@ -107,6 +109,8 @@
                  and the Hunting Rifle
      0x64, 0x6E  ways 10 and 11: all the rounds go into the magazine at once, with no animation
      0xFF        done: the upper body's idle animation 0x2051, back to standing (action 1, step 0)
+   The macros PLAY_WITH_HANDS (start a hands' loading animation), WAIT_THEN (wait for it to end) and
+   USE_ONE_AFTER_ANOTHER (load round by round) are explained at the top of this file.
    How the games differ: in File 1, way 6's parts 0x3D and 0x3F go on to 0x34 and 0x36 (way 5's), so way 6 plays like
    way 5 after its first animation; File 2 stays in way 6's own parts. File 2 alone gives the Shotgun E and Hunting
    Rifle their own animations (ways 8) and notes which one played in loadShown (2, 1).
@@ -118,7 +122,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
     u8 condition = o->condition;
     ItemSlot *slot = &gRoomItems[o->loadItem];
 
-    o->flags |= 0x100;
+    o->flags |= 0x100; /* mark 0x100 in its flags for this frame (what it changes is not known yet) */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -256,6 +260,7 @@ void Char_StepCombineItems(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 0x35:
+        /* round by round; D_00389744 is the item screen's stop byte (see USE_ONE_AFTER_ANOTHER at the top) */
         USE_ONE_AFTER_ANOTHER(0x36, D_00389744[0]);
         break;
     /* the last animation (way 9 stands again without it) */
@@ -393,11 +398,13 @@ void Char_StepCombineItems(DrawObjFull *o) {
    the gun (Char_FindItemPlaceForUse kind 0xC), else push in loose rounds one at a time (kind 1), with the animations
    of the gun's loading style. Step 0x3E is the item screen's "load" (Char_DrawItemForUse). Step 0x3F lowers the gun
    first. In step 0x38 the round-by-round loading goes on only while this machine's player holds the use-item button
-   (advance_item_use_phase_a and the two like it); in 0x3E and 0x3F until the run button is pressed.
+   (the use-item check, its raw label advance_item_use_phase_a, and the two like it); in 0x3E and 0x3F until the run
+   button is pressed.
    Parts (act[2]):
      0, 1        start; step 0x3F goes to part 5 first; then pick the parts by loading style: 0x20 and 0x200 go to
                  0xA, 0x40 to 0x32, 0x80 to 0x5A, 0x100 to 0x78
-     5, 6        step 0x3F: the gun's lowering animation (its hold style's first, D_006F17B8); hold styles 2 and 7
+     5, 6        step 0x3F: the gun's lowering animation (the first of its hold style's animations in D_006F17B8, a
+                 list of 16 animation numbers for each way of holding a weapon); hold styles 2 and 7
                  then play the standing animation 0x2050; then part 1
      7           put item useItem in hand at animation frame 26 (34 in Danger health), then part 1; this function
                  never sets part 7 itself
@@ -415,8 +422,10 @@ void Char_StepCombineItems(DrawObjFull *o) {
      0xFF        done (also when the gun is full or nothing fits): the upper body's idle animation 0x2051, back to
                  standing (action 1, step 0)
    @bug: with nothing to load, parts 0x34, 0x5A and 0x78 set "done" (0xFF) but run on into the next part. Its first
-   line adds 1 to the part number, and 0xFF + 1 wraps round to 0 in a byte, so the step starts over instead of ending
-   (0x34's next part also uses item place 0xFF, past the end of the carried items).
+   line adds 1 to the part number, and the part number is kept in one byte (0 to 255), so 0xFF (255) + 1 comes back
+   round to 0 and the step starts over instead of ending (0x34's next part also uses item place 0xFF, past the end of
+   the carried items).
+   The macros PLAY_WITH_HANDS, WAIT_THEN and LOAD_ONE_AFTER_ANOTHER are explained at the top of this file.
    How the games differ: File 2 alone gives the Shotgun E and Hunting Rifle their own animations and notes which one
    played in loadShown (2, 1).
    Name: worked out from what it does.
@@ -427,7 +436,7 @@ void Char_StepReload(DrawObjFull *o) {
     u8 condition = o->condition;
     ItemSlot *slot = &gRoomItems[o->handItem];
 
-    o->flags |= 0x100;
+    o->flags |= 0x100; /* mark 0x100 in its flags for this frame (what it changes is not known yet) */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -445,6 +454,8 @@ void Char_StepReload(DrawObjFull *o) {
         }
         if (o->act[1] == 0x3F) {
             o->act[2] = 5;
+            /* the lowering animation: D_006E5945 is byte 1 of each 0x44-byte (68-byte) gWeapons row, the gun's hold
+               style; D_006F17B8 gives that style's animations */
             Char_StartMotion(o, D_006F17B8[D_006E5945[(u16)o->weaponKind * 0x44]][0], 0.0f, 10.0f);
             break;
         }

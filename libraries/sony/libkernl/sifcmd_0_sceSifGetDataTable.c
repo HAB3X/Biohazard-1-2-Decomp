@@ -16,6 +16,8 @@
 extern sceSifCmdState _data_table;
 
 /* Gives the message link's record: its arrival areas and its tables of registered functions.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifGetDataTable

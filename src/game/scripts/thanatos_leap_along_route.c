@@ -10,8 +10,9 @@
 
 /* A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each
    time it comes down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it leaps
-   again 30 frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. Each
-   landing raises dust (0x81) and sets landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
+   again at frame 30 of each landing motion (a frame of the animation, not a second) until its count of leaps (one of
+   four numbers from a small fixed table, picked at random) runs out. Each landing raises dust (effect 0x81) and marks
+   him as landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
    Runs every frame while it leaps; you see it bound from point to point. Speeds are game units per frame.
    Name: worked out from what it does.
    Games: Both games.

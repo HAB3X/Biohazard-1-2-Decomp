@@ -1,9 +1,14 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB3380.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ERR_put_error: records an error code with its source file (directories stripped) and line in the thread's ring of
    recent errors. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in
+   a list for a developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048
+   or more is one passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_put_error).
@@ -72,6 +77,9 @@
 
 /* Adds an error to the running job's error list: which part of the library, which function, what went wrong, and
    where in the source. The list holds the last few errors; the oldest drops off.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by d2i_ASN1_BOOLEAN,
+   d2i_ASN1_type_bytes and 124 more.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3380.c func_00BB3380
@@ -79,6 +87,7 @@ void ERR_put_error(int library, int function, int reason, char *file, int line) 
     ERR_STATE *state;
     char *name;
     int i;
+    /* Keep only the file's own name: drop any folders before the last "/". */
     if (file) {
         name = file;
         for (i = 0; file[i]; i++) {
@@ -88,15 +97,20 @@ void ERR_put_error(int library, int function, int reason, char *file, int line) 
         }
         file = name;
     }
+    /* The list is a ring of ERR_NUM_ERRORS places: move the top on one place; when it catches the bottom, the oldest
+       error drops off. */
     state = ERR_get_state();
     state->top = (state->top + 1) % ERR_NUM_ERRORS;
     if (state->top == state->bottom) {
         state->bottom = (state->bottom + 1) % ERR_NUM_ERRORS;
     }
+    /* Pack the three numbers into one: the library part in the top 8 bits, the function in the next 12, the fault in
+       the lowest 12. Keep the file and line with it. */
     state->err_buffer[state->top] = (((unsigned long)library & 0xff) << 24) |
                                     (((unsigned long)function & 0xfff) << 12) | ((unsigned long)reason & 0xfff);
     state->err_file[state->top] = file;
     state->err_line[state->top] = line;
+    /* Free any extra text the old error in this place had, and mark the place as having none. */
     if (state->err_data[state->top] && (state->err_data_flags[state->top] & ERR_TXT_MALLOCED)) {
         R_free(state->err_data[state->top]);
         state->err_data[state->top] = 0;

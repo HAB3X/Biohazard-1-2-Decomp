@@ -2,7 +2,8 @@
 /* Gamma hunter (type 23), File 2: getting up from the water, starting to move and picking a random variant.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -28,8 +29,11 @@
 void GammaHunter_ChooseAction(Thing *o);
 
 
-/* Action 4, step 7: gets up with the last of its three get-up motions, refilling its health if it had none; when
-   the motion ends it chooses its next action.
+/* Action 4, step 7: the gamma hunter gets up with the last of its three get-up motions (0x34). If it had no health it
+   is refilled and the other players' machines are told (message 8, online). Its set's restart timer is turned off
+   (0xFF), its knock-down count reset and its set no longer marked down or dead. When the motion ends it chooses its
+   next action.
+   Runs every frame it is in action 4, step 7; you see it rise again.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -54,8 +58,9 @@ void GammaHunter_GetUpLastStep(Thing *t) {
     }
 }
 
-/* Starts action 1, step 0 or 1 by chance (File 2 tests the action it has just set, so the test only looks at the
-   step).
+/* Starts action 1 (moving about) at step 0, a pause, or step 1, walking its route. When it was pausing, it walks on
+   with a chance of 7 in 10 in water (3 in 10 it pauses again) and 9 in 10 on land; otherwise it pauses.
+   Called when it loses interest in its target or a wait runs out; you see it wander off.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -88,7 +93,10 @@ void GammaHunter_StartMoving(Thing *t) {
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
-/* Picks at random which of its two motion variants a step will use (action 1 steps 0, 2 and 6, and action 3 step 0).
+/* Picks at random (a coin toss: random_number(1) & 1) which of its two motion variants a step will use, in action 1
+   steps 0, 2 and 6, and action 3 step 0.
+   Called by GammaHunter_SetStepTimers whenever a step starts; you see it turn left or right, or flinch one way or the
+   other.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

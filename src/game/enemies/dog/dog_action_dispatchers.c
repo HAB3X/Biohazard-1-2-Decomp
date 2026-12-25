@@ -21,8 +21,9 @@
 #include "game_enemies_dog_decls.h"
 
 
-/* Action 3, hurt: runs the hurt step the dog is in (gDogHurtSteps). It marks its enemy set as hurt (bit 0x10 of the
-   set's "dead" byte), and on a step's first frame the dog is drawn at full colour.
+/* Action 3, hurt: runs the hurt step the dog is in (gDogHurtSteps). It marks its enemy set as hurt for this frame (a
+   mark kept beside the set's dead mark, which the game clears every frame before the enemy runs), and on a step's
+   first frame the dog is drawn at full colour.
    Runs every frame while the dog is hurt.
    Name: worked out from what it does.
 
@@ -63,8 +64,8 @@ void Dog_RunDownAction(Thing *t) {
 }
 
 /* Action 5, hidden: runs the hidden step the dog is in (gDogHiddenSteps). Nothing can hit it, and players' and
-   partners' aim skips it (enemy flags 0x301). On a step's first frame its colour is set back to full, ready for when
-   it shows itself.
+   partners' aim skips it (three of its enemy marks). On a step's first frame its colour is set back to full, ready for
+   when it shows itself.
    Runs every frame while the dog is hidden.
    Name: worked out from what it does.
 
@@ -96,7 +97,7 @@ void Dog_StartDown(Thing *t);
    Pieces:
      0  hide the dog
      1  only the machine that runs the room decides: when the set is released, its hidden step is kept as 2 (step 1
-        plus 1), the other players are told (message 0x32) and the dog runs in (action 5, step 1)
+        plus 1), the other players are told (message 50, the hidden step) and the dog runs in (action 5, step 1)
    Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
    Runs every frame of the step; you see nothing until the dog appears.
    Name: worked out from what it does.
@@ -127,8 +128,8 @@ void Dog_WaitForSignalStep(Thing *t) {
     }
 }
 
-/* Action 3, step 0: the dog flinches from a hit, with one of three flinch animations (0x1C plus the variant
-   Dog_PickStepVariant chose). When it ends, Dog_ChooseAfterHit decides what follows.
+/* Action 3, step 0: the dog flinches from a hit, with one of three flinch animations (0x1C, 0x1D or 0x1E, picked at
+   random by Dog_PickStepVariant). When it ends, Dog_ChooseAfterHit decides what follows.
    Runs every frame of the step; you see the dog flinch when you hit it.
    Name: worked out from what it does.
 
@@ -151,7 +152,8 @@ void Dog_Flinch(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_f2.c. */
-/* Action 4, step 0: the dog falls down (animation 0x26 once), then lies there or, dead, fades away (Dog_StartDown).
+/* Action 4, step 0: the dog falls down (animation 0x26, its fall, once), then lies there or, dead, fades away
+   (Dog_StartDown).
    Nothing can hit it or aim at it meanwhile.
    Runs every frame of the step; you see the dog fall.
    Name: worked out from what it does.
@@ -202,9 +204,10 @@ void Dog_Attack(Thing *t) {
    t, the dog. Out: nothing.
 
    Pieces:
-     0  start the idle animation (animation number = the variant, 0 or 1)
-     1  each time the animation ends, count timer1 down; at 0 pick a calm step again (Dog_PickIdleStep). While it
-        plays, a target found within range 250 makes the dog react (Dog_StartReactToTarget)
+     0  start the idle animation: animation 0 or 1, as the variant (the version of the step picked at random) says
+     1  each time the animation ends, count its timer down; at 0 pick a calm step again (Dog_PickIdleStep). While it
+        plays, once its interest in someone reaches 250 (of 8191; Enemy_PickTarget's interest limit, not a distance)
+        the dog reacts (Dog_StartReactToTarget)
      5  (a dog that was roaming) play animation 0x10 first
      6  when that ends, back to piece 0
    Each frame its head looks straight ahead.
@@ -242,10 +245,9 @@ void Dog_IdleStep(Thing *t) {
 }
 
 
-/* Action 1, step 7: the dog moves toward its target with animation 7, turning to it by up to 0x5B a frame (about half
-   a degree). It chooses again when timer1 runs out or the target is more than 500 game units away. Without a target it
-   does
-   nothing.
+/* Action 1, step 7: the dog moves toward its target with animation 7, turning to it by up to 91 (0x5B) 65536ths of a
+   turn a frame (about half a degree). It chooses again when its timer runs out or the target is more than 500 game
+   units away. Without a target it does nothing.
    Runs every frame of the step; you see the dog come at you. Distances are game units; angles 0x10000 to a full turn.
    Name: worked out from what it does.
 
@@ -273,12 +275,12 @@ void Dog_ApproachTargetStep(Thing *t) {
     }
 }
 
-/* Action 1, step 12: the dog turns on the spot to face its target (animation 0x13).
+/* Action 1, step 12: the dog turns on the spot to face its target (animation 0x13, its turn).
 
    Pieces:
      0  start the turn; the turn per frame is the angle to the target spread over 23 frames
-     1  turn between frames 6 and 30 of the animation. From frame 34 go on to the step kept in act[3]: an attack step
-        (action 2) when timer0 is set, else a moving step (action 1)
+     1  turn between frames 6 and 30 of the animation. From frame 34 go on to the step it keeps to go to next: an
+        attack step (action 2) when its "attack next" timer is set, else a moving step (action 1)
    Each frame its head looks straight ahead. Without a target it does nothing.
    Runs every frame of the step; you see the dog turn to face you.
    Name: worked out from what it does.
@@ -311,15 +313,15 @@ void Dog_TurnToTargetStep(Thing *t) {
 }
 extern f32 gEnemySpeedsColumn1[][3];
 
-/* Action 5, step 1: the dog runs in.
+/* Action 5, step 1: the dog runs in (the name's "wake up" is the dog coming out of hiding).
 
-   What the player sees: the dog appears and runs (animation 8) for as many seconds as its first set parameter says,
+   What the player sees: the dog appears and runs (animation 8) for as many seconds as its first set-up value says,
    then joins the fight. In: t, the dog. Out: nothing.
 
    Pieces:
-     0  show it and start running; timer1 = the seconds as frames
-     1  run until timer1 runs out; then it is no longer hidden (hidden step 0), the other players are told (message
-        0x32) and it chooses its next action
+     0  show it and start running; its timer gets those seconds, 30 frames each
+     1  run until the timer runs out; then it is no longer hidden (hidden step 0), the other players are told (message
+        50) and it chooses its next action
    Each frame walls do not stop it and nothing can hit it.
    Name: worked out from what it does.
 
@@ -344,17 +346,16 @@ void Dog_WakeUpStep(Thing *t) {
             Enemy_SendChangedMessage(t, 0x32);
             Dog_ChooseNextAction(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow][0]); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow][0]); /* play the run at its speed row's speed */
         break;
     }
 }
 
 /* Action 1, step 9: the dog circles its target with animation 6.
 
-   It keeps the target a quarter turn to one side (the side the variant gives) and steers by up to 0x5B a frame (about
-   half a degree). It chooses again when timer1 runs out or the target is more than 800 game units away. Its head looks
-   at
-   the target. Without a target it does nothing.
+   It keeps the target a quarter turn to one side (the side the variant gives) and steers by up to 91 (0x5B) 65536ths
+   of a turn a frame (about half a degree). It chooses again when its timer runs out or the target is more than 800
+   game units away. Its head looks at the target. Without a target it does nothing.
    Runs every frame of the step; you see the dog circle round you. Distances are game units.
    Name: worked out from what it does.
 

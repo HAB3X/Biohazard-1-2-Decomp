@@ -41,12 +41,16 @@ void Room_ClearTextureAnimations(void);
 
 void Zones_ClearKind11Bits(void);
 
-/* Starts the room script: resets the threads' waits and queues, turns the header's offsets (and
-   those of the tables 0x10-0x17) into pointers, and points threads 0 and 4 at their routines. */
-
-/* Gets a newly loaded room script ready to run: resets the threads' waits, queues and delayed flags, turns the
-   header's 32 offsets (and those of its tables 0x10 to 0x17) into addresses, points threads 0 and 4 at their
-   routines and copies the scene tables out. The main program calls it when a room loads.
+/* Gets a newly loaded room script ready to run, when a room loads (the main program calls it; no C caller has it by
+   name). The player sees nothing yet; the room's events can start from here. Steps:
+   1. resets the threads (scripts that run side by side): their waits, the three pairs at 0x90 (not known yet), the
+      script's numbers and the eight delayed flags; and lets the room script run (gOptions.unk28 1; nothing runs
+      while it is 0);
+   2. the script file starts with a list of 32 places in the file, written as distances from its start; it turns
+      each into the real place in memory, and the same for the lists that entries 16 to 23 hold;
+   3. points threads 0 and 4 at their first routines (routines 0 and 4);
+   4. resets the 128 rows of shared room counters (initialize_128_room_shared_counter_rows);
+   5. copies the enemy tables out of the script (Script_LoadSceneTables).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -96,10 +100,10 @@ void Script_LoadRoomScript(void) {
     Script_LoadSceneTables(buf);
 }
 
-/* The room without a script: threads 0 and 4 run the empty one. */
-
-/* Sets up a room that has no script: threads 0 and 4 run the empty script, and the waits, queues and delayed flags
-   are reset. The main program calls it.
+/* Sets up a room that has no script, when such a room loads (the main program calls it; no C caller has it by
+   name): threads 0 and 4 run the empty script, the waits, the three pairs at 0x90, the script's numbers and the
+   eight delayed flags are reset, and the room script is allowed to run (gOptions.unk28 1). Nothing happens on
+   screen.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -126,8 +130,11 @@ void Script_ResetRunner(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/scripts/scripts_f2.c. */
-/* Copies the lists that the script header's entries 8 to 11 and 14 to 15 point at into the world state's area, type
-   and model tables, which the room's enemy sets and routes read. Script_LoadRoomScript calls it.
+/* Copies the scenario's enemy tables out of the room script when it loads (Script_LoadRoomScript calls it). Entries
+   8 to 11 of the script's header list, for every room, the area it belongs to (entries 10 and 11 start with their
+   enemy group's type and second number); entries 14 and 15 list each group's enemy model by area. They go in the
+   world state's area, type and model tables, which pick the enemies each room gets. Last it marks every NPC model
+   the scenario loads as none (D_0048A010, 2048 bytes set to 0xFF).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -164,9 +171,11 @@ void Script_LoadSceneTables(u32 *script) {
     memset(D_0048A010, 0xFF, sizeof(D_0048A010));
 }
 
-/* Runs script thread t for this frame: each instruction's handler (gScriptOpHandlers) runs, and the thread steps on
-   until an instruction yields (loop back, or next routine) or it is waiting (wait counts down one a frame). Offline
-   it hands the thread to Script_RunForAllPlayers instead. Script_Update runs threads 0 and 1 every frame.
+/* Runs script thread t for this frame: the function for each instruction (from gScriptOpHandlers) runs, and the
+   thread steps on until it reaches an instruction that ends its turn for this frame (loop back, or next routine) or
+   it is waiting (its wait counts down by 1 a frame, 30 a second). Nothing runs while gOptions.unk28 is 0 (the room
+   script is not set up). Offline it hands the thread to Script_RunForAllPlayers instead. Script_Update runs threads
+   0 and 1 every frame; the room start and routine 1 run it once.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -228,8 +237,9 @@ void Script_RunRoomRoutine1(void) {
     Script_RunThread(0);
 }
 
-/* Every frame: counts down the script's eight delayed flags (in frames, 30 a second) and sets each when its time is
-   up: bit 15 picks a player flag (player 0), else an event flag.
+/* Every frame of play (Script_Update): counts down the script's eight delayed flags (flags the script sets after a
+   wait; in frames, 30 a second) and sets each when its time is up. A flag number with the value 0x8000 added is a
+   player flag (of player 0), else an event flag; the rest of the number is the flag.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -252,7 +262,8 @@ void Script_UpdateDelayedFlags(s32 arg) {
 
 /* NOT USED BY FILE 2: its own is in game/scripts/script_update_f2.c. */
 /* Every frame of play (Game_UpdateFrame): the delayed flags, thread 0, the room's texture animations, thread 1, then
-   the kind-11 zones. After 540,000 frames of play (5 hours at 30 a second) our player dies and the game is over.
+   clears the marks of the kind-11 zones (zones that set or clear a room mark when you walk in). After 540,000
+   frames of play (5 hours at 30 a second) our player dies and the game is over.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -271,7 +282,8 @@ void Script_Update(s32 arg) {
     Zones_ClearKind11Bits();
 }
 
-/* Answers the place n instructions after pc. The skip op (Scr_Skip) uses it.
+/* Answers the place in the script n instructions after place pc (pc: the place a thread has reached). The skip op
+   (Scr_Skip) uses it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -284,7 +296,8 @@ u32 *Script_SkipInstructions(u32 *pc, u32 n) {
     return pc;
 }
 
-/* Answers 1 when instruction insn opens an if-block (its opcode is in gScriptIfOpcodes, a list that ends with -1).
+/* Answers 1 when instruction insn opens an if-block (its command number, the opcode, is in gScriptIfOpcodes, a list
+   that ends with -1). The if-skips use it to count the ifs inside an if.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -301,7 +314,8 @@ s32 Script_IsIfInstruction(u32 insn) {
 }
 
 /* When an if-instruction is false: skips forward to its matching else (0xE4; what follows it runs) or endif (0xE5),
-   counting the ifs inside it, and stops at a yield. Every if op calls it.
+   counting the ifs inside it. It also stops at an instruction that ends the thread's turn for the frame (loop back
+   or next routine). Every if op calls it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -342,7 +356,8 @@ void Script_SkipFalseIf(void) {
     }
 }
 
-/* At an else that is reached from a true if: skips forward to the matching endif (Scr_Else calls it).
+/* At an else that is reached from a true if: skips forward to the matching endif (Scr_Else calls it). Like
+   Script_SkipFalseIf, it also stops at an instruction that ends the thread's turn for the frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -377,8 +392,9 @@ void Script_SkipElse(void) {
     }
 }
 
-/* Starts threads 1 to 3 on the built-in idle script and thread 5 on the empty one when a room reloads
-   (Room_ReloadResources).
+/* Starts threads 1 to 3 on the built-in idle script (a script in the program that only waits) and thread 5 on the
+   empty one when a room reloads (Room_ReloadResources). It also sets gOptions.unk29 to 1 (no code we have reads it
+   yet).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -394,8 +410,10 @@ void Script_StartIdleThreads(void) {
     gScript.wait[5] = 0;
 }
 
-/* Copies the room script (size bytes) into the script buffer at 0x8000 and turns its 16 routine offsets into
-   addresses; online it also starts threads 1 and 5 on routines 8 and 12.
+/* Copies the room script (size bytes) into the script's memory, 0x8000 bytes in, and turns the places of its 16
+   routines (written as distances from its start) into real places in memory; online it also starts threads 1 and 5
+   on routines 8 and 12. It sets gOptions.unk29 to 1 first (no code we have reads it yet). The main program calls it
+   when a room's script file has loaded (no C caller has it by name).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -423,10 +441,12 @@ void Script_Load(void *src, u32 size) {
     }
 }
 
-/* Scr_StepNodeAnglePair: Scr_ stands for room script command.
-   Every frame: steps a character's two scripted bone turns (at 0xCD8 and 0xCF0): wait, then start at
-   D_0023B3E0/D_0023B3E2 and turn back to 0 over D_0023B3E4 sixtieths of a second (gFrameStep is 1 or 2), and puts
-   the angles on the bones.
+/* Every frame Thanatos runs under the room script (Thanatos_UpdateScripted calls it), plays its two knock-back
+   jolts: when a hit starts one (Knockback_StartRandomPair), a bone of its body snaps back and then eases to rest.
+   Each of the two slots steps: wait its count (1 a frame, 30 a second), then turn its bone on two axes to start
+   angles (File 1: -4500 and 2300 bone-angle units, from D_0023B3E0 and D_0023B3E2), then ease back to 0 over 10
+   sixtieths of a second (D_0023B3E4; gFrameStep turns it into frames), putting the angles on the bone each frame.
+   When the first slot is idle it stops there, so the second slot plays only while the first one does.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

@@ -2,8 +2,7 @@
 /* Zombie (type 1), both games: the wait during a fade-out. Zombie_FadeWait holds its motion still while its timer
    runs; Zombie_FadeOut (zombie_fade_out.c) does the fading.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   When the game runs it: every frame of the wait, as piece 1 of the zombie's fade-out-and-come-back steps.
 
    Games: Both games.
    Versions: Japanese. */
@@ -14,7 +13,10 @@
 #include "thing.h"
 #include "alpha_hunter_actions.h"
 
-/* Holds its motion still while the zombie's timer runs, then goes on to the next piece.
+/* A dead zombie lies still before it fades: its motion is held on its frame (speed 0) until its timer runs out
+   (timer1, 30 a second: 20 frames, two thirds of a second, set by the piece before), then it goes on to the fade
+   (Zombie_FadeOut). You see the body lie still.
+   Runs every frame it is in piece 1 of action 4, step 10 or 11 (Zombie_Relocate and its File 2 matches).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

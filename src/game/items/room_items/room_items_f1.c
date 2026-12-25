@@ -25,8 +25,9 @@ extern Light D_3060D8;
 extern Vec3 D_006D5C00[];
 
 /* Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it. A carried
-   item (flag 0x20000) uses the normal scene light plus those two; an item with flag 0x1000 is lit by a white copy of
-   the first scene light pointed along its D_006D5C00 direction.
+   item (flag 0x20000, "in a hand") uses the normal scene light plus those two; an item lit by its glint (flag 0x1000)
+   is lit by a white copy of the first scene light pointed along one of the directions in the table D_006D5C00,
+   picked by the item's own number at byte 0xE.
    Runs once a frame for each such item, when the queue is drawn.
    Name: worked out from what it does.
 
@@ -80,6 +81,7 @@ extern f32 D_006E76E0[];
 s32 test_zone_who_matches(ItemSpotActor *z, DrawObjFull *o);
 s32 Item_CanTake(u16 who, u8 item);
 
+void request_take_item_from_zone(ItemSpotActor *a);
 /* A character in an item spot asks to pick up its item.
 
    What the player sees: the pick-up starts, with the character reaching lower or higher by how high the item lies. A
@@ -90,16 +92,14 @@ s32 Item_CanTake(u16 who, u8 item);
    none).
    Out: nothing; sets o->pickUpAsked (1 asked, 3 the item cannot be taken now), o->pickUpItem and o->pickUpHeight (0-4,
    the band of the item's height above the feet, by the four limits in D_006E76E0).
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   Not finished: this C plays the same but does not rebuild the original byte for byte yet, so the build uses the
+   original's machine code. 4 machine words at its start differ: the original checks the spot is there before it
+   keeps a copy of it, and this C keeps the copy first.
 
    Games: File 1 only.
    Versions: Japanese. */
-void request_take_item_from_zone(ItemSpotActor *a);
-/* Not finished: this C plays the same but does not rebuild the original byte for byte yet. match: 4 words in the
-   prologue: the original tests a0 for NULL and copies it to s1 after loading a->who; this copies first and tests s1.
-   Games: File 1 only.
-   Versions: Japanese.
-   */
 #ifdef NON_MATCHING
 void request_take_item_from_zone(ItemSpotActor *a) {
     DrawObjFull *o;
@@ -140,8 +140,11 @@ void Actor_DrawByKind(void *o);
 void activate_delayed_item_at_zero(void *o);
 
 /* Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down).
-   In: frame, the wait in sixtieths of a second (halved into frames at the game's 30 a second: *(u8 *)0x30659C is
-   File 1's gOptions.halfRate). Out: the object, NULL when none is free.
+   When it runs: when a room script puts an item back with a wait (ItemPlace_PutBack); the player sees the item
+   appear when the wait is over.
+   In: frame, the wait in sixtieths of a second (halved into frames in normal play, when the half-rate setting is on;
+   the code reads that setting, File 1's gOptions.halfRate, by its bare address 0x30659C). Out: the object, or nothing
+   (NULL) when none is free.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -183,8 +186,10 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame) {
 extern void *D_006D5C30[];
 ItemInfo *ItemSlot_GetInfo(u8 i);
 
-/* Changes the model an item object shows to model id: its update (by the item row's kind, D_006D5C30) and its bones
-   from the room's model list. With no such model the object is marked as having none.
+/* Changes the model an item object shows to model id: the function that moves it each frame (picked by the item row's
+   kind from the table D_006D5C30) and the places of its movable parts, from the room's model list. With no such model
+   the object is marked as having none.
+   When it runs: when an item turns into another item (ItemSlot_SetItem), so its model changes with it.
    Name: worked out from what it does.
 
    Games: File 1 only.

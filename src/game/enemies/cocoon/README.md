@@ -16,7 +16,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Cocoon_Update` | Runs the cocoon for one frame: calls the function for its action |
 | `Cocoon_Init` | Action 0: sets the cocoon up when the room loads |
-| `Cocoon_RunEventAction` | Action 1, the cocoon's event: in step 0 the cocoon waits while the event's scripted scene runs (follow_linked_sequence_actor plays its part of the scene); step ... |
+| `Cocoon_RunEventAction` | Action 1, the cocoon's event: in step 0 the cocoon waits while the event's scripted scene runs (follow_linked_sequence_actor plays its part of the scene; what ... |
 | `Cocoon_OpenAfterDelay` | The cocoon opens: its motion plays and it fades, and after a wait its opened parts are swapped in |
 | `Cocoon_PlayAndFade` | Plays the cocoon's motion and fades it out |
 | `Cocoon_FadeOut` | Action 3: the cocoon goes on fading after its motion has ended, by the same step each frame, and is hidden (action 4) when nothing is left |

@@ -128,13 +128,14 @@ void load_scenario_env_archive(s32 scenario) {
 
 #pragma push
 #pragma opt_propagation off
-/* Player p's voice archive, from the sound archive (partition 3) into partition p + 5; waits
-   for it. 0 when the file isn't there. */
-/* Loads voice bank `kind` from its archive into the player's voice buffer and waits for it; 0 when the
-   archive is not there.
+/* Loads voice set `kind` (one character's spoken lines) from the sound archive into player's own voice area and waits
+   until it is in: 1 when loaded, 0 when the file is not in the archive. The sound library loads it as part player + 5
+   of its list of loaded parts (one part per player). load_voice_archive_slot runs it when a character's voices are
+   needed.
+   Name: worked out from what it does.
+   match: the size kept in a local, with opt_propagation off, keeps the original's multiply for the area's place.
    Games: Both games.
    Versions: Japanese. */
-/* match: with the size in a local and opt_propagation off the offset stays a multiply. */
 s32 request_voice_archive_member(s32 player, s32 kind) {
     char name[256];
     s32 fid;
@@ -188,7 +189,7 @@ void load_scenario_movie_archive(void) {
 #endif
 
 /* Loads the room's script (its events), from loose files or the archive.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001D3240 GUESS (confidence: high)
@@ -342,7 +343,9 @@ void decode_npc_set_file_to_spawns(void) {
     }
 }
 
-/* Loads a character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4), waiting until they are in.
+/* Loads the sound bank (set of sounds) of the weapon in a character's hand into slot kind + 8, and the weapon's
+   motions (func_00682750), waiting until they are in. Nothing when the hand is empty (0xFF) or the weapon has no bank.
+   Runs as a scenario's resources load and when the play message ends.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -361,8 +364,9 @@ void load_actor_weapon_sound_bank_sync(DrawObjFull *obj) {
     }
 }
 
-/* Loads a character's weapon and voice sound banks, as load_actor_weapon_sound_bank_sync, without waiting
-   (enqueue_sound_bank_load).
+/* Loads the sound bank of the weapon in a character's hand into slot kind + 8, and the weapon's motions, as
+   load_actor_weapon_sound_bank_sync does, but without waiting (enqueue_sound_bank_load). Runs when a character takes a
+   new item in hand.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -552,23 +556,21 @@ void StatusScreen_LoadTextures(void) {
 #define SPM_FILES 0x5C000
 #define SPM_FILE_SIZE VER(0x5C00, 0x8000)
 
-/* The room's speech data for the scene variant Room_GetSpeechVariant picks: per character (and a shared
-   one, slot 4) sp%02d%02d%02d.bin and spm...bin, at fixed places in gOptions.speech.
-   Both games: File 2 also loads an NPC partner's own file (character + 9, except model 0x5A's), refuses a file that
-   does not fit its place, and then marks the character as having no speech. */
 #ifndef VERSION_F2
-/* Loads the speech files of the room's speech set: for each character its sp file and spm file, and the common ones,
-   into gOptions.speech, and binds their tables. Nothing happens when the set has not changed.
+/* Loads the room's speech files (the lines the characters say in this room) for the scene variant
+   Room_GetSpeechVariant picks: each character's sp file and spm file, then the shared ones (place 4), into their fixed
+   places in gOptions.speech, and binds their tables. Room_ReloadResources runs it as a room's resources load. Nothing
+   happens when the variant has not changed; otherwise it first clears the speech work pools
+   (reset_scene_auxiliary_work_pools) and stops there when the room has no variant (below 0).
+   Name: worked out from what it does.
 
-   How the games differ: File 2's copy leaves a character without speech when its file is missing or too big.
+   How the games differ: File 2's copy loads an NPC partner's own file, leaves a character without speech when its file
+   is missing or too big, and limits the size of the shared files.
 
-   match: the buffer is an address kept as an integer, so `buf + 0x4A000` builds the constant in a register of its own;
-   `path` is a second pointer to name (the original keeps it in a saved register for the decode calls) */ /* Loads the
-   room's sp and spm speech files into their places in gOptions.speech and binds their tables. File 1.
+   Code note: the place is a number, not a pointer, so `buf + 0x4A000` builds the constant in a register of its own;
+   `path` is a second name for the name text, which the original keeps in a saved register across the decode calls.
 
    Games: File 1 only.
-   Versions: Japanese. */
-/* Games: File 1 only.
    Versions: Japanese. */
 void refresh_spk_spm_resource_tables(void) {
     char name[128];
@@ -629,20 +631,18 @@ void refresh_spk_spm_resource_tables(void) {
     gWorldState.speechPlayed = v;
 }
 #else
-/* Loads the speech files of the room's speech set: for each character its sp file and spm file, and the common ones,
-   into gOptions.speech, and binds their tables. A missing or too big character file leaves the character without
-   speech. Nothing happens when the set has not changed.
+/* Loads the room's speech files as File 1's copy above does, with three changes. An NPC partner (a character with an
+   NPC model) loads its own file, character + 9, except model 0x5B, which uses the character's. A character file that is
+   missing or bigger than its place leaves that character without speech. The shared files load only when smaller than
+   48 KB (sp, 0xC000 bytes) and 32 KB (spm, 0x8000 bytes). Room_ReloadResources runs it as a room's resources load.
+   Name: worked out from what it does.
 
-   How the games differ: File 1's copy is the one above, without this check.
+   How the games differ: File 1's copy has none of these three changes.
 
-   match: the second character loop has its own index, buffer and pointer (in the original they sit in other saved
-   registers than the first loop's); the NPC model test is a u16 copy */ /* Loads the room's sp and spm speech files
-   into their places in gOptions.speech and binds their tables; a missing or oversized character file leaves the
-   character without speech. File 2.
+   Code note: the second character loop has its own counter, place and pointer (the original keeps them in other saved
+   registers than the first loop's); the NPC model test reads a 16-bit copy.
 
    Games: File 2 only.
-   Versions: Japanese. */
-/* Games: File 2 only.
    Versions: Japanese. */
 void refresh_spk_spm_resource_tables(void) {
     char name[128];
@@ -741,9 +741,9 @@ void refresh_spk_spm_resource_tables(void) {
 }
 #endif
 
-/* Loads the two named files D_00238D40 (slot 1) and D_00238D48 (slot 12) */
 // src: PAL-SERVER GUESS (the name)
-/* Loads two fixed sound banks, into slots 1 and 12.
+/* Loads the two sound banks (sets of sounds) the network screens use: "s02_com" into slot 1 and "lobby" into slot 12.
+   The online front end and the lobby screens run it as they start.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */

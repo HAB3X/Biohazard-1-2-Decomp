@@ -13,6 +13,8 @@ extern char D_00229F78[2];
 
 /* Resets what the library remembers about both memory cards: nothing held in memory, the card still to be looked at,
    and the current folder back at the top ("/"). Runs when the library starts. Out: 1.
+   sceMc2Init calls it.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B69A0.c _sceMcFatInit
@@ -25,7 +27,7 @@ int _sceMcFatInit(void) {
         D_002772C8[i].f888 = 1;
         D_002772C8[i].f88C = 0;
         D_002772C8[i].f890 = 0;
-        /* Reuse the shared root-directory string, including its terminator. */
+        /* Copy the shared text "/" (the top folder) with its end mark: 2 bytes. */
         memcpy(D_002772C8[i].cwd, D_00229F78, 2);
     }
     return 1;

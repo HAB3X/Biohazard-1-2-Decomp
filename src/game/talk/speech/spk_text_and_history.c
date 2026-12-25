@@ -86,8 +86,10 @@ void zero_scene_auxiliary_sixteen_record_pool(void);
 /* NOT USED BY FILE 2: its own is in game/talk/speech/speech_2_f2.c. */
 /* A line of timed text at the bottom of the screen (the lock-pick and item messages and the like; TimedText_Request
    starts it as a task, which then runs every frame): waits delay frames, shows the line, keeps it up for timer
-   frames (30 a second), then frees itself. It ends at once when the line is taken down (gGame.unk3A, read here as
-   D_0048BF9A, cleared, as a newer line does) or gGame.unk1E (D_0048BF7E) is set.
+   frames (30 a second), then frees itself. It ends at once in two cases: the line is taken down (the game's "a
+   line is up" mark, gGame.unk3A, read here as D_0048BF9A, is cleared, as a newer line does), or our player is busy
+   (gGame.unk1E, read here as D_0048BF7E, is set; the message-scene code clears it when a scene ends, and the
+   room scripts treat it as "our player cannot take a question").
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

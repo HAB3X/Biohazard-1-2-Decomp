@@ -247,9 +247,9 @@ void cmd_delete(void) {
 }
 
 /* Answers 1 when a letter typed on the USB keyboard may go into a name, else 0: a one-byte letter (its second byte a
-   space) when it is printable ASCII (space to ~) but not the comma, or a two-byte one when yn_spell_tbl lists it.
-   hk_kbd_input_sub asks it for each key in a name.
-   Called each time the player types a letter on the USB keyboard.
+   space) when it is a printable plain letter, digit or sign (ASCII, the usual code for English text: the codes from
+   space to ~) but not the comma, or a two-byte one when yn_spell_tbl lists it. hk_kbd_input_sub asks it each time the
+   player types a letter of a name on the USB keyboard.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -311,6 +311,7 @@ void cmd_kakutei_all(void) {
 
 /* Puts s into d at pos and answers the length put in, in bytes. When d would pass max bytes, s itself is cut, in place,
    to the whole two-byte letters that fit. cmd_kakutei_all and the keyboard's other entering steps use it.
+   Called whenever typed letters go into the text: settling a conversion, a key typed, a symbol, a phrase.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

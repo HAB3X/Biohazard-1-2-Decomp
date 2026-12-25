@@ -50,8 +50,9 @@ f32 Char_GetFloorDistance(ActorSaved *a, f32 *to);
         } \
     } while (0)
 
-/* Whether player p can be what the NPC looks for: 2 no (not there, not shown, or status bits 0x1E0 set), 1 the NPC is
-   held in a pair (status bit 0x8000000), 0 yes. Name: worked out from what it does.
+/* Whether player p can be what the NPC looks for: answers 2 for "no" (not there, not shown, or hurt, dying or dead:
+   any of status bits 0x20 to 0x100), 1 for "not now" (the NPC is held in a pair: status bit 0x8000000, the pair
+   mark), 0 for "yes". Name: worked out from what it does.
 
    When it runs: when an NPC looks for the player it wants (Npc_FindWantedTarget).
    How the games differ: File 1's pair bit is 0x80000.
@@ -209,8 +210,9 @@ void Npc_FindWantedTarget(Npc *n) {
     n->found = best;
 }
 
-/* Says whether an NPC lives: 2 dead (status bit 0x40), 1 hurt (status bit 0x400, in action 3 or later; it also clears
-   unkFCC), else 0. Name: worked out from what it does.
+/* Says whether an NPC lives: 2 dead (status bit 0x40, File 2's dead mark), 1 hurt (status bit 0x400, File 2's
+   "being hurt" mark, while in the hurt action, action 3, or later; it also clears unkFCC, a byte of the NPC's not
+   named yet), else 0 (alive and well). Name: worked out from what it does.
 
    When it runs: once a frame from File 2's NPC commands and jobs (run_npc_commands_while_alive and others).
    How the games differ: File 1 tests bits 0x20 and 0x200.
@@ -233,13 +235,16 @@ s32 Npc_GetLifeStatus(DrawObjFull *n) {
     return 0;
 }
 
-/* State 5 of an NPC: put it back at its saved place and walk it onto the floor there. Pieces, by step:
-     0   hide it, set it at its saved place and heading, and tell the others
-     1-2 wait 5 frames, then show it walking
+/* State 5 of an NPC (put back at its saved place; the NPC's states: 2 alive, 3 hurt, 4 dead, 5 this): it is set at
+   its saved place and walked onto the floor there. You see the person reappear and walk a step. Pieces, by step:
+     0   hide it, set it at its saved place and heading, and tell the others; func_34A530 is called with 160 game
+         units and that place and heading (assembly, not yet in C)
+     1-2 wait 5 frames (the count unkFE0), then show it walking
      3   walk until it is within 20 game units of the place (or held in a pair); tell the others
-     4   done: back to state 2
+     4   done: back to state 2 (alive)
      10  done at once: state 2, shown
-   Runs once a frame in state 5. Name: worked out from what it does.
+   unkFEB (set to 2 at the end) is a byte of the NPC's not named yet. Runs once a frame in state 5. Name: worked out
+   from what it does.
    Code note: pieces 1, 2 and 3 run on into the next, as in the original.
 
    How the games differ: File 1's copy is in commands_npc_conversation.c.
@@ -313,8 +318,10 @@ void Npc_StepRestoreSavedPose(ActorSaved *a) {
     }
 }
 
-/* Drops what a character was doing so a reaction can start: no command is pending, status bit 0x1000 is cleared, and
-   when a script held its controls (unkBD0) the buttons are let go. Runs from Char_StartReaction and reaction 0.
+/* Drops what a character was doing so a reaction can start: no command is pending, the "script's command" status
+   mark (File 2's bit 0x1000) comes off, and when a script held its controls (unkBD0) the buttons are let go. You
+   see the character break off and react. Runs from Char_StartReaction and reaction 0 (the first entry of the
+   reaction table).
    Name: worked out from what it does.
 
    How the games differ: File 1 clears status bit 0x200000.

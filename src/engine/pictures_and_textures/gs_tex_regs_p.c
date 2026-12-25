@@ -24,7 +24,8 @@ extern f32 gSysZMax;
 extern s32 gSysScrollX;
 
 /* Gs_ScreenX: turns a place across the screen into the number the graphics chip uses, by taking off how far the
-   picture is scrolled sideways (gSysScrollX). In: x. Out: the chip's x.
+   picture is scrolled sideways (gSysScrollX). In: x, in pixels. Out: the chip's x, in pixels. No code calls it by
+   name.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -35,7 +36,7 @@ s16 Gs_ScreenX(s16 x) {
     return x;
 }
 
-/* Gs_ScreenXf: the same as Gs_ScreenX for a number with a decimal point.
+/* Gs_ScreenXf: the same as Gs_ScreenX for a number with a decimal point (still in pixels). No code calls it by name.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -48,7 +49,7 @@ f32 Gs_ScreenXf(f32 x) {
 
 /* Gs_DepthToZ: turns a depth (how far into the screen a point is, from -1 to 1) into the number the graphics chip's
    depth memory uses: (1 - z) / 2 times the largest value it holds (gSysZMax). So 1 becomes 0 and -1 becomes the
-   largest value.
+   largest value. No code calls it by name.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */

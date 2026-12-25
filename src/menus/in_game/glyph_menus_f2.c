@@ -11,12 +11,12 @@
 #include "menus_in_game_decls.h"
 
 
-/* update_three_digit_menu_glyphs: fills in the three digits of the dial menu (a lock the player turns to a
-   three-digit number), each frame it is open. In: t, the menu's notes: timer3 holds which digit is under the
-   cursor (the field's name is older than its use here), and the digits' values are at bytes 0x14, 0x16 and 0x18.
-   For each digit it sets two pictures in the menu's list of pictures (D_00755928): the frame round it, picture
-   number 49 (0x31, the lit frame) under the cursor and 55 (0x37) when not; and the digit, the picture of "0" (the
-   number kept at D_24A3D4) plus the digit's value, so picture "0" plus 3 is the picture of 3.
+/* Fills in the three digits of the dial menu (a lock the player turns to a three-digit number), each frame it is
+   open; the dial lock's own code (Job_RunThreeDigitLock) calls it. In: t, the menu's notes: timer3 holds
+   which digit is under the cursor (the field's name is older than its use here), and the three digits' values come
+   after it. For each digit it sets two pictures in the menu's list of pictures: the frame round it, picture number
+   49 (the lit frame) under the cursor and 55 when not; and the digit, the picture of "0" (a number the game keeps)
+   plus the digit's value, so picture "0" plus 3 is the picture of 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -47,10 +47,11 @@ void update_three_digit_menu_glyphs(Thing *t) {
     }
 }
 
-/* update_code_menu_glyphs: fills in the four places of the code lock menu. In: m, the menu's notes: the cursor's
-   place and the four values. It works like update_three_digit_menu_glyphs (the same frame pictures; the menu's list
-   of pictures is at D_0070E2A4), with two sets of pictures: values 0 to 9 count on from the picture kept at
-   D_24A618, and values from 10 up from a second set kept at D_24A61C, whose pictures are not read yet.
+/* Fills in the four places of the code lock menu, each frame it is open; the code lock's own code (Job_RunSignLock, not
+   named yet) calls it. In: m, the menu's notes: the cursor's place and the four values. It works like
+   update_three_digit_menu_glyphs (the same frame pictures, its own list of pictures), with two sets of pictures:
+   values 0 to 9 count on from one picture number the game keeps, and values from 10 up from a second set, whose
+   pictures are not read yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -82,7 +83,7 @@ void update_code_menu_glyphs(CodeMenu *m) {
             g = base + (u8)(v - 10);
         }
         /* Store the picture number, high byte first.
-           match: the casts cut the sum to 16 bits again for each store, as the original does. */
+           match: each sum is cut back to a 16-bit number before it is stored, as the original does. */
         e[0xA] = (u16)g >> 8;
         e[0xB] = (u16)g;
     }

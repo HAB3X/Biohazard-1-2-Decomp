@@ -45,13 +45,12 @@ typedef struct Slot8C {
 
 extern u8 D_00360E8C[];
 extern s32 D_00360110[];
-/* registers: the record pointer, the counter and the slot take other temporaries; 29 words off (the row-count
-   pointer is right; all 24 declaration orders tried) */
 
-/* Copies up to 15 entries (two numbers each) of character n's list into the message set of the same slot and counts
-   them, as a message (cutscene) is set up. A list ends early at id 0xFFFF. Nothing in the C calls it by name.
-   Not finished: a first draft that does not rebuild the original yet (29 words differ: the record pointer, the
-   counter and the slot take other registers), so the game uses the original's code.
+/* Copies up to 15 moves of character n's list into the character set of the same slot in the message and counts
+   them, as a message (cutscene) is set up: each move is two numbers (unk6 and unk8 of its record, not known yet). A
+   list ends early at id 0xFFFF. Only parts of the game still kept as the original machine code call it.
+   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
+   code.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -90,11 +89,12 @@ typedef struct SceneSlot {
 extern u8 D_3618D0[];
 
 /* Gets a character ready to act in a message (cutscene): copies the player whose character matches (or marks the
-   slot new when none does), hands the character to the scene (action 6, hidden until placed) and ties the slot to
-   it. When the slot is of kind 1 and a player was copied, that player's model slot is freed. Msg_ReserveCharacters
-   and ReserveListedCharacter call it.
-   Not finished: a first draft that does not rebuild the original yet (97 words against 98, 27 differ: the original
-   keeps the found number in another register and tests it again after the stores), so the game uses the original's
+   character set new when none does), hands the character to the cutscene (its action 6, hidden until it is placed)
+   and ties the set to it. When the set is of kind 1 (the cutscene's own copy) and a player was copied, that player's
+   model is freed from memory. Msg_ReserveCharacters and ReserveListedCharacter call it, so the cutscene shows the
+   right characters.
+   The name is an early guess, in lower case; a house-style name is still to be chosen.
+   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
    code.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -142,10 +142,12 @@ void configure_scene_actor(ActorScene *actor, SceneSlot *slot, s8 kind) {
 }
 #endif
 
-/* Online: marks in the table D_00755BA0 that a player has answered: the entry is found by the name "AA_BB" made from
-   rec, and the player's bit is set in it (our own player bit 1, any other the first free bit after it). Offline it
-   only sets gGame.unk3D[1] (written as the address 0x4912DE), which Msg_TestLocalAck reads. Item_SendAck and
-   Item_ApplyReceivedAck call it when an item is handed over.
+/* Marks that a player has answered ("acknowledged") a message, when an item is handed over. Online it marks it in File
+   2's table of answers by message slot (D_00755BA0): the slot is found by a name of two numbers made from rec (the
+   "AA_BB" text pattern), and the player's mark is set in it: value 1 (the first mark) for our own player, any other
+   player the first free mark after it. Offline it only sets our "answered" byte in the game record (gGame.unk3D[1];
+   the code writes its File 2 address, 0x4912DE), which Msg_TestLocalAck reads. Item_SendAck and Item_ApplyReceivedAck
+   call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

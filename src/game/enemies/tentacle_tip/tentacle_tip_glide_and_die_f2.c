@@ -2,8 +2,8 @@
 /* The tentacle tip (enemy type 55), File 2: its glide to the place another player's machine sent, and its two deaths.
    File 1's copies are in tentacle_tip_hide_and_glide_f1.c and tentacle_tip_motions.c.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece. The
+   game runs at 30 frames a second, so 20 frames last two thirds of a second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -32,14 +32,15 @@
 #include "tentacle_tip.h"
 
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-/* The part of the enemy that holds a glide: where to end up, how far to go, and the step to go back to after it.
-   Online, another machine's update fills it in. */
 
-/* Action 1, step 7 (File 2): the tentacle tip glides for 20 frames to the place and heading another player's machine
-   sent, so it does not jump there. Then it goes back to the step it was in.
+/* Action 1, step 7 (File 2): the tentacle tip glides for 20 frames (two thirds of a second) to the place and heading
+   another player's machine sent, so it does not jump there. Then it takes up the step that was sent with it. The
+   glide's numbers (slideStep, slideTurn, slideEnd and the rest) are a part of the enemy that another machine's update
+   fills in online.
 
-   When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
-   Name: from a community label, not checked against the game.
+   Runs every frame it is in action 1, step 7, online; you see it slide smoothly into place. In: t, the tentacle tip.
+   Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -51,7 +52,7 @@ void TentacleTip_GlideToSentPose(Thing *t) {
     case 0:
         /* Piece 0: split the move and the turn into 20 equal parts, and start crawling or idling. */
         t->act[2]++; /* on to the next piece */
-        t->slideTime = 0x14;
+        t->slideTime = 0x14; /* 20 frames */
         t->slideStep[0] /= t->slideTime;
         t->slideStep[1] /= t->slideTime;
         t->slideStep[2] /= t->slideTime;

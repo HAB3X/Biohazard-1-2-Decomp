@@ -12,8 +12,10 @@
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Pushes data into VIF0's line of waiting data, 16 bytes at a time. In: the data, and how many 16-byte pieces.
-   Out: how many it pushed: always all of them (see the @bug).
+/* Pushes data into VIF0's line of waiting data, 16 bytes at a time. VIF0 is the unit in front of VU0 that unpacks the
+   data sent to it. In: the data, and how many 16-byte pieces. Out: how many it pushed. A mistake in Sony's code (the
+   @bug note inside) makes that always all of them. A debugging aid from Sony's library: no code in the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif0PutFifo.c sceDevVif0PutFifo

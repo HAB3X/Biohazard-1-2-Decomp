@@ -1,7 +1,9 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_b4.c */
-/* netdnas: growing a big number's buffer, from the RSA RCOM library (the bodies are the library's own).
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: making room in a big number, from RSA's scrambling library (the code is the library's own, as open-bn has
+   it). A big number is one too long for the processor, kept as a row of 8-byte pieces (64 bits each), with a count of
+   the pieces in use and of the pieces there is room for. The words these comments use are explained in
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #define CMP_realloc func_0071E3F8
@@ -18,8 +20,12 @@
 
 
 // src: OPENBN ref/rcom-1.1.0 CMP_realloc
-/* Makes room in a big number for more pieces, keeping its value; the old memory is wiped before it is freed. Out: 0;
-   0x100 when memory runs out.
+/* Makes room in a big number for the given count of 8-byte pieces, keeping its value. Nothing happens when there is
+   room already. The value is copied to the new memory and the old memory is wiped to zeros before it is given back (it
+   may hold part of a key). When memory runs out, the old memory is wiped and given back and the number is left empty.
+   Out: 0, or 256 (0x100), the out-of-memory error.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_realloc(int newAllocated, CMPInt *x)
@@ -57,8 +63,11 @@ int CMP_realloc(int newAllocated, CMPInt *x)
 }
 
 // src: OPENBN ref/rcom-1.1.0 CMP_reallocNoCopy
-/* Makes room in a big number for more pieces without keeping its value; its length becomes 0. Out: 0; 0x100 when
-   memory runs out.
+/* Makes room in a big number for the given count of 8-byte pieces without keeping its value: the old memory is wiped to
+   zeros and given back, and the number's length becomes 0. Nothing happens when there is room already. Out: 0, or 256
+   (0x100), the out-of-memory error (the number is then left empty).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_reallocNoCopy(int newAllocated, CMPInt *x)

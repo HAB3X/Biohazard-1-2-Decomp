@@ -56,11 +56,13 @@ f32 Char_GetDistance(void *o, f32 *pos);
 void Npc_AdvanceScriptPhase(void *o);
 extern NpcRecord gNpcRecords[];
 
-/* Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it to a computer-run
-   character as its update by NPC model. Its states: 0 reset (func_006A45B0), 1 start (func_006A4630), 2 its scripted
-   scene while it lives (func_006A46A0), 3 hurt (func_006A4670), 4 dead (func_006A4690), 5 back to its saved pose
-   (func_006A4650), 6 walk its route to the next room (func_006A4660), 7 a conversation turn (f2_func_006A4680).
-   After the state it plays any queued message and sends its actions to the other players online.
+/* File 2: runs every frame for a computer-run character with a scene like File 1's NPC model 0xCB in Decisions,
+   Decisions (stand, walk to a place, then turn and go; see func_006A4720). File 2's code that hands it out by NPC model
+   is still in assembly, so which model gets it is not shown here. Its states: 0 reset (func_006A45B0), 1 start
+   (func_006A4630), 2 its scene while it lives (func_006A46A0), 3 hurt (func_006A4670), 4 dead (func_006A4690), 5 back
+   to its saved pose (func_006A4650), 6 walk its route to the next room (func_006A4660), 7 a turn in a conversation
+   (f2_func_006A4680). After the state it moves its body (Player_StepReduced), plays any message waiting for it, sends
+   its actions to the other players online, and runs an empty step the original keeps.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A44C0(Npc *n) {
@@ -96,8 +98,9 @@ void func_006A44C0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* State 0 of func_006A44C0: clears the character's script steps, action and way (its walk-and-motion program), goes
-   to state 1 and, unless it is held (status bit 0x8000000), shows it.
+/* File 2: state 0 of func_006A44C0: clears the character's scene steps, actions and way (back to 0, standing) and moves
+   it on to state 1 (start); unless it is held (status bit 0x08000000: a scripted action running) it is also shown. Runs
+   once, on the frame the character is placed.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A45B0(Npc *n) {
@@ -156,8 +159,8 @@ void func_006A46A0(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* Phase 1 of func_006A44C0's scene, every frame: the character walks to a fixed place (D_0073CBC8); within 20 game
-   units of it the scene moves on.
+/* File 2: phase 1 of func_006A44C0's scene, every frame: the character walks (way 1) to a set place (2910, 0, 4200 in
+   game units: across, height, along; D_0073CBC8); within 20 game units of it the scene moves on to phase 2.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4820(ActorF2 *n) {
@@ -175,11 +178,13 @@ void func_006A4820(ActorF2 *n) {
     Npc_AdvanceScriptPhase(n);
 }
 
-/* Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it to a computer-run
-   character as its update by NPC model. Its states: 0 reset (func_006A4B00), 1 start (func_006A4B80), 2 its scripted
-   scene while it lives (func_006A4BF0), 3 hurt (func_006A4BC0), 4 dead (func_006A4BE0), 5 back to its saved pose
-   (func_006A4BA0), 6 walk its route to the next room (func_006A4BB0), 7 a conversation turn (func_006A4BD0). After
-   the state it plays any queued message and sends its actions to the other players online.
+/* File 2: runs every frame for a computer-run character with a scene of its own (f2_func_006A4C70: wait for event flag
+   0x2E, walk to a place, then leave the game). File 2's code that hands it out by NPC model is still in assembly, so
+   which model gets it is not shown here. Its states: 0 reset (func_006A4B00), 1 start (func_006A4B80), 2 its scene
+   while it lives (func_006A4BF0), 3 hurt (func_006A4BC0), 4 dead (func_006A4BE0), 5 back to its saved pose
+   (func_006A4BA0), 6 walk its route to the next room (func_006A4BB0), 7 a turn in a conversation (func_006A4BD0). After
+   the state it moves its body (Player_StepReduced), plays any message waiting for it, sends its actions to the other
+   players online, and runs an empty step the original keeps.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4A10(Npc *n) {
@@ -215,8 +220,9 @@ void func_006A4A10(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* State 0 of func_006A4A10: clears the character's script steps, action and way (its walk-and-motion program), goes
-   to state 1 and, unless it is held (status bit 0x8000000), shows it.
+/* File 2: state 0 of func_006A4A10: clears the character's scene steps, actions and way (back to 0, standing) and moves
+   it on to state 1 (start); unless it is held (status bit 0x08000000: a scripted action running) it is also shown. Runs
+   once, on the frame the character is placed.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4B00(Npc *n) {
@@ -282,8 +288,8 @@ void func_006A4BF0(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* Phase 1 of func_006A4A10's scene, every frame: the character walks to a fixed place (D_0073CBD8); within 20 game
-   units of it the scene moves on.
+/* File 2: phase 1 of func_006A4A10's scene, every frame: the character walks (way 1) to a set place (2447, 0, 500 in
+   game units: across, height, along; D_0073CBD8); within 20 game units of it the scene moves on to phase 2.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4D80(ActorF2 *n) {
@@ -301,8 +307,9 @@ void func_006A4D80(ActorF2 *n) {
     Npc_AdvanceScriptPhase(n);
 }
 
-/* Phase 2 of func_006A4A10's scene: the character is hidden and its saved record marked as not placed (bit 0 of byte
-   7), so it is gone from the game; then it stays in the last step.
+/* File 2: phase 2 of func_006A4A10's scene: the character leaves the game. It is hidden and its saved record is marked
+   as not placed (bit 0 of the record's byte 7 cleared), so it does not come back in any room; then it stays in the last
+   step.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4E50(ActorF2 *a) {

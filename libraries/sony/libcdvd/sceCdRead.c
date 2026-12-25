@@ -22,10 +22,12 @@ extern char D_002192D0[];
 extern char D_002192E8[];
 
 /* Starts reading blocks from the disc into memory. Everything the game loads from the disc comes through here: rooms,
-   models, sounds, movies. It does not wait; sceCdSync or the "disc finished" function says when the data has arrived.
+   models, sounds, movies (CRI's file reader, srd.c, calls it). It does not wait; sceCdSync or the "disc finished"
+   function says when the data has arrived.
    In: `lbn`, the number of the first block; `sectors`, how many blocks; `buf`, where to put the data; `mode`, how many
    retries, the spin speed and the block size.
    Out: 1 when the read was started, 0 when the disc is not ready or the drive is busy.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/sceCdRead.c sceCdRead
@@ -68,8 +70,8 @@ int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mod
         size = sectors << 11;
         break;
     }
-    /* Step 5. Write the destination and the request out of the processor's fast copy, so the driver works on the
-       latest values. */
+    /* Step 5. The processor keeps a private fast copy of recent memory (its cache). Write the destination and the
+       request out of it into real memory, so the drive's program sees the latest values. */
     _sceCd_Read_cur_pos[0] = 0;
     if (!(_sceCd_ee_read_mode & 2)) {
         sceSifWriteBackDCache(buf, size);
@@ -80,8 +82,8 @@ int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mod
     if (SCE_CD_debug > 0) {
         scePrintf(D_002192D0 /* "call cdread cmd\n" */);
     }
-    /* Step 6. Mark the drive busy with a read, and send the request without waiting. _sceCd_cd_read_intr runs when the
-       read finishes. If sending fails, clear the marks and let go of the lock. */
+    /* Step 6. Mark the drive busy with a read, and send the request without waiting. The library's "read finished"
+       function runs when the read ends. If sending fails, clear the marks and let go of the lock. */
     sceCdCbfunc_num = SCECdFuncRead;
     _sceCd_c_cb_sem = 1;
     if (sceSifCallRpc(&_sceCd_cd_ncmd, CD_NCMD_READ, SIF_RPCM_NOWAIT, cmd, sizeof(CdReadCommand), 0, 0,

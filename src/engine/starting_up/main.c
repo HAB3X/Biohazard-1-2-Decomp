@@ -16,7 +16,7 @@
    When the game runs it: once. The console's start-up code calls it and it never comes back.
    In: argc and argv, the words the console started the program with; the first is the program's own place on the
    disc. Out: nothing, because it never ends.
-
+   Name: from Monster Hunter 1's symbols (mh1-xbox); every C program's first function has this name.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x0022FDD0
@@ -35,10 +35,10 @@ s32 main(s32 argc, char **argv) {
         if (!CpInetTcpConnected()) {
             continue;
         }
-        /* Online: every 32nd frame (about twice a second: whenever the frame count divides by 32), ask whether the
-           network cable or the modem line has dropped. The answer is kept by CpInetInterfaceProblem for the online
-           screens to show. The first value is the kind of network device in use. The second is 1 when the console
-           got its address from the network by itself (mode 1), which needs a check of its own. */
+        /* Online: every 32nd frame (about once a second at 30 a second: whenever the frame count divides by 32), ask
+           whether the network cable or the modem line has dropped. The answer is kept by CpInetInterfaceProblem for
+           the online screens to show. The first value is the kind of network device in use. The second is 1 when the
+           console got its address from the network by itself (mode 1), which needs a check of its own. */
         if (gFrameCounter & 0x1F) {
             continue;
         }

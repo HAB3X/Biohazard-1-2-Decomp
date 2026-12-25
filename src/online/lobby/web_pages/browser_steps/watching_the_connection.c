@@ -2,8 +2,8 @@
 /* NETWK.BIN: the browser watching for the network connection going away.
 
    Browser_CheckConnection is not in a step table: Browser_RunFrame calls it each frame (frame.c).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "netwk_browser.h"
 #include "web_pages.h"

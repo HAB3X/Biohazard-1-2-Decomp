@@ -22,8 +22,11 @@
 /* Tilts a lying or crawling zombie to follow the slope of the floor.
 
    What the player sees: on stairs or a ramp, the zombie's front and back halves tip to lie on the slope.
-   In: t, the zombie; reverse, not 0 when it faces down the body the other way. Out: nothing; its two tilt angles (pushA
-   for the front half, pushB for the back) each move up to 200 game units a call toward the slope's angle.
+   When the game runs it: every frame while a zombie gets up or staggers after a hit, from frame 100 of its motion
+   (Zombie_StandUp, Zombie_ReactByHitSide, Zombie_RecoverFromHit).
+   In: t, the zombie; reverse, not 0 when it lies the other way round (so the slopes are measured the other way).
+   Out: nothing; its two tilt angles (pushA for the front half, pushB for the back) each move by up to 200 a call
+   toward the slope's angle (angles: 0x10000 is a full turn, so 200 is about one degree).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -35,8 +38,10 @@ void Zombie_AlignPoseToSlope(Thing *t, s8 reverse) {
     s16 backAng[4];
     ZombieSavedFloor saved;
 
-    /* Find the floor under one bone at the front and one at the back (other bones for the zombie's second body type).
-       Finding a floor changes the zombie's own floor values, so they are kept and put back. */
+    /* Find the floor under one bone at the front and one at the back (a bone is one moving part of the model's
+       skeleton: bones 9 and 20, or 7 and 14 for the zombie's second body type; which parts they are is not known
+       yet), from 200 units above each. Finding a floor changes the zombie's own floor values, so they are kept and
+       put back. */
     saved = *(ZombieSavedFloor *)&t->floorY;
     if (Zombie_HasAltBody(t)) {
         frontPos = *(Vec3 *)((FlBone **)((Slot1468 *)t->model)->blockTable)[7]->world[3];
@@ -78,6 +83,7 @@ void Zombie_AlignPoseToSlope(Thing *t, s8 reverse) {
         Geom_PitchAndHeadingTo(frontAng, t->pos, &frontPos.x);
         Geom_PitchAndHeadingTo(backAng, &backPos.x, t->pos);
     }
+    /* move each tilt 200 a frame toward its slope's pitch (frontAng[0], backAng[0]); 0 on flat floor */
     if (frontAng[0] < 0) {
         t->pushA.v -= 200;
         if (t->pushA.v < frontAng[0]) {

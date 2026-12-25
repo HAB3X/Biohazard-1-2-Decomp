@@ -62,7 +62,8 @@ void prepare_message_demo_stream(void) {
     }
 }
 
-/* find_demo_stream_name: looks up the sound file for a message's key in the scenario being played.
+/* Looks up the sound file for a message's key in the scenario being played. Runs when a message's voice is made
+   ready (prepare_message_demo_stream, its File 2 twin, and select_demo_streams_for_messages).
 
    In: key, the message's key ("AA_BB_C").
    Out: the sound file's name, or NULL (nothing) when the message has no voice or no scenario is being played.

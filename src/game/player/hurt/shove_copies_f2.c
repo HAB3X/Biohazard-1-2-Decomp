@@ -51,8 +51,8 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    points to). */
 #define ROOT_BONE_MATRIX(o) ((f32 *)(*(u8 **)((u8 *)(o)->model + 0x824) + 0x40))
 
-/* A character is shoved by someone, staggers and falls over: hurt step 0x50, with its own stagger animations
-   (D_007190A0, two for each kind of character).
+/* A character is shoved by someone, staggers and falls over: hurt step 0x50, with its own table of stagger
+   animations (two for each kind of character, one for each side).
 
    What the player sees: the character turns to face whoever shoved it (or turns its back, if they are behind it),
    staggers to one side, then is knocked flat.
@@ -71,7 +71,9 @@ void Char_StepShoved2(DrawObjFull *o) {
     u8 *t; /* whoever shoved it */
     s16 idx; /* which animation in the table */
 
-    o->moveFlags |= 0x18; /* for this frame: it moves as far as its animation does, flag 0x10 (not known yet) */
+    /* For this frame: it moves as far as its animation does, and movement flag 0x10 (what that one does is not known
+       yet). */
+    o->moveFlags |= 0x18;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -137,10 +139,13 @@ void Char_StepShoved2(DrawObjFull *o) {
     }
 }
 
-/* The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x41, with its own stagger animations
-   (D_00718F30). One difference: after the quarter turn it also writes the turn into the root bone's current pose
-   (cur[1][1]), so the next frame's animation starts from the turned pose. What difference a player would see is not
-   known yet.
+/* The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x41, with its own table of stagger animations.
+
+   What the player sees: the character turns to face whoever shoved it (or its back), staggers to one side and is
+   knocked flat.
+   One difference from Char_StepShoved2: after the quarter turn it also stores the turn in the body's base joint (the
+   "root bone" every other part of the skeleton hangs from) as its present pose, so the next frame's animation starts
+   from the turned pose. On screen this is not known to look any different.
    When the game runs it: once a frame while the character is in hurt step 0x41.
    In: o, the character. Out: nothing; at the end Char_KnockDownF2 takes over.
    Name: worked out from what it does.
@@ -219,8 +224,7 @@ void Char_StepShoved4(DrawObjFull *o) {
         break;
     }
 }
-/* The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x53, with its own stagger animations
-   (D_00719100).
+/* The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x53, with its own table of stagger animations.
 
    What the player sees: the character turns to face whoever shoved it (or its back), staggers to one side and is
    knocked flat.

@@ -2,7 +2,16 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bn > bn_shift.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bn_shift.c).
    BN_lshift and BN_rshift: shifts of a number's magnitude by any number of bits.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
+     first.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bn/bn_shift.c */
@@ -65,12 +74,17 @@
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
 #include "nethttp/sslc-2.1.0/crypto/bn/bn_lcl.h"
-/* match: RCOM calls bn_fix_top */
+/* match: this copy calls bn_fix_top as a function, where SSLeay writes it as a shorthand (a macro). */
 #undef bn_fix_top
 
 void bn_fix_top(BIGNUM *a);
 
-/* Shifts a big number left by `n` bits (multiplies it by 2 that many times). Out: 1, or 0 when memory runs out.
+/* Shifts a big number `a` left by `n` bits into `r`: moves every binary digit `n` places up, which multiplies it by 2
+   that many times. Whole pieces (64 bits each) move first, then the bits left over carry from each piece into the next.
+   Out: 1, or 0 when memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_lshift
@@ -112,8 +126,12 @@ int n;
     return (1);
 }
 
-/* Shifts a big number right by `n` bits (halves it that many times, dropping remainders). Out: 1, or 0 when memory
-   runs out.
+/* Shifts a big number `a` right by `n` bits into `r`: moves every binary digit `n` places down, which halves it that
+   many times and drops what falls off the bottom. Shifting by more pieces than it has gives 0. Out: 1, or 0 when
+   memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bn/bn_shift.c BN_rshift

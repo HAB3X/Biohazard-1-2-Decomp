@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > not sorted yet > actor_bursts_and_glints.c */
 /* Effects an actor or a zone makes: sparkles, effect 0x41 under an actor, a burst from an enemy's bone, a following
    trail, and a zone's sparkle that repeats until its flag is set.
+   Effect numbers (0x24, 0x41 and so on) are rows of the game's effect table, each a picture or particle set; most have
+   no name yet, and which picture each is has not been checked in the game. A "task" is a small job the game runs
+   once a frame until it ends itself.
    Games: Both games.
    Versions: Japanese. */
 
@@ -88,8 +91,8 @@ void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 #endif
 
 /* Starts the task that makes a zone's repeating sparkle (Zone_RunPeriodicEffect) at the zone's point. Room script
-   ops call it when they arm a zone (Scr_ArmZoneEffect in File 1; Scr_ArmZoneRandom and Script_StartRandomContactZone
-   in File 2).
+   commands call it when they switch a zone's sparkle on (Scr_ArmZoneEffect in File 1; Scr_ArmZoneRandom and
+   Script_StartRandomContactZone in File 2); the player sees a spot in the room that glints.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -102,11 +105,14 @@ void create_periodic_effect_task(Zone *z) {
 }
 
 /* A task, run every frame, that makes a sparkle at a zone's point again and again (Effect_SpawnGlint), waiting the
-   frames the last sparkle asked for plus 4 between them. It ends once the zone's flag is set: a map level shown (bit
-   0x8000), in File 2 a file found (bit 0x4000), or else a flag of the flag banks.
+   frames the last sparkle asked for plus 4 between them (frames at 30 a second). It ends once the zone's flag is set.
+   The zone keeps one flag number; its top marks say what kind of flag it is: with 0x8000 added it names a level of
+   the map that must be shown; in File 2, with 0x4000 added, a file the players must have found; with neither, a story
+   flag of the flag banks.
    Name: worked out from what it does.
-   How the games differ: File 2 also stops on a file found (bit 0x4000; a map level uses 13 bits, not 14) and makes
-   such a zone's sparkle with Effect_SpawnTintedGlintInTurn and a tint.
+   How the games differ: File 2 also stops on a file found (the 0x4000 mark; so its map level numbers use one mark
+   fewer: 0x1FFF at most, against File 1's 0x3FFF) and makes such a zone's sparkle in a tint
+   (Effect_SpawnTintedGlintInTurn, not turned into C yet).
    Games: Both games.
    Versions: Japanese. */
 void Zone_RunPeriodicEffect(ZoneTask *t) {
@@ -125,8 +131,8 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
     } else if (f & 0x4000) {
         s32 i;
 
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: read through the
-           address, so the count is reloaded each pass */
+        /* Code note: kept this way to rebuild the original exactly: the loop reads the count of files found from
+           memory again each time round, as the original does. */
         for (i = 0; i < gWorldState.fileCount; i++) {
             if (gWorldState.files[i] == (z->unk52 & 0x1FFF)) {
                 t->state = 3;
@@ -172,10 +178,12 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
     }
 }
 
-/* Starts one of the three sparkles (effects 0x24 to 0x26, picked at random) at pos and sets *wait for the next: its
-   top bits count 0, 1, 2 round, and its low 12 bits hold the frames to wait (half the sparkle's life plus 30 frames,
-   one second, for each count, less 4). Zone sparkles, item glints (ItemActor_UpdateGlint) and Eff_StepBonePeriodicD0
-   call it.
+/* Starts one of the three sparkle pictures (effects 0x24, 0x25 and 0x26, picked at random) at pos and sets the
+   caller's wait for the next one. The wait number holds two things: its top four bits a round counter that goes 1,
+   2, 0, 1, 2, 0 ..., and its low 12 bits the frames to wait (frames at 30 a second). The wait is half the sparkle's
+   life, plus 0 frames when the counter is 0, 60 frames (2 seconds) at 1 and 90 frames (3 seconds) at 2, less 4; never
+   below 0. Zone sparkles, item glints (ItemActor_UpdateGlint)
+   and Eff_StepBonePeriodicD0 call it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -206,8 +214,9 @@ void Effect_SpawnGlint(f32 *pos, s16 *wait) {
 }
 
 #ifdef VERSION_F2
-/* Starts effect 0x41 under bone 10 of an actor, at the actor's own height (Effect_Spawn41AtBone). The fall,
-   knock-down and grab steps call it (Char_StepFallAndKnockDown, Char_StepBlownAway, Char_HeldInJaws and others).
+/* Starts effect 0x41 under bone 10 of an actor (one of its model's movable parts), at the actor's own height
+   (Effect_Spawn41AtBone). The fall, knock-down and grab steps call it (Char_StepFallAndKnockDown, Char_StepBlownAway,
+   Char_HeldInJaws and others); which picture effect 0x41 is has not been checked in the game.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 1's copy is below.
    Games: File 2 only.
@@ -216,8 +225,9 @@ void Effect_Spawn41AtActor(DrawObjFull *o) {
     Effect_Spawn41AtBone(&o->actor, 10, 1.0f);
 }
 #else
-/* File 1's copy of Effect_Spawn41AtActor (File 2's is above): effect 0x41 under the model's point at 0x848, at the
-   actor's own height, drawn at size D_00239DCC.
+/* File 1's copy of Effect_Spawn41AtActor (File 2's is above): effect 0x41 under the model's bone 10 (its bone list
+   starts at byte 0x820 of the model, four bytes an entry, so entry 10 is at 0x848), at the actor's own height, drawn
+   at the size kept in the program's data (D_00239DCC).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -237,10 +247,13 @@ void Effect_Spawn41AtActor(u8 *t) {
 }
 #endif
 
-/* Bursts effects from a bone of an enemy (thing kind 1: bone 14 or 20 by its form; others bone 2): effects 0x72 and
-   0x73 on the bone, effect 0x74 lying flat 3 game units above its feet, turned a random way, which stays 300 frames
-   (10 seconds) and fades, then 8 to 11 pieces of effect 0x75 from the bone, and bank-12 sound 10.
-   Effect_SpawnContactByKind calls it.
+/* Bursts effects from a bone of an enemy (for a zombie, thing kind 1: bone 14 or 20 by its body form; other enemies
+   bone 2): effects 0x72 and 0x73 on the bone, effect 0x74 lying flat on the floor 3 game units above its feet, turned
+   a random way, which stays 300 frames (10 seconds) and fades, then 8 to 11 pieces of effect 0x75 flying from the
+   bone, and sound 10 of sound bank 12, played at the enemy.
+   When it runs: when a hit on an enemy makes this kind of contact effect (Effect_SpawnContactByKind); the player sees
+   a burst at the hit and a mark left on the floor for 10 seconds. Which pictures the four effects are has not been
+   checked in the game.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -320,8 +333,10 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
     request_spatial_actor_sound_bank12(t, 10, 0);
 }
 
-/* Starts a hidden effect (0x12, kind 0x1A) that begins at an actor's matrix and follows it, leaving a trail
-   (Effect_UpdateTrailAfterParent). Shot_FlyStraightThenReplace calls it for a flying shot.
+/* Starts effect 0x12 (an effect of kind 0x1A, not drawn itself) that begins at an actor's position and turn and
+   follows it, leaving a trail behind it (Effect_UpdateTrailAfterParent). Shot_FlyStraightThenReplace calls it for a
+   flying shot, so the player sees a streak behind the shot; which picture the trail uses has not been checked in the
+   game.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

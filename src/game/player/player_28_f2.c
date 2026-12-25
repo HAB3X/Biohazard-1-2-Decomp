@@ -2,11 +2,13 @@
 /* File 2's steps of several monsters, not yet sorted into their own folders (most of the monsters are not identified
    yet), and four small pieces of the characters: an item in hand, healing, and where to stand at a wall.
 
-   A monster runs one action at a time (act[0]: 1 its normal moves, 2 attacking, 3 hurt, 4 dead), a step of it (act[1])
-   and a piece of the step (act[2]); each monster kind has a table of step functions per action. Each opening names the
-   table its function sits in. The usual shape of a step: piece 0 starts an animation, piece 1 plays it on and, when it
-   ends, starts the monster's next step. Frames: gFrameStep is 1 at 60 frames a second and 2 at 30, so a count divided
-   by it lasts the same time either way.
+   A monster runs one action at a time (act[0]: 1 its normal moves, 2 attacking, 3 hurt, 4 down or dead), a step of that
+   action (act[1]) and pieces of the step (act[2]); each monster kind has a table of step functions for each action, and
+   each opening names the table its function sits in. The usual shape of a step: piece 0 starts an animation, piece 1
+   plays it on and, when it ends, starts the monster's next step. A monster's "hit part" (bit 0 of parts[33]) is the
+   part of it that strikes; attacks turn it off while they start and back on at the end. Frames: 30 a second; a count
+   divided by gFrameStep (2 at 30 a second, 1 at 60) is in 60ths of a second, so it lasts the same time either way.
+   Distances are in game units; turns are 0x10000 to a full turn.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -107,8 +109,10 @@ void Char_SendUpdate(ActorD *t, s32 a);
 s8 Item_CanUse(u8 item, ActorD *a);
 void request_actor_sound_or_class1_remap(ActorD *a, s32 x);
 
-/* A monster's step (table D_00717C20, entry 2; which monster is not known yet): on piece 0 it is shown in full colour,
-   then the step runs from the table jtbl_249724 (func_00561D90).
+/* Action 2 (attacking) of the monster whose action table is D_00717C20 (which monster is not known yet): once a frame
+   it runs the current attack step from jtbl_249724 (func_00561D90 is one). On a step's first frame it shows the monster
+   at full colour.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -123,9 +127,11 @@ void func_00561D50(Thing *t) {
     jtbl_249724[t->act[1]](t);
 }
 
-/* A monster's step (from jtbl_249724): it plays motion 0xF0. At frame 100 it lands its blow once
-   (Effect_SpawnAboveActor, noted in hasGoal), can touch others again and plays sound 0xD. When the motion ends it goes
-   back to its normal moves (action 1), or with no health left to action 4, step 2.
+/* An attack of the same monster (from jtbl_249724): it plays its attack animation 0xF0. At animation frame 100 the blow
+   lands once (Effect_SpawnAboveActor; hasGoal notes it is done), its touch test turns off and it plays sound 0xD.
+   When the animation ends it goes back to its normal moves (action 1, step 0), or with no health left it dies (action
+   4, step 2). The player sees it swing and hears the hit.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -153,8 +159,11 @@ void func_00561D90(Thing *t) {
     }
 }
 
-/* A monster's step (table D_00717C20, entry 7): it plays motion 0x12F once, then goes back to its normal moves, or
-   with no health left to action 4, step 2. Name: worked out from what it does.
+/* Hurt step 1 of the same monster (action 3, from D_00717C20): it flinches from a hit with animation 0x12F once, then
+   goes back to its normal moves (action 1, step 0), or with no health left it dies (action 4, step 2). Runs once a
+   frame while the step lasts.
+   In: t, the monster. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -176,7 +185,9 @@ void Enemy_StepHitReact1(Thing *t) {
     }
 }
 
-/* A monster's step (table D_00717C20, entry 8): as Enemy_StepHitReact1 with motion 0x130.
+/* Hurt step 2 of the same monster: the same flinch as Enemy_StepHitReact1 with animation 0x130 (another way of being
+   hit), then back to its normal moves, or it dies with no health left.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -198,8 +209,9 @@ void func_00562040(Thing *t) {
     }
 }
 
-/* A monster's action 4 (table D_00717C20, entry 4): runs its step from jtbl_00717C48 (func_00562110, func_00562250,
-   Enemy13_StepDie).
+/* Action 4 (down) of the same monster (D_00717C20, entry 4): once a frame it runs the current step from jtbl_00717C48:
+   step 0 knocked down (func_00562110), 1 getting up (func_00562250), 2 dying (Enemy13_StepDie).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -207,10 +219,15 @@ void func_005620F0(Thing *t) {
     jtbl_00717C48[t->act[1]](t);
 }
 
-/* A monster's dying step (action 4, step 0, from jtbl_00717C48): piece 0 starts motion 0x131, forgets its targets,
-   plays sound 3 and adds the motion's length in frames to its wait (timer1); piece 1 plays the motion out; piece 2
-   holds the last frame until the wait runs out, then goes to action 4, step 1. Piece 5 restarts motion 0x131 at frame
-   150 and goes back to piece 2.
+/* Step 0 of the same monster's action 4: it is knocked down and lies there for a while. Runs once a frame while the
+   step lasts; the player sees it fall (animation 0x131) and stay down.
+   Pieces (act[2]):
+     0  start animation 0x131, forget its targets, play sound 3, and add the animation's length (in 60ths of a second,
+        divided by gFrameStep) to its wait (timer1)
+     1  play the animation to its end
+     2  hold the last frame until the wait runs out, then get up (action 4, step 1)
+     5  (set from outside) lie at frame 150 of the animation, then piece 2
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -241,8 +258,10 @@ void func_00562110(Thing *t) {
     }
 }
 
-/* A monster's step (table D_00717C20, entry 0xB): it plays motion 0x132 once, its knock-down count and its set's dead
-   mark cleared (it gets up), then goes back to its normal moves.
+/* Step 1 of the same monster's action 4 (jtbl_00717C48, entry 1): it gets up after being knocked down. It plays
+   animation 0x132 once, its knock-down count goes back to 0 and its group is no longer marked down (gEnemySets dead 0),
+   then it goes back to its normal moves. The player sees it rise.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -262,8 +281,11 @@ void func_00562250(Thing *t) {
     }
 }
 
-/* Starts a monster's animation on all layers when it is set up: in action 4 (dead) motion 0x131 at frame 150 (lying
-   still), otherwise motion 0x64. Name: worked out from what it does.
+/* Starts the same monster's animation on all its animation layers (the parts of the model that animate on their own)
+   when it is set up in a room: lying down (animation 0x131 at its frame 150) when it is in action 4, else its standing
+   animation 0x64. Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -276,8 +298,11 @@ void Enemy_StartIdleOrDeath(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* A monster's step: it plays motion 0x96 or 0x97 (by bit 1 of piece 3), with bone 4 of its model squashed to three
-   quarters of its height, then goes back to its normal moves.
+/* A step of another monster (its waits come from func_0056A380; which monster is not known yet): it plays animation
+   0x96 or 0x97 (by the lowest bit of its way, act[3]), with Enemy12_ReachForHead run on it each frame, and
+   part 4 of its model squashed to three quarters of its height; then it goes back to its normal moves (action 1, step
+   0). Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -298,7 +323,9 @@ void func_00569B70(Thing *t) {
     }
 }
 
-/* A monster's action 2 (attacking): runs its step from jtbl_249740 (two steps).
+/* Action 2 (attacking) of the same monster: once a frame it runs the current step from jtbl_249740 (two attack steps).
+   Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -306,9 +333,11 @@ void func_00569C70(Thing *t) {
     jtbl_249740[t->act[1]](t);
 }
 
-/* A monster's grab: it plays motion 0x15E (sound 0xF) with its hit part turned off. When the motion ends it goes back
-   to its normal moves; if the grab caught someone first (grabAnswer 1, Enemy_TakeCachedTarget) it marks 0x2000 and
-   goes to action 2, step 1.
+/* A grab of another monster (which one is not known yet): it plays animation 0x15E with sound 0xF, its hit part off.
+   When the animation ends it goes back to its normal moves; if the grab caught someone first (grabAnswer 1) and it
+   takes them as its target (Enemy_TakeCachedTarget), it marks enemyFlags 0x2000 and starts holding them (action 2, step
+   1). The player sees it lunge and, if it catches them, hold on. Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -334,8 +363,10 @@ void func_00579C50(Thing *t) {
     }
 }
 
-/* A monster's action that nothing can hit and players and partners do not aim at (flags 0x201): runs its step from
-   D_00717E68, then tilts its bone (Enemy_TiltBone).
+/* An action of the same monster in which nothing can hit it and players' and partners' aim skips it (enemyFlags 0x201):
+   once a frame it runs the current step from D_00717E68, then tilts part 3 of its model a little toward its count
+   (Enemy_TiltBone; what the tilt shows is not worked out yet). Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -346,8 +377,10 @@ void func_00579FA0(Thing *t) {
     Enemy_TiltBone(t, 0);
 }
 
-/* A monster gets up: it plays motion 0x12D once, its knock-down count and its set's dead mark cleared, then goes back
-   to its normal moves.
+/* The same monster gets up after being knocked down: it plays animation 0x12D once, its knock-down count goes back to 0
+   and its group is no longer marked down, then it goes back to its normal moves. Nothing names this function in the C
+   yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -367,8 +400,9 @@ void func_0057A140(Thing *t) {
     }
 }
 
-/* Starts a monster's animation on all layers when it is set up: in action 4 (dead) motion 0x12C at frame 110,
-   otherwise motion 0x64.
+/* Starts the same monster's animation on all its layers when it is set up in a room: lying down (animation 0x12C at its
+   frame 110) in action 4, else its standing animation 0x64. Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -381,9 +415,13 @@ void func_0057A730(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Starts motion id of a monster's kind on every layer of its animation bank, each layer at its own start frame (from
-   the kind's motion table, 12 bytes an entry; layers past the second use the first's). Many monsters' "set motion"
-   functions call it. Name: worked out from what it does.
+/* Starts animation id on every animation layer of a monster (the parts of its model that animate on their own), each
+   layer from its own start frame. Its kind's animation table (gEnemyMotionTables, 12 bytes an animation) gives which
+   set of animations to use and the frames for the first two layers; layers past the second use the first's. Many
+   monsters' "set animation" helpers call it.
+   In: t, the monster; id, the animation; start, its first frame; blend, the animation frames to blend over. Out:
+   nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -410,9 +448,12 @@ void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend) {
     }
 }
 
-/* As Enemy_StartMotionLayers with the short motion table (8 bytes an entry), but a layer marked to keep its animation
-   (byte 0x1FF of the layer) is left alone this once and unmarked. Many characters' and monsters' "change motion"
-   functions call it. Name: worked out from what it does.
+/* File 2's form of Enemy_StartMotionLayers, with the shorter animation table (8 bytes an animation): a layer marked to
+   keep its own animation this once (byte 0x1FF of the layer, set by a step that plays something there) is left alone
+   and the mark is cleared. Many characters' and monsters' "change animation" helpers call it.
+   In: t, the monster; id, the animation; start, its first frame; blend, the animation frames to blend over. Out:
+   nothing.
+   Name: worked out from what it does (the F2 marks it as File 2's form).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -447,8 +488,10 @@ void Enemy_StartMotionF2(Thing *t, s16 id, f32 start, f32 blend) {
     }
 }
 
-/* A water monster's action 1 (table D_007186C0, entry 1; which monster is not known yet): it watches the players
-   (Enemy_UpdatePlayerInterest), picks a target in steps 2 to 4, and runs its step from D_007186E0.
+/* Action 1 (normal moves) of the water monster (its action table D_007186C0; which monster is not known yet): once a
+   frame it counts how often it came near each player (Enemy_UpdatePlayerInterest), looks for a target in steps 2 to 4
+   (the steps in which it watches), and runs the current step from D_007186E0. The player sees it move in the water.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -460,8 +503,10 @@ void func_0058B9D0(Thing *t) {
     D_007186E0[t->act[1]](t);
 }
 
-/* The water monster's step 0 (table D_007186E0): it plays motion 0 once, then rests (Enemy_ResetToIdle). A target seen
-   meanwhile (within 250, game units) starts the chase (Enemy16_ChooseStep), with a cry when it is up (posture 0).
+/* Step 0 of the water monster's normal moves: it plays animation 0 once, then rests (Enemy_ResetToIdle). If it sees a
+   target within its sight meanwhile (Enemy_PickTarget), Enemy16_ChooseStep picks what to do about it, and
+   when it is above the water (posture 0) it cries out (sound 4 or 5).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -485,8 +530,9 @@ void func_0058BA50(Thing *t) {
     }
 }
 
-/* The water monster's step 2 (table D_007186E0): it plays motion 0 until its wait (timer1, in frames) runs out, then
-   goes on (Enemy16_ChooseStep).
+/* Step 2 of the water monster's normal moves: it plays animation 0 until its wait (timer1, frames at 30 a second) runs
+   out, then Enemy16_ChooseStep picks its next move.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -506,9 +552,11 @@ void func_0058BCD0(Thing *t) {
     }
 }
 
-/* The water monster's step 5 (table D_007186E0): it goes under, 108 game units below the water line (waterY), with
-   motion 8, and goes on (Enemy16_ChooseStep) when the motion ends. Nothing can hit it meanwhile. Name: worked out from
-   what it does.
+/* Step 5 of the water monster's normal moves: it dives. It is put 108 game units below the water line, plays animation
+   8 once with nothing able to hit it, and stays under (posture 1); then Enemy16_ChooseStep picks its next move. The
+   player sees it sink out of sight.
+   In: t, the monster. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -531,7 +579,9 @@ void Enemy_StepSubmerge(Thing *t) {
     }
 }
 
-/* The water monster's step 6 (table D_007186E0): as Enemy_StepSubmerge with motion 7, ending up (posture 0).
+/* Step 6 of the water monster's normal moves: the same as Enemy_StepSubmerge with animation 7, but it ends above the
+   water (posture 0): it rises.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -554,8 +604,10 @@ void func_0058C310(Thing *t) {
     }
 }
 
-/* The water monster's action 3, hurt (table D_007186C0, entry 3): nothing can hit it once its health is gone; it marks
-   its set hurt (0x10) and runs its step from jtbl_249798 (func_0058D000, func_0058D080).
+/* Action 3 (hurt) of the water monster (D_007186C0, entry 3): once a frame it marks its group as hurt (gEnemySets flag
+   0x10), once its health is gone nothing can hit it, and it runs the current hurt step from jtbl_249798 (func_0058D000,
+   func_0058D080).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -567,7 +619,9 @@ void func_0058CFA0(Thing *t) {
     jtbl_249798[t->act[1]](t);
 }
 
-/* The water monster's hurt step 0: it plays motion 0xE once, up, then goes on (Enemy16_ChooseStep).
+/* Hurt step 0 of the water monster: it flinches above the water (animation 0xE once, posture 0), then
+   Enemy16_ChooseStep picks its next move.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -586,8 +640,9 @@ void func_0058D000(Thing *t) {
     }
 }
 
-/* The water monster's action 2, attacking (table D_007186C0, entry 2): runs its step from D_00718700 (func_0058C590,
-   Enemy16_StepWaitForGrab, Enemy16_StepHoldTarget, Enemy16_StepLungeToBank, Enemy16_StepBiteHeldTarget).
+/* Action 2 (attacking) of the water monster (D_007186C0, entry 2): once a frame it runs the current attack step from
+   D_00718700 (func_0058C590 and four more).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -595,10 +650,15 @@ void func_0058C570(Thing *t) {
     ((void (**)(Thing *))D_00718700)[t->act[1]](t);
 }
 
-/* The water monster's attack step 0: it plays motion 9 with two sounds and part 0 hidden, then comes up out of the
-   water (158 game units below the water line) with motion 2, stays up for a second (60 sixtieths over gFrameStep:
-   30 frames at the game's 30 a second), and
-   swims on at its speed until its next step.
+/* Attack step 0 of the water monster: it lunges, then swims on under the surface. Runs once a frame while the step
+   lasts.
+   Pieces (act[2]):
+     0  turn its hit part off, play the lunge (animation 9) with two sounds, above the water (posture 0)
+     1  when the lunge ends, its hit part back on
+     2  put it 158 game units below the water line (deeper than its dive's 108), swimming (animation 2, posture 1), for
+        60 / gFrameStep frames (one second)
+     3  swim at its speed until that time runs out, then Enemy16_ChooseStep picks its next move
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -636,8 +696,10 @@ void func_0058C590(Thing *t) {
     }
 }
 
-/* The water monster's hurt step 1: it plays motion 0xF once, nothing can hit it and no one aims at it (flags 0x301),
-   then goes to action 4 (dead).
+/* Hurt step 1 of the water monster: it dies. Nothing can hit it and players' and partners' aim skips it. It plays its
+   death animation 0xF once, above the water, then goes to action 4 (dead), step 0. Nothing names this function in the C
+   yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -659,7 +721,9 @@ void func_0058D080(Thing *t) {
     }
 }
 
-/* The water monster's action 4, dead (table D_007186C0, entry 4): runs its step from jtbl_2497A0 (func_0058D150).
+/* Action 4 (dead) of the water monster (D_007186C0, entry 4): once a frame it runs the current step from jtbl_2497A0
+   (func_0058D150).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -667,9 +731,11 @@ void func_0058D130(Thing *t) {
     jtbl_2497A0[t->act[1]](t);
 }
 
-/* The water monster's dead step 0: nothing can hit it and no one aims at it. With no health left it plays motion 0x10
-   (turned back by 0x416B, about a quarter turn, after motion 0xF), marks its set dead and lies there. Piece 5 starts
-   the motion again.
+/* Dead step 0 of the water monster: it lies dead. Nothing can hit it and the aim skips it. On its first frame its
+   health is set to 0, it turns back 0x416B (about a quarter turn) when it comes from the death animation 0xF, plays
+   animation 0x10, and its group is marked dead; then the animation plays on. Piece 5 (set from outside) starts the
+   animation again.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -700,7 +766,9 @@ void func_0058D150(Thing *t) {
     }
 }
 
-/* Starts the water monster's animation when it is set up: in action 4 (dead) motion 0x10, otherwise motion 0.
+/* Starts the water monster's animation when it is set up in a room: lying dead (animation 0x10) in action 4, else its
+   first animation (0). Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -713,8 +781,9 @@ void func_0058DA60(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* A monster's step (table D_0071C400, entry 0xF; which monster is not known yet): it plays motion 0xF to its end, then
-   goes to action 1, step 5.
+/* Step 0xF of the D_0071C400 monster (which one is not known yet): it plays animation 0xF to its end, then goes on to
+   action 1, step 5.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -732,8 +801,8 @@ void func_005D6720(Thing *t) {
     }
 }
 
-/* The same monster's step (table D_0071C400, entry 0x10): it plays motion 0x10 to its end, then goes to action 1, step
-   5.
+/* Step 0x10 of the same monster: it plays animation 0x10 to its end, then goes on to action 1, step 5.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -751,9 +820,11 @@ void func_005D67B0(Thing *t) {
     }
 }
 
-/* The same monster's attack (table D_0071C450, entry 1): motion 0x11 with its hit part turned off; its sound is 0xCD
-   in Wild Things' room 0xC and in Showdown 1 to 3, else 0x2E. When the motion ends its hit part is back on and it goes
-   on (Enemy32_ChooseNextAction).
+/* An attack of the same monster (step 1 of its attack table D_0071C450): it strikes with animation 0x11, its hit part
+   off while it starts. Its cry is sound 0xCD in Wild Things' room 0xC and in Showdown 1 to 3, else sound 0x2E. When the
+   animation ends its hit part is back on and Enemy32_ChooseNextAction picks what to do next. The player sees it
+   lunge with a cry.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -779,8 +850,10 @@ void func_005D6F60(Thing *t) {
     }
 }
 
-/* The same monster's attack (table D_0071C450, entry 2): motion 0x13 for variants 3 and 5 (sounds 0x31 and 0x32), else
-   motion 0x12 (sounds 0x2F and 0x30); then it goes on (Enemy32_ChooseNextAction).
+/* An attack of the same monster (step 2 of D_0071C450): variants 3 and 5 (unk4) strike with animation 0x13 and sounds
+   0x31 and 0x32; the others with animation 0x12 and sounds 0x2F and 0x30. Its hit part is off while it starts and back
+   on at the end; then Enemy32_ChooseNextAction picks what to do next.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -808,7 +881,9 @@ void func_005D7060(Thing *t) {
     }
 }
 
-/* The same monster's attack (table D_0071C450, entry 7): motion 0x14, then it goes on (Enemy32_ChooseNextAction).
+/* An attack of the same monster (step 7 of D_0071C450): it strikes with animation 0x14, its hit part off while it
+   starts and back on at the end; then Enemy32_ChooseNextAction picks what to do next.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -828,8 +903,11 @@ void func_005D7900(Thing *t) {
     }
 }
 
-/* The same monster's death: nothing can hit it; it plays motion 0x16 and goes to action 4 when it ends. In room 0x1B,
-   60 frames (one second) in, it sets event flag 0x3C (once, unless flag bit 0x10000000 of D_0048FFF4 is set).
+/* The same monster's death: nothing can hit it; its knock-down count goes back to 0, it plays its death animation 0x16
+   and goes to action 4 (dead) when that ends. In room 0x1B, one second in (60 / gFrameStep frames), it raises event
+   flag 0x3C as ours, unless that flag is already up (bit 0x10000000 of the event flags' word D_0048FFF4). What the flag
+   starts is not worked out yet. Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -857,7 +935,9 @@ void func_005D7B00(Thing *t) {
     }
 }
 
-/* Starts the same monster's animation when it is set up: in action 4 (dead) motion 0x17, otherwise motion 0.
+/* Starts the same monster's animation when it is set up in a room: lying dead (animation 0x17) in action 4, else its
+   first animation (0). Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -870,9 +950,12 @@ void func_005D9E40(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Puts a monster at whichever of four fixed points (D_0071C3B0, with headings D_249AC8) is nearest to a shown player,
-   within 1000 game units. Gives the distance in distOut (when not NULL) and answers the point's number, or -1 when
-   none is near enough. Name: worked out from what it does.
+/* Puts a monster at the one of four fixed spots in the room (D_0071C3B0, each with its heading in D_249AC8) that is
+   nearest to any shown player, counted only within 1000 game units. The player sees the monster appear near them.
+   Nothing names this function in the C yet.
+   In: a, the monster; distOut, where to put the distance (may be left out). Out: the spot's number (0 to 3), or -1 for
+   none.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -906,9 +989,10 @@ s32 snap_actor_to_nearest_point(ActorD *a, f32 *distOut) {
     return bestIdx;
 }
 
-/* Finds the door a monster takes next: in room 4 with byte 0xBBB clear it is door 5, otherwise the one towards the
-   next room on its set's route (EnemySet_NextRouteRoom, func_005DA960). It passes the door to Spots_Get and answers
-   it, or 0xFF when there is none.
+/* Finds the door a roaming monster takes next and gets its spot (Spots_Get): from room 4 when unhurt
+   (top flag byte 0) it is door 5; else the door toward the next room on its group's route (EnemySet_NextRouteRoom, then
+   func_005DA960 for the door). Nothing names this function in the C yet.
+   In: a, the monster; x, passed on to Spots_Get. Out: the door's number, or 0xFF for none.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -930,9 +1014,11 @@ s32 func_005DA710(ActorD *a, s32 x) {
     return result & 0xFF;
 }
 
-/* The scissortail's step 0 (table D_0071F680): it loops the motion in piece 3 for its count of loops (once unless it
-   is motion 0), then picks another step (reroll_actor_step). A target seen meanwhile is answered
-   (Scissortail_ReactToTarget). Pieces 0xA and 0xB play motion 6.
+/* The scissortail's step 0 of its moving action (D_0071F680): it stands with the animation numbered by its way (act[3])
+   for one round (or until its count runs out with animation 0), then picks a new moving step (reroll_actor_step). If it
+   sees a target meanwhile it chooses what to do about it (Scissortail_ReactToTarget). Pieces 0xA and 0xB, which another
+   step sets, play its animation 6 to its end first (Scissortail_PlayMotion6).
+   In: t, the scissortail. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -962,8 +1048,9 @@ void func_0062A330(Thing *t) {
     }
 }
 
-/* The scissortail's step 1 (table D_0071F680): motion 7 once, then another step; a target seen meanwhile is answered.
-   Pieces 0xA and 0xB play motion 6.
+/* The scissortail's step 1 of its moving action: it plays animation 7 once, then picks a new moving step; a target seen
+   meanwhile is answered (Scissortail_ReactToTarget). Pieces 0xA and 0xB play its animation 6 first.
+   In: t, the scissortail. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -988,8 +1075,11 @@ void func_0062A430(Thing *t) {
     }
 }
 
-/* The scissortail's hurt step 1 (table D_0071F6F0): motion 0x28 once, its set's timer set to 0xFF and its knock-down
-   count and dead mark cleared; then it answers the hit, or with no health left goes to action 4.
+/* Step 1 of the File 2 scissortail's action 4 (D_0071F6F0): it gets up after being struck down. It plays animation 0x28
+   once; its group's timer is set to 0xFF (what it times is not worked out yet), its knock-down count goes back to 0 and
+   its group is no longer marked down. Then, with health left, it answers the hit (Scissortail_ReactToHit); with none it
+   goes down again (action 4, step 0).
+   In: t, the scissortail. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1014,8 +1104,10 @@ void func_0062D0A0(Thing *t) {
     }
 }
 
-/* Starts the scissortail's motion for answer k: motion 8 for 2 or 6, motion 9 for 7, else motion 0.
-   Scissortail_StepSurfaceTurn calls it. Name: worked out from what it does.
+/* Starts the scissortail's animation for the move reactions.c chose (Scissortail_StepSurfaceTurn): animation 8 for
+   moves 2 and 6, animation 9 for move 7, else animation 0, from the start.
+   In: t, the scissortail; k, the move. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1035,8 +1127,10 @@ void Scissortail_StartMotion8Or9(Thing *t, s8 k) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Online, for our own player: once flag unkFCA is set and the weapon held has bit 8 in gWeapons, tells the other
-   players' machines (update kind 6) and clears the flag. Called from the action checks, item drops and struggles.
+/* Online, for this machine's own player: once its hit count (unkFCA, set by func_00631C50 when a hit lands while it
+   holds a weapon of gWeapons kind 8) is not 0, it sends the other machines update kind 6 (what it holds) and clears the
+   count. The action checks, item drops and struggles call it.
+   In: t, the character. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1047,10 +1141,12 @@ void func_00631CE0(ActorD *t) {
     }
 }
 
-/* Uses the item a character asked to use this frame (unkC8C; top status bit cleared). Our own player uses it when
-   Char_UseHandItem allows. Another player with an item flagged 0x40 makes a sound instead. A person who is not a player
-   asks Item_CanUse: 0 a sound, 1 use it if Char_UseHandItem allows. Runs once a frame for the characters in our room.
-   Name: worked out from what it does.
+/* Uses the item a character asked to use this frame (unkC8C), once a frame for the characters in our room. It clears
+   the "asked" mark (the top status bit) first. This machine's own player uses it when Char_UseHandItem
+   allows. Another player with an item marked 0x40 in the room's items only plays a sound. An NPC asks Item_CanUse: 0
+   only a sound, 1 use it when Char_UseHandItem allows, any other answer use it. Anyone else uses it. The player sees
+   the item used (or hears it fail).
+   In: a, the character. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1086,9 +1182,12 @@ void update_held_item(ActorD *a) {
     }
 }
 
-/* Heals a character by mode, then tells the other players' machines (update kind 0xE): 1 full health; 2 stops bleeding
-   (status bit 1); 3 cures poison (bit 2); 4 and 9 all three; 5 both ailments; 6 health and bleeding; 7 health and
-   poison; 8 and others nothing. Item_ApplyHealing and Char_TakePendingHit call it. Name: worked out from what it does.
+/* Heals a character by mode, then tells the other players' machines (update kind 0xE, its health): 1 full health; 2
+   stops bleeding; 3 cures poison; 4 and 9 all three; 5 both bleeding and poison; 6 health and bleeding; 7 health and
+   poison; 8 and any other, nothing (and no message). Item_ApplyHealing (a herb or spray) and Char_TakePendingHit call
+   it.
+   In: a, the character; mode, what to heal. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1133,10 +1232,13 @@ void Char_Heal(ActorD *a, u8 mode) {
     Char_SendUpdate(a, 0xE); /* (online) tell the other players' machines (update kind 0xE) */
 }
 
-/* Works out where a character stands to face a wall it touched: dist game units out from the touched point (0x524), on
-   the wall's outward side (probeNormal), facing the wall; keeps the spot and heading in standPos and standHeading.
-   Answers 0 when range is not 0 and the character faces further than range from that heading (0x10000 is a full turn),
-   else 1. Name: worked out from what it does.
+/* Works out where a character stands to face a wall it touched: dist game units out from the touched point (unk524), on
+   the wall's outward side (probeNormal), facing the wall; it keeps the spot and heading in standPos and standHeading.
+   When range is not 0 it answers 0 (no spot) if the character faces more than range away from that heading (0x10000 a
+   full turn). Nothing names this function in the C yet; it reads as the start of a wall action (pushing, climbing).
+   In: a, the character; range, the most it may face away; dist, how far from the wall. Out: 1 with the spot kept, else
+   0.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1160,8 +1262,11 @@ s32 Char_FindStandSpot(ActorD *a, s16 range, f32 dist) {
     return 1;
 }
 
-/* Asks Grid_FindOccupantUnder about a point 100 game units past the stand spot (standPos), in the quarter turn the
-   character faces, for the room object record at 0xCC0; answers 1 when it says yes. Name: worked out from what it does.
+/* Asks Grid_FindOccupantUnder about the point 100 game units past the character's stand spot, in the way it
+   faces (by the nearest quarter turn), with the room object at unkCC0. What that test answers (a free square for a box
+   to be pushed into, as a guess) is not worked out yet. Nothing names this function in the C yet.
+   In: a, the character. Out: 1 or 0, the test's answer.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1188,9 +1293,10 @@ s32 Char_IsAheadClear(ActorD *a) {
     return Grid_FindOccupantUnder(&a->unkCC0, p) != 0;
 }
 
-/* A monster's step (table f2_D_00720130, entry 0; which monster is not known yet): motion 0 looped; after its count of
-   loops (timer1) it picks its next action; a target seen (within 250 game units) is handed over
+/* Step 0 of the monster family of player_34_f2.c (f2_D_00720130, entry 0): it stands with animation 0 for its count of
+   rounds (timer1), then picks its next action (Enemy_PickNextAction). If it sees a target meanwhile it goes after it
    (hand_actor_over_to_target).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1213,8 +1319,9 @@ void func_00654A80(Thing *t) {
     }
 }
 
-/* The same monster's step (f2_D_00720130 entry 3, D_00720170 entry 2): motion 0 until its wait (timer1, in frames)
-   runs out, then it goes after its target.
+/* Step 3 of the same family's action 1 (and step 2 of its action 2): it stands with animation 0 until its wait (timer1,
+   frames at 30 a second) runs out, then goes after its target.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1234,8 +1341,9 @@ void func_00654FD0(Thing *t) {
     }
 }
 
-/* The same monster's attack (D_00720170, entry 3): motion 0x1B (sound 0xB) with its hit part turned off, then after
-   its target again.
+/* An attack of the same family (action 2, step 3): animation 0x1B with sound 0xB, its hit part off while it starts and
+   back on at the end; then it goes after its target again.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1256,8 +1364,9 @@ void func_00656BF0(Thing *t) {
     }
 }
 
-/* The same monster's attack (D_00720170, entry 5): motion 0x1E (sounds 0xCA and 0xCB) with its hit part turned off,
-   then action 1, step 0xD.
+/* An attack of the same family (action 2, step 5): animation 0x1E with sounds 0xCA and 0xCB, its hit part off while it
+   starts and back on at the end; then action 1, step 0xD (not worked out yet).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1279,7 +1388,8 @@ void func_00656E00(Thing *t) {
     }
 }
 
-/* The same monster's hurt step (D_00720190, entry 0): motion 0xE to its end, then action 4 (dead).
+/* A hurt step of the same family (action 3, step 0): animation 0xE to its end, then it goes down (action 4, step 0).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1297,8 +1407,9 @@ void func_00657120(Thing *t) {
     }
 }
 
-/* The same monster's hurt step (D_00720190, entry 2): motion 0xC once, then after its target again, or with no health
-   left action 3, step 4.
+/* A hurt step of the same family (action 3, step 2): it flinches with animation 0xC once, then goes after its target
+   again, or with no health left goes on to action 3, step 4.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1320,7 +1431,8 @@ void func_00657410(Thing *t) {
     }
 }
 
-/* The same monster's hurt step (D_00720190, entry 3): as func_00657410 with motion 0xD.
+/* A hurt step of the same family (action 3, step 3): the same flinch as func_00657410 with animation 0xD.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1342,7 +1454,9 @@ void func_006574B0(Thing *t) {
     }
 }
 
-/* The same monster's hurt step (D_00720190, entry 4): motion 0xE to its end, then action 4 (dead).
+/* A hurt step of the same family (action 3, step 4): the same as func_00657120 (animation 0xE, then down, action 4,
+   step 0); a second copy.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1360,8 +1474,9 @@ void f2_func_00657550(Thing *t) {
     }
 }
 
-/* The same monster's hurt step (D_00720190, entry 6): motion 0x10 once, then after its target again, or with no health
-   left action 4, step 4.
+/* A hurt step of the same family (action 3, step 6): it flinches with animation 0x10 once, then goes after its target
+   again, or with no health left goes to action 4, step 4 (Boss_DeathUnderbelly).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1383,9 +1498,10 @@ void func_006575E0(Thing *t) {
     }
 }
 
-/* The same monster's dead step (D_007201B0, entry 0): it turns to match the motion before (0x71C7, about 0.44 of a
-   turn, after motion 0xE; half a turn after 0xF), plays motion 0x11, then goes to action 4 step 1, or step 2 with no
-   health left.
+/* Step 0 of the same family's action 4 (down): it falls with animation 0x11, first turned so it lies the way the last
+   animation left it (0x71C7, about 0.44 of a full turn, after animation 0xE; half a turn after 0xF). When the animation
+   ends it goes to action 4, step 1, or to step 2 (Enemy_DeathCollapse) with no health left.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1413,8 +1529,11 @@ void func_006577B0(Thing *t) {
     }
 }
 
-/* A monster that waits for an event: motion 0 until event flag 0x55 is set (bank 6, bit 0x200000), then motion 1 to
-   its end; then it fades out by 8 a frame (from 255) and goes to action 4, hidden.
+/* A File 2 monster that waits for a scene: it stands with animation 0 until event flag 0x55 is up (bank 6), then plays
+   animation 1 to its end (Effect_SpawnForEnemy, runs as it starts), then fades out, 8 a frame off its
+   see-through amount, and is hidden in action 4. Which monster and which scene are not worked out yet; nothing names
+   this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1454,9 +1573,9 @@ void func_006F20D0(Thing *t) {
     }
 }
 
-/* The crow's step 7 (table D_0074EC50): motion 7, its animation not moving it; from frame 20 on, action 1 step 8.
-   Code note: the first store goes through a whole-number address so the later byte stores do not share its register
-   (match).
+/* The crow's step 7 (D_0074EC50): it plays animation 7 without moving by it, and from animation frame 20 on goes on to
+   action 1, step 8 (moving by its animation again).
+   In: t, the crow. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1478,8 +1597,10 @@ void func_006F3A70(Thing *t) {
     }
 }
 
-/* A crow's take-off begins: the next piece; level again (no tilt), a wait of 30 frames (half a second), a climb speed
-   of 4 game units a frame, motion 9. func_006F4D40 and func_006F5500 call it.
+/* Piece 0 of the crow's take-off (func_006F4D40, func_006F5500): it levels out (no tilt), sets its climb time to 30 /
+   gFrameStep frames (half a second) and its climb speed to 4 game units a frame, and starts animation 9. The player
+   sees the crow begin to lift off.
+   In: t, the crow. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1493,9 +1614,10 @@ void func_006F4DE0(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* A crow climbs: up by its speed each frame (kept 20 game units under the room's ceiling for variants other than 0),
-   turning towards its target; when the wait runs out, motion 0xA and a cry. The same as the crow's func_005B7A30
-   through its own copy of Crow_SetMotion. func_006F4D40 and func_006F5500 call it.
+/* Piece 1 of the crow's take-off: it climbs by its speed each frame, without moving by its animation (crows of variant
+   other than 0 stop 20 game units under the room's ceiling), turning toward its target by at most its turn speed. When
+   the climb time runs out it starts animation 0xA and cries (sound 8). File 2's copy of the crow's func_005B7A30.
+   In: t, the crow. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1515,8 +1637,9 @@ void func_006F4E50(Thing *t) {
     }
 }
 
-/* The crow's step (table D_0074ECB0, entry 0): motion 0x10 to its end, then motion 7 from frame 20 and action 1 step
-   8.
+/* Step 0 of the crow table D_0074ECB0: it plays animation 0x10 to its end, then animation 7 from its frame 20, and goes
+   on to action 1, step 8.
+   In: t, the crow. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1536,8 +1659,10 @@ void func_006F5A60(Thing *t) {
     }
 }
 
-/* A monster appears: it is shown in full colour off the floor, nothing can hit it (flags 0x209), it waits 10 frames
-   for each count in params[8] with motion 7 from frame 20, then goes to action 1 step 8.
+/* A monster appears (which one is not worked out yet): it is shown at full colour, off the floor, and nothing can hit
+   it (enemyFlags 0x209). It plays animation 7 from frame 20 for 10 frames (a third of a second) for each count in its
+   setting params[8], then goes on to action 1, step 8. Nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1564,8 +1689,10 @@ void func_006F6C00(Thing *t) {
     }
 }
 
-/* A monster waits: off the floor, nothing can hit it; it plays its motion until its wait (timer1) runs out, then goes
-   on (func_00701FE0).
+/* The monster that walks between rooms waits, off the floor, where nothing can hit it: it plays its animation until its
+   wait (timer1, frames) runs out, then gets ready for its next choice (func_00701FE0). Nothing names this function in
+   the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1586,8 +1713,10 @@ void func_006FE7E0(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* A monster's step (table D_0074FF80, entry 2): piece 0xFF tells the others (0x43), turns its hit part on and starts
-   motion 0x1B blended over 10 frames; then it plays to the end and goes on (func_00701FE0).
+/* Step 2 of the same monster's table D_0074FF80: it plays animation 0x1B (blended over 10 animation frames) with its
+   hit part on, then gets ready for its next choice (func_00701FE0). Started at piece 0xFF (by another machine's
+   message) it first marks message 0x43 to send to the other machines, then runs on into piece 0.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1611,10 +1740,12 @@ void func_007000E0(Thing *t) {
     }
 }
 
-/* The same monster's hurt step (table D_0074FFD0, all four entries): nothing can hit it; it plays the hurt motion that
-   D_24A590 gives for where it was hit (hitWhere), blended over 15 frames, first turned half round if it was playing
-   motion D_0071A0D4; then it goes on (func_00701FE0). Piece 0 runs Enemy_RunHitReaction first; piece 0xFF tells the
-   others (0x3E).
+/* The same monster's hurt step (all four entries of D_0074FFD0): it flinches from a hit, and nothing can hit it
+   meanwhile. Started at piece 0 it first answers the hit (Enemy_RunHitReaction); started at piece 0xFF (from another
+   machine) it marks message 0x3E for the others; both then run on. If it was in its animation D_0071A0D4 it turns half
+   round and its model's root part is reset. It plays the flinch for where it was hit (D_24A590, by hitWhere), blended
+   over 15 animation frames, then gets ready for its next choice.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1643,8 +1774,10 @@ void func_00701AC0(Thing *t) {
     }
 }
 
-/* A monster waits: off the floor, nothing can hit it; at piece 0xFF it counts its wait down, then goes on
-   (Enemy_ResetShapesAndDecide).
+/* The second monster that walks between rooms waits, off the floor, where nothing can hit it: at piece 0 or 0xFF it
+   counts its wait (timer1, frames) down, then Enemy_ResetShapesAndDecide picks its next move. Nothing names this
+   function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1666,8 +1799,10 @@ void func_00704610(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* A monster's step (table D_00750170, entry 5): piece 0xFF tells the others (0x3C) and starts motion 0x1B blended over
-   10 frames; it plays to the end and goes on (Enemy_ResetShapesAndDecide).
+/* Step 5 of the second monster's table D_00750170: it plays animation 0x1B (blended over 10 animation frames) to its
+   end, then Enemy_ResetShapesAndDecide picks its next move. Started at piece 0xFF it first marks message 0x3C for the
+   other machines and runs on into piece 0.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1690,9 +1825,11 @@ void func_00705370(Thing *t) {
     }
 }
 
-/* Answers 1 while a monster's first animation layer is in the striking frames of one of its attacks: motion 0x82
-   frames 0 to 28, 0xC8 frames 26 to 40, 0xC9 frames 120 to 148, 0xCA frames 134 to 150. As Thanatos_IsInStrikeFrames,
-   with this monster's own motions. Name: worked out from what it does.
+/* Answers 1 while a monster's attack is at its striking frames (animation frames of its first layer): animation 0x82
+   frames 0 to 28, 0xC8 frames 26 to 40, 0xC9 frames 120 to 148, 0xCA frames 134 to 150. The same test as
+   Thanatos_IsInStrikeFrames, for another monster (which one is not worked out yet).
+   In: t, the monster. Out: 1 or 0.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1722,8 +1859,9 @@ s32 Enemy_AttackIsActive(Thing *t) {
     return 0;
 }
 
-/* The same monster's hurt step (table D_007501B0, all four entries): as func_00701AC0 with D_24A5C8's motions, blended
-   over 10 frames; then it goes on (Enemy_ResetShapesAndDecide).
+/* The second monster's hurt step (all four entries of D_007501B0): the same flinch as func_00701AC0, with its flinches
+   from D_24A5C8 blended over 10 animation frames; then Enemy_ResetShapesAndDecide picks its next move.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1752,8 +1890,10 @@ void func_00707F10(Thing *t) {
     }
 }
 
-/* A monster's step (table D_007502E0, entry 4): step 0 starts motion 4 (func_00709C60) and moves to step 1, which
-   plays the animation on.
+/* Entry 4 of the action table D_007502E0 (a File 2 monster not worked out yet). Here the step number (act[1]) is used
+   as the piece: 0 starts animation 4 (func_00709C60) and moves to 1, which plays the animation on
+   (Enemy_AdvanceTracksAndLoop).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1769,8 +1909,10 @@ void func_00709C00(Thing *t) {
     }
 }
 
-/* Starts motion on every layer of a monster, each layer's own motion picked by func_00709D40, blended over 8 frames
-   (at once when nothing played yet), and keeps it as its motion.
+/* Starts animation motion on every animation layer of the same monster, each layer playing its own animation picked by
+   func_00709D40, blended over 8 x gFrameStep animation frames (at once when it had none yet), and keeps it as its
+   animation. Then all layers start over.
+   In: t, the monster; motion, the animation; start, its first frame. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1788,9 +1930,11 @@ void func_00709C60(Thing *t, s32 motion, f32 start) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Which animation layer `layer` plays for motion: 0x6A for 0 and others, 0x6B for 1, 0x6C for 3, 0x6D for 4; for 2 one
-   of three at random from the kind's row (kind 0xF D_00750300, kind 0x2A D_00750310).
-   Code note: for motion 2 of any other kind m is never set (a bug in the original).
+/* Which animation one layer of the same monster plays for animation motion: 0x6A for 0 (and any other), 0x6B for 1,
+   0x6C for 3, 0x6D for 4; for 2, one of three at random from the layer's row (types 15 and 42 have their own rows,
+   D_00750300 and D_00750310).
+   In: t, the monster; motion, the animation; layer, the layer. Out: the layer's animation.
+   @bug: for animation 2 of a monster of any other type the answer is left unset.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1825,8 +1969,10 @@ s32 func_00709D40(Thing *t, s32 motion, s32 layer) {
     return m;
 }
 
-/* A monster's step (table D_007507F0, entry 0): it plays its motion; at the end it goes on (func_0070D990). A target
-   seen (within 250 game units), or params[6] above 0, starts Enemy44_ChooseStep.
+/* Step 0 of the table D_007507F0 (a File 2 monster not worked out yet): it plays its first animation; when that ends,
+   func_0070D990 picks its next move; if it sees a target, or its setting params[6] is above 0, Enemy44_ChooseStep (not
+   named yet) starts its next move at once.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1848,8 +1994,10 @@ void func_0070BA50(Thing *t) {
     }
 }
 
-/* A monster's turn round (table D_007507F0, entry 6): motion 0 with motion 0x29 on layers 4 and 5, then it turns half
-   a turn and goes back to action 1 at the step kept in piece 3, unless Enemy_CheckDeathOrHit takes over.
+/* Step 6 of the same table D_007507F0: the monster turns round. It plays its first animation with animation 0x29 on
+   layers 4 and 5; when that ends it turns half a turn, and goes back to its normal moves at the step kept in its way
+   (act[3]), unless it should die or was hit (Enemy_CheckDeathOrHit).
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */

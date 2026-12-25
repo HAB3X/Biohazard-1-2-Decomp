@@ -27,6 +27,7 @@
    In: t, the spider. Its "posture" says where it clings: 0 floor, 1 wall, 2 ceiling. Out: nothing.
    Name: worked out from what it does.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantSpider_Update(Thing *t) {
@@ -38,7 +39,7 @@ void GiantSpider_Update(Thing *t) {
        there. */
     sp->floorY = t->floorY;
     if (t->prevAct[0] == 0 && t->act[0] != 0) {
-        sp->ceiling = D_0047092C[0];
+        sp->ceiling = D_0047092C[0]; /* the room's ceiling height */
         if (t->posture == 2) {
             t->pos[1] = sp->ceiling;
         }
@@ -58,6 +59,7 @@ void GiantSpider_Update(Thing *t) {
         t->targetAngle = (s16)GiantSpider_GetYawToPoint(t, target->pos) - t->rot[1];
     }
     Enemy_DecayKnockDown(t); /* wear off the build-up toward a knock-down */
+    /* Its rest after an attack (timer3) counts down. */
     if (t->timer3 > 0) {
         t->timer3--;
     }
@@ -77,8 +79,8 @@ void GiantSpider_Update(Thing *t) {
     } else {
         t->enemyFlags &= ~0x201;
     }
-    t->unkC29 = t->posture;
-    D_006FD0C0[t->act[0]](t); /* run the current action */
+    t->unkC29 = t->posture; /* last frame's posture (unkC29) */
+    D_006FD0C0[t->act[0]](t); /* run the current action, from its action table */
     /* Move by what the animation says, unless the action asked not to. */
     if (t->skipRootMotion == 0) {
         GiantSpider_MoveByMotion(t);
@@ -90,13 +92,13 @@ void GiantSpider_Update(Thing *t) {
         t->moveFlags |= 4; /* for this frame: nothing can hit it */
     }
     if (t->posture == 0) {
-        *(Vec4f *)t->sphere = *(Vec4f *)D_0023B0F0[0];
+        *(Vec4f *)t->sphere = *(Vec4f *)D_0023B0F0[0]; /* its body size on the floor */
     } else {
-        *(Vec4f *)t->sphere = *(Vec4f *)D_0023B0F4[0];
+        *(Vec4f *)t->sphere = *(Vec4f *)D_0023B0F4[0]; /* its body size on a wall or ceiling */
     }
     Spider_TiltToFloor(t); /* tilt its body to the floor's slope */
     Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
-    Enemy_RunKnockbacks(t, D_006FD148, sp->slots); /* shake from blows */
+    Enemy_RunKnockbacks(t, D_006FD148, sp->slots); /* shake from blows (D_006FD148: its knockback shapes) */
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */
     }

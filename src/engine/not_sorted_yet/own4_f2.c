@@ -34,9 +34,11 @@ typedef struct {
 
 s32 sprintf();
 
-/* Loads the cockpit pictures (the on-screen status pictures) from data\rom\scene\pit_tex\cockpit.tex as pictures 0x2600
-   to 0x2603, then, unless it is cached already, the scenario's item picture as 0x2604: from the item_msg folder's file
-   with the scenario's number, or sii_<scenario>.itt from the room archive when the game reads archives. The scenario's
+/* Loads the cockpit pictures (the on-screen status pictures) from data\rom\scene\pit_tex\cockpit.tex as pictures
+   0x2600 to 0x2603 (picture numbers in the picture cache, the store of loaded pictures by number), then, unless it is
+   in the cache already, the scenario's item picture as 0x2604: from the item_msg folder's file with the scenario's
+   number (path pattern D_00247868), or sii_<scenario>.itt from the room archive (pattern D_002478A0) when the game
+   reads archives. The scenario's
    loading (scenario_load_f2.c) runs it. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -78,7 +80,8 @@ void load_cockpit_pictures(void) {
     }
 }
 
-/* Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA.
+/* Loads the pictures of the init.tex bundle (file name D_002478B0) into the picture cache (the store of loaded
+   pictures by number): at most four, numbered from 1, the last one under the number 10 (0xA).
    Runs when the front end's transition screen is set up (init_transition_frontend).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -86,7 +89,7 @@ void load_cockpit_pictures(void) {
 void load_init_tex_pictures(void) {
     char path[256];
     u8 *buf = gOptionsWorkMemory[0];
-    /* match: added as an integer, so the constant is built in a register first */
+    /* Code note: added as an integer, as the original does */
     u8 *out = (u8 *)((u32)buf + 0x100000);
     InitTexEntry *p;
     s32 n;
@@ -111,15 +114,16 @@ void load_init_tex_pictures(void) {
     }
 }
 
-/* The same bundle read for the ids 1 up: each picture's cache entry is stored in the array given.
-   Nothing in the C or the asm calls it by name.
+/* Loads the pictures of another picture bundle (the file D_00247810 names, not init.tex) into the picture cache as
+   numbers 1 up: every picture but the bundle's last. Each picture's cache entry is stored in the array given. Nothing
+   in the C or the asm calls it by name.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void load_demo_common_pictures(s32 *entries) {
     char path[256];
     u8 *buf = gOptionsWorkMemory[0];
-    /* match: added as an integer, so the constant is built in a register first */
+    /* Code note: added as an integer, as the original does */
     u8 *out = (u8 *)((u32)buf + 0x100000);
     s32 n;
     InitTexEntry *p;
@@ -141,9 +145,12 @@ void load_demo_common_pictures(s32 *entries) {
     }
 }
 
-/* Decodes a profile container in place: each halfword after the 16-byte header is xored with a running key (the key
-   starts at the halfword at 2 and steps by x * 0xB0 mod 65363), and their sum has to equal the halfword at 4. 0 when
-   it does, -2 when it doesn't. Mode 5 is a fixed-length container with a decoder of its own.
+/* Unscrambles one part of a memory card save in place (own2_f2.c's top calls them parts; "profile container" is the
+   old name) and checks it. After the part's 16-byte header, each 2-byte number is unscrambled with a key that changes
+   at every step (it starts from the header's second 2-byte number, and each step works the next key out from the
+   last: times 176, 0xB0, then the remainder after dividing by 65,363). The unscrambled numbers added up must equal
+   the header's third 2-byte number. Answers 0 when they do, -2 when they do not (the save is damaged). Mode 5 is a
+   fixed-length part with an unscrambler of its own. Runs whenever a save part is read from the memory card.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -158,7 +165,8 @@ s32 Profile_DecodeInPlace(u8 *buf, s32 len, s32 mode) {
         return unscramble_save_image((u16 *)buf);
     }
     key = head[1];
-    /* match: the length of the data is taken before the pointer moves and halved after the sum is cleared */
+    /* Code note: the length is taken before the pointer moves and halved after the sum is cleared, as in the
+       original */
     n = len - 0x10;
     buf = (u8 *)(head + 8);
     sum = 0;
@@ -178,7 +186,10 @@ s32 Profile_DecodeInPlace(u8 *buf, s32 len, s32 mode) {
 extern u32 gCharacterCount;
 extern u8 gPlayers[];
 
-/* Once the game is idle, updates each player object that is flagged and clears its flag.
+/* Runs a GAME.BIN update not identified yet (func_543780) on each player whose request switch is on, then turns the
+   switch off. Offline (is_session_offline) it does this for every player (switches in D_4747E0); online only for this
+   console's own player (its number is the byte at 0x4912BD; switches in D_47BD25). What the update and the switch
+   are is not known yet. Runs during a message scene (GamePhase_PlayMessage).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -205,11 +216,13 @@ void update_flagged_player_objects(void) {
 
 s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
 
-/* Keeps a bank 2 sound on its source: starts it at the source's position (or with none, and stops following), then
-   every 5 frames (6 times a second) sets its volume and pan again from where the source is.
-   match: pos is f32[3] (8-aligned in the frame), the countdown is re-extended from a local (s16)t, and `default:`
-   shares case 2's return.
-   Runs every frame while that sound plays; the player hears it move with its source.
+/* Keeps a room sound from sound bank 2 (a set of short sounds loaded together) on its source: starts it at the
+   source's position (or with none, and stops following), then every 5 frames (6 times a second) sets its volume and
+   pan (how far left or right it sounds) again from where the source is. It is File 2's room sound function for kind 2
+   (a sound tied to a thing that can move): the kind table D_0021C9A0 (thingdef.c's D_002170D0) holds it. Runs every
+   frame while that sound plays; the player hears it move with its source.
+   Code note: pos, the countdown's local and the shared last return are written so the program comes out the same as
+   the original.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -252,9 +265,12 @@ void update_following_room_sound(u8 *o) {
 extern s16 D_47C270[];
 extern s16 D_47C272[];
 
-/* Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the
-   player's first counter is under 40 percent of the second. flag picks the variant of each pair.
-   Called when the game changes room or waits to leave it.
+/* Plays a sound effect from sound bank 1, with no place (request_bank1_sound_no_owner with none): sound 80 or 81
+   (0x50, 0x51) in Elimination 3, 1 and 2 (scenarios 27, 29, 30) when switch 0x40000 of the word at 0x48FE70 is on
+   (not identified yet); else sound 0 or 1, plus 2 when this console's player's first counter is under 40 percent of
+   its second (two 2-byte values at D_47C270 and D_47C272 in the player; what they are is not proven). flag picks the
+   sound of each pair. The name's "bank0" does not fit: the sound is from bank 1. Runs while the game waits to leave
+   a room (GamePhase_WaitForExitRequest).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -288,8 +304,9 @@ extern u8 gMotionStores[];
 s32 sprintf();
 s32 decode_motion_file_20_groups();
 
-/* Loads the motion table of the character with this id (one of the ids listed in D_00247710, ended by -1) into
-   the roster grid, from the file named after the id and its place in the list.
+/* Loads the motions of the character with this id into the shared motion store (gMotionStores), when the id is in the
+   list of allowed ids (D_00247710, ended by -1): that is the name's "if allowed". The file is named after the id and
+   its place in the list (pattern D_00247720).
    Called when a character's files load (Scenario_LoadCharacterModels).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
@@ -314,12 +331,14 @@ void load_npc_motion_table_if_allowed(u8 id) {
 
 s32 utf82unicode(u8 **str);
 
-/* Counts the cells a text takes on screen: a two-byte (Japanese) letter counts 2, a line break none, the two
-   three-letter tags <p> and <c> (the strings at D_00231CB8 and D_00231CC0) none; any other byte counts 1.
-   Called when a text's width on screen is measured.
+/* Counts the cells (letter places) a text takes on screen: a two-byte (Japanese) letter counts 2, a line break none,
+   and the two four-letter tags "<p?>" and "<c?>" (any letter in the third place) none; any other byte counts 1. To
+   find a tag it copies "<" and the next three letters, blanks the third, and compares the result with "<p >"
+   (D_00231CB8) and "<c >" (D_00231CC0); a tag found is skipped whole. Called when a text's width on screen is
+   measured (count_text_cells_by_encoding).
    Name: worked out from what it does.
 
-   match: the tag copy reads through an integer address, so it is not shared with the test above it.
+   Code note: the tag copy reads through an integer address, as the original does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -375,9 +394,9 @@ s32 count_text_cells(u8 *str) {
 }
 
 /* Counts the cells (letter places) a text takes on screen, for the text's encoding. With a UTF-8 font (encoding 2): a
-   letter the font has counts 1 and one it lacks 2, a control character 2, a line break and the colour tags ("<c >" and
-   D_00231CB8, four letters each) none. With any other encoding it is count_text_cells. The item notices use it to size
-   their windows to the text. Name: worked out from what it does.
+   letter the font has counts 1 and one it lacks 2, a control character 2, a line break and the tags "<p?>" and "<c?>"
+   (D_00231CB8 "<p >" and D_00231CC0 "<c >", four letters each) none. With any other encoding it is
+   count_text_cells. The item notices use it to size their windows to the text. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 count_text_cells_by_encoding(u8 *str) {
@@ -405,8 +424,9 @@ s32 count_text_cells_by_encoding(u8 *str) {
         if (c == 0xA) {
             continue;
         }
-        /* A font without its own unicode table: control characters count 2, plain letters 1, and tags none. The test
-           for a two-byte letter while a tag is copied reads c, which is '<' there, so it never stops the copy. */
+        /* A font without its own unicode table: control characters count 2, plain letters 1, and tags none.
+           @bug: while a tag is copied, the test meant to stop at a two-byte letter looks at c, which is always "<"
+           there, not at t, the letter just read, so it never stops the copy. */
         if (font->unicode == 0) {
             if (c < 0x10) {
                 n += 2;
@@ -486,8 +506,8 @@ extern F2SoundSlot gRoomSounds[];
 
 /* File 2's RoomSounds_EndAndClear, for leaving the room: each of the four active slots whose sound does not loop plays
    its end sound (the next sound, id + 1) at its place (a fixed place, the slot's own position or the position of the
-   object it follows); then the table (0xF0 bytes) is cleared. Runs when the player leaves a room. Name: worked out from
-   what it does.
+   object it follows); then the table (240 bytes, 0xF0: four 60-byte slots) is cleared. Runs when the player
+   leaves a room (GamePhase_WaitForExitRequest). Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void RoomSounds_EndAndClearF2(void) {
@@ -522,9 +542,12 @@ void RoomSounds_EndAndClearF2(void) {
 }
 
 
-/* Encodes a profile container in place (the decoder is Profile_DecodeInPlace): 16 random bytes, the header halfwords,
-   then each halfword of the rest is added to the checksum at 4 and xored with a running key (the key at 2). Mode 5 has
-   an encoder of its own.
+/* Scrambles one part of a memory card save in place before it is written (Profile_DecodeInPlace undoes it). Steps:
+   fill the 16-byte header with random bytes, then set its first 2-byte number to 0x9012 (over the first two random
+   bytes); add up each 2-byte number of the rest into the header's third 2-byte number (the check number) and scramble
+   it with the key that changes at every step, starting from the header's second 2-byte number. Mode 5 has a
+   scrambler of its own. Runs when the player saves (fill_and_sign_save_image, write_and_sign_save_part,
+   verify_and_restore_save_block).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -552,7 +575,7 @@ void encode_profile_container(u8 *buf, s32 len, s32 mode) {
     buf = p;
     sum = head + 2;
     *sum = 0;
-    /* match: the counter is cleared before the key is read */
+    /* Code note: the counter is cleared before the key is read, as in the original */
     i = 0;
     key = head[1];
     n = left / 2;
@@ -569,9 +592,11 @@ void encode_profile_container(u8 *buf, s32 len, s32 mode) {
 
 s32 compute_placed_sound_volume_pan();
 
-/* Starts the sound stream with this id (0 to 0xC7; a higher id plays 0) on channel ch + 1 for the object o, from the
-   stream slot the object names (4 when its byte 2 is set), and sets the channel's level from the object's distance: a
-   third of it when the object's id at 0x1E2 is not the player's. Out: 0, or -1 when the slot is off, the id is negative
+/* Starts the sound stream with this id (0 to 199, 0xC7; a higher id plays 0) on channel ch + 1 for the object o, from
+   a voice slot: a player character (its type, byte 2, is 0) uses the slot of its own number (byte 3), anything else
+   slot 4. It sets the channel's level from the object's distance: a third of it when the 2-byte number 482 bytes
+   (0x1E2) into the object differs from the same number in this console's player (what that number is is not known
+   yet). Out: 0, or -1 when the slot is off, the id is negative
    or the channel is busy. The game uses it for a character's or object's voice. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -616,8 +641,8 @@ s32 sprintf();
 extern char D_002478D0[];
 void set_current_asset_registry_key(s32 key);
 
-/* Loads the pictures of the third picture bundle under the ids 0x4200 up and stores each one's cache entry in the
-   array given.
+/* Loads the pictures of the select screen's picture bundle (the file D_002478D0 names) into the picture cache as
+   numbers 0x4200 up, and stores each one's cache entry in the array given.
    Called when the select screen's pictures load.
    Name: worked out from what it does.
    Games: File 2 only.

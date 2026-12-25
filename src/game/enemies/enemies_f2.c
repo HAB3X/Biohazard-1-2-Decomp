@@ -28,6 +28,10 @@ void Enemy_StartAction1ByOnline(Thing *t);
 /* Runs the "tilt to the surface and move" function of an enemy that walks on walls: the licker, the giant bee, the
    giant spider or the scissortail. Other types: nothing.
 
+   When the game runs it: once a frame for such an enemy, from File 2 code still in machine code; you see it lean to
+   the wall or ceiling it crawls on.
+   Name: worked out from what it does.
+
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_ApplyTiltAndMoveByType(Thing *t) {
@@ -47,8 +51,13 @@ void Enemy_ApplyTiltAndMoveByType(Thing *t) {
     }
 }
 
-/* Hides an enemy and writes its type's "hidden step" number (byte 0xC48), so that its own code knows how to bring it
-   back: zombie 0x11; alpha hunter, Leech Man and type 0x2D 1; type 0x20 7; type 0x29 2; Thanatos 4.
+/* Hides an enemy and writes its type's hidden step (the step of its hiding action it waits in, plus one), so that its
+   own code knows how to bring it back: zombie 17; alpha hunter, Leech Man and type 45 (a File 2 zombie kind) 1;
+   type 32 7; type 41 (caprado's notes call it the Tyrant) 2; Thanatos 4. Other types are only hidden.
+
+   When the game runs it: when the enemies of a room are made (Placement_CreateRoomEnemies), and when an enemy's
+   record says it is in another room (EnemySet_ApplyToEnemy); the enemy is not drawn.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -85,9 +94,15 @@ void Enemy_HideByType(Thing *o) {
 
    In: t, the enemy; rec, the room's record of it. Out: nothing.
         the record is for the room we are in: the enemy gets the record's health and posture, is not drawn yet, and
-        starts in the action its type uses for coming in (the zombie, the alpha hunter and type 45 by a door or
-        another way, by byte unk23[1]; some other types get a start number in unkC2B)
+        starts in the action its type uses for coming in. The zombie, the alpha hunter and type 45 (a File 2 zombie
+        kind) start action 7 (for the zombie, coming through a door) at one of two steps, by the number of the place
+        they come in at (16 or more, or under 16). The Leech Man, type 32, type 41 (caprado's notes call it the Tyrant)
+        and Thanatos get a hidden step instead, so they come out of hiding.
         the record is for another room: the enemy is hidden (Enemy_HideByType)
+
+   When the game runs it: online, when a message from another machine places an enemy in a room (messages 35, 51 and
+   58, and the moves of enemy sets between rooms); you see the enemy come in.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -143,18 +158,22 @@ void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec) {
     }
 }
 
-/* A grab step shared by several enemies: runs the current piece while the victim stays in its "being held" state
-   (0xB0).
+/* The zombie's first kind of grab in File 2 (action 2, step 0): runs the grab's piece it is in while the character it
+   holds still shows it is held by an enemy.
 
-   In: t, the enemy. Out: nothing. If the victim leaves that state during pieces 2 to 5, the enemy gives up, goes back
-   to action 1 and clears enemy flag 0x2000 (set while a grab lasts).
+   When the game runs it: once a frame while a zombie holds someone this way (from File 2's table of grab steps); you
+   see it hold the character.
+   In: t, the enemy. Out: nothing. If the character stops being held during pieces 2 to 5, the zombie gives up, goes
+   back to moving about (action 1) and clears its "holding" mark (set while a grab lasts; Enemy_HasActionTwoFlag reads
+   it).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_RunStepWhileTargetInMotionB0(Thing *t) {
     DrawObjFull *target = t->target;
 
-    t->moveFlags = 0x2C; /* movement flags 0x2C: nothing can hit it (4), with 8 and 0x20 */
+    t->moveFlags = 0x2C; /* for this frame: nothing can hit it, and two more move marks (not known yet) */
     t->enemyFlags |= 0x2000;
     if (target->motionKind != 0xB0 && t->act[2] > 1 && t->act[2] < 6) {
         Enemy_StartAction1ByOnline(t);
@@ -164,8 +183,12 @@ void Enemy_RunStepWhileTargetInMotionB0(Thing *t) {
     }
 }
 
-/* Returns 1 when the enemy in row idx of the room's record is one of eleven listed types (4, 0x11, 0x22, 0x25, 0x2E,
-   0x35, 0x36, 0x39, 0x3A, 0x3C, 0x3D), 0 when not. What the eleven have in common is not known yet.
+/* Returns 1 when the enemy in row idx of the room's record is one of eleven listed types, 0 when not. The types, by
+   number: 4 the rat, 17 the crowd, 34, 37 the low-detail zombie, 46, 53, 54, 57, 58, 60 and 61 the typewriter. What
+   the eleven have in common is not known yet.
+
+   When the game runs it: no C code calls it; the game reaches it from code still in machine code.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

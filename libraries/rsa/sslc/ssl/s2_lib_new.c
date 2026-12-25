@@ -71,6 +71,9 @@
 #endif
 
 /* SSL 2: makes a connection's SSL 2 state record and resets it. Out: 1, or 0 when memory runs out.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_server_hello;
+   the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_lib.c ssl2_new

@@ -275,6 +275,8 @@ s32 _sce_dnas2_symbol12(void) {
 /* Fetches a 16-byte record from the library (func_006C34A0) and tests a number from 0 to 7 kept in its first two
    bytes (bits 11-13). Then overwrites those two bytes with random ones so they do not linger in memory. In: `arg0`,
    the number to test for. Out: 1 when they are equal.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); dnas2_WorkerThread calls it while it
+   works through a check with Sony's server.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C05A8(s32 arg0) {
@@ -295,6 +297,8 @@ s32 func_006C05A8(s32 arg0) {
 
 /* The same as func_006C05A8, for the number in bits 8-10 of the record's first two bytes. In: `arg0`, the number to
    test for. Out: 1 when they are equal.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); dnas2_WorkerThread calls it while it
+   works through a check with Sony's server.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C0698(s32 arg0) {
@@ -703,6 +707,8 @@ s32 dnas2_StartThread(void *entry, void *stack, s32 stackSize, s32 priority, voi
 }
 
 /* Restarts the second processor from a given file of system programs, through func_00732FA8. In: `img`, the file.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
+   the disassembly yet.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void func_006C10E8(const char *img) {

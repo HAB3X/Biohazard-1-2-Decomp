@@ -48,7 +48,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `ItemActor_Alloc` | Takes a free item thing from the pool, cleared, and adds it to the list of item things in use |
+| `ItemActor_Alloc` | Takes a free item thing from the pool (the game's fixed store of 64 item things, made once and reused), cleared, and adds it to the chain of item things in use ... |
 | `ItemActor_Free` | Gives an item thing back to the pool and takes it out of the list |
 | `ItemSlot_ClearAllReservations` | Clears every reservation in the room: no item is being picked up by anyone |
 | `ItemSlot_Reserve` | Reserves item slot i for player "who", who is picking it up |
@@ -80,7 +80,7 @@ Drafts that do not match the game yet: `func_0061FFC0`.
 
 | Function | What it does |
 |---|---|
-| `func_00682750` | Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd) for player kind, into that player's 0x800-byte area (D_00713FC0) |
+| `func_00682750` | Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd, the file name the program builds from its own text) for player kind, into that player's own ... |
 
 Drafts that do not match the game yet: `Item_StepWeaponParts`.
 
@@ -90,7 +90,7 @@ Drafts that do not match the game yet: `Item_StepWeaponParts`.
 
 | Function | What it does |
 |---|---|
-| `reserve_item_slot_for_player` | Reserves an item slot for a player who is picking the item up, unless the player has flag 0x2000000 |
+| `reserve_item_slot_for_player` | Reserves an item slot for a player who is picking the item up, so no one else can take it meanwhile, unless the player's items have already been dropped (flag ... |
 
 ### [reset_pool_of_64_records.c](reset_pool_of_64_records.c)
 

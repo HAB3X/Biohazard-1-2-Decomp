@@ -69,10 +69,11 @@ void motion_event_callback_5a04e0_no_op(void);
 /* Picks the motion-event list for a character's animations and runs it, once a frame.
 
    When the game runs it: every frame for each player character and computer character (Actor_RunMotionEvents).
-   In: o, the character; speed, the animation frames its animations move this frame. Out: nothing. A character using
-   another kind of character's animations (motionSource 0xFF) goes to Char_RunMotionEvents. Otherwise motionSourceArg
-   picks the set: 0 and 1 (Char_PlayMotionSet0Events, Char_PlayMotionSet1Events), 2 to 9 (MotionEvents_Set2 to
-   MotionEvents_Set9), 10 (MotionEvents_00570310, the scenario's own).
+   In: o, the character; speed, the animation frames its animations move this frame. Out: nothing. A character playing
+   another one's animations (its motion source, motionSource, is 0xFF: an enemy's, while held or hit by it) goes to
+   Char_RunMotionEvents. Otherwise its motion set number (motionSourceArg) picks the list: 0 and 1
+   (Char_PlayMotionSet0Events, Char_PlayMotionSet1Events), 2 to 9 (MotionEvents_Set2 to MotionEvents_Set9), 10
+   (MotionEvents_00570310, the scenario's own).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -123,12 +124,17 @@ void MotionEvents_Dispatch(DrawObjFull *o, f32 speed) {
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* File 1's motion events of a character that uses another kind of character's animations (motionSource 0xFF):
-   motionSourceArg (0 to 0x2B) picks that kind's list. Kinds with no events are left out.
+/* File 1's motion events of a character that plays another one's animations (its motion source is 0xFF): a
+   character paired with an enemy (held by it, for example) or hit by one plays animations from that enemy's set. The
+   other one's kind number (0 to 0x2B, kept in the character) picks that kind's list; for an enemy it is its enemy
+   type (include/enums/enemy_type.h): 0 a Licker, 1 a zombie, 2 a dog (Cerberus), 5 a crow, 0x14 a Regis Licker, 0x16
+   an Alpha Hunter, 0x1A a Neptune (the shark), 0x1B a Leech Man, 0x1D a G mutant, 0x24 a Scissor Tail, 0x2B a
+   Thanatos; 0xC, 0x10, 0x12 and 0x23 are enemy types not identified yet. Kinds with no events are left out. The
+   lists still named by an address (motion_event_callback_..._no_op) do nothing.
 
    When the game runs it: once a frame, from MotionEvents_Dispatch.
    In: o, the character; speed, animation frames this frame. Out: nothing. File 2's copy is in motion_events_3_f2.c.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -183,11 +189,13 @@ void Char_RunMotionEvents(DrawObjFull *o, f32 speed) {
 }
 #endif
 
-/* A motion event for Jim only: when his layer-1 animation passes the given frame, it starts a task that moves an item
-   along a set path (Task_MoveItemAlongKeyCurves). Other characters: nothing.
+/* A motion event for Jim only: when his layer-1 animation passes the given frame, it starts a task (a small job the
+   game then runs once a frame on its own) that moves an item along a set path (Task_MoveItemAlongKeyCurves). The
+   player sees the item move in Jim's hands during that animation. Other characters: nothing.
    When the game runs it: from MotionEvents_Set4, for one of its animations.
    In: frame, the animation frame; o, the character; speed, animation frames this frame. Out: nothing.
-   Name: worked out from what it does (an old name: the test is for Jim, not a class).
+   Name: worked out from what it does (first given by a fan's label list; an old name: the test is for Jim, not a
+   class).
 
    Games: Both games.
    Versions: Japanese. */
@@ -201,12 +209,13 @@ void create_class_two_actor_callback(s32 frame, DrawObjFull *o, f32 speed) {
 
 #ifdef VERSION_F2
 
-/* File 2's door sound: a sound for what the door does (kind 0 or 1) and which door model it is (Door_ChooseSoundCode),
-   played at the door's bone 15 (one point of the door model).
+/* File 2's door sound: a sound for what the door does (kind: one of the door's own sounds; the motion lists pass 3
+   and the push steps 3) and which door model it is (Door_ChooseSoundCode adds the sound set the scenario gives that
+   model's kind), played at the door's bone 15 (one point of the door model). You hear the door.
    When the game runs it: as a character's door animation passes a set frame (door_sound_on_frame_crossing), and when a
    character leaves through a door (play_visual33_exit_descriptors).
    In: o, the character at the door (doorModel, the door); kind. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -214,10 +223,12 @@ void Door_PlayDoorSound(DrawObjFull *o, s32 kind) {
     request_bank1_sound_no_owner(BONE_15_POS(o), Door_ChooseSoundCode((u8)o->doorModel, kind));
 }
 #else
-/* File 1's door sound: sound 0xB for kind 0, 0xD for kind 1, eight higher for the door models D_00472F10 marks,
-   played at the door's bone 15 (one point of the door model).
+/* File 1's door sound: sound 0xB for kind 0, 0xD for kind 1 (the door's two sounds; which is which action of the
+   door is not known yet; the motion lists and the push steps pass 0), eight higher for doors whose model is of the
+   second kind (a table gives each door model's kind, 0 or 1), played at the door's bone 15 (one point of the door
+   model). You hear the door.
    When the game runs it: as for File 2's copy above. In: o, the character at the door; kind. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -249,6 +260,9 @@ void Door_PlayDoorSound(DrawObjFull *o, u16 kind) {
 /* File 1's motion events of motion set 0: first the footsteps of the layer-0 animation, then every event of the
    layer-1 animation, then the list sets 0 and 1 share (MotEvent_RunSecondTrackMotions).
 
+   The game's data names none of the animations; judged by their events, they are the characters' moves on foot, weapon
+   swings and shots, door openings and item uses. What the player sees and hears: the footsteps, swing and shot
+   sounds, door sounds and small effects, each on its frame of the move.
    When the game runs it: once a frame for a character on motion set 0 (MotionEvents_Dispatch).
    In: o, the character; speed, animation frames this frame. Out: nothing. File 2's copy is in motion_set_events_f2.c.
    Name: worked out from what it does.
@@ -342,7 +356,8 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
             MotEvent_Effect(0x72, o, 6, 0x41, 0, speed);
             MotEvent_Effect(0xA0, o, 6, 0x42, 0, speed);
             break;
-        /* 4 footsteps, 1 sound, 4 effects, and request_bank13_sound_on_frame, some only when a test passes. */
+        /* 4 footsteps, 4 effects, and 1 sound picked by who plays it (a player: one of its own; anyone else: one of the
+           computer-run people's sounds). */
         case 0x67:
             MotEvent_Footstep(0x1A, o, 0, speed);
             MotEvent_Footstep(0x3C, o, 0, speed);
@@ -655,7 +670,7 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
         case 0x159:
             door_sound_on_frame_crossing(0x24, o, 0, speed);
             break;
-        /* 2 attack events, some only when a test passes. */
+        /* 2 attack events, only while what others see it doing is 0x39. */
         case 0x15A:
         case 0x15B:
             if (o->motionKind == 0x39) {
@@ -1576,7 +1591,7 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
         case 0x191:
             request_sound_on_frame_crossing(0x10, o, 0, 0x19, speed);
             break;
-        /* 2 sounds, 1 held-weapon effect timer, some only when a test passes. */
+        /* 1 held-weapon effect timer, and 2 sounds only for a weapon with flag 0x20. */
         case 0x192:
             MotEvent_SetHeldWeaponEffectTimer(0, o, 0, speed);
             if (gWeapons[(u16)o->weaponKind].flags & 0x20) {
@@ -1599,6 +1614,9 @@ void Char_PlayMotionSet0Events(DrawObjFull *o, f32 speed) {
 /* File 1's motion events of motion set 1, as Char_PlayMotionSet0Events for set 0: the layer-0 animation's footsteps,
    the layer-1 animation's events, then the shared list (MotEvent_RunSecondTrackMotions).
 
+   The game's data names none of the animations; judged by their events, they are the characters' moves on foot, weapon
+   swings and shots, door openings and item uses. What the player sees and hears: the footsteps, swing and shot
+   sounds, door sounds and small effects, each on its frame of the move.
    When the game runs it: once a frame for a character on motion set 1.
    In: o, the character; speed, animation frames this frame. Out: nothing. File 2's copy is in motion_set_events_f2.c.
    Name: worked out from what it does.
@@ -1991,7 +2009,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
     case 0x159:
         door_sound_on_frame_crossing(0x24, o, 0, speed);
         break;
-    /* 2 attack events, some only when a test passes. */
+    /* 2 attack events, only while what others see it doing is 0x39. */
     case 0x15A:
     case 0x15B:
         if (o->motionKind == 0x39) {
@@ -2979,7 +2997,7 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
     case 0x191:
         request_sound_on_frame_crossing(0x10, o, 0, 0x19, speed);
         break;
-    /* 1 sound, 1 held-weapon effect timer, some only when a test passes. */
+    /* 1 held-weapon effect timer, and 1 sound only for a weapon with flag 0x20. */
     case 0x192:
         MotEvent_SetHeldWeaponEffectTimer(0, o, 0, speed);
         if (gWeapons[(u16)o->weaponKind].flags & 0x20) {
@@ -2998,10 +3016,13 @@ void Char_PlayMotionSet1Events(DrawObjFull *o, f32 speed) {
 
 /* File 1's list of layer-1 animations that motion sets 0 and 1 share: their footsteps, sounds, attack events and
    effects.
+   The game's data names none of the animations; judged by their events, they are the characters' moves on foot, weapon
+   swings and shots, door openings and item uses. What the player sees and hears: the footsteps, swing and shot
+   sounds, door sounds and small effects, each on its frame of the move.
    When the game runs it: once a frame, at the end of Char_PlayMotionSet0Events and Char_PlayMotionSet1Events.
    In: o, the character; speed, animation frames this frame. Out: nothing. File 2's copy is MotionEvents_005755B0
    (motion_events_f2.c).
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3266,10 +3287,11 @@ void MotEvent_RunSecondTrackMotions(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* The motion events of other-character kind 2 (Char_RunMotionEvents): attacks, effects and sounds of animations 2, 5
-   and 8. Each animation has a twin 0x32 higher (0x34, 0x37, 0x3A) with the same events.
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does.
+/* The motion events of kind 2 (a dog, Cerberus; see Char_RunMotionEvents): attacks, effects and sounds of animations 2,
+   5 and 8. Each animation has a twin 0x32 higher (0x34, 0x37, 0x3A) with the same events.
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -3299,18 +3321,19 @@ void dispatch_three_paired_motion_node(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* Does nothing: the motion events of other-character set 5 (Char_RunMotionEvents calls it; that set has no events).
+/* Does nothing: the motion events of kind 5 (a crow; Char_RunMotionEvents calls it; that kind has no events).
+   Name: an address name from a fan's label list (a plain name is still to come).
 
    Games: File 1 only.
    Versions: Japanese. */
 void motion_event_callback_59fca0_no_op(void) {
 }
 
-/* The motion events of other-character kind 0x10 in File 1: an effect during animations 1 and 4 (and their twins 0x33
-   and 0x36).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing. File 2's copy
-   is MotionEvents_00576BA0.
-   Name: worked out from what it does.
+/* The motion events of kind 0x10 (an enemy type not identified yet; see Char_RunMotionEvents) in File 1: an effect
+   during animations 1 and 4 (and their twins 0x33 and 0x36).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing. File 2's copy is MotionEvents_00576BA0.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3330,10 +3353,11 @@ void motion1_4_node_effect_profile1_schedules(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* The motion events of other-character kind 0x12: effects during animations 1, 4, 0xC, 0xF and 0x16 (and their twins
-   0x32 higher).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does.
+/* The motion events of kind 0x12 (an enemy type not identified yet; see Char_RunMotionEvents): effects during
+   animations 1, 4, 0xC, 0xF and 0x16 (and their twins 0x32 higher).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -3369,11 +3393,11 @@ void dispatch_five_paired_motion_node15(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* The motion events of other-character kind 0x16 in File 1: footsteps and effects of animations 1 and 2 (and their
-   twins 0x33 and 0x34).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing. File 2's copy
-   is MotionEvents_00576FC0.
-   Name: worked out from what it does.
+/* The motion events of kind 0x16 (an Alpha Hunter; see Char_RunMotionEvents) in File 1: footsteps and effects of
+   animations 1 and 2 (and their twins 0x33 and 0x34).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing. File 2's copy is MotionEvents_00576FC0.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3417,11 +3441,11 @@ void MotEvent_RunLongPairedMotions(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* The motion events of other-character kind 0x1A in File 1: a footstep in animations 1 and 2 (and their twins 0x33 and
-   0x34).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing. File 2's copy
-   is func_005772D0.
-   Name: worked out from what it does.
+/* The motion events of kind 0x1A (a Neptune, the shark; see Char_RunMotionEvents) in File 1: a footstep in animations 1
+   and 2 (and their twins 0x33 and 0x34).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing. File 2's copy is func_005772D0.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3441,10 +3465,11 @@ void motion1_2_kind2_audio_at_variant_frame(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* The motion events of other-character kind 0x1B: sounds, attacks and effects of animations 2, 3, 4, 6, 7 and 8 (and
-   their twins 0x32 higher).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does.
+/* The motion events of kind 0x1B (a Leech Man; see Char_RunMotionEvents): sounds, attacks and effects of animations 2,
+   3, 4, 6, 7 and 8 (and their twins 0x32 higher).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -3486,11 +3511,11 @@ void dispatch_six_paired_motion_node_audio(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* The motion events of other-character kind 0x1D in File 1: a footstep and an effect in animations 1 and 2 (and their
-   twins 0x33 and 0x34).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing. File 2's copy
-   is func_005774F0.
-   Name: worked out from what it does.
+/* The motion events of kind 0x1D (a G mutant; see Char_RunMotionEvents) in File 1: a footstep and an effect in
+   animations 1 and 2 (and their twins 0x33 and 0x34).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing. File 2's copy is func_005774F0.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3512,17 +3537,20 @@ void motion1_2_paired_kind2_audio(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* Does nothing: the motion events of other-character set 0x23 (Char_RunMotionEvents calls it; that set has no events).
+/* Does nothing: the motion events of kind 0x23 (an enemy type not identified yet; Char_RunMotionEvents calls it; that
+   kind has no events).
+   Name: an address name from a fan's label list (a plain name is still to come).
 
    Games: File 1 only.
    Versions: Japanese. */
 void motion_event_callback_5a04e0_no_op(void) {
 }
 
-/* The motion events of other-character kind 0x24: effects or a sound in animations 1, 2, 3 and 6 (and their twins 0x32
-   higher).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does.
+/* The motion events of kind 0x24 (a Scissor Tail; see Char_RunMotionEvents): effects or a sound in animations 1, 2, 3
+   and 6 (and their twins 0x32 higher).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -3552,11 +3580,11 @@ void dispatch_four_paired_motion_node14(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* The motion events of other-character kind 0x2B in File 1: footsteps in animations 1 to 4 (and their twins 0x33 to
-   0x36).
-   When the game runs it: once a frame for such a character. In: o, the character; speed. Out: nothing. File 2's copy
-   is MotionEvents_00578280.
-   Name: worked out from what it does.
+/* The motion events of kind 0x2B (a Thanatos; see Char_RunMotionEvents) in File 1: footsteps in animations 1 to 4 (and
+   their twins 0x33 to 0x36).
+   When the game runs it: once a frame for a character playing that kind's animations. In: o, the character; speed. Out:
+   nothing. File 2's copy is MotionEvents_00578280.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3590,6 +3618,8 @@ void dispatch_four_paired_motion_kind2_audio(DrawObjFull *o, f32 speed) {
 
 /* Does nothing: the scenario motion events of scenario 0 (no scenario) (MotionEvents_00570310 calls it there; that
    scenario has no events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3600,18 +3630,16 @@ void motion_event_callback_5a0920_no_op(void) {
    position as the animation passes frame 60 (sound 0x34 in File 1, 0x103 in File 2).
    When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_00570310).
    In: o, the character; speed. Out: nothing.
-   Name: worked out from what it does.
-   Code note: a one-case switch gives the original's branch layout; an if gives a short branch.
-
+   Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the sound number (0x34, 0x103).
 
    Games: Both games.
    Versions: Japanese. */
 void scenario_one_motion640_position_audio34(DrawObjFull *o, f32 speed) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives
-       the original's beq-over-jump layout; an if gives a short branch. */
+    /* match: (kept this way to rebuild the original exactly) a switch with one case, where an if would come out as
+       other machine code; the game plays the same. */
     switch (o->motionTracks[1].motion) {
-    /* 1 sound, some only when a test passes. */
+    /* 1 sound, as the animation passes frame 60. */
     case 0x640:
         if (Motion_PassesFrame(o, 1, 60.0f, speed)) {
             request_bank2_sound_remapped(o->pos, VER(0x34, 0x103));
@@ -3622,6 +3650,8 @@ void scenario_one_motion640_position_audio34(DrawObjFull *o, f32 speed) {
 
 /* Does nothing: the scenario motion events of scenario 2, Hellfire (MotionEvents_00570310 calls it there; that
    scenario has no events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3630,6 +3660,8 @@ void motion_event_callback_5a0990_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 4 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3638,6 +3670,8 @@ void motion_event_callback_5a09a0_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 6, End Of The Road (MotionEvents_00570310 calls it there; that
    scenario has no events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3646,6 +3680,8 @@ void motion_event_callback_5a09b0_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 10, Underbelly (MotionEvents_00570310 calls it there; that
    scenario has no events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3655,6 +3691,8 @@ void motion_event_callback_5a09c0_no_op(void) {
 /* NOT USED BY FILE 2: its own is in game/player/motion_events/motion_events_f2.c. */
 /* Does nothing: the scenario motion events of scenario 15, Desperate Times (MotionEvents_00570310 calls it there; that
    scenario has no events of its own). File 2's own copy is in motion_events_f2.c.
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3663,6 +3701,8 @@ void motion_event_callback_5a09d0_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 16 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3671,6 +3711,8 @@ void motion_event_callback_5a09e0_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 18 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3679,6 +3721,8 @@ void motion_event_callback_5a09f0_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 19 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3687,6 +3731,8 @@ void motion_event_callback_5a0a00_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 24 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3696,6 +3742,8 @@ void motion_event_callback_5a0a10_no_op(void) {
 /* NOT USED BY FILE 2: its own is in game/player/motion_events/motion_events_f2.c. */
 /* Does nothing: the scenario motion events of scenario 26, Flashback (MotionEvents_00570310 calls it there; that
    scenario has no events of its own). File 2's own copy is in motion_events_f2.c.
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3703,10 +3751,11 @@ void motion_event_callback_5a0a20_no_op(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/motion_events/scenario_footsteps_f2.c. */
-/* The scenario motion events of scenario 28 (The Hive) in File 1: footsteps during animations 0x64A and 0x64B.
+/* The scenario motion events of scenario 28 (The Hive) in File 1: footsteps during animations 0x64A and 0x64B, two
+   walking animations only that scenario uses (which scenes play them has not been checked).
    When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_00570310).
    In: o, the character; speed. Out: nothing. File 2's copy is in scenario_footsteps_f2.c.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -3734,6 +3783,8 @@ void Char_PlayMotion64A64BFootsteps(DrawObjFull *o, f32 speed) {
 
 /* Does nothing: the scenario motion events of scenario 32 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3742,6 +3793,8 @@ void motion_event_callback_5a0b30_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 34 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3750,6 +3803,8 @@ void motion_event_callback_5a0b40_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 35, Below Freezing Point (MotionEvents_00570310 calls it there;
    that scenario has no events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3758,6 +3813,8 @@ void motion_event_callback_5a0b50_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 37 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3766,6 +3823,8 @@ void motion_event_callback_5a0b60_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 39 (MotionEvents_00570310 calls it there; that scenario has no
    events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3774,6 +3833,8 @@ void motion_event_callback_5a0b70_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 40, Wild Things (MotionEvents_00570310 calls it there; that
    scenario has no events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -3782,6 +3843,8 @@ void motion_event_callback_5a0b80_no_op(void) {
 
 /* Does nothing: the scenario motion events of scenario 41, Decisions Decisions (MotionEvents_00570310 calls it there;
    that scenario has no events of its own).
+   Name: from a fan's label list; the number in it is where File 1 keeps the function, so it says nothing of what
+   it does.
 
    Games: Both games.
    Versions: Japanese. */

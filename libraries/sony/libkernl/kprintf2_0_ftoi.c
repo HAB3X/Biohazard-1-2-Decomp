@@ -12,17 +12,20 @@
 
 typedef unsigned long u_long;
 
-/* Turns a number with a fraction (a 64-bit double), given as its raw stored bits, into a whole number. It drops the
-   fraction, but rounds up when the two bits just below the whole part are both set (a fraction of three quarters or
-   more). Made for printfloat, though printfloat passes it a whole number, not raw bits (see its @bug). In: `bits`. Out:
-   the number; 0 for anything under one half; 9999 for anything of 2 to the power 65 or more.
+/* Turns a number with a fraction into a whole number. The number comes in the way the processor stores it: one
+   64-place row of on-off values (bits) holding a power of two and the digits. It drops the fraction, but rounds up
+   when the fraction is three quarters or more. Made for printfloat, though printfloat passes it a whole number, not the
+   stored form (see its @bug). In: `bits`. Out: the number; 0 for anything under one half; 9999 for anything of 2 to
+   the power 65 or more.
+   Only printfloat calls it, for debug text with "%f" in it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c ftoi
 int ftoi(u_long bits)  {
     long exponent;
 
-    /* Step 1. Pull the exponent (the power of two) out of the bits. */
+    /* Step 1. Pull the power of two out of the stored form. */
     exponent = (bits << 1) >> 53;
     exponent -= 1075;
     /* Step 2. Too small to count: 0. Too big for this routine: 9999. */
@@ -35,8 +38,8 @@ int ftoi(u_long bits)  {
     /* Step 3. Pull out the digits and put back the leading 1 that the stored form leaves off. */
     bits = (bits << 12) >> 12;
     bits |= 1UL << 52;
-    /* Step 4. Shift the digits into place. When shifting down, look at the last two bits dropped and round up if both
-       are set. */
+    /* Step 4. Move the digits into place (each move by one place doubles or halves the number). When moving down,
+       look at the last two places dropped and round up if both are on: a fraction of three quarters or more. */
     if (exponent < 0) {
         exponent = -exponent;
         bits >>= (int)(exponent - 2);

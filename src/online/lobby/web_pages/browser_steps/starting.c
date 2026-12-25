@@ -28,8 +28,11 @@ s32 gfx_decode_image_dispatch(u8 *source, s32 to, s32 flags, s32);
 
 /* Starts the web browser, once each time it opens (the player opens a portal or lobby page). It first leaves the
    network screens, then clears the browser's work and loads the kanji dictionary and font 7. mode 1 starts it with
-   initMode set (the first page gets a black background while it loads). For the lobby's own pages (BROWSER_TOP_LOBBY)
-   it only resets the requests and the state block and keeps the rest.
+   initMode set (the first page gets a black background while it loads). In top mode 1, the page poster (which sends
+   the account details to a web page: gBrowserTopModes runs BsPoster_RunStage in top mode 1), it only resets the
+   requests and the state block and keeps the rest. Top mode 0, the ordinary browser (the KDDI portal and other
+   pages), goes on to set everything up. Runs when the player opens a web page from the online screens (the portal,
+   an account page, the lobby's start page).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -51,7 +54,7 @@ void Browser_Start(u8 mode) {
     gBrowserAwaitingAnswer = 0;
     f2_D_0024B324 = 0;
 #endif
-    /* The lobby's own pages: reset the requests and the state block (1,480 bytes) and stop. */
+    /* Top mode 1, the page poster: reset the requests and the state block (1,480 bytes) and stop. */
     if (gBrowserTopMode == 1) {
         HttpTaskInitialize();
         memset(gBrowserState, 0, 0x5C8);
@@ -60,8 +63,8 @@ void Browser_Start(u8 mode) {
         gBrowserWork->netError = 0;
         return;
     }
-    /* The portal: point the state block and the small sub-block into the work and clear them; keep the account texts
-       when gBrowserKeepAccount asks for it. */
+    /* Top mode 0, the portal and other pages: point the state block and the small sub-block into the work and clear
+       them; keep the account texts when gBrowserKeepAccount asks for it. */
     BrowserWork_InitFreeList();
     HttpTaskInitialize();
     gBrowserAccount = gAccountTexts;

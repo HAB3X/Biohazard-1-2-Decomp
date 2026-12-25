@@ -30,15 +30,18 @@
         (others) walk to the spot
         1, 10    start the reaching animation (0x204A); work out where it will carry the character; note event 0xF
                  in the record of the play if this machine plays the character
-        11       ease onto that place and heading over 20 frames of game time while the animation plays
+        11       ease onto that place and heading over a third of a second (10 frames at 30 a second) while the
+                 animation plays
         12, 20   turn a quarter turn, tell the other players, start the holding animation (0x2025)
         21       hold
         30, 31   wait for the answer to the pick-up question (online: only on the machine that plays the character)
         32, 33   start the holding animation again and hold
    A change of animation ordered from outside goes back to piece 0, or to piece 20 from piece 20 on.
 
-   How the games differ: File 2 sets status flag 0x800 in place of 0x20000000, clears unkD10, blends the reach by
-   character type, and uses its own copies of two pi and of the question function.
+   How the games differ: File 2 sets status flag 0x800 in place of 0x20000000, clears unkD10 (File 1 sets it to 1),
+   blends the reach in by the character's condition (over 16 sixtieths of a second in danger, else 8; File 1 always
+   10), and uses its own copies of two pi and of the question function.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -46,7 +49,8 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
     f32 v[3];
     f32 nf;
 
-    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. Its own flag
+       0x40 goes on (what it does is not known yet), and it can never be hit (the no-hit timer). */
     o->moveFlags |= 0xD;
     o->flags |= 0x40;
     o->unk31[1] = 0xFF;

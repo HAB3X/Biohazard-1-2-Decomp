@@ -19,8 +19,8 @@
 void *append_item_icon_sprite();
 
 /* flAdjustScreen: fl stands for Capcom's low-level library.
-   Sets the screen offset (x, y in pixels) the next sprite packets are drawn at. The map and the item message use it for
-   each piece they place.
+   Sets the screen offset (x, y in pixels) the next lists of picture drawing commands are drawn at. The map and the item
+   message use it for each piece they place.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -33,6 +33,8 @@ static void flAdjustScreen(s32 x, s32 y) {
 /* Sets which palette (colour set) the next map or icon packet uses: on the map, 0 a room not yet seen, 1 a room seen, 2
    the room the player is in.
    Name: worked out from what it does (first given by a fan's label list).
+   Runs when an item icon or the map's floor picture is added to the frame (append_consecutive_item_icon_uploads,
+   Map_DrawFloor).
    Games: Both games.
    Versions: Japanese. */
 static void set_item_icon_palette(s32 v) {
@@ -42,13 +44,16 @@ static void set_item_icon_palette(s32 v) {
 /* Sets the colour word (red, green, blue, alpha) of the next map or icon packets: 0x80808080 is full strength,
    0x40808080 half see-through.
    Name: worked out from what it does (first given by a fan's label list).
+   Runs when an item icon or the map's floor picture is added to the frame (append_consecutive_item_icon_uploads,
+   Map_DrawFloor).
    Games: Both games.
    Versions: Japanese. */
 static void set_item_icon_color(s32 v) {
     gMapScreen.rgba = v;
 }
 
-/* Answers where row y of the picture's pixels starts. append_consecutive_item_icon_uploads uses it for each icon.
+/* Answers where icon y of the picture starts (each row of the picture holds one icon).
+   append_consecutive_item_icon_uploads uses it for each icon.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -150,7 +155,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
     for (i = 0; i < 4; i++) {
         gMapDefinition->playerAt[i] = 0xFF;
     }
-    /* No map picture, or the map is off (options byte 0x45): nothing to draw. */
+    /* No map picture, or the screen effects are off (the options' byte 0x45): nothing to draw. */
     if (map->pixels == NULL) {
         return 0;
     }
@@ -258,8 +263,8 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
         if (bottom < 0 || top >= 448) {
             continue;
         }
-        /* The room under the middle of the screen: decode its name (each byte is stored XOR 0xFF), in Japanese or the
-           other language. */
+        /* The room under the middle of the screen: decode its name (each byte is stored flipped, every on/off place
+           turned over), in Japanese or the other language. */
         if (room->id != 0 && left <= 320 && right >= 320 && top <= 224 && bottom >= 224) {
             s32 c;
             s32 len;

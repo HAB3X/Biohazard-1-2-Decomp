@@ -1,5 +1,6 @@
 /* FILE 2 ONLY | game > enemies > common > motion_events_unidentified_enemy_f2.c */
-/* The animation events of enemy type 32 (not identified yet; a heavy enemy, by its footsteps that shake the camera),
+/* The animation events of enemy type 32 (a fan's notes call type 32 the elephant; File 2 has a model for it; not
+   checked further; a heavy enemy, by its footsteps that shake the camera),
    File 2: its sounds, footsteps and attacks, one list per animation. Enemy_RunMotionEvents reaches it through its
    type's row of the table in motion_events_f2.c.
 
@@ -24,14 +25,16 @@ void Actor_TriggerOnMotionFrame(s32 frame, void *t, s32 bit, f32 speed);
         Enemy_PlaySoundAtFrame(frame, t, sound, n, speed)      a sound; n over 1 picks one of n sounds at random.
             Sounds 0 and 1 go with every step it takes; 0x35 to 0x37 are its voice. What sounds 2, 4, 5, 0x30, 0x32
             and 0x33 are is not known yet.
-        Actor_TriggerOnMotionFrame(frame, t, bit, speed)       sets one of its four marks (bits 0 to 3) for other
-            code to see. Bit 0 falls on the same frames as the step sounds, so most likely it shakes the camera for
-            a footstep (a guess); what bits 1 to 3 start is not known yet.
+        Actor_TriggerOnMotionFrame(frame, t, bit, speed)       sets one of its four on/off marks (numbered 0 to 3)
+            for other code to see. Mark 0 falls on the same frames as the step sounds, so most likely it shakes the
+            camera for a footstep (a guess); what marks 1 to 3 start is not known yet.
         Enemy_SetAttackAtFrame(frame, t, 0, n, speed)          its attack starts to hurt, and sound n plays
    What each animation shows (a walk, an attack) is not known yet; the comment on each animation says what its list
-   holds. A variant is a version of the enemy type with its own looks or moves; the variant whose handler set (unk4)
-   is 1 leaves out the voice in animation 0x64 and uses mark 3 in animation 0xCE.
+   holds. A variant is a version of the enemy type with its own looks or moves; the one whose set of step functions
+   (picked by a value of its own, unk4) is set 1 leaves out the voice in animation 0x64 and uses mark 3 in animation
+   0xCE. File 2's Enemy_RunMotionEvents calls it every frame through its table of event lists.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy32_PlayMotionEvents(MotionActor *t, f32 speed) {

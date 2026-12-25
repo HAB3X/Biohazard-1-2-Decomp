@@ -11,8 +11,10 @@ u8 tobcd(u8);
 
 
 /* Turns all six parts of a clock reading (year, month, day, hour, minute, second) from ordinary numbers into the
-   clock's coded form, in place: each byte holds two decimal digits, one in each half (BCD, binary-coded decimal; 25
-   is stored as 0x25). It is the opposite of convertfrombcd. In: `arg0`, the reading.
+   clock's coded form, in place: each part is one byte (one small number, 0 to 255) holding two decimal digits, one in
+   each half (BCD, binary-coded decimal; 25 is stored as the byte programmers write 0x25). It is the opposite of
+   convertfrombcd. In: `arg0`, the reading. AdjustTime calls it when it puts a corrected time back.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/converttobcd.c converttobcd

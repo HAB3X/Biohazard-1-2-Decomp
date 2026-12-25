@@ -15,12 +15,15 @@
 #include "enemy_ai.h"
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 
-/* Makes the route point nearest the caterpillar (in route group 2) its saved point: the point's number goes to
-   nextNode and unkD86, its place to unkD30, and its saved heading (unkD78) is half a turn (-0x8000).
+/* Makes the route point nearest the caterpillar (in route group 2) its saved point, so it heads back to its route:
+   the point becomes its next route point and is also kept as its saved point (its number and its place), and the
+   heading it keeps for climbing becomes half a turn (-0x8000).
 
-   In: a, the caterpillar; node, which must be above 0 (callers pass a count, unkD87, or 0x7F). Out: 1 when it found a
-   point; 0 when node is not above 0, another machine runs it, or no point is near.
+   In: a, the caterpillar; node, which must be above 0 (one caller passes the caterpillar's climb countdown, the other
+   127, 0x7F). Out: 1 when it found a point; 0 when node is not above 0, another machine runs it, or no point is near.
+   The long crawl (Caterpillar_CrawlFarAlongRoute) and the hit reaction (Caterpillar_ReactToHit) call it.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node) {
@@ -47,8 +50,10 @@ s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node) {
    its action is 1 (moving about) or 5 (wait) and its place is under 500 away.
 
    In: t, the caterpillar. Out: 1 when it can glide there, else 0. It also keeps the line to the place, how far it
-   must turn, and whether the place is more than 200 away (farBand).
+   must turn, and whether the place is more than 200 game units away (a "far" mark, 1 when it is). Distances are game
+   units. The game's enemy message handler (online) asks it when a pose arrives.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Caterpillar_MeasureSavedPoseDistance(SavedTargetThing *t) {

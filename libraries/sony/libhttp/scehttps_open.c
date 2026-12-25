@@ -88,6 +88,7 @@ int sceHTTPSOpen(struct sceHTTPClient *c) {
         ret = -2003;
         goto closeFail;
     }
+    /* SSL library options 0xFFFF: its lowest sixteen option switches all on; what each does is not known yet. */
     SSL_CTX_ctrl(c->ssl_ctx, SSL_CTRL_OPTIONS, 0xffff, NULL);
 
     /* Step 2. Give it the game's own certificate, from a file or from memory, if the game has one. */

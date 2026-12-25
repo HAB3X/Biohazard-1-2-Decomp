@@ -15,26 +15,29 @@
 
 s32 Partner_OtherIsBusy(DrawObjFull *o, DrawObjFull *other);
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: both games' files have these
-   return u8; this file reads the whole register and masks it itself. */
+/* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the function answers a
+   one-byte number; this file reads it as a full number and cuts it to a byte itself, as the original does. */
 s32 Partner_FindReloadItem(DrawObjFull *o, u8 item);
 extern s32 (*D_0083A1D0[])(DrawObjFull *o, u8 *slots, s32 n);
 
 /* Which of the n items in slots the partner brings the player, in this order (each pick the best-ranked for the
    player: a lower get_single_inventory_priority_byte is better):
-     1. George and Cindy only: when the player is in danger (not dying, health above 0 and under D_00728774's share,
-        per cent), a healing item (Green Herb, the Green mixes 0x12F to 0x132, Green+Red+Blue, First Aid Spray,
-        Recovery Medicine); when the player is poisoned (status bit 1), Blue Herb, Green+Red+Blue or Antidote; when
-        the partner itself has status bit 2 (bleeding), the Hemostat or First Aid Spray;
-     2. rounds for a weapon the player carries (item flag 1) and has no rounds for (Partner_FindReloadItem);
-     3. its character's three item rules, in its order (D_007EFFE0 into D_0083A1D0, picking_up_items.c: 2 the best
-        weapon, 3 the best medicine, 4 the best ammunition): Kevin and Alyssa 2, 4, 3; Mark and David 4, 2, 3; Jim
-        and Yoko 4, 3, 2; George and Cindy 3, 4, 2;
-     4. the best item with flag 0x10.
-   Answers the item, or 0. Asked by choose_partner_item_to_load (using_items_f2.c) when its inDanger byte is 2.
+     1. George and Cindy only: when the player is in danger (not dying, health above 0 and under the healing share,
+        the table D_00728774, in per cent), a healing item (Green Herb, the four Green mixes, items 0x12F to 0x132,
+        Green+Red+Blue, First Aid Spray, Recovery Medicine); when the player is poisoned (status bit 1), Blue Herb,
+        Green+Red+Blue or Antidote; when the partner itself is bleeding (status bit 2), the Hemostat or First Aid
+        Spray;
+     2. rounds for a weapon the player carries (a weapon: item flag 1) and has no rounds for
+        (Partner_FindReloadItem);
+     3. its character's three item rules, in its order (the rule-order table D_007EFFE0 picks from the rule table
+        D_0083A1D0, picking_up_items.c: 2 the best weapon, 3 the best medicine, 4 the best ammunition): Kevin and
+        Alyssa 2, 4, 3; Mark and David 4, 2, 3; Jim and Yoko 4, 3, 2; George and Cindy 3, 4, 2;
+     4. the best item with item flag 0x10 (what that flag marks is not known yet).
+   Answers the item, or 0. Asked by choose_partner_item_to_load (using_items_f2.c) when the partner's level with the
+   player (its inDanger byte, File 2) is 2.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the range 0x12F-0x132 as one
-   unsigned compare; two compares add an instruction.
+   Written this way so it rebuilds the original exactly; the game plays the same. Code note: the four Green mixes
+   are tested as one range, as the original does; two separate tests would build an extra step.
    Games: File 2 only.
    Versions: Japanese. */
 u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
@@ -129,11 +132,12 @@ u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
 
 /* What the partner does with a medicine it is given (picking_up_items.c): Recovery Medicine (0x136), Hemostat
    (0x137), Antidote (0x13A) or Antivirus (0x13C). Answers 1 to load it into the capsule shooter put in *out, 0 to use
-   it on itself. The shooter (items 0xF to 0x12, blue, red, green, white): an empty one at once, else one of the
+   it on itself. The shooter (items 15 to 18, blue, red, green, white): an empty one at once, else one of the
    medicine's own colour, else any other. Who needs it: the player (health at or under 60 per cent, bleeding,
    poisoned, virus over 30 per cent of what kills) and the partner (the same, virus over 50 per cent). It uses it on
    itself (0) when there is no shooter, when only it needs the medicine, and, for a red or green shooter of the
    medicine's colour, whenever it needs it.
+   The medicine's number is the item's number; the shooter goes into `out`.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -151,7 +155,7 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     ItemSlot *e;
     u16 id;
 
-    /* Its shooter colour, and who needs it (bit 1 the player, bit 2 the partner). */
+    /* Its shooter colour, and who needs it (a number with yes-or-no parts: 1 the player, 2 the partner). */
     switch (*(u16 *)gRoomItemId[item]) {
     case 0x136:
         kind = 0xF;
@@ -193,8 +197,8 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     }
     /* The shooter to load: state 0 an empty one, 1 the medicine's colour, 2 another, 3 none. */
     n = flatten_single_actor_carried_item_ids(o, slots, 8);
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the original masks kind to
-       16 bits once here, into its own register. */
+    /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the original cuts
+       the item's kind to a two-byte number once, here, and keeps that copy. */
     want = kind;
     for (i = 0; i < n; i++) {
         /* @bug: tests the first slot instead of slot i. */
@@ -274,7 +278,7 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
    What the player sees: the partner calls out, walks over to you, stops beside you and holds the item out. If you
    have walked off it follows to where you were. It gives up if you are busy, in another room, or the item is gone.
    When the game runs it: once a frame while goal 12 ("bring the player an item") is the partner's goal.
-   In: o, the partner. The item is the one noted in o->unk108C[0] (choose_partner_item_to_load picked it). The "lead"
+   In: o, the partner. The item is the one kept at unk108C[0] (choose_partner_item_to_load picked it). The "lead"
    is the human player (gPlayers[0]).
    Out: 1 when looking over its items (at the end) started something this frame, otherwise 0.
 
@@ -299,15 +303,17 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
     s32 place; /* which of the room's standing places that is */
 
     o->unk108A = 0; /* the timer that can start goal 12 is spent */
-    /* No new chance roll for goal 12 for 2 to 4 minutes (Partner_ChooseGoal waits for f2_unk_10B2 to run out). */
+    /* No new chance roll for goal 12 for 2 to 4 minutes (Partner_ChooseGoal waits for this no-roll timer,
+       f2_unk_10B2, to run out). */
     o->f2_unk_10B2 = WAIT_FRAMES(7200, 7200);
-    /* Five things stop the partner. One: an event in mask 0x986 (test_single_actor_goal_interruption_mask: it is
-       dying or down, its status bit 0x400, or the player's or its own health or virus changed). */
+    /* Five things stop the partner. One: an event in stop mask 0x986 (test_single_actor_goal_interruption_mask: it
+       is dying or held up by a helper, it is being hurt or held (status bit 0x400), or the player's or its own health
+       or virus changed). */
     if (test_single_actor_goal_interruption_mask(o, 0x986)) {
         wait = 1;
     }
-    /* Two: the partner itself is doing one of the things numbered 0x21 to 0x24 (what others see it doing; these four
-       are not named yet). */
+    /* Two: the partner itself is going through a door or turning on the spot (motion kinds 0x21 to 0x24, set by the
+       door-entering and turning steps). */
     switch (o->motionKind) {
     case 0x21:
     case 0x22:

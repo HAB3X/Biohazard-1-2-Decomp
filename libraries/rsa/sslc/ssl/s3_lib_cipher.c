@@ -68,8 +68,11 @@
 #else
 #endif
 
-/* SSL 3: says how many unscrambled bytes of application data are waiting to be read; 0 when the waiting record is of
-   another kind.
+/* SSL 3: says how many unscrambled bytes of the last record (one block of data from the server) are waiting to be
+   read. Out: the count, or 0 while a record is still being read in.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_pending
@@ -85,6 +88,9 @@ SSL *s;
 
 /* SSL 3: writes the list of certificate kinds a server would accept from a client (RSA, and DSA and Diffie-Hellman
    kinds when those parts are switched on). Out: how many were written.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */
@@ -121,6 +127,9 @@ unsigned char *p;
 
 /* SSL 3: closes a connection politely: sends this side's closing alert, then waits for the other side's. Out: 1 when
    both have gone; 0 when only ours has; a value below 0 on an error.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_shutdown

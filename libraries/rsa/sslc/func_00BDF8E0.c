@@ -23,6 +23,9 @@ typedef struct X509_name_st {
 } X509_NAME;
 
 /* Gives the part of a certificate name at a given place. Out: the part, or nothing for a bad place.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   X509_NAME_get_text_by_OBJ and print_name_info; SSLCERT_normal_setup passes it on to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF8E0.c func_00BDF8E0

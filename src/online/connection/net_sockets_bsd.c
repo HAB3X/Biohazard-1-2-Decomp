@@ -20,8 +20,8 @@
 #include "net_sockets_bsd_decls.h"
 
 #undef NET_SOCK_MAX
-/* match: the file is compiled at -O3 and raised to level 4 here; compiling it all at -O4 instead, or leaving it at 3,
-   changes sceNetGlueRecv and sceNetGlueSend. */
+/* match: the file is built at optimisation level 3 and raised to level 4 from here on, as the original was;
+   building it all at either level changes sceNetGlueRecv and sceNetGlueSend. */
 #pragma optimization_level 4
 
 #define NET_SOCK_MAX 3   /* Fd_tbl and Cancel_id hold three sockets here (MH2 has eight) */
@@ -35,10 +35,10 @@ u32 strlen(s8 *s);
 
 s32 *sceNetGlueGethostbyname(s8 *name);
 
-/* Turns an address written as four numbers with dots ("192.168.0.1") into one 32-bit number, the four numbers in the
+/* Turns an address written as four numbers with dots ("192.168.0.1") into one 4-byte number, the four numbers in the
    order the network sends them. Answers 0 when str is not such an address: a number of four or more digits, a fourth
-   dot or any other character. sceNetGlueInetAddr calls it first, before it asks DNS. Name: from the game's symbols
-   (Monster Hunter 1's symbol table, the same library).
+   dot or any other character. sceNetGlueInetAddr calls it first, before it asks DNS.
+   Name: from the game's symbols (Monster Hunter 1's symbol table, the same library).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00308BC0
@@ -90,13 +90,14 @@ s32 ipaddr_from_string(s8 *str) {
         i++;
     }
     oct3 = atoi(str + i);
-    /* Pack them: the first number in the lowest byte. */
+    /* Pack the four numbers into one 4-byte number: the first number in the first byte (the lowest place). */
     return ((oct3 << 24) & 0xFF000000) | (((oct2 << 16) & 0xFF0000) | ((oct0 & 0xFF) | ((oct1 << 8) & 0xFF00)));
 }
 
 /* The number address of host: read directly when host is written as numbers with dots, else looked up by DNS
-   (sceNetGlueGethostbyname). Answers -1 when the lookup fails. Sony's web library calls it before it connects to a
-   page's server. Name: from the game's symbols (Monster Hunter 1's symbol table).
+   (sceNetGlueGethostbyname; DNS is the internet's directory that turns a name into a number address). Answers -1 when
+   the lookup fails. Sony's web library calls it before it connects to a page's server, when the lobby shows a web page.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00309460
@@ -121,9 +122,10 @@ s32 sceNetGlueInetAddr(s8 *host) {
            (((addrBytes[2] << 16) & 0xFF0000) | (addrBytes[0] | ((addrBytes[1] << 8) & 0xFF00)));
 }
 
-/* Empties the cache of the last eight names looked up (2,464 bytes: eight slots of 308), holding the socket lock. The
-   game calls it when it sets up the network and before the disc check. Name: from the game's symbols (Monster Hunter
-   1's symbol table).
+/* Empties the sockets' short memory of the last eight server names looked up and their number addresses (2,464 bytes:
+   eight slots of 308 bytes), while it holds the sockets' lock (so no other job uses them meanwhile). The game calls it
+   when it sets up the network and before the disc check.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00309A90
@@ -135,8 +137,9 @@ void CpInetHttpResolvCacheInitialize(void) {
     signal_http_static_sema();
 }
 
-/* Gives where the last socket error number is kept, so Sony's and RSA's libraries can read why a call failed. Name:
-   from the game's symbols (Monster Hunter 1's symbol table).
+/* Answers the place in memory that holds the number of the last socket error, so Sony's and RSA's libraries can read
+   why a call failed (the standard "errno"). Sony's web library reads it after a socket call fails.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00236B50
@@ -144,9 +147,9 @@ s32 *__sceNetGlueErrnoLoc(void) {
     return Err_no;
 }
 
-/* Gives where the last name lookup's error number is kept. Name: from the game's symbols (Monster Hunter 1's symbol
-   table).
-   Called when a connection opens (open_connection).
+/* Answers the place in memory that holds the number of the last name lookup's error (the standard "h_errno"). Called
+   when a connection opens (open_connection).
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00236B60
@@ -154,9 +157,10 @@ s32 *__sceNetGlueHErrnoLoc(void) {
     return Err_hno;
 }
 
-/* Does nothing and answers -1: stopping a name lookup this way is not supported (sceNetGlueAbort does it). Name: from
-   the game's symbols (Monster Hunter 1's symbol table).
-   Called when a web request is stopped (sceHTTPAbort).
+/* Does nothing and answers -1: stopping a name lookup this way is not supported (sceNetGlueAbort does it). It is kept
+   because Sony's web library expects every call of its set to exist and calls this one. Called when a web request is
+   stopped (sceHTTPAbort).
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00236C50
@@ -164,9 +168,9 @@ s32 sceNetGlueAbortResolver(void) {
     return -1;
 }
 
-/* Does nothing and answers 0: these sockets need no set-up per job. Name: from the game's symbols (Monster Hunter 1's
-   symbol table).
-   Called when a web connection or job starts.
+/* Does nothing and answers 0. Sony's web library calls it when one of its jobs (threads: tasks the console runs side by
+   side) starts using the network, for set-up per job; these sockets need none, but the library expects the call.
+   Name: from the game's symbols (Monster Hunter 1's symbol table). Called when a web connection or job starts.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00237790
@@ -174,8 +178,8 @@ s32 sceNetGlueThreadInit(void) {
     return 0;
 }
 
-/* Does nothing and answers 0. Name: from the game's symbols (Monster Hunter 1's symbol table).
-   Called when a web connection or job ends.
+/* Does nothing and answers 0: the closing partner of sceNetGlueThreadInit, kept because Sony's web library calls it.
+   Name: from the game's symbols (Monster Hunter 1's symbol table). Called when a web connection or job ends.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002377A0
@@ -193,9 +197,10 @@ typedef struct SockAddr {
 s32 strncmp(s8 *a, s8 *b, s32 n);
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueAbort
-/* Asks socket fd to stop: its next wait in sceNetGlueConnect, sceNetGlueRecv or sceNetGlueGethostbyname gives up with
-   the error "connection aborted". Sony's web library and the disc check call it to cancel a page or a check. Answers 0,
-   or -1 for a slot number out of range or a free slot. Name: from the game's symbols (Monster Hunter 1's symbol table).
+/* Asks a socket (fd: its number, 0 to 2, one of the three socket places) to stop: its next wait in sceNetGlueConnect,
+   sceNetGlueRecv or sceNetGlueGethostbyname gives up with the error "connection aborted". Sony's web library and the
+   disc check call it to cancel a page or a check. Answers 0, or -1 for a slot number out of range or a free slot.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 s32 sceNetGlueAbort(s32 fd) {
@@ -221,10 +226,11 @@ s32 sceNetGlueAbort(s32 fd) {
 }
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueSocket
-/* Opens a socket: takes the first free one of the three slots and marks it opened. domain is not used. Answers the slot
+/* Opens a socket (a numbered line to one computer on the network: see the top of the file): takes the first free one of
+   the three socket places and marks it opened. The first number (the address family) is not used. Answers the place
    number, or -1 with the error "invalid" (type is not 1, a stream connection) or "no memory" (all three slots in use).
-   Sony's web library calls it before it connects to a page's server. Name: from the game's symbols (Monster Hunter 1's
-   symbol table).
+   Sony's web library calls it before it connects to a page's server.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 s32 sceNetGlueSocket(s32 domain, s32 type) {
@@ -253,10 +259,11 @@ s32 sceNetGlueSocket(s32 domain, s32 type) {
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueConnect
 /* Connects socket fd to the computer at addr (its address and port, the numbered door on that computer): opens an AVE
-   connection and polls it while AVE says it is still connecting (state 2 or 3). Answers 0 once it is connected (state
-   4), or -1 with the error "bad socket", "host unreachable" (the open failed), "connection aborted" (sceNetGlueAbort)
-   or "connection reset" (anything else). Sony's web library calls it to reach a page's server. Name: from the game's
-   symbols (Monster Hunter 1's symbol table).
+   connection and asks AVE again and again (with a short rest between) while AVE says it is still connecting (AVE's
+   connection state 2 or 3). Answers 0 once it is connected (state 4), or -1 with the error "bad socket", "host
+   unreachable" (the open failed), "connection aborted" (sceNetGlueAbort) or "connection reset" (anything else). Sony's
+   web library calls it to reach a page's server.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 s32 sceNetGlueConnect(s32 fd, SockAddr *addr, s32 addrLen) {
@@ -314,14 +321,15 @@ s32 sceNetGlueConnect(s32 fd, SockAddr *addr, s32 addrLen) {
 }
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueGethostbyname
-/* Looks the server name up and answers its address record (a "hostent", the form Sony's library reads), or NULL with
-   the lookup error set. A name in the cache is answered at once. Otherwise it asks DNS and polls until the answer
-   comes, the lookup fails or any socket is asked to stop; the answer then goes in the cache's next slot (eight, reused
-   in turn). Sony's web library calls it to find a page's server. Name: from the game's symbols (Monster Hunter 1's
-   symbol table). The two labels are Monster Hunter 2's: a cache hit and a new answer share the record's set-up (found),
-   and every failure shares the unlock (fail).
-
-   match: the two gotos. With a break on a cache hit and a return at each failure it is 162 instructions, not 156. *
+/* Looks the server name up and answers its address record (a "hostent": the name and its number addresses, the form
+   Sony's library reads), or nothing (NULL) with the lookup error set. A name in the memory of the last eight is
+   answered at once. Otherwise it asks DNS (the internet's directory of names) and keeps asking until the answer comes,
+   the lookup fails or any socket is asked to stop; the answer then goes in the memory's next place (eight, reused in
+   turn). Sony's web library calls it to find a page's server. A name found in the memory and a new answer both go on to
+   the same "found" part, which fills the address record; every failure goes to the same "fail" part, which gives the
+   lock back.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Code note: the two jumps (gotos) are Monster Hunter 2's and are needed to rebuild the original code.
 
    Games: Both games.
    Versions: Japanese. */
@@ -399,11 +407,12 @@ fail:
 }
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueRecv
-/* Receives up to len bytes from socket fd into buf. Polls until bytes are waiting or the other computer has closed the
-   connection. Answers the count (0 when the other side closed with nothing left), or -1 with the error "bad socket",
-   "connection aborted" (sceNetGlueAbort) or "connection reset". Sony's web library, the disc check and the secure
-   connections read pages and answers through it. Name: from the game's symbols (Monster Hunter 1's symbol table).
-   Called each time the web code reads from the network.
+/* Receives up to len bytes from socket fd into buf. Asks AVE again and again until bytes are waiting or the other
+   computer has closed the connection. Answers the count (0 when the other side closed with nothing left), or -1 with
+   the error "bad socket", "connection aborted" (sceNetGlueAbort) or "connection reset". Sony's web library, the disc
+   check and the secure connections read pages and answers through it. Called each time the web code reads from the
+   network.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 s32 sceNetGlueRecv(s32 fd, void *buf, u32 len) {
@@ -470,7 +479,7 @@ s32 sceNetGlueRecv(s32 fd, void *buf, u32 len) {
         if (avail < len) {
             len = avail;
         }
-        got = Ave_TcpRecv(Fd_tbl[fd], buf, (s16)len);   /* match: the length goes in as 16 bits */
+        got = Ave_TcpRecv(Fd_tbl[fd], buf, (s16)len);   /* Code note: the length is passed as a 2-byte number */
         if (got < 0) {
             Err_no[0] = NET_ECONNRESET;
             return -1;
@@ -485,9 +494,10 @@ s32 sceNetGlueRecv(s32 fd, void *buf, u32 len) {
 }
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueSend
-/* Sends len bytes from data on socket fd. Polls while the connection is busy (state 2 or 3), then hands the bytes to
-   AVE. Answers len, or -1 with the error "bad socket" or "connection reset". Sony's web library, the disc check and the
-   secure connections send through it. Name: from the game's symbols (Monster Hunter 1's symbol table).
+/* Sends len bytes from data on socket fd. Asks AVE again and again while the connection is still busy connecting (AVE's
+   state 2 or 3), then hands the bytes to AVE. Answers len, or -1 with the error "bad socket" or "connection reset".
+   Sony's web library, the disc check and the secure connections send through it.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 s64 sceNetGlueSend(s32 fd, void *data, u32 len) {
@@ -518,7 +528,7 @@ s64 sceNetGlueSend(s32 fd, void *data, u32 len) {
         }
         http_wait_thread();
     }
-    if ((s16)Ave_TcpSend(*handle, data, len) < 0) {   /* match: read as 16 bits, like CpInetTcpSend */
+    if ((s16)Ave_TcpSend(*handle, data, len) < 0) {   /* Code note: answer cut to 2 bytes, as in CpInetTcpSend */
         Err_no[0] = NET_ECONNRESET;
         return -1;
     }
@@ -526,10 +536,10 @@ s64 sceNetGlueSend(s32 fd, void *data, u32 len) {
 }
 
 // src: MH2 src/sub_main/net_sockets.c sceNetGlueShutdown
-/* Closes socket fd: a slot that never connected is just freed; a connected one has its AVE connection stopped and
-   deleted first. Answers 0, or -1 with the error "bad socket" for a slot out of range or free. Sony's web library, the
-   disc check and the secure connections call it when they finish with a server. Name: from the game's symbols (Monster
-   Hunter 1's symbol table).
+/* Closes socket fd (its number, 0 to 2): a socket that never connected is just freed; a connected one has its AVE
+   connection stopped and deleted first. Answers 0, or -1 with the error "bad socket" for a number out of range or a
+   free socket. Sony's web library, the disc check and the secure connections call it when they finish with a server.
+   Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
    Versions: Japanese. */
 s32 sceNetGlueShutdown(s32 fd) {

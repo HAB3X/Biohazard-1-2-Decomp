@@ -60,8 +60,10 @@ extern ASN1_STRING *X509_get_notBefore(X509 *);
 extern ASN1_STRING *X509_get_notAfter(X509 *);
 
 /* Walks a finished chain from the top down and checks each certificate: its signature by the one above, and its
-   dates against the clock. Each fault goes to the checker's callback, which may wave it through. Out: 1 when the
-   chain holds, 0 when not.
+   dates against the clock. Each fault goes to the checking function (the program's own, set with
+   SSL_CTX_set_verify, or null_cb), which may let it pass by answering 1. Out: 1 when the chain holds, 0 when not.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_verify_cert.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDF458.c func_00BDF458
@@ -77,6 +79,8 @@ int internal_verify(X509_STORE_CTX *ctx) {
     if (cb == ((void *)0)) {
         cb = null_cb;
     }
+    /* Start at the top of the chain. A top certificate that is not self-signed, with nothing below it to check, is
+       error 21 (X509_V_ERR_UNABLE_TO_VERIFY_LEAF_SIGNATURE). */
     n = ctx->chain->num;
     ctx->error_depth = n - 1;
     n--;
@@ -95,9 +99,12 @@ int internal_verify(X509_STORE_CTX *ctx) {
             xs = (X509 *)ctx->chain->data[n];
         }
     }
+    /* Walk down the chain: `xi` is the issuer, `xs` the certificate it signed. Each fault is handed to the checking
+       function `cb`, which says whether to go on (0 stops). */
     while (n >= 0) {
         ctx->error_depth = n;
         if (!xs->valid) {
+            /* Error 6: the issuer's public key cannot be read. Error 7: the signature does not match. */
             if ((pkey = X509_get_pubkey(xi)) == ((void *)0)) {
                 ctx->error = 6;
                 ctx->current_cert = xi;
@@ -115,6 +122,7 @@ int internal_verify(X509_STORE_CTX *ctx) {
                 }
             }
             pkey = (void *)0;
+            /* The "valid from" date: error 13 when it cannot be read, 9 when it is still in the future. */
             i = X509_cmp_current_time(X509_get_notBefore(xs));
             if (i == 0) {
                 ctx->error = 13;
@@ -134,6 +142,7 @@ int internal_verify(X509_STORE_CTX *ctx) {
             }
             xs->valid = 1;
         }
+        /* The "valid until" date: error 14 when it cannot be read, 10 when it has passed (expired). */
         i = X509_cmp_current_time(X509_get_notAfter(xs));
         if (i == 0) {
             ctx->error = 14;
@@ -151,6 +160,7 @@ int internal_verify(X509_STORE_CTX *ctx) {
                 goto end;
             }
         }
+        /* This certificate passed: tell the checking function (1), then step down to the next. */
         ctx->current_cert = xs;
         ok = (*cb)(1, ctx);
         if (!ok) {

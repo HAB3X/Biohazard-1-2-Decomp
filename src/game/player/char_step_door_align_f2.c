@@ -20,19 +20,24 @@
 #include "char_step_door_align_f2_decls.h"
 #include "enums/condition.h"
 
-/* A character walks to a set spot, lines itself up there, and goes on to step 0x34 of the normal action.
+/* A character walks to a set spot, lines itself up there, and goes on to step 0x34 of the normal action (waiting in
+   a lift: Player_LiftWait).
 
-   What the player sees: the character steps up to the spot and settles onto it, facing the right way.
-   When the game runs it: once a frame in steps 0x33 and 0x5D (and others that share it).
+   What the player sees: the character steps up to the lift's spot and settles onto it, facing the right way.
+   When the game runs it: once a frame in steps 0x33 and 0x5D of the normal action (both use it).
    In: o, the character. standPos and standHeading are the spot. Out: nothing.
 
    The pieces, by the number in act[2]:
         0   note the spot; step 0x33 skips the walk
-        1   start the lining-up animation (0x205B for step 0x33, 0x205C for step 0x5D)
+        1   start the lining-up animation (animation 0x205B for step 0x33, 0x205C for step 0x5D: two of the shared
+            animations' numbers)
         2   step 0x33: ease onto the spot and heading over 20 frames of game time while the animation plays; the
             others just play the animation
-        3   step 0x5D turns half round and starts animation 0x205F; then all go to action 1, step 0x34
+        3   step 0x5D turns half round and starts animation 0x205F (the lift-waiting animation); then all go to
+            action 1, step 0x34
         any other number: keep walking to the spot; then piece 1
+   unk31, unkC4E and unk4E4 are working values of the character's that this step clears or keeps (not named yet).
+   Name: worked out from what it does (File 1's twin is Char_StepDoorAlign).
 
    How the games differ: File 1's copy blends differently, has a case for step 0x64, and turns round at piece 1.
 

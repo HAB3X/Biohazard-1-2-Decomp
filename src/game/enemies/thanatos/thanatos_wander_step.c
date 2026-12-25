@@ -4,11 +4,13 @@
 
 #include "thanatos_wander_step_decls.h"
 
-/* Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100.
-   Goes for a target as soon as it has one; now and then stops to wait (action 5), and starts step 4 when
-   Thanatos_ShouldLeaveForTarget
-   says so. Pieces 2 and 3 turn it half round when the first node is behind it.
-   Runs every frame it is in action 1 (Thanatos_Roam), step 0.
+/* Action 1, step 0: Thanatos walks its route, from route point to route point.
+
+   What the player sees: it stalks from point to point, turning towards each, until it notices a player. Within 100
+   game units of a point it picks the next (2 times in 16 it stops to wait instead, action 5). When the first point
+   is behind it, it turns round first. When Thanatos_ShouldLeaveForTarget says so it goes to a jump spot (step 4).
+   When its walk time (timer1, from D_0023B2F8: 2 to 10 seconds) runs out it chooses again.
+   Runs every frame it is in action 1, step 0 (from Thanatos_Roam).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -20,7 +22,10 @@ void Thanatos_WanderStep(Thing *t) {
 #endif
     s8 from;
 
-    t->parts[33] |= 1;
+    t->parts[33] |= 1; /* its attack is off: mark 1 of parts[33] on (motion_events.c switches attacks the same way) */
+    /* It notices a player (interest 250 or more) and unkD65 (the extra byte its pickers copy) is 0: pick what to do
+       about them. When the pick is to keep roaming, func_006C21E0 may give a frame to start its stride from (see
+       there): then it goes to step 1 with motion 4 started at that frame. */
     if (
 #ifdef VERSION_F2
         Enemy_IsRunHere(&t->actor) && t->act[2] != 0xFF && t->act[2] != 0 &&
@@ -47,6 +52,10 @@ void Thanatos_WanderStep(Thing *t) {
         return;
     }
     switch (t->act[2]) {
+    /* Piece 0xFF: chosen by its pickers. Take the nearest route point on its level as the next; none: choose again.
+       Walk (motion 3, unless it is in motion 0xC8 already). With the point outside its view (0x7FF8, about half of
+       all round) turn round first (motion 7, piece 2); else walk (piece 1) for a wait from D_0023B2F8 and tell the
+       others (event 0x3B). */
     case 0xFF:
 #ifdef VERSION_F2
         t->unkD65 = 1;
@@ -80,6 +89,7 @@ void Thanatos_WanderStep(Thing *t) {
         t->tellOthers = 0x3B;
 #endif
         return;
+    /* Piece 0: start walking (motion 3, unless it is in motion 0x6E already). */
     case 0:
 #ifdef VERSION_F2
         t->unkD65 = 1;
@@ -93,6 +103,9 @@ void Thanatos_WanderStep(Thing *t) {
             Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         }
         break;
+    /* Piece 1: walk to the point. Within 100 game units: 2 times in 16 wait (action 5, step 0 or 1); else take a
+       joined point at random as the next (none: choose again), tell the others (event 0x44) and roll a new walk
+       time. */
     case 1:
         gThanatosDx = g->goal.x - t->pos[0];
         gThanatosDz = g->goal.z - t->pos[2];
@@ -124,6 +137,8 @@ void Thanatos_WanderStep(Thing *t) {
             t->timer1 = D_0023B2F8[random_number(1) & 3];
             t->timer1 = t->timer1 / gFrameStep;
         }
+        /* Turn towards the point: with its target hidden, at turnSpeed2 within a 0xE38 view (about 20 degrees);
+           else at turnSpeed within 0x6AA4 (about 150 degrees), over unkC84 frames. */
         if (VER(t->targetHidden, (s8)t->targetHidden) != 0) {
             t->rot[1] += VER(Enemy_TurnTowardPos, Enemy_TurnTowardPosF2)(t, &g->goal,
                 t->turnSpeed2, 0xE38, 0);
@@ -140,6 +155,7 @@ void Thanatos_WanderStep(Thing *t) {
             return;
         }
         break;
+    /* Piece 2: when the turning motion ends, walk again (motion 3) and wait 4 sixtieths (2 frames). */
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
@@ -147,6 +163,7 @@ void Thanatos_WanderStep(Thing *t) {
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
         }
         return;
+    /* Piece 3: after those frames, face the other way (half a turn) and walk on (piece 1). */
     case 3:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
@@ -165,6 +182,7 @@ void Thanatos_WanderStep(Thing *t) {
         t->unkD65 = 1;
     }
 #else
+    /* Pieces 0 and 1 end here: when the walk time runs out, choose again. */
     if (--t->timer1 <= 0) {
         Thanatos_ChooseNext(t);
     }

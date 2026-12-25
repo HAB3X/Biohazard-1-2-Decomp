@@ -71,6 +71,9 @@
 #endif
 
 /* Gives how long a session of this connection's version stays usable, in seconds.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_set_session and
+   ssl_get_new_session.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_io.c SSL_get_default_timeout

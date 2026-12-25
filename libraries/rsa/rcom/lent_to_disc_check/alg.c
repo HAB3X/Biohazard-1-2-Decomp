@@ -1,14 +1,14 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > alg.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (alg.c).
+/* NETDNAS.BIN and NETHTTP.BIN: the inner RSA sums, from RSA's scrambling library (BSAFE). RSA works on blocks the size
+   of the key: each block, read as one big number (too long for the processor, kept as a row of pieces), is raised to a
+   power (the key's exponent) and only the remainder after dividing by the key's modulus is kept, the way a clock wraps
+   around at 12. This is the power sum. The inner routines use their own error numbers (6 input too short, 10 no room
+   for output, 16 out of memory, 17 an exponent of 1), which ALG_ErrorCode turns into the library's.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/alg.c
-/*
- * The RSA context of the algae layer (ALG_RSA*): the key, and a buffer that collects the input in
- * blocks of the size of the modulus, each one transformed with the modular exponentiation.
- */
 
 #include "rcom/cmp.h"
 #include "rcom/bsafe_kitype.h"
@@ -18,14 +18,16 @@
 #include "rcom/alg.h"
 
 
-/* Converts the modulus and the exponent of the key into ctx (an exponent of 1 is error 17) and
- * allocates the block buffer. Errors go through ALG_ErrorCode. */
 static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 			 unsigned int *produced, int outmax,
 			 const unsigned char *in, void *surrender);
 
-/* Sets the RSA working record up from a key: turns the modulus and the exponent into big numbers and takes memory
-   for one block. An exponent of 1 is refused. Out: 0, or an error.
+/* Sets up an RSA working record from a key: turns its modulus and exponent (stored as bytes, highest first) into big
+   numbers, and takes memory for one block of the modulus's size in bytes. An exponent of 1 is refused (it would leave
+   the data as it was). Out: 0, or an error number (out of memory, or exponent of 1).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
@@ -66,9 +68,12 @@ int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 }
 
 
-/* Feeds data to RSA in blocks the size of the key: a piece that does not fill a block is only held; otherwise the
-   held block is completed and put through the power sum, then whole blocks, and the rest is held. Out: 0, or an
-   error.
+/* Feeds data to RSA in blocks the size of the key: a piece that does not fill a block is only held; otherwise the held
+   block is finished with the first new bytes and put through the power sum, then each whole block of the rest, and the
+   bytes left over are held. Out: 0, or an error number (no room for output, say).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
@@ -81,12 +86,14 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 
 	*outlen = 0;
 
+	/* Not enough for a block yet: hold it. */
 	if (ctx->bufSize > ctx->used + inlen) {
 		T_memcpy((unsigned char *)ctx->buf + ctx->used, in, inlen);
 		ctx->used = ctx->used + inlen;
 		return 0;
 	}
 
+	/* Finish the held block and put it through. */
 	if (ctx->used != 0) {
 		avail = ctx->bufSize - ctx->used;
 		T_memcpy((unsigned char *)ctx->buf + ctx->used, in, avail);
@@ -101,6 +108,7 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 		*outlen = *outlen + produced;
 	}
 
+	/* Each whole block of the new data, then hold what is left. */
 	while (inlen >= ctx->bufSize) {
 		r = alg_rsa_block(ctx, out, &produced, outmax, in, surrender);
 		if (r != 0)
@@ -121,7 +129,10 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 	return 0;
 }
 
-/* Finishes RSA. Data left over that never filled a block is an error. Out: 0, or 6.
+/* Finishes RSA. Data left over that never filled a block is an error. Out: 0, or 6 (input too short).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int ALG_RSAFinal(ALG_RSAContext *ctx)
@@ -132,8 +143,12 @@ int ALG_RSAFinal(ALG_RSAContext *ctx)
 	return 0;
 }
 
-/* Puts one block through RSA: the bytes become a big number, it is raised to the key's exponent with the remainder
-   taken by the key's modulus, and the answer is written back as bytes the size of the modulus. Out: 0, or an error.
+/* Puts one block through RSA: the block's bytes become a big number, the power sum raises it to the key's exponent with
+   the remainder taken by the key's modulus, and the answer is written back as bytes, as many as the modulus has. Out:
+   0, or an error number (10 when the output room is smaller than a block).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
@@ -171,7 +186,11 @@ static int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 	return ALG_ErrorCode(status);
 }
 
-/* Cleans an RSA working record up: wipes and frees its modulus, exponent and block memory.
+/* Cleans an RSA working record up: frees its modulus and exponent big numbers, and wipes its block memory to zeros
+   before giving it back.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void ALG_RSAContextDestroy(ALG_RSAContext *ctx)

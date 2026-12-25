@@ -35,7 +35,8 @@ int sceDeci2GrpClose(int socket) {
 }
 
 /* Asks the developer's debugging cable for leave to send on a channel; the form used from inside an interruption
-   handler (code the processor runs when hardware signals it). In: the channel and who the data is for. Out: the request's result.
+   handler (code the processor runs when hardware signals it). No code in the game calls it; it comes with the
+   library. In: the channel and who the data is for. Out: the request's result.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: File 2 only.
    Versions: Japanese. */

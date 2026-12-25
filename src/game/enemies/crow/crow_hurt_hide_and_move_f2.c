@@ -3,7 +3,8 @@
    step 3), and move by its motion.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -35,8 +36,10 @@
 void Crow_SetMotion(DrawObjFull *o, s32 motion, f32 start);
 void Crow_StartActionF2(DrawObjFull *o, s32 act, s32 step);
 
-/* Action 3, steps 1 and 2: plays motions 0x18, 0x14 and 22 one after another, then takes to the air (action 1,
-   step 8) with motion 7 from frame 20.
+/* Action 3, steps 1 and 2: after a harder hit the crow plays three reactions one after another (motions 0x18, 0x14
+   and 0x16), then takes to the air after its target (action 1, step 8) with its flying motion (7) from frame 20.
+   Runs once a frame while File 2's crow is in this hurt step (from its table of hurt steps); you see it flinch three
+   times, then fly off.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -68,8 +71,11 @@ void Crow_HurtAndTakeOffStepF2(DrawObjFull *o) {
     }
 }
 
-/* A fall: plays motions 0x11, 0x14 and 0x17 in turn, then goes to action 4, step 1 when its set's respawn byte is 1
-   (it comes back) and step 0 otherwise (Enemy_ThreePartMotion's code, with the crow's own motion and action calls).
+/* Hurt step 6 of File 2's crow: it falls dead. It plays motions 0x11, 0x14 and 0x17 in turn (its fall and landing),
+   then lies down (action 4): step 1 when its set is one that fades out and later comes back (the set's "respawn"
+   value is 1), else step 0. It is Enemy_ThreePartMotion's code with the crow's own motion and action calls.
+   Runs once a frame while the crow is in that hurt step (from File 2's table of hurt steps); you see it drop and lie
+   still.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B8B20(Thing *t) {
@@ -102,7 +108,10 @@ void func_005B8B20(Thing *t) {
     }
 }
 
-/* Action 5, step 3: hides the crow, takes it out of play and marks its set.
+/* Action 5, step 3: hides the crow and takes it out of play: it is not drawn, cannot be hit, is not put on the floor,
+   and players' aim and partners skip it. It also notes hidden step 3 (the step it waits in, plus one) in itself and in
+   its enemy set.
+   Runs once a frame after File 2's crow has climbed away (Crow_ClimbAwayStepF2 ends here); the crow is gone.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,16 +125,20 @@ void Crow_HideStepF2(Thing *t) {
     D_0071A05A[t->set * 96] = 3;
 }
 
-/* Action 10: runs its step from jtbl_249820 (func_005B96C0).
+/* Action 10 of File 2's crow, a delayed appearance: runs the step it is in from its list of steps. The list holds one
+   step, func_005B96C0: the crow appears flying and after a while takes to the air. What starts action 10 is not known
+   yet (Crow_StartActionF2 sends message 32 for it).
+   Runs once a frame while the crow is in action 10.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B96A0(Thing *t) {
     jtbl_249820[t->act[1]](t);
 }
 
-/* Action 10, step 0: keeps the crow off the floor, unhittable and out of others' notice; shows it at full colour
-   flying (motion 7 from frame 20) for ten frames per unit of its parameter 8, then takes to the air (action 1,
-   step 8).
+/* Action 10, step 0: keeps the crow off the floor, unhittable and out of others' notice; shows it at full colour,
+   flying (motion 7 from frame 20), for a time the room sets (its ninth set-up number times 10 frames, a third of a
+   second each at the normal 30 frames a second), then takes to the air after its target (action 1, step 8).
+   Runs once a frame while the crow is in that step; you see it appear flying, then come for you.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B96C0(Thing *t) {
@@ -152,6 +165,7 @@ void func_005B96C0(Thing *t) {
 }
 
 /* Moves the crow by what its motion moves it this frame, turned by its heading and scaled by its size and speed.
+   Runs once a frame while File 2's crow climbs away (Crow_ClimbAwayStepF2); you see it fly forward as its wings beat.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -20,13 +20,14 @@
 #include "enums/actor_type.h"
 
 
-/* Makes an enemy that is already after someone take the character it is with (its partner) as its target, when it
-   notices them within its sight range.
-   Runs from enemy steps; you see the enemy turn on that character.
-   In: t, the enemy; flag, passed to Enemy_Notices. Out: 1 when it took them, else 0 (another machine runs it, it holds
-   no target yet (enemy flag 0x20), a script moves it, or it does not notice them).
-   It forgets its other targets, its interest in them is full (0x1FFF), and it holds on for 1 of 8 numbers of seconds
-   (D_0023AFC8) and 5 seconds more on a second timer.
+/* Makes an enemy that is already holding on to a target turn on whoever last did something to it (its "partner"; when
+   it has just been hit, the one who hit it), when it notices them within its sight range.
+   Runs when a zombie is hurt or gets up again (Zombie_TurnAndRecoil, Zombie_ChooseAfterGetUp, Enemy45_Hurt); you see
+   it turn on that character.
+   In: t, the enemy; flag, passed to Enemy_Notices. Out: 1 when it took them, else 0 (another machine runs it, it is
+   not holding on to a target yet, a script moves it, or it does not notice them).
+   It forgets its other targets, its interest in them is set to the highest value (8191), and it holds on for one of 8
+   numbers of seconds picked at random from a table, and for 5 seconds on a second timer.
    Name: worked out from what it does.
 
    Games: Both games.

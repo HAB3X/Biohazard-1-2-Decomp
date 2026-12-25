@@ -9,7 +9,8 @@
    How to read it. Everything about one moth is in its record, "t". t->posture says where it is: 0 on a wall, 1 in the
    air. What it is doing is three numbers: t->act[0] its action, t->act[1] the step of that action, and t->act[2] how
    far through the step it is ("piece" in the comments). The game calls Moth_Update once a frame (a frame is one picture
-   on the screen, 30 or 60 a second); it calls the action's function, which calls the step's.
+   on the screen, 30 a second in play); it calls the action's function, which calls the step's. A count written
+   N / gFrameStep is in 60ths of a second (gFrameStep is 2 in play).
 
    The actions and steps, and the function for each:
       action 0  Moth_Init     placing the moth when the room loads
@@ -77,6 +78,7 @@ void Moth_EmitEffectAndShot(Thing *t);
    The order: remember last frame, clear this frame's flags, answer a hit, run the action, move, stay out of walls, let
    off its effect, queue the moth for the frame's later work, and (online) tell the others.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_Update(Enemy *t) {
@@ -94,8 +96,8 @@ void Moth_Update(Enemy *t) {
     t->tellOthers = 0;
     Enemy_UpdateTargetRelation((DrawObjFull *)t, t->target); /* how far away its target is and in which direction */
     Enemy_DecayKnockDown(t); /* the count of hits towards a knock-down runs down a little */
-    /* A shot or blow landed on it this frame (unk13F is not 0). If answering it started a new step, set that step's
-       timers and tell the others. */
+    /* A shot or blow landed on it this frame (unk13F, its hit-waiting byte, is not 0). If answering it started a new
+       step, set that step's timers and tell the others. */
     if (t->unk13F != 0 && Moth_TakeHit(t) != 0) {
         Moth_StartTimers(t);
         Enemy_SendChangedMessage(t, 2);
@@ -135,6 +137,7 @@ void Moth_Update(Enemy *t) {
    When the game runs it: once, on the moth's first frame.
    In: t, the moth. Out: nothing; the moth is set up and its action is 1 (moving about) or 4 (gone).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_Init(Enemy *t) {
@@ -144,6 +147,7 @@ void Moth_Init(Enemy *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx); /* build its turn from its three angles */
     t->visible = 1; /* it is drawn */
     t->moveScale = 1.0f; /* its motion moves it at normal size */
+    /* Bytes of its record not named yet (unkC80, unkC89, unkC8A, unk551) start at fixed values. */
     t->unkC80 = 0;
     t->motion = -1; /* no motion yet */
     t->unkC89 = 0;
@@ -206,11 +210,13 @@ void Moth_Init(Enemy *t) {
     t->tellOthers = 1; /* (online) tell the others it has been set up */
 }
 
-/* Action 1, moving about: updates how interested the moth is in each player (how near they are and whether it can see
-   them), then runs the step it is in.
+/* Action 1, moving about: updates how interested the moth is in each player (its sight range and view, the near range
+   in unkBD0 where it senses players outside its view, and bone 0x16 to look from), then runs the step it is in, from
+   D_006D8B80 (its list of moving steps; the list is at the top of this file).
 
-   When the game runs it: once a frame while the moth is in action 1.
+   When the game runs it: once a frame while the moth is in action 1; you see it rest, take off and fly about.
    In: t, the moth. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -233,6 +239,7 @@ void Moth_Move(Enemy *t) {
         1  rest; when the motion comes round and the wait is over, change action
         2  someone was seen: count down, look again, then drop off or go back to resting
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_Idle(Enemy *t) {
@@ -261,8 +268,8 @@ void Moth_Idle(Enemy *t) {
         }
         break;
     case 2:
-        /* Piece 2: count the second timer down. When it is over, look for a target (interest of 250 or more): with one,
-           leave idling; with none, back to piece 1. */
+        /* Piece 2: count the second timer (timer0, set by piece 1 when it saw someone) down. When it is over, look for
+           a target (interest of 250 or more): with one, leave idling; with none, back to piece 1. */
         if (--*(s16 *)t->unkC < 0) {
             if (Enemy_PickTarget(t, 250) != 0) {
                 Moth_FinishIdle(t);
@@ -281,6 +288,7 @@ void Moth_Idle(Enemy *t) {
    When the game runs it: once a frame while the moth is in action 1, step 1.
    In: t, the moth. Out: nothing; at the end it is in the air (posture 1), flying (step 2).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_LeaveWall(Enemy *t) {
@@ -296,9 +304,8 @@ void Moth_LeaveWall(Enemy *t) {
            so it faces away from the wall; it is now in the air; start the flying motion (5) with no blend (straight
            into the new pose); go to step 2. */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: written as "a =
-               a + 0x8000". Written with "+=" the compiler builds an add of -0x8000, which is not what the original
-               has. */
+            /* Half a turn (0x8000; 0x10000 is a full turn). Code note: written as "a = a + 0x8000" so it rebuilds
+               exactly. */
             t->rot[1] = t->rot[1] + 0x8000;
             t->posture = 1;
             Moth_KeepMotion(t, 5);
@@ -323,6 +330,7 @@ void Moth_LeaveWall(Enemy *t) {
         1  fly: choose up or down, choose a turn, move, look for a wall to land on
         2  landing on the wall (below)
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_FlyAndPerch(Thing *t) {
@@ -369,8 +377,8 @@ void Moth_FlyAndPerch(Thing *t) {
             t->timer3 = (random_number(1) & 7) + 4;
             moth->flyFlags |= bit;
         }
-        /* Rising: 8 units up a frame, and its motion carries it a little faster each frame (by 0.4, up to 3.2 times).
-           Sinking: 8 units down, and the speed-up wears off again, down to 1. */
+        /* Rising: 8 game units up a frame, and its motion carries it a little faster each frame (by 0.4, D_00239D14, up
+           to 3.2 times, D_00239E50). Sinking: 8 units down, and the speed-up wears off again, down to 1. */
         if (((u8)(moth->flyFlags & 0xC)) & 4) {
             t->pos[1] += 8.0f;
             scale = t->moveScale + D_00239D14;
@@ -386,7 +394,8 @@ void Moth_FlyAndPerch(Thing *t) {
                 t->moveScale = 1.0f;
             }
         }
-        /* When the turn timer runs out (every 2 frames), choose a turn from the table D_23A960 at random. */
+        /* When the turn timer runs out (every 2 frames), choose a turn at random from its table of eight turns
+           (D_23A960). */
         if (--t->timer2 <= 0) {
             moth->flyFlags &= ~3;
             choice = D_23A960[random_number(1) & 7];
@@ -485,6 +494,7 @@ void Moth_FlyAndPerch(Thing *t) {
         4  dive: forward and down, nose tipping down, until at the pit's depth
         5  climb: forward and up, nose levelling, until back near the rim; then fly on
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_SwoopAcrossPit(Thing *t) {
@@ -676,6 +686,7 @@ void Moth_SwoopAcrossPit(Thing *t) {
    heading, action and timers to end with (the "slide" fields).
    Out: nothing; after 20 frames the moth is exactly as the other machine has it.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_GlideToSentPose(Enemy *t) {
@@ -742,6 +753,7 @@ void Moth_Attack(Enemy *t) {
         1  turn towards the target; when the wait is over, aim and launch
         2  fly along the aimed line until the time is up
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_DiveAttack(Thing *t) {
@@ -774,6 +786,9 @@ void Moth_DiveAttack(Thing *t) {
            units a frame along that way, and the flight lasts as many frames as that takes, plus 4. */
         if (--t->timer1 < 0) {
             t->act[2]++;
+            /* The way to the target's upper body (bone 11 of its model): func_340410 takes one point from another,
+               func_341860 is a square root, func_3405D0 scales a direction, func_346CD0 gives the angles to a point
+               (main-program helpers with no names yet). */
             func_340410(&dir.x, ((Mat44 **)target->model->blockTable)[11]->m[3], t->pos);
             dist = func_341860(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
             func_3405D0(t->accel, &dir.x, 40.0f / dist);
@@ -822,15 +837,19 @@ void Moth_DiveAttack(Thing *t) {
 }
 
 
-/* Action 3, hurt: marks the moth's record and runs the step for the kind of hit.
+/* Action 3, hurt: marks the moth's enemy set as hurt this frame and runs the step for the kind of hit, from
+   jtbl_006D8C20 (its list of hurt steps; the list is at the top of this file).
+   The mark is bit 0x10 of the set's dead byte: the game clears it before every enemy's update, and the computer
+   partners' fighting plans read it to see the enemy reeling.
 
-   When the game runs it: once a frame while the moth is in action 3.
+   When the game runs it: once a frame while the moth is in action 3; you see it flinch, fall or die.
    In: t, the moth. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_Hurt(Enemy *t) {
-    /* bit 0x10 in its record in the room's list of enemies: on while it is being hurt */
+    /* bit 0x10 of its enemy set's dead byte: on while it is being hurt (cleared every frame) */
     gEnemySets[t->set].dead |= 0x10;
     /* The step's function, the one for the step it is in (act[1]), from its list of steps. */
     jtbl_006D8C20[t->act[1]](t);
@@ -848,6 +867,7 @@ void Moth_Hurt(Enemy *t) {
         1  play it; then die (step 6) if it has no health, or start dropping off
         2  play the drop; then turn round and fly
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_HurtOnWall(Enemy *t) {
@@ -905,9 +925,10 @@ void Moth_HurtOnWall(Enemy *t) {
    The pieces, by the number in t->act[2]:
         0  start the "knocked" motion (0xA)
         1  play it, then start the sliding motion (0xC)
-        2  slide down, 4 units a frame; then die (step 6) or start dropping off
+        2  slide down, 4 game units a frame; then die (step 6) or start dropping off
         3  play the drop; then turn round and fly
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_KnockedOffWall(Enemy *t) {
@@ -955,9 +976,13 @@ void Moth_KnockedOffWall(Enemy *t) {
 }
 
 /* Action 3, step 2: the hardest hit while on the wall. The same as Moth_KnockedOffWall above with its own first motion
-   (0xB) and a slide twice as fast (8 units a frame).
+   (0xB) and a slide twice as fast (8 game units a frame).
 
+   What the player sees: the moth is knocked hard off the wall, slides down fast, then drops off and flies; or dies.
+   When the game runs it: once a frame while the moth is in action 3, step 2 (Moth_ChooseHurtStep picks it for the
+   hardest hit, hitStrength 2).
    In: t, the moth. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1040,7 +1065,11 @@ void Moth_HurtInAir(Enemy *t) {
 /* Action 3, step 4: a harder hit while flying. The game has a separate function for it that does exactly what
    Moth_HurtInAir above does.
 
+   What the player sees: the moth reels in the air and flies on.
+   When the game runs it: once a frame while the moth is in action 3, step 4 (Moth_ChooseHurtStep picks it for a harder
+   hit, hitStrength 1, in the air).
    In: t, the moth. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1067,7 +1096,11 @@ void Moth_HurtInAir2(Enemy *t) {
 
 /* Action 3, step 5: the hardest hit while flying. A third copy of Moth_HurtInAir.
 
+   What the player sees: the moth reels in the air and flies on.
+   When the game runs it: once a frame while the moth is in action 3, step 5 (Moth_ChooseHurtStep picks it for the
+   hardest hit, hitStrength 2, in the air).
    In: t, the moth. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1108,6 +1141,7 @@ void Moth_HurtInAir3(Enemy *t) {
         4  fall slowly while the motion plays to frame 60
         5  fall faster until it reaches the ground (below)
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_DieInAir(Thing *t) {
@@ -1126,7 +1160,8 @@ void Moth_DieInAir(Thing *t) {
     t->enemyFlags |= 0x201;
     switch (t->act[2]) {
     case 0:
-        /* Piece 0: three rounds of the flying motion to go; its motion carries it at the size D_00239D80 gives. */
+        /* Piece 0: three rounds of the flying motion to go; its motion carries it at 0.7 of its normal reach
+           (D_00239D80). */
         t->act[2]++;
         t->timer1 = 3;
         t->timer2 = 0;
@@ -1135,8 +1170,8 @@ void Moth_DieInAir(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        /* Piece 1. A wall within 300 units ahead: work out the point 300 units out from the wall and start turning
-           towards it, 0x200 a frame (about 3 degrees), for 4 frames. */
+        /* Piece 1. A wall within 300 game units ahead: work out the point 300 units out from the wall and start turning
+           towards it, 0x200 a 60th of a second (about 3 degrees), for 4 60ths: 2 frames in play. */
         if (Moth_ProbeWall(t, wallNormal, wallHit, 0, 300.0f) != 0) {
             func_3405D0(away, wallNormal, 300.0f);
             Vec3_Add(away, away, wallHit);
@@ -1265,9 +1300,9 @@ void Moth_DieInAir(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 3:
-        /* Piece 3: start the fall. A first speed of 3 a frame upwards, changed each frame by the pull in D_00239D54.
-           Note the height it will land at: the floor under it, or -3200 in the pit room. Start the dying motion (0x1E).
-           */
+        /* Piece 3: start the fall. A first speed of 3 a frame upwards, changed each frame by the pull in D_00239D54
+           (-0.3). Note the height it will land at: the floor under it, or -3200 in the pit room. Start the dying motion
+           (0x1E). */
         t->act[2]++;
         moth->fallVel[0] = 0.0f;
         moth->fallVel[1] = 3.0f;
@@ -1290,7 +1325,7 @@ void Moth_DieInAir(Thing *t) {
         break;
     case 4:
         /* Piece 4: move by the speed and add the pull, while the motion plays. At frame 60 of the motion: next piece,
-           with the stronger pull in D_00239E54. */
+           with the stronger pull in D_00239E54 (-0.9). */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         Vec3_Add(t->pos, t->pos, moth->fallVel);
         Vec3_Add(moth->fallVel, moth->fallVel, t->accel);
@@ -1328,9 +1363,10 @@ void Moth_DieInAir(Thing *t) {
    The pieces, by the number in t->act[2]:
         0  start the "knocked" motion (0xA)
         1  play it, then start the sliding motion (0xC)
-        2  slide down, 4 units a frame; then start dropping off
+        2  slide down, 4 game units a frame; then start dropping off
         3  play the drop; then turn round, in the air, and go to step 6 (dying in the air)
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_DieOnWall(Enemy *t) {
@@ -1391,12 +1427,13 @@ void Moth_Gone(Enemy *t) {
    When the game runs it: once a frame for as long as the moth stays dead.
    In: t, the moth. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_Hide(Enemy *t) {
     t->visible = 0; /* not drawn */
-    /* All five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its
-       animation does, flag 0x10): among them, walls do not stop it and nothing can hit it. */
+    /* All five move flags (0x1F): walls do not stop it and nothing can hit it, among others. It is not put on the
+       floor either (noFloor, below). */
     t->moveFlags = 0x1F;
     t->noHitTimer = NO_HIT_FOREVER;
     t->noFloor = 1; /* it is not put on the floor */
@@ -1448,13 +1485,15 @@ void Moth_FinishIdle(void *t) {
 
    How it chooses:
       no target, or not interested enough in it (under 250):  fly on; one time in four, swoop across the pit
-      a target, and the game's "how should I respond" test answers...
+      a target, and the game's shared reaction test
+      (select_interaction_response_code_from_actor_policy_and_contact_candidate) answers...
         1 or 2:  fly on; one time in four, swoop across the pit
         3:       dive at the target, but only when the moth is down to a fifth of its health or less
         4:       dive at the target
       In answers 3 and 4 a target that is already down or badly off (the status flags in 0x02000178, or in
       action 5) is left alone: the moth flies on.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_ChooseAction(Enemy *t) {
@@ -1537,16 +1576,16 @@ void Moth_SetAction(Enemy *t, s32 act, s32 step) {
 /* Looks at how far through its step the moth is, and does nothing with the answer. Left over in the original game; it
    changes nothing the player can see.
 
+   When the game runs it: at the end of Moth_StartTimers, every time the moth starts a step.
    In: t, the moth. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
 static void Moth_CheckStepDoesNothing(Enemy *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the look is
-               written as a "switch" with one case that only returns. Written any other way, the compiler does not
-               build the original code. */
+            /* Code note: an empty test of the piece, kept so it rebuilds exactly; the game plays the same. */
             switch (t->act[2]) {
             case 0:
                 return;
@@ -1560,6 +1599,9 @@ static void Moth_CheckStepDoesNothing(Enemy *t) {
    What the player sees: the moth rests on the wall for a random time, and takes a random time over leaving it.
    When the game runs it: every time the moth starts a step.
    In: t, the moth. Out: nothing; its timers are set.
+   Its rest (action 1, step 0) lasts 1 to 6 rounds of its resting motion (one of eight counts from D_006D8C40: 1, 1, 1,
+   1, 2, 3, 5, 6); leaving the wall (step 1) waits the random time every enemy uses (Enemy_RandomWaitFrames).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1604,6 +1646,7 @@ void Moth_StartTimers(Enemy *t) {
    When the hit kills it, its record in the room's list is marked dead and event flag 0x4F is raised (what the scenario
    does with it is not known yet).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Moth_TakeHit(Thing *t) {
@@ -1664,7 +1707,7 @@ s32 Moth_TakeHit(Thing *t) {
         }
     } else if (t->act[0] == 3) {
         if (t->act[1] == 6 || t->act[1] == 7) {
-            Knockback_StartRandomPair(D_23A958, (Knock *)moth->slots);
+            Knockback_StartRandomPair(D_23A958, (Knock *)moth->slots); /* a shake (D_23A958: its knockback pairs) */
         } else if (res != 0) {
             Moth_ChooseDeathStep(t);
         } else {
@@ -1695,10 +1738,12 @@ s32 Moth_TakeHit(Thing *t) {
 
 /* Picks the "hurt" step for a hit the moth survives.
 
+   When the game runs it: from Moth_TakeHit, when a hit lands that does not kill it.
    In: t, the moth. Its hitStrength (0 light, 1 harder, 2 hardest) and whether it is in the air decide.
    Out: always 0. The moth is put in action 3 at:
       on the wall:  step 0, 1 or 2 (Moth_HurtOnWall, Moth_KnockedOffWall, Moth_KnockedOffWallFast)
       in the air:   step 3, 4 or 5 (the three Moth_HurtInAir functions)
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1755,11 +1800,13 @@ void Moth_ChooseDeathStep(Thing *t) {
 
 /* Starts a motion (an animation) for the moth, unless that motion is playing already.
 
+   When the game runs it: from the moth's steps, whenever it changes what it does.
    In: t, the moth; motion, the motion's number.
    Out: nothing.
 
-   The change is blended over 5 ticks while the moth is moving about (action 1) or gone (action 4); in the other actions
-   it snaps.
+   The change is blended (the old motion fades into the new) over 5 x gFrameStep animation frames, 5 frames in play,
+   while the moth is moving about (action 1) or gone (action 4); in the other actions it snaps.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1800,6 +1847,8 @@ void Moth_KeepMotion(Thing *t, s32 motion) {
       base:  light hit 0xF; harder hit 0x12 if the attacker is at or below the moth, 0x15 if above;
              hardest hit 0x18 at or below, 0x1B above
 
+   When the game runs it: from the Moth_HurtInAir steps, when a hit in the air starts.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Moth_HurtMotion(Thing *t) {
@@ -1893,6 +1942,7 @@ void Moth_SideStep(Thing *t, s32 falling) {
    In: t, the moth; yawOffset, the direction to look in, counted from its heading; reach, how far to look.
    Out: 1 when there is a wall, else 0. With a wall, normalOut gets the way the wall faces and hitOut the point on it.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Moth_ProbeWall(Thing *t, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 reach) {
@@ -1909,7 +1959,8 @@ s32 Moth_ProbeWall(Thing *t, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 rea
     to[2] = reach * func_340100(yaw);
     to[1] = 0;
     Vec3_Add(to, to, t->pos);
-    /* Ask the room's collision for the first surface that line meets. It counts unless its kind has bit 2. */
+    /* Ask the room's collision for the first surface that line meets. It counts unless its surface kind has bit 2 (a
+       kind the moth cannot cling to). */
     if (Grid_ShortenSegment(
             t->pos, to, hit, normal, 0x20FFFF, 0, &kind) != 0 && !(kind & 2)) {
         *(Vec3 *)normalOut = *(Vec3 *)normal;
@@ -1921,15 +1972,17 @@ s32 Moth_ProbeWall(Thing *t, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 rea
 
 
 
-/* Keeps the moth inside the pit room's three extra walls.
+/* Keeps the moth from flying through three extra walls of the pit room: it stays on the room's side of them.
 
    What the player sees: in scenario 0x23 (Below Freezing Point), room 0x18, the moth cannot fly out through three
    particular walls.
    When the game runs it: once a frame, from Moth_Update, after the moth has moved.
-   In: t, the moth. Out: nothing; the moth is put back 20 units inside if this frame's move crossed a wall.
+   In: t, the moth. Out: nothing; the moth is put back 20 game units on the room's side if this frame's move crossed a
+   wall.
 
-   This function is a draft: it does the right thing, but the compiler does not yet build the original bytes from it
-   (the note just above the function says how it differs), so the build uses the original's own code for it.
+   Code note: this copy is a draft: it does the same thing, but it does not yet rebuild the original exactly (the note
+   above the function says how it differs), so the game uses the original's own code.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1995,9 +2048,10 @@ void Moth_StayOutsideWalls(Thing *t) {
    When the game runs it: once a frame, from Moth_Update.
    In: t, the moth. Out: nothing.
 
-   How often: every 60 frames while it rests on the wall, every 15 frames in any other step of moving about and while
-   attacking or hurt. Never while it is being set up or is gone.
+   How often: every 60 frames (2 seconds) while it rests on the wall, every 15 frames (half a second) in any other step
+   of moving about and while attacking or hurt. Never while it is being set up or is gone.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Moth_EmitEffectAndShot(Thing *t) {

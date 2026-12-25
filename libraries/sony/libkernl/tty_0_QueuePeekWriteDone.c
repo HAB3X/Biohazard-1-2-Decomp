@@ -22,6 +22,8 @@ void QueuePeekWriteDone(Queue *queue);
 
 /* Marks one character as added to a ring-shaped waiting line: one more waiting, and the "add at" place moves on, going
    back to the start at the end. In: `queue`, the line.
+   sceTtyHandler calls it when typed debug text arrives.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c QueuePeekWriteDone

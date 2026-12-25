@@ -12,8 +12,9 @@
 #include "saved_settings_block_decls.h"
 
 /* check_option_flags: checks that the 16 option settings in the saved network settings make sense (each must be 0, 1
-   or 2: every option has three choices at most). In: p, the saved settings; the 16 bytes start at byte 0xC7D
-   (3,197) of them. Out: 0 when all are good; -1 when one is not.
+   or 2: every option has three choices at most). It runs after the settings are read from the memory card (File 2's
+   CnfWork_TakeReadSettings and NetFile_Load); a bad answer makes the game treat the file as broken. In: p, the saved
+   settings; the 16 bytes start 3,197 bytes into them. Out: 0 when all are good; -1 when one is not.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -32,8 +33,10 @@ s32 check_option_flags(s8 *p) {
    checks it is undamaged.
 
    The save is scrambled so it cannot be edited by hand: each two-byte piece is mixed with a key that changes from
-   piece to piece. In: block, the save, unscrambled in place. It must start with the mark 0x6756 (the number that
-   says "this is a save of this game"); then come the starting key and the total all the pieces should add up to.
+   piece to piece. Save_UnpackBlock calls it first, as File 1's online mode loads the save; when it fails, the player
+   sees the broken-save message. In: block, the save, unscrambled in place. It must start with the mark 26,454
+   (0x6756, the number that says "this is a save of this game"); then come the starting key and the total all the
+   pieces should add up to.
    The 130,652 two-byte pieces after the 8-byte heading are the rest of the save (about 255 KB). Out: 0 when good; -1
    when the mark is wrong; -2 when the total is wrong (the save is damaged or was changed).
    Name: worked out from what it does.
@@ -72,16 +75,19 @@ s32 Save_Unscramble(u16 *block) {
 
 /* Save_UnpackBlock: takes the saved data loaded from the memory card and puts each part where the game uses it.
 
-   It unscrambles the block, then copies out: the 16 option settings (and applies them), whether automatic saving is
-   on, whether a suspended game is saved (and if so that game and its start-up details; if not, those are wiped), the
+   When the game runs it: once, as File 1's online mode starts and its automatic load (NetAutoLoad) has read the save
+   from the card. It unscrambles the block, then copies out: the 16 option settings (and applies them), whether
+   automatic saving is
+   on, whether a suspended game is saved (and if so that game and how it was started: the scenario, difficulty,
+   players and characters picked; if not, those are wiped), the
    main save, and the game update with its details. Out: 0; -1 when the block is bad.
    Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 Save_UnpackBlock(void) {
-    /* The block was loaded 0x31F000 bytes into the options' work memory. After the 8-byte heading comes the save's
-       own heading, and from byte 0x108 (264) the parts. */
+    /* The block was loaded 3,272,704 bytes (3,196 KB) into the options' work memory. After the 8-byte heading comes
+       the save's own heading, and from byte 264 the parts. */
     u8 *block = (u8 *)(gOptionsWorkMemory[0] + 0x31F000);
     u8 *header = block + 8;
     u8 *data = block + 0x108;
@@ -94,9 +100,9 @@ s32 Save_UnpackBlock(void) {
     apply_saved_options();
     gAutosaveOn[0] = ((s8 *)header)[0x18];
     gHasSuspendedGame[0] = ((s8 *)header)[0x19];
-    /* The main save (0x4234 bytes) from the start of the parts. */
+    /* The main save (16,948 bytes) from the start of the parts. */
     memcpy(gSystemSave, data, 0x4234);
-    /* The suspended game (28 KB at 64 KB in) and its start-up details (at 92 KB), or none. */
+    /* The suspended game (28 KB at 64 KB in) and how it was started (48 bytes at 92 KB), or none. */
     if (gHasSuspendedGame[0] != 0) {
         memcpy(gSuspendedGame, data + 0x10000, 0x7000);
         memcpy(&gBootInfo, data + 0x17000, 0x30);

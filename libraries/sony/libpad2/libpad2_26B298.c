@@ -15,8 +15,9 @@ extern char D_00223220[];
 
 /* Opens a connection to the controller in one port. The game does this once per port; after that it reads the buttons
    through the connection.
-   In: `p`, which port and kind of controller (0 for the usual ones); `buf`, memory for the controller's data, whose
-   place in memory must be a whole multiple of 64 (the hardware copies in blocks of 64 bytes). Out: the connection's number, or a negative number on failure.
+   In: `p`, which port and slot to open, with its options and name (when none is given, all are left at zero); `buf`,
+   memory for the controller's data, whose place in memory must be a whole multiple of 64 bytes (the hardware copies
+   in blocks of 64 bytes). Out: the connection's number, or a negative number on failure.
    Called by PADPortOpen.
    Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
@@ -25,7 +26,7 @@ extern char D_00223220[];
 int scePad2CreateSocket(scePad2SocketParam *p, void *buf) {
     DbcSocketParam s;
     int r;
-    /* Step 1. Refuse memory whose place is not a whole multiple of 64 (any of its low six bits set: 0x3F). */
+    /* Step 1. Refuse memory whose place is not a whole multiple of 64 bytes. */
     if ((int)buf & 0x3F) {
         scePrintf(D_00223220 /* "libpad2: buffer addr is not 64 byte align. %08x\n" */, buf);
         return -1;
@@ -45,8 +46,8 @@ int scePad2CreateSocket(scePad2SocketParam *p, void *buf) {
         s.name.c[0] = 0;
     }
     /* Step 3. Open the connection through the controller-port library (libdbc, which libpad2 sits on) as a
-       controller connection, with option bit 1 switched on as every libdbc caller does. The memory is split in two
-       0x80-byte halves, one for each of the two newest readings. */
+       controller connection, with option 1 switched on as every libdbc caller does. The memory is split in two
+       128-byte halves, one for each of the two newest readings. */
     s.type = DBC_TYPE_PAD;
     s.flag |= 1;
     r = sceDbcCreateSocket(&s, buf, (char*)buf + 0x80);

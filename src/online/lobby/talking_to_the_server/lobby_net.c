@@ -41,7 +41,7 @@ extern void (*gNetHandlers[])(NetMsg m, NetMsg *pm);
 extern LobbyHdr gLobbyRecvHdr;
 
 /* Keeps the function the lobby screens want called for one route (a kind of event the server sends, such as a member
-   leaving). Runs when the lobby starts. Name: from Monster Hunter 2's decomp.
+   leaving). Runs when the lobby starts. Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718470
@@ -50,9 +50,11 @@ void cnLBS_Set_CallBackNoticeEvent(s32 route, void (*handler)(NetMsg, NetMsg *))
     gNetHandlers[route] = handler;
 }
 
-/* _cnetEvent_JumpCallBack: cnet stands for lobby client.
-   Calls the function kept for this route, if there is one, with kind 1 and the route. Runs when the server sends an
-   event. Name: from Monster Hunter 2's decomp.
+/* Raises event route for the lobby screens: calls the function the login set to hear that number
+   (cnLBS_Set_CallBackNoticeEvent keeps them), if there is one, passing it the number and the kind 1 (a piece of news).
+   A number with no listener does nothing. Runs when news from the server has been read (event 1 the game starts, 5 a
+   chat line, 0xC a data message, and so on).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718490
@@ -67,7 +69,7 @@ void _cnetEvent_JumpCallBack(s32 route, s32 unused) {
     }
 }
 
-/* Frees every request slot. Runs when the lobby client starts. Name: from Monster Hunter 2's decomp.
+/* Frees every request slot. Runs when the lobby client starts. Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718570
@@ -76,8 +78,11 @@ void cnLBS_Init_LobbyBgProcess(void) {
     memset(gLobbyNet.req, 0, sizeof(gLobbyNet.req));
 }
 
-/* Books a free request slot for a request about to be sent, with the functions to call on its answer. Runs for every
-   request the lobby sends. Out: the slot, or -1 when none is free. Name: from Monster Hunter 2's decomp.
+/* Books one of the 128 waiting-request places for a request about to be sent: sets its state (1 waits for the answer, 2
+   also runs onTick each frame while it waits), clears a byte of it (unk19, not known yet), and keeps its two functions:
+   onTick, run each frame (30 a second) while it waits in state 2, and onReply, run with the server's answer. Gives back
+   the place's number, or -1 when all 128 are in use. Runs for every request the lobby sends.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007185B0
@@ -97,7 +102,7 @@ s32 __cnetSub_Set_BgProcess(u8 state, void (*onTick)(s32), void (*onReply)(NetMs
     return -1;
 }
 
-/* Counts the free request slots. Name: from Monster Hunter 2's decomp.
+/* Counts the free request slots. Name: from Monster Hunter 1's symbols.
    Called before the lobby asks the server for something (a download, the plaza or lobby list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -116,7 +121,7 @@ s32 __cnetSub_Get_RestBgWork(void) {
 }
 
 /* Logs out of the lobby server (message 0x6002). Runs when the player leaves the lobby. Out: the message's sequence
-   number (its place in the order of messages sent). Name: from Monster Hunter 2's decomp.
+   number (its place in the order of messages sent). Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718C00
@@ -131,8 +136,8 @@ s32 __cnet_SendSet_Logout(void) {
 }
 
 /* __cnet_SendSet_ShutDown: __cnet_ stands for lobby client.
-   Asks the server to close the connection (message 0x6006). Out: the message's sequence number. Name: from Monster
-   Hunter 2's decomp.
+   Asks the server to close the connection (message 0x6006). Out: the message's sequence number.
+   Name: from Monster Hunter 1's symbols.
    Runs when the player logs out of the lobby.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -148,7 +153,7 @@ s32 __cnet_SendSet_ShutDown(void) {
 }
 
 /* Answers the server's check that the connection still holds (message 0x6001), and notes that it did. Runs when that
-   message comes in. Name: from Monster Hunter 2's decomp.
+   message comes in. Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718E00
@@ -159,8 +164,9 @@ void _cnet_RecvFromLbs_RequestLineCheck(void) {
 }
 
 /* __cnet_SendSet_LineCheck: __cnet_ stands for lobby client.
-   Sends the answer to the server's line check (0x6001, with no payload). Name: from Monster Hunter 2's decomp.
-   Runs when the server checks that the line is still up.
+   Sends the answer to the server's line check (command 0x6001; the message carries no data after its header). Runs when
+   the server checks that the line is still up (_cnet_RecvFromLbs_RequestLineCheck).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718E30
@@ -171,8 +177,8 @@ void __cnet_SendSet_LineCheck(void) {
     LobbyPkt_Send(&gLobbyPkt);
 }
 
-/* Passes the server's notice that a member left the annex (message 0x6214) to the lobby screens as event 5. Name: from
-   Monster Hunter 2's decomp.
+/* Passes the server's notice that a member left the annex (message 0x6214) to the lobby screens: kind 5 of
+   _sub_InOutRoomMember, raised as event 0x25 (RoomMember_Leave hears it). Name: from Monster Hunter 1's symbols.
    Runs when that message arrives from the server.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -182,8 +188,10 @@ void _cnet_RecvFromLbs_NoticeAnnexLeaver(void) {
     _sub_InOutRoomMember(5);
 }
 
-/* Reads one byte of a received message into *out. Out: where the next field starts. Name: from Monster Hunter 2's
-   decomp; the symbol lists call it GetRecvData8.
+/* Reads one byte of a received message (at src) into dst. Gives back where the next value starts. Called by nearly
+   every reader of a message from the server, under its symbol name GetRecvData8 (this file's name is a second name for
+   it).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it GetRecvData8.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718F10
@@ -193,8 +201,10 @@ u8 *LobbyMsg_GetU8(void *dst, u8 *src) {
     return src + 1;
 }
 
-/* Reads a 2-byte number (high byte first) of a received message. Out: where the next field starts. Name: from Monster
-   Hunter 2's decomp; the symbol lists call it GetRecvData16.
+/* Reads a 2-byte number of a received message (at src; high byte first) into dst. Gives back where the next value
+   starts. Called by nearly every reader of a message from the server, under its symbol name GetRecvData16 (this file's
+   name is a second name for it).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it GetRecvData16.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718F20
@@ -205,8 +215,10 @@ u8 *LobbyMsg_GetU16(void *dst, u8 *src) {
     return src + 2;
 }
 
-/* Reads a 4-byte number (high byte first) of a received message. Out: where the next field starts. Name: from Monster
-   Hunter 2's decomp; the symbol lists call it GetRecvData32.
+/* Reads a 4-byte number of a received message (at src; high byte first) into dst. Gives back where the next value
+   starts. Called by nearly every reader of a message from the server, under its symbol name GetRecvData32 (this file's
+   name is a second name for it): sizes, versions, records and the like.
+   Name: from Monster Hunter 2's decomp; the symbol lists call it GetRecvData32.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00718F40
@@ -220,7 +232,7 @@ u8 *LobbyMsg_GetU32(void *dst, u8 *src) {
 }
 
 /* Reads a text of a received message (a 2-byte length, then the letters) and ends it with a 0. Out: where the next
-   field starts. Name: from Monster Hunter 2's decomp.
+   field starts. Name: from Monster Hunter 1's symbols.
    Called while a message from the server is read.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -235,8 +247,8 @@ u8 *GetRecvDataString(void *dst, u8 *src) {
     return src + (n + 2);
 }
 
-/* Copies n bytes of a received message as they are. Out: where the next field starts. Name: from Monster Hunter 2's
-   decomp.
+/* Copies n bytes of a received message as they are. Out: where the next field starts.
+   Name: from Monster Hunter 1's symbols.
    Called while a patch from the server is read.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -247,9 +259,10 @@ u8 *GetRecvDataOption(void *dst, u8 *src, u16 n) {
     return src + n;
 }
 
-/* Reads a 2-byte length and that many bytes, keeping at most max of them. Out: where the next field starts. Name: from
-   Monster Hunter 2's decomp.
-   Called while a message from the server is read.
+/* Reads a 2-byte length and then that many bytes of a received message, keeping at most max of them in dst; any bytes
+   past max are skipped, not kept. Gives back where the next value starts. Called while a message from the server is
+   read (names, ids, texts and member lists).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00719020
@@ -269,8 +282,10 @@ u8 *GetRecvDataOption3(void *dst, u16 max, u8 *src) {
     return src + (n + 2);
 }
 
-/* Reads the first field of the message received, a 2-byte number. Name: from Monster Hunter 2's decomp; the symbol
-   lists call it __cnet_Recv_Word.
+/* Reads the first value of the message just received, a 2-byte number, into dst. Gives back where the next value
+   starts. Called under its symbol name __cnet_Recv_Word (this file's name is a second name for it): the annex's player
+   count and the patch line check.
+   Name: from Monster Hunter 2's decomp; the symbol lists call it __cnet_Recv_Word.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007190E0
@@ -278,7 +293,7 @@ u8 *LobbyMsg_RecvU16(void *dst) {
     return LobbyMsg_GetU16(dst, gLobbyRecvData);
 }
 
-/* Reads the message received as two bytes and a text. Name: from Monster Hunter 2's decomp.
+/* Reads the message received as two bytes and a text. Name: from Monster Hunter 1's symbols.
    Called when the server's list of rule names arrives.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -288,8 +303,12 @@ u8 *__cnet_Recv_ByteByteString(void *first, void *second, void *third) {
 }
 
 /* LobbyPkt_Begin: Pkt stands for packet.
-   Starts a reply message with its command code, and with the sequence number of the message it answers. Runs for every
-   answer to a server request. Name: from Monster Hunter 2's decomp; the symbol lists call it Mcs_SetSendCommand.
+   Starts an answer to a message from the server in pkt, the message being built: clears its data, writes its command
+   code, its fixed header bytes (the message mark LOBBY_MAGIC_RAW, then three bytes of 255) and a result of 0, and
+   copies the order number of the server's message it answers, so the server can match them. Called under its symbol
+   name Mcs_SetSendCommand, when the game answers the server's challenge as it connects
+   (LobbyConnect_StepAnswerChallenge).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it Mcs_SetSendCommand.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007193A0
@@ -303,6 +322,7 @@ void LobbyPkt_Begin(LobbyPkt *pkt, u16 rawCode) {
     pkt->cmd[1] = code;
     pkt->len = 0;
     pkt->pos = 0;
+    /* The fixed header bytes: the message's mark, three bytes of 255, and no flags and no error. */
     pkt->magic = LOBBY_MAGIC_RAW;
     pkt->ff[0] = 255;
     pkt->ff[1] = 255;
@@ -324,8 +344,9 @@ void LobbyPkt_SetError(LobbyPkt *pkt, u8 err) {
 }
 
 /* LobbyPkt_End: Pkt stands for packet.
-   Ends a message: writes the payload's size into its header. Name: from Monster Hunter 2's decomp; the symbol lists
-   call it SetSendCommandLen.
+   Ends a message in pkt: writes the size of its data (the bytes after the header) into the header. Called under its
+   symbol name SetSendCommandLen, before every message is sent.
+   Name: from Monster Hunter 2's decomp; the symbol lists call it SetSendCommandLen.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00719450
@@ -335,11 +356,11 @@ void LobbyPkt_End(LobbyPkt *pkt) {
     pkt->size[1] = pkt->pos;
 }
 
-/* Adds one byte to a message's payload. Name: from Monster Hunter 2's decomp; the symbol lists call it SetSendData8.
-
-   match: data[pos] is written as an offset from the packet's start, so that the two are added in the original's order
-   File 1 JP/US +
-
+/* Adds one byte to the data of the message being built (pkt). Called under its symbol name SetSendData8, for every
+   single byte a message carries.
+   Name: from Monster Hunter 2's decomp; the symbol lists call it SetSendData8.
+   Code note: the byte's place is written as 16 bytes on from the start of the message's work (its two counts and the
+   12-byte header come first) plus the place in the data, so the two are added in the original's order.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00719470
@@ -350,8 +371,9 @@ void LobbyPkt_PutU8(LobbyPkt *pkt, u8 value) {
     pkt->pos++;
 }
 
-/* Adds a 2-byte number (high byte first) to a message's payload. Name: from Monster Hunter 2's decomp; the symbol lists
-   call it SetSendData16.
+/* Adds a 2-byte number (high byte first) to the data of the message being built (pkt). Called under its symbol name
+   SetSendData16, for every 2-byte number a message carries.
+   Name: from Monster Hunter 2's decomp; the symbol lists call it SetSendData16.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007194A0
@@ -366,8 +388,9 @@ void LobbyPkt_PutU16(LobbyPkt *pkt, u16 value) {
     pkt->pos += 2;
 }
 
-/* Adds a 4-byte number (high byte first) to a message's payload. Name: from Monster Hunter 2's decomp; the symbol lists
-   call it SetSendData32.
+/* Adds a 4-byte number (high byte first) to the data of the message being built (pkt). Called under its symbol name
+   SetSendData32, for every 4-byte number a message carries (file places and lengths, record values).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it SetSendData32.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007194E0
@@ -384,8 +407,9 @@ void LobbyPkt_PutU32(LobbyPkt *pkt, u32 value) {
 }
 
 /* LobbyPkt_PutBytes: Pkt stands for packet.
-   Adds n bytes to a message's payload as they are. Name: from Monster Hunter 2's decomp; the symbol lists call it
-   SetSendStringData.
+   Adds n bytes from src, as they are, to the data of the message being built (pkt). Called under its symbol name
+   SetSendStringData: for the login key's code, the scrambled texts and the answer to the server's challenge.
+   Name: from Monster Hunter 2's decomp; the symbol lists call it SetSendStringData.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00719520
@@ -591,8 +615,8 @@ u8 gLobbyCmdFlag[256] = {
 #endif
 
 /* Finds and runs the handler of a message received: the first entry of the command tables with this code and kind that
-   is one the game receives. Runs for every message from the server. Out: 1 when a handler ran, else 0. Name: from
-   Monster Hunter 2's decomp.
+   is one the game receives. Runs for every message from the server. Out: 1 when a handler ran, else 0.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007188F0 (same shape as __cnet_RecvFromLbs)
@@ -628,9 +652,8 @@ s32 Lobby_RequestShutDown(void (*onReply)(NetMsg, NetMsg *)) {
     return -1;
 }
 
-/* Asks to leave the annex (LOBBY_CMD_ANNEX_EXIT, 0x6211); onReply gets the server's answer. Returns the request's
-   slot, -1 if none is free. MH1's cnLBS_Read_CurrentPlace has the same shape but asks something else.
-   Runs when the player leaves the annex.
+/* Asks to leave the annex (command 0x6211); onReply hears the server's answer. Gives back the number of the waiting
+   request, or -1 when all 128 are in use. Runs when the player leaves the annex (func_005B3B30).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

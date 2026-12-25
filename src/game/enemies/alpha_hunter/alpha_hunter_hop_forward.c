@@ -3,8 +3,10 @@
 
 #include "alpha_hunter_hop_forward_decls.h"
 
-/* Action 1, step 6. A hop: plays the take-off, leaves the ground on frame 18 at 20 a frame along its heading and 32
-   up, falls until it lands, plays the landing and chooses what to do next.
+/* Action 1, step 6. A hop: plays the take-off (motion 4), leaves the ground on its frame 18 moving 20 game units a
+   frame along its heading and 32 up, falls (3.2 game units a frame are taken off the rising speed each frame, the
+   word D_00239E3C) until it lands, plays the landing (motion 5) and chooses what to do next. Nothing can hit it from
+   take-off until it lands.
    Runs every frame it is in action 1 (AlphaHunter_RunMoveAction), step 6.
    Name: worked out from what it does.
    Games: Both games.
@@ -34,6 +36,8 @@ void AlphaHunter_HopForward(Thing *t) {
 #ifdef VERSION_F2
         t->noFloor = 1;
 #endif
+        /* In the air: its body turn (a quaternion, four numbers for a turn) comes from the hunters' shared pose,
+           with nothing left over to blend. */
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;

@@ -25,9 +25,11 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Plays one scripted motion of a character (the motion D_00717390 names, blended in over 10 frames, a third of a
-   second) with no shadow, then keeps it playing; others see state 0x25. It is action 1 step 0xD7 (row 215 of the
-   character step table jtbl_006DED10), run every frame while the character is in that step.
+/* File 2: a character plays one set motion a room's scene asks for (the motion D_00717390 names; what it looks like is
+   not known yet), blended in over 10 frames (a third of a second), frozen in place with no shadow, and keeps it
+   playing; other machines see it doing motion kind 0x25. It is step 0xD7 of action 1 (row 215 of the character step
+   table jtbl_006DED10), run every frame while the character is in that step. wait_for_player_action_d7_d8_then_link
+   waits for a player in this step.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -46,6 +48,7 @@ void Char_StepScriptedMotionD7(DrawObjFull *o) {
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
+        /* Clear three bytes from 0x4E4 (their use is not known yet). */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -62,8 +65,8 @@ void Char_StepScriptedMotionD7(DrawObjFull *o) {
     }
 }
 
-/* The same with the motion D_00717398 names. It is action 1 step 0xD8 (row 216 of the character step table
-   jtbl_006DED10), run every frame while the character is in that step.
+/* File 2: as step 0xD7 (Char_StepScriptedMotionD7), but plays the next set motion of the scene (the motion D_00717398
+   names). It is step 0xD8 of action 1 (row 216 of jtbl_006DED10), run every frame while the character is in that step.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -82,6 +85,7 @@ void Char_StepScriptedMotionD8(DrawObjFull *o) {
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
+        /* Clear three bytes from 0x4E4 (their use is not known yet). */
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;

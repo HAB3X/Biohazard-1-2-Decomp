@@ -62,8 +62,10 @@ void release_model_parts_keep_motion(void *m);
 void release_model_and_node_ownership(void *model);
 void Npc_ModelLoadHook(u8 slot, u8 model, u8 a);
 
-/* Frees a character slot's model and its 8 asset keys (from slot * 8 + 0x1000, or + 0x1100 for the second set tex),
-   hides the character and empties its model buffer. CharModel_EnsureSlot and CharModel_ClearSlot call it.
+/* Frees a character slot's model and the 8 pieces the loader filed it under (its "asset keys": numbers that
+   label loaded data, here 8 per slot starting at slot x 8 + tex; tex is 0x1000, or 0x1100 when the slot holds the
+   character's other model, form 1), hides the character and empties the memory that held its model.
+   CharModel_EnsureSlot and CharModel_ClearSlot call it when a character's model must change.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -92,8 +94,9 @@ void CharModel_ReleaseMotionSet(s32 kind) {
     release_char_motion_record(gCharacterMotionSets[kind]);
 }
 
-/* Loads character obj's model into slot slot from single files: its asset keys from slot * 8 + 0x1000, then the
-   texture list and the model for its character and costume.
+/* Loads character obj's model into slot slot from single files: it files the loaded pieces under the slot's numbers
+   (from slot x 8 + 0x1000; see CharModel_ReleaseSlotAssets), then loads the list of pictures (textures) and the model
+   for its character and costume.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -115,9 +118,9 @@ void CharModel_LoadMotionsUnlessMsg(DrawObjFull *obj) {
 }
 
 /* Makes sure slot slot holds character obj's model when a scenario starts or a room reloads: keeps it when the
-   character and its form match what the slot holds, else frees the slot and loads the model again (from single
-   files, or from the archives when gOptions.useArchives is set). Motions are loaded only when no other slot holds
-   the same character.
+   character and its form (which of the character's models it uses) match what the slot holds, else frees the slot and
+   loads the model again: from separate files, or from the packed files of many models (archives) when
+   gOptions.useArchives is set. Motions are loaded only when no other slot holds the same character.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -168,9 +171,11 @@ void CharModel_EnsureSlot(s32 slot, DrawObjFull *obj) {
     flCompact();
 }
 
-/* When the room (or either of its two sub-numbers) differs from the one loaded: frees the old room models and asset
-   keys 0x1800 to 0x1FFF, then loads the room's textures, objects, effects and collision. Room_ReloadResources and
-   the message (cutscene) loader call it.
+/* When the room to show differs from the one loaded: frees the old room models and the room's loaded pieces (those
+   filed under the numbers 0x1800 to 0x1FFF), then loads the room's pictures, objects, effects and the shapes that
+   stop movement (collision). Its three numbers are the scenario, room and variant (as in the room files' names,
+   r%03d%02d%02d; the first parameter is named room but takes the scenario). Room_ReloadResources and the message
+   (cutscene) loader call it; you see the new room after the loading screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -202,9 +207,12 @@ void Room_LoadResourcesIfChanged(u8 room, u8 a, u8 b) {
     }
 }
 
-/* Frees the model and the motion set held in a character slot and marks the slot empty. The cutscene start and end
-   code calls it. Not finished: a first draft that does not rebuild the original yet (9 words: the inner 'no form'
-   test fuses into one branch and one add has its operands swapped), so the game uses the original's code.
+/* Frees the model and the motion set held in a character slot and marks the slot empty. The slot's record sits in
+   the table of loaded characters (D_0070E4D0): two bytes per slot from byte 4, the character's number (0xFF for
+   none) and its form. The pieces are freed from 0x1100 for form 1, else 0x1000. The cutscene start and end code
+   calls it.
+   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
+   code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -225,8 +233,9 @@ void CharModel_ClearSlot(s32 slot, DrawObjFull *obj) {
 
 }
 
-/* When the room is left: frees the model of every enemy in the enemy list (only when called with a 1 and b 1 or -1),
-   then empties the enemy pool and the motion store.
+/* When the room is left: frees the model of every enemy in the enemy list (only when called with a 1 and b 1 or -1;
+   its one caller, Room_ReleaseModelsForChange, always passes 1 and -1), then empties the enemy pool, the store of
+   enemy motions, and the enemy pool once more (the original does it twice).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -245,8 +254,9 @@ void Room_ReleaseEnemyModels(s32 a, s32 b) {
     Enemy_EmptyPool();
 }
 
-/* When the room is left (Room_ClearForLeaving): frees the enemy models, then calls func_005BB110 with range 4 when a
-   is 0 and 1 otherwise (what the two ranges are is not known yet).
+/* When the room is left (Room_ClearForLeaving): frees the enemy models, then clears the cached models and pictures:
+   with a 0 the wider clear (func_005BB110 mode 4, groups 1 and 4, and the enemy motions), else the narrower one
+   (mode 1, group 1 only). Which models each group holds is not known yet.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -259,8 +269,9 @@ void Room_ReleaseModelsForChange(s32 a) {
     }
 }
 
-/* Loads the model of NPC slot slot (its model and two options), compacting memory before and after. The NPC pool
-   calls it when a computer-run character is made.
+/* Loads the model of partner (NPC) slot slot: its model number and two more numbers the loaders take (a and b, not
+   known yet). Before and after, it packs the used memory together. The NPC pool calls it when a computer-run character
+   is made.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -272,8 +283,10 @@ void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b) {
 }
 
 /* At the end of a room's loading (Room_FinishLoading): starts our player's entry into the room, the door walk-in or
-   lift start that was waiting (mode gGame.unk37 and door gGame.unk35, through Char_StartDoorOrPose), unless a
-   message is playing. With gGame.unk64 set it uses mode 1, door 0. The mode is then cleared.
+   lift start that was waiting, through Char_StartDoorOrPose. The game record keeps which kind of entry (gGame.unk37)
+   and which door (gGame.unk35). It runs only when an entry is waiting (gGame.unk2B not 0) and no message is playing.
+   When gGame.unk64 is set (not known yet) it uses entry kind 1 at door 0. The kind is then cleared. You see your
+   character walk in through the door.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

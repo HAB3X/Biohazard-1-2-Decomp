@@ -83,6 +83,9 @@ extern SSL_CIPHER ssl3_ciphers[35];
 extern SSL_METHOD SSLv3_data;
 
 /* Gives how long an SSL 3 session stays usable: 2 hours, in seconds.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_default_timeout
@@ -93,6 +96,8 @@ long ssl3_default_timeout() {
 }
 
 /* Gives the base function table for SSL 3 connections.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSLv3_client_method.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c sslv3_base_method
@@ -101,6 +106,9 @@ SSL_METHOD *sslv3_base_method() {
 }
 
 /* Gives the number of SSL 3 cipher choices the library knows.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_get_cipher,
+   ssl23_get_cipher_by_char and ssl23_num_ciphers; the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_lib.c ssl3_num_ciphers

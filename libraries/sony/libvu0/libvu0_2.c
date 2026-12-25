@@ -15,11 +15,12 @@ void sceVu0MulMatrix(sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2);
 void sceVu0UnitMatrix(sceVu0FMATRIX m0);
 
 /* Builds the matrix that turns a position as the camera sees it into a position on the TV screen, with nearer things
-   bigger. (A matrix is a grid of 16 numbers that moves, turns or scales positions.) The game builds one whenever it
-   sets up a camera.
+   bigger. (A matrix is a grid of 16 numbers, four rows of four, that moves, turns or scales positions.) No C or asm
+   code in the game calls it.
    In: `m`, the matrix to fill; `scrz`, the distance from the eye to the screen; `ax`, `ay`, the picture's shape; `cx`,
-   `cy`, the screen's centre; `zmin`, `zmax`, the range of depth values; `nearz`, `farz`, the nearest and farthest
-   distance drawn.
+   `cy`, the screen's centre; `zmin`, `zmax`, the range of depth values (the numbers the graphics chip stores to know
+   which thing is in front); `nearz`, `farz`, the nearest and farthest distance drawn.
+   Name: from Sony's library names (SOCOM II's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0ViewScreenMatrix
@@ -32,9 +33,9 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
 	cz = (-zmax * nearz + zmin * farz) / (-nearz + farz);
 	az = farz * nearz * (-zmin + zmax) / (-nearz + farz);
 
-	/* Step 2. The part that makes far things smaller: x and y are multiplied by the screen distance (m[0][0],
-	   m[1][1]); the point's distance z is copied into its fourth part w (m[2][3] = 1), which the later divide uses;
-	   and z's own answer becomes the point's old w (m[3][2] = 1, with m[2][2] and m[3][3] cleared). */
+	/* Step 2. The part that makes far things smaller: x and y are multiplied by the screen distance; the point's
+	   distance z is copied into its fourth number, w, which the later divide by distance uses; and z's own answer
+	   becomes the point's old w. */
 	sceVu0UnitMatrix(m);
 	m[0][0] = scrz;
 	m[1][1] = scrz;
@@ -60,13 +61,16 @@ void sceVu0ViewScreenMatrix(sceVu0FMATRIX m, float scrz, float ax, float ay, flo
    In: `m`, the matrix to fill; `lp`, the light; `a`, `b`, `c`, the direction the surface faces; `mode`, 0 for a
    far-away light whose rays are parallel (`lp` is their direction), anything else for a light at a point (`lp` is its
    position).
+   Name: from Sony's library names (SOCOM II's decomp).
+   The game uses it while it draws shadows (compute_shadow_normals and draw_drop_shadow call it).
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libvu0.c sceVu0DropShadowMatrix
 void sceVu0DropShadowMatrix(sceVu0FMATRIX m, sceVu0FVECTOR lp, float a, float b, float c, int mode)  {
 	/* How the sixteen numbers work: a point times the matrix lands where the light's ray through it meets the surface.
-	   Column k (m[0][k] to m[3][k]) builds the shadow's part k (x, y, z, then w) from the point's x, y, z and w; each
-	   number is made from the light's x, y, z and the surface's a, b, c. `e` and `d` are the shared scales.
+	   Each column of the grid makes one number of the shadow point (its x, then y, z and w) out of the point's four
+	   numbers; every number in the grid is worked out from the light's x, y, z and the surface's a, b, c, with one or
+	   two shared scale numbers worked out first.
 	   A light at a point: every ray starts at the light, so the flattening depends on where each point is. */
 	if (mode) {
 		float x = lp[0], y = lp[1], z = lp[2];

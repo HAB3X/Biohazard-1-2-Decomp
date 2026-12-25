@@ -14,17 +14,17 @@
 s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 void Dog_ChangeMotion(ActorD *a, s32 motion, f32 start);
 void Dog_StartAction(ActorD *a, s32 act, s32 step);
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the original passes these
-   callees an argument register it did not set (a third value in a2, the character slot in a1), so they are declared
-   without a prototype. */
+/* Code note: declared without its list of inputs, because the original calls it leaving two of its inputs as they
+   happen to be; written with the list, the rebuilt game would not match byte for byte. The game plays the same. */
 void Enemy_SendChangedMessage();
 
-/* Action 4, step 2: the dog gets back up (animation 0x21).
+/* Action 4, step 2: the dog gets back up (animation 0x21, getting up).
 
    Pieces:
-     0  turn it to fit the animation it lay down from (26, 30, or 21 and 22, which also flip it); start getting up;
-        its set's timer is set to 0xFF (stopped). A dog with no health gets it all back and the others are told
-        (message 8). Its knock-down count and its set's "down" mark are cleared
+     0  turn it to fit the animation it lay down from (0x1A thrown back, 0x1E, or 0x15 and 0x16, which also flip it;
+        written 26, 30, 21 and 22 in the code); start getting up; its set's wait timer is switched off (255, "off"). A
+        dog with no health gets it all back and the others are told (message 8, its health). Its knock-down count and
+        its set's "down" mark are cleared
      1  when the animation ends: with the target more than about 30 degrees to the side, turn to it (step 7), then
         watch (step 6); else watch it (step 6)
    Runs every frame of the step; you see the dog get back up. Angles: 0x10000 is a full turn.

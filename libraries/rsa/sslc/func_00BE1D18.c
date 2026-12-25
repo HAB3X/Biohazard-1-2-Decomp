@@ -20,6 +20,9 @@ extern int ASN1_object_size(int constructed, int length, int tag);
 
 /* Packs a certificate extra: its name, the "must be understood" mark when set, and its contents. With no output
    given it only works out the length. Out: the length.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); X509_EXTENSION_dup,
+   i2d_X509_CINF, i2d_X509_CRL_INFO and i2d_X509_REVOKED pass it on to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1D18.c func_00BE1D18
@@ -34,13 +37,17 @@ int i2d_X509_EXTENSION(X509_EXTENSION *a, unsigned char **pp) {
     p = (void *)0;
     for (;;) {
         if (k) {
+            /* The whole group's size: the parts plus the group's own head. */
             r = ASN1_object_size(1, ret, 16);
+            /* With nowhere to write, only the length is wanted. */
             if (pp == 0) {
                 return r;
             }
             p = pp;
+            /* Write the group's head, then each part. */
             ASN1_put_object(p, 1, ret, 16, 0x00);
         }
+        /* Add up the packed size of each part. */
         ret += i2d_ASN1_OBJECT(a->object, p);
         if (a->critical || a->netscape_hack) {
             ret += i2d_ASN1_BOOLEAN(a->critical, p);

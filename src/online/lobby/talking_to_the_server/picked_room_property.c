@@ -4,15 +4,14 @@
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_dialog_box.c. The names are
  * MH2's, where they belong to its dialog box.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/common_9.h"
 #include "picked_room_property_decls.h"
 
-/* LobbyDialog_GetGrow: gives the first setting of the lobby room the player picked (gLobbyDialogGrow; which
-   setting it is has not been read yet). The code that goes back from the
-   lobby to the offline game reads it. The name is Monster Hunter 2's, where the same code belongs to a dialog box;
-   here the value is a room setting.
+/* Gives the first setting of the lobby room the player picked (a 2-byte value; which setting it is has not been worked
+   out yet). The code that goes back from the lobby to the offline game reads it. The name is Monster Hunter 2's, where
+   the same code belongs to a dialog box; here the value is a room setting.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

@@ -96,6 +96,9 @@ extern char D_0071FAC0[];
 
 /* Builds a certificate's public-key part from a key record: names the method, adds a DSA key's shared numbers when
    they are to be written, and packs the key bits. Out: 1, or 0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE24D0.c func_00BE24D0

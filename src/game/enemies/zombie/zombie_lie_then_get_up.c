@@ -3,9 +3,10 @@
 
 #include "zombie_lie_then_get_up_decls.h"
 
-/* Action 4 (down): lies in its waiting motion; when its enemy set's timer runs out it gets up (action 4 step 3,
-   Zombie_GetUpNoBlend). A zombie with no health left waits until its set is ready to respawn, then comes back with full
-   health.
+/* Action 4 (down): lies in its waiting motion; when its own wait (timer1) runs out it gets up (action 4 step 3,
+   Zombie_GetUpNoBlend). A zombie with no health left waits until its enemy set's timer reads 0xFF (gEnemySetTimer:
+   ready to come back), then comes back with the health its set's record keeps (D_0071A04E). Between plays it rests 1
+   to 3 seconds ((a random 0 to 119, plus 60) sixtieths, divided by gFrameStep).
    Runs every frame it is in action 4 (Zombie_Downed), step 2.
    Name: worked out from what it does.
    Games: Both games.

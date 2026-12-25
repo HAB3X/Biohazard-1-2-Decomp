@@ -28,16 +28,17 @@ void Logo_Draw(s32 logo) {
 
     tex = rescache_lookup_current(logo);
     if (tex != 0) {
-        /* Set up the drawing: the picture's see-through parts (alpha 0) are skipped, it is not smoothed, and it
-           leaves no depth record (the graphics chip's note of how near each dot is). */
+        /* Set up the drawing: the picture's fully clear dots (alpha 0) are skipped, it is smoothed (RS_TEX_FILTER 0:
+           blended between neighbouring dots; RF_TEX_NEAREST would make it blocky), and it leaves no depth record (the
+           graphics chip's note of how near each dot is). */
         begin_render_pass_once();
         flSetRenderState(RS_BLEND_OP, 0);
         flSetRenderState(RS_ALPHA_TEST, RS_CMP_NOTEQUAL);
         flSetRenderState(RS_ALPHA_REF, 0);
         flSetRenderState(RS_TEX_FILTER, 0);
         flSetRenderState(RS_ZWRITE, 0);
-        /* Hand the picture to the graphics chip, set how it mixes with what is behind (blend mode 4, 5, the mix the
-           game's flat pictures use), and draw it at its size. */
+        /* Hand the picture to the graphics chip, set how it mixes with what is behind (set_blend_mode 4 and 5: the
+           entries of the game's two blend lists that its flat pictures use), and draw it at its size. */
         flReloadTexture(1, &tex);
         flSetRenderState(RS_TEXTURE, tex);
         set_blend_mode(4, 5);

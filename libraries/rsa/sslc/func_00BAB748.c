@@ -1,10 +1,19 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAB748.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its SSL part (the talk with the server
+   that sets up the link). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    SSLCERT_normal_setup: installs SSL-C's own X.509 functions in the certificate provider's slots, the table the SSL
    library calls certificates through.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAB748.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
+   DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; BIO: SSL-C's
+   stand-in for a file or a network line, so code reads and writes without caring which; callback: a function handed
+   over to be run later, when something happens; digest: a fingerprint, a short number worked out from data (MD2, MD5
+   and SHA-1 are three ways); reference count: how many parts of the program still use a record; it is freed when that
+   reaches 0; stack (sk_): SSL-C's growable list of pointers; provider (slot N): the table of certificate functions
+   SSLCERT_normal_setup installs, one numbered slot per job. Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/rcom_certificate.h"
@@ -130,13 +139,17 @@ extern void X509_get_version(void);
    starting the secure-connection library. Out: 1.
    @bug: slot 0x38 (X509_get_version) is one SSLCERT_set_field does not store, so SSLCERT_get_version never has a
    function.
+   Name: from Monster Hunter 1's symbols (the same library).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAB748.c func_00BAB748
 s32 SSLCERT_normal_setup(void) {
+    /* Empty the table and set its two switches on (0 and 1; what each controls is not known yet). */
     sslcert_set_clear();
     SSLCERT_set_flag(0, 1);
     SSLCERT_set_flag(1, 1);
+    /* Slots 1 to 9 (slot numbers here are in hexadecimal: 0xa is 10, 0x10 is 16): making, freeing, checking,
+       fingerprinting, writing and reading a certificate, and counting one more user of it. */
     SSLCERT_set_field(1, (RcomApiFunction)X509_new);
     SSLCERT_set_field(2, (RcomApiFunction)X509_free);
     SSLCERT_set_field(3, (RcomApiFunction)X509_verify);
@@ -146,12 +159,17 @@ s32 SSLCERT_normal_setup(void) {
     SSLCERT_set_field(7, (RcomApiFunction)X509_reference_inc);
     SSLCERT_set_field(8, X509_get_signature_type);
     SSLCERT_set_field(9, (RcomApiFunction)X509_subject_name_cmp);
+    /* Slots 10 to 15: the parts of one certificate: who signed it, whose it is, its public key, its serial number and
+       its two dates. */
     SSLCERT_set_field(10, (RcomApiFunction)X509_get_issuer_name);
     SSLCERT_set_field(0xb, (RcomApiFunction)X509_get_subject_name);
     SSLCERT_set_field(0xc, (RcomApiFunction)X509_get_pubkey);
     SSLCERT_set_field(0xd, sslcert_get_serialNumber_info);
     SSLCERT_set_field(0xe, sslcert_get_notAfter_info);
     SSLCERT_set_field(0xf, sslcert_get_notBefore_info);
+    /* Slots 16 to 26, and 31 (0x1f): certificate names (the "who" of a certificate): making, freeing, copying,
+       fingerprinting, comparing, reading and writing them, and reading their parts. Slots 20 (0x14) and 28 (0x1c) stay
+       empty. */
     SSLCERT_set_field(0x10, (RcomApiFunction)X509_NAME_new);
     SSLCERT_set_field(0x11, (RcomApiFunction)X509_NAME_free);
     SSLCERT_set_field(0x12, (RcomApiFunction)X509_NAME_dup);
@@ -163,17 +181,22 @@ s32 SSLCERT_normal_setup(void) {
     SSLCERT_set_field(0x18, (RcomApiFunction)X509_NAME_get_entry_count);
     SSLCERT_set_field(0x19, (RcomApiFunction)X509_NAME_get_entry);
     SSLCERT_set_field(0x1a, sslcert_name_entry_get_info);
+    /* Slots 27, 29, 30 and 32 to 34: finding a certificate by name, the two checking callbacks, the private-key check,
+       and reading a certificate from PEM text or DER. */
     SSLCERT_set_field(0x1b, (RcomApiFunction)X509_STORE_get_by_subject);
     SSLCERT_set_field(0x1d, (RcomApiFunction)sslcert_do_application_verify_cb);
     SSLCERT_set_field(0x1e, (RcomApiFunction)sslcert_do_verify_cb);
     SSLCERT_set_field(0x20, (RcomApiFunction)X509_check_private_key);
     SSLCERT_set_field(0x21, (RcomApiFunction)PEM_read_bio_X509);
     SSLCERT_set_field(0x22, (RcomApiFunction)d2i_X509_bio);
+    /* Slots 35 to 39: the store of trusted certificates the server's certificate is checked against. */
     SSLCERT_set_field(0x23, (RcomApiFunction)X509_STORE_new);
     SSLCERT_set_field(0x24, (RcomApiFunction)X509_STORE_free);
     SSLCERT_set_field(0x25, (RcomApiFunction)X509_STORE_load_locations);
     SSLCERT_set_field(0x26, (RcomApiFunction)X509_STORE_set_default_paths);
     SSLCERT_set_field(0x27, (RcomApiFunction)sslcert_store_set_verify_cb);
+    /* Slots 40 to 50 and 59: the working record of one check: its extra data, its error and how deep in the chain it
+       got, and the certificate being checked. */
     SSLCERT_set_field(0x28, (RcomApiFunction)X509_STORE_CTX_new);
     SSLCERT_set_field(0x29, (RcomApiFunction)X509_STORE_CTX_init);
     SSLCERT_set_field(0x2a, (RcomApiFunction)X509_STORE_CTX_free);
@@ -186,11 +209,13 @@ s32 SSLCERT_normal_setup(void) {
     SSLCERT_set_field(0x31, (RcomApiFunction)X509_STORE_CTX_set_error);
     SSLCERT_set_field(0x32, (RcomApiFunction)X509_STORE_CTX_get_error_depth);
     SSLCERT_set_field(0x3b, (RcomApiFunction)X509_STORE_CTX_get_current_cert);
+    /* Slots 51 to 55: keys: reading, making, freeing, reading a public key, and counting one more user. */
     SSLCERT_set_field(0x33, (RcomApiFunction)d2i_PrivateKey);
     SSLCERT_set_field(0x34, SSL_EVP_PKEY_new);
     SSLCERT_set_field(0x35, SSL_EVP_PKEY_free);
     SSLCERT_set_field(0x36, (RcomApiFunction)sslcert_do_d2i_PublicKey);
     SSLCERT_set_field(0x37, SSL_EVP_PKEY_reference_inc);
+    /* Slot 56: the certificate's version (the bug in the opening: this one is not stored). */
     SSLCERT_set_field(0x38, X509_get_version);
     return 1;
 }

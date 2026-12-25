@@ -2,7 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bf_buff.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bf_buff.c).
    The buffering BIO filter: its method and constructor, with a 1024 byte buffer each way.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bf_buff.c */
@@ -63,7 +73,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define methods_buffer D_00715378
 #include <stdio.h>
 #include <errno.h>
@@ -84,7 +95,10 @@ int buffer_new();
 extern BIO_METHOD methods_buffer;
 
 /* Gives the function table of the holding channel: a channel that sits before another and gathers reads and writes
-   into bigger pieces.
+   into bigger pieces, so the channel behind it is called less often. Out: the table.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c BIO_f_buffer
@@ -92,7 +106,11 @@ BIO_METHOD *BIO_f_buffer() {
     return (&methods_buffer);
 }
 
-/* Sets a new holding channel up with its two 4,096-byte holding areas. Out: 1, or 0 when memory runs out.
+/* Sets a new holding channel up with its two holding areas, one for reading and one for writing, of 1024 bytes each
+   (DEFAULT_BUFFER_SIZE). Out: 1, or 0 when memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bf_buff.c buffer_new

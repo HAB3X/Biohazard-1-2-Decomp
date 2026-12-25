@@ -2,8 +2,8 @@
 /* NETWK.BIN: the lobby server's list of plazas: asking for the number of plazas and for each plaza's name.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_level0_list.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #define LobbyMsg_GetU8 GetRecvData8
 /* These files keep Monster Hunter 2's types (capcom/lobby_net.h), which clash with capcom/lbnet.h's in one file, so
    the library's helpers and data keep MH2's names here and are mapped to the names the other files use. */
@@ -11,8 +11,9 @@
 #define gLobbyNet CnetSys_w
 #include "capcom/lobby_net.h"
 
-/* __cnet_Recv_ByteByte: reads two one-byte numbers from the message just received from the lobby server. In: first
-   and second, where to put them. Out: the place in the message after them.
+/* Reads two one-byte numbers from the message just received from the lobby server, into first and second: a rule's
+   number and its value. Gives back the place in the message after them. Runs when a room's rule answers arrive (its
+   current choice, its count of choices and whether it may be changed).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -41,9 +42,11 @@ s32 cnLBS_Read_PlazaCount(void (*onReply)(NetMsg, NetMsg *)) {
     return -1;
 }
 
-/* LobbyReq_PlazaName: asks the lobby server for the name of one plaza (the top level of the lobby: Req, request). In:
-   id, the plaza's number; onReply, the function to call when the server answers. Out: the slot's number, or -1 when
-   every slot is taken and nothing was sent.
+/* LobbyReq_PlazaName: Req stands for request.
+   Asks the lobby server for the name of one plaza (command 0x6204). In: id, the plaza's number; onReply, the function
+   to call when the server answers. Gives back the number of the waiting request, or -1 when all 128 are in use and
+   nothing was sent. Runs while the plaza list is read (__cnet_bgProg_ReadPlazaAllocation).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070C0F0

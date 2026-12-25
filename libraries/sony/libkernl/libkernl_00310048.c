@@ -36,8 +36,8 @@ int iSetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg)  
     if (p->flags & COUNTER_HANDLER)
         UnlinkAlarm(p);
     /* Step 4. Store the new function. None: the stopwatch has no alarm now. Otherwise store the time, the caller's
-       gp register (so the alarm function can reach its own small data) and the value, and if the stopwatch is
-       running put the alarm in the waiting list. */
+       data place (the value its part of the program needs to find its own data, so the alarm function can reach it)
+       and the value, and if the stopwatch is running put the alarm in the waiting list. */
     p->handler = handler;
     if (handler == 0) {
         p->flags &= ~(unsigned int)COUNTER_HANDLER;
@@ -96,8 +96,9 @@ float TimerBusClock2Freq(unsigned long x)  {
     float n = 147456000.0f;
     float r;
     /* Turn the ticks into a decimal number with __floatdisf (the compiler's helper that turns a whole number into a
-       float). It reads the number as signed, so a count with its top bit set is halved first and doubled after; the
-       halved count keeps its last bit, so the rounding comes out as for the full number. */
+       number with a fraction). It cannot take a count of half the largest number or more (it would read it as
+       below zero), so such a count is halved first and doubled after; the halved count keeps its last digit, so the
+       rounding comes out as for the full number. */
     if ((long)x >= 0)
         d = __floatdisf(x);
     else {

@@ -2,7 +2,8 @@
 /* Perching, landing, recoil, and delayed release actions for the File 1 crow (type 5).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -12,8 +13,11 @@
 #include "enums/act_crow.h"
 #include "enums/actor_type.h"
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: testing the event flag
-   through an inline helper keeps the word load and bit mask in the original order. File 1 only.
+/* Answers whether one mark is set in a word of marks (word AND mask; not 0 when it is set). The crow's
+   Crow_WaitReleaseTakeOff uses it to test the room's event mark that lets a waiting crow fly out.
+
+   Code note: the test is a separate tiny function because the original was built that way; written in place, the
+   rebuilt game would not match byte for byte. The game plays the same.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -21,7 +25,20 @@ static inline u32 CrowFlagBit(u32 word, u32 mask) {
     return word & mask;
 }
 
-/* Applies incoming hit damage, spawns feathers, and routes the crow to hurt, knockdown, or death.
+/* Answers a hit on the crow: takes the damage, throws out feathers, and puts the crow into its hurt, knocked or death
+   action.
+
+   When the game runs it: from the crow's update (Crow_Update), on the frame a hit reaches it; you see feathers fly and
+   the crow flinch, flap off or drop dead.
+   In: t, the crow. Out: 1 (the update then sets the new step's timers and tells the other players).
+
+   What happens, in order: it notes who hit it; a crow clinging to someone lets go of them; it turns away from the hit;
+   the hit's effect plays; it takes the damage (a knock-down limit of 100 points); a killing hit plays its death
+   sound; feathers fly; then by what it was doing: attacking, it stops and is hurt or dies; already hurt, it is knocked
+   about or dies; down, it is knocked about; otherwise it is hurt or dies. A killed crow's set starts the timer that
+   decides when it comes back, and is marked dead.
+   Name: worked out from what it does (the "// src: BEHAVIOUR" tag below says the same).
+
    Games: File 1 only.
    Versions: Japanese. */
 // src: BEHAVIOUR (damage intake and reaction routing)
@@ -31,6 +48,8 @@ s32 Crow_TakeHit(Thing *t) {
     s32 resp;
     u8 killed;
 
+    /* Who hit it: kept as its partner. A crow clinging to someone (grab answer 1) lets go, and a player or NPC it held
+       is told it is free (answer 6). */
     src = Enemy_FindAttacker(t);
     t->partner = src;
     if (t->grabAnswer == 1) {
@@ -39,25 +58,33 @@ s32 Crow_TakeHit(Thing *t) {
             src->grabAnswer = 6;
         }
     }
+    /* The way to glide off (away from who hit it), the hit's effect, and a counter the hitter keeps set back to 0 (what
+       it counts is not known yet). */
     *(s32 *)&cw->glideYaw = Enemy_BearingFromTarget(t, src);
     gHitEffects[t->hitKind](t, 5);
     if (t->damage > 0) {
         Player_ClearFrameCounterD2C((DrawObjFull *)src);
     }
+    /* Take the damage: answer 1 is killed; a knock-down answer (2) counts as a plain hit for the crow. */
     resp = (u8)Enemy_ApplyHitDamage(t, src, 100);
     if (resp == 2) {
         resp = 0;
     }
     killed = resp;
     if (killed == 1) {
-        request_spatial_actor_sound_bank12((DrawObjFull *)t, 7, 0);
+        request_spatial_actor_sound_bank12((DrawObjFull *)t, 7, 0); /* the death cry (sound 7) */
     }
+    /* Remember what it was doing, put its shadow back to normal, level it, and throw out feathers. */
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->shadowDef = D_0023AC68[0];
     t->rot[2] = 0;
     t->rot[0] = 0;
     Effect_SpawnFallingSpinners(t, 0);
+    /* What happens next depends on what it was doing. Attacking: whoever it held is let go (answer 6), the others are
+       told of the hit, it stops touching anything, and it dies (func_005B45C0, still machine code) or is hurt.
+       Already hurt: in hurt steps 6 and 7, or when it lives, it is knocked about (two pushes picked at random from a
+       table); otherwise it dies. Down: knocked about. Anything else: it dies or is hurt. */
     if (t->act[0] == CROW_ACT_ATTACK) {
         if (t->found != NULL) {
             ((Thing *)t->found)->grabAnswer = 6;
@@ -86,6 +113,7 @@ s32 Crow_TakeHit(Thing *t) {
     } else {
         Crow_StartHurt(t, t->hitStrength);
     }
+    /* Killed: the set's timer for coming back starts, and the set is marked dead. */
     if (killed == 1) {
         Enemy_StartReactionTimerAtStep(t, gEnemySets[t->set].respawn == 1);
         gEnemySets[t->set].dead = 1;
@@ -93,9 +121,20 @@ s32 Crow_TakeHit(Thing *t) {
     return 1;
 }
 
-/* Latches onto a player in motionKind 0xB0 near bone 0x15, pecks up to three cycles with feather effects (motions 14
-   and 9), releases with grabAnswer 0x63 in motion 15, and flies back to action 1, step 8.
-   Name: from a community label, not checked against the game.
+/* Action 2, step 2: the crow clings to the character it dived on and pecks.
+
+   What the player sees: the crow holds on to the character and pecks up to three times, with feathers flying; then it
+   lets go and flies off. If the character shakes it off early it lets go sooner.
+   When the game runs it: once a frame after the crow's clinging dive has taken hold (Crow_DiveLatchStep).
+
+   The pieces, in order: 0 wait up to one second for the character to show it is held by an enemy; 1 once held, place
+   itself so that bone 21 of the character's skeleton (0x15) is 32 game units in front of it and 12 below it, and start
+   the peck animation (14); 2 and 3 peck (animations 14 and 9 in turn) up to three times, letting go early when the
+   character struggles free (grab answer 4); then tell the character it is let go (signal 0x63) and play the letting-go
+   animation (15); 4 when that ends, back to flying after its target (action 1, step 8). If the character stops being
+   held between pieces 2 and 3, the crow flies off at once.
+   Name: worked out from what it does (first given by a fan's label list).
+
    Games: File 1 only.
    Versions: Japanese. */
 void Crow_PeckGrabbedPlayer(Thing *t) {
@@ -172,9 +211,12 @@ typedef struct {
     f32 dropY;
 } CrowDropView;
 
-/* Step 7 of the hurt action: plays motion 0x13, and from its frame 16 falls (speed 8 down, gravity kMinusOnePointEight)
-   to the floor straight below, or 2000 below its ground when nothing is there (timer1 says which). It lands with
-   motions 0x14 and 0x17 and goes to action 4.
+/* Step 7 of the hurt action: a hit crow drops out of the air. It plays motion 0x13 (its falling start), and from frame
+   16 of it falls, starting at 8 game units a frame downward and speeding up by 1.8 a frame, to the floor straight
+   below, or to 2000 game units below its ground height when no floor is found below it. It lands with motions 0x14
+   and 0x17 and goes to action 4 (down).
+
+   When the game runs it: once a frame while a crow hit in the air is in hurt step 7; you see it fall and lie dead.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

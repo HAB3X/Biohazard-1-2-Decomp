@@ -3,7 +3,8 @@
    cooldowns of its attacks.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count frames, 30 a second in play. A time written as N / gFrameStep is N 60ths of a second (gFrameStep is 2
+   at 30 frames a second): 0x3C / gFrameStep is 1 second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -29,7 +30,11 @@ f32 func_340100(s32 angle);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 
-/* Action 1: looks for its target and runs the step.
+/* Action 1 (moving): first updates how interested the hunter is in each player and NPC, from what it sees: how far it
+   sees, how wide its view is, and how near someone must be to be sensed outside the view (its sight range, sight
+   angle and a third distance from its enemy set; 24, 0x18, is passed on as well). Then it runs its moving step, so
+   the player sees it idle, roam, chase or hop.
+   Runs every frame it is in action 1 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -38,8 +43,10 @@ void AlphaHunter_RunMoveAction(Thing *t) {
     gAlphaHunterMoveSteps[t->act[1]](t);
 }
 
-/* Action 1, step 2. Stands and aims its body at the target until its timer runs out, then chooses what to do next. Once
-   its wait is over, another move can start first.
+/* Action 1, step 2. Stands (motion 0) and aims its body at the target until its timer runs out, then chooses what to
+   do next. Once its short wait (unkC, frames) is over it tries to start an attack each frame
+   (AlphaHunter_TryStartAttack).
+   Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -69,7 +76,8 @@ void AlphaHunter_StandAndAim(Thing *t) {
     }
 }
 
-/* Action 3, step 9. Goes straight back to action 1, step 3.
+/* Action 3, step 9. Goes straight back to the chase (action 1, step 3); the player sees the hunter come at them again
+   after a hit. Runs in the frame it reaches that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -77,15 +85,23 @@ void AlphaHunter_ResumeChase(void *t) {
     AlphaHunter_StartChase(t);
 }
 
-/* Action 7, step 2. Does nothing.
+/* Action 7, step 2. Does nothing: that way of coming into the room has no code, so a hunter sent here simply stays as
+   it is.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_EntranceStep2(void) {
 }
 
-/* Sets the timers a step starts with: steps 0 to 4 of action 1 last a while, and the last three also wait a
-   second.
+/* Sets the timers a step starts with (timer1: how long the step lasts; timer0: a short wait before it may attack).
+   Every change of step calls it (AlphaHunter_ChangeAction, AlphaHunter_StartChase, AlphaHunter_StartIdleOrRoam and
+   the choosers). For action 1:
+        0 idle      a random wait from one of the game's tables (Enemy_RandomWaitFrames)
+        1 roam      2 to 5 seconds, at random
+        2 stand     1 to 4 seconds, at random; waits 1 second before it may attack
+        3 chase     2 seconds; waits 1 second
+        4 approach  6 seconds; waits 1 second
+   Every other step starts with both timers 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -116,8 +132,8 @@ void AlphaHunter_SetStepTimers(Thing *t) {
         }
         break;
 #ifdef VERSION_F2
-    /* File 2: a hit (action 3, step 7) lasts 0x2A frames when it landed somewhere, else 0x24; a new step of action 4
-       waits a frame unless the action before was 4 too. */
+    /* File 2 also: hurt step 7 lasts 42 frames (1.4 seconds) when the hit landed in the special place (hitWhere not 0),
+       else 36 (1.2 seconds); a new step of action 4 (down) waits a frame unless the action before was 4 too. */
     case ALPHA_HUNTER_ACT_RUN_ATTACK_ACTION_F2:
         break;
     case ALPHA_HUNTER_ACT_RUN_HURT_ACTION_F2:
@@ -161,8 +177,10 @@ void AlphaHunter_SetStepTimers(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
-/* Looks for a wall within reach of o, yawOffset to the side of its heading. When there is one, gives its normal and the
-   point hit and returns 1.
+/* Looks for a wall within reach (game units) of o along a line yawOffset off its heading (angles: 65536 a full turn;
+   -0x8000 looks straight behind). When there is one, gives the direction the wall faces (its normal) and the point hit,
+   and returns 1; else 0. What counts as a wall is set by the collision switches 0x20FFFF (what each switch stands for
+   is not known yet). AlphaHunter_StaggerFromHit calls it.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in alpha_hunter_steps_f2.c.
@@ -190,7 +208,9 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *o, f32 *normalOut, f32 *hitOut, s16 ya
     return 0;
 }
 
-/* Counts down the alpha hunter's two cooldowns.
+/* Counts down, by one each frame, the hunter's two attack waits: the mid-range wait (after a 150-unit
+   attack) and the second wait (after the tracking attack). They sit next to each other 0x5C bytes into the hunter's
+   work record (gHunterWork, part of its own record). AlphaHunter_Update calls it every frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

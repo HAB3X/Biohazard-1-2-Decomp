@@ -28,11 +28,12 @@ void Dog_ChangeMotion(Thing *t, s32 id, f32 blend);
 
    Pieces:
      0  hide it
-     1  on the machine that runs the room: when the set is released, timer1 = the set's start delay, in seconds
-     2  when timer1 runs out: its hidden step is kept as 4 (step 3 plus 1), the other players are told (message 0x32)
-        and it drops in (action 5, step 3)
+     1  on the machine that runs the room: when the set is released, its timer gets the set's start delay: a number
+        of seconds, times 60 divided by the frame step, so 30 frames a second at the normal rate
+     2  when the timer runs out: its hidden step is kept as 4 (step 3 plus 1), the other players are told (message
+        50, the hidden step) and it drops in (action 5, step 3)
    Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
-   Runs every frame of the step; you see nothing until the dog drops in. The delay is in seconds (60 frames each).
+   Runs every frame of the step; you see nothing until the dog drops in.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -70,8 +71,8 @@ void Dog_WaitOutDelayStep(Thing *t) {
    When the game runs it: online, when a dog this machine does not run must catch up. In: t, the dog. Out: nothing.
 
    Pieces:
-     0  spread the move and the turn over 20 frames; walk (animation 5), or run (animation 8) when the sender said it
-        was running
+     0  spread the move and the turn over 20 frames (two thirds of a second); walk (animation 5), or run (animation 8)
+        when the sender said it was running
      1  each frame move and turn a share. On the last frame put it exactly where it was sent, and take the sent
         action, step, piece, variant and timers
    Each frame walls do not stop it, nothing can hit it and its animation does not move it.

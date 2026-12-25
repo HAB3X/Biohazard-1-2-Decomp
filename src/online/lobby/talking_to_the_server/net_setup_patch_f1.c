@@ -2,7 +2,7 @@
 /* NETWK.BIN (the online program), File 1: the online disc check (DNAS, Sony's check that the disc is genuine before the
    game goes online) at the start of network play, and the check that lets the player cancel it by holding Start. The
    same code is in Monster Hunter 2's decomp (mh2-decomp, CC0, src/lobby/net_setup_patch.c); the check's name is
-   Capcom's, from Monster Hunter G's symbols. Start with NetSetup_Dnas.
+   Capcom's, from Monster Hunter 1's symbols (Monster Hunter G has the same code). Start with NetSetup_Dnas.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release (it has no online play). */
 #include "capcom/common_9.h"
@@ -14,7 +14,7 @@
 /* Counts the frames Start is held on the first controller (heldFrames goes back to 0 when it is let go). Answers 1 from
    the 30th frame (1 second at 30 frames a second), else 0; the disc check then cancels. NetSetup_Dnas runs it every
    frame while the check connects.
-   Name: from Monster Hunter G's symbols (Capcom's name).
+   Name: from Monster Hunter 1's symbols (Monster Hunter G has the same code).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH2 0x007D5150
@@ -34,16 +34,18 @@ s32 start_cancel_check(s16 *heldFrames) {
     return ret;
 }
 
-/* The online disc check when network play starts, one step a frame. The player sees the screen fade in, a window with a
-   progress bar while the game connects, then either the screen fading out (passed: answers 1) or an error window until
-   they press a button or 10.5 seconds pass, then a fade out (failed: answers -1). Holding Start for a second cancels
-   the check. Answers 0 while it runs. Monster Hunter 2's decomp has the same steps.
-
-   Step map (net_common_w.step; frames at 30 a second): 0 load the disc check's program; 1 wait a second; 2 wait for the
-   network screens to close; 3 wait until ready; 4 fade in (20 frames) and show the window, the disc check's pictures
-   and the progress bar; 10 wait a third of a second; 5 connect; passed: 11, then 20 to 22; failed: 15, 9, 8, then the
-   error 100 to 103.
-
+/* The online disc check (DNAS, Sony's check that the disc is genuine before the game goes online) when network play
+   starts, one step a frame. The player sees the screen fade in, a window with a progress bar while the game connects,
+   then either the screen fading out (passed: gives back 1) or an error window until they press a button or 10.5 seconds
+   pass, then a fade out (failed: gives back -1). Holding Start for a second cancels the check. Gives back 0 while it
+   runs. Runs when File 1 starts network play (the network set-up's table of steps calls it). Monster Hunter 2's decomp
+   has the same steps.
+   The disc check's notes (net_common_w) hold: the step; a frame count (wait) and a timer; the connection's own step
+   counter (unk3); the window's state (unk15: set to 0, 1, 2 and 3 as the check goes on; what each shows is not known
+   yet); the error number (unk80); and the frames Start is held (unkA).
+   Step map (frames at 30 a second): 0 load the disc check's program; 1 wait a second; 2 wait for the network screens to
+   close; 3 wait until ready; 4 fade in (20 frames) and show the window, the disc check's pictures and the progress bar;
+   10 wait a third of a second; 5 connect; passed: 11, then 20 to 22; failed: 15, 9, 8, then the error 100 to 103.
    Name: from Monster Hunter 2's decomp.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -55,7 +57,8 @@ s32 NetSetup_Dnas(void) {
     result = 0;
     switch (net_common_w.step) {
     case 0:
-        /* Step 0: load the disc check's program (overlay 1); then a black background, no fade, and a 1-second wait. */
+        /* Step 0: load the disc check's program (mode 1 of Net_LoadOverlay loads overlay 4, NETDNAS); then a black
+           background, no fade, and a 1-second wait. */
         if (Net_LoadOverlay(1) != 0) {
             net_common_w.step++;
             Net_setBGcolor(0);

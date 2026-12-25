@@ -26,6 +26,8 @@ extern char D_0021A5C0[];
    In: `usec`, how long, in millionths of a second.
    Out: 0 after the wait. An error number when interruptions are off (the wait could never end), when no lock could be
    made, or when no alarm was free.
+   The disc library calls it while it waits for the drive (sceCdSync, sceCdSyncS).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c DelayThread
@@ -59,13 +61,15 @@ int DelayThread(u_int usec)  {
 
 /* Runs when DelayThread's alarm rings. It frees the lock the waiting job is sleeping on, which wakes the job.
    In: `sema`, the lock; the rest is not used. Out: 0, which tells the stopwatch service not to ring again.
+   DelayThread sets it as its alarm.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c _DelayThreadHandler
 int _DelayThreadHandler(int id, int scheduled, int actual, void *sema)  {
     /* Free the lock. */
     iSignalSema((int)sema);
-    /* End of a signal handler: allow interruptions again. */
+    /* End of an interruption handler: allow interruptions again. */
     __asm__("sync");
     __asm__("ei");
     return 0;

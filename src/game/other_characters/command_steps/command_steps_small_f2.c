@@ -20,7 +20,8 @@ void func_006A5610(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of func_006A54C0: walks the character's route into the next room (func_00600A70).
+/* File 2: state 6 of func_006A54C0: walks the character along its route into the next room (func_00600A70, still in
+   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A5620(Npc *n) {

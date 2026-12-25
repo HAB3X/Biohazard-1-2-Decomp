@@ -1,5 +1,6 @@
 /* BOTH GAMES | game > enemies > giant bee > flight.c */
 /* The giant bee (enemy type 6): its swoop past the target, its glide to a stop, and its sting dive.
+   Frames here are game frames, 30 a second in play; distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -8,13 +9,15 @@
 #include "giant_bee.h"
 #include "enums/floor_kind.h"
 
-/* Action 1, step 15: the bee swoops past its target. It dives forward for 16 frames, slows for 8, bobs in place
-   until its wait (timer1) ends, then speeds up again over 60 frames along a curve and flies on: a bee of kind 1
-   hovers (action 1, step 14), kind 0 chases (step 4). It keeps turning toward its target the whole time.
+/* Action 1, step 15: the bee swoops past its target. It dives forward for 16 frames (about half a second), slows for 8,
+   bobs in place until its wait (timer1) ends, then speeds up again over 60 frames along a curve and flies on: a bee of
+   kind 1 (unk_4 1, the kind that stays near one point) hovers (action 1, step 14), kind 0 (the kind that roams) chases
+   (step 4). It keeps turning toward its target the whole time.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start, running on into 1; 1 dive; 2 slow down (never below the floor); 3 bob; 4 speed up.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_SwoopAndBob(Thing *t) {
@@ -23,7 +26,8 @@ void GiantBee_SwoopAndBob(Thing *t) {
 
     switch (t->act[2]) {
     case 0:
-        /* 16 frames of dive: forward speed builds by 20 / 16 a frame; it sinks 1.0 to 1.8 a frame (at random). */
+        /* 16 frames of dive: forward speed builds by 20 / 16 game units a frame each frame; it sinks 1.0 to 1.8 game
+           units a frame (at random). */
         t->act[2]++; /* on to the next piece */
         t->spin[1] = t->timer0;
         t->timer2 = 16;
@@ -99,12 +103,13 @@ void GiantBee_SwoopAndBob(Thing *t) {
     }
 }
 
-/* Action 1, step 16: the bee glides to a stop. It slows to a hover over 30 frames, waits until timer1 ends, speeds up
-   again over 30 frames and wanders in the air (action 1, step 11).
+/* Action 1, step 16: the bee glides to a stop. It slows to a hover over 30 frames (1 second), hovers until its wait
+   (timer1: 10, 20 or 30 frames) ends, speeds up again over 30 frames and wanders in the air (action 1, step 11).
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start, running on into 1; 1 slow down; 2 hover; 3 speed up.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_GlideStopAndGo(Thing *t) {
@@ -164,13 +169,17 @@ void GiantBee_GlideStopAndGo(Thing *t) {
     }
 }
 
-/* Action 2, step 1: the sting dive. The bee rises 2 units a frame for 15 frames while it turns to face its target (at
-   most about 11 degrees a frame), then plays its buzz (sound 0x81) and dives at the target for 40 frames, weaving
-   from side to side and up and down. During the dive its body can touch (and sting) and nothing can hit it. Then it
-   flies on (GiantBee_FlyOn). With no target it does nothing.
-
-   When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
+/* Action 2, step 1: the sting dive. The bee rises 2 game units a frame for 15 frames (half a second) while it turns to
+   face its target (at most 0x800 a frame, about 11 degrees; 0x10000 is a full turn), then plays its buzz (sound 0x81 of
+   its sound bank) and dives at the target for 40 frames (1.3 seconds), weaving from side to side and up and down. Its
+   move starts at nothing and changes each frame by its push: down 1.8 and forward 0.8 game units a frame. The side and
+   forward swing turns round every 20 frames; the up and down swing turns first after 10 frames, then every 20. During
+   the dive its body can touch (and sting) and nothing can hit it. Then it flies on (GiantBee_FlyOn). With no target it
+   does nothing.
+   When the game runs it: every frame of the step; you see it rise, buzz and swoop down at you. In: t, the bee. Out:
+   nothing.
    Pieces: 0 start; 1 rise and aim; 2 dive.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -197,7 +206,7 @@ void GiantBee_StingDive(Thing *t) {
         t->pos[1] += t->accel[1];
         t->rot[1] += S16_ClampAbs(t->targetAngle, 0x800);
         /* Risen: start the dive. Its move starts at nothing and changes by accel each frame (down 1.8, forward
-           0.8); the sideways and forward swing turns round every 20 frames, the up and down every 10. */
+           0.8); the side and forward swing turns every 20 frames, the up and down first after 10, then every 20. */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             bee->swoop.x = 0.0f;

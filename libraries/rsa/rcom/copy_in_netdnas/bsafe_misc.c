@@ -1,7 +1,11 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > bsafe_misc.c */
-/* netdnas: small routines of the BSAFE object layer: its memory pools, the callback that can stop a calculation, and
-   bits of its ciphers.
+/* netdnas: small routines of RSA's BSAFE scrambling library, which the DNAS check uses (Sony's online disc check, run
+   before the game goes online). To scramble is to encrypt: to turn data into bytes only the holder of the right secret
+   number (the key) can turn back.
+   Words used here: a memory pool is a list of the memory blocks one job has taken, so they can all be given back
+   together when the job ends; a block is one piece of memory. DES is an old standard scrambler that works on 8-byte
+   blocks of data; triple DES runs it three times.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -29,21 +33,28 @@ extern s32 U_MemPoolMalloc(void *pool, s32 size, void **out);
 extern void T_memset(void *p, s32 c, u32 n);
 extern void func_00721B98(void *a, void *b, void *c);
 
-/* Puts a block of memory under a pool's care, to be wiped and freed with the pool.
+/* Adds a block of memory (its place and size in bytes) to a memory pool's list, so it is given back when the pool is
+   freed (and wiped to zeros first, when the pool is freed with wiping). Out: 0, or 600 when no memory was left to grow
+   the list.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_00724030(void *pool, u32 size, void *data) {
     return func_00724048(pool, size, data, 0);
 }
 
-/* Puts a record under a pool's care, to be handed to its own clean-up function with the pool.
+/* Adds a record to a memory pool's list, together with the routine that frees it (its clean-up routine), so that
+   routine is run on it when the pool is freed. Out: 0, or 600 when no memory was left to grow the list.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_00724378(void *pool, void *data, void *destructor) {
     return func_00724048(pool, 0, data, destructor);
 }
 
-/* Frees a memory pool and everything in it, and sets the caller's pointer to nothing. Out: 0.
+/* Frees a memory pool: runs each record's clean-up routine, gives back every other block on its list without wiping it,
+   then gives back the list and the pool itself, and clears the caller's note of where the pool was. Out: 0.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_00723DC8(Pool **pp) {
@@ -54,7 +65,9 @@ s32 func_00723DC8(Pool **pp) {
     return 0;
 }
 
-/* Frees a memory pool as func_00723DC8 does, but wipes every block first. Out: 0.
+/* Frees a memory pool like the routine above (func_00723DC8), but wipes each plain block to zeros before giving it
+   back, so no secret is left in memory. Out: 0.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_00723E10(Pool **pp) {
@@ -65,7 +78,9 @@ s32 func_00723E10(Pool **pp) {
     return 0;
 }
 
-/* Takes a block from a memory pool and clears it. Out: 0, or the pool's error.
+/* Takes a block of the given size in bytes from a memory pool and fills it with zeros. Out: 0, or the pool's error
+   number when no memory was left.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_00723F90(void *pool, s32 size, void **out) {
@@ -78,8 +93,11 @@ s32 func_00723F90(void *pool, s32 size, void **out) {
     return 0;
 }
 
-/* Does triple DES on one 8-byte block: three DES passes, one with each of the three sets of round keys. This is a
-   second copy: the game's network programs each carry their own copy of the library.
+/* Scrambles one 8-byte block with triple DES: three DES passes in a row. The first reads the block from the third place
+   given and writes the result to the second; the next two work on that result where it lies. Each pass uses its own
+   128-byte table of round keys (the key worked out ahead into one 8-byte key per round, 16 rounds), the three tables
+   laid one after another. This is the second copy of the routine: this program carries its own copy of the library.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void func_00721EE0(u8 *p, void *k, void *c) {
@@ -88,16 +106,21 @@ void func_00721EE0(u8 *p, void *k, void *c) {
     func_00721B98(p + 0x100, k, k);
 }
 
-/* A thin wrapper around func_00732710 that fixes two sizes at 1,024 and names a table. What the function underneath
-   does has not been worked out yet; this comment says only what can be seen here.
+/* Calls func_00732710 with fixed settings: two sizes of 1,024 bytes, a place 63,488 bytes (0xF800) into the caller's
+   work memory, and the table D_0075EF80. func_00732710's code is kept scrambled in the program and is only unscrambled
+   when it first runs (it calls func_00728FC0 to do that), so what it does cannot be read from the disc copy yet; it
+   calls the DES and triple DES routines and the random numbers. Out: what func_00732710 gives back.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *func_00731960(void *a, s32 b, s32 c, s32 d) {
     return (void *)func_00732710((void *)c, 0x400, d, (u8 *)a + 0xF800, 0x400, b, D_0075EF80);
 }
 
-/* Calls a "may I carry on" function, if one is given. Long sums call it now and then so a caller can stop them. Out:
-   1 when it asks to stop.
+/* Asks the caller's "may I carry on" routine, when one is given, whether to stop. Long sums (such as the big-number
+   sums of RSA keys) call it now and then so a caller can cut them short. Out: 1 when the routine asks to stop, 0 to
+   carry on (also when none is given).
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_007286F0(Cb *p) {
@@ -107,7 +130,10 @@ s32 func_007286F0(Cb *p) {
     return (*p->fn)(p->arg) != 0;
 }
 
-/* Mixes 8 bytes into 8 others with "exclusive or"; the chaining rules use it. Out: the second address.
+/* Mixes 8 bytes into 8 others with "exclusive or" (each bit of the second flips where the first has a 1, so doing it
+   twice gives the start back). The chaining rules use it: a chaining rule mixes each block of data with the scrambled
+   block before it, so two equal blocks do not come out equal. Out: the place of the second 8 bytes, now mixed.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 u8 *func_00740CB8(u8 *a, u8 *b) {

@@ -3,7 +3,14 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    add_cert_dir: splits a ':'-separated list into the lookup's search directories.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAAA48.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -11,7 +18,8 @@
 
 typedef unsigned int size_t;
 
-/* match: the calls go through labels so that gcc cannot use its built-in functions */
+/* match: the calls go through other names (such as memcpy_call) so the compiler cannot put its own built-in copies
+   of those functions in their place, which would change the code. */
 int strncmp_call(const char *, const char *, size_t) __asm__("strncmp");
 
 extern void *memcpy(void *, const void *, size_t);
@@ -32,11 +40,16 @@ unsigned int strlen_call(const char *) __asm__("strlen");
 
 extern unsigned int strlen_call(const char *);
 
-/* Adds folders to a folder look-up from a list written with ':' between the names, leaving out any already there.
-   Out: 1, or 0 on failure.
-   @bug: an empty entry (leading, doubled or trailing ':') hits `continue` without advancing, and the next pass
-   computes a length of -1, which strncpy gets as a huge count. The duplicate test's `continue` only advances its own
-   loop, so duplicates are added too. Both are in SSLeay.
+/* Adds folders to a folder look-up from a list written with ':' between the names (`dir`), each of kind `type`. It
+   is meant to leave out folders already there, but does not (see the second bug). Out: 1, or 0 for an empty list or
+   when memory runs out.
+   @bug: an empty name (a ':' at the start or end, or two in a row) skips ahead without moving past it, and the next
+   step works out a length of -1, which the copy takes as a huge length.
+   @bug: the check for a folder already in the list skips only its own comparison step, so a repeated folder is added
+   again. Both mistakes are in SSLeay too.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAAA48.c func_00BAAA48

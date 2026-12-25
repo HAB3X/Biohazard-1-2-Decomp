@@ -136,12 +136,16 @@ void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
                               ((u64)((s32)((f32)flPs2State.offsetY + (y)) << 4) << 16)))
 #define PRIM_ST(s, t) ((u64)(s) | ((u64)(t) << 32))
 
-// src: MH1 0x00175120
-/* Sends a packet built in the scratchpad to the GS: closes it (a flush and a header), copies it to the frame's
-   temporary memory and queues it for the DMA copy that feeds the GS. Returns 1.
+/* Sends a packet (a short list of drawing commands) built in the scratchpad (the console's small fast memory) to the
+   graphics chip (the GS). It finishes the packet's headings: one asking the chip to finish what it is drawing first
+   (FLUSHA), and one passing the next n - 1 16-byte units straight to the chip (DIRECT). Then it copies the packet to
+   the frame's temporary memory and queues it for the copier that feeds the chip (DMA). Returns 1. Every flat rectangle,
+   triangle, sprite and line of the menus, map and effects goes out through it (Prim_Sprite, Browser_EmitSolidRect and
+   the drawing functions below), many times a frame.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
+// src: MH1 0x00175120
 s32 flPS2psAddQueue(u32 *pkt) {
     s32 n = (pkt[0] & 0x7FFF) + 1;
     u32 dst = flPS2GetSystemTmpBuff(n * 16, 16);
@@ -154,8 +158,9 @@ s32 flPS2psAddQueue(u32 *pkt) {
     return 1;
 }
 
-/* Answers 1 when a point (x, y, z), after the screen's offset, is inside the GS's 4096 by 4096 drawing area and its
-   depth range, else 0 (the point would wrap round and draw in the wrong place).
+/* Answers 1 when a point (x, y, z), after the screen's offset, is inside the graphics chip's 4096 by 4096 drawing area
+   and its depth range (0 to gSysZMax, the depth record's top), else 0 (the point would wrap round and draw in the wrong
+   place). Asked by Sprite2D_DrawRectGame and project_and_emit_gouraud_line for each corner.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -182,23 +187,30 @@ static s32 test_offset_xy_in_gs_range(f32 x, f32 y, f32 z) {
     return !(gSysZMax[0] < z);
 }
 
-// src: mh1-xbox flps0.c flps0002
-/* Draws a flat rectangle between two corners (x0,y0) and (x1,y1) in game pixels. Returns 0 when a corner is outside
-   the GS range, else 1 (also when drawing is off).
+/* Draws a flat rectangle of one colour between two corners (x0, y0) and (x1, y1) in game pixels (the dots of the game's
+   own screen, before flPS2ConvScreenX and Y turn them into the chip's). Returns 0 when a corner is outside the chip's
+   drawing area, else 1 (also when drawing is off). Used for the map screen, the item lists and the title's colour grid.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
+// src: mh1-xbox flps0.c flps0002
 s32 Sprite2D_DrawRectGame(Rect2D *r) {
     u32 c;
     s32 x;
     s32 y;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFlatRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(r->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(r->x0);
     y = flPS2ConvScreenY(r->y0);
     if (!test_offset_xy_in_gs_range((s16)x, (s16)y, 1.0f)) {
@@ -211,28 +223,37 @@ s32 Sprite2D_DrawRectGame(Rect2D *r) {
         return 0;
     }
     *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-// src: mh1-xbox flps0.c flps0008
-/* Draws a textured rectangle in game pixels from a sprite descriptor: texture corners (u0,v0) and (u1,v1) over the
-   box at x, y of size w by h. The coordinates are not clamped to the texture.
+/* Draws a rectangle filled with part of the current picture, in game pixels, from a sprite record: the picture's
+   corners (u0, v0) top left and (u1, v1) bottom right, laid over the box at x, y of size w by h. The picture's corners
+   are not kept inside the picture. Used for the online screens' overlay boxes (draw_overlay_rectangles).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
+// src: mh1-xbox flps0.c flps0008
 s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
     u32 c;
     s32 x;
     s32 y;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gTexturedRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    /* The picture's corner (u across, v down, in the picture's dots), in sixteenths of a dot (<< 4). */
     *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 << 4) | ((s64)(s->v0 << 4) << 16);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(s->x);
     y = flPS2ConvScreenY(s->y);
     *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
@@ -240,26 +261,34 @@ s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
     x = flPS2ConvScreenX(s->x + s->w);
     y = flPS2ConvScreenY(s->y + s->h);
     *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZ(x, y);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-// src: mh1-xbox flps0.c flps0009
-/* Draws a single-colour triangle from three points in game pixels.
+/* Draws a single-colour triangle from three points in game pixels. Used for the doors on the map screen
+   (Map_DrawDoors).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
+// src: mh1-xbox flps0.c flps0009
 s32 emit_flat_screen_triangle(FlatTri2D *t) {
     u32 c;
     s32 x;
     s32 y;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFlatTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(t->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(t->x0);
     y = flPS2ConvScreenY(t->y0);
     *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ(x, y);
@@ -269,29 +298,36 @@ s32 emit_flat_screen_triangle(FlatTri2D *t) {
     x = flPS2ConvScreenX(t->x2);
     y = flPS2ConvScreenY(t->y2);
     *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZ(x, y);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-// src: mh1-xbox flps0.c flps000C
-/* Draws a triangle of the current texture from three points in game pixels, each with its texture coordinates
-   clamped to the texture (flPS2CheckUV).
+/* Draws a triangle filled with the current picture from three points in game pixels, each with its place in the picture
+   (u across, v down) kept inside the picture (flPS2CheckUV). Used by the map screen (Map_DrawScreen).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
+// src: mh1-xbox flps0.c flps000C
 s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
     FlTexture *tex;
     s32 x;
     s32 y;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
     tex = &flTexture[gCurrentTexture - 1];
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(0x80808080, 1);
     flPS2CheckUV((s16 *)tex, (u16 *)&t->u0, (u16 *)&t->v0);
+    /* The picture's corner (u across, v down, in the picture's dots), in sixteenths of a dot (<< 4). */
     *(u64 *)PS2_SPR(0x70000030) = (s64)(t->u0 << 4) | ((s64)(t->v0 << 4) << 16);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(t->x0);
     y = flPS2ConvScreenY(t->y0);
     *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
@@ -305,11 +341,14 @@ s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
     x = flPS2ConvScreenX(t->x2);
     y = flPS2ConvScreenY(t->y2);
     *(u64 *)PS2_SPR(0x70000058) = PRIM_XYZ(x, y);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-/* Draws a flat sprite between two corners given as floats in game pixels, with a depth each.
+/* Draws a flat sprite (a rectangle of one colour that faces the screen) between two corners given as numbers with a
+   decimal point (floats) in game pixels, with a depth each. q0, the colour's Q value (1 over the distance), goes in
+   with the colour. Used for effects' flat pictures (draw_picture_with_texture, Points_RotateAboutCenter).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -320,12 +359,18 @@ s32 emit_float_screen_sprite(Sprite3D *l) {
     f32 y;
     f32 z;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFloatSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(l->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&l->q0);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(l->x0);
     y = flPS2ConvScreenFY(l->y0);
     z = flPS2ConvScreenFZ(l->z0);
@@ -334,12 +379,14 @@ s32 emit_float_screen_sprite(Sprite3D *l) {
     y = flPS2ConvScreenFY(l->y1);
     z = flPS2ConvScreenFZ(l->z1);
     *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-/* Draws a textured sprite between two corners given as floats in game pixels, with a depth each, moved to GS
-   coordinates here instead of by the convert helpers.
+/* Draws a sprite filled with a picture between two corners given as numbers with a decimal point (floats) in game
+   pixels, with a depth each. They are moved into the chip's screen places here, not by flPS2ConvScreenFX/FY. Used for
+   effects' flat pictures (draw_picture_with_texture, Points_RotateAboutCenter).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -352,15 +399,24 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
     f32 st;
     f32 tt;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFloatTexturedSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&s->q0);
     st = s->s0 * s->q0;
     tt = s->t0 * s->q0;
     *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    /* Each corner: the picture's place (s and t, its share of the picture's width and height) times q, then the screen
+       place less the screen's offset (flPs2State.unk3AC across, unk3B0 down; not named yet), the height halved for one
+       field at a time, and the depth turned from the lens's -1 to 1 into the chip's 0 to zMax (z = -0.5 x (z - 1) x
+       zMax). */
     x = s->x0 - (f32)flPs2State.unk3AC;
     if (flPs2State.field == 0) {
         y = 0.5f * (s->y0 - (f32)flPs2State.unk3B0);
@@ -380,12 +436,14 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
     }
     z = -0.5f * (s->z1 - 1.0f) * flPs2State.zMax;
     *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZF(x, y, z);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
 /* Draws a line between two points of the 3D world, its colour blending from one end's to the other's. Returns 0 when an
-   end is off the drawing area (nothing is drawn), else 1 (also when drawing is off).
+   end is off the drawing area (nothing is drawn), else 1 (also when drawing is off). Used by the debug drawing of a
+   model's axes (draw_unit_axes); players do not see it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -404,13 +462,19 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
     }
     /* Copy the packet's template to the scratchpad and make the matrix that takes a world point to the screen. */
     flPS2_Mem_move16_16A((u128 *)gWorldLinePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The matrix that takes a world point to the screen: the thing's own place (scratchpad slot 0, at 0x70003700), the
+       camera's view (slot 0x21, at 0x70003F40), then the lens and screen (gProjViewportMatrix). */
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     /* The first end: its place on screen, depth and colour. */
     flvecApplyMatTrans(v, l->v0, m);
+    /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
+       colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(l->color[0], 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
@@ -430,11 +494,13 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
         return 0;
     }
     *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZF(x, y, z);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-/* Draws a sprite of one colour at a point of the 3D world (through the matrices).
+/* Draws a sprite of one colour in the 3D world, between two corner points (v0 and v1), put on the screen through the
+   matrices. Used for effects' flat pictures in the world (draw_picture_with_texture, Points_RotateAboutCenter).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -447,16 +513,26 @@ s32 project_and_emit_flat_sprite(WorldSprite *l) {
     f32 v[4];
     f32 m[16];
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gWorldSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The matrix that takes a world point to the screen: the thing's own place (scratchpad slot 0, at 0x70003700), the
+       camera's view (slot 0x21, at 0x70003F40), then the lens and screen (gProjViewportMatrix). */
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     flvecApplyMatTrans(v, l->v0, m);
+    /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
+       colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(l->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
@@ -467,11 +543,13 @@ s32 project_and_emit_flat_sprite(WorldSprite *l) {
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
     *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-/* Draws a textured sprite at a point of the 3D world (through the matrices).
+/* Draws a sprite filled with a picture in the 3D world, between two corner points (v0 and v1), put on the screen
+   through the matrices. Used for effects' pictures in the world (draw_picture_with_texture, Points_RotateAboutCenter).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -486,19 +564,29 @@ s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
     f32 v[4];
     f32 m[16];
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gWorldTexturedSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The matrix that takes a world point to the screen: the thing's own place (scratchpad slot 0, at 0x70003700), the
+       camera's view (slot 0x21, at 0x70003F40), then the lens and screen (gProjViewportMatrix). */
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(s->color, 0);
     flvecApplyMatTrans(v, s->v0, m);
+    /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
+       colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     st = s->s0 * v[3];
     tt = s->t0 * v[3];
     *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
@@ -512,11 +600,13 @@ s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
     *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZF(x, y, z);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-/* Draws a textured triangle of the 3D world, its colours blending between its corners (Gouraud shading). Returns 1.
+/* Draws a triangle filled with a picture in the 3D world, its colours blending between its corners (Gouraud shading).
+   Returns 1. Used for effects' pictures in the world (draw_picture_with_texture, Points_RotateAboutCenter).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -537,17 +627,22 @@ s32 project_textured_triangle_packet(WorldTri *t) {
     }
     /* Copy the packet's template to the scratchpad and make the matrix that takes a world point to the screen. */
     flPS2_Mem_move16_16A((u128 *)gWorldTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The matrix that takes a world point to the screen: the thing's own place (scratchpad slot 0, at 0x70003700), the
+       camera's view (slot 0x21, at 0x70003F40), then the lens and screen (gProjViewportMatrix). */
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     /* Each corner in turn: its colour, its place in the texture (divided by its depth, so the picture is not bent) and
        its place on screen. */
     c = convert_color_to_half_intensity(t->color[0], 0);
     flvecApplyMatTrans(v, t->v0, m);
+    /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
+       colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     st = t->st[0][0] * v[3];
     tt = t->st[0][1] * v[3];
     *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
@@ -579,8 +674,10 @@ s32 project_textured_triangle_packet(WorldTri *t) {
     return 1;
 }
 
-/* Turns a colour (0xAARRGGBB, each part 0 to 255) into the GS's 0 to 128: 255 becomes 128, others are halved and a part
-   that is not 0 stays at least 1. Only the alpha (how see-through) when alphaOnly is not 0, every part when 0.
+/* Turns a colour (0xAARRGGBB, each part 0 to 255) into the graphics chip's 0 to 128 (the chip counts 128 as full
+   strength, and above 128 brightens): 255 becomes 128, others are halved and a part that is not 0 stays at least 1.
+   Only the alpha (how see-through) when alphaOnly is not 0, every part when 0. Used by every flat drawing that takes a
+   colour (Prim_Sprite, Browser_EmitSolidRect, the drawings in this file and others).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -616,7 +713,8 @@ u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
     return b[2] | ((b[1] << 8) | ((b[3] << 24) | (b[0] << 16)));
 }
 
-/* Draws a flat rectangle given in 640x448 screen units, its x scaled to the display's width.
+/* Draws a flat rectangle of one colour given in 640 by 448 screen units, its x scaled to the display's width. The
+   fades, the brightness tint, the backdrop and many menu boxes use it (28 callers), every frame they show.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -630,9 +728,14 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r) {
     f32 sx;
     u32 c;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* The chip's drawing space is 4096 (0x1000) dots each way and the picture sits in its middle: ox and oy are the
+       picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
+       scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
+       */
     ox = (0x1000 - flPs2State.width) / 2 * 16;
     oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
     sx = flPs2State.width / 640.0f;
@@ -648,21 +751,30 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r) {
     x1 += ox;
     y0 += oy;
     y1 += oy;
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gScreenRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(r->color, 1);
+    /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
+    /* The two corners, at the far end of the depth range (ZMAX_ABS). */
     *(u64 *)PS2_SPR(0x70000030) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x0 | ((s64)y0 << 16));
     *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x1 | ((s64)y1 << 16));
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-/* Fills the whole screen with a rectangle of colour c, with its own depth test setting (TEST), then puts back the one
-   saved. The packet's alpha is 0. Mode 0 (TEST 0x3200F) lets no dot through the alpha test, and a dot that fails still
-   writes its depth, so this clears only the depth (how far away each dot is). Mode 1 (TEST 0x30003) lets every dot
-   through, so it clears the colour too. Any other mode does nothing. Returns 0 (its siblings return 1).
+/* Fills the whole screen with a rectangle of colour c, with its own test setting for the graphics chip (TEST), then
+   puts back the one saved. The packet's alpha is 0. Mode 0 (test setting 0x3200F) lets no dot through the alpha test,
+   and a dot that fails still writes its depth, so this clears only the depth (how far away each dot is). Mode 1 (test
+   setting 0x30003) lets every dot through, so it clears the colour too. Used when the screen is cleared before the
+   fades and menus draw (FullFade_ClearAndDraw and others). Any other mode does nothing. Returns 0 (its siblings return
+   1).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -677,6 +789,8 @@ s32 Sprite2D_FillScreenRect(u8 mode, u32 c) {
     default:
         return 0;
     }
+    /* The colour; then the corners, from the screen's top-left (offsetX, offsetY) to its bottom-right (plus flWidth,
+       flHeight), in sixteenths of a dot (<< 4); then the saved test setting to put back. */
     gScreenClearPacket[8] =
         ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16)) | ((u64)1 << 32);
     gScreenClearPacket[10] = (flPs2State.offsetX << 4) | ((u64)(flPs2State.offsetY << 4) << 16);
@@ -687,7 +801,9 @@ s32 Sprite2D_FillScreenRect(u8 mode, u32 c) {
     return 0;
 }
 
-/* Draws a rectangle of the current texture in 640x448 screen units; the texture coordinates are not clamped.
+/* Draws a rectangle filled with the current picture in 640 by 448 screen units; the picture's corners (u, v) are not
+   kept inside the picture. Most of the menus' pictures are drawn with it (34 callers: the start-up notices, the
+   COLLECTION, the lobby).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -701,9 +817,14 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
     f32 sx;
     u32 c;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* The chip's drawing space is 4096 (0x1000) dots each way and the picture sits in its middle: ox and oy are the
+       picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
+       scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
+       */
     ox = (0x1000 - flPs2State.width) / 2 * 16;
     oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
     sx = flPs2State.width / 640.0f;
@@ -717,20 +838,29 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
     }
     x += ox;
     y += oy;
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gScreenTexturedRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(s->color, 0);
+    /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
                                    ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
+    /* The picture's corners in sixteenths of a dot (* 16), plus 8 (half a dot), so the chip takes each dot's middle. */
     *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 * 16 + 8) | ((s64)(s->v0 * 16 + 8) << 16);
     *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x | ((s64)y << 16));
     *(u64 *)PS2_SPR(0x70000040) = (s64)(s->u1 * 16 + 8) | ((s64)(s->v1 * 16 + 8) << 16);
     *(u64 *)PS2_SPR(0x70000048) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)(x + w) | ((s64)(y + h) << 16));
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
 
-/* Draws a triangle of the current texture in 640x448 screen units; the texture coordinates are not clamped.
+/* Draws a triangle filled with the current picture in 640 by 448 screen units; the picture's corners (u, v) are not
+   kept inside the picture. Used for the pictures of the network and title choice screens (NetSelect_DrawPictures,
+   draw_select_pictures).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -746,9 +876,14 @@ s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
     f32 sx;
     u32 c;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* The chip's drawing space is 4096 (0x1000) dots each way and the picture sits in its middle: ox and oy are the
+       picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
+       scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
+       */
     ox = (0x1000 - flPs2State.width) / 2 * 16;
     oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
     sx = flPs2State.width / 640.0f;
@@ -769,17 +904,24 @@ s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
     x2 += ox;
     y1 += oy;
     y2 += oy;
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gScreenTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(t->color, 0);
+    /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
+    /* The picture's corners in sixteenths of a dot (* 16), plus 8 (half a dot), so the chip takes each dot's middle. */
     *(u64 *)PS2_SPR(0x70000030) = (s64)(t->u0 * 16 + 8) | ((s64)(t->v0 * 16 + 8) << 16);
     *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x0 | ((s64)y0 << 16));
     *(u64 *)PS2_SPR(0x70000040) = (s64)(t->u1 * 16 + 8) | ((s64)(t->v1 * 16 + 8) << 16);
     *(u64 *)PS2_SPR(0x70000048) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x1 | ((s64)y1 << 16));
     *(u64 *)PS2_SPR(0x70000050) = (s64)(t->u2 * 16 + 8) | ((s64)(t->v2 * 16 + 8) << 16);
     *(u64 *)PS2_SPR(0x70000058) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x2 | ((s64)y2 << 16));
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }
@@ -794,7 +936,8 @@ typedef struct {
 /* XYZ2 from coordinates already in the GS's 1/16 pixels, at the far end of the depth range. */
 #define PRIM_XYZ_FIXED(x, y) (((u64)(u32)ZMAX_ABS << 32) | ((s64)(x) | ((s64)(y) << 16)))
 
-/* Draws a screen rectangle shaded between four corner colours.
+/* Draws a screen rectangle (640 by 448 screen units) shaded between four corner colours. Used for the menus' shaded
+   boxes (MenuText_DrawGradientBoxes, draw_shaded_boxes).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -808,14 +951,22 @@ s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
     f32 scale;
     u32 c;
 
+    /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
     if (flPs2State.drawOff != 0) {
         return 1;
     }
+    /* Copy this shape's ready-made packet (its headings and settings for the graphics chip) into the scratchpad (the
+       console's small fast memory, at 0x70000000), then fill in its colour and corners at fixed places in it, 8 bytes
+       each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gScreenGradientRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    /* The chip's drawing space is 4096 (0x1000) dots each way and the picture sits in its middle: ox and oy are the
+       picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
+       scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
+       */
     ox = (0x1000 - flPs2State.width) / 2 << 4;
     oy = (0x1000 - flPs2State.dispHeight) / 2 << 4;
     scale = (f32)flPs2State.width / 640.0f;
-    /* match: each corner's x before its y */
+    /* match: each corner's x before its y, as the original. */
     x0 = (s32)(16.0f * (r->x0 * scale));
     y0 = r->y0 << 4;
     x1 = (s32)(16.0f * (r->x1 * scale));
@@ -828,6 +979,7 @@ s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
     x1 += ox;
     y0 += oy;
     y1 += oy;
+    /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(r->color[0], 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
     *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ_FIXED(x0, y0);
@@ -840,6 +992,7 @@ s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
     c = convert_color_to_half_intensity(r->color[3], 1);
     *(u64 *)PS2_SPR(0x70000058) = PRIM_RGBAQ(c, 1);
     *(u64 *)PS2_SPR(0x70000060) = PRIM_XYZ_FIXED(x1, y1);
+    /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
 }

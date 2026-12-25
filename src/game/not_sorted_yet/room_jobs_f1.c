@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > room_jobs_f1.c */
-/* File 1's room jobs, most of them The Hive's: a shot with effects from tables, a three-answer question, two door
-   models slid in two moves each, and a player sent back from a zone.
+/* File 1's room jobs, most of them The Hive's. A job is a small program a room's script starts; it runs every frame (30
+   a second) until it ends itself, and the script hands it a few numbers (which message, flag or camera to use). Here: a
+   shot with effects placed from tables, a question with three answers, two room models slid in two moves each, and a
+   player walked back out of a zone.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -147,9 +149,10 @@ s32 Zone_Contains(void *zone, f32 *pos);
 ProxyZone *Zone_FindKind1ById(u8 id);
 void set_actor_xyz_and_clear_delta(void *ch, f32 *pos);
 
-/* Places the job's thing (a shot, Shot_CreateFromItem) at one of two fixed points and up to four sets of three
-   effects at fixed spots (Effect_SpawnThreeAtSpot) from fixed tables (0xFF: none), then ends. It is row 7 of
-   D_006D52D0, the job table of The Hive (scenario 28); it runs every frame while the job lives.
+/* The Hive (job 7 of its list, D_006D52D0): places one thing at one of two fixed points (a shot, made with
+   Shot_CreateFromItem) and up to four sets of three effects at fixed spots (Effect_SpawnThreeAtSpot), each turned and
+   with its own sound from fixed tables; what they look like is not known yet. The script picks the point and the spots
+   (numbers from byte 0x60 of the job on; 0xFF: leave that one out). It does all of this on its first frame and ends.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -180,12 +183,22 @@ void Job_SpawnShotAndEffectsFromTables(s32 *j) {
 }
 
 #ifdef NON_MATCHING
-/* A job that asks a three-answer question. The reply message depends on three event flags (reply 3 also plays a
-   sound and sets a flag); the third answer, or the cancel button, ends it. When it ends it lets the room camera go
-   and the player stand. The reply line shows for 60 frames (2 seconds at 30 a second); sound 0x7D is bank 2. It is
-   row 3 of D_006D52D0, the job table of The Hive (scenario 28); it runs every frame while the job lives. A draft:
-   the normal build uses the original code.
+/* The Hive (job 3 of its list, D_006D52D0): asks a question with three answers (message msg), with the room shown from
+   the job's camera, while our player stands still. Up and down move the choice (with a sound); confirm picks it; the
+   third answer or the cancel button ends the job with no reply. The reply is message msg + 1, + 2 or + 3, shown for 60
+   frames (2 seconds), and depends on four flags the script names: a global flag A (flagA), two flags counted across the
+   flag banks, B (flagB) and C (flagB + 1), and an event flag D (flagC).
+
+   First answer: A set gives reply 1; else C set gives reply 2; else B clear gives reply 3 and sound 0x7D (sound table
+   2); else (B set) it sets flag A and gives no reply.
+
+   Second answer: with A clear, reply 2, or reply 3 and the sound when C is clear. With A set, reply 1 when D is set;
+   else reply 2, or reply 3, the sound and flag D set when C is clear.
+
+   When it ends it lets the room camera go and our player move again.
+   Not finished: a first draft that does not rebuild the original yet, so the game uses the original's code.
    Name: worked out from what it does.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Job_AskThreeChoicesThenReply(ChoiceWork *w) {
@@ -289,12 +302,13 @@ void Job_AskThreeChoicesThenReply(ChoiceWork *w) {
 }
 #endif
 
-/* A job that slides two room models (door slots) in two moves each: it starts one child task per model, waits for
-   each move to end (with a render-mask bit set between the moves), waits a while (shorter with the half-rate
-   option), then ends. It holds a player flag while it runs and stops everything when its cancel event flag is set.
-   Each model's task gets a wait of 4 seconds (120 frames at 30 a second; 240 in 60ths), and the job waits 20 seconds
-   (600 frames) after the moves before it ends. It is row 5 of D_006D52D0, the job table of The Hive (scenario 28),
-   and of D_006D5300; it runs every frame while the job lives.
+/* The Hive (job 5 of its list, D_006D52D0, and of the list D_006D5300): slides two room models the script names (which
+   two depend on the room; the task's name calls them doors), each in two moves, and keeps them open a while. It starts
+   one small task per model (task_slide_door_slot_in_two_moves), each told to wait 4 seconds (120 frames at 30 a second;
+   240 at 60) first. Between the two moves it sets a mark the drawing code reads (a "render mask" bit: which part of the
+   room it shows or hides is not known yet) and clears it after the second. It then waits 20 seconds (600 frames) and
+   ends. While it runs a player flag the script names is set. When the script's cancel
+   flag is set, it stops both models where they are and ends at once.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -321,6 +335,7 @@ void Job_SlideTwoDoorSlots(CurveCtl *c) {
             }
         }
         PlayerFlag_Put(s->flagId, 1, c->player);
+        /* The job's leaving step: if the room is left now, step 6 runs (it lets the models and the flag go). */
         c->mode = 6;
         return;
     case 1:
@@ -380,11 +395,13 @@ void Job_SlideTwoDoorSlots(CurveCtl *c) {
     }
 }
 
-/* A job for six rooms: it takes the room's kind-1 zone, remembers the zone's facing, position and scale as the
-   character's return spot (reaction 29); once the character is inside the zone it puts it at the spot it finds and
-   ends (reaction 39). The six rooms and their zones are listed in D_006D5390. It ends at once when our player has
-   status 0x20000. It is row 11 of the job table D_006D5300, run every frame while the job lives;
-   Char_StartRequestWithNearbyActor also starts it.
+/* File 1, six rooms (job 11 of the list D_006D5300; Char_StartRequestWithNearbyActor also starts it): walks our player
+   back out of an area of the room. On its first frame it finds this room in its list of six (D_006D5390), takes that
+   room's doorway zone (a zone of kind 1: an area that leads to another place), and gives our player the zone's place,
+   facing and size as a spot to walk to; reaction 0x1D starts that walk. Once our player is inside the zone, it puts
+   them at the place func_00829640 works out (still in assembly), with reaction 0x27, and ends. (Job_WalkPlayerOutOfRoom
+   does the same with its own list.) It ends at once when our player is busy (status bit 0x20000). Every frame it also
+   sets status bit 0x04000000 on our player (its use is not known yet).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -408,6 +425,7 @@ void Job_ReturnPlayerFromZone(ProxyTick *w) {
         w->step = 1;
         w->index = i;
         z = Zone_FindKind1ById(D_006D5390[w->index].proxyId);
+        /* Byte 0xAEA is set to 60 and back to 0 a few lines on (its use is not known yet). */
         ch->unkAEA = 60;
         ch->retYaw = z->yaw;
         ch->retPos = z->pos;

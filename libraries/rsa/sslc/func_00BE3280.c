@@ -22,6 +22,10 @@ extern char D_0071FAF0[];
 
 /* Lets go of a certificate: counts one user out (with the library's lock held) and frees its parts and the record
    when nobody is left.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by X509_load_cert_file, X509_verify_cert, cleanup and others;
+   SSLCERT_normal_setup and X509_STORE_CTX_cleanup pass it on to be called; the library reaches it through a table of
+   functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE3280.c func_00BE3280

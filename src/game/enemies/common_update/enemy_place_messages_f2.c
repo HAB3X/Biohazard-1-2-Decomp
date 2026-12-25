@@ -47,7 +47,8 @@ void func_006F04C0(ActorF2 *a, s16 *p);
 s32 Enemy_FollowPendingTargetF2();
 u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 
-/* Message 18, write: puts the enemy's position, heading and four of its state bytes in its set and in the message.
+/* Message 18, write: puts the enemy's position and heading in its set and in the message, and four more values in the
+   message only: two of the enemy's values (not known yet), its target number and one more value (see below).
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -64,12 +65,14 @@ void Enemy_WritePlaceBytesMsg18(ActorF2 *a, NetRecord *rec) {
     *(u8 *)D_0071A00E = a->unkD39;
     D_0071A00F[0] = a->unkD3D;
     D_00760610[0] = a->targetIndex;
-    /* This kind keeps a byte at 0xD3E, where another keeps an angle. */
+    /* One more value. The enemy kinds that send this message keep a one-byte value in the place where others keep an
+       angle; what it holds is not known yet. */
     D_00760611[0] = *(u8 *)&a->unkD3E;
 }
 
-/* Message 18, apply: takes a free enemy for the set, gives it the position, heading and state bytes of the message and
-   returns it (NULL when none is free).
+/* Message 18, apply: gives the set the position and heading of the message; then finds the set's enemy, if it is in
+   this room, and gives it the position, heading, target number and the other three values of the message. Answers
+   the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -92,12 +95,13 @@ ActorF2 *Enemy_ApplyPlaceBytesMsg18(NetRecord *rec, PosMsg2 *msg) {
     a->unkD39 = msg->unkA;
     a->unkD3D = msg->unkB;
     a->targetIndex = msg->unkC;
-    /* This kind keeps a byte at 0xD3E, where another keeps an angle. */
+    /* The one-byte value kept where other kinds keep an angle (see the write above). */
     *(u8 *)&a->unkD3E = msg->unkD;
     return a;
 }
 
-/* Message 29, write: puts the enemy's position, heading and health in its set and the message, with its hit bytes.
+/* Message 29, write: puts the enemy's position, heading and health in its set and the message, with one more value
+   (not known yet) and the hit details (who hit it, who fired the shot, and the kind of hit) in the message.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -121,7 +125,8 @@ void Enemy_WriteHurtStartMsg29(ActorF2 *a, NetRecord *rec) {
     D_00760616[0] = a->hitKind;
 }
 
-/* Message 61, write: puts the enemy's position, heading, timer, action and step in its set and the message.
+/* Message 61, write: puts the enemy's position and heading in its set and the message, and its timer, action and step
+   in the message only.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -140,8 +145,9 @@ void Enemy_WriteTimerActionMsg61(ActorF2 *a, NetRecord *rec) {
     D_00760611[0] = a->act[1];
 }
 
-/* Message 68, write: puts the enemy's position and heading in its set and the message, with its four action numbers
-   and four state bytes.
+/* Message 68, write: puts the enemy's position and heading in its set and the message, and in the message also its
+   action, step and the two numbers after them, the route point it goes to next, one more route value and two more
+   values (all three not known yet).
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -167,7 +173,7 @@ void Enemy_WriteActionBytesMsg68(ActorF2 *a, NetRecord *rec) {
 }
 
 /* Message 71, write: puts the enemy's position, heading and health in its set, and its position, heading, action and
-   one state byte in the message.
+   the number of the door it uses in the message.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -186,8 +192,8 @@ void Enemy_WriteHealthPlaceMsg71(ActorF2 *a, NetRecord *rec) {
     D_0071A00F[0] = a->doorId;
 }
 
-/* Message 74, write: puts the enemy's position and heading in its set and the message, with its timer, step and one
-   state byte.
+/* Message 74, write: puts the enemy's position and heading in its set and the message, and its timer, step and one
+   more value (not known yet) in the message only.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -206,8 +212,9 @@ void Enemy_WriteTimerStepMsg74(ActorF2 *a, NetRecord *rec) {
     D_00760611[0] = a->unkD0A;
 }
 
-/* Message 74, apply: takes a free enemy for the set, gives it the position, heading, timer and state byte of the
-   message and puts it in action 2 at the step the message names. Answers the enemy, or NULL.
+/* Message 74, apply: gives the set the position and heading of the message; then finds the set's enemy, if it is in
+   this room, gives it the position, heading, timer and the other value of the message, and starts the step of its
+   attack (action 2) that the message names. Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -236,8 +243,10 @@ ActorF2 *Enemy_ApplyTimerStepMsg74(NetRecord *rec, PosMsg *msg) {
     return a;
 }
 
-/* Does what Enemy_ApplySetHealthMsg78 does and also clears one set byte when the set is of type 1 and its next byte is
-   1.
+/* Does what Enemy_ApplySetHealthMsg78 does (place, health, dead mark and last route point), and for a zombie set
+   (type 1) whose value after the dead mark is 1 (what that value is is not known yet) it also sets its script count
+   back to 0, so the zombie runs its script commands again from the start. Which message number uses it is not known
+   yet (the game reaches it through its table of message handlers).
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -259,8 +268,9 @@ ActorF2 *Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
     return NULL;
 }
 
-/* Message 87, write: puts the enemy's position, heading and action bytes in its set and the message, then writes the
-   rest with the helper that packs the interest table.
+/* Message 87, write: puts the enemy's position and heading in its set and the message, and in the message also its
+   action, step, one more value (not known yet) and target number; then func_006F04C0 (still machine code) adds the
+   rest, its interest in each player and NPC.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -282,8 +292,9 @@ void Enemy_WriteTargetActionMsg87(ActorF2 *a, NetRecord *rec) {
     func_006F04C0(a, D_0071A00E);
 }
 
-/* Message 88, apply: takes a free enemy for the set and makes it follow the player the message names. Answers the
-   enemy, or NULL.
+/* Message 88, apply: finds the set's enemy, if it is in this room, gives the set the dead mark of the message (which
+   carries the follow mark), and makes the enemy follow the player the message names (Enemy_FollowPendingTargetF2).
+   Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.

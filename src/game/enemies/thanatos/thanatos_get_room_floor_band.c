@@ -1,8 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_get_room_floor_band.c */
-/* Thanatos Tyrant (type 43). Its actions are listed at the top of thanatos_f1.c.
+/* Thanatos Tyrant (enemy type 43): which level of a room a point is on, taking a hit, and going through a door. Its
+   actions are listed at the top of thanatos.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -26,18 +29,16 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Thanatos_ChooseNext(Thing *t);
 
-/* Plays motion 0x14 and turns toward gThanatosTarget until the target enters the view cone. */
-// src: BEHAVIOUR (action 6 turn and watch target)
-
-/* Maps a world y coordinate in room 0x50 or 0x56 to floor band 0..2, or -1 outside those bands. */
-// src: BEHAVIOUR (multi-level room floor band)
-
-/* Applies incoming hit damage, runs the hit reaction callback, and sets defeat or flinch actions. */
-// src: BEHAVIOUR (damage intake and defeat check)
-
-
-/* Which floor of a two- or three-floor room a point is on, or -1. File 2 also knows scenario 4, laid out as 0x50.
+/* Which level of a room with several levels a point is on, or -1. The first value is the room (callers pass
+   t->room; the code calls it "scenario"). Heights are game units above the room's base:
+     room 80 (0x50): level 0 within 10 of 0; level 1 within 10 of 240; level 2 within 10 of 400; between those,
+     above 0 and under 240 is level 1, from 240 to under 400 level 2;
+     room 86 (0x56): level 0 within 10 of 0, level 1 within 10 of 400; anything else -1.
+   Called by Thanatos_CountTargetApartFrames, Thanatos_WanderStep, Thanatos_ShouldLeaveForTarget and
+   Thanatos_CompareFloorWithDoor, as Thanatos decides whether to jump to the player's level.
    Name: worked out from what it does.
+
+   How the games differ: File 2 also knows room 4, laid out as room 80.
    Games: Both games.
    Versions: Japanese. */
 s8 Thanatos_GetRoomFloorBand(u16 scenario, f32 *pos) {
@@ -74,8 +75,23 @@ s8 Thanatos_GetRoomFloorBand(u16 scenario, f32 *pos) {
     return -1;
 }
 
-/* Takes a hit: damage, the hit effect, death, and the response to the hit. File 2 also starts action 4 on a
-   response of 1.
+/* Thanatos takes a hit that landed this frame: the damage, the hit's effect, and what it does about it.
+   Runs from Thanatos_Update on a frame a hit landed; you see it flinch, reel or stagger. In: t, Thanatos. Out: 1.
+
+   In order:
+     note who hit it (in D_0023BFF0 and hitBy) and which of eight directions round it the blow came from (hitSector,
+     the byte also called hitWhere: its facing less the direction to the attacker, in eighths of a turn);
+     a hit-stop of 8 sixtieths (4 frames) in timer2;
+     take the damage (Enemy_ApplyHitDamage: the answer 2 when its knock-down count reached 1000), play the hit's
+     effect and reset a counter in the attacker (unkD2C; what it counts is not known yet);
+     a hit with the 0x40 mark (func_006C4DA0) staggers it (hurt step 4); in room 85 (0x55) it also sets event flag
+     0x77, in room 86 (0x56) flag 0x78 (Thanatos_ShowModelParts then leaves its fourth model part off);
+     a knock-down (answer 2): hurt step 3 (Thanatos_FlinchMotion10), nothing can hit it, and it turns on the attacker;
+     else by the hit's strength (hitStage, 0 to 2): a light hit only turns it on the attacker (and, when it had already
+     turned on someone, tells the others with event 0x58); a stronger one starts hurt step 1 (Thanatos_ReactToHit).
+
+    How the games differ: in File 2 a hit that kills it (Enemy_ApplyHitDamage answers 1) starts action 4, which in
+   File 2's table is func_006D4680 (still in machine code).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -85,7 +101,7 @@ s32 Thanatos_TakeHit(Thing *t) {
     u16 diff;
     s8 resp;
 
-    Enemy_RollWaitByDifficulty(t, v->diffParam);
+    Enemy_RollWaitByDifficulty(t, v->diffParam); /* the answer is not used */
     D_0023BFF0 = Enemy_FindAttacker(t);
     v->hitBy = D_0023BFF0;
     get_angles_between_characters((DrawObjFull *)t, (DrawObjFull *)D_0023BFF0, angles);
@@ -118,16 +134,16 @@ s32 Thanatos_TakeHit(Thing *t) {
         t->act[1] = 3;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->unk32 = 0xFF;
+        t->unk32 = 0xFF; /* noHitTimer (the byte at 0x32): 0xFF, nothing can hit it */
         Enemy_SwitchTargetToAttacker(t, v->targetSlot);
         return 1;
     case 1:
-        /* File 2 only: a hit that knocks it back starts action 4 */
+        /* File 2 only: a hit that killed it starts action 4 */
         t->act[0] = 4;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->unk32 = 0xFF;
+        t->unk32 = 0xFF; /* noHitTimer (the byte at 0x32): 0xFF, nothing can hit it */
         return 1;
     }
 #else
@@ -136,7 +152,7 @@ s32 Thanatos_TakeHit(Thing *t) {
         t->act[1] = 3;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        t->unk32 = 0xFF;
+        t->unk32 = 0xFF; /* noHitTimer (the byte at 0x32): 0xFF, nothing can hit it */
         Enemy_SwitchTargetToAttacker(t, v->targetSlot);
         return 1;
     }
@@ -144,6 +160,8 @@ s32 Thanatos_TakeHit(Thing *t) {
     switch (v->hitStage) {
     case 0:
         Enemy_SwitchTargetToAttacker(t, v->targetSlot);
+        /* flagsC94 is enemyFlags; its 0x20 mark: it has turned on someone who hit it. waitTimer is the byte
+           tellOthers: event 0x58 for the others */
         if (v->flagsC94 & 0x20) {
             v->waitTimer = 0x58;
         }
@@ -161,8 +179,26 @@ s32 Thanatos_TakeHit(Thing *t) {
 }
 
 
-/* Opens or enters the target door in motions 0x17, 0x12, and 3 while sliding toward saved.
-   File 2 leaves flag 0x51 alone in scenarios 0x15 to 0x17.
+/* Action 8, step 1: Thanatos goes through the door it walked to.
+
+   What the player sees: at the door it opens it (motion 0x17) if it must, then bursts through (motion 0x12), stands
+   (motion 3) for 4 seconds (240 sixtieths) and moves on along its route to the next room. All the while it slides to
+   its spot at the door (Thanatos_SlideToSpot, over 40 sixtieths, two thirds of a second), nothing can hit it, and
+   the players' aim skips it.
+   Runs every frame it is in action 8, step 1: entry 1 of the table D_0023B2A0 (Thanatos_GoToNextRoom) points at it.
+
+   The pieces, by the number in act[2]:
+     0xFF  chosen by its pickers: tell the others (event 0x3C), then as piece 0
+     0     by the door's state (Switch_GetStatus; what each state stands for is not proven yet): states 2 to 4, open it
+           (motion 0x17, piece 1); states 5 and 6, set the door moving (Switch_SetUpFromZone) and burst through
+           (piece 2); state 1, burst through (piece 2)
+     1     when the opening ends, burst through (motion 0x12)
+     2     when that ends: set player flag 0x51 (what it marks is not known yet); if the door leads nowhere now (its
+           zone link is not active), choose again; else stand 4 seconds (piece 3)
+     3     then follow the route through the door (Thanatos_AdvanceRoute) and tell the others (event 0x48)
+
+   How the games differ: File 2 leaves flag 0x51 alone in scenarios 21 to 23 (Showdown 1 to 3), and goes on with its
+   own route routine (func_006D35A0).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -173,8 +209,8 @@ void Thanatos_OpenAndCrossDoor(Thing *t) {
     u8 node = 0;
     u8 unused;
 
-    t->unk54A = 0xF;
-    t->unk32 = 0xFF;
+    t->unk54A = 0xF; /* unk54A: set to 15 (what it is for is not known yet) */
+    t->unk32 = 0xFF; /* noHitTimer (the byte at 0x32): 0xFF, nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     switch (t->act[2]) {
     case 0xFF:

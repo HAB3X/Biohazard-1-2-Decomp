@@ -14,7 +14,8 @@
 
 /* Throws away movie data in a pipe up to the next picture, group of pictures, main header or end marker. Out: 0 when
    one was reached; error 0xFF030305 when the data ran out first; 0xFF03020A for a record that is not a valid MPEG-2
-   decoder. Nothing in the game calls it.
+   decoder. It is the "skip a picture" entry of the picture decoder's table of MPEG-2 jobs (mpv_InstallHooks puts it
+   there); nothing in the game runs that entry.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

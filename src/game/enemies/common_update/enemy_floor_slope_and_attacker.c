@@ -40,9 +40,11 @@ void *Enemy_FindAttacker(Thing *t);
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 u16 Char_LookUpMotionVariant(Thing *t, u16 id);
 
-/* Says how the enemy stands on the slope of the floor under a point: 1 facing down it, 0 along it, -1 across it
-   (0xFF); 0 off a floor of kind 1.
-   Called when an enemy is put on its floor; slope-walking enemies lean to match.
+/* Says which way the enemy faces on the slope of the floor under a point. It measures the angle between the enemy's
+   heading and the way the floor tips down: under 67.5 degrees the answer is -1 (facing down the slope), 67.5 to 112.5
+   degrees 0 (facing across it), more than that 1 (facing up it). Where the floor is not a slope (its floor kind is
+   not 1, the sloped kind), the answer is 0.
+   Called when an enemy is put on its floor (Enemy_UpdateFloorAndSlope); slope-walking enemies lean to match.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -110,10 +112,13 @@ u8 Enemy_TurnBy(Actor *t, s16 diff, s16 step) {
     return r;
 }
 
-/* Finds the floor under the enemy and puts it on it, then classifies the slope at a point 18 game units ahead of it, 18
-   behind it or at its middle, as the byte it is given says, and keeps the answer in that byte. A sloped answer sets
-   the enemy's floor kind to 1; File 1 also sets it to 0 when the answer is flat, File 2 leaves it as it was.
-   Runs every frame for zombies and types 41 and 45; you see them lean on slopes. Distances are game units.
+/* Finds the floor under the enemy and puts it on it, then checks the slope (Enemy_ClassifySlopeFacing) at a point
+   that depends on last frame's answer, which the enemy keeps: facing across (0), 18 game units ahead of it; facing
+   down (-1), 18 behind it; facing up (1), at its middle. It keeps the new answer in the same place. A sloped answer
+   sets the enemy's floor kind to 1 (sloped); File 1 also sets it to 0 when the answer is flat, File 2 leaves it as it
+   was.
+   Runs every frame for zombies (type 1), type 41 (caprado's notes call it the Tyrant) and type 45 (a File 2 zombie
+   kind); you see them lean on slopes.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -166,9 +171,12 @@ void Enemy_UpdateFloorAndSlope(Thing *t, s8 *s) {
 #endif
 }
 
-/* When the set's follow flag is up, clears it and makes the player or NPC that the target number names the enemy's
-   target, for as many seconds as the table gives for its type (none: 0). Returns whether it did.
-   Runs from an enemy's update; you see it turn on that player.
+/* When the set's follow mark is on, clears it and makes the player or NPC whose number the enemy keeps as its target
+   number its target. It forgets its other targets, holds on to this one for as many seconds as the table gives for
+   its type (a type with 0 there never does this) and for 5 seconds on a second timer, and its interest in them is
+   set to the highest value (8191). Returns whether it did.
+   Runs from an enemy's update; you see it turn on that player. Play runs at 30 frames a second: each second is
+   counted as 60 divided by the frame step (2 in play), 30 frames.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -209,9 +217,11 @@ void EnemySet_ClearFollowFlag(EnemySet *set) {
     set->dead &= ~0x20;
 }
 
-/* Returns the player, NPC, enemy or object that hit the enemy, named by the hit's kind and number (a player, an NPC,
-   the enemy of a set, or an object of two pools); falls back to the hit before it. NULL when it is gone.
-   Called when an enemy is hit.
+/* Returns the player, NPC, enemy or thing that hit the enemy. It first looks at whoever fired the shot that hit it (the
+   kind and number kept with the hit: a player, an NPC, the enemy of an enemy set, a flying shot, or one of the 32
+   objects in the game's object list). When the hit has no such owner, it takes whatever hit the enemy directly, read
+   the same way. It answers none when that is no longer in play.
+   Called when an enemy is hit (Enemy_RunHitReaction).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -278,8 +288,8 @@ void *Enemy_FindAttacker(Thing *t) {
     return p;
 }
 
-/* Answers a hit: remembers who or what hit the enemy, runs the handler for the kind of hit and clears the attacker's
-   frame count.
+/* Answers a hit: remembers who or what hit the enemy, runs the hit effect for the kind of hit (from the table of hit
+   effects, one per kind) and sets back to 0 a frame counter the attacker keeps (what it counts is not known yet).
    Runs when an enemy is hit; you see the hit's effect.
    Name: worked out from what it does.
    Games: Both games.
@@ -292,8 +302,9 @@ void Enemy_RunHitReaction(Thing *t, s32 a) {
     Player_ClearFrameCounterD2C(p);
 }
 
-/* Moves every enemy, by what carries it or into the walls, then puts it on its floor. Enemy types 1, 41 and 45 find
-   their floor with Enemy_UpdateFloorAndSlope.
+/* Moves every enemy, by what carries it or into the walls, then puts it on its floor. Zombies (type 1), type 41
+   (caprado's notes call it the Tyrant) and type 45 (a File 2 zombie kind) find their floor with
+   Enemy_UpdateFloorAndSlope, so they lean on slopes.
    Runs every frame for all enemies; you see them stay on the ground.
    Name: worked out from what it does.
    Games: Both games.
@@ -333,10 +344,10 @@ void Enemy_MoveAllOntoFloor(void) {
     }
 }
 
-/* Picks at random one of the ids in a list (ended by 0xFFFF) out of the first 16 that a motion lookup accepts for the
-   enemy; 0 when it accepts none.
-   Called by enemy steps that play one of several animations.
-   Name: from a community label, not checked against the game.
+/* Picks at random one animation from a list of animation numbers, among the first 16 that this enemy has (a number
+   it lacks is skipped); 0 when it has none of them. The list ends with the number 65535.
+   Called by enemy steps that play one of several animations, so the enemy does not always move the same way.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 pick_random_available_motion(Thing *t, u16 *list) {
@@ -355,8 +366,10 @@ s32 pick_random_available_motion(Thing *t, u16 *list) {
     return n;
 }
 
-/* Counts frames for an enemy that this machine runs and returns 1 once a second, 0 otherwise.
-   Called by enemy steps that do something once a second (60 frames).
+/* Counts frames for an enemy that this machine runs and returns 1 about once a second, 0 otherwise. It returns 1 when
+   the count passes 60 divided by the frame step: at the normal 30 frames a second (frame step 2) that is on the
+   31st frame, so once every 31 frames.
+   Called by enemy steps that do something once a second.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

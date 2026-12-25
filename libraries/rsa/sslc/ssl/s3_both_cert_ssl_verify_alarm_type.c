@@ -72,6 +72,9 @@
 
 /* Turns the reason a certificate check failed into the alert to send the other side (bad certificate, expired,
    withdrawn, unknown authority and so on).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   ssl3_get_server_certificate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_cert.c ssl_verify_alarm_type

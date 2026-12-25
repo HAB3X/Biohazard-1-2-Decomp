@@ -3,7 +3,7 @@
    friend list question and picker, the timed result message, the check before entering a lobby, and leaving a room.
    Words: a "widget" is one thing drawn on the screen with its own small task (NetWidget), run every frame; a "dialog"
    (NetF2Dialog) holds one screen's state, step and cursor. Buttons: input_pressed(0x20) is confirm, 0x10 cancel.
-   Positions are in screen pixels; times in frames (the front end runs 60 frames a second).
+   Positions are in screen dots; times in frames (the front end runs 30 frames a second).
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -28,8 +28,9 @@ void Cursor_NavRepeatKeyboard(s16 *, s32, s32);
 void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
 char *strcpy(char *, const char *);
 
-/* Widget task: draws the two captions under a list (text D_005DCEC8 and D_005DCECC, size 18) while the dialog's kind is
-   0 or 1; else it hides them. Runs every frame while the message screen is up. Name: worked out from what it does.
+/* Widget task: draws the two captions under a list (two fixed texts of the lobby's text table, 18 dots high, at 44
+   and 230 across) while the dialog's page is 0 or 1 (the first two pages); else it hides them. A message screen's
+   widget table starts it; it runs every frame while the message screen is up. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgDialog_DrawCaptions(NetWidget *w) {
@@ -42,6 +43,7 @@ void MsgDialog_DrawCaptions(NetWidget *w) {
         w->y = 0x165;
         w->drawn = 1;
     case 1:
+        /* Step 1, every frame: the captions, or none. */
         if (*kind < 2) {
             ui_draw_set_size(0x12);
             ui_draw_set_color(0);
@@ -56,8 +58,8 @@ void MsgDialog_DrawCaptions(NetWidget *w) {
 }
 
 /* Moves the cursor over the mailbox, a frame at a time: rows 0 to 7 are the received mails, 8 "write mail" and 9 "user
-   search". Confirm on a mail opens its menu (the next state) and marks it read. Runs every frame while the mailbox list
-   is up. Out: -2 when the player cancels, -1 otherwise. Name: worked out from what it does.
+   search". Confirm on a mail opens its menu (the next state) and marks it read. The mailbox (Mailbox_Run) runs it every
+   frame while its list is up. Out: -2 when the player cancels, -1 otherwise. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
@@ -74,7 +76,7 @@ s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
             WriteMail_Open(w);
             d->state = 6;
             d->step = 0;
-            d->unk3 = 0;
+            d->unk3 = 0;            /* the new state's own sub-step, from 0 */
             break;
         case 9:
             /* User search: open it (state 5). */
@@ -84,7 +86,8 @@ s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
             d->unk3 = 0;
             break;
         default:
-            /* A mail: go to its menu after 8 frames, copy the mail to w->edit and mark it read. */
+            /* A mail: go to its menu after 8 frames (about a quarter of a second), with the menu marked to open
+               (unk14), copy the mail to w->edit and mark it read. */
             d->state++;
             d->unk14 = 1;
             d->timer = 8;
@@ -101,9 +104,10 @@ s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* The menu on the mail chosen: 0 blocks the sender (state 7), 1 replies (a new mail to the sender, after 8 frames), 2
-   adds the sender as a friend (state 8); cancel goes back to the list. Runs every frame while that menu is up. Always
-   answers -1. Name: worked out from what it does.
+/* The menu on the mail chosen: 0 blocks the sender (state 7), 1 replies (a new mail to the sender, after 8 frames,
+   about a quarter of a second), 2 adds the sender as a friend (state 8); cancel goes back to the list. The mailbox
+   (Mailbox_Run) runs it every frame while that menu is up. Up and down move the cursor over the three items
+   (Cursor_NavRepeatKeyboard). Always answers -1. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Mailbox_StepMessageMenu(NetF2Work *w, NetF2Dialog *d) {
@@ -142,9 +146,10 @@ s32 Mailbox_StepMessageMenu(NetF2Work *w, NetF2Dialog *d) {
     return -1;
 }
 
-/* Waits for the server's answer to the dialog's request, then picks the next step and sound: 1 is a failure (step 4,
-   the error sound 5), 2 a success (step 5, sound 4), any other a failure with its own text (step 4, sub 3; write mail
-   sets 1 and 2). Runs every frame while the request is out; it closes modal box 0x4C when the answer comes. Name:
+/* Waits for the server's answer to the dialog's request (kept in w->unk1044, 0 until it comes), then picks the next
+   step and sound: 1 is a failure (step 4, with lobby sound 5, the error sound), 2 a success (step 5, lobby sound 4),
+   any other a failure with its own message (step 4, sub 3). The user search's "join" (JoinFound_Run) runs it every
+   frame while its request is out; when the answer comes it closes every message box (0x4C closes them all). Name:
    worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -174,9 +179,10 @@ void MsgDialog_TakeResult(NetF2Work *w, NetF2Dialog *d) {
     }
 }
 
-/* Shows the dialog's result message: waits the timer out, shows the message for 136 frames, closes it and goes back to
-   the dialog's first state. Sub 3 shows the result's own text (predefined text 0x88 plus the result) instead. Runs
-   every frame while the result shows. Name: worked out from what it does.
+/* Shows the dialog's result message: waits the timer out, shows the message for 136 frames (about 4.5 seconds),
+   closes it and goes back to the dialog's state 1. Sub 3 shows the result's own fixed message instead (message
+   number 136 plus the server's answer). The user search's "join" (JoinFound_Run) runs it every frame while the result
+   shows. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgDialog_ShowResult(NetF2Work *w, NetF2Dialog *d) {
@@ -212,9 +218,11 @@ void MsgDialog_ShowResult(NetF2Work *w, NetF2Dialog *d) {
     }
 }
 
-/* Says what stops the player entering the chosen lobby: 0 nothing; 1 no tries left; 2, 3 or 4 a lobby kind the player's
-   option byte (gOptions.unk10[1]) does not allow. It also keeps the lobby's limit and tries left in unk8E4 and unk8E5.
-   The game runs it when the player chooses a lobby. The class test is the same as PlazaList_CheckEntry's; the game has
+/* Says what stops the player entering the chosen lobby: 0 nothing; 1 no tries left; 2, 3 or 4 a lobby kind that one
+   of the player's options (an option value 0, 1 or 2, not named yet) does not allow. It also keeps the lobby's entry
+   limit and tries left in the work (unk8E4 and unk8E5) for the message that follows. The user search's "join"
+   (JoinFound_StepCheckEntry) runs it when the player chooses a lobby. The class test is the same as
+   PlazaList_CheckEntry's; the game has
    it in both places. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -224,12 +232,13 @@ s32 Lobby_FindBlocker(NetF2Work *w) {
 
     w->unk8E4 = 0;
     w->unk8E5 = 0;
-    /* A lobby of another class may have an entry limit (n). When n is the one kept in D_003131A0[0], no tries left
-       (D_003131A0[1] at 0) blocks it; else the lobby's own limit and count are kept. */
+    /* A lobby of another class may have an entry limit (n). When n is the limit the game already keeps (the first of
+       a kept pair: the limit, then the tries left), no tries left blocks it; else the lobby's own limit and count are
+       kept. */
     if (ClassInfo_by39[0] != w->cur.cls) {
         n = PlazaTable_GetEntryBar(w->cur.cls - 1);
         if (n != 0) {
-            /* match: tries left is read as *(u8 *)&; with a u8 array or a plain read mwcc drops the second load */
+            /* Code note: tries left is read as a byte at its place, to rebuild the original's two reads. */
             if ((n & 0xFF) == (u8)D_003131A0[0]) {
                 if (*(u8 *)&D_003131A0[1] <= 0) {
                     return 1;
@@ -256,9 +265,11 @@ s32 Lobby_FindBlocker(NetF2Work *w) {
     return 0;
 }
 
-/* Widget task: places the frame around the dialog's chosen line (x 40, or 256 for line 3; y from D_0024AB10) and picks
-   its picture. The second widget (index not 0) is the frame's glow, fading in a loop of 64 steps. Runs every
-   frame while the message screen is up. Name: worked out from what it does.
+/* Widget task: places the frame around the dialog's chosen line (x 40, or 256 for line 3; the height from a table of
+   the lines' rows) and picks its picture (257, or 123 for line 3). The second widget (index not 0) is the frame's
+   glow: the next picture, in orange (0xFF804000: solid, red full, green half, no blue), using its own 64-by-64-dot
+   image area (mark 0x400) and fading in a loop of 64 steps (about 2 seconds). A message screen's widget table starts
+   both; they run every frame while the message screen is up. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgDialog_PlaceFrame(NetWidget *w) {
@@ -297,8 +308,10 @@ void MsgDialog_PlaceFrame(NetWidget *w) {
     }
 }
 
-/* Widget task: draws the two button captions at the foot of the screen (y 408, size 18) until the front end's screen
-   becomes 4, when it takes itself off. Runs every frame while the message screen is up. Name: worked out from what it
+/* Widget task: draws the two button captions at the foot of the screen (two fixed texts of the lobby's text table, 408
+   down, 18 dots high) until the front end goes to its screen 4 (the room the player joined), when it takes itself
+   off. A message screen's widget table starts it; it runs every frame while the message screen is up. Name: worked out
+   from what it
    does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -323,9 +336,11 @@ void MsgDialog_DrawButtons(NetWidget *w) {
     }
 }
 
-/* The yes/no question about the friend list: step 0 counts the friends (up to 50) and opens the question (text -0x51);
-   step 1 answers it. Yes goes to state 1 when there is a friend; No goes to state 2; cancel answers 1. With no friends
-   the cursor stays on No. Runs every frame while the question is up. Out: 1 when cancelled, else 0. Name: worked out
+/* The yes/no question when the player picks who a mail goes to: "choose from the friend list?" by what the answers
+   do (message -81; its words are in the game's message table). Step 0 counts the friends (up to 50) and opens the
+   question; step 1 answers it. Yes goes to state 1, the friend picker, when there is a friend; No goes to state 2;
+   cancel answers 1. With no friends the cursor stays on No. The mail editor's recipient step
+   (Recipient_Pick) runs it every frame while the question is up. Out: 1 when cancelled, else 0. Name: worked out
    from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -365,9 +380,11 @@ s32 FriendList_StepQuestion(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* The list of friends to pick from, a frame at a time. First it checks each shown friend (up to 7 on a page) whose
-   check has run out, one a frame; then the cursor moves, and confirm copies the friend's id (8 letters) and name (16)
-   into to. Runs every frame while the picker is up. Out: 1 when the picker is done (chosen or cancelled), else 0. Name:
+/* The list of friends to pick from, a frame at a time. First, for each shown friend (up to 7 on a page) whose timer
+   has run out, it asks the server about that friend again, one at a time (FriendCheck_SetNext and FriendCheck_Run;
+   what they ask is in their own comments); then the cursor moves, and confirm copies the friend's ID (8 letters) and
+   name (16) into to. The mail editor (Recipient_PickFriend) runs it every frame while the picker is up. Out: 1 when
+   the picker is done (chosen or cancelled), else 0. Name:
    worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -376,8 +393,8 @@ s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     s32 m;
     s32 n;
 
-    /* While a check runs (unk44F not 0), only run it. Else start the check of the first shown friend whose timer ran
-       out, and wait. */
+    /* While a check runs (the work's "check is up" mark is set), only run it. Else start the check of the first shown
+       friend whose timer ran out, and wait. */
     if (w->unk44F == 0) {
         n = d->count;
         m = n;
@@ -414,9 +431,10 @@ s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     return 0;
 }
 
-/* Screen step: asks the server to let the player leave the room (request 0x19), waits for the answer, then goes back to
-   the screen's step 2 with D_0062EBA0 at 1,800 (0x708, the same start value the plaza list sets). Runs when the player
-   leaves a room. Name: worked out from what it does.
+/* Screen step: asks the server to let the player leave the room (request 25, which wait_request_or_leave waits for),
+   waits for the answer, then goes back to the front end's step 2 with a lobby timer at 1,800 (one minute at 30 frames
+   a second; the plaza list starts it at the same value), and resets the background. The room's waiting screen
+   (Room_RunWaiting) runs it every frame while the player leaves a room. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_StepLeave(NetF2Work *w) {
@@ -431,6 +449,7 @@ void Room_StepLeave(NetF2Work *w) {
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: the answer came: clear a mark of the room (not named yet) and go back. */
         w->unk13F7 = 0;
         gNetFrontStep[0] = 2;
         D_0062EBA0[0] = 0x708;

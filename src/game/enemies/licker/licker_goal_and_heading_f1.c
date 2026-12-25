@@ -1,10 +1,10 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_goal_and_heading_f1.c */
 /* Licker (type 0), File 1: reaching for a goal point (Licker_ReachForGoalStep), moving by the motion's own movement
-   and finding
-   which way it faces.
+   and finding which way it faces.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -40,9 +40,8 @@ typedef struct {
     Mat44 *unk890;
 } GoalModel;
 
-/* Returns v unchanged.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the identity wrapper keeps
-   the compiler's operand order of the vertical and depth position adds. File 1 only.
+/* Returns v unchanged; it does nothing in the game.
+   Called by Licker_ApplyMotionMovement. Code note: it keeps the original's order of steps so it rebuilds exactly.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -50,9 +49,9 @@ static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Whether bit `bit` of a word is set (it only tests the bit). Written this way so it rebuilds the original exactly;
-   the game plays the same. match: passing the table word through a parameter keeps the compiler's operand order of
-   the bit test. File 1 only.
+/* Tells whether bit number "bit" (0 to 31) of a 32-bit word is on: here, whether one of the game's event flags is up.
+   Called by Licker_ReachForGoalStep to test an event flag. Code note: the word comes in as an input so it rebuilds
+   exactly.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -77,8 +76,13 @@ typedef struct {
 
 s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 
-/* Action 1, step 20. Reaches for a fixed goal point (the table entry numbered by act[3]), stretching one bone of
-   its model; when the motion ends it rests (step 19) while that event flag is up, else it picks an idle step.
+/* Action 1, step 20: in scenario 2 (Hellfire), room 0x23, the licker reaches for one of three fixed goal points
+   (D_006DBCB0, picked by the event flag 0x85, 0x86 or 0x87 kept in act[3]), stretching one bone of its model (its
+   reach, by unkC40) toward it. When the reach motion ends it rests (action 1, step 19) while that event flag (in bank 6
+   of the game's flags) is up, else it picks an idle step.
+   Pieces: 0 start the reach toward the point; 1 and 2 play it (2 with two animation layers mixed,
+   Licker_TickBlendedMotion); 10 goes back to piece 0.
+   Runs every frame it is in action 1, step 20; you see it stretch toward a spot.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -88,6 +92,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++; /* on to the next piece */
+        /* Which flag (0x85 to 0x87) picks the goal point: one of three, 12 bytes each. */
         t->pickup = o->act[3];
         Licker_StartReach(
             o, D_006DBCB0 + (t->pickup - 0x85) * 0xC);
@@ -101,6 +106,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
                 o->act[3] = t->pickup;
             }
         }
+        /* Stretch its reaching bone by unkC40 (1 is no stretch). */
         if (t->unkC40 != 1.0f) {
             flmatScaleFactor33(((GoalModel *)o->model)->unk890 + 1, 1.0f, 1.0f, t->unkC40);
         }
@@ -114,6 +120,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
                 o->act[3] = t->pickup;
             }
         }
+        /* Stretch its reaching bone by unkC40 (1 is no stretch). */
         if (t->unkC40 != 1.0f) {
             flmatScaleFactor33(((GoalModel *)o->model)->unk890 + 1, 1.0f, 1.0f, t->unkC40);
         }
@@ -124,8 +131,13 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
     }
 }
 
-/* Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the
-   wall or ceiling it holds on to.
+/* Moves the licker by the movement its animation gives this frame (root motion: unk4E4, the animation's own move),
+   turned to its heading and tilt (unk90 and unk94: its two other turn angles) and tilted to the wall or ceiling it
+   holds on to, scaled by its width and depth unless move flag 8 is on this frame (cleared here), and by its move scale
+   (a speed factor). While it climbs onto another surface (action 1, step 15) it uses its turn as it is (its matrix,
+   unk50).
+   Called every frame by Licker_Update (still in assembly; File 2's update calls its own copy); you see it move as its
+   limbs do.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -135,6 +147,8 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
     f32 quat[16];
     f32 scale[16];
 
+    /* Its turn: by its heading on the floor; as it is while it climbs round; by its heading and its surface on a wall
+       or ceiling. */
     if (v->posture == 0) {
         flmatInit(rot);
         Mtx_SetAngles(o->unk90, o->rot[1], o->unk94, (Mat44 *)rot);
@@ -151,11 +165,13 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     }
+    /* Scaled by its size unless move flag 8 is on this frame. */
     if (!(o->moveFlags & 8)) {
         flmatMakeScale(scale, o->scale[0], 1.0f, o->scale[2]);
         flmatMul33_2(rot, scale);
     }
     o->moveFlags &= ~8;
+    /* The animation's move, turned, times its move scale, added to its place. */
     flvecApplyMat33(o->vel, (f32 *)o->unk4E4, rot);
     o->vel[0] *= o->moveScale;
     o->vel[1] *= o->moveScale;
@@ -165,7 +181,11 @@ void Licker_ApplyMotionMovement(DrawObjFull *o) {
     o->pos[2] = Identity_F32(o->pos[2] + o->vel[2]);
 }
 
-/* Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt.
+/* Returns which way the licker faces, as a heading (0x10000 a full turn): its heading (yaw); on the ceiling, its
+   forward direction (D_006DBDA0, straight ahead) turned by its heading (D_00239D30 is two pi, to turn the heading into
+   radians) and its body's tilt, then read as a heading.
+   Called by Licker_HoldTargetStep and Char_StepPairedGrab3 (and File 2's copy of it, Char_HeldByLicker) when
+   it holds a player, so the held player faces the right way.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

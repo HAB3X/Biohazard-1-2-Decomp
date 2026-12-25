@@ -7,11 +7,11 @@
 
 /* Draws the results screen's stats page once a frame while you look at it (ResultScreen_RunOnline calls it): the
    panels, fourteen headings, twelve numbers and the names of the special items you found. Headings 5 and 6 show only
-   while their flag in D_00389694 is clear. The first six numbers are percentages (five that func_34CE90 works out
-   and the virus percent); the last six are counts ("times", from D_00389688).
+   while their mark in the score records (D_00389694) is clear. The first six numbers are percentages (five worked
+   out by func_34CE90, not named yet, and the virus percent); the last six are counts ("times", from the score
+   records' counts, D_00389688).
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: each loop has its own
-   pointer and counter, which keeps the compiler's register choices.
+   Code note: match: each loop has its own pointer and counter, as in the original.
    Games: Both games.
    Versions: Japanese. */
 void ResultScreen_DrawStatsPage(void) {

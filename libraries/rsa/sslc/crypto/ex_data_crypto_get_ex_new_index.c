@@ -3,6 +3,13 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c).
    CRYPTO_get_ex_new_index and CRYPTO_set_ex_data: registering extra-data functions and storing a value in an
    object's slot.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/ex_data.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -71,6 +78,16 @@
 
 #line 31 /* the line number is part of the binary */
 
+/* Sets up a new extra-data slot (extra-data slots let a program hang its own values on the library's records). At
+   place `idx` of the list `skp` (made when there is none) it stores a record of the three functions that look after
+   the slot's value when its owner record is made, copied or freed (`new_func`, `dup_func`, `free_func`), with two
+   values to hand them (`argl`, `argp`). The list grows with empty places up to `idx`. Out: `idx`, or -1 when memory
+   runs out (an error noted).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_get_ex_new_index
 #line 76
 int CRYPTO_get_ex_new_index(idx, skp, argl, argp, new_func, dup_func, free_func)
@@ -115,8 +132,11 @@ end:
     return (ret);
 }
 
-/* Stores a value in one of a record's numbered extra-data slots, growing the list as needed. (Extra-data slots let a
-   program hang its own values on the library's records.) Out: 1, or 0 when memory runs out.
+/* Stores a value in one of a record's numbered extra-data slots (see CRYPTO_get_ex_new_index), growing the list as
+   needed; a slot number below 0 is taken as 0. Out: 1, or 0 when memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/ex_data.c CRYPTO_set_ex_data
@@ -135,7 +155,7 @@ char *val;
         }
     }
     i = sk_num(ad->sk);
-    /* SSL-C: a defensive clamp */
+    /* SSL-C's change: a slot number below 0 becomes 0, so it never writes before the list. */
     if (idx < 0) {
         idx = 0;
     }

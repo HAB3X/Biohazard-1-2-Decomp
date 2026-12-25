@@ -1,13 +1,15 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BFBE98_1.c */
-/* netdnas: XORs eight bytes of a key or block into the destination and returns it.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: mixes 8 bytes into 8 others. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/netdnas_bsafe.h"
 
-/* Mixes 8 bytes into 8 others with "exclusive or"; the chaining rules use it. This is a second copy: the game's
-   network programs each carry their own copy of the library.
+/* Mixes 8 bytes into 8 others with "exclusive or" (each bit of the second flips where the first has a 1, so doing it
+   twice gives the start back). The chaining rules use it: they mix each block of data with the scrambled block before
+   it, so equal blocks do not come out equal. Out: the place of the second 8 bytes, now mixed.
+   A second copy, in the part of File 1's DNAS program that handles protected data such as the online update (the DNAS
+   installer).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BFBE98.c func_00BFBE98

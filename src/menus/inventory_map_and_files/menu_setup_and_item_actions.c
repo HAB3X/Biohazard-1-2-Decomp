@@ -39,8 +39,10 @@ extern u8 (*D_006FFEB0[])(DrawObjFull *o, u8 *a);
 void draw_menu_page(void);
 void String_CopyInverted();
 
-/* Clears the in-game menu's state (gMenu) and the item notices, and points gUiScreen and gMapDefinition at their work
-   areas. Runs when a game is set up (game_setup.c).
+/* Clears the in-game menu's state (gMenu) and the item notices, points gUiScreen and gMapDefinition at their work
+   areas, and sets two game marks to 1: gGame.unk63 (while it is 0 no menu page counts as open, func_006AC490) and
+   gGame.unkBC (not named yet). Runs when a game is set up (Game_ClearAllSubsystems) and when the messages are freed
+   for the next ones (Msg_ReleaseForNext).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -65,8 +67,8 @@ void clear_item_message(void) {
     D_00723EE4[0] = 0;
 }
 
-/* Starts drawing the menu every frame (draw_menu_page becomes a render hook) and marks the menu page shown; only once
-   until it is taken off again. Runs when the in-game menu opens.
+/* Starts drawing the menu every frame (draw_menu_page is added to the frame's list of drawing jobs) and marks the menu
+   page shown; only once until it is taken off again. Runs when the in-game menu opens.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -88,8 +90,8 @@ void register_menu_draw(void) {
    Games: Both games.
    Versions: Japanese. */
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color) {
-    /* One pass for each of the n sprites. match: the loop is written with gotos because that form compiles to the
-       original. */
+    /* One pass for each of the n sprites. match: the loop is written with jumps (goto) because only that form
+                                           rebuilds the original. */
     u32 tex;
     MenuSpriteBox b;
     SpriteQuad q;
@@ -126,7 +128,7 @@ loop: {
                 qp->v0 = d->v;
                 qp->v1 = d->v + d->h - 1;
             } else {
-                /* A plain box in the colour. */
+                /* Not mirrored: the picture as it is. */
                 qp->u0 = d->u;
                 qp->u1 = d->u + d->w - 1;
                 qp->v0 = d->v;
@@ -135,6 +137,7 @@ loop: {
             Sprite2D_DrawTexRectScreen(qp);
         }
     } else {
+        /* Any other kind: a plain box in the colour. */
         b.x0 = s->x;
         b.y0 = s->y;
         b.x1 = b.x0 + s->w;
@@ -150,7 +153,7 @@ test:
         goto loop;
     }
 #ifdef VERSION_F2
-    /* File 2 turns state 0x63 back on once, after the sprites. */
+    /* File 2 sets the picture smoothing (RS_TEX_FILTER) back on once, after the sprites. */
     flSetRenderState(RS_TEX_FILTER, 0x10000);
 #endif
 }
@@ -174,8 +177,8 @@ u8 run_item_action_handler(s32 i, DrawObjFull *o, u8 *a) {
 }
 
 /* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/files_and_map_f2.c. */
-/* For the local player's character only: marks its items as changed (item event 0x80) and sets gItemsCombined. Runs
-   after a combine. File 2 has its own in files_and_map_f2.c.
+/* For the local player's character only: marks its items as changed (its mark 0x80 of what it did with items) and sets
+   gItemsCombined. Runs after a combine.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -205,8 +208,9 @@ void set_item_message(void *src, s32 v) {
     D_00723EE4[0x7F] = 0;
 }
 
-/* Answers the room message block (of the four loaded, 0x1084 bytes each) whose first byte is id; NULL when none is or
-   nothing is loaded. The item notices and the item screen use it for a scenario item's texts.
+/* Answers the scenario's message block (of the four loaded, 4,228 bytes each) whose first byte is id (the callers give
+   the scenario number); NULL when none is or nothing is loaded. The item notices and the item screen use it for a
+   scenario item's texts.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -228,8 +232,8 @@ u8 *find_room_message_block(u8 id) {
 #ifdef VERSION_F2
 void decode_ff_xor_message_string(char *text, void *a);
 #endif
-/* Decodes the inverted text src[from] to src[to - 1] into a (each byte XOR 0xFF). The file pages use it for document
-   titles.
+/* Unscrambles the flipped text from place `from` up to (not including) place `to` of src into a (each byte flipped
+   back). The file pages use it for document titles.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -246,9 +250,10 @@ void decode_message_text_range(void *a, u8 *src, s32 from, s32 to) {
 #endif
 }
 
-/* Sets a message window's text from an inverted text, in Japanese: when the player owns the current flag and the text's
-   first line is the marker line (D_0070DBB8), only the rest of the text is shown, in another form (D_0070DBC8). Like
-   set_window_text_en for the other language. The files and map screen (files_and_map_f1.c) uses it.
+/* Sets a message window's text from a flipped (scrambled) text, in Japanese: when the player has the current story
+   mark and the text's first line is a marker line, only the rest of the text is shown, in another pattern. What the
+   marker line and the other pattern look like on screen is not known yet. Like set_window_text_en for the other
+   language. Runs from LoadingText_Show, which the game calls when it shows a message.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -278,7 +283,7 @@ void set_window_text_jp(TextWindow *window, char *id) {
     strcpy(window->text, text);
 }
 
-/* Takes one mark off the map: clears the in-use bit (0x80) of the first of the 64 position records with this id in its
+/* Takes one mark off the map: clears the in-use mark (0x80) of the first of the 64 position records with this id in its
    second byte. files_and_map_3.c and item_message_files_f1.c use it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.

@@ -1,5 +1,6 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > html tags > area_coordinates.c */
-/* NETWK.BIN: a browser tag whose value is four numbers separated by commas (the corners of an area on the page).
+/* NETWK.BIN: reads a tag's setting (an attribute, written NAME=value inside the tag) whose value is four numbers
+   separated by commas: the corners of an area on the page.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 
@@ -9,8 +10,8 @@
 
 #define AREA_VALUE_LEN 256      /* the longest value it reads */
 
-/* match: the file builds only at optimisation level 4, and only with the four reading loops written out one after the
-   other (a loop over the four numbers gives 47 instructions instead of 117). */
+/* match: the file rebuilds the original only with the compiler's level 4 settings, and only with the four
+   reading loops written out one after the other (one loop over the four numbers gives much shorter code). */
 #pragma optimization_level 4
 
 /* read_area_coords_attribute: reads four numbers separated by commas from a tag of a lobby web page, such as
@@ -19,14 +20,14 @@
    In: tag, the reader's place in the page. Each number is built digit by digit (times ten, plus the digit) and
    stored as it grows; anything that is not a digit is skipped. If the text ends early, the numbers not reached keep
    their old values. Out: always 0. Capcom's table lists this function for the tag HREF, but the code reads corner
-   numbers.
+   numbers. Runs when the page reader meets that setting, through Capcom's table of tag handlers
+   (lobby_ptr_tables_f1.c and _f2.c).
    Name: from Monster Hunter 1's symbols.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 read_area_coords_attribute(char *tag) {
-    u8 value[272];      /* the attribute's text (256 bytes are filled)
-                           match: 272 bytes, as the original's working memory for it */
+    u8 value[272];      /* the attribute's text (256 bytes are filled; 272 bytes, as the original's working memory) */
     s32 i;
     u16 n;
 

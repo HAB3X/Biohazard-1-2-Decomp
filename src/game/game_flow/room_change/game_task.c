@@ -134,8 +134,8 @@ void GameTask_RunPhase(void) {
 }
 
 /* The game task, run once a frame from the start of a game to its end: on its first frame it sets the game up
-   (GameTask_Init), then it runs the game phase every frame (GameTask_RunPhase). It is started as a task, so nothing
-   in the C calls it by name.
+   (GameTask_Init), then it runs the game phase every frame (GameTask_RunPhase). The game starts it as a task (a job
+   the game runs every frame), handing over the function's place rather than calling it, so no C code names it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -167,6 +167,9 @@ void GamePhase_Enter(s8 state) {
 /* Phase 0, the first frame of a game (GameTask_RunPhase). Offline, a suspended game the player chose to go on with
    (gBootInfo.resume) is loaded and goes to phase 8 (back into the saved room); a new game goes to phase 14 (the
    scenario's opening). Online it waits two frames, marks the session and goes to phase 5 (before the online wait).
+   First it clears the options record's mark unk19 and runs func_001B69A0 (not named yet). When that sets unk19 again,
+   a resumed game clears the "end the scenario" request (gGame.unk29) and a new or online game sets it, so that game
+   ends at once.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -238,9 +241,9 @@ void GamePhase_EnterRoom(void) {
 }
 
 /* Gets the rooms ready to go back into after a message or as a scenario opens (GamePhase_PlayMessage,
-   GamePhase_ScenarioIntro): clears the room's work and the effects, loads the scenario's resources and, unless
-   D_0023BB98 is set, puts our player and the four player slots in the rooms saved for them (or all in the current
-   room when ours has none saved).
+   GamePhase_ScenarioIntro): clears the room's working data and the effects, loads the scenario's resources and,
+   unless the debug setting D_0023BB98 ("debug checks") is set, puts our player and the four player slots in the rooms
+   saved for them (or all in the current room when ours has none saved).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

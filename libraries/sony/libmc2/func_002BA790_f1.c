@@ -19,8 +19,10 @@ extern int _SetEntryByPos(int, unsigned short *, int, int);
 extern int flush_libmc2_cluster_cache(int);
 
 /* Renames a file or folder on a memory card. In: `idx`, the card; `path`, the entry; `newname`, the new name, with no
-   "/" in it. Out: 0 when renamed. 0x81010016 bad name. 0x8101005B name too long. 0x81010011 when the new name is
-   already in use. 0x8101006F on a card error.
+   "/" in it. Out: 0 when renamed. 0x81010013 nothing plugged in. 0x81010016 bad name. 0x8101005B name too long.
+   0x81010011 when the new name is already in use. 0x8101006F on a card error.
+   The card worker (basic_thread) runs it for the "rename" job; no game screen asks for that job.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BA790.c _sceMcFatRename

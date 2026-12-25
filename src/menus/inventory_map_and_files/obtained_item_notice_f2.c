@@ -48,11 +48,12 @@ s32 get_open_file_page(void) {
     return r;
 }
 
-/* show_local_player_obtained_item_text: puts the line "Obtained <item>" on screen when this console's player gets an
-   item. In: item, the item; slot, which player got it. Nothing is shown for another player's item, or while the
-   item screen is in its mode 16 (D_00720BE5 at 0x10: the mode is_item_page_ready, files_and_map_2.c, waits for;
-   what the player sees then is not known yet). The line is built from the menu's "obtained" text (help text
-   number 27, 0x1B) and the item's name, centred (10 dots a letter on the 640-dot screen) at 380 dots down.
+/* Puts the line "Obtained <item>" on screen for 3 seconds when this console's player gets an item. Runs when a player
+   takes or swaps an item from the room (Item_PickUpFromRoom, Item_SwapRoomItemAndLog). In: item, the item; slot,
+   which player got it. Nothing is shown for another player's item, or while the item screen is in its mode 16 (the
+   mode is_item_page_ready, files_and_map_2.c, waits for; what the player sees then is not known yet). The line is built
+   from the menu's "obtained" text (help text number 27, 0x1B) and the item's name, centred (10 dots a letter on the
+   640-dot screen) at 380 dots down.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -72,8 +73,8 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
            halves (the pattern "%s%s%s" joins three texts). */
         split_text_at_tag(labelBuf, fitBuf, D_00755088);
         sprintf(D_00720790, D_00755090, labelBuf, name, fitBuf);
-        /* Centre it, and show it at 380 down (0x17C); 0x5A (90) and 0x14 (20) are passed on as its colour and
-           size, by the names of create_text_message_unless_suppressed's inputs. */
+        /* Centre it, and show it at 380 down (0x17C), in 20-dot letters (0x14), for 90 frames (0x5A, 3 seconds at 30
+           a second): create_text_message_unless_suppressed takes how long to show it, then the letter size. */
         len = count_text_cells_by_encoding(D_00720790);
         x = (0x280 - len * 10) / 2;
         create_text_message_unless_suppressed(7, x, 0x17C, 0x5A, 0x14, D_00720790);

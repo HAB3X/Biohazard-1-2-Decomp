@@ -14,8 +14,12 @@ extern RoomObjRec gRoomObjects[];
 
 /* Whether room object number id can be pushed one square the way sides picks (1, 2, 4 or 8, one of the sides it
    is pushed from): 1 yes, 0 no.
-   No when it is not in use, locked (flag 0x10 or byte 0x19 set), its kind cannot be pushed (byte 0x25), or the
-   squares beyond that side are not free. It builds the grid of taken squares first (Grid_RebuildOccupancyF2).
+   No when it is not in use, has mark 0x10 (a mark that stops pushes), has someone standing on it (byte 0x19, unk19:
+   one mark for each player on it), cannot be pushed (byte 0x25, unk25, the pushing it needs, is 0), or the squares
+   beyond that side are not free. It first marks who stands where on the grid (the code at 0x00689A90, File 2's
+   Grid_RebuildOccupancy).
+   What the player sees: a box only slides when nothing is in its way and no one stands on it.
+   When the game runs it: as a push is checked (Grid_GetPushStatus).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

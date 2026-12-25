@@ -27,10 +27,18 @@
 #endif
 
 /* Draws the message box of the network save and of the kept login. Runs every frame while that box is up (DlgBox_Draw).
-   It first asks (dialog kind 4 or 6 in BDLG_MODE_CHOICE, with the chosen line lit), then shows the result or the error
-   (BDLG_MODE_SAVE_LOGIN): a line of string table 5, or a whole message page for the errors that have one. Kind 5 asks
-   yes or no. gDlgQuestion remembers which question was asked last. An error kind it does not know draws nothing. Places
-   are in pixels; text lines are 20 pixels apart. Name: from Monster Hunter 2's decomp.
+   It first asks (box kind 4, the login question, or 6, clear the kept login, while the dialog is in its choice step,
+   with the chosen line lit), then, in the save step, shows how the memory card save went: a line of string table 5,
+   or a whole message page. Kind 5 asks yes or no. gDlgQuestion remembers which of the two login questions was asked
+   last. Places are in pixels; text lines are 20 pixels apart. Name: from Monster Hunter 2's decomp.
+
+   The save's result (errorKind) is the memory card save screen's message number, turned into a smaller number by
+   mc_bs_chg; this box turns it back and shows that message page again: page 29 for kinds 0 to 30, 49 for 40, 50 for
+   41, 44 for -10, 35 for -21, 114 for -23 (after the second question, 40 and 41 show lines 7 and 9 of string table 5
+   instead). In the login box, a kind not in that list draws nothing.
+
+   @bug in the clear-login box (kind 6), a save result outside kinds 0 to 30 picks no text: the text number is never
+   set, and the box draws on with whatever number it happens to hold.
 
    How the games differ: File 2's texts are lists of lines, drawn centred; File 1 draws one text line.
 
@@ -52,8 +60,8 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
         row = 10;
         break;
     case BDLG_KIND_MESSAGE:
-        /* The kept-login question: while asking, text 0; after the save, by the result (errorKind): message page 29 for
-           a success, others for the errors. */
+        /* The kept-login question: while asking, text 0; after the save, the message page for the result (see
+           above). */
         switch (gBrowserSub->dlgMode) {
         case BDLG_MODE_CHOICE:
             msg = 0;
@@ -144,7 +152,8 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
         }
         break;
     case BDLG_KIND_CLEAR_LOGIN:
-        /* Clearing the kept login: text 4 while asking; message page 29 after a success. */
+        /* Clearing the kept login: text 4 while asking; after the save, message page 29 for kinds 0 to 30 (any other
+           kind: see the @bug). */
         switch (gBrowserSub->dlgMode) {
         case BDLG_MODE_CHOICE:
             msg = 4;
@@ -425,11 +434,11 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
 }
 #endif
 
-/* A page texture's width and height, as Page_TileImage reads them.
-   match: converted to float as unsigned ints */
+/* A page texture's width and height in pixels, as Page_TileImage reads them (Code note: read as whole numbers that
+   cannot be below 0, then turned into numbers with a fraction, as the original does). */
 #define TEX_W(n) ((f32)(u32)gBrowserWork->texWidth[n])
 #define TEX_H(n) ((f32)(u32)gBrowserWork->texHeight[n])
-/* match: Page_TileImage compiles to the game's code only at the compiler's optimization level 4 */
+/* match: Page_TileImage rebuilds the original only with the compiler's level 4 settings. */
 #pragma optimization_level 4
 /* Tiles a page picture (texture slot texSlot) over a page object's rectangle, from its top left corner, row by row, as
    the background of a table or cell (Page_DrawObjBack). Runs every frame such a page is drawn. The tiles of the last

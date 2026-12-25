@@ -149,7 +149,8 @@ s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
     return r;
 }
 #ifdef VERSION_F2
-/* A File 2 combination kind: b adds 8 to a's count (never past a full stack), and b is used up.
+/* File 2's combination kinds 24 and 25 (Item_Combine's list in item_combine_f2.c; which items the tables give these
+   kinds is not checked yet): b adds 8 to a's count (never past a full stack), and b is used up.
 
    In: a, the item topped up; b, the item used. Out: 3 when b was used up; 0 when a is full already.
    Name: worked out from what it does.
@@ -174,7 +175,8 @@ s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b) {
 extern u16 gRoomItemId[];
 
 /* Takes the item in slot i out of the game when it is one of three single-use items (0x2CF7, 0x2B01, 0xA1; not named
-   yet). Any other item is left alone.
+   yet). Any other item is left alone. The first two numbers are far above every item number in enums/item_id.h (the
+   highest is near 0x1D0), so they may never match an item; 0xA1 is not in that list either.
 
    When it runs: when another machine's item operation arrives (Item_RunRemoteOperation) and when File 2 sends a room
    item's removal (RoomItem_SendRemove).
@@ -590,7 +592,7 @@ s8 ItemSlot_PickUp(u8 i, u16 who) {
     e->inRoom = 0;
     e->flags |= 0x800;
     e->flags &= ~0x400;
-    e->unk2C = ItemSlot_TypeInfo(e)->unkC + 2;
+    e->unk2C = ItemSlot_TypeInfo(e)->unkC + 2; /* a value from the item's row of facts, plus 2 (not known yet) */
     /* Its model on the floor and its pick-up area go. */
     if (e->obj != NULL) {
         ItemActor_Free(e->obj);
@@ -692,10 +694,10 @@ void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot);
 
 /* Finds the row of facts (gItemInfo) for the kind of item in slot e.
 
-   In: e, the item slot. Out: its row; the blank row gItemInfo[0x80] for an empty slot or a slot with no kind (0xFF).
-   It is defined here, below the functions that call it, as in the original: so the compiler knows which registers
-   (the processor's working places) it leaves alone in the functions that come after it, and those keep their
-   arguments where the original keeps them.
+   In: e, the item slot. Out: its row; the blank row (row 128 of gItemInfo) for an empty slot or a slot with no kind
+   (kind 0xFF, none).
+   Code note: match: it sits here, below the functions that call it, as in the original, so the functions after it
+   build the way the original's do.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -834,12 +836,13 @@ s32 ItemSlot_TurnIntoNextItem(DrawObjFull *o, s32 slot) {
 /* Swaps an empty weapon for the item it turns into, with a full count.
 
    What the player sees: a used-up weapon in the hand changes into its next form; when its model is showing, an effect
-   and sound 5 play.
+   and sound 5 of the character's sound bank play (which sound that is, the code does not show).
    When the game runs it: when a carried weapon (flag 1) that changes (flag 0x80000) has a count of 0 or less.
    In: slot, the item slot; o, the character holding it. Out: 1 when it changed, 0 when not.
 
    Name: worked out from what it does.
-   How the games differ: File 2 plays the effect only for items with flag 0x02000000, takes the lighter's (item 0x1C2)
+   How the games differ: File 2 plays the effect only for items whose row of facts has the mark 0x02000000 (not known
+   yet), takes the lighter's (item 0x1C2)
    model away, and loads the weapon's sounds with its own func_1DABC0.
 
    Games: Both games.
@@ -891,11 +894,10 @@ s32 ItemSlot_SwapEmptyWeapon(u8 slot, DrawObjFull *o) {
     return r;
 }
 
-/* Here rather than in items.c so that the static ItemSlot_TypeInfo above is known to the compiler. */
-/* Sets size bytes from p to zero (nothing when p is NULL).
+/* Sets size bytes of memory from p onward to zero (nothing when p points nowhere, NULL).
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the zero-fill is a helper of
-   the file's own, inlined with its null test.
+   Code note: match: the original has this zero-fill as a helper of this file's own, copied in where it is used, so
+   it sits here rather than in items.c.
    When it runs: the item lists of the world state use it (Item_RemoveFromBankList and the like), and so do some effects
    and speech curves.
    Name: worked out from what it does.
@@ -911,7 +913,8 @@ static inline void ClearBytes(u8 *p, s32 size) {
 }
 
 /* Takes one item out of a player's item list in the world state (gWorldState.bankIds: eight item slots per player;
-   what the game shows it as is not known yet), and sorts the rest by their kind (0-3).
+   where the game shows it is not known yet), and sorts the rest by their kind (0-3). The write-back would stop after
+   12 items, though a list holds only 8, so that limit never comes into play.
 
    When the game runs it: when an item leaves that player, for example when another player takes it.
    In: bank, the player's number (0-3); id, the item slot. Out: 1 when the item was in the list, 0 when not.
@@ -960,7 +963,8 @@ s8 Item_RemoveFromBankList(s8 bank, u8 id) {
     return found;
 }
 
-/* Sorts a player's item list in the world state (see Item_RemoveFromBankList) by kind again, kind 3 first.
+/* Sorts a player's item list in the world state (see Item_RemoveFromBankList) by kind again, kind 3 first. As there,
+   the write-back would stop after 12 items, more than the list's 8.
 
    When it runs: after an item leaves a player or is picked up (remove_bank_item, Item_PickUpFromRoom, take_from_owner).
    In: bank, the player's number (0-3). Out: how many items the list now holds.
@@ -1017,11 +1021,11 @@ s32 Item_RegroupBankList(s8 bank) {
    When the game runs it: when the player uses or drops items (item_actions_use_and_drop.c).
    In: bank, the player's number (0-3); extra, a list of item slots; extraCount, how many. Out: how many were added.
 
-   Pieces: sort the list's items into piles by kind; add each item of extra the player carries that has no flag 0x40
-   (at most eight per kind; its reservation is cleared); when any were added, write the piles back, kind 3 first.
+   Pieces: sort the list's items into piles by kind; add each item of extra the player carries whose slot does not
+   have the mark 0x40 (ItemSlot_TestFlags; not known yet), at most eight per kind, and clear its "reserved by" mark
+   (the player who had set it aside); when any were added, write the piles back, kind 3 first.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: optimization_level 4 keeps
-   the slot count check unhoisted before the store.
+   Code note: match: built with a different build setting (optimization level 4), as in the original.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.

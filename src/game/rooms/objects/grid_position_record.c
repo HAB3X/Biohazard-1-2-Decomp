@@ -21,8 +21,12 @@ extern RoomExtraSlot gRoomObjects[32];
 #endif
 void Grid_UpdatePos(RoomExtraSlot *s);
 
-/* Moves room object number slot (0 to 31) to the place its grid square gives; the room scripts call it.
-   Name: from a community label (not checked against the game).
+/* Moves room object number slot (0 to 31) to the place its grid square gives (Grid_UpdatePos; File 2's copy is
+   func_00688950).
+   What the player sees: a box or cabinet is put exactly on its square.
+   When the game runs it: when a room script places an object (script_op_set_grid_object_pos), and as the character
+   who led a push ends it (Char_EndPush).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Grid_UpdatePositionRecord(u8 slot) {

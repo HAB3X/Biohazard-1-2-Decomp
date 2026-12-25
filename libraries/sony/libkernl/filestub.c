@@ -387,7 +387,8 @@ int sceOpen(const char *name, int flag, ...)  {
         return SCE_ENODEV;
     }
     /* Step 3. Build the request: the name (cut to the room there is), how to open it, and which record it is for. */
-    /* The third input, the file's permission mode, is optional; FIRST_VARARG reads it from where it would be. */
+    /* The third input, the new file's permission mode (who may read or write it), is optional; the FIRST_VARARG macro
+       at the top of this file reads it from where it would be. */
     mode = FIRST_VARARG(flag, int);
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
@@ -540,8 +541,8 @@ int sceRead(int fd, void *buf, int size)  {
     req->result = &result;
     req->resultSize = 4;
     /* Step 4. For a no-wait file, add the request to the list of open no-wait requests. Then write the request, and
-       the destination unless the file is marked SCE_NOWBDC, out of the processor's fast copy (its cache), so the
-       second processor works on the latest values. */
+       the destination unless the file was opened with the "skip that write-out" switch (SCE_NOWBDC), out of the
+       processor's fast copy (its cache), so the second processor works on the latest values. */
     if (mode & SCE_NOWAIT) FS_QUEUE_NOWAIT(req)
     if (!(mode & SCE_NOWBDC)) {
         sceSifWriteBackDCache(buf, size);

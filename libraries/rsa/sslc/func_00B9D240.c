@@ -1,7 +1,19 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9D240.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_bytes; code derived from SSLeay / OpenSSL.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - read position: how far the reader has got in the packed bytes; it moves on past each item read.
+   - string record: a record holding a run of bytes, its length and its kind.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - @bug: a mistake in the original code, kept because the game has it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL d2i_ASN1_bytes, adapted from SSLeay 0.9.1b, crypto/asn1/a_bytes.c.
@@ -85,8 +97,13 @@ typedef struct asn1_ctx_st {
 extern int asn1_collate_primative(ASN1_STRING *string, ASN1_CTX *ctx);
 
 /* Reads a packed byte or text value of one expected kind into a string record, making the record if none is given,
-   and moves the read position past it. Out: the record, or nothing with an error noted.
-   @bug: when the new buffer cannot be allocated, the string keeps the pointer already freed.
+   and moves the read position past it. A value packed in several parts is joined into one (asn1_collate_primative).
+   Out: the record, or nothing with an error noted.
+   @bug: when memory for the new bytes cannot be had, the record still points at its old bytes, which were just
+   freed; anything that reads them later reads freed memory.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9D240.c func_00B9D240

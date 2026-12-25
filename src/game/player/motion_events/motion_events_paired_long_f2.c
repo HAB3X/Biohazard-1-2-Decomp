@@ -10,10 +10,10 @@
 
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 
-/* File 2's motion events of other-character kind 0x1D (Char_RunMotionEvents): a footstep and an effect (kind 0x41) in
+/* File 2's motion events of kind 0x1D (a G mutant; see Char_RunMotionEvents): a footstep and an effect (kind 0x41) in
    animations 1 and 2 at frame 0x16, and in 0x33 and 0x34 at frame 0x18.
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing. File 1's copy is motion1_2_paired_kind2_audio.
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character; speed,
+   animation frames this frame. Out: nothing. File 1's copy is motion1_2_paired_kind2_audio.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -35,10 +35,10 @@ void func_005774F0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x3F (Char_RunMotionEvents): a footstep and an effect (kind 0x41) in
-   animations 1 and 2 at frame 0x16, and in 0x33 and 0x34 at frame 0x18.
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing.
+/* File 2's motion events of kind 0x3F (an enemy type not identified yet; see Char_RunMotionEvents): a footstep and an
+   effect (kind 0x41) in animations 1 and 2 at frame 0x16, and in 0x33 and 0x34 at frame 0x18.
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character; speed,
+   animation frames this frame. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -60,10 +60,10 @@ void func_00578840(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x40 (Char_RunMotionEvents): a footstep and an effect (kind 0x41) in
-   animations 1 and 2 at frame 0x16, and in 0x33 and 0x34 at frame 0x18.
-   When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
-   Out: nothing.
+/* File 2's motion events of kind 0x40 (an enemy type not identified yet; see Char_RunMotionEvents): a footstep and an
+   effect (kind 0x41) in animations 1 and 2 at frame 0x16, and in 0x33 and 0x34 at frame 0x18.
+   When the game runs it: once a frame for a character playing that kind's animations. In: the character; speed,
+   animation frames this frame. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -10,8 +10,7 @@
    hand goes to the spare slot. Any change is sent to the other players online.
    Name: worked out from what it does.
 
-   match: D_00389742 (the selected slot) is volatile: the original reads it again for each use instead of keeping the
-   first read.
+   match: the chosen slot (D_00389742) is marked volatile, so it is read again for each use, as the original does.
 
    Games: Both games.
    Versions: Japanese. */

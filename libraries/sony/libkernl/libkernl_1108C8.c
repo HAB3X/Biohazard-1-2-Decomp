@@ -26,6 +26,8 @@ extern int _fs_fsq_semid;
 
 /* Makes the two locks that guard the file library's table of open files and its list of no-wait requests, the first
    time they are needed.
+   The file library (sceFsInit, and the open-file table's get_iob and new_iob) calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_1108C8.c _sceFsIobSemaMK

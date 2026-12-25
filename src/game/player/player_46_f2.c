@@ -48,7 +48,8 @@ void func_0068FCB0(Actor *o, s32 a);
 /* The character's hit fields as Char_TakePendingHit reads them: syncFlags (contactFlags in actor_fields.h), damage,
    reaction (the hurt step), hitPending, hitStrength, hitFlags, the attacker's kind and slot, gaugeChange (the virus
    gauge change), floorKind, effectBits, and bleedHealth (File 1's deathWait, 0x10 further on).
-   Code note (match): a named member per byte this function reads (one address register per FIELD otherwise). */
+   Code note: match: (kept this way to rebuild the original exactly) each byte the function reads has its own name
+   here; read by its place instead, the compiler builds different code. */
 typedef struct {
     u8 pad115[0x115];
     u8 syncFlags;
@@ -110,28 +111,33 @@ void Enemy_TriggerHelperAtFrame(s32 frame, CharActor *o, s32 kind, s32 second, f
    When it runs: once a frame for each character, as File 1's copy (player.c).
    In: o, the character. Out: nothing.
    Steps:
-     1. While a message plays (D_0048BF88, D_0048C01D), the hit is dropped. No hit: nothing.
-     2. A player hit on floor kind 2 with hurt step 9 (a fall into a pit, as a good guess) dies at once (action 4) and
-        tells the others.
-     3. No answer while status bits 8 or 0x1000 are set, for a computer character this machine does not run, for a
-        player's hit while unkBD0 is set (not known yet), or, when rule bit 2 is on (gRuleBits), a hit from attacker
-        kinds 0 and 1 (0 is a player) while it is already in action 3 or later.
-     4. Hurt steps 0x10 to 0x3F become 0. With status bit 0x20 (File 1's 0x80): the hit shortens bleedHealth (time
-        before a dying player falls) by D_00249E28 for its strength, not below 1, and the hurt step starts (0x10 and up
-        become 1).
-     5. Otherwise: a log entry (event 0x25) when a player with status bit 0x20 hit it; poison or bleeding from the hit's
-        flags 2 and 4 (no bleeding with a tourniquet); the hit's effect bits (1 and 2 heal, Char_Heal kinds 3 and 2; 4
-        sets flag 8); waiting door and reaction requests dropped; the item menu closed; a pick-up (step 0x16), item use
-        (0x24) or action 2, step 0xB given up; four checks not named yet (func_0063A420 and others); the virus gauge
+     1. While a message or cut-scene plays (the two game-wide bytes D_0048BF88 and D_0048C01D are set then), the hit
+        is thrown away. No hit: nothing.
+     2. A player hit while on floor kind 2 with hurt step 9 (a fall into a pit, as a good guess) dies at once (action
+        4, the "dead" action) and tells the others.
+     3. It takes no hit while status bit 8 or 0x1000 is set (what those two are in File 2 is not known yet), for a
+        computer character this machine does not run, for a player's hit during a scripted reaction (unkBD0 set), or,
+        when game rule bit 2 is on (one of the options of the game's rules, gRuleBits), a hit from a player or a
+        computer partner (attacker kinds 0 and 1) while it is already being hurt or is down (action 3 or later), so
+        players cannot keep hitting a character that is down.
+     4. Hurt steps 0x10 to 0x3F become 0. A character already dying (status bit 0x20; File 1's 0x80) only loses some of
+        the time it has left before it falls (bleedHealth): the table D_00249E28 gives how much for the hit's strength,
+        never below 1. It plays the hurt step (0x10 and up become 1) and nothing else happens.
+     5. Otherwise: a play-log entry (event 0x25) when the hit came from a dying player (status bit 0x20); poison or
+        bleeding from the hit's flags 2 and 4 (no bleeding while it carries a tourniquet); the hit's effect bits (1 and
+        2 heal by Char_Heal kinds 3 and 2; 4 sets flag 8); waiting door and reaction requests dropped; the item menu
+        closed; a pick-up (action 1, step 0x16), an item use (step 0x24) or action 2, step 0xB given up; four more
+        checks not turned into words yet (func_0063A420, func_0063AAE0, func_0063E180, func_0063CA10); the virus gauge
         change (Char_ChangeVirusGauge); the virus meter shown on this machine.
-     6. A strong hit (hurt step 0x80 and up) starts action 5 at that step less 0x80 (a hold), unless status bits 0x2000
-        or 0x68 or Char_AnswerHitByMotion stop it. Any other hit shakes the controller, takes the damage, keeps 1
-        health point when the damage took it all but it had more than 1, and starts action 3 at the hurt step (Easy can
-        cancel the reaction: Char_CancelHitReactionOnEasy).
+     6. A strong hit (hurt step 0x80 and up) starts action 5 at that step less 0x80 (a hold), unless
+        status bit 0x2000 or 0x68, or Char_AnswerHitByMotion, stops it. Any other hit shakes the controller (only when
+        it does damage, or when the hurt step is not 0xA), takes the damage, keeps 1 health point when the damage took
+        it all but it had more than 1, and starts action 3 (the hurt action) at the hurt step; on Easy the game may
+        cancel the hurt animation (Char_CancelHitReactionOnEasy).
      7. Online, a computer character's hit is sent to the others.
    Name: worked out from what it does (File 1's copy has the same name).
-   Code note (match): HitView names the fields the function reads (one address register per FIELD otherwise); the
-   attacker tests are switches and the early returns are separate ifs.
+   Code note: match: (kept this way to rebuild the original exactly) the hit's bytes are read by name through HitView,
+   the attacker tests are written as switches and the early stops as separate tests.
    How the games differ: File 1's copy (player.c) has no rule-bit test, no effect bits and no virus meter; some of its
    status bits are other numbers.
 
@@ -252,8 +258,8 @@ void Char_TakePendingHit(DrawObjFull *o) {
             id = o->npcModel + 5;
         }
         {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: compared through
-               a local; read in the test itself, the branch's operands swap. */
+            /* match: (kept this way to rebuild the original exactly) the owner is read into its own variable before
+               the test. Someone else now holds the item it was picking up: the pick-up is called off. */
             u16 owner = gRoomItems[o->pickUpItem].owner;
 
             if (owner != id) {
@@ -352,13 +358,20 @@ void Char_TakePendingHit(DrawObjFull *o) {
     }
 }
 
-/* The animation events of enemy type 44 (File 2; which enemy it is is not worked out yet), row 44 of File 2's
-   motion-event table D_00718320: as each listed animation frame passes it plays the enemy's sounds, switches its attack
-   on, starts its two helper parts (phaseA, phaseB), shakes the camera and starts effects at its bones. Animation 0x66
-   uses other helper moves and attack sounds once its health is half or less. While it lives, it also plays the sounds
-   of animation 0x12D on layer 3 and of 0x192 on layers 4 and 5.
-   When it runs: once a frame for each enemy of that type.
-   In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+/* The animation events of File 2's enemy type 44, a large monster not identified yet (it has two helper parts that
+   move on their own, and its blows shake the camera): row 44 of File 2's list of animation-event functions by enemy
+   type (D_00718320). As each listed animation frame passes it plays one of the monster's sounds, switches its attack
+   on, starts its two helper parts (phaseA, phaseB), shakes the camera or starts an effect at one of its body parts.
+   One animation (0x66) uses other helper moves and another attack once its health is half or
+   less. While it lives, it also plays the sounds of animation 0x12D on its 4th animation layer and of 0x192 on its
+   5th and 6th (the layers move separate parts of the body).
+   How to read the lines below: Enemy_PlaySoundAtFrame(frame, t, sound, bank, speed) plays sound number `sound` of
+   sound bank `bank` when the animation passes animation frame
+   `frame`; Actor_ShakeCameraAtFrame shakes the camera there (strength 0 or 1); func_00710D60(frame, t, effect, part,
+   speed) starts effect `effect` at body part `part`; Enemy_SetAttackAtFrame switches its attack on. What each sound
+   and effect is (a roar, a footstep, dust) is not known yet: they are numbers in the game's sound and effect lists.
+   When it runs: once a frame for each monster of that type.
+   In: t, the monster; speed, how fast its animation plays. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -517,8 +530,9 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
     }
 }
 
-/* Shakes the camera when the thing's animation passes frame, with strength idx (0 or 1) from the pair D_0024A610. The
-   motion events of enemy type 44 use it.
+/* Shakes the camera when the monster's animation passes animation frame `frame`, by one of two strengths (idx 0 or 1;
+   the two strengths are the pair of numbers in D_0024A610, the camera shake's size, whose values are not given here).
+   The animation events of enemy type 44 use it, so its heavy blows shake the screen.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -532,9 +546,11 @@ void Actor_ShakeCameraAtFrame(s32 frame, void *o, s32 idx, f32 speed) {
     }
 }
 
-/* When the enemy's animation passes frame, moves one of its two helper parts on (second 0: phaseA, 1: phaseB): kinds 0
-   and 1 start its mode 2 (only from mode 1) for 120 sixtieths of a second (2 seconds; gFrameStep is 2 at 30 a second),
-   with the kind kept as its sub-step; kind 2 starts its mode 4. The motion events of enemy type 44 use it.
+/* When the monster's animation passes animation frame `frame`, starts a move of one of its two helper parts (parts of
+   the monster that act on their own, each with its own state: second 0 picks the first, phaseA, and 1 the second,
+   phaseB). Kinds 0 and 1 start the part's state 2 (only from its resting state 1) for 2 seconds (120 divided by
+   gFrameStep: 60 frames at 30 a second), keeping the kind as the way it moves; kind 2 starts its state 4. What each
+   state looks like in the game is not known yet. The animation events of enemy type 44 use it.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -566,8 +582,10 @@ void Enemy_TriggerHelperAtFrame(s32 frame, CharActor *o, s32 kind, s32 second, f
     }
 }
 
-/* When the thing's animation passes frame, starts effect number effect at the thing's bone bone (at the height of its
-   feet), at full size and tinted by D_00750AE0. The motion events of enemy type 44 use it.
+/* When the monster's animation passes animation frame `frame`, starts an effect (a short-lived picture, such as dust or
+   a spark; `effect` picks which from the game's effect list) under one of the monster's body parts (`bone`: a bone is
+   one moving part of a model's skeleton), on the floor at the height of its feet, at full size and tinted by the
+   colour in D_00750AE0. The animation events of enemy type 44 use it.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -1,9 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB46C8.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    EVP_MD_CTX_set_digest: changes the context's digest and sizes and clears the state. Derived from SSLeay / OpenSSL
    (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: digest: a fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one
+   way of scrambling data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in a list for a
+   developer (no player sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one
+   passed up from another part (2048 plus that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -74,10 +80,13 @@
    with an error noted.
    @bug: when the context already has a digest and method is null, method->ctx_size is read through the null pointer,
    although the code below allows a null method.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB46C8.c func_00BB46C8
 s32 EVP_MD_CTX_set_digest(RcomEvpDigest *ctx, const EVP_MD *method) {
+    /* A record already in use: wipe its state, and free it when the new method needs a different size. */
     if (ctx->method) {
         memset(ctx->state, 0, ctx->stateSize);
         if (ctx->stateSize != method->ctx_size) {
@@ -86,13 +95,16 @@ s32 EVP_MD_CTX_set_digest(RcomEvpDigest *ctx, const EVP_MD *method) {
             ctx->stateSize = 0;
         }
     }
+    /* Get memory for the new method's state when there is none. */
     if (method && !ctx->state) {
         ctx->state = R_malloc(method->ctx_size);
         if (!ctx->state) {
+            /* Error report 6/118/33 (EVP): out of memory. */
             ERR_put_error(6, 118, 33, 0, 0);
             return 0;
         }
     }
+    /* Tie the record to the method, note the size, and clear the state. */
     ctx->method = method;
     if (method) {
         ctx->stateSize = method->ctx_size;

@@ -12,7 +12,8 @@ extern int (*gcallback_open)(void *, void *, int, int, int *);
 extern int (*gcallback_read)(int, void *, void *, int *, int, int);
 extern int (*gcallback_close)(int);
 
-/* Gives the place in memory `off` bytes on from `base`.
+/* Gives the place in memory `off` bytes on from `base`. sce_callback uses it to find the names inside a request.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static inline void *offset(void *base,int off) { return (char*)base+off; }
@@ -56,11 +57,11 @@ static inline int callE(int a) {
 // src: SYPHON src/lib/func_0027D078.c sce_callback
 int *sce_callback(unsigned int fno, int *buf) {
     int r = -1;
-    /* Request 12 is open, 13 is read, 14 is close. Each unpacks its values from the request and calls the registered
-       step. What the request holds: for open, two option words (buf[0], buf[1]), the device name's length (buf[2]), and
-       from byte 0x10 the device name with the file name right after it; the file's size comes back in buf[1]. For
-       read, the file's number (buf[0]), the first name's length (buf[1]), where to start (buf[3]), how many bytes
-       (buf[4]), and from byte 0x14 the names; the bytes read come back from buf[1] on. */
+    /* Request 12 is open, 13 is read, 14 is close. Each takes its values out of the request and calls the registered
+       step. An open request holds two option numbers, the device name's length, then (16 bytes in) the device name
+       followed by the file name; the file's size comes back as its second number. A read request holds the file's
+       number, the first name's length, where in the file to start, how many bytes, then (20 bytes in) the names;
+       the bytes read come back from its second number on. A close request holds the file's number. */
     switch (fno) {
     case 0xC:
         r = callC((char *)buf + 0x10, offset(buf,buf[2]+0x10), buf[0], buf[1], buf);

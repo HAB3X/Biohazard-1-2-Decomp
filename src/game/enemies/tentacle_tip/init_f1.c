@@ -1,8 +1,8 @@
 /* FILE 1 ONLY | game > enemies > tentacle tip > init_f1.c */
 /* The tentacle tip (enemy type 55), File 1: setting it up when it is placed in a room, and moving it by its animation.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+When the game runs them: TentacleTip_Init runs once as the enemy is placed; TentacleTip_ApplyRootMotion runs every
+   frame. The game runs at 30 frames a second. Distances are game units.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -10,10 +10,9 @@
 #include "tentacle_tip.h"
 #include "enums/act_tentacle_tip.h"
 
-/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
-   match: it makes the compiler read pos[1] and pos[2] first in the adds, as the original does (g_mutant_f1.c has the
-   same helper).
-   Name: worked out from what it does.
+/* Hands back the number it is given. TentacleTip_ApplyRootMotion uses it every frame as it moves the tentacle tip.
+   Code note: passing the height and depth through it makes the rebuilt program do the adds in the original's order;
+   the game plays the same (g_mutant_f1.c has the same helper). Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -24,11 +23,13 @@ static inline f32 TentacleTip_F32Val(f32 v) {
 /* Action 0: set up a tentacle tip as it is placed in the room. It gets its shadow, its collision shapes, its size and
    its colour, then its first step:
     hidden, at the step it was in (unkC2B, the hidden step plus one), when it was hidden before;
-    hidden and waiting to come back (action 5, step 8) when its set's byte 0x45 has bit 1 (not known yet);
+ hidden and waiting to come back (action 5, step 8) when the lowest bit (the 1) of its set's unk45 number is on
+    (what sets it is not known yet);
     else moving and idle (action 1, step 0), with full health if it had none.
 
-   When the game runs it: once, on its first frame. In: t, the tentacle tip. Out: nothing.
-   Name: worked out from what it does.
+   Runs once, on its first frame, from action 0 of the tentacle tip's action table (step_tables_f1.c); you see it
+   appear in the room. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -40,10 +41,12 @@ void TentacleTip_Init(Thing *t) {
     t->visible = 1; /* drawn */
     t->castsShadow = 1;
     t->moveScale = 1.0f;
-    t->unkC80 = 0;
+    t->unkC80 = 0; /* cleared; what unkC80 is for is not known yet */
     t->motion = -1;
-    /* Its shadow, its hit shape and its collision sphere, from the tentacle tip's tables. The sphere is copied to this
-       and last frame's spheres. */
+    /* Its shadow, its hit shape and its collision sphere (the ball that walls and players bump against), from the
+       tentacle tip's three tables D_0023ABF8, D_0023ABFC and D_0023AC00. The sphere's four numbers (its centre and
+       size) are first kept in the postureQuat field, a four-number store other enemies use for a turn, then copied
+       to this and last frame's spheres. */
     t->shadowDef = D_0023ABF8[0];
     t->hitShape = D_0023ABFC[0];
     t->postureQuat = *D_0023AC00[0];
@@ -53,7 +56,7 @@ void TentacleTip_Init(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->collMask = 0x20FFFF; /* what it collides with (0x20FFFF) and what its attack hurts (nothing yet) */
     t->collMask2 = 0;
-    t->unk551 = 5;
+    t->unk551 = 5; /* what 5 is for is not known yet */
     t->lookBone = 4; /* bone 4 is the one others look at */
     memset(t->prevAct, 0, 4); /* no old action */
     memset(&t->timer0, 0, 8); /* the four timers cleared */
@@ -99,13 +102,16 @@ void TentacleTip_Init(Thing *t) {
 }
 
 /* Move the tentacle tip by what its animation moves it this frame (rootMove). The move is turned to face its way and
-   scaled first: in the leap (action 2, step 0) stretched by the leap speed (only half as high in scenario 0x1C, room
-   0x21); in two hidden steps (action 5, steps 3 and 5) half as high and twice as far; else by its size, unless move
-   flag 8 says to keep the animation's own distance.
+   stretched first:
+    in the leap (action 2, step 0) its height and forward distance (not sideways) are stretched by the leap's stretch,
+    kept in unkC40 (TentacleTip_LeapAtTarget sets it); in The Hive (scenario 28), room 33 (0x21) the height by only
+    half that;
+    in two hidden steps (action 5, steps 3 and 5) half as high and twice as far forward;
+    else sideways and forward by its size, unless move flag 8 says to keep the animation's own distance.
 
-   When the game runs it: once a frame, from TentacleTip_Update, unless the step says not to. In: t, the tentacle tip.
-   Out: nothing; pos changes.
-   Name: worked out from what it does.
+   Runs every frame from TentacleTip_Update, unless the step says not to; you see it move as its animation shows.
+   In: t, the tentacle tip. Out: nothing; pos changes.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -115,6 +121,8 @@ void TentacleTip_ApplyRootMotion(Thing *t) {
     f32 rotMat[16];
     f32 scaleMat[16];
 
+    /* A matrix is a small table of numbers that turns or stretches a move in one go. rotMat starts as the one
+       that turns a move to the way the tentacle tip faces. */
     flmatInit(rotMat);
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rotMat);
     if (t->act[0] == TENTACLE_TIP_ACT_RUN_ATTACK_ACTION && t->act[1] == 0) {
@@ -124,12 +132,15 @@ void TentacleTip_ApplyRootMotion(Thing *t) {
         if (gOptionsScenario[0] == 0x1C && gOptionsRoom[0] == 0x21) {
             y *= 0.5f;
         }
+        /* stretch: sideways 1 (unchanged), up y, forward z; then join the stretch to the turn */
         flmatMakeScale(scaleMat, 1.0f, y, z);
         flmatMul33(rotMat, scaleMat, rotMat);
     } else if (t->act[0] == 5 && (t->act[1] == 3 || t->act[1] == 5)) {
+        /* half as high, twice as far forward */
         flmatMakeScale(scaleMat, 1.0f, 0.5f, 2.0f);
         flmatMul33(rotMat, scaleMat, rotMat);
     } else if (!(t->moveFlags & 8)) {
+        /* sideways and forward by its size; height unchanged */
         flmatMakeScale(scaleMat, t->scale[0], 1.0f, t->scale[2]);
         flmatMul33(rotMat, scaleMat, rotMat);
     }

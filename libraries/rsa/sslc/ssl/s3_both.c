@@ -77,6 +77,9 @@
 /* SSL 3: reads one whole message of the opening exchange: the 4-byte head (kind and length), then the body, feeding
    both into the running fingerprints. In: the two step numbers, the kind expected (-1 for any), the longest body
    allowed. Out: the body's length with `ok` set to 1; on an error or while more data is needed `ok` is 0.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   ssl3_get_certificate_request, ssl3_get_finished, ssl3_get_key_exchange and others.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 80 /* the line number is part of the binary */
@@ -101,7 +104,7 @@ int *ok;
         s->s3->tmp.reuse_message = 0;
         if ((mt >= 0) && (s->s3->tmp.message_type != mt)) {
             al = SSL_AD_UNEXPECTED_MESSAGE;
-            SSLerr(SSL_F_SSL3_GET_MESSAGE, 244);
+            SSLerr(SSL_F_SSL3_GET_MESSAGE, 244); /* error note: ssl3_get_message, "unexpected message" */
             goto f_err;
         }
         *ok = 1;
@@ -124,7 +127,7 @@ int *ok;
 
         if ((mt >= 0) && (*p != mt)) {
             al = SSL_AD_UNEXPECTED_MESSAGE;
-            SSLerr(SSL_F_SSL3_GET_MESSAGE, 244);
+            SSLerr(SSL_F_SSL3_GET_MESSAGE, 244); /* error note: ssl3_get_message, "unexpected message" */
             goto f_err;
         }
         s->s3->tmp.message_type = *(p++);
@@ -132,10 +135,11 @@ int *ok;
         n2l3p(p, l);
         if (l > (unsigned long)max) {
             al = SSL_AD_ILLEGAL_PARAMETER;
-            SSLerr(SSL_F_SSL3_GET_MESSAGE, 152);
+            SSLerr(SSL_F_SSL3_GET_MESSAGE, 152); /* error note: ssl3_get_message, "excessive message size" */
             goto f_err;
         }
         if (l && !BUF_MEM_grow(s->init_buf, (int)l)) {
+            /* error note: ssl3_get_message, "the memory-block part failed" */
             SSLerr(SSL_F_SSL3_GET_MESSAGE, ERR_R_BUF_LIB);
             goto err;
         }

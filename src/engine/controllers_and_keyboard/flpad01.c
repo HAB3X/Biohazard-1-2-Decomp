@@ -32,8 +32,9 @@ s32 flPADInitialize(void) {
     return ok;
 }
 
-/* flPADDestroy: Capcom's low-level library, controller destroy.
-   Switches the controllers off: wipes the controllers' records and closes the link to them (tarPADDestroy).
+/* flPADDestroy: Capcom's low-level library, controller destroy. Switches the controllers off: wipes the controllers'
+   records and closes the link to them (tarPADDestroy). Runs just before the console restarts, when the player says yes
+   to leaving the game (yn_scecom_reboot).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -43,7 +44,8 @@ void flPADDestroy(void) {
 }
 
 /* flPADWorkClear: wipes the game's record of each controller (flpad_root: the buttons held and pressed, the sticks and
-   the controller's kind), so no old button press is left over (fl: Capcom's low-level library; PAD: controller).
+   the controller's kind), so no old button press is left over (fl: Capcom's low-level library; PAD: controller). Runs
+   once when the controllers start (flPADInitialize).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

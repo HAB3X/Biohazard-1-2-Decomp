@@ -25,9 +25,10 @@
 #define KEY (lpSKey->usbKey)
 
 /* Reads the player's input on the quit menu, every frame while it is open (the dialog mode table gDialogModeSteps runs
-   it). Cancel (pad bit 0x8000 or Escape) closes the menu. Confirm (pad bit 0x20 or Enter) takes the choice under the
-   cursor: 1 back to the page (shown again or reloaded), 2 leave the browser, 3 just close the menu. Up and down move
-   the cursor round the three choices; a held direction (the stick) moves it at once, then every 8th frame (about a
+   it). Cancel (the controller's button numbered 0x8000, or Escape) closes the menu and shows the web page's pointer
+   (the hand the player moves over the page) again. Confirm (the button numbered 0x20, or Enter) takes the choice under
+   the cursor: 1 back to the page (shown again or reloaded), 2 leave the browser, 3 just close the menu. Up and down
+   move the cursor round the three choices; a held direction (the stick) moves it at once, then every 8th frame (about a
    quarter of a second at 30 a second). The cursor sound plays when it moves.
    Name: worked out from what it does.
    Games: Both games.
@@ -41,7 +42,7 @@ void QuitMenu_ReadInput(void) {
     u8 k;
     u8 *sel;
 
-    /* Cancel: close the menu and give the pointer back. */
+    /* Cancel: close the menu and show the page's pointer again. */
     if ((PRESSED & 0x8000) || KEY == 0x29) {
         Lobby_PlayCancelSound();
         gBrowserWork->dlgMenuState = 0;
@@ -77,7 +78,8 @@ void QuitMenu_ReadInput(void) {
         }
     }
     choice = gBrowserSub->dlgCursor;
-    /* A held direction: move at once, then every 8 frames, by the direction's step (D_005E1A30). */
+    /* A held direction: move at once, then every 8 frames, by the direction's step (a small table: up one back, down
+       one on). */
     if (HELD != 0) {
         if (gBrowserWork->stickReleased == 1) {
             gBrowserWork->stickFirst = 1;

@@ -56,10 +56,11 @@ void Npc_RunRoomStep();
 s32 refresh_script_target_cooldown_8(Npc *n);
 
 
-/* Runs every frame for a computer-run character: File 2's NPC pool (still in assembly) gives it as the update by NPC
-   model, as File 1 does ScriptedNpc_Update. Its states: 0 reset, 1 start, 2 its scripted job while it lives
-   (func_006F8380), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its route to the next room, 7 a conversation
-   turn. After the state it plays any queued message and sends its actions to the other players online.
+/* File 2: runs every frame for a scripted computer-run character, as File 1's ScriptedNpc_Update does (File 2's code
+   that hands it out by NPC model is still in assembly, so which people get it is not shown here). Its states: 0 reset,
+   1 start, 2 its scripted job while it lives (func_006F8380), 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its
+   route to the next room, 7 a turn in a conversation. After the state it moves its body (Player_StepReduced), plays any
+   message waiting for it, sends its actions to the other players online, and runs an empty step the original keeps.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006F80B0(Npc *n) {
@@ -95,9 +96,10 @@ void func_006F80B0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* State 2 of func_006F80B0, every frame: while the character lives it runs its job step (Npc_RunRoomStep) and its
-   conversation turn. Hurt, it goes to state 3; dead, to state 4 with no health and event flag 0x50 set, and the
-   other players are told.
+/* File 2: state 2 of func_006F80B0, every frame: while the character lives it runs its job's step (Npc_RunRoomStep,
+   still in assembly: the table of the phases in scripted_jobs_f2.c) and its turn in a conversation. When it is hurt it
+   goes to state 3; when it dies it sets event flag 0x50, goes to state 4 with no health left, and the other players are
+   told.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006F8380(Npc *n) {
@@ -119,15 +121,16 @@ void func_006F8380(Npc *n) {
     }
 }
 
-/* Lets the character pass through walls for this frame (bit 0 of its move flags).
+/* File 2: lets the character pass through walls for this frame (move flag 1). Code still in assembly calls it.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006F8DE0(ActorF2 *a) {
     a->moveFlags |= 1; /* for this frame: walls do not stop it */
 }
 
-/* Stops the character following its player (number unk103E - 1) once the two are in different rooms: it goes back to
-   state 0 and follows no one. Always answers 1.
+/* File 2: stops the character following its player (the player number at byte 0x103E, from 1) once the two are in
+   different rooms: its way goes back to 0 (it stands; ActorF2_EnterState, as Npc_EnterIdle does; not the NPC's state)
+   and it follows no one. Always answers 1. File 2's copy of Npc_LetGoOfPlayer; code still in assembly calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -141,9 +144,11 @@ s32 Npc_LetGoOfPlayerF2(ActorF2 *n) {
     return 1;
 }
 
-/* On the machine that runs the character: looks for the player it should follow, at most once every 8 frames (about
-   a quarter of a second) after a change, and tells the other players when it changes. Elsewhere it keeps the choice
-   the owner sent. Answers 1 while it has someone to follow.
+/* File 2: answers 1 while the character has a player to follow, else 0. On the machine that runs it (Room_ActorIsOurs)
+   it looks for one (Npc_FindWantedTarget, its setting 4); when the player found changes, it notes the new one, tells
+   the other players, and waits 8 frames (about a quarter of a second) before it looks again. When it finds no one it
+   also makes the character stand (way 0). On the other machines it keeps the player the owner sent, and stands when
+   that is no one. File 1's copy is in scripted_jobs.c.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -160,8 +165,8 @@ s32 refresh_script_target_cooldown_8(Npc *n) {
             } else {
                 p = n->found->kind + 1;
             }
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: reading
-               unk1021[1] by name here comes out 1 instruction shorter. */
+            /* match: (kept this way to rebuild the original exactly) the player number is read here by its place (byte
+               0x103E), not by its name, which would come out one instruction shorter. */
             if (p != *(u8 *)((s32)n + 0x103E)) {
                 n->unk1021[1] = p;
                 Npc_QueueTransitionMessage(n, 3);

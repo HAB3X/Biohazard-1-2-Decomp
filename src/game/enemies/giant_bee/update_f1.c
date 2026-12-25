@@ -22,6 +22,7 @@ void GiantBee_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
+    /* Its counters not named yet (unkC80, unkCE8, unkCFC, unk551, unkD5A) start at fixed values. */
     t->unkC80 = 0;
     t->motion = -1;
     t->knockDown = 0;
@@ -36,8 +37,8 @@ void GiantBee_Init(Thing *t) {
     t->collMask2 = 0;
     bee->unkCE8 = 0;
     bee->unkCFC = 0;
-    /* The ceiling: 400 in scenario 0 and in scenario 0x29 room 0x46, 600 in scenario 0x29 room 0x3F, else from the
-       room (D_0047092C). */
+    /* The ceiling: 400 in scenario 0 and in scenario 0x29 (Decisions, Decisions) room 0x46, 600 in its room 0x3F, else
+       the room's own ceiling height (D_0047092C). */
     if (gOptionsScenario[0] == 0) {
         bee->upperHeight = 400.0f;
     } else if (gOptionsScenario[0] == 0x29 && gOptionsScenario[1] == 0x46) {
@@ -84,8 +85,8 @@ void GiantBee_Init(Thing *t) {
             t->pos[1] = -4000.0f;
         }
     } else if ((sub = t->unkC2B) != 0) {
-        /* Hidden: its hidden step's motion (D_0023BFA0), not drawn. match: testing (sub = t->unkC2B) != 0, then
-           indexing with (u8)sub, keeps andi 0xFF in the delay slot. */
+        /* Hidden: its hidden step's motion (D_0023BFA0), not drawn. Code note: the test and the lookup are written
+           this way so it rebuilds exactly. */
         GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
         t->act[0] = GIANT_BEE_ACT_HIDDEN;
         t->act[1] = t->unkC2B;

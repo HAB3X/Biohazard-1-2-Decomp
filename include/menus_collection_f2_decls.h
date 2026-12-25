@@ -92,7 +92,7 @@ s32 play_sound_table_entry(s32 a, s32 b);
 void Collection_RequestExit(void);
 void Shop_BackToState2(ShopWork *w);
 void CollectionChoice_DrawText(void);
-void Collection_UnlockPicture(u32 i);
+void Collection_UnlockCostume(u32 i);
 void CollectionEntry_MarkUnlockedFiles(u32 i);
 void Collection_UnlockEntry(u32 n);
 void UnlockList_Build(ShopWork *w);

@@ -19,10 +19,12 @@
 
 s32 Motion_PassesFrame(Thing *t, s32 layer, f32 frame, f32 speed);
 
-/* File 2's footstep event: when the layer-1 animation passes frame, the character's step sound (Actor_PlayKindSound,
-   id and arg) plays, then sound 12 or 13 of its own bank at random. File 1's copy is MotEvent_Footstep.
+/* File 2's footstep event: when the layer-1 animation passes frame, the character's step sound plays
+   (Actor_PlayKindSound picks it from the kind of step, id, and a second number, arg), then sound 12 or 13 of the
+   character's own sound set at random (the rustle of its clothes and kit). File 1's copy is MotEvent_Footstep.
+   What the player hears: a footstep as the foot lands in the animation.
    When the game runs it: from File 2's motion-event lists. In: frame, the animation frame; t, the character; id; arg;
-   speed. Out: nothing.
+   speed, how many animation frames the animation moves this frame. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -34,7 +36,8 @@ void Actor_SoundAtFrame(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
     }
 }
 
-/* As Actor_SoundAtFrame, on the layer-0 animation. File 1's copy is MotEvent_Footstep0.
+/* As Actor_SoundAtFrame, on the layer-0 animation (the main one): you hear a footstep as the foot lands. File 1's copy
+   is MotEvent_Footstep0.
    When it runs: from File 2's motion events of the animation sets (motion_set_events_f2.c, motion_event_sets_f2.c).
    Name: worked out from what it does.
 
@@ -47,9 +50,11 @@ void Actor_SoundAtMainFrame(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
     }
 }
 
-/* A motion event: when the layer-1 animation passes frame, an effect starts at a copy of pos, for owner, at the given
-   scale (Effect_SpawnScaled). When the game runs it: from MotionEvents_005775B0. In: frame; t; owner; pos; arg; scale;
-   speed. Out: nothing.
+/* A motion event: when the layer-1 animation passes frame, an effect (kind arg; Effect_SpawnScaled) starts at the
+   place pos, at the given size, tied to owner (the thing the effect belongs to). The place is copied first, so the
+   effect stays where pos was even if pos changes later. The player sees that effect appear at that moment of the
+   animation. When the game runs it: from MotionEvents_005775B0, the list of enemy type 0x20 (not identified yet).
+   In: frame; t; owner; pos; arg; scale; speed. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */

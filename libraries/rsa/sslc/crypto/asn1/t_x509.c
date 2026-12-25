@@ -2,7 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > t_x509.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (t_x509.c).
    ASN1_UTCTIME_print: prints a certificate time as a date; the only function of t_x509.c this build contains.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/asn1/t_x509.c */
@@ -84,8 +92,12 @@ const char D_0071F850[] = "%c%02d:%02d";
 
 const char D_0071F860[] = "Bad time value";
 
-/* Writes a short date-and-time value to a data channel in a readable form, such as "Jan  5 12:00:00 2004 GMT". Out:
-   1; 0 for a bad value (it writes "Bad time value") or a failed write.
+/* Writes a short date-and-time value to a data channel in a readable form, such as "Jan  5 12:00:00 2004 GMT". A
+   two-digit year below 50 counts as 20xx, else 19xx. A time that is not in GMT (no "Z" at its end) also gets its
+   time-zone difference written after it, such as "+09:00". Out: 1; 0 for a bad value (it writes "Bad time value") or
+   a failed write.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/t_x509.c ASN1_UTCTIME_print

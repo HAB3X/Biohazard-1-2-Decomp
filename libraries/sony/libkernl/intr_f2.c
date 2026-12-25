@@ -11,11 +11,13 @@
 /* Switches on one kind of interruption. The form for use inside an interruption handler.
    In: `cause`, the kind. Out: the console's answer.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The game's copy queue (dmaq.c: flPS2DmaInterrupt, send_entry) calls it while it runs its copies.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
 int iEnableIntc(int cause) {
     int r = _iEnableIntc(cause);
+    /* Wait until the change is in force. */
     SYNC();
     return r;
 }
@@ -23,11 +25,13 @@ int iEnableIntc(int cause) {
 /* Switches off one kind of interruption. The form for use inside an interruption handler.
    In: `cause`, the kind. Out: the console's answer.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The game's copy queue calls it (IntGsStoreImageHandler) when a picture has been copied back from the graphics chip.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc
 int iDisableIntc(int cause) {
     int r = _iDisableIntc(cause);
+    /* Wait until the change is in force. */
     SYNC();
     return r;
 }

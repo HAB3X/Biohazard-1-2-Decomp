@@ -57,7 +57,7 @@ void remember_far_player_position(s32 p) {
     }
 }
 
-/* The item screen's confirm question, kind A (giving an item to the chosen player). Confirm (pad bit 0x20) hands the
+/* The item screen's confirm question, kind A (giving an item to the chosen player). Confirm hands the
    item over when it is still there (ItemNotice_SendOrShow, last argument 0), with the yes sound, and closes the item
    screen; the other player's notice and this character's voice follow. Cancel (pad bit 0x10) closes only the question.
    Runs every frame while the question is up; answers 0 on cancel, else 1.
@@ -92,9 +92,10 @@ s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     return 1;
 }
 
-/* The item screen's confirm question, kind B: as kind A (run_item_confirm_screen_a), but the hand-over helpers get 1 as
-   their last argument and this character says nothing. Runs every frame while the question is up; answers 0 on cancel,
-   else 1.
+/* The item screen's confirm question, kind B: as kind A (run_item_confirm_screen_a), but the functions that hand the
+   item over are told 1 at the end of their inputs (kind A tells them 0; what the 1 changes for the player is not known
+   yet) and this character says nothing. The item screen runs it (ItemMenu_RunScreen). Runs every frame while the
+   question is up; answers 0 on cancel, else 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -202,12 +203,12 @@ s32 run_room_item_take_request(Menu *menu, Choice *c) {
         }
         break;
     case 3:
-        /* Step 3: the player's own bag. Move the cursor up to the last slot of the bag, with the cursor sound when
-           it moved, and put the cursor picture there. */
+        /* Step 3: the player's own bag. Move the cursor up or down within the bag (never past its last place), with the
+           cursor sound when it moved, and put the cursor picture there. */
         if (move_bounded_byte_cursor(menu, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
-        /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
+        /* match: the original reads the player number before the cursor; this way of writing it does the same. */
         place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, gUiScreen->sel, 0, 0);
         gItemRequestRow[0] = gUiScreen->cursor;
         gItemCursor[0] = gUiScreen->cursor;
@@ -282,8 +283,9 @@ s32 find_next_listed_player(u16 buttons) {
 }
 
 /* Draws the chosen item's 3D model on the item screen, lit by the screen's three lights from a fixed camera: the item
-   in the screen's extra cell (0x1CA0) when the local player's motion is 9, else the cell gItemCellA points at. It draws
-   nothing while byte 0 of the screen's state is set or the cell is empty. Runs every frame while the item screen is up.
+   in the screen's extra cell (the spare place) when the local player's motion is kind 9 (not named yet), else the
+   picked cell. It draws nothing while the screen's first state byte is set or the cell is empty. Runs every frame while
+   the item screen is up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

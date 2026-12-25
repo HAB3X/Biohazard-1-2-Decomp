@@ -17,7 +17,8 @@ extern sceSifClientData netcnfif_driver; /* the driver's connection record, fill
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 
-/* Asks the network settings driver whether a saved setting is for an internet provider that needs special handling.
+/* Asks the network settings driver whether a saved setting is for an internet provider that needs special handling
+   (what the driver does differently for them is not in this code; the driver answers).
    In: `fname`, the settings file; `type`, the kind; `name`, the setting's name. Out: the request's result.
    No C file in the tree calls it.
    Name: from Monster Hunter's symbol table.
@@ -26,7 +27,9 @@ extern NetcnfifRequest buf;
 // src: PES6 src/sdk/netcnfif/sceNetcnfifCheckSpecialProvider.c sceNetcnfifCheckSpecialProvider
 s32 sceNetcnfifCheckSpecialProvider(char *fname, s32 type, char *name) {
     NetcnfifRequest *entry;
-    /* Wipe the request area and fill it in. The no-unscramble switch goes with it. */
+    /* Wipe the request area and fill it in. The no-unscramble switch goes with it (Sony's driver keeps settings
+       files on the card in a scrambled form; while this switch, set by sceNetcnfifSetFNoDecode, is on, the driver
+       reads them as they are). */
     sceNetcnfifInit();
     entry = &buf;
     func_001C7F58__as_strcpy(entry->fname, fname);

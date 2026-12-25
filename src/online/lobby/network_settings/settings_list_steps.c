@@ -73,7 +73,7 @@
    asks "leave?"). -2: the memory card changed, or the proxy pages closed: the caller reads the list again.
    Name: worked out from what it does.
 
-   Games: File 1 JP/US + File 2 only.
+   Games: Both games.
    Versions: Japanese. File 2 has one more check in step 18 (it refuses a dial-up setting); File 1 does not. File 1's
    European disc has no online play, so it will not have this function. */
 s32 Yn_NetcnfMenuMove(void) {
@@ -205,7 +205,7 @@ s32 Yn_NetcnfMenuMove(void) {
             }
             i++;
         } while (i < 16);
-        /* Show message 0x17 (step 13); when the player closes it, the "use a proxy?" page (step 6) follows. The
+        /* Show message 23 (step 13); when the player closes it, the "use a proxy?" page (step 6) follows. The
            step++ above is overwritten here. Fetch the saved proxy settings for the pages to show. */
         W->step = NETLIST_STEP_MESSAGE;
         W->backStep = NETLIST_STEP_PROXY_USE;
@@ -224,7 +224,7 @@ s32 Yn_NetcnfMenuMove(void) {
         /* The card check takes several frames and answers below 0 until it has looked at both slots. */
         if (yn_mc_device_check_all(&W->cardCheck) >= 0) {
             /* Note which slots hold a card: one bit for slot 1 and one for slot 2, from the check's two results
-               (the bytes at 0x10DA and 0x10DB are cardCheck.okSlots and cardCheck.slots3). */
+               (the card check's two sets of slot marks: cards that can be used, and cards not formatted). */
             W->cardSlots |= ((((u8 *)W)[0x10DA] | ((u8 *)W)[0x10DB]) >> 1) & 3;
             if (W->cardSlots != 0) {
                 /* At least one card: go on to the slot choice (step 4) with the cursor (unk11) on the first slot
@@ -262,7 +262,7 @@ s32 Yn_NetcnfMenuMove(void) {
             /* Up or down: step to the other slot, but only onto a slot that holds a card. "% 2" keeps the
                remainder after dividing by 2, so the slot number wraps between 0 and 1. The cursor sound plays only
                when the cursor moved.
-               match: two reads, not `i = old = W->unk11` */
+               Code note: the cursor is read twice, as the original does. */
             i = W->unk11;
             old = W->unk11;
             do {
@@ -287,13 +287,13 @@ s32 Yn_NetcnfMenuMove(void) {
             eft26_e();
             switch (r) {
             case -1:
-                /* Answer -1: message 0x17, then the "use a proxy?" page (step 6). */
+                /* Answer -1: message 23, then the "use a proxy?" page (step 6). */
                 W->step = NETLIST_STEP_MESSAGE;
                 W->backStep = NETLIST_STEP_PROXY_USE;
                 W->msg = 0x17;
                 break;
             case -7:
-                /* Answer -7: error message 0x2C (step 15). */
+                /* Answer -7: error message 44 (step 15). */
                 W->step = NETLIST_STEP_ERROR;
                 W->msg = 0x2C;
                 break;
@@ -306,7 +306,7 @@ s32 Yn_NetcnfMenuMove(void) {
                 eft26_e();
                 break;
             default:
-                /* Any other answer: error message 0x22 (step 15). */
+                /* Any other answer: error message 34 (step 15). */
                 W->step = NETLIST_STEP_ERROR;
                 W->msg = 0x22;
                 break;
@@ -370,7 +370,7 @@ s32 Yn_NetcnfMenuMove(void) {
         } else if (gMenuPad.pressed & CTRL_CONFIRM) {
             /* Confirm: change the row under the cursor. An address opens the on-screen keyboard (step 11) on that
                address's text; a port opens the number editor (step 12) on that port's number. The four are kept in
-               the notes at 0xED8 (HTTP address), 0xED4 (HTTP port), 0xFD8 (HTTPS address) and 0xED6 (HTTPS port). */
+               the settings work: the address and port for plain web pages (HTTP) and for secure ones (HTTPS). */
             request_net_menu_sound_0a();
             switch (W->menuCursor) {
             case 0:
@@ -458,11 +458,11 @@ s32 Yn_NetcnfMenuMove(void) {
             eft26_e();
             switch (r) {
             case -1:
-                /* Answer -1: message 0x13 in step 10, where a button press reads the list again. */
+                /* Answer -1: message 19 in step 10, where a button press reads the list again. */
                 W->step = NETLIST_STEP_SAVED;
                 W->msg = 0x13;
                 break;
-            /* Every other answer shows a message in step 13: 0x14 for -3 and -7, 0x1F for -6, 9 for -5 and 0x22
+            /* Every other answer shows a message in step 13: 20 for -3 and -7, 31 for -6, 9 for -5 and 34
                for anything else. */
             case -3:
             case -7:
@@ -536,8 +536,7 @@ s32 Yn_NetcnfMenuMove(void) {
         } else {
             /* Up or down, pressed or held (W->unk30 has the buttons that repeat while held): change the picked
                digit by one, wrapping between 0 and 9.
-               match: the pad (pressed or repeating) written out at each test, and the number read from *numTarget
-               each time: with locals for them the registers differ */
+               Code note: the buttons and the number are read again at each test, as the original does. */
             if ((gMenuPad.pressed | W->unk30) & (CTRL_MENU_UP | CTRL_MENU_DOWN)) {
                 /* Split the number into the picked digit and the rest of the number without it. */
                 u16 step = W->numStep;
@@ -670,8 +669,8 @@ s32 Yn_NetcnfMenuMove(void) {
     case NETLIST_STEP_USE_ENTRY:
         /* Step 18: the player picked a setting from the card. Check it; each failed check shows a message with
            the message sound and goes back to the list (through step 13) or to the error step (15).
-           First copy the setting's name into the notes (at 0x1ACB4). yn_netcnf_search_usr_name finds the name in
-           the settings read from the card (W->unk1180); each setting's data is 0x1340 bytes, starting at 0xAF00. */
+           First copy the setting's name into the settings work. yn_netcnf_search_usr_name finds the name in the
+           settings read from the card; each setting's data is 4,928 bytes long. */
         yn_strcpy((char *)W + 0x1ACB4,
                   yn_netcnf_search_usr_name((YnNetcnf *)W->unk1180, (char *)W + W->cursor * 0x1340 + 0xAF00));
         {
@@ -688,8 +687,8 @@ s32 Yn_NetcnfMenuMove(void) {
         }
 #ifdef VERSION_F2
         /* File 2 only: refuse a dial-up setting (one that phones the internet provider through a modem). That is
-           an entry of state 1 whose settings have a telephone number, interface type 2 and PPPoE 0xFF.
-           match: the offset and the work pointer as locals of their own, added offset first */
+           an entry of state 1 whose settings have a telephone number, interface type 2 and no PPPoE.
+           Code note: the entry's place is worked out as a plain sum to rebuild the original's order of adds. */
         if (W->entries[W->cursor].state == 1) {
             s32 off = W->cursor * 0x1340;
 

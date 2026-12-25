@@ -16,9 +16,12 @@ extern char D_0021FE20[];
 
 extern char D_0021FDF8[];
 
-/* The check every short command (clock, tray, error number) makes before it is sent to the drive. In: `cmd`, the
-   command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when the drive
-   is busy.
+/* The check every short command (clock, tray, error number) makes before it is sent to the drive. The disc library's
+   own short commands call it (sceCdMmode, sceCdGetError, sceCdBreak, sceCdPowerOff); the game reaches it through them.
+   A lock is a marker only one job can hold at a time, so two commands never go to the drive at once. In: `cmd`, the
+   command's number (kept for debug messages). Out: 1 when the command may go ahead, holding the lock; 0 when another
+   job holds the lock or the last command has not finished.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libcdvd.c _sceCd_scmd_prechk

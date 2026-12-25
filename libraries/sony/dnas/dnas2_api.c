@@ -192,6 +192,8 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
 /* Asks the disc check's worker to start a check of kind 1 with one value, and returns at once. Its status number is 9.
    The worker hands the value to the server message routine (func_006C59B8, message 8); what the check is for is not
    known yet. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3 worker busy.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
+   the disassembly yet; the game's DNAS step uses the other sceDNAS2 requests.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C1F38(s32 arg0) {
@@ -241,7 +243,7 @@ s32 sceDNAS2Shutdown(void) {
     if (D_0074412C != 0) {
         if (_sce_dnas2_symbol110.shutdownAsked <= 0) {
             /* Step 2. Wait for the worker to be between stages (idleSema). It must be idle: busy or paused
-               gives -3 (the "paused" branch in step 3 is only a fallback). */
+               gives -3, so the "paused" branch in step 3 can never run. */
             WaitSema(_sce_dnas2_symbol110.idleSema);
             SignalSema(_sce_dnas2_symbol110.idleSema);
             if (_sce_dnas2_symbol20() == 0) {
@@ -486,6 +488,8 @@ s32 sceDNAS2AuthNetStart(void) {
 
 /* Writes two numbers into a message for Sony's server: what func_006C7B48 gives for 2 and for 5 (each 2 bytes; what
    they stand for is not known yet). In: `out`, where to write. Out: 4, the bytes written.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); func_006C53E8 calls it while it
+   builds a message for Sony's server.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C29C8(u16 *out) {

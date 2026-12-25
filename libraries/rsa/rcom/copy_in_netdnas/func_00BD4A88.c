@@ -1,7 +1,7 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BD4A88.c */
-/* netdnas: writes the rest of the buffered handshake message: 1 when all is sent, 0 when part remains, -1 on error.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: sends the rest of a waiting message on a secure connection. The words these comments use are explained in
+   libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -73,10 +73,13 @@ typedef struct {
 
 extern s32 func_007036E0(SslHandshake *ssl, s32 type, const void *buffer, s32 length); /* ssl3_write_bytes */
 
-/* Sends what is left of a pending message on a secure connection. Out: 1 when all of it went; 0 when only part did
-   (the rest is kept for the next call); -1 on an error.
-   likely: ssl3_do_write (high; same instructions as nethttp's ssl3_do_write; name held: already a symbol of the
-   game)
+/* Sends what is left of a waiting message on a secure connection (the coded link to Sony's server). The message waits
+   in the connection's memory, with a count of bytes still to go and where they start. Out: 1 when all of it went; 0
+   when only part did (the count and start move on past what went, for the next call); -1 on an error. Probably SSL-C's
+   ssl3_do_write (SSL-C is RSA's secure-connection library): its instructions are the same as the routine of that name
+   in NETHTTP.BIN, the game's secure web program. It keeps its address name because the game's symbol list already gives
+   that name to the NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD4A88.c func_00BD4A88

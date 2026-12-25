@@ -4,7 +4,12 @@
    Words used here. The "room script" is the list of commands that runs a room's events; each function below is one
    command, and "args" are the numbers written after the command in the script. A "trigger zone" is an invisible box in
    a room that sets something off when a character steps in; "armed" (on = 1) is switched on, "disarmed" is off. Zones
-   come in kinds, numbered 0 to 13; what each kind is for is not all worked out yet, so the kinds are given by number. A
+   come in kinds, numbered 0 to 13. File 1's table of what each kind does (D_006D6D00) gives: 0 a door, 1 a door you
+   walk through, 2 a door you touch, 3 sets a flag, 4 an item, 5 a message spot you check, 6 starts a reaction (the
+   lift and ladder spots are kind 6), 7
+   starts an action (Zone_StartInteractionForCharacter), 8 and 11 set room marks, 9 a sound, 10 nothing, 12 switches
+   itself off, 13 a shutter that can hit you. Some details of each are not worked out yet, so the code names kinds by
+   number. A
    "flag" is one yes/no bit; 32 of them are kept in one word, so "n >> 5" (n divided by 32) picks the word and "1 << (n
    & 0x1F)" the bit in it.
 
@@ -66,8 +71,10 @@ s32 Script_IfFlagMain(u32 *args) {
 }
 
 /* script_op_condition_byte_index_flag_bank: script_op_ stands for room script command.
-   Script "if": the same test as Script_IfFlagMain above, on flag bank 3, and with the flag's number cut to one byte (0
-   to 255).
+   Script "if": the same test as Script_IfFlagMain above, on flag bank 3, and with the flag's number cut to one byte
+   (0 to 255). The world state keeps eight banks of 512 flags: banks 0 to 2 are the first set of the room script's
+   flags for each of the first three characters, banks 3 to 5 the second set, 6 the event flags and 7 the game-wide
+   flags. Bank 3 is the first character's second set.
 
    In: args[0], the flag's number; args[1], 1 for "is it set", 0 for "is it clear".
    Out: 0 when the answer is yes; 2 when the block was skipped.
@@ -86,8 +93,8 @@ s32 script_op_condition_byte_index_flag_bank(u32 *args) {
     gScript.ifDepth[(u8)gScript.cur]++;
     if (v != 0) {
         /* Written this way so it rebuilds the original exactly; the game plays the same. match: both branches below
-           fetch the flag's word through "w" in the same way. Written as one shared fetch, the compiler does not
-           build the original code. */
+           fetch the flag's word through "w" in the same way. Written as one shared fetch, the result differs from
+           the original game's code. */
         k = n;
         w = &D_0048ACD0[k >> 5];
         if ((*w & (1 << (k & 0x1F))) == 0) {
@@ -105,8 +112,10 @@ s32 script_op_condition_byte_index_flag_bank(u32 *args) {
     return 0;
 }
 
-/* Script command: switches off one bit of a room's sixth number in the world state. What that number holds is not known
-   yet.
+/* Script command: lets one of a room's switch timers run again. Each room keeps 16 marks in its sixth number of the
+   world state (gWorldState.rooms[room][5]), one per switch; while a switch's mark is on, its timer does not count
+   down when you hold the switch (RoomCounter_Decrease; op 0xF4 turns a mark on). This turns mark args[1] off, so the
+   timer counts again.
 
    In: args[0], the room; args[1], which bit (0 to 15).
    Out: 0.
@@ -236,11 +245,12 @@ s32 Script_ArmZones(u32 *args) {
 
    Which zones are switched off, by kind (each kind keeps its id in a different place):
         0, 1, 11  those whose id is args[1]
-        2         those whose id is args[1] and whose second number (0x50 bytes in) is args[2]
-        3         those whose id is args[1] and whose sub-kind's lowest bit is args[2]
-        4, 13     those whose second id (unk44) is args[1]
-        6         those whose number 0x54 bytes in is args[1]
-        7         those whose number 0x70 bytes in is args[1]
+        2         those whose id is args[1] and whose second number (kept 0x50 bytes into the zone) is args[2]
+        3         those whose id is args[1] and whose sub-kind (the zone's type within kind 3) is odd when args[2]
+                  is 1, even when it is 0
+        4, 13     those whose second id (the number kept 0x44 bytes into the zone) is args[1]
+        6         those whose number kept 0x54 bytes into the zone is args[1]
+        7         those whose number kept 0x70 bytes into the zone is args[1]
    Other kinds are left alone.
 
    It is row 261 of the room script op table gScriptOpHandlers in both games.
@@ -336,7 +346,8 @@ s32 Script_DisarmZones(u32 *args) {
     return 0;
 }
 
-/* Script command: adds a number to one of the script's counters.
+/* Script command: adds a number to one of the script's counters (numbers a room's script keeps for its own use, such
+   as how many times something has happened; each scenario's script decides what each one counts).
 
    In: args[0], which counter (0 to 3; File 2: 0 to 7); args[1], the number to add.
    Out: 0. A counter number past the last one is ignored.
@@ -360,8 +371,8 @@ s32 script_op_add_counter_four(u32 *args) {
     return 0;
 }
 
-/* Script command: takes a number away from one of the script's counters. The same as script_op_add_counter_four above,
-   with minus for plus.
+/* Script command: takes a number away from one of the script's counters (the scenario script's own numbers, as in
+   script_op_add_counter_four above). The same as that command, with minus for plus.
 
    In: args[0], which counter; args[1], the number to take away.
    Out: 0.
@@ -385,9 +396,11 @@ s32 script_op_subtract_counter_four(u32 *args) {
     return 0;
 }
 
-/* Script command: gives a value to the kind-0 trigger zones with one id.
+/* Script command: changes the key of the doors with one id (kind-0 zones are doors). You then need that item to open
+   them.
 
-   In: args[0], the id; args[1], the value; args[2], a second, one-byte value.
+   In: args[0], the id; args[1], the item that opens the door (-2: none; the zone keeps it 0x6C bytes in); args[2],
+   whether the door on the other side follows this one (one byte, 0x72 bytes in).
    Out: 0.
 
    How it works, and the five commands below work the same way: the change is made in two places. When the script runs
@@ -396,8 +409,8 @@ s32 script_op_subtract_counter_four(u32 *args) {
    only the first value, not the second. One exception: when the script runs for our own player and the room we are in
    has no zones at all, the command stops at once and the stored switches are not changed either.
 
-   When the game runs it: when the room script reaches this command. It is row 168 of gScriptOpHandlersPerPlayer
-   (each row two words) in both games.
+   When the game runs it: when the room script reaches this command. It is word 168 of gScriptOpHandlersPerPlayer
+   (two words per command, its function and its settings, so command 84, 0x54) in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -440,14 +453,16 @@ s32 script_op_set_zone_value(u32 *args) {
     return 0;
 }
 
-/* Script command (number 0x59): disarms two sorts of switch zone with one id: kind-3 zones of sub-kind 1 or 3, and
-   kind-4 zones whose number 0x64 bytes in is 1. The stored switches of kind 3 are switched off as well.
+/* Script command (number 0x59): disarms two sorts of switch zone with one id: kind-3 zones (flag zones) of sub-kind
+   (their type within kind 3) 1 or 3, and kind-4 zones (item zones) whose number kept 0x64 bytes into the zone is 1
+   (what that number marks is not known yet). The stored switches of kind 3 are switched off as well. You then set
+   nothing off by stepping there.
 
    In: args[0], the id. Out: 0.
    How it works: in two places, as script_op_set_zone_value above explains.
 
-   When the game runs it: when the room script reaches this command. It is row 178 of gScriptOpHandlersPerPlayer
-   (each row two words) in both games.
+   When the game runs it: when the room script reaches this command. It is word 178 of gScriptOpHandlersPerPlayer
+   (two words per command, its function and its settings, so command 89, 0x59) in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -495,8 +510,8 @@ s32 script_op_disarm_switch_zones_b(u32 *args) {
    In: args[0], the id. Out: 0.
    How it works: in two places, as script_op_set_zone_value above explains.
 
-   When the game runs it: when the room script reaches this command. It is row 182 of gScriptOpHandlersPerPlayer
-   (each row two words) in both games.
+   When the game runs it: when the room script reaches this command. It is word 182 of gScriptOpHandlersPerPlayer
+   (two words per command, its function and its settings, so command 91, 0x5B) in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -539,8 +554,8 @@ s32 script_op_arm_zones_1(u32 *args) {
 
    In: args[0], the id. Out: 0.
 
-   When the game runs it: when the room script reaches this command. It is row 184 of gScriptOpHandlersPerPlayer
-   (each row two words) in both games.
+   When the game runs it: when the room script reaches this command. It is word 184 of gScriptOpHandlersPerPlayer
+   (two words per command, its function and its settings, so command 92, 0x5C) in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -583,8 +598,8 @@ s32 script_op_disarm_zones_1(u32 *args) {
    In: args[0], the id. Out: 0.
    How it works: in two places, as script_op_set_zone_value above explains.
 
-   When the game runs it: when the room script reaches this command. It is row 186 of gScriptOpHandlersPerPlayer
-   (each row two words) in both games.
+   When the game runs it: when the room script reaches this command. It is word 186 of gScriptOpHandlersPerPlayer
+   (two words per command, its function and its settings, so command 93, 0x5D) in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -632,8 +647,8 @@ s32 script_op_arm_zones_0_2(u32 *args) {
 
    In: args[0], the id. Out: 0.
 
-   When the game runs it: when the room script reaches this command. It is row 188 of gScriptOpHandlersPerPlayer
-   (each row two words) in both games.
+   When the game runs it: when the room script reaches this command. It is word 188 of gScriptOpHandlersPerPlayer
+   (two words per command, its function and its settings, so command 94, 0x5E) in both games.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

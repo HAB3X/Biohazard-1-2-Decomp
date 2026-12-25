@@ -4,8 +4,11 @@
 
    How to read this file: carried_items_and_combining.c's top says what an item slot (gRoomItems) and an item's row
    of facts (gItemInfo) hold. A "character" is a person in the game; "status" is a number of yes/no marks on a
-   character (one bit each), such as status bits 1 and 2: two ailments that items cure (poison and bleeding; which is
-   which is not proven here).
+   character (one bit each), such as status bits 1 and 2: two ailments that items cure. Bit 1 is poison (the antidote
+   and blue herb cure it) and bit 2 bleeding (the hemostat cures it), as the scenario item tables show
+   (api-run/rewrite/reports/item-ids.md). An item's row flags are yes/no marks in its kind's row: 1 a weapon, 4
+   healing, 8 put down in the room, 0x10 sets a story flag when taken, 0x40 a kind not named yet. Item 0x3200 is the
+   placed Leech Man's item (a scenario's own item; the item list gives numbers from 10000 up no name).
 
    Games: Both games.
    Versions: Japanese. */
@@ -78,8 +81,10 @@ extern ItemMaxView D_0075D108[];
    In: item, the room item's slot; held, the carried item's slot. Out: 1 when swapped; 2 when the holder cannot take
    the room item; 0 when there was nothing to swap.
 
+   Both items are first marked placed (slot flag 1), so both count as in play. The dropped item's look number (which
+   of its models it shows) comes from the look table: one row per kind of place it lies, one column per item kind.
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 takes its "look" table from D_0073039C (bytes) and makes the dropped item's model only
+   How the games differ: File 2 keeps its look table as bytes (D_0073039C) and makes the dropped item's model only
    when it lies in the room the game is showing.
 
    Games: Both games.
@@ -110,8 +115,8 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
         taken->unk2C = ItemSlot_TypeInfo(taken)->unkC + 2;
         taken->flags |= 0x800;
         /* The carried item takes the room item's room, place and look, and nobody owns it now.
-           Written this way so it rebuilds the original exactly; the game plays the same. match: unk1 is read
-           unsigned here (lbu) and unk2D signed (lb); plain copies load them the other way. */
+           Code note: kept this way to rebuild the original exactly: the room number is read as a plain positive
+           number and the place kind as a signed one, as the original reads them. */
         *(u8 *)&left->room = *(u8 *)&taken->room;
         left->place = taken->place;
         left->owner = 0;
@@ -150,13 +155,17 @@ s32 Item_SwapHeldWithRoomItem(u8 item, u8 held) {
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
 /* Uses one of a carried item, for items that cost something to use (a gun's bullet, for example).
 
-   When the game runs it: when a character uses an item with flag 1 (a weapon) in its row.
+   When the game runs it: when a character fires or swings a weapon (an item whose row has flag 1): from
+   Char_ReceiveUpdate for other players, the partners' item code and a Scissor Tail step (apply_item_use_result); the
+   player sees the count go down.
    In: item, the item slot; user, the character. Out: 0 nothing happened; 1 one was used; 2 the last one was used and
-   the item is gone (only items with flag 0x40000 go); 3 ItemSlot_TakeUseCost answered 3.
+   the item is gone (only items with row flag 0x40000, "used up when empty", go); 3 the weapon ran out and became its
+   empty or broken form (ItemSlot_TakeUseCost answered 3).
    ItemSlot_TakeUseCost answers 1 when one should come off the count.
+   Name: worked out from what it does.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: K&R parameters (the old way
-   of writing them below the line), so the u8 item reaches ItemSlot_UseUp unmasked.
+   Code note: match: (kept this way to rebuild the original exactly) the parameters are written in the old style,
+   below the first line, so the slot number is passed on as the original passes it.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -203,14 +212,16 @@ DrawObjFull *user;
 
    What the player sees: the character uses the item (health goes up, an ailment is cured), and the item's count goes
    down; the last one used is gone.
-   When the game runs it: when a player or partner uses an item on itself or another character.
+   When the game runs it: when a player or partner uses an item on itself or another character (the item screen,
+   the partners' healing code, and another player's update message).
    In: item, the item slot; user, the character it is used on. Out: 0 nothing happened; 1 one was used; 2 the item is
-   gone; 3 the item's effect answered 3.
+   gone; 3 the item's effect answered 3 (no effect here gives 3 today).
 
-   Pieces: the row's flags pick the effect: 4 healing and curing (Item_ApplyHealthEffects), 8 placing a thing in the
-   room (Item_DeployType3201IfRoom), 0x40 an effect that does nothing yet. The effect answers 1 when one should come
-   off the count; 4 counts as "gone". When anything happened, the player at this machine starts the scenario's event
-   for the item.
+   Pieces: the row's flags pick the effect: 4 healing and curing (Item_ApplyHealthEffects), 8 putting the Leech Man's
+   item down in the room (Item_DeployType3201IfRoom), 0x40 (a kind not named yet) an effect that does nothing. The
+   effect answers 1 when one should come off the count; 4 counts as "gone". When anything happened and the character
+   it was used on is run by this machine, the scenario's event for the item starts.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -271,17 +282,19 @@ DrawObjFull *user;
 
    What the player sees: health goes up, an ailment goes away, or (for the Daylight, item 0x138) the controller shakes
    and two lines of text appear.
-   When the game runs it: from Item_UseOnCharacter, for items with flag 4.
+   When the game runs it: from Item_UseOnCharacter, for items whose row has flag 4 (healing).
    In: it, the item slot; user, the character. Out: 1 when anything happened, 0 when not (no character, or a character
-   whose status has any of the bits 0x1E0: one that cannot take items now).
+   with any of four status marks, 0x20, 0x40, 0x80 and 0x100 together 0x1E0: states in which it cannot take items now;
+   which states they are is not named yet).
 
-   Pieces: the item row's effect bits (unkA[0]) say what it does: 1 heals (300 when the character's status has bit 8,
-   otherwise the item's amount in D_006D62B8, never past full health); 2, 4 or 8 sets one of three marks on the
-   character (flags 0x20, 8 or 0x10); 0x10 cures status bit 1; 0x20 cures status bit 2. The Daylight sets flag 0x1000
+   Pieces: the item row's effect number (its first "effect" byte) says what it does: 1 heals (300 health points when
+   the character's status has bit 8, otherwise the item's amount from the healing table D_006D62B8, never past full
+   health); 2, 4 or 8 sets one of three marks on the character (its flags 0x20, 8 or 0x10; what each does is not
+   known yet); 0x10 cures poison (status bit 1); 0x20 stops bleeding (status bit 2). The Daylight sets flag 0x1000
    once. When anything happened, Char_Recover clears the cured ailments and the use is recorded (Item_LogUseEvent).
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: amount is s16, which is how
-   the original merges the two sources.
+   Code note: kept this way to rebuild the original exactly: the healing amount is kept as a small (16-bit) number,
+   as in the original.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -294,7 +307,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
     s32 events;
 
     ret = 0;
-    mode = 0; /* which ailments to cure: 2 status bit 1, 4 status bit 2 */
+    mode = 0; /* which ailments to cure: 2 poison (status bit 1), 4 bleeding (status bit 2) */
     events = 0; /* what happened, for the record */
     if (user == NULL) {
         return 0;
@@ -331,7 +344,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
         ret = 1;
         events |= 2;
     }
-    /* Curing the first ailment (status bit 1), when the character has it. */
+    /* Curing poison (status bit 1), when the character has it. */
     if (bits & 0x10) {
         if (user->status & 1) {
             mode |= 2;
@@ -339,7 +352,7 @@ s32 Item_ApplyHealthEffects(ItemSlot *it, DrawObjFull *user) {
             events |= 4;
         }
     }
-    /* Curing the second ailment (status bit 2), when the character has it. */
+    /* Stopping bleeding (status bit 2), when the character has it. */
     if (bits & 0x20) {
         if (user->status & 2) {
             mode |= 4;
@@ -427,8 +440,8 @@ s32 ItemSlot_BreakGun(u8 id) {
 /* Finds an item's kind (its row in gItemInfo) from its item number.
 
    When it runs: when room items and their models are made and when a character shows its held item.
-   In: id, the item number; numbers from 10000 up count as (id % 100) + 500. Out: the kind; 0 for a number out of
-   range.
+   In: id, the item number; a number from 10000 up counts as its last two digits plus 500. Out: the kind; 0 for a
+   number out of range.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -443,7 +456,8 @@ s8 Item_TypeOfId(s16 id) {
     return gItemTypeById[id];
 }
 
-/* Gives the row of facts for the item in slot i; the blank row D_00717580 for an empty slot or one with no kind.
+/* Gives the row of facts for the item in slot i; a blank row (D_00717580, all zeros) for an empty slot or one with no
+   kind.
    When it runs: the partners' item and weapon choices use it.
    Name: worked out from what it does.
 
@@ -458,8 +472,8 @@ ItemInfo *ItemSlot_GetInfo(u8 i) {
     return &gItemInfo[e->type];
 }
 
-/* Asks whether the item in slot i has the given flags in its row: the answer is those of the flags in mask it has; 0
-   for an empty slot.
+/* Asks whether the item in slot i has the given flags in its row: mask holds the flags asked about, and the answer
+   is those of them the item has; 0 for an empty slot or a slot with no kind (kind 0xFF).
    When it runs: the partners' weapon choices and many item checks use it.
    Name: worked out from what it does.
 
@@ -480,6 +494,8 @@ s32 ItemSlot_TestFlags(u8 i, s32 mask) {
 /* Takes one off a carried item's count; the last one used, the character lets go of it, its other items close up and
    the item is used up.
 
+   When it runs: when a character uses an item (Char_UseItemById), and online when another machine reports operation
+   0, "use one" (Item_RunRemoteOperation); the player sees the count drop or the item vanish.
    In: o, the character; slot, the item slot. Out: nothing.
    Name: worked out from what it does.
 
@@ -501,11 +517,12 @@ void ItemSlot_UseOne(DrawObjFull *o, s32 slot) {
     }
 }
 
-/* Finds who carries a given item: the first item slot in use, with flag 1, holding item id and carried by someone.
+/* Finds who carries a given item: the first item slot in use, placed (slot flag 1, in play), holding item id and
+   carried by someone.
 
    When the game runs it: when a room script or a room item asks who has an item.
-   In: id, the item number; out, where the carrier's player number goes. Out: the item slot, or NULL when nobody
-   carries it.
+   In: id, the item number; out, where the carrier's player number goes. Out: the item slot, or nothing (NULL) when
+   nobody carries it.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -564,7 +581,12 @@ void ItemSlot_SetItem(ItemSlot *e, s16 id) {
     }
 }
 
-/* Gives the sound bank (set of sounds) of the weapon in slot i; -1 for an empty slot or an item with none.
+/* Gives the sound bank (set of sounds) of the weapon in slot i; -1 for an empty slot or an item with none. The item's
+   row keeps it in the byte item.h names "weapon" and describes as the weapon sound bank; the weapon kind itself is
+   the next byte (ItemSlot_GetWeapon).
+
+   When it runs: when the game loads or plays a character's weapon sounds (load_actor_weapon_sound_bank_sync,
+   queue_actor_weapon_sound_bank, play_other_room_character_sound).
 
    Games: Both games.
    Versions: Japanese. */
@@ -580,8 +602,8 @@ s8 func_00584790(u8 i) {
     return gItemInfo[e->type].weapon;
 }
 
-/* Gives the weapon number of the item in slot i (its row in the weapon table gWeapons, kept in byte 0xF of the item's
-   row); 0 for an empty slot or an item that is no weapon.
+/* Gives the weapon kind of the item in slot i (its row in the weapon table gWeapons, kept in the item's row of
+   facts); 0 for an empty slot or an item that is no weapon.
    When it runs: the partners' weapon and reload choices use it.
    Name: worked out from what it does.
 
@@ -600,9 +622,10 @@ s8 ItemSlot_GetWeapon(u8 i) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_2_f2.c. */
-/* Gives byte 0xA of the item's row (for an item with flag 0x10); -1 for an empty slot or an item without the flag.
-   What the byte stands for is not known yet.
-   When it runs: when another machine's update of a character arrives (Char_ReceiveUpdate).
+/* Gives the story flag an item sets when taken: an item whose row has flag 0x10 keeps the flag's number in its row
+   (the byte item.h calls unkA). -1 for an empty slot, a slot with no kind (0xFF) or an item without flag 0x10.
+   When it runs: when this machine's own character takes such an item (Item_TakeConfirmed, and Char_ReceiveUpdate
+   when another machine reports the pick-up); the caller then sets that story flag (FlagBank_Set).
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -626,8 +649,9 @@ s8 get_resource_template_signed_byte(u8 i) {
 
    When it runs: the partners' reload and combine choices use it, and so do item changes.
    Name: worked out from what it does.
-   How the games differ: File 1's item 0x3717 (a timed item, see Char_TickTimedItems) is full at 1200, or 600 with the
-   options' halfRate setting on. File 2 reads the count from its own table, D_0075D108.
+   How the games differ: File 1's timed item 0x3717 (a Decisions, Decisions item of its own; see Char_TickTimedItems)
+   is full at 600 frames at 30 a second (normal play, halfRate on) or 1200 at 60 a second: 20 seconds either way.
+   File 2 reads the count from its own copy of the rows' full-stack numbers (D_0075D108).
 
    Games: Both games.
    Versions: Japanese. */
@@ -651,7 +675,7 @@ s16 ItemSlot_GetFullCount(u8 i) {
 }
 
 /* Sorts the item in slot i into one of four classes by its row's flags: 1 (flag 4, a healing item), 2 (flag 1, a
-   weapon), 3 (flag 2), 4 anything else; 0 for an empty slot.
+   weapon), 3 (flag 2, a kind not named yet), 4 anything else; 0 for an empty slot.
    When it runs: when an item's place is recorded or its map mark taken away (item_actions.c).
    Name: worked out from what it does.
 
@@ -681,8 +705,8 @@ s32 ItemSlot_GetClass(u8 i) {
     return r;
 }
 
-/* Hides or shows the model of the item in slot i (a held item during an animation, for example). The model's top flag
-   (0x80000000) stops it being drawn (ItemActor_Update).
+/* Hides or shows the model of the item in slot i (a held item during an animation, for example). The model's
+   "hidden" flag (0x80000000, its highest bit) stops it being drawn (ItemActor_Update).
 
    When it runs: in the steps where a character uses its hand item on something (player_f1.c, push_and_scripted.c).
    In: i, the item slot; on, 0 to hide it, anything else to show it again. Out: nothing.
@@ -717,25 +741,28 @@ void ItemSlot_SetModelShown(u8 i, s8 on) {
 #define NEAR_ITEM_HEIGHT 100.0f
 #endif
 
-/* Finds the nearest item model of one kind (0x3200; File 2 0x2B01) to a point, for enemies that go for it.
+/* Finds the nearest item model of one kind to a point, for enemies that go for it: in File 1 the placed Leech Man's
+   item 0x3200, in File 2 item 0x2B01 (a scenario's own item; the item list gives it no name).
 
-   When the game runs it: from some enemies' steps (the leech man's, for example) and one File 2 player step.
+   When the game runs it: File 1's Leech Man and tentacle tips heading for the item (Leechman_ChaseItem,
+   TentacleTip_SeekItem and others); File 2's enemies going for it or eating it (Enemy_GoToNearestItem,
+   Enemy_EatNearestItem).
    In: pos, the point; out, where the model's position goes. Out: the item slot of the nearest one, or 0 when there is
-   none within 100 units up or down (File 2: 200).
+   none within 100 game units up or down (File 2: 200).
    Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
-       gotos because that form compiles to the original. */
+    /* Code note: kept this way to rebuild the original exactly: the search is written as jumps back to its start
+       rather than as a plain loop, the only form that gives the original's machine code. */
     f32 best = 10000; /* the nearest so far: none yet */
     u8 r = 0;
     u8 *p;
     u8 *hit = NULL;
     f32 d;
 
-    /* Walk the list of item models, from the last one made back through each one's "previous" link (0x1C). */
+    /* Walk the list of item models, from the last one made back through each one's link to the one made before it. */
     p = gLastItemObj;
     goto test;
 loop:
@@ -771,7 +798,8 @@ s32 Char_TickTimedItems(void) {
     return 0;
 }
 #else
-/* Counts down the timed items (item 0x3717) a character carries, in scenario "Decisions, Decisions" only.
+/* Counts down the timed items (item 0x3717, a Decisions, Decisions item of its own) a character carries, in that
+   scenario only.
 
    When the game runs it: once a frame for each character (from player.c).
    In: o, the character. Out: 1 when a timed item ran out and changed into its next item, 0 when not.
@@ -839,13 +867,18 @@ s32 Char_TickTimedItems(DrawObjFull *o) {
 #endif
 #ifdef NON_MATCHING   /* the original's jump table is indexed with addi, ours with addiu */
 
-/* Records a combination in the player's file (Log_EventRecordWithValues), for the ones the file lists.
+/* Records a combination in the player's file (the game's log of what each player did; Log_EventRecordWithValues),
+   for the ones the file lists.
 
+   Not finished: this C does not rebuild the original yet (the original reaches its list of item cases with a
+   slightly different instruction), so the build uses the original's machine code.
    When the game runs it: after Item_Combine combined two items.
    In: kind, the combination kind; arg, the item made; x, the item that went in (for George's medicines); o, the
    character. Out: nothing. Only the player at this machine records anything.
-   George (kinds 15 and 16) records each medicine he mixes (events 0x13-0x18); David (kinds 17-19) each weapon he makes
-   (0x1A-0x1E); anyone making the firebomb (kinds 9 and 10) records event 0x19.
+   George (kinds 15 and 16) records each medicine he mixes, one event each: 19 recovery medicine, 20 antidote, 21
+   hemostat, 22 large recovery medicine, 23 antivirus, 24 large antivirus (0x13-0x18). David (kinds 17-19) records each
+   weapon he makes: 26 spear, 27 flame spray, 28 hammer, 29 a handgun (handgun or handgun SG), 30 shotgun
+   (0x1A-0x1E). Anyone making the firebomb (kinds 9 and 10) records event 25 (0x19).
    Name: worked out from what it does.
 
    Games: File 1 only.

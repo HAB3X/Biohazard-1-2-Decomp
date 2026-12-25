@@ -40,8 +40,8 @@ extern char D_002176D2[];
 
 int IsT10K(void);
 
-/* Gives the screen shape chosen in the console's settings: 4:3 (0), full (1) or 16:9 (2). Out: the choice's number. On a
-   developer's test console a fixed value is given.
+/* Gives the screen shape chosen in the console's settings: 4:3 (0), full (1) or 16:9 (2). Out: the choice's number.
+   On a developer's test console the value stored by sceScfSetT10kConfig is given.
    No C file in the tree calls it.
    Name: from Monster Hunter's symbol table.
    Games: File 2 only.
@@ -58,7 +58,7 @@ int sceScfGetAspect(void)  {
 
 /* Gives the digital sound output setting ("S/PDIF", the console's optical sound socket) from the console's settings.
    Out: 0 when the digital output is on, 1 when it is off. On a developer's test console
-   a fixed value is given.
+   the value stored by sceScfSetT10kConfig is given.
    No C file in the tree calls it.
    Name: from Monster Hunter's symbol table.
    Games: File 2 only.

@@ -2,7 +2,12 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA6B78.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    bn_add_words: r = a + b over n words, returning the carry. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.4, crypto/bn/bn_asm.c (bn_add_words).
@@ -64,7 +69,11 @@
  * [including the GNU Public Licence.]
  */
 
-/* Adds two rows of digits of the same length. Out: the carry left over (0 or 1).
+/* Adds two rows of `n` digits (64-bit pieces) of the same length into `r`, carrying 1 from each digit to the next
+   when it overflows; it does four digits a turn. Out: the carry left over (0 or 1).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA6B78.c func_00BA6B78

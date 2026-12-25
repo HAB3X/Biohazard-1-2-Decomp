@@ -15,7 +15,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `TentacleTip_SeekItem` | Action 1, step 7: the tentacle tip crawls (animation 2) to the nearest item on the floor, turning towards it as it goes |
-| `TentacleTip_CheckPoolFloor` | Keeps the tentacle tip on the water in scenario 0x1C, rooms 0x1D and 0x21 (rooms with pools) |
+| `TentacleTip_CheckPoolFloor` | Keeps the tentacle tip on the water in The Hive, rooms 29 and 33 (0x1D and 0x21, the rooms with pools) |
 | `TentacleTip_FallDead` | Action 4, step 4: the tentacle tip, killed while it waited for an item (action 5, step 4), is thrown |
 | `TentacleTip_ClimbOutAndDrop` | Action 5, step 1: the tentacle tip climbs out of hiding (animation 0xE), drops to the floor (animation 0xF), lands (animation 0x10), then is back in play and ... |
 | `TentacleTip_DropFromCeiling` | Action 5, step 3: the tentacle tip drops in from the ceiling (animation 6) |
@@ -49,7 +49,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_LeapAtTarget` | Action 2, step 0: the tentacle tip leaps at its target |
 | `TentacleTip_ClingAndBite` | Action 2, step 1: the tentacle tip clings to a player and bites |
 | `TentacleTip_RecoilAndDie` | Action 4, step 2: the tentacle tip, killed, is thrown |
-| `TentacleTip_PickNearestPlayer` | Make the nearest player in its room its target: one who is in play, drawn, and in danger (status bit 2, not known yet beyond that) |
+| `TentacleTip_PickNearestPlayer` | Make the nearest player in its room its target: one who is in play, drawn, and in danger (the 2 mark of the player's status is on; what else that mark covers ... |
 | `TentacleTip_DropAndEnterRoom` | Action 5, steps 7 and 9: the tentacle tip drops into the room (animation 0xF) from 14.8 game units above the floor, lands (animation 0x10) and starts to idle |
 | `TentacleTip_PickAttachNode` | Choose the point on its target's body that the tentacle tip will cling to: the nearest free one of the ten in gTentacleAttachNodes |
 
@@ -67,12 +67,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `TentacleTip_RunMoveAction` | Action 1, moving: what the tentacle tip does each frame while it crawls about |
 | `TentacleTip_WaitStep` | Action 1, step 3: the tentacle tip stays still (animation 0) until its wait runs out, then chooses what to do about its target |
-| `TentacleTip_RunAttackAction` | Action 2, attacking: show the tentacle tip at full size when a step starts, then run the current attack step |
+| `TentacleTip_RunAttackAction` | Action 2, attacking: show the tentacle tip at full size when a step starts, then run the current attack step: the leap (step 0) or clinging and biting (step 1) |
 | `TentacleTip_RunDyingAction` | Action 4, dying: as action 2, but nothing can hit it any more |
 | `TentacleTip_RunHiddenAction` | Action 5, hidden or coming back: as action 4, but it does not make itself visible (the step decides that) |
 | `TentacleTip_WaitHiddenForTarget` | Action 5, step 6: the tentacle tip stays hidden until its target comes within 200 game units, then comes out (step 7) and tells the other players' machines |
-| `TentacleTip_Hide` | Action 5, last step: the tentacle tip is out of play |
-| `TentacleTip_PickStepVariant` | Choose act[3], the variant of the step that is starting |
+| `TentacleTip_Hide` | Action 5, last step (step 10 in File 1, step 2 in File 2): the tentacle tip is out of play |
+| `TentacleTip_PickStepVariant` | Choose act[3], the spare number of the step that is starting |
 | `TentacleTip_SetStepTimers` | Set how long the step that is starting lasts (timer1, in frames), then choose its variant |
 
 ### [tentacle_tip_f1.c](tentacle_tip_f1.c)
@@ -82,7 +82,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `TentacleTip_WaitForItem` | Action 5, step 4: the tentacle tip sits in plain view (animation 0) until its enemy set is let loose |
-| `TentacleTip_HeadForItem` | Action 1, step 8: the tentacle tip aims for the item in act[3], plays its standing animation (sound 9 at frame 14) and watches which item is nearest |
+| `TentacleTip_HeadForItem` | Action 1, step 8: the tentacle tip has reached the item in act[3] (step 7 ends within 20 game units of it) |
 | `TentacleTip_Update` | The tentacle tip's whole frame |
 | `TentacleTip_Respawn` | Action 5, step 8: the tentacle tip comes back |
 | `TentacleTip_FadeOut` | Action 4, step 3: the tentacle tip fades to black and flattens over one second, then hides and waits to come back (action 5, step 8) |
@@ -105,8 +105,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_StartActionSavingOld` | Start action `act` at step `step`: remember the old pair (prevAct), set the new step's wait and tell the other players' machines |
 | `Enemy_StartRandomAction1Step` | The enemy idles: it starts action 1 at a random step, 0 to 2, and tells the others |
 | `TentacleTip_StartJumpOrFall` | Start a jump or a fall |
-| `TentacleTip_PickTarget` | Look for a target: one whose interest is 250 or more, then the nearest player in danger, who comes first |
-| `TentacleTip_StartBaseMotion` | Start the tentacle tip's resting animation: the dead pose (animation 0xB from frame 50) while it is dying, else the standing one (animation 0) from its start |
+| `TentacleTip_PickTarget` | Look for a target: first one whose interest is 250 (0xFA) or more, then the nearest player in danger |
+| `TentacleTip_StartBaseMotion` | Start the tentacle tip's resting animation: the dead pose (animation 0xB from frame 50, a pose part way in) while it is dying, else the standing one (animation ... |
 
 ### [tentacle_tip_glide_and_die_f2.c](tentacle_tip_glide_and_die_f2.c)
 
@@ -114,7 +114,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_GlideToSentPose` | Action 1, step 7 (File 2): the tentacle tip glides for 20 frames to the place and heading another player's machine sent, so it does not jump there |
+| `TentacleTip_GlideToSentPose` | Action 1, step 7 (File 2): the tentacle tip glides for 20 frames (two thirds of a second) to the place and heading another player's machine sent, so it does ... |
 | `TentacleTip_DieMotionA` | Action 4, step 0 (File 2): the tentacle tip dies from a strong hit |
 | `TentacleTip_DieMotionB` | Action 4, step 1 (File 2): the tentacle tip dies from a weaker hit |
 
@@ -124,7 +124,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_HideInScenario1C` | Hides the tentacle tip when, in "The Hive", room 0x21, the room's camera number 6 is in use |
+| `TentacleTip_HideInScenario1C` | Hides the tentacle tip when, in The Hive (scenario 28), room 33 (0x21), the room's camera number 6 is the one in use (rooms are shown from fixed cameras; this ... |
 | `TentacleTip_GlideToSentPose` | Move, step 9: the tentacle tip glides to the place and heading another player's machine sent |
 
 ### [tentacle_tip_motions.c](tentacle_tip_motions.c)
@@ -135,7 +135,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_IdleTimed` | Action 1, step 1: the tentacle tip idles another way (animation 1) until its wait runs out, then idles at random |
 | `TentacleTip_DieA` | Action 4, step 0: the tentacle tip dies from a strong hit |
 | `TentacleTip_DieB` | Action 4, step 1: the tentacle tip dies from a weaker hit |
-| `TentacleTip_HideUntilOurs` | Action 5, step 0: the tentacle tip stays hidden until this machine runs the room's enemies and its set is let loose |
+| `TentacleTip_HideUntilOurs` | Action 5, step 0: the tentacle tip stays hidden until its set is let loose, on the machine that runs the room's enemies (the first player to enter the room) |
 | `TentacleTip_HideThenDrop` | Action 5, step 2: as TentacleTip_HideUntilOurs, but it then drops from the ceiling (step 3) |
 | `TentacleTip_LookForItem` | While the tentacle tip is moving and not already after an item (steps under 7), it goes for the nearest item on the floor if there is one (action 1, step 7) |
 
@@ -167,6 +167,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `TentacleTip_WaitStep` | Move, step 3: the tentacle tip stands (animation 0) until its wait runs out, then chooses its next action |
+| `TentacleTip_WaitStep` | Move, step 3: the tentacle tip stands (animation 0) until its wait (timer1, in frames at 30 a second) runs out, then chooses its next action |
 
 Made by `tools/signs.py`.

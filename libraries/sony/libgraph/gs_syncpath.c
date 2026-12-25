@@ -51,8 +51,10 @@ extern char D_0021A3C0[];
 /* Waits until all drawing data on its way to the graphics chip has gone, or checks whether it has. The game does this
    before it swaps screens, so no half-drawn picture is shown.
    In: `mode`, 0 to wait, anything else to check; `timeout` is not used. Out: when waiting, 0 (or a negative number
-   after far too long). When checking, one bit for each stage still busy: 1 and 2 the two data channels, 4 VIF1, 8 VU1,
-   0x10 the GIF.
+   after far too long). When checking, one on-off value (bit) for each stage still busy: 1 and 2 the two copier lines
+   (DMA channels), 4 VIF1 (the unit that unpacks drawing data), 8 VU1 (the small maths processor that prepares
+   shapes), 0x10 the GIF (the graphics chip's way in).
+   Name: Sony's, from SOCOM II's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_syncpath.c sceGsSyncPath

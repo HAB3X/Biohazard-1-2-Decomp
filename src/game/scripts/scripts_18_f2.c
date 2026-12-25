@@ -22,9 +22,10 @@ extern u8 gFrameStep;
 void Enemy_StartMotionForSet(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Thanatos_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
-/* Gives back v unchanged. It is there only for the build: see the note below.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, so that
-   the divisor is read first, as in the original.
+/* Gives back v unchanged. Enemy_StepReturnToPost and the other "slide back to a saved place" steps divide by it.
+   match: (kept this way to rebuild the original exactly) passing the number through this small step makes the
+   compiler read the number it divides by first, as the original does.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
@@ -47,9 +48,12 @@ void Task_LiftRoomModelWithSound(void);
 extern u16 gForcedCameraTime[];
 extern u8 gRoomCameraUse[];     /* per camera, 0x198 bytes apart */
 
-/* Asks whether this machine runs the enemy (Enemy_IsRunHere). When another player's machine runs it, the enemy waits
-   instead (action 5) for one of four waits from D_24A2F8 (frames, 30 a second, divided by the frame step) and the
-   answer is 0; else 1. Thanatos's pick steps ask it first (Thanatos_PickAttack, Thanatos_PickCalmAction).
+/* Asks whether this machine runs the enemy (Enemy_IsRunHere). Online, each enemy is run by one player's game and the
+   others copy it; when another player's game runs this one, it waits instead (action 5) for one of four waits from a
+   small fixed table and the answer is 0; else 1. The waits are in 60ths of a second: they are divided by gFrameStep
+   (2 in normal play) and then count down by 1 each frame at 30 a second. Thanatos's pick steps ask it first
+   (Thanatos_PickAttack, Thanatos_PickCalmAction, Thanatos_ChooseNext): while it answers 0 you see Thanatos stand
+   and wait for the other game's word.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006D4B20(ActorF2 *a) {
@@ -66,9 +70,10 @@ s32 func_006D4B20(ActorF2 *a) {
 }
 
 /* Slides an enemy back to its saved place over 20 frames (two thirds of a second): it moves and turns a twentieth of
-   the way each frame while one of two walk animations plays (4 or 3, by unkCE2), then stands exactly on the saved
-   place and heading and takes up the action and timers it saved. It is step 11 of Thanatos's step table (D_0074C830)
-   and step 7 of D_0074DA60, run every frame while the enemy returns.
+   the way each frame while one of two walk motions plays (motion 4 or 3, picked by a choice the enemy keeps; what
+   that choice stands for is not known yet), then stands exactly on the saved place and heading and takes up the
+   action and timers it saved. It is step 11 of Thanatos's step list and step 7 of the room script Thanatos's step
+   list (Thanatos_UpdateScripted), run every frame while the enemy returns: you see him glide back to his post.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -121,9 +126,10 @@ void Enemy_StepReturnToPost(ActorF2 *a) {
     }
 }
 
-/* A room script instruction in File 2's per-player table (row 0x1A7, used in single play): when the player named by
-   args[0] is in use and its byte 0xBB4 is set, clears its words at 0x10C8 (to 0) and 0x10C4 (to -1) and runs two
-   resets on it (func_7EA9E0, func_7DA650). Answers 0 (go on).
+/* Room script instruction 0x1A7 (423), found only in File 2's per-player table (used in single play): when the
+   player the script names is in the game and is a computer-controlled partner, clears two of the partner's values
+   (one to 0, one to -1) and runs two resets on it (func_7EA9E0 and func_7DA650, not turned into C yet). What these
+   reset in the partner is not known yet. Answers 0 (go on).
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006D9760(s32 *id) {
@@ -139,9 +145,9 @@ s32 func_006D9760(s32 *id) {
     return 0;
 }
 
-/* An enemy step (row 6 of D_0074DA60) run every frame: it notes the enemy's target in D_24B298 and the target's
-   position in unkC60, then runs the enemy's sub-step from D_0074DAA0. With no target it recovers instead
-   (Enemy_RecoverFromHit).
+/* A step of the room script's Thanatos (step 6 of its step list, Thanatos_UpdateScripted) run every frame: it notes
+   who Thanatos is after in a shared place the sub-steps read, and the target's position in Thanatos's own record,
+   then runs this frame's sub-step from a second step list. With no target it recovers instead (Enemy_RecoverFromHit).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006DC4F0(ActorF2 *t) {
@@ -152,15 +158,16 @@ void func_006DC4F0(ActorF2 *t) {
         Enemy_RecoverFromHit(t);
         return;
     }
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: read through its address
-       so that the global is loaded again after the store. */
+    /* match: (kept this way to rebuild the original exactly) the target is read back from the shared place, not
+       reused, as the original does. */
     *(Vec3 *)t->unkC60 = *(Vec3 *)(*(Thing **)&D_24B298)->pos;
     D_0074DAA0[t->act[1]](t);
 }
 
-/* A room job (row 23 of D_0074DE40) that lifts one of the room's models: it starts the lift task
-   (Task_LiftRoomModelWithSound) with the room's sound bank, and when room camera args[2] is the one in use, ends
-   that camera's forced time. It ends the same frame.
+/* A room job (job 23 of File 2's scenario jobs) that lifts one of the room's models: it starts the lift task
+   (Task_LiftRoomModelWithSound) on the room script's model 3 (the task's byte 6 holds the model's slot, as in the
+   other model tasks), and when room camera args[2] is the one in use, ends that camera's forced time. It ends the
+   same frame. You see that piece of the room rise, with a sound.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

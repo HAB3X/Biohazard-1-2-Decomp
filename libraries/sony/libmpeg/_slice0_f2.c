@@ -23,6 +23,8 @@ int _decMB0(_sceMpegDecoder *dec, int *pmacroblock_type, int *pmotion_type, int 
    In: `dec`, the decoder; `MBAmax`, how many blocks the picture has. Out: 0 when the picture's last block is done. 1
    after an error the next strip can recover from. 3 when the strip ended normally. 2 when the picture is spoiled. 4
    when the game stopped the movie.
+   _pictureData calls it for every strip of every film picture.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/mpc.c _slice0
@@ -53,7 +55,8 @@ int _slice0(_sceMpegDecoder *dec, int MBAmax) {
             return dec->abort == 0 ? 2 : 4;
         }
 
-        /* Step 3. Read how many blocks to move on. A run of zero bits where that should be marks the strip's end. */
+        /* Step 3. Read how many blocks to move on. If the next 23 places of the data are all off (zero) where that
+           should be, the strip has ended. */
         if (MBAinc == 0) {
             if (!_ipuShowBits(dec, 23) || dec->error) {
                 dec->error = 0;

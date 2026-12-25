@@ -1,6 +1,7 @@
 /* FILE 2 ONLY | game > other characters > commands > commands_retry_f2.c */
-/* States 3 to 7 and the scenes of the two File 2 computer-run characters whose updates are in commands_f2.c
-   (func_006A44C0 and func_006A4A10).
+/* File 2: states 3 to 7 of the computer-run characters whose updates are func_006A44C0 and func_006A4A10
+   (commands_f2.c), and their scenes. Words used here (state, way, request, held) are explained in
+   ../command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -36,7 +37,8 @@ void func_006A4650(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of func_006A44C0: walks the character's route into the next room (func_00600A70).
+/* File 2: state 6 of func_006A44C0: walks the character along its route into the next room (func_00600A70, still in
+   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4660(Npc *n) {
@@ -63,8 +65,10 @@ void f2_func_006A4680(Thing *n) {
 void func_006A4690(void) {
 }
 
-/* The scene of func_006A44C0's character, every frame while it lives: runs the step for its phase: 0 wait, then move
-   on (idle_then_advance_script_phase); 1 walk to a fixed place (func_006A4820); 2 Npc_StandByThenHide.
+/* File 2: the scene of func_006A44C0's character, every frame while it lives: runs the step for its phase: 0 stand,
+   then move on (idle_then_advance_script_phase); 1 walk to a set place (func_006A4820); 2 Npc_StandByThenHide (still in
+   assembly; File 1's copy of this scene turns the character and moves it to another room here,
+   rotate_then_relocate_actor).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4720(ActorF2 *t) {
@@ -88,7 +92,8 @@ void func_006A4BA0(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of func_006A4A10: walks the character's route into the next room (func_00600A70).
+/* File 2: state 6 of func_006A4A10: walks the character along its route into the next room (func_00600A70, still in
+   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4BB0(Npc *n) {
@@ -126,8 +131,8 @@ void f2_func_006A4C70(ActorF2 *t) {
     }
 }
 
-/* Phase 0 of func_006A4A10's scene, every frame: the character stands until event flag 0x2E is set (bit 14 of the
-   second event-flag word, D_0048FFF4), then the scene moves on.
+/* File 2: phase 0 of func_006A4A10's scene, every frame: the character stands (way 0) until event flag 0x2E is set,
+   then the scene moves on to phase 1 (it walks off).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4CE0(ActorF2 *a) {

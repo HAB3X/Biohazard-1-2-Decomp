@@ -2,7 +2,8 @@
 /* The gamma hunter: thrown back through the air by a hard hit.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -12,7 +13,7 @@
 #include "enums/floor_kind.h"
 
 
-/* Action 3, step 3: the gamma hunter is thrown back by a hit.
+/* Action 3, step 3: the gamma hunter is thrown back by a hard hit.
 
    What the player sees: the hunter flies backwards away from whoever hit it, in an arc, and lands on the floor or
    splashes into the water.
@@ -20,13 +21,16 @@
    In: actor, the hunter. Out: nothing. Without an attacker noted, nothing happens.
 
    The pieces, by the number in act[2]:
-        0  face the attacker, lift 70 game units, and set a speed of 10 a frame straight away from them; start the
-           flying animation (0x29)
-        1  fly: gravity pulls it down each frame; the sideways move lasts 10 frames. When it reaches the floor (or,
-           in water, the bed 135 below the surface): on land, the landing animation (piece 2); in water, alive, it
-           swims off under the surface (piece 3); in water, dead, the sinking animation
-        2  on land: play the landing, lying along the slope; then lie down (action 4, step 0), or lie dead (step 2)
-        3  in water: play the animation; alive, back to action 1; dead, action 4, step 6
+     0  face the attacker, lift 70 game units, and set a speed of 10 game units a frame straight away from them; start
+       the flying animation (0x29). Its pull down (gravity) is gFrameStep: 2 game units a frame faster each frame in
+       play
+     1  fly: it falls faster each frame; the sideways move lasts 10 frames. When it reaches the floor (or, in water, the
+       bed 135 below the surface): on land, the landing animation (0x2A, piece 2); in water, alive, it swims off: from
+       15 game units below where it landed it drifts 75 game units back (D_006D6350) and up to 135 under the surface
+       over 16 60ths of a second (8 frames), in the swim-off animation (0x2B, piece 3); in water, dead, the sinking
+       animation (0x33, from its animation frame 142)
+     2  on land: play the landing, tilted along the slope; then lie down (action 4, step 0), or lie dead (step 2)
+     3  in water: play the animation; alive, back to action 1, step 0; dead, action 4, step 6
    Name: worked out from what it does.
 
    Games: Both games.

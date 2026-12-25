@@ -15,8 +15,9 @@
 
 extern s32 sceHTTPCleanUpResponse(HttpClient *client);
 
-/* Ends a web connection record and frees everything it holds. The lobby's web pages (login, news) call it when they
-   have finished with a request. In: `client`, the record. Out: 0.
+/* Ends a web connection record and frees everything it holds. The lobby's web browser calls it when it has finished
+   with a page (http_test_09) or after an error (http_test_11, cp_http.c). In: `client`, the record. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C04740.c func_00C04740

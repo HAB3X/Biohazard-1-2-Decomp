@@ -2,8 +2,8 @@
 /* FILE 2 ONLY | game > enemies > alpha hunter > alpha_hunter_door_f2.c */
 /* The alpha hunter, MA-124 (enemy type 22): coming into the room by a door.
 
-   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   When the game runs it: every frame the hunter is in action 7 (coming in), step 3. Timers count frames, 30 a
+   second in play. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -15,8 +15,7 @@
 #include "alpha_hunter_door_f2.h"
 #include "alpha_hunter_door_f2_names.h"
 
-/* Puts the hunter a little back from the spot in front of the door, facing it.
-   File 2 only. */
+/* Puts the hunter a little back from the spot in front of the door, facing it. */
 #define STAND_BEFORE_DOOR()                                                    \
     t->rot[1] = t->standHeading;                                               \
     back = gHunterDoorWaitOffset;                                                         \
@@ -24,11 +23,29 @@
     Vec3_Add(t->standPos, t->standPos, (f32 *)&back);                          \
     *(Vec3 *)t->pos = *(Vec3 *)t->standPos
 
-/* The hunter comes into the room by the door of its enemy set: it waits before it while the door is shut, opens it or
-   works its switch, and walks through.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the door's number is kept
-   twice, as a byte for most calls and as an int for Char_StartDoorOrPose and Char_FindPosePlace.
+/* Action 7 (coming in), step 3, in File 2: the hunter comes into the room by the door of its enemy set. What the
+   player sees: the hunter waiting at a door, the door opening, and the hunter walking through. All the while walls do
+   not stop it, it keeps the floor, nothing can hit it and its motion's move is unscaled (move switches 0xF), and
+   players' aim and partners skip it. The door asks for an action (a number the room's door zone gives when it is
+   triggered); the switch on the door has a state (Switch_GetStatus). What each number stands for in the game is not
+   known yet beyond what it leads to here.
+
+   Pieces:
+     0      stand before the door (for an entry that is not a door, at its pose place, and trigger the zone 120 game
+            units ahead); then by the door's action: 0 wait; 7 walk in (piece 11); 26 or 41, by the switch's state:
+            1 or 6 walk in, 5 piece 3, 4 piece 5, else piece 7; 1-6, 39 or 40 piece 7
+     1, 2   (another step sends it here) set the switch up from the zone, walk (motion 1) for 50 frames (1.7
+            seconds), then idle or roam
+     3, 4   stand (motion 0) until the switch's state is 1 or 6 (walk in) or 4 (piece 5)
+     5, 6   stand for 30 frames (1 second) while the door's model plays its opening, then walk in
+     7, 8   stand and take part in hits and collision; each frame start the door again, until the switch's state is 1
+            or 6 or the door asks for action 7; then out of hits and collision again, piece 9
+     9, 10  when the motion ends, stand for 30 frames (1 second), then walk in
+     11, 12 walk through (motion 0x13), moving forward a fixed step a frame (gHunterDoorStep) until frame 56 of the
+            motion, taking part in hits and collision; at its end idle or roam
+
+   Code note: the door's number is kept twice, as a small number for most calls and as a full-size one for
+   Char_StartDoorOrPose and Char_FindPosePlace, as the original does, so it rebuilds exactly.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

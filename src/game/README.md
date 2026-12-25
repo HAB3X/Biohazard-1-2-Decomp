@@ -13,7 +13,7 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 | [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 14 |
 | [combat/](combat) | Hit shapes and damage | 32 |
 | [effects/](effects) | Smoke, sparks, blood and other effects | 138 |
-| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,753 |
+| [enemies/](enemies) | One folder or file per enemy, and what they share | 2,755 |
 | [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 233 |
 | [items/](items) | Items in the room and in the inventory | 254 |
 | [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 795 |

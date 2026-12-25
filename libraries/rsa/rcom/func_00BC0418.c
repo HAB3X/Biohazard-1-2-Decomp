@@ -1,8 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0418.c */
-/* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
-   R_lockid_new: returns the identifier of an application lock of this name, creating it after the 27 built-in ones;
-   0 on failure. Derived from SSLeay / OpenSSL (notice below).
+/* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). It comes from SSLeay 0.9.0b, the
+   free library SSL-C grew out of (notice below). A lock lets only one job at a time use something shared; each lock has
+   a number, the 27 the library has built in first.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -80,7 +80,12 @@ extern int strcmp(const char *left, const char *right);
 
 extern char *BUF_strdup(const char *name);
 
-/* Gives a new lock number for a named purpose, adding the name to the list of extra locks. Out: the number.
+/* Gives the lock number for a named purpose. A name already on the list of extra locks gives back its number again; a
+   new name is added to the list (made on first use), and its number follows the 27 built-in ones. The list is changed
+   with the library's own lock held. Out: the lock number, or 0 when memory runs out.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
+   connections.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC0418.c func_00BC0418

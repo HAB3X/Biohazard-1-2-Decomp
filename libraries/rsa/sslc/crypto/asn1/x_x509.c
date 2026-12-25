@@ -2,6 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > x_x509.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (x_x509.c).
    X509_reference_inc: adds a reference to a certificate.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - lock: a mark that stops two jobs changing the same record at once.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* crypto/asn1/x_x509.c */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -66,12 +77,17 @@
 #include "ssl/crypto/evp/evp_2.h"
 #include "ssl/crypto/asn1/asn1_mac_2.h"
 
-/* SSL-C: X509_reference_inc. */
+/* X509_reference_inc, a function SSL-C adds to the SSLeay code. */
 extern char D_0071FAF0[];
-/* match: the original's __FILE__ string stays in the game's data. */
+/* match: the lock call passes the source file's name (__FILE__), for error notes; the game's own copy of that text
+   is used, so the bytes match. */
 #undef __FILE__
 #define __FILE__ D_0071FAF0
-/* Counts one more user of a certificate, with the library's lock held.
+/* Counts one more user of a certificate, holding the certificates' lock so no other job changes the count at the same
+   time. A certificate is freed only when its last user lets go of it.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/asn1/x_x509.c X509_reference_inc

@@ -2,7 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA7608.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: BN_mod_exp2_mont.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA7608.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - big number (BIGNUM): a number too large for one machine word, kept as a row of pieces of 64 bits each, lowest piece
+     first.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
+   - Montgomery speed-up: a way of doing many multiply-and-take-remainder sums against the same number quickly.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
@@ -39,10 +52,15 @@ extern void BN_MONT_CTX_free(BN_MONT_CTX *mont);
 
 extern int BN_MONT_CTX_set_word(BN_MONT_CTX *mont, BIGNUM *modulus, BN_CTX *ctx);
 
-/* Works out two power sums multiplied together in one go: `a1` to the power `p1` times `a2` to the power `p2`,
-   remainder taken by `m`. Out: 1, or 0 on failure.
-   @bug: with both exponents zero the 1 is put in a temporary, rr is never written and the two BN_CTX temporaries are
-   not given back.
+/* Works out two power sums multiplied together in one go: `a1` to the power `p1` times `a2` to the power `p2`, with
+   the remainder taken by `m` (the sums DSA signature checks need), into `rr`. It uses the Montgomery speed-up and
+   walks the powers' bits a few at a time (a "window"), from tables of small powers worked out first. `m` must be odd;
+   an even `m` gives 0. Out: 1, or 0 on failure.
+   @bug: with both powers zero it puts the answer 1 in a scratch number instead of `rr`, so `rr` is left unchanged,
+   and the two scratch numbers it borrowed from the pool `ctx` are never given back.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA7608.c func_00BA7608

@@ -21,7 +21,9 @@ extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027CFE8.c sceNetcnfifSetEnv
 int sceNetcnfifSetEnv(int type) {
-    /* Wipe the request area; send the kind and the no-unscramble switch (sceNetcnfifSetFNoDecode). */
+    /* Wipe the request area; send the kind and the no-unscramble switch (Sony's driver keeps settings files on the
+       card in a scrambled form; while this switch, set by sceNetcnfifSetFNoDecode, is on, it reads them as they
+       are). */
     sceNetcnfifInit();
     buf.type = type;
     buf.noDecode = _f_no_decode;

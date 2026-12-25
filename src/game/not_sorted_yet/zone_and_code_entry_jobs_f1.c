@@ -23,9 +23,11 @@ u8 *Zone_FindKind1ById(u8 id);
 void Zone_RunKindCallback(u8 *proxy);
 void Job_Clear(void *j);
 
-/* Hands the kind-1 zone with id 0 to this machine's player (stores the player in it), runs the zone's function and
-   ends the job. The raw address 0x48BF7D it reads is gGamePlayerNo (our player's number). It is row 13 of
-   D_006D65A0, the job table of Below Freezing Point (scenario 35); it runs every frame while the job lives.
+/* Below Freezing Point (job 13 of its list, D_006D65A0): sends our player through the room's doorway zone number 0 (a
+   zone of kind 1, where a door walk starts). It writes into the zone our player, our player's number (from the table
+   D_0023A878: 0 to 3) and its byte 0x31 copied to 0x3E, runs the zone's step (Zone_RunKindCallback) as if our player
+   had stepped in, and ends the same frame. It reads our player's number straight from its memory place 0x48BF7D
+   (gGamePlayerNo).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -52,7 +54,10 @@ extern CodeLine *D_0070E2A4[];
 extern u8 D_0023A860[2];
 extern u8 D_0023A864[2];
 
-/* The two-byte character code step places after the pair's first one.
+/* Gives the text code (Shift-JIS, the Japanese text code the screen uses) of a digit or letter for the code entry
+   screen: the code of the first sign of its range plus step. CodeEntry_WriteCellsWithLetters uses it with full-width 0
+   (0x824F, for 0 to 9) and full-width A (0x8260, for 10 up, the letters).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline u16 DigitCode(const u8 *pair, u8 step) {
@@ -62,14 +67,16 @@ static inline u16 DigitCode(const u8 *pair, u8 step) {
     return code + step;
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: built as -O4,s */
+/* match: (kept this way to rebuild the original exactly) CodeEntry_WriteCellsWithLetters is built to be small, as the
+   original was: optimisation level 4 and "for size". */
 #pragma push
 #pragma optimization_level 4
 #pragma optimize_for_size on
 
-/* Fills the four cells of the code line: the selected one in the highlight style, each with the glyph code of its
-   digit (digits from 10 up use the second table). The code entry menus (tick_four_alphanumeric_code_menu and the
-   others in code_entry_menus_f1.c) call it every frame.
+/* Fills the four boxes of the code a player types at a lock (the four-digit or four-sign code entry) with their signs:
+   digits 0 to 9 as full-width digits, 10 up as letters from A (DigitCode). The box the cursor is on is drawn in colour
+   0x31, the others in 0x37 (which colours these are is not known yet). The code entry screens call it every frame
+   (tick_four_alphanumeric_code_menu, tick_four_decimal_digit_code_menu and CodeInput_EditDigits).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -100,14 +107,15 @@ void CodeEntry_WriteCellsWithLetters(CodeEntry *e) {
 #include "zone_and_code_entry_jobs_f1_decls.h"
 
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-/* Decides which player an event belongs to and sets its flags: with first argument 0x18, player 0 gets it 3 times in
-   4 (event flag args[3], player flags args[4] and 0x85, and flag bank 3's bit args[2]) and nobody otherwise; with
-   any other, the first of players 1 and 2 who is still in the game and in one of the five rooms of D_0023A880 gets
-   it (event flag args[3] with its owner, player flags args[4] and 0x85 plus the player). Then, if another player is
-   still in the game in room 0x14, it sets player flags 0x8B and 0x88 plus that player's character (and 0x54 when the
-   owner is not player 0) and takes the owner's args[4] flag back. It ends at once when event flag 0x4F is set (flag
-   bank 6, word 2, bit 0x8000). It is row 19 of D_006D65A0, the job table of Below Freezing Point (scenario 35); it
-   runs every frame while the job lives.
+/* Below Freezing Point (job 19 of its list, D_006D65A0): picks which player an event happens to and sets its flags,
+   then ends the same frame. When the script's first number (args[0]) is 0x18, player 0 gets it 3 times in 4: event flag
+   args[3], player flags args[4] and 0x85, and a flag (args[2]) in flag bank 3; else nobody does. Otherwise the first of
+   players 1 and 2 who is still in the game, not dying (status 8), and in one of five rooms (0x17, 0x18, 0x1B, 0x1C and
+   0x1E; D_0023A880) gets it: event flag args[3] marked as theirs, player flag args[4] for them and player flag 0x85
+   plus their number. Then, when someone got it and another player still in the game is in room 0x14 (room 20), it sets
+   player flags 0x8B and 0x88 plus that other player's character (and 0x54 when the event is not player 0's) and takes
+   back the owner's flag args[4]. What the event is lies in the scenario's script. It ends at once when event flag 0x4F
+   is set (bit 0x8000 of word 2 of the event flags).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

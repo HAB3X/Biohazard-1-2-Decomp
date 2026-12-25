@@ -12,7 +12,10 @@
 #define SIO_TXFIFO (*(volatile char *)0x1000F180)
 #define SIO_ISR_TX_FULL 0x8000
 
-/* Sends one character out of the console's serial port. In: `c`. Out: `c`.
+/* Sends one character out of the console's serial port (a socket for a developer's cable; a player never sees it).
+   In: `c`. Out: `c`.
+   serialPutchar calls it for each character of debug text.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kputchar

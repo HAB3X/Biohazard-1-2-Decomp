@@ -79,6 +79,9 @@ int ssl3_handshake_mac();
  * stack. The digest buffers are EVP_MAX_MD_SIZE, 32 in the fork (evp.h). */
 /* SSL 3: works out the fingerprint of the exchange so far for the client's proof-of-key message.
    SSL-C: the EVP_MD is stateful: ssl3_mac uses hash itself as the digest context.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_cert_verify_mac

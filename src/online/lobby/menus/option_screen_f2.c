@@ -15,11 +15,13 @@
 
 s32 PlazaTable_GetTrailingByte(NetWidget *);
 
-/* Widget task: colours its widget by the chosen area (gLobbySelection.b[7]), from the colour table D_005E89A0. The
-   lobby's widget tables start it (D_005E9C90).
+/* The drawing job of an area marker (a task the lobby runs every frame for an on-screen piece): it colours the marker
+   by the area row the player has chosen, from a table of ten colours. A table of the lobby's screen pieces lists it
+   (lobby_ptr_tables_f2.c), so it runs every frame while that screen is up.
    Name: worked out from what it does.
 
-   @bug: the clamp lets index 0xA read past the ten colours.
+   @bug: a row number above 10 is cut down to 10, but the table has only ten colours (0 to 9), so row 10 reads the
+   word after the table.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -43,9 +45,10 @@ void set_area_marker_colour(NetWidget *w) {
     }
 }
 
-/* Copies the option screen's choices into the game's start settings (gBootInfo): three on/off bits of its flags (2, 8
-   and 1) and five bytes, then hands the last two choices to func_007D4EC0 in NETAQ.BIN. Which option each one is is not
-   known yet. Runs when an online game starts from the lobby (start_game_from_lobby).
+/* Copies the option screen's choices into the game's start settings (gBootInfo): three on/off choices into its switches
+   (the switches worth 2, 8 and 1 in its flags) and five more choices as bytes, then hands the last two choices to a
+   keeper function of NETAQ.BIN (the online game's program; func_007D4EC0 there). Which option each one is is not known
+   yet. Runs when an online game starts from the lobby (start_game_from_lobby).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
@@ -76,8 +79,9 @@ void apply_option_flags(void) {
 }
 
 /* Widget task: a scroll bar at x 599 on a 304-pixel track from y 72. Its length is the share of the list's lines shown
-   (all of it when they all fit) and its top follows the first line shown, with unk14 moving it smoothly between lines
-   (in hundredths of a line). The lobby's widget tables start it.
+   (all of it when they all fit) and its top follows the first line shown, moved smoothly between lines by how far the
+   list has scrolled (in hundredths of a line). A table of the lobby's screen pieces lists it, so it runs every frame
+   while that list is up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,7 +120,8 @@ void Lobby_RunScrollBar(NetWidget *w) {
 }
 
 /* Widget task: writes the area's number (gLobbySelection.b[4] + 1) at the top right (x 530, y 24), in one of two forms
-   chosen by the plaza table's trailing byte (PlazaTable_GetTrailingByte). The lobby's widget tables start it.
+   chosen by the last byte of the area's entry in the plaza table (PlazaTable_GetTrailingByte answers it). A table of
+   the lobby's screen pieces lists it, so it runs every frame while that screen is up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

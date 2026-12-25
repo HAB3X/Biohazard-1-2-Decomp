@@ -1,7 +1,18 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00B9DD38.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: d2i_ASN1_INTEGER; code derived from SSLeay / OpenSSL.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - read position: how far the reader has got in the packed bytes; it moves on past each item read.
+   - string record: a record holding a run of bytes, its length and its kind.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - @bug: a mistake in the original code, kept because the game has it.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* PAL d2i_ASN1_INTEGER, adapted from SSLeay 0.9.1b, crypto/asn1/a_int.c.
@@ -74,10 +85,13 @@ extern void ASN1_STRING_free(ASN1_STRING *string);
 
 extern ASN1_STRING *ASN1_STRING_type_new(int type);
 
-/* Reads a packed whole number into a string record, making the record if none is given, and moves the read position
-   past it. Out: the record, or nothing with an error noted.
-   @bug: a negative INTEGER is negated byte by byte, one added to each, so values of more than one byte decode wrongly
-   (as SSLeay 0.9.1b does).
+/* Reads a packed whole number into a string record (marked negative, kind 0x102, when its top bit is set), making the
+   record if none is given, and moves the read position past it. Out: the record, or nothing with an error noted.
+   @bug: a negative number is turned back byte by byte, adding one to every byte instead of carrying once, so negative
+   numbers of more than one byte come out wrong (SSLeay 0.9.1b does the same).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9DD38.c func_00B9DD38

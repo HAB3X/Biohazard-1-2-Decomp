@@ -74,7 +74,10 @@ extern int xem_cmp(const void *, const void *);
 extern int sk_push(STACK *stack, void *item);
 
 /* Registers a handling record for one kind of certificate extra. Out: 1, or 0 with an error noted.
-   @bug: only the identifier and the two types are copied; the copy's callbacks are left uninitialised.
+   @bug: only the identifier and the two kinds are copied; the copy's function slots (the functions the library
+   would call for this kind) are left holding whatever was in that memory before.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEED8.c func_00BDEED8

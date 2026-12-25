@@ -62,8 +62,9 @@ s32 Html_TagEndB(u8 **cur, u8 *text) {
 }
 
 /* tagAct_042: tagAct_ stands for web page, handle HTML tag.
-   <H1> to <H6>: a heading. Sets the font size for the heading's number (the digit just before *cur, through
-   gHeadingSizes), skips to the tag's ">" and starts a new line.
+   <H1> to <H6>: a heading. Sets the font size for the heading's number (the digit of the tag's name, the letter just
+   before the reader's place, looked up in gHeadingSizes), skips to the tag's ">" (lit_155_006676E0 holds ">") and
+   starts a new line.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -79,7 +80,7 @@ s32 tagAct_042(u8 **cur, u8 *text) {
 }
 
 /* tagAct_193: tagAct_ stands for web page, handle HTML tag.
-   <FONT> with nothing in it: back to the normal font size, 3.
+   <FONT> with nothing in it: back to the normal font size, 3 (the text "3", lit_1389_006677C0).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

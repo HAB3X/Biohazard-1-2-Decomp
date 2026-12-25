@@ -41,12 +41,16 @@ extern void func_006FDD58(s32 a);
 extern s32 func_007338B0(s32 a);
 
 /* Does nothing.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). A stand-in the library keeps where a
+   step needs a function; no call to it was found yet.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void func_006CD690(void) {
 }
 
 /* Counts one user fewer of a shared lock in the disc check library, and deletes the lock when the last user is gone.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); sceDNAS2Shutdown calls it when the
+   check is over.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void func_006C9900(void) {
@@ -58,6 +62,8 @@ void func_006C9900(void) {
 
 /* Breaks off what the disc check's network connection is doing: a server-name lookup if one is running, otherwise the
    send or receive. Out: the network layer's result.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it runs
+   when a check is stopped part way.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB818(void) {
@@ -72,6 +78,8 @@ s32 func_006CB818(void) {
 }
 
 /* Closes the disc check's connection to Sony's server: the secure (SSL) layer first, then the network socket. Out: 0.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it runs
+   when the link to Sony's server is finished with.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB5F8(void) {
@@ -98,6 +106,7 @@ s32 func_006CB5F8(void) {
 
 /* Restarts the second processor from a given file of system programs, if func_007338B0 accepts the file. In: `img`,
    the file. Out: the restart's result, or 0 when it was not done.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); func_006C10E8 calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_00732FA8(const char *img) {
@@ -113,6 +122,8 @@ s32 func_00732FA8(const char *img) {
 }
 
 /* Sets one switch in a record to 1 (the eleventh number). What the switch does is not shown here.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
+   the disassembly yet, so what the switch does in the game is not known.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void func_00713388(s32 *a) {

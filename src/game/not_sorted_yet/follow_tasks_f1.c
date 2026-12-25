@@ -37,9 +37,11 @@ typedef struct {
     f32 param;  /* 0x214 */
 } FollowedActor;
 
-/* Task that finds the room part of its kind and, while that part's value stays at or above a threshold, plays one of
-   two sounds (picked at random) at its position; step 2 ends the task. It runs every frame and plays one each frame
-   the value is high enough; the sounds are bank-2 sounds 0x39 and 0x3A. It is row 1 of the task table D_00707F30.
+/* A task that finds the room part of its kind (the part whose number is row `kind` of D_0023B358) and, every frame
+   while that part's value (its float at 0x214; what it holds is not known yet) is at or above a set level
+   (D_00239DC4), plays one of two bank-2 sounds, 0x39 or 0x3A (picked at random), at the part. Steps: 0 find the part
+   (none: go to 2); 1 play while the value is high enough; 2 end. It is row 1 of the task table D_00707F30. Which part
+   and which sounds those are in the game is not known yet.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -109,10 +111,12 @@ extern SlotOffsetRow D_00470BE8[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
-/* Task that turns a room model's pose 1/256 of a turn a frame in the direction its owner's value asks (1 one way, 2
-   the other), places it at the slot's table offsets and lets go of the slot when the owner's value reaches 255; step
-   2 releases it. (0x100 of 0x10000, a full turn, so a full turn takes 256 frames, about 8.5 seconds at 30 a second.)
-   It runs every frame; Job_TurnRoomModelsAndBack starts one for each model.
+/* A task that turns one of the room's models: each frame, for a task of kind 0 only, it turns the model's pose by
+   0x100 (1/256 of a turn; 0x10000 is a full turn) one way while its owner's count (timer1) is 1 and the other way
+   while it is 2; tasks of other kinds do not turn. It keeps the model at the slot's table place (lifted by the
+   owner's height) and lets go of the model when the owner's count reaches 255. A full turn takes 256 frames, about
+   8.5 seconds at 30 a second. Steps: 0 take the model's slot (its place in the list of movable models); 1 turn; 2
+   let go. Job_TurnRoomModelsAndBack starts one for each model; the player sees the model turn.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

@@ -22,6 +22,7 @@ static __inline__ void *SetGP(void *gp) {
 
 /* Puts the data base register ($gp) back to a saved value. Written in assembly for the same reason as SetGP.
    Name: worked out from what it does.
+   _sceMpegDispatchMpegCallback calls it after the game's function has run.
    Games: Both games.
    Versions: Japanese. */
 static __inline__ void RestoreGP(void *gp) {

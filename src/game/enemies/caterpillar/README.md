@@ -24,16 +24,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_RunMoveAction` | Action 1 (moving about) |
 | `Caterpillar_IdleStep` | Action 1, step 0: the caterpillar idles until its timer runs out, then picks what to do next |
 | `Caterpillar_PlayMotionChain` | Action 1, step 1: the caterpillar plays a short chain of motions, one after the other, then picks what to do next |
-| `Caterpillar_StartIdle` | Sets the caterpillar's timer to 2, 3 or 5 seconds at random (D_0023A8D8) and starts the idle motion (motion 0) unless it is playing already |
+| `Caterpillar_StartIdle` | Sets the caterpillar's timer to 2, 3 or 5 seconds at random (from a small table of times in the game's data, D_0023A8D8) and starts the idle motion (motion 0) ... |
 | `Caterpillar_SpitShot` | Action 2: the caterpillar spits at a near target |
-| `Caterpillar_RunCrawlAction` | Action 5 (crawl at its target): runs the current step |
+| `Caterpillar_RunCrawlAction` | Action 5 (crawl at its target): runs the current step from action 5's list of steps (jtbl_23A8C8); the action has one step, Caterpillar_CrawlToTarget, so the ... |
 | `Caterpillar_CrawlToTarget` | Action 5, step 0: the caterpillar crawls at its target (motion 4), turning toward the target's place |
-| `Caterpillar_ChooseMoveStep` | Picks the caterpillar's next step of action 1 (moving about) at random: idle (4 in 16), a chain of motions (6 in 16) or wait-crawl-rest (6 in 16), from ... |
-| `Caterpillar_ChooseAction` | Picks what the caterpillar does once it has found a target, at random from D_006D74C0 (four bytes a choice: action, step, not used, and the "busy" mark ... |
-| `Caterpillar_ChooseNearAction` | Picks what the caterpillar does when its target is close, at random from D_006D7500: the spit (action 2) ten times in 16, else a chain of motions or an idle ... |
-| `Caterpillar_IdleIfNotRoomOwner` | Online, one machine runs each enemy and the others copy it |
-| `Caterpillar_ApplyLocalDisplacement` | Moves the caterpillar by its slide (the CatView slip at 0xCD8), turned the way it was hit: the slip is measured from the caterpillar, and its tilt angles with ... |
-| `Caterpillar_TellOthersOfAction` | In an online game, sends the other players the message the caterpillar set this frame (tellOthers; 0 is none) |
+| `Caterpillar_ChooseMoveStep` | Picks the caterpillar's next step of action 1 (moving about) at random from a 16-entry table in the game's data (D_006D74B0, which holds six 1s, four 0s and ... |
+| `Caterpillar_ChooseAction` | Picks what the caterpillar does once it has found a target, at random from a 16-choice table in the game's data (four bytes a choice: action, step, not used, ... |
+| `Caterpillar_ChooseNearAction` | Picks what the caterpillar does when its target is close, at random from a second 16-choice table in the game's data (D_006D7500, laid out as the one ... |
+| `Caterpillar_IdleIfNotRoomOwner` | Online, one machine runs each enemy and the others copy it ("room owner" in this function's name is that machine: the one that runs the caterpillar) |
+| `Caterpillar_ApplyLocalDisplacement` | Moves the caterpillar by its push from a blow, turned the way it was hit |
+| `Caterpillar_TellOthersOfAction` | In an online game (is_session_submode_1_or_2 answers 1 when the session is an online one), sends the other players the message the caterpillar set this frame ... |
 | `test_byte_is_one_or_five` | Answers 1 when the pose another player's machine sent for this enemy goes back to action 1 (moving about) or 5 (crawl at the target); else 0 |
 | `Caterpillar_BeginGlide` | Puts the caterpillar in action 7, the glide to the pose another player's machine sent, from its first piece |
 
@@ -55,17 +55,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Identity_S16` | Hands back the number it is given |
-| `Caterpillar_Enter` | Action 0 (set up): runs the current step (the step table jtbl_249FB0, still in asm) |
-| `Caterpillar_RunAction6` | Action 6 (hang hidden, then appear): runs the current step |
+| `Caterpillar_Enter` | Action 0 (set up): runs the current step from action 0's list of steps (jtbl_249FB0), whose steps are not turned into C yet; they set the caterpillar up as its ... |
+| `Caterpillar_RunAction6` | Action 6 (hang in its hiding place, then appear): runs the current step from action 6's list of steps (jtbl_249FB8) |
 | `Caterpillar_WaitThenAppear` | Action 6, step 0: the caterpillar hangs hidden until its set is let loose, waits out the set's start delay, then comes out (motion 0xA, then 0x10) and picks ... |
-| `Caterpillar_RunMoveActionF2` | Action 1 (moving about): runs the current step (step_tables_f2.c, jtbl_0073C600) |
+| `Caterpillar_RunMoveActionF2` | Action 1 (moving about): runs the current step from action 1's list of steps (in step_tables_f2.c), so the player sees it idle, crawl or climb |
 | `Caterpillar_ShouldDropTarget` | Whether the caterpillar should let go of its target (gCaterpillarTarget) |
 | `Caterpillar_CanKeepTarget` | The other side of Caterpillar_ShouldDropTarget: whether the caterpillar may keep its target |
 | `Caterpillar_ClimbAway` | Action 1, steps 3 and 4: the caterpillar climbs up and away |
-| `Caterpillar_StartMoveStep4` | Starts action 1, step 4 (climb away), facing its saved heading (unkD78) |
-| `Caterpillar_IsGoalSavedPoint` | Whether the caterpillar's goal is its saved point (unkD30, the route point Caterpillar_SetGoalToNearestNode keeps) |
-| `Caterpillar_IsInZBandAtHeading` | Whether the caterpillar faces within 45 degrees (0x2000) of its saved heading and stands between z 1475 and 1505 |
-| `Caterpillar_Attack` | Action 2 (attack): runs the current step (step_tables_f2.c, jtbl_0073C630) |
+| `Caterpillar_StartMoveStep4` | Starts action 1, step 4 (climb away), facing the heading it keeps for climbing (a value of the caterpillar's, unkD78) |
+| `Caterpillar_IsGoalSavedPoint` | Whether the caterpillar's goal is its saved point: the route point Caterpillar_SetGoalToNearestNode keeps for it (three numbers of the caterpillar's, unkD30) |
+| `Caterpillar_IsInZBandAtHeading` | Whether the caterpillar faces within 45 degrees (0x2000) of the heading it keeps for climbing and stands in a band of the room 1475 to 1505 game units along ... |
+| `Caterpillar_Attack` | Action 2 (attack): runs the current attack step from action 2's list of steps (in step_tables_f2.c), so the player sees it strike, lunge or catch |
 | `Caterpillar_AttackSingle` | Action 2, steps 0 and 1: a single blow (step 0 motion 0xD, step 1 motion 0x12) |
 | `Caterpillar_AttackDouble` | Action 2, steps 5 and 6: a double blow, motion 0xD then 0x12 (step 6 the other way round) |
 | `Caterpillar_LungeAttack` | Action 2, step 4: a lunge |
@@ -76,19 +76,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_StartGlide` | Puts the caterpillar in action 7, the glide to the pose another player's machine sent, from its first piece |
 | `Caterpillar_GlideToSentPose` | Action 7: online, the caterpillar glides to the pose another player's machine sent, over 20 frames, so both machines show it in the same place |
 | `Caterpillar_IsInPlay` | Whether the caterpillar is in play: in any action but 0 (set up) and 4 (dying) |
-| `Caterpillar_FindPlayerToCatch` | Looks for a player the caterpillar can catch |
+| `Caterpillar_FindPlayerToCatch` | Looks for a player the caterpillar can catch: what the player sees is the caterpillar grabbing them |
 | `Caterpillar_TryMoveAtTarget` | When its target is in a narrow view straight ahead (0x71C, 10 degrees), the caterpillar starts crawling after it: action 1, step 2 (Caterpillar_ChaseTarget) ... |
-| `Caterpillar_TryCloseAttack` | A close attack: on the machine that runs it, with its target within 200 and unkD7C not 0, the caterpillar attacks 5 times in 16 (a roll from 0 to 15 above 10) |
-| `Caterpillar_ChoosePatternMove` | Picks the caterpillar's next move at random from one of four patterns (D_0073C790, move_choices_f2.c): it copies the move's four act bytes, starts the step at ... |
-| `Caterpillar_ChooseMove` | Picks the caterpillar's next move at random from D_0073C890 (every entry there is action 1, step 1): it copies the action, step and piece, starts the step at ... |
-| `Caterpillar_ChooseMoveFromTable2` | Picks an attack at random from D_0073C8D0: action 2, step 2 eleven times in 16, else step 4 (the lunge) |
+| `Caterpillar_TryCloseAttack` | A close attack: on the machine that runs it, with its target within 200 game units and a switch of the caterpillar's (unkD7C) on, the caterpillar attacks 5 ... |
+| `Caterpillar_ChoosePatternMove` | Picks the caterpillar's next move at random from one of four patterns (four 16-move tables in move_choices_f2.c, D_0073C790): it copies the move's four action ... |
+| `Caterpillar_ChooseMove` | Picks the caterpillar's next move at random from a 16-move table in the game's data (D_0073C890; every entry there is action 1, step 1): it copies the action, ... |
+| `Caterpillar_ChooseMoveFromTable2` | Picks an attack at random from a 16-move table in the game's data (D_0073C8D0): action 2, step 2 (code not in C yet, so what it looks like is not known yet) ... |
 | `Caterpillar_CanGoForPlayer` | Whether the caterpillar can go for its target: not while its interest in the target is under 250, and not while it is setting up (action 0), hurt (action 3), ... |
-| `Caterpillar_SetMotion` | Starts one of the caterpillar's motions (a row of its motion table, D_0073C524: six bytes a row, the first two the animation's number), from frame "start", ... |
-| `Caterpillar_IsPlayerNearAfterFrame` | Whether any player in the game is within 400 of the caterpillar, once its motion has reached "frame". The attacks and climbs use it to end a motion early when ... |
+| `Caterpillar_SetMotion` | Starts one of the caterpillar's motions, from frame "start", easing in from the old motion over "blend" frames |
+| `Caterpillar_IsPlayerNearAfterFrame` | Whether any player in the game is within 400 game units of the caterpillar, once its motion has reached "frame". The attacks and climbs use it to end a motion ... |
 | `Caterpillar_PickByMotionFrame` | Answers a number by how far animations 0x78 and 0x79 have played: frame 32, 54 and 122 split each into four parts with a number each |
 | `Caterpillar_PickByMotionFrameKind` | As Caterpillar_PickByMotionFrame, for the crawl (animation 0x6E) and kind 5 or 6: frame 26, 54 and 126 split it |
-| `Caterpillar_UpdateBodyTwist` | Turns the caterpillar's body: one bone of its model (the byte at 0xD55 names it) by the three angles at 0xD44 |
-| `Caterpillar_PickWaitValue` | Picks one of four values at random for a wait record (every other byte of "values") and turns it on with a 2-frame timer |
+| `Caterpillar_UpdateBodyTwist` | Twists the caterpillar's body: what the player sees is its body bending |
+| `Caterpillar_PickWaitValue` | Picks one of four values at random for a wait record (every other byte of "values") and turns it on with a short timer (2 / gFrameStep: one frame at the game's ... |
 
 ### [caterpillar_chase_f2.c](caterpillar_chase_f2.c)
 
@@ -96,11 +96,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `show_itself` | The caterpillar of the first variant (def 0) can be touched again and plays sound 0x92 |
-| `start_crawl_motion` | Starts its chase motion (motion 3), or moves it on by one frame when it is playing already |
-| `stop_crawling` | Stops the chase: piece 3 (slow down and rest), motion 4 |
-| `next_route_node` | Goes on to the next point of its route to the target, with 10 seconds (600 frames) to reach it |
-| `measure_goal_distance` | How far the caterpillar is from its goal, measured across the floor (height left out) |
+| `show_itself` | For the caterpillar of the first variant (def 0): it takes part in hits and collision again (its "left out" switch, contactFlags, cleared) and plays its sound ... |
+| `start_crawl_motion` | Starts its chase motion (motion 3, its crawl), or moves it on by one frame when it is playing already |
+| `stop_crawling` | Stops the chase: piece 3 (slow down and rest), motion 4, and it is left out of hits and collision again (the "left out" switch, value 1 of contactFlags) |
+| `next_route_node` | Goes on to the next point of its route to the target, with 10 seconds to reach it (600 60ths of a second, so 300 frames at the game's 30 a second) |
+| `measure_goal_distance` | How far the caterpillar is from its goal, in game units, measured across the floor (height left out) |
 | `Caterpillar_ChaseTarget` | Action 1, step 2: the caterpillar crawls after its target |
 
 ### [caterpillar_choose_next_f2.c](caterpillar_choose_next_f2.c)
@@ -119,7 +119,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Caterpillar_StepMotionAndWait` | Moves the caterpillar's animation on by one frame and answers whether the motion is over |
 | `Caterpillar_IsNearSavedTarget` | The caterpillar's check before it glides to the pose another player's machine sent (online) |
-| `Caterpillar_CrawlAlongRoute` | Action 1, step 2: the caterpillar crawls along its route (motion 4) toward its goal for 4 to 10 seconds, and stops when it gets within 30 of its target |
+| `Caterpillar_CrawlAlongRoute` | Action 1, step 2: the caterpillar crawls along its route (motion 4) toward its goal for 4 to 10 seconds (from a small table of times in the game's data, ... |
 
 ### [caterpillar_dives_f2.c](caterpillar_dives_f2.c)
 
@@ -167,7 +167,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Caterpillar_SetGoalToNearestNode` | Makes the route point nearest the caterpillar (in route group 2) its saved point: the point's number goes to nextNode and unkD86, its place to unkD30, and its ... |
+| `Caterpillar_SetGoalToNearestNode` | Makes the route point nearest the caterpillar (in route group 2) its saved point, so it heads back to its route: the point becomes its next route point and is ... |
 | `Caterpillar_MeasureSavedPoseDistance` | The caterpillar's check before it glides to the pose another player's machine sent (online) |
 
 ### [caterpillar_set_motion_f1.c](caterpillar_set_motion_f1.c)
@@ -176,7 +176,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Caterpillar_SetMotion` | Starts one of the caterpillar's motions (a row of its motion table) on every animation layer: from frame "start", blending in from the old motion over "blend" ... |
+| `Caterpillar_SetMotion` | Starts one of the caterpillar's motions (a row of its motion table): from frame "start", easing in from the old motion over "blend" frames |
 
 ### [caterpillar_start_and_update_f2.c](caterpillar_start_and_update_f2.c)
 
@@ -204,9 +204,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Caterpillar_WaitThenRaise` | Action 1, step 7: the caterpillar waits two seconds in motion 3, then rears up (motion 4) and picks its next move |
 | `Caterpillar_WaitBeforeNextMove` | The caterpillar idles (motion 0) for a second, then picks its next move |
-| `Caterpillar_RunHurtAction` | Action 3 (hurt): marks its room record (0x10: the set's timer runs), keeps who hit it, and runs the current step (step_tables_f2.c, jtbl_0073C660) |
+| `Caterpillar_RunHurtAction` | Action 3 (hurt): marks its room record as hurt (the record's "dead" byte gets its 0x10 part, which the game sets while the set's wait timer runs), keeps who ... |
 | `Caterpillar_ReactToHit` | Action 3, steps 1 and 2: the caterpillar reacts to a hit (motion 0x16) |
-| `Caterpillar_IsPathBlocked` | Whether a wall stands between the caterpillar and its target (grid 0 of the room's walls) |
+| `Caterpillar_IsPathBlocked` | Whether a wall stands between the caterpillar and its target |
 | `Caterpillar_WaitIfNotRoomOwner` | Online, one machine runs each enemy and the others copy it |
 | `Caterpillar_IsRoomOwner` | Whether this machine runs the caterpillar (Enemy_IsRunByThisMachine) |
 

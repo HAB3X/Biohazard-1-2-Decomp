@@ -12,6 +12,9 @@ typedef struct {
 } SSL;
 
 /* Sets a connection's closing marks: whether this side has sent, and whether it has received, the closing message.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193328
@@ -20,6 +23,9 @@ void SSL_set_shutdown(SSL *s, int mode) {
 }
 
 /* Gives a connection's closing marks.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/misc/obj_00193240.gcc.c func_00193330

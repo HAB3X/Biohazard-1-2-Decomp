@@ -13,6 +13,7 @@ void *memcpy();
 
 /* Writes pages to a memory card (File 2's copy of _sceMcCoreWritePage). In: `i`, the card connection; `buf`, the data;
    `sec`, the first page; `n`, how many. Out: `n` when written, 0 on failure.
+   func_00186E08 calls it for every write to the card, so every save goes through it.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00188138(s32 i, char *buf, s32 sec, s32 n) {

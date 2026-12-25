@@ -19,13 +19,16 @@ s32 Char_GetHeldWeaponKind(ActorD *a);
 /* Shakes the controller (pad 0) when the character is this machine's own player, by what happened (selector):
      3     a hit: shake 1 for damage under 201, 2 under 700, else 3
      4     shake 4
-     5     the held weapon's shake, from its row of D_00726F98 (0: none)
+          5     the held weapon's shake, from its row of the weapon table D_00726F98 (0: none)
      6-8   shakes 1, 2 and 3
+   A shake number is one of the game's nine vibration patterns (gVibrationPatterns, started by
+   start_pad0_vibration); how strong and how long each one is lives in that table, so the numbers here only pick one.
    Runs when the character is hurt (Char_TakeHitByKind, Char_TakePendingHit), bleeds or is poisoned
    (Char_UpdateBleedPoison), mashes or breaks free in a hold, takes a health item's effect, is hit by a door, and in
    Char_StepStyleShotF2; you feel the controller shake. In: a, the character; selector, as above. Out: nothing.
    Name: worked out from what it does.
-   Code note (match): the three-way choice for selector 3 is one chain of ?: feeding one call, as the original does.
+      Code note: match: (kept this way to rebuild the original exactly) the three-way choice for a hit is written as one
+   expression that feeds one call, as the original does.
 
    Games: File 2 only.
    Versions: Japanese. */

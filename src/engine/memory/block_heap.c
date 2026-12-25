@@ -57,9 +57,8 @@ s32 plmemRegister(Heap *mem, u32 size) {
    record, linked into the address list. Answers its handle (record number + 1), or 0 when size is 0, when the free
    space is not more than size + align, or when no record is free. Name: from Monster Hunter 1's decomp (mh1-xbox).
 
-   match: the end of the new block is computed as a pointer, so that the addition has the address first.
-
    Called by plmemRegister.
+   Code note: the new block's end is worked out as an address plus a size, in that order, as the original does.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00182760
@@ -327,9 +326,9 @@ s32 plmemPullHandle(Heap *mem) {
    Links block record slot into the address list in its place (not at the end, whatever its name says): in front of the
    first block above it (upward heaps) or below it (downward heaps). Name: from Monster Hunter 2's decomp.
 
-   match: the two empty branches give the first test its own compare ahead of the loop's.
-
    Called each time a block is set aside.
+   Code note: the two tests that do nothing are kept because the original makes its first comparison before the loop
+   and they rebuild that.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00183010
@@ -410,10 +409,9 @@ static inline HeapBlock *Heap_NextOf(HeapBlock *blocks, HeapBlock *block) {
    Takes block record slot out of the address list; when the list becomes empty, the next block goes at the heap's start
    again. Name: from Monster Hunter 2's decomp.
 
-   match: the two static inline accessors above (the blocks of a heap, the next block of a block) give the game's
-   registers and operand order.
-
    Called each time a block is freed.
+   Code note: it reads the heap's records through the two small helpers above (Heap_Blocks, Heap_NextOf); written out
+   by hand the rebuilt code differs.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00183140

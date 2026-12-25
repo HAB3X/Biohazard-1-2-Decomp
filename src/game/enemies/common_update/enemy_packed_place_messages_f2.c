@@ -18,7 +18,9 @@ extern s16 D_0071A008[];
 u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 u8 *Enemy_FindActiveOfSet(u8 *a);
 
-/* Message 34, write: puts the enemy's four action numbers, heading and packed position in the message.
+/* Message 34, write: puts the enemy's action, step and the two numbers after them (act[0] to act[3]: the action, the
+   step inside it, the piece of that step and a fourth value its type uses), its heading and its place in the message.
+   The place is packed (squeezed into fewer bytes) by encode_float_xyz.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -35,8 +37,8 @@ void Enemy_WriteActionPlaceMsg34(ActorF2 *a) {
     encode_float_xyz(a->pos, D_00760610, 0, &end);
 }
 
-/* Message 50, apply: copies the byte of the message into the set and into the enemy found for it. Answers the enemy, or
-   NULL.
+/* Message 50, apply: gives the set and its enemy the hidden step the message carries (the step it waits in while
+   hiding, plus one; 0 when it is not hiding). Answers the enemy, or none when it is not in this room.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -53,7 +55,8 @@ u8 *Enemy_ApplyNumberByteMsg50(u8 *a, u8 *b) {
     return r;
 }
 
-/* Message 53, write: puts the enemy's position in its set and the packed position in the message.
+/* Message 53, write: puts the enemy's position in its set, and in the message squeezed into fewer bytes by
+   encode_float_xyz (a packed position).
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -68,7 +71,8 @@ void Enemy_WritePlaceMsg53(ActorF2 *a, NetRecord *rec) {
     encode_float_xyz(a->pos, D_0071A004, 0, &end);
 }
 
-/* Message 78, apply: gives a set the packed position, health and two bytes of the message.
+/* Message 78, apply: gives a set the place (a packed position), health, dead mark and last route point of the
+   message.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -87,7 +91,7 @@ ActorF2 *Enemy_ApplySetHealthMsg78(NetRecord *rec, u8 *src) {
     return NULL;
 }
 
-/* Message 79, apply: gives a set the packed position and two bytes of the message.
+/* Message 79, apply: gives a set the place (a packed position), hidden step and last route point of the message.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.

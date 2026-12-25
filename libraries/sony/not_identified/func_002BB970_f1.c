@@ -11,6 +11,8 @@ extern E2BB970 D_0026DDD0[];
 
 /* Stores a card's measurements (page size, pages in an erase-block, page count) in its connection record. In: `i`, the
    connection; `k`, the measurements. Out: 1.
+   Called by _reset_problem_patch, when the card library reads a memory card's header.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/store_libmc2_device_geometry.c store_libmc2_device_geometry

@@ -7,8 +7,9 @@
 #include "netwk_lobby_screens.h"
 #include "online_connection_f2_decls.h"
 
-/* copy_saved_option_bytes: copies the player's 16 saved option settings (one byte each) to where the caller wants
-   them. In: dst, the place to copy to.
+/* copy_saved_option_bytes: copies the player's 16 saved option settings (one byte each) to where the caller wants them,
+   as File 2 builds the block it saves to the memory card (fill_and_sign_save_image, write_and_sign_save_part). Which
+   setting each byte holds is not known yet. In: dst, the place to copy to.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

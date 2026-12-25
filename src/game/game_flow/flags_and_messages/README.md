@@ -12,21 +12,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `FlagWord_Clear` | Clears bit bit (a door or switch number, 0 to 15) of column col of room row's flag words |
-| `FlagWord_Set` | Sets bit bit of column col of room row's flag words |
-| `Door_SetLockedTold` | Locks (on 1) or unlocks door bit of room row (its bit in column 2) and tells the other players |
-| `FlagWord_SetTold` | Sets bit bit of column col of room row and tells the other players |
-| `FlagWord_ClearTold` | Clears bit bit of column col of room row and tells the other players |
-| `Door_ClearInUseTold` | Marks door bit of room row as no longer in use (column 3) and tells the other players, when a character has gone through it |
-| `Door_ReleaseForPlayer` | When character o leaves the door it stood at (o->doorId): for our own player, marks that door and, for a kind-0 door zone, the door it leads to (zone bytes ... |
+| `FlagWord_Clear` | Clears the mark of one door or switch (bit, 0 to 15) in one of room row's six flag lists (col; the top of this file lists what each holds) |
+| `FlagWord_Set` | Sets the mark of one door or switch (bit, 0 to 15) in one of room row's six flag lists (col) |
+| `Door_SetLockedTold` | Locks from this side (on 1) or unlocks door bit of room row and tells the other players |
+| `FlagWord_SetTold` | Sets the mark of one door or switch (bit) in flag list col of room row and tells the other players |
+| `FlagWord_ClearTold` | Clears the mark of one door or switch (bit) in flag list col of room row and tells the other players (for example when a key unlocks a door) |
+| `Door_ClearInUseTold` | Marks door number bit of room row as no longer in use (the in-use list, column 3) and tells the other players, when a character has gone through it |
+| `Door_ReleaseForPlayer` | When character o leaves the door it stood at: for our own player (byte 3 of o is its player number), marks that door (byte 0xAD0, its door number) as no longer ... |
 | `Actor_QueueReaction` | Queues reaction code for a character (a short reaction such as standing still for a question, or the end of a door walk): Char_StartReaction (player.c) runs ... |
-| `Door_EndInteraction` | Ends a character's walk through a door that has a record: marks the door and the one it leads to as no longer in use (as Door_ReleaseForPlayer does), then ... |
-| `Door_EndInteractionAdapter` | Calls Door_EndInteraction, nothing else |
-| `Actor_QueueDoorReaction` | When a character's door walk ends: queues reaction 0x12 when its door has a record, else reaction 0x27 when that door is not open (column 0) |
-| `Switch_PlayByFlag` | Plays switch chan of the current room as its flag says (bit chan of column 4): motion 0x1D when it is on, 0xC when it is off |
-| `Door_SetLockedAndBindPose` | Locks (on 1) or unlocks door bit of room room (its bit in column 2; not told to the others) |
-| `Door_ChooseSoundCode` | Answers the sound code of a door: 0xB for slot 0, 0xD for slot 1, plus 8 when the door's model kind (D_00472F10) is 1 |
-| `Lockpick_RollProgress` | How far one try of a lock-pick wears a lock down: a random number from 0 up to the limit D_006E3850 gives for the difficulty, the row base and the kind of ... |
+| `Door_EndInteraction` | Ends a character's walk through an open door (gDoorOpen, byte 1 of its record, not 0): marks the door and the one it leads to as no longer in use (as ... |
+| `Door_EndInteractionAdapter` | Calls Door_EndInteraction, nothing else: a second name the door-entry and push steps call when a door walk ends (the original has it as a function of its own, ... |
+| `Actor_QueueDoorReaction` | When a character's door walk ends: queues reaction 0x12 (the after-door reaction) when its door is open (gDoorOpen not 0), else reaction 0x27 when that door is ... |
+| `Switch_PlayByFlag` | Shows switch chan of the current room in the state its flag says (its mark in column 4, "switch is on"): the switch's "on" animation (0x1D) when it is on, its ... |
+| `Door_SetLockedAndBindPose` | Locks from this side (on 1) or unlocks door bit of room room (column 2, the hand-worked lock; not told to the others) |
+| `Door_ChooseSoundCode` | Answers which door sound to play: sound 0xB of the sound bank for sound slot 0, 0xD for slot 1, each 8 further on when model sel (the door's model number) is ... |
+| `Lockpick_RollProgress` | How far one try of a lock-pick wears a lock down: a random number from 0 up to a limit from the table D_006E3850, picked by the difficulty, the lock's row ... |
 
 ### [event_flags.c](event_flags.c)
 
@@ -36,21 +36,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `EvFlag_Clear` | Clears event flag n |
 | `EvFlag_PutAsOurs` | Sets (on 1) or clears event flag id and tells the other players online that our player did it |
 | `EvFlag_PutAsScenario` | Sets (on 1) or clears event flag id and tells the other players it came from the scenario, not from a player |
-| `PlayerFlag_Set` | Sets flag n of a player: offline in that player's own block of 512 flags, online always in block 0 (each machine keeps its own player's flags there) |
-| `PlayerFlag_Clear` | Clears flag n of a player, in the same block PlayerFlag_Set uses |
-| `PlayerFlag_Put` | Sets (on 1) or clears flag n of a player |
-| `FlagBank_Test` | Answers 1 when flag n of the bank of 128 flags at D_0048AE10 is set (the zones' and story items' once-only flags) |
-| `FlagBank_Set` | Sets flag n of the 128-flag bank D_0048AE10; a number of 128 or more is ignored |
-| `Map_IsLevelShown` | Answers 1 when the map already shows floor n (its low 4 bits pick one of 16) |
+| `PlayerFlag_Set` | Sets flag n of a player |
+| `PlayerFlag_Clear` | Clears flag n of a player (a mark of what that player has done or seen), in the same block PlayerFlag_Set uses |
+| `PlayerFlag_Put` | Sets (on 1) or clears flag n of a player (a mark of what that player has done or seen) |
+| `FlagBank_Test` | Answers 1 when flag n of the small bank of 128 once-only flags (D_0048AE10: the zones' and story items' flags) is set |
+| `FlagBank_Set` | Sets flag n of the small bank of 128 once-only flags (D_0048AE10); a number of 128 or more is ignored |
+| `Map_IsLevelShown` | Answers 1 when the map already shows floor n (only n's remainder after dividing by 16 counts, so it is one of 16 floors) |
 | `Map_ShowLevel` | Makes the map show floor n (0 to 15), as when you find a floor map; a larger number is ignored |
 
 ### [model_pose_tasks.c](model_pose_tasks.c)
 
 | Function | What it does |
 |---|---|
-| `Actor_StartDoorModelProgram` | Passes actor o and a door's model slot on to the function that picks the model's program (how the door model moves) |
-| `Player_StartYawModelTask` | For a player (type 0): starts a task that ties model slot model to the task's own pose and keeps it with the player, so a door the player swings turns with them |
-| `Player_StartZModelTask` | Like Player_StartYawModelTask, with the task that slides the model along its own z line (a sliding door) |
+| `Actor_StartDoorModelProgram` | Passes actor o and a door's model number on to the function that picks the model's program: the list of moves that swing or slide the door |
+| `Player_StartYawModelTask` | For a player (type 0): starts a small job (a task: code the game runs each frame) that holds the door's model (model, its number in the room) in the job's own ... |
+| `Player_StartZModelTask` | Like Player_StartYawModelTask, with the job that slides the model straight along its own forward line (a sliding door) as the player goes through |
 
 ### [room_counters_f1.c](room_counters_f1.c)
 
@@ -58,14 +58,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `IsFlagged` | Answers set & mask (not 0 when one of mask's bits is set) |
-| `RoomCounter_Decrease` | Counts counter slot of room room down by amount frames |
+| `IsFlagged` | Answers not 0 when a room's flag list (set) has one of the marks in mask on |
+| `RoomCounter_Decrease` | Counts counter slot of room room down by amount |
 
 ### [timed_text.c](timed_text.c)
 
 | Function | What it does |
 |---|---|
-| `TimedText_Request` | Shows line text of text kind mode at the bottom of the screen, after delay frames and for life frames: the lock-pick messages, item messages and the like |
+| `TimedText_Request` | Shows line text at the bottom of the screen, after delay frames and for life frames (at 30 a second): the lock-pick messages, item messages and the like |
 
 ### [timed_text_shortcuts.c](timed_text_shortcuts.c)
 

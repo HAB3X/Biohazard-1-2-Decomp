@@ -11,8 +11,7 @@
 #include "lobby_talking_to_the_server_decls.h"
 
 
-/* match: (kept this way to rebuild the original exactly) Page_AllocObjs comes out right at optimisation level 4
-   only. */
+/* match: Page_AllocObjs rebuilds the original only with the compiler's level 4 settings. */
 #pragma optimization_level 4
 
 /* Page_AllocObjs: gets a blank page ready in the lobby's web page viewer.

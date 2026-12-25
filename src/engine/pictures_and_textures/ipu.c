@@ -76,9 +76,12 @@ void decode_effect_movie_picture(void) {
 }
 
 /* Decodes the movie's next picture into its texture. On the first picture it feeds the whole movie to the IPU; each
-   picture it reads the picture's first byte for its decoding options, decodes it (the IPU's IDEC command), waits for
-   the copy out to finish, hands it to the texture and counts the picture, back to 0 after the last (the movie loops).
-   decode_effect_movie_picture calls it.
+   picture it reads the picture's first byte for its decoding options, decodes it (the IPU's "decode one picture"
+   command, IDEC), waits for the copy out to finish, hands it to the texture and counts the picture, back to 0 after
+   the last (the movie loops). decode_effect_movie_picture calls it every frame an effect movie shows.
+   The IPU is driven by writing two of its registers: its command (0x10002000; the top hex digit picks the command:
+   0 clear its input, 1 decode one picture, 4 read bits from the stream) and its control (0x10002010; 0x40000000
+   resets it).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -103,7 +106,8 @@ void decode_movie_next_picture(u8 *dec) {
            dots). */
         sceIpuRestartDMA(&gEffectMovieDecoder->env);
         start_movie_ipu_output_dma(gEffectMovieDecoder->out, gEffectMovieDecoder->width * gEffectMovieDecoder->height);
-        /* The picture's first byte: its bits set the IPU's options, bit 2 goes into the decode command. */
+        /* The picture's first byte holds on/off switches: all but switch 4 go into the IPU's control, switch 4 goes
+           into the decode command (0x10010000: command 1, decode one picture, with its fixed option 0x10000). */
         r = peek_movie_ipu_byte();
         HW_REG32(0x10002010) = (r & ~4) << 16;
         HW_REG32(0x10002000) = (((r >> 2) & 1) << 24) | 0x10010000;
@@ -125,11 +129,13 @@ void decode_movie_next_picture(u8 *dec) {
 
 /* Sets up effect movie number id: reads its file (the name from gEffectMovieFileFmt) into the work memory, reads its
    header (size, picture width and height in dots, number of pictures), and lays out its buffers after the file, each on
-   a 64-byte boundary: the copy list, the decoded picture and three more of 4 bytes a dot. EffectMovie_StartRequested
-   runs it when the game asks for an effect movie.
+   a 64-byte boundary: the copy list, the decoded picture and three more of 4 bytes a dot. The pictures go to the
+   movie texture (its handle D_0023BCB8, made by Movie_CreateTexture). EffectMovie_StartRequested runs it when the
+   game asks for an effect movie.
    Name: worked out from what it does.
 
-   match: one variable walks the buffers (the file's end, then each buffer aligned to 64 bytes in turn).
+   Code note: one variable walks the buffers (the file's end, then each buffer on a 64-byte boundary in turn), as in
+   the original.
 
    Games: Both games.
    Versions: Japanese. */
@@ -184,13 +190,16 @@ void load_effect_movie(s32 id) {
    Games: File 1 only.
    Versions: Japanese. */
 void start_movie_ipu_input_chain(u32 addr) {
+    /* The list's address, no count (a chain has none), then start: 0x105 is start (0x100), chain mode (4) and to the
+       IPU (1). */
     HW_REG32(0x1000B430) = addr;
     HW_REG32(0x1000B420) = 0;
     HW_REG32(0x1000B400) = 0x105;
 }
 
-/* Ends the effect movie: frees its texture (asset key 0xFF0) and clears its work. When the other movie player is in use
-   (gOptions.unk15 set), that one is stopped instead (Movie_Destroy). The game runs it when an effect movie is no longer
+/* Ends the effect movie: frees its texture (the asset numbered 0xFF0, the key it was loaded under) and clears its
+   work. When the other movie player is in use (gOptions.unk15, the switch that runs SUBMAIN's update_movie each
+   frame, is on), that one is stopped instead (Movie_Destroy). The game runs it when an effect movie is no longer
    wanted or the room is left.
    Name: worked out from what it does.
    Games: Both games.
@@ -211,9 +220,10 @@ void release_effect_movie(void) {
     }
 }
 
-/* Writes the copy list (a DMA chain) at tag that sends size bytes from addr: one link per 0xFFFF0 bytes at most, each
-   naming its length in 16-byte units; the last link ends the list. It is written through the uncached address (tag |
-   0x20000000) so the copier sees it at once.
+/* Writes the copy list (a DMA chain) at tag that sends size bytes from addr: one link per 1,048,560 bytes (0xFFFF0,
+   just under 1 MB) at most, each naming its length in 16-byte units; the last link ends the list. It is written
+   through the uncached address (tag | 0x20000000: the same memory, but written straight to it rather than through
+   the processor's fast copy, the cache) so the copier sees it at once. Runs on an effect movie's first picture.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -238,15 +248,18 @@ void build_movie_ipu_ref_dma_chain(u32 tag, u32 addr, s32 size) {
    Games: File 1 only.
    Versions: Japanese. */
 void start_movie_ipu_output_dma(u32 addr, s32 size) {
+    /* Channel 3's registers: the address (0x1000B010), the count in 16-byte units (0x1000B020), then 0x100 into its
+       control (0x1000B000) starts it. */
     HW_REG32(0x1000B010) = addr;
     HW_REG32(0x1000B020) = (u32)(size << 10) >> 4;
     HW_REG32(0x1000B000) = 0x100;
 }
 
 #ifndef VERSION_F2
-/* Answers the next byte of the movie stream without moving on (the IPU's FDEC command with no bits), then skips it
-   (FDEC of 8 bits). decode_movie_next_picture uses it for each picture's first byte. The same code is in Devil May
-   Cry 3's decomp (dmc3-decomp, CC0): src/game/unsorted/unit_00418390.c, func_00418AE0.
+/* Answers the next byte of the movie stream: it asks the IPU to read 0 bits (command 4, FDEC, "read bits from the
+   stream", 0x40000000), which shows the next byte without moving on, then reads 8 bits (0x40000008) to move past
+   it. decode_movie_next_picture uses it for each picture's first byte. The same code is in Devil May Cry 3's decomp
+   (dmc3-decomp, CC0): src/game/unsorted/unit_00418390.c, func_00418AE0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -263,7 +276,8 @@ u32 peek_movie_ipu_byte(void) {
 }
 #endif
 
-/* Copies the decoded picture into the movie's texture (write_movie_frame_to_texture) and flips m->flag.
+/* Copies the decoded picture into the movie's texture (write_movie_frame_to_texture) and switches m->flag between 0
+   and 1 each picture (no code we have reads it, so what it is for is not known yet).
    Runs for each picture of an effect movie; the player sees the next picture of the film.
    Name: worked out from what it does.
    Games: File 1 only.

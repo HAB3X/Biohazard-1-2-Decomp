@@ -1,7 +1,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lbs_send_rule.c */
 /* NETWK.BIN: lobby server client: the record of the match just played, for the server (0x6138).
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "netwk_ver.h"
 #include "lbs_send_rule_decls.h"
@@ -22,20 +22,18 @@ u32 strlen(const char *);
 
 #pragma push
 #pragma opt_propagation off
-/* Lbs_AnswerMatchRecord: sends the lobby server the record of the game just played, when the server asks for it (server
-   message 0x6138) (Lbs: lobby server).
-
+/* Sends the lobby server the record of the game just played, when the server asks for it (command 0x6138), after the
+   player comes back from a game to the lobby (File 1's _cnet_RecvFromLbs_RequestBattleResult, File 2's
+   Lbs_SendMatchRecord). The server keeps it for the player's online record.
    If there is a record, it sends a version number (0x3456 in File 1, 0x4567 in File 2), then the record's values one
-   after another in a fixed order: a 15-byte text; two bytes (zeros in File 1; File 2 sends two of its own values,
-   D_0066A802 and D_0066A803); seven single bytes; two four-byte numbers; then, for each of three players, two single
-   bytes, the player's id (6 bytes) and name; and last eight two-byte numbers. What most of the values are has not
-   been worked out (the members named unk...). With no record, it answers with the result 0xFF.
-
-   The record is read through r, a second name for D_0064CA94.
-   match: with the compiler's copy propagation on (a step that replaces a copy by the thing copied), it reads the
-   first field straight from D_0064CA94 instead of through r, so that step is switched off here.
+   after another in a fixed order: a 15-byte text; two single bytes (zeros in File 1; File 2 sends two of its own
+   values, D_0066A802 and D_0066A803); five single bytes; two four-byte numbers; then, for each of three players, two
+   single bytes, the player's id (6 bytes) and name; and last eight two-byte numbers. What most of the values are has
+   not been worked out yet. With no record, it answers with the result 0xFF ("none").
    Name: worked out from what it does.
-
+   match: the record is read through r, a second name for D_0064CA94. The original compiler setting that swaps a copy
+   for the thing copied is switched off here (#pragma opt_propagation off); with it on, the first value is read straight
+   from D_0064CA94 and the code differs.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Lbs_AnswerMatchRecord(void) {

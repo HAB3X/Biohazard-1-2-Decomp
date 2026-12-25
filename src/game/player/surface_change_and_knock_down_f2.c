@@ -26,11 +26,13 @@
 
    What the player sees: the character changes between its normal walk and its wading walk at the water's edge.
    When the game runs it: once a frame for a character in the normal action (action 1).
-   In: enemy, the character. Out: nothing. Each walking step has a wading twin: the table gWalkStepSets holds the 12
-   steps of each set in the same order (set 0 dry, set 1 for floor kind 3, deep water). The floor is looked up afresh
-   from 50 units above the character and compared with the kind it had:
+   In: enemy (the name the code gives it), the character. Out: nothing. Each walking step has a wading twin: the table
+   gWalkStepSets holds the 12 steps of each set in the same order (set 0 dry, set 1 for floor kind 3, deep water). The
+   floor is looked up afresh from 50 game units above the character and compared with the kind it had (it is skipped
+   while the character keeps its floor, movement mark 2):
         dry to water, or water to dry: take the twin step; a step with no twin becomes the first of the set
         no change of kind, but the step belongs to the other set: take the twin step
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy has fewer steps a set, and steps a character with status flags 0x88 back onto its
    old spot.
@@ -44,6 +46,7 @@ void Char_SwapWadingWalkF2(void *enemy) {
     u8 was;
     u8 i;
 
+    /* not while it keeps its floor (movement mark 2), and only in the normal action */
     if (!(o->moveFlags & 2) && o->act[0] == 1) {
         p = *(Vec3 *)o->pos;
         p.y += 50.0f;
@@ -70,7 +73,7 @@ void Char_SwapWadingWalkF2(void *enemy) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                o->motionPassed |= 0x20;
+                o->motionPassed |= 0x20; /* mark 0x20: the old animation was cut short */
                 break;
             case 3:
                 for (i = 0; i < N_WALK_STEPS; i++) {
@@ -86,7 +89,7 @@ void Char_SwapWadingWalkF2(void *enemy) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                o->motionPassed |= 0x20;
+                o->motionPassed |= 0x20; /* mark 0x20: the old animation was cut short */
                 break;
             }
             break;
@@ -108,7 +111,7 @@ void Char_SwapWadingWalkF2(void *enemy) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                o->motionPassed |= 0x20;
+                o->motionPassed |= 0x20; /* mark 0x20: the old animation was cut short */
                 break;
             case 3:
                 for (i = 0; i < N_WALK_STEPS; i++) {
@@ -124,7 +127,7 @@ void Char_SwapWadingWalkF2(void *enemy) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o); /* remember where it stands as this begins */
-                o->motionPassed |= 0x20;
+                o->motionPassed |= 0x20; /* mark 0x20: the old animation was cut short */
                 break;
             }
         }
@@ -139,10 +142,11 @@ void Char_SwapWadingWalkF2(void *enemy) {
    Char_StepBlownAway and others).
    In: o, the character; quick, not 0 to start the lying animation with no blend (straight into the new pose). Out:
    nothing; (online) the other players are told. act[3] keeps whether quick was set. Which way it lies: "front" when
-   its head (bone 0x15) is ahead of where it stands, within a quarter turn of its heading (0x10000 is a full turn).
-     no health, and not already dead (status bit 0x20): a person who is not a player drops its items and dies (action 4,
-     piece 10); a player starts its dying ending (Char_PickEndAction, 10). Lying animation: 0x1043 with its head in
-     front, 0x1044 otherwise (kept going if already playing)
+   its head (bone 0x15, the head's point in the body's skeleton) is ahead of where it stands, within a quarter turn of
+   its heading (0x10000 is a full turn).
+     no health, and not already dead (mark 0x20 of its status): a person who is not a player drops its items and dies
+     (action 4, piece 10); a player starts its dying ending (Char_PickEndAction, 10). Lying animation: 0x1043 (lying on
+     its front, head ahead) or 0x1044 (lying on its back), kept going if already playing
      otherwise: the getting-up step of the hurt action (action 3, step 0x11 with its head in front, else 0x10)
    Name: worked out from what it does.
 

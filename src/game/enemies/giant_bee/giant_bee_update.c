@@ -11,13 +11,14 @@
 
    When the game runs it: every frame, for each giant bee in the room. In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GiantBee_Update(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
     f32 y;
 
-    /* Start of the frame: where it was, and the settings each step sets again. MOVE 0x10 is not known yet. */
+    /* Start of the frame: where it was, and the settings each step sets again. Move flag 0x10 is not known yet. */
     bee->lowerHeight = t->floorY;
 #ifdef VERSION_F2
     if (gOptionsScenario[0] == 0) {
@@ -48,7 +49,7 @@ void GiantBee_Update(Thing *t) {
         Enemy_SendChangedMessage(t, 2);
     }
     /* Remember where it holds on; reset its turn; dead bees are skipped by everyone's aim. */
-    t->unkC29 = t->posture;
+    t->unkC29 = t->posture; /* last frame's posture (unkC29) */
     t->postureQuat = *D_006F4C98[0]->src;
     t->quat = t->postureQuat;
     if (t->hp <= 0) {
@@ -66,7 +67,7 @@ void GiantBee_Update(Thing *t) {
     }
     /* Can be hit; run its knockbacks; off the floor it is never put on the floor. */
     Enemy_AddToHittableList(t);
-    Enemy_RunKnockbacks(t, D_006FC1D8, bee->knocks);
+    Enemy_RunKnockbacks(t, D_006FC1D8, bee->knocks); /* D_006FC1D8: its knockback shapes */
     if (t->posture != 0) {
         t->noFloor = 1; /* it is not put on the floor */
     }

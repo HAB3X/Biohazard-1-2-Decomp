@@ -170,16 +170,19 @@ void Grid_ClearAll(void) {
     memset(gRoomObjTypes, 0, sizeof(gRoomObjTypes));
     /* no model for any kind (-1) */
     memset(D_00715FC0, -1, sizeof(D_00715FC0));
-    D_0023BF68 = 0;
+    D_0023BF68 = 0; /* no kinds loaded */
     gRoomObjectsActive = 0;
     gRoomObjectsPlaced = 0;
-    D_0023BF44 = 0;
+    D_0023BF44 = 0; /* no object has started moving */
 }
 
 /* Takes the first free row of gRoomObjects (rows 1 to 31; row 0 is never used) for an object of kind type, standing in
    room with script number id. Runs once for each placement while a scenario loads.
    Returns the row, or NULL when 31 objects are already in use.
-   @bug: when the count says there is room but every row is taken, it falls off the end and returns nothing.
+   The parameters are written in the old C way (their types listed after the brackets), as the original code was;
+   it takes room, id and type all the same.
+   @bug: when the count says there is room but every row is taken, it falls off the end and gives back no answer (the
+   caller then reads whatever value was left over).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -282,7 +285,7 @@ void Grid_SetUpRoom(void) {
         o->sideAreaA = 0;
         o->sideAreaB = 0;
         o->topArea = 0;
-        o->flags &= ~2;
+        o->flags &= ~2; /* not moving */
         /* nobody is pushing it */
         o->push = 0;
         o->move = 0;
@@ -304,7 +307,9 @@ void Grid_SetUpRoom(void) {
 void RoomObjects_InitScenario(void) {
     Grid_ClearAll();
     Grid_LoadTypes(gOptions.scenario);
-    /* three more settings of the objects (not known yet) */
+    /* kind 31, the last row of gRoomObjTypes (8 bytes a row at 0x716000), set by hand: up to 4 may stand on it
+       (byte 1, mostStanding), it cannot be pushed (byte 2, fewestPushers 0) and no one may push it (byte 4,
+       mostPushers 0); which object kind 31 is in the game is not worked out yet */
     D_007160FA[0] = 0;
     D_007160F9[0] = 4;
     D_007160FC[0] = 0;
@@ -397,7 +402,8 @@ void Grid_LoadTypes(u16 scenario) {
 
 /* Makes a new thing (a drawn, updated object) for a room object of this type: its update by the type's kind, the
    room object draw function and the type's model, at the origin, not turned, full size. Grid_MakeActor calls it;
-   NULL when no thing is free.
+   none (NULL) when no thing is free. D_006E57F0 is the list of the four update steps, D_00341EB0 the things' draw
+   function.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -410,9 +416,9 @@ ItemObj *Grid_NewActor(u16 type) {
     }
     o->active = 1;
     o->modelLoaded = 0;
-    o->unk2 = 8;
+    o->unk2 = 8; /* byte 2: 8 for a room object (what it marks is not worked out yet) */
     o->id = type;
-    o->unk4 = 2;
+    o->unk4 = 2; /* byte 4: 2 (not worked out yet) */
     /* the kind picks its update step; every room object draws the same way */
     o->update = fns.fn[gRoomObjTypes[type].update];
     o->draw = D_00341EB0;
@@ -435,7 +441,8 @@ ItemObj *Grid_NewActor(u16 type) {
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_placements_f2.c. */
 /* Makes room object r's thing as its room loads (Grid_SetUpRoom) or when a script turns the object on
    (Grid_EnableById): turned by its quarter turns (0x4000 each, 0x10000 a full turn), its model bound when flag 8 is
-   set, then placed and given its areas. Returns the thing, or NULL for a flag-4 object or when none is free.
+   set, then placed and given its areas. Returns the thing, or none (NULL) for an object with its own size (flag 4: it
+   has no model) or when no thing is free.
    Name: worked out from what it does.
    How the games differ: File 2 uses its own copy in grid_placements_f2.c.
    Games: File 1 only.
@@ -459,7 +466,7 @@ ItemObj *Grid_MakeActor(RoomGrid *r) {
     /* flag 8: the model is one of the room's own models; tie it to this thing so it moves with it */
     if (o->flags & 8) {
         o->modelLoaded = 0;
-        k = resolve_resource_byte_id_table32(o->model);
+        k = resolve_resource_byte_id_table32(o->model); /* the model's slot (a raw label: a lookup in a table of 32) */
         gRoomModelFlags[k] = 1;
         if (k != 0xFF) {
             bind_model_slot_to_pose(k, (Mat44 *)o->mat);
@@ -472,12 +479,15 @@ ItemObj *Grid_MakeActor(RoomGrid *r) {
     return o;
 }
 
-/* Works out two strips beside room object o, as four corners (x, z) each in whole game units: strip A runs along the
-   object's two x sides, 5 game units out and 15 in from each corner; strip B along its two z sides. A player who
-   stands in one can push the object. The object's size is turned the way it faces; the 5 and 15 are not.
+/* Works out two strips beside room object o, as four corners (x, z) each in whole game units. Strip A is the
+   object's footprint made 5 game units longer past each of its two x sides (10 times the corner's half, D_006E5820:
+   the corners of a square one unit wide round its middle, plus or minus a half) and 15 game units shorter at each z
+   side (D_006E5840: plus or minus 15, always inwards); strip B the same the other way round (D_006E5850). A player who
+   stands in one can climb the object. The object's size is turned the way it faces; the 5 and 15 are not.
    Called by objects.c and grid_occupants_f2.c when they make an object's side areas.
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2's record keeps the width and depth two bytes earlier (at 0x1D and 0x1F).
+   How the games differ: File 2's record keeps the width and depth two bytes earlier (at bytes 0x1D and 0x1F of the
+   object's record, against 0x1F and 0x21 in File 1).
    Games: Both games.
    Versions: Japanese. */
 void Grid_GetSideAreaQuads(RoomGrid *o, s32 (*quadA)[2], s32 (*quadB)[2]) {
@@ -523,7 +533,7 @@ void Grid_GetSideAreaQuads(RoomGrid *o, s32 (*quadA)[2], s32 (*quadB)[2]) {
 
 /* Counts a character moving from room object prev onto room object now (-1: none): one more on now (up to the number
    its type allows) and one fewer on prev. Players_Update and Actors_UpdateInOurRoom call it once a frame for each
-   character.
+   character. When now is set but not in use, it stops there and prev keeps its count.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

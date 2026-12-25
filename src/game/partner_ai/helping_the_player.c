@@ -7,7 +7,11 @@
    run_owned_item_reference_goal, 15 run_char_reference_item_goal. Moving steps: 8 request_reference_facing_669340
    (take the item), 9 request_reference_facing_669270 (hold an item out), 10 run_single_reference_request_6694c0
    (use an item on the player). The player is gPlayers[0]; within reach is 80 game units. Times at 30 frames a second.
-   The goal masks are test_single_actor_goal_interruption_mask's (choosing_a_goal.c).
+   The goal masks are test_single_actor_goal_interruption_mask's (choosing_a_goal.c): numbers whose yes-or-no bits
+   each stand for one event that stops the goal.
+   The numbers in three moving steps' names (669340, 669270, 6694c0) are left over from an earlier label list; no
+   function in either game sits at those addresses. Motion kinds named here: 0x15 holding an item out to someone, 9
+   taking an item, 0x12 using an item on someone.
 
    Games: Both games.
    Versions: Japanese. */
@@ -20,15 +24,16 @@ void Char_UseItemOnCharacter(DrawObjFull *obj, DrawObjFull *other, u8 item);
 
 /* Goal 11's thinking step: take the item the player holds out (the player in motion kind 0x15, item wantItem). You
    see the partner come to you and take it. Runs every frame while goal 11 is on.
-     part 0: a 10-second limit; mark the offer as being answered (unk1080 2); walk to the player (moving step 2), or
+     part 0: a 10-second limit; mark the offer as being answered (the "offered" mark unk1080 goes to 2); walk to the
+             player (moving step 2), or
              within reach go on at once;
      part 1: within reach (or at the route's end): when it has room (admit_single_inventory_item), take it (moving
              step 8) once not busy; with no room, stand and give up after half a second (part 4);
      part 2: wait for the taking motion (kind 9) to start, then run on into part 3;
      part 3: when it has ended: look over its items (requests 1, 2, 4, 8; answers 1 when that started something),
              then end the goal.
-   It ends when the player stops holding the item out, on the 10-second limit, on mask 0x99E, or when the player
-   leaves the room.
+   It ends when the player stops holding the item out, on the 10-second limit, on stop mask 0x99E (the urgent stops
+   and changes in health, virus, enemies seen or danger band), or when the player leaves the room.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -120,7 +125,8 @@ s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
     return 0;
 }
 
-/* Goal 12's thinking step in File 1: bring the player an item (unk108C[0]) and hold it out. You see the partner come
+/* Goal 12's thinking step in File 1: bring the player an item (the one kept at unk108C[0]) and hold it out. You see
+   the partner come
    to you and offer the item. Runs every frame while goal 12 is on.
      part 0: a 5-second offer (150 frames); within reach hold the item out (moving step 9, part 2); else walk (part 1);
      part 1: within reach and not busy, hold it out (part 2); a route that ended short ends the goal;
@@ -128,8 +134,8 @@ s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
      part 3: count the 5 seconds, then stop holding out (moving step 9's part 2) and run on into part 4;
      part 4: once it stands again, look over its items (requests 1, 2, 4, 8; answers 1 when that started
              something), then end the goal.
-   It stops (putting the item away first when it holds it out) on mask 0x986, when the player is busy, in another room,
-   or when the item is no longer the partner's.
+   It stops (putting the item away first when it holds it out) on stop mask 0x986 (the urgent stops and changes in
+   health or virus), when the player is busy, in another room, or when the item is no longer the partner's.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2 uses run_partner_bring_item_step (helping_the_player_f2.c) for goal 12.
    Games: File 1 only.
@@ -228,7 +234,8 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
 /* Moving step 8: the partner takes the item the player holds out (wantItem). You see it turn to you and take it.
    Runs every frame while the step is on.
      part 0: turn to the player; facing (within a quarter turn), start taking it (Char_StartPickUp answers 0);
-     part 1: once the item is no longer the player's, call situation 0xB (for items with ids under 10000);
+     part 1: once the item is no longer the player's, call situation 11, its thanks (only for item numbers under
+             10000);
      part 2: stand (moving step 0) when the taking motion (kind 9) ends.
    It walks, not runs, all the while.
    Name: worked out from what it does (first given by a fan's label list).
@@ -269,13 +276,15 @@ void request_reference_facing_669340(DrawObjFull *obj) {
     apply_actor_steering_flags(obj, r);
 }
 
-/* Which herb Cindy would use on the player: the Green+Red mix (0x131) in her bag's place 0x1C when the player is in
-   danger, not dying, with health above 0 and under D_006E6EE4's share (per cent) of the maximum; else, when the
-   player is poisoned (status bit 1), the first Blue Herb (0x12D) in her bag's places 0xA to 0x12. Answers 1 with the
-   herb in *item, or 0 (also for every other character). Asked by Partner_ChooseGoal (goal 15) and every frame of
-   goal 15's walk.
+/* Which herb Cindy would use on the player: the Green+Red mix (item 0x131) in place 28 of her herb case (her extra
+   item places) when the player is in danger, not dying, with health above 0 and under the healing share (the table
+   D_006E6EE4, in per cent of the maximum health); else, when the player is poisoned (status bit 1), the first Blue
+   Herb (item 0x12D) in places 10 to 18 of her case. Answers 1 and writes the herb into `item`, or answers 0 (also for
+   every other character). Asked by Partner_ChooseGoal (goal 15) and every frame of goal 15's walk.
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 answers 0 with flag 0x2000000 or f2_unk10BA bit 0x100 (neither known yet).
+   How the games differ: File 2 answers 0 while Cindy has dropped her items (flag 0x2000000, which Char_DropHeldItems
+   puts on) or has her File 2 mark 0x100 (in the marks at 0x10BA, "no healing"; what puts that on is not known
+   yet).
    Games: Both games.
    Versions: Japanese. */
 s8 Partner_PickHealingItem(DrawObjFull *obj, DrawObjFull *player, u8 *item) {
@@ -323,10 +332,11 @@ s8 Partner_PickHealingItem(DrawObjFull *obj, DrawObjFull *player, u8 *item) {
     return 0;
 }
 
-/* Moving step 9: the partner holds an item (unk108C[0]) out to the player. You see it turn to you and offer it.
-   Part 0 starts the holding-out (admit_item_action_24_and_put_away_hand) until its motion kind is 0x15, facing the
-   player; part 1 holds it (the goal moves it on); part 2 presses the run button and stands (moving step 0) once the
-   holding-out motion ends. Runs every frame while the step is on.
+/* Moving step 9: the partner holds an item (the one kept at unk108C[0]) out to the player. You see it turn to you and
+   offer it. Part 0 turns to the player and starts the holding-out action (admit_item_action_24_and_put_away_hand,
+   the item action that puts the hand item away and holds this one out) until its motion kind is 0x15; part 1 holds
+   it (the goal moves it on); part 2 presses the run button and stands (moving step 0) once the holding-out motion
+   ends. Runs every frame while the step is on.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -355,7 +365,7 @@ void request_reference_facing_669270(DrawObjFull *obj) {
 }
 
 /* Moving step 10: the partner uses its item (wantItem) on the player. You see Cindy turn to you and use a herb on
-   you, and call situation 0xC. Part 0 starts the use (Char_UseItemOnCharacter) until its motion kind is 0x12; part 1
+   you, and call situation 12. Part 0 starts the use (Char_UseItemOnCharacter) until its motion kind is 0x12; part 1
    waits for goal 15 to move on. Runs every frame while the step is on.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
@@ -387,7 +397,8 @@ void run_single_reference_request_6694c0(DrawObjFull *obj) {
      part 2: count the 10 seconds, then move on (part 3); it runs on into part 3 every frame;
      part 3: once the use motion (kind 0x12) is over, look over its items (requests 1, 2, 4, 8; answers 1 when that
              started something), then end the goal.
-   It ends at once on mask 0xF86, when the player is busy or in another room.
+   It ends at once on stop mask 0xF86 (the urgent stops and changes in health, virus or enemies seen), when the
+   player is busy or in another room.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

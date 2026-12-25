@@ -1,9 +1,16 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDE398.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    X509_NAME_oneline: formats a name as /type=value pairs, escaping unprintable bytes, into buf or a new buffer.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDE398.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
+   stack (sk_): SSL-C's growable list of pointers; object number (NID): SSL-C's own number for one standard name, such
+   as an algorithm or a certificate field; error report a/b/c: a note kept in a list for a developer (no player sees
+   it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another
+   part (2048 plus that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -69,8 +76,10 @@ typedef struct X509_name_st {
 } X509_NAME;
 
 /* Writes a certificate name on one line, as "/C=JP/O=.../CN=...", into the caller's memory or fresh memory.
-   Characters that cannot be shown are written as
-   nd two hexadecimal digits. Out: the text, or nothing with an error noted.
+   Characters that cannot be shown are written as a backslash,
+   the letter x and two hexadecimal digits. Out: the text, or nothing with an error noted.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by d2i_X509 and print_name_info.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE398.c func_00BDE398
@@ -92,9 +101,11 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
 
     int gs_doit[4];
     char tmp_buf[80];
+    /* No name: give the stock text D_0071FA30. */
     if (a == ((void *)0)) {
         return D_0071FA30;
     }
+    /* No space given: make a growing one, 200 bytes to start. */
     if (buf == ((void *)0)) {
         if ((b = BUF_MEM_new()) == ((void *)0)) {
             goto err;
@@ -107,6 +118,8 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
     }
     len--;
     l = 0;
+    /* Each part of the name becomes "/kind=text". The kind is its short name ("CN", "O" and so on), or its dotted
+       numbers when it has none. */
     for (i = 0; ((int)i) < a->entries->num; i++) {
         ne = (X509_NAME_ENTRY *)a->entries->data[i];
         n = OBJ_obj2nid(ne->object);
@@ -118,6 +131,8 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
         type = ne->value->type;
         num = ne->value->length;
         q = ne->value->data;
+        /* Text of packed kind 27 (a general string) whose length is a multiple of 4 may be 4 bytes per letter. When
+           only every fourth byte is ever used, write just those; otherwise write every byte. */
         if ((type == 27) && ((num % 4) == 0)) {
             gs_doit[0] = (gs_doit[1] = (gs_doit[2] = (gs_doit[3] = 0)));
             for (j = 0; j < num; j++) {
@@ -135,6 +150,8 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
         } else {
             gs_doit[0] = (gs_doit[1] = (gs_doit[2] = (gs_doit[3] = 1)));
         }
+        /* Count the characters the text will take: a byte outside the printable range (space to "~") is written as 4
+           characters, a backslash, x and two hexadecimal digits. */
         for (l2 = (j = 0); j < num; j++) {
             if (!gs_doit[j & 3]) {
                 continue;
@@ -145,6 +162,7 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
             }
         }
 
+        /* Make room: grow the made space, or stop at the end of the caller's space (the text is cut off there). */
         lold = l;
         l += ((1 + l1) + 1) + l2;
         if (b != ((void *)0)) {
@@ -157,6 +175,8 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
         } else {
             p = &buf[lold];
         }
+        /* Write "/", the kind, "=", then the text, each byte that needs it written as backslash, x and two hexadecimal
+           digits. */
         *(p++) = '/';
         memcpy(p, s, (unsigned int)l1);
         p += l1;
@@ -180,6 +200,7 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
         *p = '\0';
     }
 
+    /* Give the made text (its record is freed and the text kept) or the caller's space. */
     if (b != ((void *)0)) {
         p = b->data;
         R_free((char *)((char *)b));
@@ -187,7 +208,9 @@ char *X509_NAME_oneline(X509_NAME *a, char *buf, int len) {
         p = buf;
     }
     return p;
+/* Out of memory: free the made space and give nothing. */
 err:
+    /* Error report 11/230/33 (certificates): out of memory. */
     ERR_put_error(11, 230, 1 | 32, (void *)0, 0);
 
     if (b != ((void *)0)) {

@@ -17,10 +17,12 @@
 #include "route_control_request_f1_decls.h"
 #include "ctrl_bits.h"
 
-/* The control check of steps 0x90 and 0x91 (what the steps are is not known yet). In order: a zone action
-   (Char_DoZoneAction) tells the other players and ends the checks; run pressed (0x10) puts the character back to
-   standing with the standing animation (0x2050) blended in over 10 frames; confirm pressed (0x20) takes the item being
-   used as the one used here (usedSlot), touches the zones (kind 6) and moves on to sub-step 1. Returns 1 when the zone
+/* The control check of steps 0x90 and 0x91 of the normal action, where a character holds still after using
+   something at a zone (Char_EndInteractionAndHold plays those steps). Runs once a frame in them, from File 1's
+   control-check table. In order: a zone action (Char_DoZoneAction) tells the other players and ends the checks; the
+   run button (CTRL_RUN) puts the character back to standing with the standing animation (0x2050) blended in over 10
+   frames, a third of a second; the confirm button (CTRL_CONFIRM) uses the item in hand there (it notes it as the
+   item used on someone, usedSlot), touches the zones of kind 6 and moves on to sub-step 1. Answers 1 when the zone
    action ran or it stood, else 0. Name: worked out from what it does.
 
    Games: File 1 only.

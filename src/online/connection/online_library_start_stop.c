@@ -14,8 +14,9 @@
 
 void CngNet_MSG_Clear(CNGMSG *m);
 
-/* CnInetNetworkCleanup_online: switches the game's online library off, as play leaves online (CnInet: in-game network).
-   If it was on, it is marked off, its state goes to 5 ("stopped"), and the network program is told.
+/* CnInetNetworkCleanup_online: switches the game's online library off as an online game's session ends
+   (CngExitSession_online; CnInet: Capcom's internet code). If it was on, it is marked off, its state goes to 5
+   ("stopped"), and CnInetNetworkAveTcpPoll's next step is set to 5, its "closed" step, which does nothing.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -28,9 +29,10 @@ void CnInetNetworkCleanup_online(void) {
     }
 }
 
-/* CnInetNetworkStatusCheck: asks how the online connection is doing (CnInet: in-game network). Out: -1 when the online
-   library is off; otherwise the network program's state number (2 is "connected and ready", 4 an error), which is also
-   kept.
+/* CnInetNetworkStatusCheck: CnInet stands for in-game network.
+   CnInetNetworkStatusCheck: asks how the online connection is doing (CnInet: Capcom's internet code), by running one
+   step of CnInetNetworkAveTcpPoll. Runs every frame of an online game, from CngNetMcsP2PPoll. Out: -1 when the online
+   library is off; otherwise the step it is on (2 "connected and ready", 4 an error, 5 closed), which is also kept.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -44,7 +46,8 @@ int CnInetNetworkStatusCheck(void) {
 }
 
 /* CngNet_MSG_Init: gets a network message ready: points it at the memory it will be built in and empties it (CngNet:
-   in-game network library). In: m, the message; buf, the memory; cap, how many bytes it holds.
+   Capcom's online library). In: m, the message; buf, the memory; cap, how many bytes it holds. Runs when an online
+   game's session and its packet queue are set up (CngNetMcsP2PInit, CngNetAQInit).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -55,8 +58,9 @@ void CngNet_MSG_Init(CNGMSG *m, u8 *buf, int cap) {
     CngNet_MSG_Clear(m);
 }
 
-/* CngNet_MSG_Clear: empties a network message: nothing written, nothing read (CngNet: in-game network library). It also
-   clears the message's first byte (x00), whose use is not known yet.
+/* CngNet_MSG_Clear: empties a network message: nothing written, nothing read (CngNet: Capcom's online library). It also
+   clears the message's first byte (at 0x00), whose use is not known yet. Runs each time a message is set up, and before
+   each new message is built or received in online play.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -67,8 +71,8 @@ void CngNet_MSG_Clear(CNGMSG *m) {
     m->x00 = 0;
 }
 
-/* CngNet_MSG_GetReadSize: says how many bytes of a network message have been written but not yet read (CngNet: in-game
-   network library).
+/* CngNet_MSG_GetReadSize: says how many bytes of a network message have been written but not yet read (CngNet: Capcom's
+   online library). The packet queue uses it to see how much of a received message is left to take in.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

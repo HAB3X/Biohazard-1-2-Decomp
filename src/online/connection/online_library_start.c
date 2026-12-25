@@ -11,10 +11,11 @@
 
 
 
-/* CnInetNetworkInitialize_online: switches the game's online library on, as play goes online (CnInet: in-game network).
-   In the library's notes (cng_net_lib_w) it sets the "on" mark and x02 to 1, puts its state at 2 and x08 at -1, and
-   tells the network program which of its set-ups to use (number 2). What x02, x08, state 2 and set-up 2 stand for is
-   not known yet; -1 is often "none" in this code.
+/* CnInetNetworkInitialize_online: switches the game's online library on (CnInet: Capcom's internet code), as an online
+   game's session starts (CngSessionStart_online). In the library's notes (cng_net_lib_w) it sets the "on" mark, puts
+   its state at 2 ("connected and ready", the same number CnInetNetworkStatusCheck answers) and sets
+   CnInetNetworkAveTcpPoll's next step to 2, "watch the link", skipping its steps 0 and 1. It also sets two notes whose
+   use is not known yet: the byte at 0x02 to 1 and the 4-byte number at 0x08 to -1 (-1 is often "none" in this code).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

@@ -1,6 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > caterpillar > caterpillar_chase_f2.c */
-/* The giant caterpillar (enemy type 10), File 2: crawling after its target.
+/* The giant caterpillar (enemy type 10), File 2: crawling after its target. Times written as N / gFrameStep are N
+   60ths of a second (gFrameStep is 2 at the game's 30 frames a second): 60 / gFrameStep is 1 second.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -13,7 +14,11 @@
 #include "caterpillar_chase_f2.h"
 #include "enums/act_caterpillar.h"
 
-/* The caterpillar of the first variant (def 0) can be touched again and plays sound 0x92.
+/* For the caterpillar of the first variant (def 0): it takes part in hits and collision again (its "left out"
+   switch, contactFlags, cleared) and plays its sound 146 (0x92). Caterpillar_ChaseTarget calls it each time the chase
+   starts or starts again. The name (ours) is loose: the caterpillar is already in view; what changes is that it can
+   be hit and is heard again.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void show_itself(Thing *t) {
@@ -23,7 +28,9 @@ static inline void show_itself(Thing *t) {
     }
 }
 
-/* Starts its chase motion (motion 3), or moves it on by one frame when it is playing already.
+/* Starts its chase motion (motion 3, its crawl), or moves it on by one frame when it is playing already.
+   Caterpillar_ChaseTarget calls it as the chase starts.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void start_crawl_motion(Thing *t) {
@@ -34,7 +41,9 @@ static inline void start_crawl_motion(Thing *t) {
     }
 }
 
-/* Stops the chase: piece 3 (slow down and rest), motion 4.
+/* Stops the chase: piece 3 (slow down and rest), motion 4, and it is left out of hits and collision again (the "left
+   out" switch, value 1 of contactFlags). Caterpillar_ChaseTarget calls it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void stop_crawling(Thing *t) {
@@ -43,7 +52,9 @@ static inline void stop_crawling(Thing *t) {
     Caterpillar_SetMotion((ActorF2 *)t, 4, 0, 0.0f, 10.0f);
 }
 
-/* Goes on to the next point of its route to the target, with 10 seconds (600 frames) to reach it.
+/* Goes on to the next point of its route to the target, with 10 seconds to reach it (600 60ths of a second, so 300
+   frames at the game's 30 a second). Caterpillar_ChaseTarget calls it when it is within 50 game units of its goal.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void next_route_node(Thing *t) {
@@ -52,7 +63,10 @@ static inline void next_route_node(Thing *t) {
     t->timer1 = 600 / gFrameStep;
 }
 
-/* How far the caterpillar is from its goal, measured across the floor (height left out).
+/* How far the caterpillar is from its goal, in game units, measured across the floor (height left out). It keeps the
+   two parts of the gap, across (D_24B1EC) and along the depth (D_24B1E8), in two words of the game's data on the way.
+   Caterpillar_ChaseTarget calls it every frame it steers.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline f32 measure_goal_distance(Thing *t) {
@@ -86,22 +100,24 @@ static inline f32 measure_goal_distance(Thing *t) {
    When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
 
    Step map (act[2]):
-     first  when Enemy_GetSideInView (still in asm) answers for the target (20-degree view, within 400), it attacks
-            (Caterpillar_ChooseMoveFromTable2)
-     0xFF   pick the route point toward the goal (none: pick another move), start the chase motion, turn round if
-            needed, and tell the other players (message 0x3B)
+     first  when a sight test (Enemy_GetSideInView) finds the target in a 20-degree view within 400 game
+            units, it attacks (Caterpillar_ChooseMoveFromTable2)
+     0xFF   pick the route point toward the goal (none: pick another move, Caterpillar_ChooseNextF2), start
+            the chase motion, turn round if needed, and tell the other players (message 0x3B)
      0      start the chase motion again after a turn, with a one-second timer
      1      chase: stop when interest is under 250, the target is within 100, or the goal is out of its 220-degree
             view; otherwise steer (the part after the switch)
      2      nothing
      3      slow its turn down and rest; then go back to action 1, step 1
-     4, 5   the turn-round motion, a 2-frame pause, then face the other way and chase again
+     4, 5   the turn-round motion, a short pause (2 60ths of a second, one frame), then face the other way and chase
+            again
      12-14  the same turn from a later start, with a one-second wait
      15     wait until it may keep its target, then chase again
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the head's matrix is copied
-   whole each time, to a place of its own.
+   Code note: the head bone's turn and place (its matrix) is copied whole each time, to a place of its own, as the
+   original does, so it rebuilds exactly.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Caterpillar_ChaseTarget(Thing *t) {
@@ -180,7 +196,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
         }
         return;
     case 4:
-        /* The turn-round motion plays out; then a 2-frame pause. */
+        /* The turn-round motion plays out; then a short pause (2 60ths of a second: one frame). */
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
             t->timer0 = 2 / gFrameStep;
@@ -193,7 +209,8 @@ void Caterpillar_ChaseTarget(Thing *t) {
             t->act[2] = 0;
             t->rot[1] ^= -0x8000;
             show_itself(t);
-            /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
+            /* Put two marks on the main animation (2 and 0x80) and restart the crawl at its frame 16 with no easing.
+               What the two marks do is not known yet. */
             or_primary_motion_track_flags_82((DrawObjFull *)t);
             Caterpillar_SetMotion((ActorF2 *)t, 3, 0, 16.0f, 0.0f);
         }
@@ -231,7 +248,8 @@ void Caterpillar_ChaseTarget(Thing *t) {
         }
         return;
     }
-    /* Piece 1 carries on here: steer. A switched-off feature (0x40) only lets the animation play. */
+    /* Piece 1 carries on here: steer. disabled_feature_query_zero is a left-over debug switch that always answers 0
+       on the disc, so the steering always runs. */
     if (disabled_feature_query_zero(0x40)) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;

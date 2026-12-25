@@ -27,12 +27,14 @@
 #include "engine_starting_up_decls.h"
 #include "game_game_flow_room_change_f2_decls.h"
 
-/* Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: clears the two scene
-   blocks, marks the game as in play, enters phase 0, makes room for 0x12C0 (4800) model part records, stops any fade
-   and registers the cleanup function. D_00306659 1 tells the title screen to come back to its main menu after the
-   game.
+/* Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: resets everything for a
+   new game (func_005BA2B0), clears the two records that hold the scene's state, marks the game as in play, clears the
+   debug setting D_0023BB94, enters phase 0, makes room for 4800 (0x12C0) records of model parts (the pieces each model
+   is drawn from), stops any fade and registers the cleanup function. Setting the byte D_00306659 to 1 tells the title
+   screen to come back to its main menu after the game.
    Name: worked out from what it does.
-   How the games differ: File 2 also clears gOptions.unkB and calls func_1AC0D0 at the end.
+   How the games differ: File 2 also clears the options record's byte unkB and calls func_1AC0D0 at the end (neither
+   is known yet).
    Games: File 2 only.
    Versions: Japanese. */
 void GameTask_Init(void) {

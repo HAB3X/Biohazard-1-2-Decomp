@@ -24,8 +24,9 @@ s32 FriendTimers_Find(F2Mark *, NetF2Friend *);
 void PlazaMenu_DrawPlayerCounts(NetWidget *w);
 
 /* Acts on the plaza menu's choice: row 0 asks the server to enter the first lobby (step 4); the other lobby rows open
-   that lobby's list (LobbyListScreen_Open); the six rows after them open the mailbox, the friends page, the players
-   page, the user search, the menu screen or the personal data. Runs when the player confirms a row.
+   the automatic room choice (LobbyListScreen_Open, screen 14), which finds the player a room in that lobby for the
+   scenario the row shows; the six rows after them open the mailbox, the friends page, the players page, the user
+   search, the menu screen or the personal data. Runs when the player confirms a row.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -44,10 +45,12 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         n = 6;
     }
     if ((s8)w->menuCursor < n) {
+        /* A lobby row: keep the row's scenario and the row (its lobby is the row + 1) for the room choice. */
         w->unk6 = gLobbyRowScenarios[(s8)w->menuCursor];
         w->picks = w->menuCursor;
         LobbyListScreen_Open(w);
     } else {
+        /* Note the row chosen in a work byte (nothing in the C reads it back). */
         w->unk1046 = w->menuCursor;
         /* The rows after the lobbies. */
         switch (w->menuCursor - n) {
@@ -73,8 +76,11 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
     }
 }
 
-/* Makes the plaza menu's widgets: three for the player counts, the menu rows' cursor, two panels, two list cursors, the
-   twelve tabs, the heading (5), the clock and the dark backing. Runs when the plaza menu opens.
+/* Makes the plaza menu's widgets: three that share PlazaMenu_DrawPlayerCounts (number 0 draws the player counts and
+   the chat rows, number 1 a picture, number 2 nothing), the caption line under the menu (caption table 14, table 15
+   for the automatic room choice's own line, following the menu's cursor), two panels, two list cursors, the twelve
+   tabs, the window's heading (heading kind 5), the clock and the dark backing. Runs when the plaza menu opens
+   (PlazaMenu_StepEnter).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -132,8 +138,10 @@ void PlazaMenu_Build(NetF2Work *w) {
     enable_special_black_overlay_pass();
 }
 
-/* Widget task: widget 0 draws the plaza's two player counts and the chat rows; widget 1 shows picture 0x37 on screens 2
-   and 14 while the chat line does not have the focus. Runs every frame while the plaza menu is up; step 2 removes it.
+/* Widget task: widget 0 draws the plaza's two player counts (the two the server keeps for the plaza; what each counts
+   is not known yet) and the chat rows; widget 1 shows picture 0x37 on the plaza menu (screen 2) and the automatic room
+   choice (screen 14) while the chat line does not have the focus, else hides it; widget 2 does nothing. Runs every
+   frame while the plaza menu is up; step 2 removes it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -173,9 +181,11 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
 }
 
 /* Widget task of the menu's twelve tabs. Tabs 0 to 5 are the lobby rows: tab 0 shows the first lobby's player count,
-   tabs 1 to 5 the row's scenario name or ???. Once a room number is set, the chosen lobby's tab moves and gets another
-   picture. Tab 6 shows whether there is unread mail (picture 0x10A, else 0x109); tabs 7 to 11 are only drawn. Runs
-   every frame while the plaza menu is up.
+   tabs 1 to 5 the row's scenario name. "???" is shown on a tab with no scenario, and also on the tab of the lobby the
+   player is in. Once a room is chosen, the chosen lobby's tab moves down and gets another picture. Tab 6 shows whether
+   there is unread mail (picture 0x10A, else 0x109); tabs 7 to 11 are only drawn. Places are in dots from the top left
+   of the screen (0x146 is 326 down, 0x172 is 370 down); texts are 18 dots tall (size 0x12). Runs every frame while
+   the plaza menu is up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -219,8 +229,7 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
                     w->y = f2_D_005E8172[w->index][0];
                     w->pic = D_005E81D0[w->index];
                     if (w->index == 0) {
-                        /* match: the floor read again through a pointer; a plain gLobbyFloor[0] reuses the first load
-                           */
+                        /* Code note: the chosen room is read again through a pointer, as the original does. */
                         if (*(u8 *)&gLobbyFloor[0] != 0) {
                             w->drawn = 0;
                         } else {
@@ -257,10 +266,12 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
 }
 
 /* Moves the friend marks (50, each with its own frame count) to their friend's new place in the friend list, drops the
-   marks of friends no longer there, and gives each new friend a mark. Runs when the friend list changes (after a save).
+   marks of friends no longer there, and gives each new friend a mark. Runs when the friend list changes: after a
+   friend is added from a mail or the member list, or deleted on the friends page.
    Name: worked out from what it does.
 
-   @bug: spins for ever when a new friend's place already holds a mark.
+   @bug: (a mistake in the original game) the game freezes, looping for ever, when a new friend's place already holds
+   a mark.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -293,6 +304,7 @@ void FriendMarks_Update(NetF2Friend *list) {
                 for (;;) {
                 }
             }
+            /* Turn the mark on and copy the friend's 8-byte id into it. */
             *on = 1;
             t->unk9 = 0;
             t->frames = 0;

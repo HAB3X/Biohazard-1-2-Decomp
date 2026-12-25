@@ -1,9 +1,10 @@
 /* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_approach.c */
 /* The alpha hunter, MA-124 (enemy type 22): the approach to its target (action 1, step 4) and its delayed
-   appearance (action 10, step 2).
+   appearance (action 5, hidden, step 2).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count frames, 30 a second in play; a count written as 60 / gFrameStep is one second in frames (gFrameStep is
+   2 at 30 frames a second). Distances are game units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -36,9 +37,13 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 #define FADE_MODE(t) VER((t)->unkCA0, (t)->unkCBA)
 #define FADE_ALPHA(t) VER((t)->unkCA1, (t)->unkCBB)
 
-/* Action 1, step 4. Closes in on its target with motion 3, with a half turn first when the target is within 200 and
-   almost behind it. Goes to step 0 when it loses the target and to step 3 when the timer runs out.
-   File 2 also clears its byte at 0xBBD each frame and uses its own motion and attack routines.
+/* Action 1, step 4. Closes in on its target with motion 3. Each frame, once its short wait (unkC, frames) is over, it
+   tries to start an attack (AlphaHunter_TryStartAttack); that is its main job. When, during the approach, the target
+   is within 200 game units and almost behind it (more than about 135 degrees, 0x6000, to either side), it makes a half
+   turn (motion 0x1C) and goes on. Goes to step 0 when it loses the target and to step 3 (the chase) when its timer
+   runs out.
+   How the games differ: File 2 also puts it on the floor each frame (noFloor, the byte at 0xBBD of File 2's record,
+   set to 0) and uses its own motion and attack routines.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -57,6 +62,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
         AlphaHunter_ClearAim(t);
         break;
     case 1:
+        /* The short wait first; after it, try an attack each frame. */
         if (*(s16 *)t->unkC != 0) {
             frames = *(s16 *)t->unkC - 1;
             *(s16 *)t->unkC = frames;
@@ -99,9 +105,14 @@ void AlphaHunter_ApproachTarget(Thing *t) {
     }
 }
 
-/* Action 5 (hidden), step 2, in both games' tables: waits until its set starts and then as many seconds as the set
-   says, plays animation 0x19 and then 0x18 while its see-through level runs down from 0xFF, and chooses to idle or
-   roam.
+/* Action 5 (hidden), step 2, in both games' tables: the hunter appears after a wait. Shown and standing (motion 0,
+   held), it waits until its enemy set is let go and then as many seconds as the set says. Then it plays animation
+   0x19 (File 1 also drops ceiling debris) and then 0x18, and chooses to idle or roam. As it appears, a fade value of
+   its appearance (with a mode: 1 while appearing, -1 when done) starts at 255 and falls by 3 a frame for up to 30
+   frames (1 second), then by 60 a frame; the drawing code reads it.
+   All the while nothing can hit it and players' aim and partners skip it (enemyFlags 1 and 0x200; 8 not known yet).
+   Its push weight (how hard it is to shove) is 100 until it has appeared; then it gets its normal weight back.
+   Runs every frame it is in that step.
    Name: worked out from what it does.
 
    How the games differ: File 2 keeps the fade in other bytes (0xCBA and 0xCBB) and does not call

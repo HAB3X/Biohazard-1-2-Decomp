@@ -7,8 +7,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* Does nothing and answers 0. It sits among the movie sound-output (SFAOAP) functions in File 2's program, so it is
-   likely one of that part's empty stand-ins; nothing in the game calls it.
+/* Does nothing and answers 0. It is the "destroy" entry of the movie sound output's (SFAOAP's) table of jobs
+   (D_00228E80 in cri_sdk_tables_f2.c), where File 1's table has SFAOAP_Destroy: the movie decoder runs it through
+   that table when the game removes its movie player after a movie.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mpv_m2v.c fn_12_2017C (the same bytes as this function, under the donor's name)

@@ -6,18 +6,18 @@
 /* Phase 13, the end of a scenario. Runs once a frame from GameTask_RunPhase. In online play it hands over to
    GamePhase_ShowResultsOnline (the results screen). Offline the player sees only the save picture fade in, the
    memory card save screen, and the picture fade out; then the game leaves for the title screen (phase 15).
-   Step map (the step lives in D_0023AAD4->step; step2 counts frames, 30 a second):
+   Step map (the step lives in the game record, reached through the pointer D_0023AAD4; step2 counts frames, 30 a
+   second):
    0 stop the fades and clear the screen;
-   1-2 start func_836F70's job and wait for func_837040 (not known yet);
+   1-2 start func_836F70 and wait until func_837040 answers (two functions of the online library, not named yet);
    3-4 run on into a one-frame wait;
-   5 load the save picture, start area fade 10 and wait 10 frames (a third of a second);
+   5 load the save picture, start screen fade kind 10 (the fade-in) and wait 10 frames (a third of a second);
    6 set up the save screen;
-   7 run it until it returns 0, then start fade 9;
+   7 run it until it returns 0, then start fade kind 9 (the fade-out);
    8 a third of a second later release the picture;
    9 tell the title screen where to go and leave the game.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: `p` is the step byte's
-   address, taken before the switch (the original keeps it in a3) and used by case three's increment.
+   Code note: match: `p`, the step byte's place, is taken before the switch and used by step 3, as in the original.
    Games: Both games.
    Versions: Japanese. */
 void GamePhase_ShowResults(void) {
@@ -106,7 +106,9 @@ void GamePhase_ShowResults(void) {
             SaveNotice_Draw();
         }
         break;
-    /* D_00306659 0 sends the title screen to its intro; D_0030665B takes the scenario (or func_34B0C0(0)). */
+    /* Tell the title screen where to go: when func_34CA70 (not named yet) answers 0, D_00306659 0 sends it to its
+       intro and the scenario byte for it (D_0030665B) takes func_34B0C0(0) (not named yet); else D_0030665B takes the
+       scenario just played. */
     case 9:
 #ifdef VERSION_F2
         if (func_34FD70() == 0) {

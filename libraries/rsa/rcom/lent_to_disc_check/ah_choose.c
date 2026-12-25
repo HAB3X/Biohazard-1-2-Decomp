@@ -1,14 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ah_choose.c */
-/* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ah_choose.c).
+/* NETDNAS.BIN and NETHTTP.BIN: picking how a scrambler does its sums, and the library's start, next-data and finish
+   steps for scrambling, from RSA's scrambling library (BSAFE). To scramble is to encrypt. A block scrambler (DES or
+   AES, say) scrambles fixed-size pieces of data (blocks); a chaining rule mixes each block with the one before so equal
+   blocks do not come out equal. The library may have more than one implementation (way of doing the sums) of each; when
+   a job starts it picks one from the caller's list (the chooser) and "brings it to life": asks how much working memory
+   it needs, takes that memory, and starts it. An algorithm record is the record of one scrambling job. Error numbers
+   from the implementations are turned into the library's own numbering (ConvertAlgaeError).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 // src: OPENBN ref/rcom-1.1.0/ah_choose.c
-/*
- * AHChooseBlockCryptor and AHChooseFeedback, the AH object base constructor and the
- * B_Algorithm{En,De}crypt{Init,Update,Final} wrappers that dispatch to the AH object of an algorithm.
- */
 #include "rcom/ah.h"
 #include "rcom/bsafe.h"
 
@@ -19,8 +21,12 @@ static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info, void *initA
                                        void *extError, void *surrender);
 
 
-/* Makes the part of a chained scrambler that picks and holds its block scrambler, in the memory given or in fresh
-   memory. Out: the record, or 0 when memory runs out.
+/* Makes the part of a chained scrambler that picks and holds its block scrambler, in the memory given or in newly taken
+   memory: notes the error record, the block scrambler's descriptor (the fixed table that names it) and its settings,
+   and how to bring the chosen implementation to life. Out: the record, or 0 when memory runs out.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *AHChooseBlockCryptorConstructor(void *this_, BsafeExtendedError *extError, void *tag, void *params)
@@ -40,7 +46,10 @@ void *AHChooseBlockCryptorConstructor(void *this_, BsafeExtendedError *extError,
     return t;
 }
 
-/* Frees the working memory of the chosen block scrambler.
+/* Gives back the working memory of the chosen block scrambler.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void AHChooseBlockCryptorDestructor(AHChooseBlockCryptor *this_)
@@ -48,7 +57,10 @@ void AHChooseBlockCryptorDestructor(AHChooseBlockCryptor *this_)
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen block scrambler for its block size. Out: 0, or an error.
+/* Asks the chosen block scrambler for its block size in bytes. Out: 0, or the scrambler's error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseBlockCryptorGetBlockLen(AHChooseBlockCryptor *this_, unsigned int *outLen)
@@ -62,7 +74,11 @@ int AHChooseBlockCryptorGetBlockLen(AHChooseBlockCryptor *this_, unsigned int *o
     return 0;
 }
 
-/* Picks an implementation of the block scrambler that can scramble, and starts it with the key.
+/* Picks an implementation of the block scrambler that can scramble and starts it with the key. Out: 0, or an error
+   number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseBlockCryptorEncryptInit(void *this_, void *key, void *chooser, void *surrender)
@@ -70,7 +86,11 @@ int AHChooseBlockCryptorEncryptInit(void *this_, void *key, void *chooser, void 
     return AlgaChoiceChoose(this_, &((AHChooseBlockCryptor *)this_)->choice, 1, key, 0, chooser, surrender);
 }
 
-/* Picks an implementation of the block scrambler that can unscramble, and starts it with the key.
+/* Picks an implementation of the block scrambler that can unscramble and starts it with the key. Out: 0, or an error
+   number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseBlockCryptorDecryptInit(void *this_, void *key, void *chooser, void *surrender)
@@ -78,8 +98,11 @@ int AHChooseBlockCryptorDecryptInit(void *this_, void *key, void *chooser, void 
     return AlgaChoiceChoose(this_, &((AHChooseBlockCryptor *)this_)->choice, 0, key, 0, chooser, surrender);
 }
 
-/* Brings the chosen block scrambler to life: asks how much working memory it needs, takes it, runs its optional
-   preparation step and its start. Out: 0, or an error.
+/* Brings the picked block scrambler to life: asks how much working memory it needs, takes that memory, runs its extra
+   set-up step when it has one, then starts it with its settings. Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info,
@@ -109,8 +132,12 @@ static int AHChooseBlockCryptorInstantiate(AlgaChoice *slot, void *info,
     return 0;
 }
 
-/* Makes the part of a chained scrambler that picks and holds its chaining rule, in the memory given or in fresh
-   memory. Out: the record, or 0 when memory runs out.
+/* Makes the part of a chained scrambler that picks and holds its chaining rule, in the memory given or in newly taken
+   memory, as AHChooseBlockCryptorConstructor does, with no new starting value asked for yet. Out: the record, or 0 when
+   memory runs out.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *AHChooseFeedbackConstructor(void *this_, BsafeExtendedError *extError, void *tag, void *params)
@@ -131,7 +158,10 @@ void *AHChooseFeedbackConstructor(void *this_, BsafeExtendedError *extError, voi
     return t;
 }
 
-/* Frees the working memory of the chosen chaining rule.
+/* Gives back the working memory of the chosen chaining rule.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void AHChooseFeedbackDestructor(AHChooseFeedback *this_)
@@ -139,7 +169,10 @@ void AHChooseFeedbackDestructor(AHChooseFeedback *this_)
     ResizeContextDestructor(&this_->choice.context);
 }
 
-/* Asks the chosen chaining rule for its block size. Out: 0, or an error.
+/* Asks the chosen chaining rule for its block size in bytes. Out: 0, or its error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseFeedbackGetBlockLen(AHChooseFeedback *this_, unsigned int *outLen)
@@ -154,6 +187,10 @@ int AHChooseFeedbackGetBlockLen(AHChooseFeedback *this_, unsigned int *outLen)
 }
 
 /* Picks an implementation of the chaining rule for scrambling and starts it. A chaining rule has no key of its own.
+   Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseFeedbackEncryptInit(void *this_, void *chooser, void *surrender)
@@ -161,7 +198,10 @@ int AHChooseFeedbackEncryptInit(void *this_, void *chooser, void *surrender)
     return AlgaChoiceChoose(this_, &((AHChooseFeedback *)this_)->choice, 1, 0, 0, chooser, surrender);
 }
 
-/* Picks an implementation of the chaining rule for unscrambling and starts it.
+/* Picks an implementation of the chaining rule for unscrambling and starts it. Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseFeedbackDecryptInit(void *this_, void *chooser, void *surrender)
@@ -170,7 +210,11 @@ int AHChooseFeedbackDecryptInit(void *this_, void *chooser, void *surrender)
 }
 
 
-/* Runs data through the chaining rule, which calls the block scrambler for each block. Out: 0, or an error.
+/* Runs data through the chosen chaining rule, which calls the block scrambler given for each block. Out: 0, or an error
+   number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseFeedbackUpdate(AHChooseFeedback *this_, void *blockMethods, void *blockState,
@@ -188,7 +232,11 @@ int AHChooseFeedbackUpdate(AHChooseFeedback *this_, void *blockMethods, void *bl
 }
 
 
-/* Notes that the next finish should load a new starting value. Out: 1.
+/* Notes that the next finish should load a new starting value (the made-up block the chaining rule mixes into the first
+   block). Out: 1.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseFeedbackSetNewIVFlag(AHChooseFeedback *this_)
@@ -197,11 +245,14 @@ int AHChooseFeedbackSetNewIVFlag(AHChooseFeedback *this_)
     return 1;
 }
 
-/* The method at slot 8 (the IV step) takes two arguments. */
+/* The chaining rule's routine that loads a new starting value takes two values. */
 typedef int (*AHIvStep2Fn)(void *, void *);
 
-/* Finishes a message in the chaining rule, after loading the new starting value if one was asked for. Out: 0, or an
-   error.
+/* Finishes a message in the chaining rule: first loads the new starting value, when one was asked for, then runs the
+   rule's finish step. Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int AHChooseFeedbackFinal(AHChooseFeedback *this_, void *blockMethods, void *blockState)
@@ -225,8 +276,11 @@ int AHChooseFeedbackFinal(AHChooseFeedback *this_, void *blockMethods, void *blo
     return 0;
 }
 
-/* Brings the chosen chaining rule to life: asks how much working memory it needs, takes it, runs its optional
-   preparation step and its start. Out: 0, or an error.
+/* Brings the picked chaining rule to life: asks how much working memory it needs, takes that memory, runs its extra
+   set-up step when it has one, then starts it with its settings. Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
@@ -256,10 +310,14 @@ static int AHChooseFeedbackInstantiate(AlgaChoice *slot, void *info,
     return 0;
 }
 
-/* The class tag of the cipher AH objects (the random generators have their own). */
+/* The kind mark of scrambler records (random-byte makers have their own). */
 static void AHCipherDestroy(void *self);
 
-/* Sets up the part every scrambler record starts with: its "this is a scrambler" mark and its error record.
+/* Sets up the part every scrambler record starts with: its kind mark (the place of AHCipherDestroy, which says "this is
+   a scrambler") and its error record.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
@@ -270,13 +328,13 @@ void AHEncryptDecryptConstructor(void *this_, BsafeExtendedError *extError)
 }
 
 
-/* The type of an algorithm object is the address of a function: for the ciphers the forwarder to
- * slot 0 of the methods (AHCipherDestroy below), for the random generators AHRandomDestroy.
- * B_AlgorithmCheckType compares that pointer. */
 
-/* Starts scrambling with an algorithm record and a key. This is the public entry the rest of the library calls. It
-   checks the record is a scrambler, calls its own start function, and notes which implementation was chosen. Out: 0,
-   or an error.
+/* Starts scrambling with an algorithm record and a key; the rest of the library comes in here. Checks the record is a
+   scrambler, runs its own start routine, notes which implementation was picked (for the record's device name), and
+   marks the record as started. Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
@@ -300,7 +358,10 @@ int B_AlgorithmEncryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *choos
     return 0;
 }
 
-/* Starts unscrambling with an algorithm record and a key. Out: 0, or an error.
+/* Starts unscrambling with an algorithm record and a key, like B_AlgorithmEncryptInit. Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *chooser, BsafeAlgorithmObj *surrender)
@@ -324,7 +385,11 @@ int B_AlgorithmDecryptInit(BsafeAlgorithmObj *obj, BsafeKeyObj *key, void *choos
     return 0;
 }
 
-/* Scrambles more data with a started algorithm record. Out: 0, or an error (also when the record was not started).
+/* Scrambles the next stretch of data with an algorithm record that is a scrambler and has been started. Out: 0, or an
+   error number (also when the record is not a started scrambler).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmEncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -338,7 +403,11 @@ int B_AlgorithmEncryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int 
     return sub->methods->encryptUpdate(sub, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Unscrambles more data with a started algorithm record. Out: 0, or an error.
+/* Unscrambles the next stretch of data with an algorithm record that is a scrambler and has been started. Out: 0, or an
+   error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmDecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -352,7 +421,11 @@ int B_AlgorithmDecryptUpdate(BsafeAlgorithmObj *obj, void *output, unsigned int 
     return sub->methods->decryptUpdate(sub, output, outLen, maxOutLen, input, inputLen, randomAlg, surrender);
 }
 
-/* Finishes scrambling and writes the last of the output. Out: 0, or an error.
+/* Finishes scrambling with a started algorithm record and writes the last bytes of output (the filled-out last block,
+   say). Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmEncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -366,7 +439,11 @@ int B_AlgorithmEncryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *
     return sub->methods->encryptFinal(sub, output, outLen, maxOutLen, randomAlg, surrender);
 }
 
-/* Finishes unscrambling and writes the last of the output. Out: 0, or an error.
+/* Finishes unscrambling with a started algorithm record and writes the last bytes of output (the last block, with its
+   filling taken off). Out: 0, or an error number.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int B_AlgorithmDecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *outLen, unsigned int maxOutLen,
@@ -380,10 +457,12 @@ int B_AlgorithmDecryptFinal(BsafeAlgorithmObj *obj, void *output, unsigned int *
     return sub->methods->decryptFinal(sub, output, outLen, maxOutLen, randomAlg, surrender);
 }
 
-/* Forwards to slot 0 of the methods of the AH object. */
 
-/* Frees a scrambler record through its own "free" function. Its address also serves as the mark that a record is a
-   scrambler.
+/* Frees a scrambler record through its own free routine. Its place in memory is also the kind mark that says a record
+   is a scrambler (random-byte makers have AHRandomDestroy instead).
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by the DNAS check (NETDNAS.BIN) and by the online lobby browser's secure connections (NETHTTP.BIN); each program
+   carries its own copy.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static void AHCipherDestroy(void *self)

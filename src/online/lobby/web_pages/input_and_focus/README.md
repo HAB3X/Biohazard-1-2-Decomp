@@ -50,14 +50,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Select_ListClick` | A click while drop-down list i is open |
 | `Link_Follow` | Follows the link the player clicked (page object i; its address is in s1) |
 | `Form_Submit` | Sends the form that holds the button the player pressed (page object number button) |
-| `Portal_HandleData` | Acts on the answer of a portal data page, by its kind (BrowserState.pageMode), once its result is "OK": - a session answer (1, 2) sends the connection id and ... |
+| `Portal_HandleData` | Acts on the answer of a portal data page, by its kind (BrowserState.pageMode, the &lt;CSV> block's kind), once its result is "OK": - a session answer (1 ... |
 
 ### [list_cursor_and_entries.c](list_cursor_and_entries.c)
 
 | Function | What it does |
 |---|---|
-| `List_MoveCursor` | Moves a page dialog's chosen line (BrowserSub.dlgCursor) up or down from the pad, the stick or the arrow keys, keeps it between 1 and arg0 (the line count) and ... |
-| `parse_list_entry_fields` | Reads list entry n's name (12 letters at most) and text (244 bytes at most) from a comma-separated record, then sets its state from the digit after them: '0' ... |
+| `List_MoveCursor` | Moves a page dialog's chosen line (BrowserSub.dlgCursor) back or on from the pad, the stick or the arrow keys, keeps it between 1 and the line count (arg0) and ... |
+| `parse_list_entry_fields` | Reads lobby server entry n's name (12 letters at most) and text (244 bytes at most) from a comma-separated record ("id,name,value"), then sets the entry's ... |
 | `Html_Csv` | Reads the quoted texts of a page's &lt;CSV> block (the reader is on "&lt;CSV>") into the account form's store, by the block's kind: the session's or the account's ... |
 
 ### [moving_the_focus.c](moving_the_focus.c)

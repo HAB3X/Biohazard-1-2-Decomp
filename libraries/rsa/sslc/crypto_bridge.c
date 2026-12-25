@@ -3,7 +3,27 @@
 /* NETHTTP.BIN: RSA's SSL-C, the layer that runs the RCOM crypto component's digests, ciphers and public keys behind
    one context type. Names from the game's symbol lists. Structs and members are named by what the code does with
    them; no header of this layer exists in any source this decomp may use.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
+     private one's holder can unscramble or sign.
+   - fingerprint (digest: MD5, SHA-1): a short sum worked out from data; any change to the data changes the sum.
+   - keyed fingerprint (HMAC): a fingerprint mixed with a secret key, so only key holders can make it.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
+   - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - match: note, Code: note: notes for programmers on why a line is spelled as it is: only that spelling rebuilds the
+     game's exact code.
+   - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
+   - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <string.h>
@@ -93,7 +113,12 @@ int PK_get_info(void *ctx, int what, int a, unsigned int *value);
 
 int PK_get_pubkey(void *ctx, unsigned char *out, unsigned int *out_len, unsigned int max, int a);
 
-/* Starts a fingerprint sum on a working record, as a keyed one when a key is given. Out: 0, or an error number.
+/* Starts a fingerprint sum on a working record. When the record's kind is 3 (a keyed fingerprint, HMAC) it starts the
+   keyed sum too: with the key when one is given, else with no key; a key over 64 bytes is refused. A key given for
+   any other kind is not used. Out: 0, or an error number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_digest_init(CryptoCtx *ctx, KeyItem *key) {
@@ -123,8 +148,12 @@ end:
     return ret;
 }
 
-/* First half of a Diffie-Hellman key agreement: makes this side's secret and writes out the public number to send,
-   with leading zeros up to the full length. Out: 0, or an error number.
+/* First half of a Diffie-Hellman key agreement: makes this side's secret and writes out the public number to send.
+   The full length is the key work area's answer to question 0x103 (the length in bytes of the key's prime); a
+   shorter number is moved to the end and the front filled with zeros up to that length. Out: 0, or an error number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_dh_key_exch_phase_1(CryptoCtx *ctx, unsigned char *out, unsigned int *out_len) {
@@ -163,8 +192,12 @@ int crypto_sslc_dh_key_exch_phase_1(CryptoCtx *ctx, unsigned char *out, unsigned
     return ret;
 }
 
-/* Second half of a Diffie-Hellman key agreement: works out the shared secret from the other side's public number.
-   Out: 0, or an error number.
+/* Second half of a Diffie-Hellman key agreement: works out the shared secret from the other side's public number
+   (`peer`, `len` bytes). A public number that is not exactly the full length (question 0x103, as in phase 1) is
+   refused. A shorter secret is filled with leading zeros up to the full length. Out: 0, or an error number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigned int len, unsigned char *out,
@@ -204,11 +237,18 @@ int crypto_sslc_dh_key_exch_phase_2(CryptoCtx *ctx, unsigned char *peer, unsigne
     return ret;
 }
 
-/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the four initialisers leave through one `end` label while the success path returns directly;
-   without that the compiler merges the two exits and the code is two instructions shorter. */
-/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
-   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+/* Gets RSA public-key scrambling ready on a working record. It adds the library's default random-number source to
+   the given settings (`params`), finds the key among them (setting 0x1001), refuses a key whose kind mark (unk10) is
+   not 1, and hands the settings to the RSA method that uses the standard filling (PKCS #1, the RSA rules' way of
+   padding a short block to the key's length). Out: 0, or an error number when the settings, the record or the key
+   are missing or wrong.
+   The four RSA set-up functions here (public scrambling, public unscrambling, private scrambling, private
+   unscrambling) are the same code; which step the record then does is decided by which of them the library calls.
+   Code: failures leave through one `end` label while success returns at once; written any other way the code comes
+   out two instructions shorter than the game's.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_public_encrypt_init(CryptoCtx *ctx, void *params) {
@@ -245,8 +285,11 @@ end:
     return ret;
 }
 
-/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
-   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+/* Gets RSA public-key unscrambling ready on a working record (the step that checks a signature): the same code as
+   crypto_sslc_rsa_public_encrypt_init above, which says each step.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_public_decrypt_init(CryptoCtx *ctx, void *params) {
@@ -283,8 +326,11 @@ end:
     return ret;
 }
 
-/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
-   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+/* Gets RSA private-key scrambling ready on a working record (the step that signs): the same code as
+   crypto_sslc_rsa_public_encrypt_init above, which says each step.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_private_encrypt_init(CryptoCtx *ctx, void *params) {
@@ -321,8 +367,11 @@ end:
     return ret;
 }
 
-/* Gets an RSA step ready on a working record: finds the key among the given settings and hands it to the
-   standard-filling RSA method. Out: 0, or an error number when the settings, the record or the key are missing.
+/* Gets RSA private-key unscrambling ready on a working record (the step that reads what was scrambled with the public
+   key): the same code as crypto_sslc_rsa_public_encrypt_init above, which says each step.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_rsa_private_decrypt_init(CryptoCtx *ctx, void *params) {
@@ -361,7 +410,10 @@ end:
 
 int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx);
 
-/* Makes the working record for triple DES. Out: 0, or an error number.
+/* Makes the scrambling working record for triple DES (DES three times, with three keys): a 24-byte key and an 8-byte
+   starting value. Out: 0, or an error number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_3des_ctx_init(CryptoCtx *ctx) {
@@ -375,7 +427,11 @@ int crypto_sslc_3des_ctx_init(CryptoCtx *ctx) {
     return ret;
 }
 
-/* Makes a fresh scrambling working record, freeing any older one. Out: 0, or an error number.
+/* Makes a fresh scrambling working record, freeing any older one, and ties it to the method its owner names. Out: 0,
+   or an error number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx) {
@@ -393,7 +449,12 @@ int crypto_sslc_cipher_ctx_init(CryptoCtx *ctx) {
     return EVP_CIPHER_CTX_init(ctx->data) ? 0 : ERR_FAILED;
 }
 
-/* Answers a question about a scrambling record (number 1: the method's block size). Out: 0, or an error number.
+/* Answers a question about a scrambling working record: 1, the method's key length; 5, the record's own key length;
+   6, the starting value's length; 0xA (10), the block size (lengths in bytes); 8, the record's 8 stored bytes (copied
+   out). Out: 0, or an error number for any other question.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_cipher_get_info(CryptoCtx *ctx, int id, void *out) {
@@ -415,7 +476,12 @@ int crypto_sslc_cipher_get_info(CryptoCtx *ctx, int id, void *out) {
     return ret;
 }
 
-/* Changes a setting of a scrambling record (number 1 only). Out: 0, or an error number.
+/* Changes a setting of a scrambling working record, by the same numbers as crypto_sslc_cipher_get_info: 1 the
+   method's key length, 5 the record's own key length, 6 the starting value's length, 0xA (10) the block size, 8 the
+   record's 8 stored bytes. Out: 0, or an error number for any other setting.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_cipher_set_info(CryptoCtx *ctx, int id, void *in) {
@@ -437,7 +503,11 @@ int crypto_sslc_cipher_set_info(CryptoCtx *ctx, int id, void *in) {
     return ret;
 }
 
-/* Makes the working record for single DES. Out: 0, or an error number.
+/* Makes the scrambling working record for single DES: an 8-byte key and an 8-byte starting value. Out: 0, or an error
+   number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_des_ctx_init(CryptoCtx *ctx) {
@@ -451,7 +521,11 @@ int crypto_sslc_des_ctx_init(CryptoCtx *ctx) {
     return ret;
 }
 
-/* Makes a fresh fingerprint working record and ties it to its method. Out: 0, or an error number.
+/* Makes a fresh fingerprint working record, freeing any older one, and ties it to the method its owner names. The
+   record is a keyed-fingerprint (HMAC) one, so it serves plain and keyed sums alike. Out: 0, or an error number.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_digest_ctx_init(CryptoCtx *ctx) {
@@ -470,8 +544,12 @@ int crypto_sslc_digest_ctx_init(CryptoCtx *ctx) {
     return ret;
 }
 
-/* Answers questions about the "no scrambling" method: every size it is asked for is 0. Out: 0, or an error number
-   for an unknown question.
+/* Answers questions about the "no scrambling" method, by the numbers of crypto_sslc_cipher_get_info: 1, 5, 6, 7 and
+   8 (key lengths, starting value, stored bytes) are all answered 0. Out: 0, or an error number for an unknown
+   question.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_null_cipher_get_info(CryptoCtx *ctx, int id, int *out) {
@@ -485,8 +563,11 @@ int crypto_sslc_null_cipher_get_info(CryptoCtx *ctx, int id, int *out) {
     return ret;
 }
 
-/* Accepts the known settings for the "no scrambling" method and does nothing with them. Out: 0, or an error number
-   for an unknown one.
+/* Accepts settings 1, 5, 6, 7 and 8 (see crypto_sslc_cipher_set_info) for the "no scrambling" method and does nothing
+   with them. Out: 0, or an error number for any other.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_null_cipher_set_info(CryptoCtx *ctx, int id) {
@@ -498,7 +579,11 @@ int crypto_sslc_null_cipher_set_info(CryptoCtx *ctx, int id) {
     return ret;
 }
 
-/* Answers question number 1 about the "no key agreement" method with 0. Out: 0, or an error number.
+/* Answers question 1 about the "no key agreement" method with 0. Out: 0, or an error number for any other
+   question.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int crypto_sslc_null_key_exch_get_info(CryptoCtx *ctx, int id, int *out) {

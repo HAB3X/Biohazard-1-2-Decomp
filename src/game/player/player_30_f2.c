@@ -1,12 +1,13 @@
 /* FILE 2 ONLY | game > player > player_30_f2.c */
 /* File 2's pieces of several monsters (most not identified yet; the scissortail's are named), some player pieces (the
-   virus gauge, killing our player for a script, eight bonus rolls for a weapon, leaving a room for a moment, claims of
-   timed slots) and a few room jobs. Each opening says which table its function sits in or who calls it.
+   virus gauge, killing our player for a script, eight bonus rolls for a weapon, leaving a room for a moment, online
+   claims) and a few room jobs. Each opening says which table its function sits in or who calls it.
 
    A monster or character runs one action at a time (act[0]: 1 normal moves, 2 attacking or aiming, 3 hurt, 4 dead, 5
-   hidden), a step of it (act[1]) and pieces of the step (act[2]). Ticks: a sixtieth of a second; a count of ticks
-   divided by gFrameStep gives frames (2 at the game's 30 frames a second; 1 only in File 2's COLLECTION, at 60).
-   Distances and places are in game units.
+   hidden), a step of that action (act[1]) and pieces of the step (act[2]). Frames: 30 a second. A count written in
+   60ths of a second is divided by gFrameStep (2 in normal play; 1 only in File 2's COLLECTION, at 60 a second) to give
+   frames; a plain count that drops by 1 each frame is in frames. Distances and places are in game units; turns are
+   0x10000 to a full turn.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -131,11 +132,16 @@ extern void (*jtbl_0074FF90[])(Thing *t);
 extern void (*jtbl_24A410)(Thing *t);
 extern void (*jtbl_24A570)(Thing *t);
 
-/* Idle step: piece 0 starts motion 0 and, right after action 0, arms a wait of 60 ticks; a variant 4 enemy goes to
-   step 2. Piece 1 hands over to func_005D8C20 after the timer at 0xE has counted that many passes of the animation, or
-   to Enemy32_ChooseNextAction once the wait is over and it has a target. Piece 2 plays the motion out and goes to
-   action 2, step
-   4. Runs from step table D_0071C400[0x0].
+/* Step 0 of the step table D_0071C400 (one File 2 monster's; which is not worked out yet): the monster stands idle with
+   animation 0. Runs once a frame while the step lasts.
+   Pieces (act[2]):
+     0  start animation 0; when it has just come into the room (its last action was 0) it first waits 60 / gFrameStep
+        frames (one second) before it looks for anyone. Variant 4 (unk4) goes straight to piece 2
+     1  each time the animation comes round, count timer1 down; when it is spent, pick the next step by variant
+        (func_005D8C20). Between rounds, once the first wait is over and it finds a target (Enemy_PickTarget),
+        Enemy32_ChooseNextAction picks what to do about it
+     2  play the animation to its end, then start action 2, step 4
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -182,10 +188,15 @@ void Enemy_StepIdle(ActorD *a) {
     }
 }
 
-/* Walk step: piece 0 starts motion 3 and, when the room has route points, refreshes the route goal (keeping the old
-   one when the previous action was the same step). Piece 1 hands over to func_005D8C20 when the timer at 0xE runs out
-   or to Enemy32_ChooseNextAction once a target is picked, and otherwise turns toward the goal at 0xC60. Runs from step
-   table D_0071C400[0x1].
+/* Step 1 of the same table D_0071C400: the monster walks its route through the room (animation 3). Runs once a frame
+   while the step lasts; the player sees it wander.
+   Pieces (act[2]):
+     0  start animation 3 and, in a room with route points, set its next route point (afresh unless it was already
+        walking: its last action and step were 1, 1)
+     1  count its walk time (timer1, frames) down; when it runs out pick the next step by variant (func_005D8C20); when
+        it finds a target, Enemy32_ChooseNextAction picks what to do; else keep heading for its route point (goal, at
+        0xC60), turning by at most its turn speed a frame
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -222,10 +233,11 @@ void Enemy_StepFollowRoute(ActorD *a) {
     }
 }
 
-/* Enemy_StepFollowRoute's walk step for another enemy: piece 0 starts motion 1 (unless it is already playing) and sets
-   its route goal; piece 1 hands over to Enemy_ResetToIdle when the timer at 0xE runs out, or to Enemy16_ChooseStep
-   once a target is picked (with sound 4 or 5 when it stands), and otherwise turns toward the goal at 0xC60. Runs from
-   step table D_007186E0[0x1].
+/* Step 1 of the water monster's table D_007186E0: the same walk as Enemy_StepFollowRoute with animation 1. When its
+   walk time runs out it goes back to idling (Enemy_ResetToIdle); when it finds a target, Enemy16_ChooseStep
+   picks what to do and, when unhurt (top byte of its flag word 0), it calls out (sound 4 or 5 at random); else it heads
+   for its route point.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -264,9 +276,14 @@ void func_0058BB30(ActorD *a) {
     }
 }
 
-/* Turn step: piece 0 picks motion 8 or 7 and a turn rate by the side its target is on (the bearing at 0xBF4); piece 1
-   turns the actor each frame and hands over to Enemy32_ChooseNextAction when the animation ends or the target is
-   within 0x800 of straight ahead. Runs from step table D_0071C400[0x7].
+/* Step 7 of the table D_0071C400: the monster turns to face its target. Runs once a frame while the step lasts.
+   Pieces (act[2]):
+     0  turn right (animation 8) when the target is to that side (unkBF4, the target's angle from straight ahead, above
+        0), else left (animation 7), at gFrameStep x 0x4000 / 154 turn units a frame (212 at 30 a second, about a 300th
+        of a turn)
+     1  turn each frame; when the animation ends, or the target is within 0x800 (about 11 degrees) of straight ahead,
+        Enemy32_ChooseNextAction picks what to do
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -293,9 +310,10 @@ void Enemy_StepTurnToFace(ActorD *a) {
     }
 }
 
-/* Sets player flag 0x2B while the actor is below 4500 on the Z axis. Piece 0 starts motion 0 and activates the track
-   banks; piece 1 starts action 1, step 0xB unless event flag 0x5E is set, and advances the tracks. Runs from step
-   table D_0071C400[0xc].
+/* Step 0xC of the table D_0071C400. Every frame it sets player flag 0x2B while the monster is nearer the room's one end
+   than z 4500 (game units), else clears it (what the flag does is not worked out yet). The monster stands with
+   animation 0; once event flag 0x5E is down it goes on to action 1, step 0xB.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -320,9 +338,10 @@ void func_005D6240(ActorD *a) {
     }
 }
 
-/* A monster's step: piece 0 sets track flags and starts motion 0xC, piece 1 starts motion 4 when it ends, and piece 2
-   turns the actor toward the fixed point at D_0071C4A0 until the motion ends, then hands over to action 2, step 4.
-   Runs from step table D_0071C400[0xd].
+/* Step 0xD of the table D_0071C400: the monster plays animation 0xC (two marks on its main animation: 2 and 0x80, not
+   known yet), then animation 4 while it turns toward a fixed point of the room (D_0071C4A0) by at most its turn speed a
+   frame; when that ends it starts action 2, step 4 (an attack). Runs once a frame while the step lasts.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -352,9 +371,11 @@ void func_005D6320(ActorD *a) {
     }
 }
 
-/* Slides the actor back to a saved place: piece 0 divides the move at 0xCC8 and the turn by 20 frames and starts
-   motion 3; piece 1 applies them each frame and, after 20, puts back the position, heading, action and timers saved
-   from 0xCBC. Runs from step table D_0071C400[0x12].
+/* Online: the glide of the D_0071C400 monster (its step 0x12) to the place and heading another player's machine sent
+   for it, over 20 frames (two thirds of a second), with animation 3: each frame it moves a twentieth of the way and the
+   turn; then it is put exactly there and takes the action, step and timers that machine sent. The player sees it slide
+   into place.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -395,8 +416,10 @@ void func_005D6BB0(ActorD *a) {
     }
 }
 
-/* A monster's action: it runs the function of its step (act[1]) from its step table, and hides the actor and ends it
-   in action 5, step 6 once it is no longer in its set's room. Runs from step table D_0071C3E0[0x2].
+/* Action 2 of the same monster (entry 2 of its action table D_0071C3E0): once a frame it runs the current step from
+   D_0071C450. On a step's first frame it shows the monster fully solid (unkCE7 255). Once the monster is not in its
+   group's room any more, it is hidden and goes to action 5, step 6 (gone).
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -415,8 +438,10 @@ void func_005D6D30(ActorD *a) {
     }
 }
 
-/* As func_005D6D30, for the monster that raises flag 0x10 of its set (byte 0x45) and passes the set's number to the
-   step function. Runs from step table D_0071C3E0[0x3].
+/* Action 3 of the same monster (entry 3 of D_0071C3E0): the same as func_005D6D30 with the steps D_249AD0, which are
+   also given the group's number. Every frame it marks its group as hurt (gEnemySets flag 0x10); on a step's first frame
+   it also turns its touch test on.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -439,8 +464,10 @@ void func_005D79A0(ActorD *a) {
     }
 }
 
-/* As func_005D6D30, for the monster that also sets flags 0x301 at 0xCB0 and, on its first step, bit 0 of byte 0x115.
-   Runs from step table D_0071C3E0[0x4].
+/* Action 4 of the same monster (entry 4 of D_0071C3E0): the same as func_005D6D30 with the steps D_249AD8. Nothing can
+   hit it, and players' and partners' aim skips it (enemyFlags 0x301); on a step's first frame it also turns its touch
+   test on.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -462,8 +489,11 @@ void func_005D7BF0(ActorD *a) {
     }
 }
 
-/* Picks the actor's next step by its variant (byte 4): 0 chooses step 9 or 2 at random, 4, 2 and 3 run their own start
-   functions, anything else starts step 1. Called by Enemy_StepFollowRoute, Enemy_StepIdle.
+/* Picks the next step of the D_0071C400 monster by its variant (unk4): variant 0 walks a route (step 2) or step 9 at
+   random; variants 4, 2 and 3 each pick by where they stand in the room (func_005D9440, func_005D9490,
+   Enemy32_ChooseNearStep); any other variant walks its route (step 1). Enemy_StepIdle and Enemy_StepFollowRoute call
+   it when their time runs out.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -491,8 +521,9 @@ void func_005D8C20(ActorD *a) {
     }
 }
 
-/* Calls Actor_SetAction with 2 and 4 while the actor is below 3900 on the Z axis, otherwise with 1 and 0xD. Called by
-   func_005D8C20.
+/* Variant 4's next step (func_005D8C20): nearer the room's one end than z 3900 (game units) it attacks (action 2, step
+   4); else action 1, step 0xD (func_005D6320: turn to the fixed point, then attack).
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -504,9 +535,11 @@ void func_005D9440(ActorD *a) {
     }
 }
 
-/* Picks the step for Actor_SetAction. With event flag 0x5E set, 0xC below 4000 on the Z axis and 0xB beyond it.
-   Otherwise a set whose byte 0x39 is 1 starts step 9 below 0xD48 on Z; then the actor keeps step 9 or 0xB if it is in
-   one, else takes 9 when its heading is within a quarter turn of 0 and 0xB when not. Called by func_005D8C20.
+/* Variant 2's next step (func_005D8C20). While event flag 0x5E is up: step 0xC (func_005D6240) nearer the room's one
+   end than z 4000, else step 0xB. Otherwise: when its group's script step is 1 and it is nearer than z 3400 it starts
+   step 9; it keeps step 9 or 0xB if it is in one; else it takes step 9 when it faces within a quarter turn of straight
+   up the room (heading 0), and step 0xB when not. What steps 9 and 0xB look like is not worked out yet.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -538,8 +571,10 @@ void func_005D9490(ActorD *a) {
     Actor_SetAction(a, 1, 0xB);
 }
 
-/* Picks the next step in action 1: step 7 when the target is more than 0x2000 to either side, a random one of two
-   steps from a table when it is within 600 units, otherwise step 4.
+/* Picks the D_0071C400 monster's next step of action 1 once it has a target: step 7 (turn to face it) when the target
+   is more than an eighth of a turn (0x2000) to either side; when it is within 600 game units, one of two steps from
+   D_249ADC at random; else step 4. Nothing names this function in the C yet.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -559,9 +594,10 @@ void Enemy_PickAttackStep(ActorD *a) {
     }
 }
 
-/* Arms the actor's timers for its next step: clears 0xC and 0xE, then in action 1 sets 0xE to a random wait (180 to
-   299 ticks for steps 1 and 0x11, 60 to 119 for step 3, 120 to 239 for step 4) divided by gFrameStep. Called by
-   Actor_SetAction.
+/* Sets a monster's step time when it starts a step (Actor_SetAction): both timers back to 0, then in action 1 a random
+   time for some steps, given in 60ths of a second and divided by gFrameStep: steps 1 and 0x11, 3 to 5 seconds; step 3,
+   1 to 2 seconds; step 4, 2 to 4 seconds.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -588,9 +624,9 @@ void Enemy_RollStepTimer(Actor *a) {
     }
 }
 
-/* Starts motion `motion` with a 40 frame blend (16 times gFrameStep for motion 0x10) unless it is already playing, in
-   which case it only advances the animation tracks. Called by Actor_RunCollapse, Actor_RunDash, Actor_RunStrike,
-   Enemy_GetUpFromKnockdown, Enemy_StartMotion1 and others.
+/* Starts a monster's animation with a slow blend of 40 animation frames (16 x gFrameStep for animation 0x10), unless it
+   already plays; then it only moves the animation on one frame. Many of the D_0071C400 monster's steps use it.
+   In: a, the monster; motion, the animation; start, its first frame. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -608,9 +644,12 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start) {
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
 }
 
-/* Moves an enemy that is ours to run along its room route: its set's route position is looked up from the room (in
-   room 4 with byte 0xBBB 0) or advanced, then EnemySet_SendToRoom gets the room and byte 0xBC7 is cleared. For anyone
-   else's enemy it sets byte 0xBC7.
+/* Sends a roaming monster on to its next room, on the machine that runs its group (Room_ActorIsOurs). The monster's
+   route through the rooms (D_00753180) gives where it goes: in room 4 when unhurt (top flag byte 0) its route position
+   is looked up from the room, else moved on one stop. Then EnemySet_SendToRoom moves it to the room, with its
+   route's room for its number (unkBC4 byte 1), and its "waiting for another machine" byte (unkBC4 byte 3) is cleared.
+   On any other machine that byte is set. Nothing names this function in the C yet.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -628,9 +667,11 @@ void func_005DA620(ActorD *a) {
     }
 }
 
-/* The room after the set's current one on its route (D_00753180, two bytes a stop), looking from the set's route
-   position (byte 0x40) on and wrapping after five stops; the first room when the next entry is not positive. 5 for a
-   set in room 4 whose byte 0x20 is 0, and -1 when the room is not on the route. Called by func_005DA710.
+/* The room an enemy group goes to next on its route through the rooms (D_00753180: five stops of two bytes, the room
+   and the next room). It first turns an unset route position (0xFF) into 0. A group in room 4 whose posture byte is 0
+   goes to room 5. Else it looks from the group's route position on (wrapping after five stops) for its room; the next
+   room is that stop's second byte, or the route's first room when that is not above 0. func_005DA710 calls it.
+   In: set, the enemy group. Out: the next room, or -1 when its room is not on the route.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -668,8 +709,10 @@ s8 EnemySet_NextRouteRoom(EnemySet *set) {
     return result;
 }
 
-/* Shows the actor on its first step and starts motion 0x64 on every track bank; after that it advances the animation
-   tracks. Runs from step table D_00719220[0x0].
+/* Entry 0 of the step table D_00719220 (a File 2 thing not worked out yet), once a frame: it cannot be hit, walls do
+   not stop it, and no one aims at it. In its first action (action 0) it shows itself and starts animation 0x64 on every
+   animation layer, then moves to action 1; after that it only plays the animation on.
+   In: a, the thing. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -692,10 +735,11 @@ void func_0060FFA0(ActorD *a) {
     }
 }
 
-/* When flag 0x80 of the actor's byte at 0xCEA is set and one of the buttons 0xF3F is held, sets flag 0x20, enters
-   action 1 with motion 0x2050, sends the state and runs the action; returns 1 when it did. It is File 2's control
-   check of action 1's steps 0x13, 0x14, 0x47 and 0x62 (table D_0071ED30): a button press gets the character up from
-   those steps.
+/* File 2's button check while a character lies in action 1's steps 0x13, 0x14, 0x47 or 0x62 (table D_0071ED30): when it
+   may get up (unkCEA bit 0x80) and the player presses any of the buttons in 0xF3F (the moves, run, the action button,
+   aim and use item), it gets up: marks it (unkCEA bit 0x20), goes back to standing (action 1, step 0, piece 1) with the
+   standing animation over 10 frames, tells the other machines, and runs its action at once.
+   In: a, the character. Out: 1 when it got up, else 0.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -722,9 +766,14 @@ s32 Char_WakeOnButton(ActorD *a) {
     return 0;
 }
 
-/* Turn step: piece 0 picks the turn direction and motion 0x11 or 0x10 by the fourth action byte; piece 1 turns the
-   actor each frame, rerolls its step when the timer at 0xE runs out and, until then, reacts to a target as soon as
-   Enemy_LookForTarget finds one; steps 10 and 11 play the phase with motion 6. Runs from step table D_0071F680[0x3].
+/* The scissortail turns on the spot (step 3 of its moving action, D_0071F680). Runs once a frame while the step lasts.
+   Pieces (act[2]):
+     0       turn right with animation 0x11 when its way (act[3]) is not 0, else left with animation 0x10, at 0xB6 turn
+             units a 60th of a second (about a 180th of a turn a frame)
+     1       turn each frame; when its time (timer1, frames) runs out pick a new moving step (reroll_actor_step); when
+             it finds a target (Enemy_LookForTarget), choose what to do about it (Scissortail_ReactToTarget)
+     0xA-0xB its animation 6 to its end, then back to piece 0 (Scissortail_PlayMotion6)
+   In: a, the scissortail. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -761,8 +810,10 @@ void func_0062A6D0(ActorD *a) {
     }
 }
 
-/* As func_0062A6D0 with motion 0x27, for the kind that also sets byte 0x32 to 0xFF; it hands over to action 4, step 1.
-   Runs from step table D_0071F6F0[0x3].
+/* Step 3 of the File 2 scissortail's action 4 (D_0071F6F0): it lies still, struck down (animation 0x27). Nothing can
+   hit it and the players' and partners' aim skips it. It forgets its targets and plays animation 0x27 until its time
+   (timer1, frames) runs out, then gets up (action 4, step 1). Piece 5 (set from outside) starts the animation again.
+   In: a, the scissortail. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -795,9 +846,13 @@ void func_0062D320(ActorD *a) {
     }
 }
 
-/* Fade-out step: piece 0 sets the timers to 60 ticks (over gFrameStep); piece 1 fades the actor's colour and alpha to
-   0 as the timer runs down, then hands over to action 5, step 0 and sets its set's byte 0x2A to 1. Runs from step
-   table D_0071F6F0[0x4].
+/* Step 4 of the File 2 scissortail's action 4: it fades away. Nothing can hit it and the aim skips it; its animation is
+   held still. Runs once a frame while the step lasts.
+   Pieces (act[2]):
+     0  set both timers to 60 / gFrameStep frames (one second)
+     1  fade its colours and see-through amount from full to none as the time runs down; when it is spent, go to action
+        5, step 0 (hidden), mark its own and its group's hidden step as 1 and tell the other machines (message 0x32)
+   In: a, the scissortail. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -835,12 +890,14 @@ void Scissortail_StepFadeOut(ActorD *a) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(a, 0.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks(a, 0.0f); /* speed 0: hold the animation still */
 }
 
-/* Saves the actor's action and step and restarts it in action 1: steps 0 to 3 are followed by a new one of them at
-   random (mostly 2), any other by step 0, with phase 0xA after action 1 step 5. Called by Scissortail_ReactToTarget,
-   func_0062A330, func_0062A430, func_0062A6D0, func_0062D980.
+/* Picks a new moving step for the scissortail (action 1), keeping the old action and step: from steps 0 to 3 it takes a
+   new one at random (step 2 thirteen times in 16, else 0, 1 or 3); from any other step, step 0. Coming from action 1,
+   step 5 it starts at piece 0xA (its animation 6 first). Then Scissortail_SetStepTimersF2 runs and the change is
+   marked to send to the other machines (message 7).
+   In: a, the scissortail. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -878,12 +935,15 @@ void reroll_actor_step(ActorD *a) {
     a->unkC54 = 7;
 }
 
-/* Picks the actor's next action from the interaction response code for its target: code 1 gives action 1 step 6 or 7
-   by chance; code 3 runs Scissortail_ChooseTargetActionF2 when the target can be hit and a roll succeeds, else action
-   1 step 5
-   (close) or 4; code 4 always runs Scissortail_ChooseTargetActionF2; anything else gives action 1 step 4.
-   Returns the code, or
-   0 without a target. Called by Scissortail_ReactToTarget.
+/* The File 2 scissortail chooses what to do about its target (Scissortail_ReactToTarget asks), from the answer of
+   select_interaction_response_code_from_actor_policy_and_contact_candidate (how it sees the target):
+     1   step 6 ten times in 16, else step 7
+     3   attack (Scissortail_ChooseTargetActionF2) ten times in 16 when the target is not down or dying (status bits
+         0x8DC8) and it was not just attacking; else step 5 when the target is within its reach (unkBD4), or step 4
+     4   attack (Scissortail_ChooseTargetActionF2)
+     any other   step 4
+   All the steps are of action 1. What steps 4 to 7 look like is not worked out yet.
+   In: a, the scissortail. Out: the answer, or 0 without a target.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -929,9 +989,10 @@ s32 choose_response_action(ActorD *a) {
     return code;
 }
 
-/* Picks the actor's next step: while it has health left, restarts action 1 or hands over to Scissortail_ReactToHit by
-   its second action byte; otherwise starts action 4, step 2. Called by Scissortail_RecoilThenRecover,
-   play_category_motion_then_follow_up.
+/* Picks the File 2 scissortail's next step after a hurt step (Scissortail_RecoilThenRecover and others): with health
+   left it goes back to moving about (action 1, step 0) when it was in step 1, else it answers the hit
+   (Scissortail_ReactToHit); with none left it dies (action 4, step 2).
+   In: a, the scissortail. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -948,9 +1009,11 @@ void Scissortail_PickNextStep(ActorD *a) {
     }
 }
 
-/* While its set's byte 0x39 is set and it is not in action 1 step 9 or 0xA, keeps the enemy hidden. The player who
-   owns its room counts down the timer at 0x12; when that runs out it either picks a target and starts action 1 step
-   0xA or rearms the timer (180 ticks scaled by gFrameStep).
+/* Keeps a scissortail hidden in hiding until it pounces: while its group's script step is set and it is not in action
+   1, step 9 or 0xA, it is hidden and cannot be hit. The machine that runs its room counts its wait (timer3) down; when
+   that runs out it leaps out at a target it finds (action 1, step 0xA), or waits again 180 / gFrameStep frames (3
+   seconds). Nothing names this function in the C yet.
+   In: a, the scissortail. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -980,8 +1043,10 @@ void func_00630260(ActorD *a) {
     }
 }
 
-/* Starts the motion for the actor's step: 0x27 in action 4, 0 in action 5, otherwise the one named by its fourth
-   action byte, then activates the track banks.
+/* Starts the animation for a monster's step, at once: animation 0x27 in action 4 (dying), 0 in action 5 (hidden), else
+   the animation numbered by its way (act[3]); then all its animation layers start over. Nothing names this function in
+   the C yet.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -999,8 +1064,9 @@ void func_00630BD0(ActorD *a) {
     Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
 }
 
-/* Copies the position of bone `idx` of the actor's model into `out`, or the actor's own position when it has no model
-   or no bones. Called by Char_UpdateHeadLook, Crow_PeckGrabbedPlayer.
+/* Gives where one part of a model is (a bone, numbered idx: a head, a hand), or the character's own place when it has
+   no model or no parts. Char_UpdateHeadLook (where to look) and Crow_PeckGrabbedPlayer use it.
+   In: a, the character; idx, the part's number; out, the place to fill. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1020,9 +1086,12 @@ void Actor_GetPartPosition(ActorD *a, u8 idx, Vec3 *out) {
     *out = *p;
 }
 
-/* In action 5 with flag 0x800000 set, lets a player use the item in hand (an offline partner counts as holding the
-   buttons 0x440): when the weapon's flags at gWeapons allow it and the slot still holds some, sets the high bit of
-   byte 0xCE5 and returns 1. Called by Player_ReduceMashCount.
+/* Lets a player use the item in hand while a monster holds them and they struggle (action 5; Net_ReportHit and the
+   struggle code call it). When they may (status bit 0x800000, set by choose_actor_gauge_flag) and press either aim
+   button (0x440: aim at the nearest, or at nothing; an offline computer partner counts as pressing them), and the item
+   in hand can be used so (gWeapons flag 0x800, but not 0x400000) and has some left, it marks the use (top bit of
+   unkCE5).
+   In: a, the character. Out: 1 when the use is ready, else 0.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1058,8 +1127,10 @@ s32 ready_held_item_use(ActorD *a) {
     return 0;
 }
 
-/* Sets or clears flag 0x800000 of a player. For an offline partner a random percentage below the character's entry in
-   D_006E6C50 sets it; everyone else always gets it. Called by Player_StepStruggle, Struggle_RunStepF2.
+/* At the start of a struggle (Player_StepStruggle, Struggle_RunStepF2): decides whether the player may use the item in
+   hand while held (status bit 0x800000, read by ready_held_item_use). An offline computer partner gets it by chance: a
+   random 0 to 99 below its character's number in D_006E6C50; everyone else always gets it.
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1080,8 +1151,10 @@ void choose_actor_gauge_flag(ActorD *a) {
     a->unkBBC.word |= 0x800000;
 }
 
-/* Runs Char_TakeIfNearer against every player other than the actor itself and returns the last non-zero result. Called
-   by Char_PickAimTarget, Player_PutAwayHandItem.
+/* Asks Char_TakeIfNearer about each other player in turn, passing the reach (range, game units, shrunk by
+   each answer), and gives the last answer that was not 0. Char_PickAimTarget (choosing whom to aim at) and
+   Player_PutAwayHandItem use it.
+   In: a, the character; x, passed on; range, the reach. Out: the last answer that was not 0.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1104,8 +1177,8 @@ s32 func_0063A6B0(ActorD *a, s32 x, f32 range) {
     return result;
 }
 
-/* Runs Char_TakeIfNearer against every actor of another kind in the table and every actor of the linked list, and
-   returns the last non-zero result.
+/* The same as func_0063A6B0 over every other player and then every NPC. Nothing names this function in the C yet.
+   In: a, the character; x, passed on; range, the reach. Out: the last answer that was not 0.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1135,9 +1208,13 @@ s32 func_0063A750(ActorD *a, s32 x, f32 range) {
     return result;
 }
 
-/* Kills our own player (the first one offline): drops what they hold, sets action 4 step 7 with the dead status flags
-   and sends that state. With `restore` 1 it then puts back the health, status flags, action and byte 0x54B. Called by
-   Scr_MessageF2, Script_KillPlayer.
+/* Kills this machine's player (the first one offline) for a room script (Script_KillPlayer, Scr_MessageF2) or as a room
+   starts (Player_RoomStartOwn). The player sees their character die. It closes the status screen, notes event 0x26 in
+   the play record, sets the byte at 0x491347 (what reads it is not worked out yet), takes the health to 0, marks it
+   dead (status bits 0x10000, 0x140, 0x400000), drops what it holds and starts dying (action 4, step 7; others see
+   "dying", motion kind 0xA0), and sends that to the other machines (and what it dropped). With restore 1 it then puts
+   back the health, status, action and what others see, so only the other machines see the death.
+   In: restore, 1 to put it all back. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1197,7 +1274,9 @@ void kill_player_actor(s32 restore) {
     }
 }
 
-/* The actor's virus count as a percentage of what its character can take. Called by Player_GetVirusPercent.
+/* The virus gauge as a percentage of what the character can take (gVirusMax, by character). The item screen's virus
+   readout shows it, through Player_GetVirusPercent.
+   In: a, the character. Out: 0 to 100.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1209,8 +1288,9 @@ f32 Virus_GetPercent(ActorD *a) {
     return 100.0f * ((f32)have / (f32)total);
 }
 
-/* The virus count that is `percent` of what the player's character can take, plus 5. Called by Char_ChangeVirusGauge,
-   Virus_PointsForLevel, adjust_virus_gauge_with_gates.
+/* The virus count that is percent of what the player's character can take, plus 5 (so the gauge passes the level, not
+   just reaches it). The virus gauge code (Char_ChangeVirusGauge, Items_UpdateAll) uses it to set levels.
+   In: a, the character; percent, 0 to 100. Out: the count.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1219,9 +1299,11 @@ u32 actor_gauge_threshold(ActorD *a, f32 percent) {
     return (u32)(percent / 100.0f * gVirusMax[a->set]) + 5;
 }
 
-/* Rolls eight times against a percentage (the argument plus the value at 0xBD4, plus 5 when the actor has item 0x1A3,
-   kept between 0 and 100) and returns a byte with a bit set for each success; flag 0x800 of the actor's status counts
-   as a free success and is used up by it. The weapon is not looked at. Called by Char_SendUpdate, Weapon_RollBonus.
+/* Rolls eight chances for a weapon's bonus (Weapon_RollBonus, Char_SendUpdate): each succeeds with the chance base,
+   plus the character's own bonus (unkBD4), plus 5 when it carries the lucky coin (ITEM_LUCKY_COIN), kept between 0 and
+   100 per cent. A sure hit kept from before (status bit 0x800) counts as one success and is used up. The answer has one
+   bit for each success (bit 0 for the first roll). The weapon is not looked at.
+   In: a, the character; weapon, not used; base, the chance in per cent. Out: the eight results, one bit each.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1255,8 +1337,10 @@ s32 roll_eight_chances(ActorD *a, u16 weapon, f32 base) {
     return mask;
 }
 
-/* Starts action 1, step 0xB8 unless the blocking test 7 says no; returns 1 when blocked, 0 when started. Called by
-   Partner_StepUseItem, func_007DB970.
+/* Starts a character on action 1, step 0xB8 (others see motion kind 0x3F, not named yet), unless Char_ItemActionBlocked
+   says use 7 is blocked. A partner's item use (Partner_StepUseItem, func_007DB970) calls it; what step 0xB8 shows is
+   not worked out yet.
+   In: a, the character. Out: 1 when blocked, 0 when started.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1273,9 +1357,11 @@ s32 func_0063D680(ActorD *a) {
     return 0;
 }
 
-/* For the local player's actor: sends its full state and, if it carries held-item flags, an item event, while the
-   actor is briefly in action 0x30; then restores the status flags, action bytes and motion it had. Called by
-   Script_SendOutLocalPlayer, script_op_publish_terminal_actor.
+/* Online: tells the other machines that this machine's player has left the room, as a room script sends the player out
+   (Script_SendOutLocalPlayer). It marks status bit 0x200 and flag 0x20000000 (both stay set), announces the leaving,
+   then for a moment sets the room to 0 and action 1, step 0x30, sends that whole state, drops what the player holds
+   (sending that too), and puts back the status, action and room. What it drops is not given back.
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1320,8 +1406,9 @@ void Player_LeaveRoomTemporarily(ActorD *a) {
     }
 }
 
-/* Offline, scales a partner's two counters at 0x138 and 0x14E by the difficulty's factor (D_00728430). Called by
-   Char_TakePendingHit.
+/* Offline, scales the damage a computer partner takes (damage and staggerDamage) by the difficulty's factor
+   (D_00728430, by the difficulty byte at 0x49135A), after a hit (Char_TakePendingHit).
+   In: a, the character. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1332,8 +1419,9 @@ void func_0063E180(ActorD *a) {
     }
 }
 
-/* The room object record under the actor, when its height is within 90 units of the actor's; NULL otherwise. Called by
-   nudge_actor_by_surface_offset.
+/* The room object a character stands on (an object on the room's grid), for nudge_actor_by_surface_offset: the object
+   of the grid square under it, when its height is within 90 game units above or below the object's base.
+   In: a, the character. Out: the object's row, or none (NULL).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1359,8 +1447,9 @@ void *func_0063E290(ActorD *a) {
     return gRoomObjects[row];
 }
 
-/* Works out where a room object stands: the grid's origin plus 50 units a tile and 25 a half tile. Leaves `out` alone
-   when the record is unused. Called by func_0063E440.
+/* Works out where a room object stands: the grid's corner plus 50 game units a square and 25 a half square. It leaves
+   out alone when the object is not in use.
+   In: out, the place to fill; r, the object. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1378,9 +1467,9 @@ static void GridRecord_GetPosition(Vec3 *out, DirRecord *r) {
     }
 }
 
-/* Finds how far a room object's item object must move to stand 51 units from the object's place, along the line
-   between them on the ground: writes the move to `out` and returns 0, or returns 1 when they are less than a unit
-   apart. Called by nudge_actor_by_surface_offset.
+/* How far a room object's item (the thing it carries) must move to stand 51 game units from the object's place, on the
+   ground only. nudge_actor_by_surface_offset uses it to push a character standing there.
+   In: r, the object; out, the move to fill. Out: 0 with out filled, or 1 when they are less than a game unit apart.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1393,7 +1482,7 @@ s32 func_0063E440(DirRecord *r, Vec3 *out) {
     delta.x = pos.x - r->obj->pos[0];
     delta.y = pos.y - r->obj->pos[1];
     delta.z = pos.z - r->obj->pos[2];
-    /* on the ground only: no height (match: a plain delta.y store goes through the cached member pointer) */
+    /* on the ground only: no height (match: written as a store into the array, as the original has it) */
     ((f32 *)&delta)[1] = 0.0f;
     if (flvecCalcLength(&delta.x) < 1.0f) {
         return 1;
@@ -1410,8 +1499,11 @@ s32 func_0063E440(DirRecord *r, Vec3 *out) {
     return 0;
 }
 
-/* Clears the actor's per-frame fields, then runs the start-of-frame helpers (position displacement and matrix). Called
-   by MsgPlay_UpdateActors.
+/* Runs one frame of a character while a message (cutscene) plays (MsgPlay_UpdateActors) or a helper character is made
+   (Npc_NewWithOptionalAttachment): it clears what each frame starts fresh (its collision tests, this frame's moves,
+   turn and hit timer, and online the button record of another machine's player), then runs the character's whole step
+   (Player_Step), its move by its turn, and its place-and-turn table (matrix).
+   In: a, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1442,8 +1534,11 @@ void reset_player_frame_and_step(ActorD *a) {
     Char_UpdateMatrix(a);
 }
 
-/* Whether player `id` cannot be caught: not in the game or down, failing the id's flag test, in state 0x1A, 0xA0 or
-   0xB0 (byte 0x54B), in state 0x90 with byte 0x140 at 2, or in state 0x41 as character 2, 6 or 7.
+/* Says whether a monster may not catch player id (a): when the player must be left alone (Char_CannotBeDisturbed), the
+   two are not both on plain floor (Enemy_BothOnUnmarkedFloor), or others see the player going through a door or lift
+   (0x1A), dying (0xA0) or 0xB0, being hit hard (0x90 with hit strength 2), or in 0x41 as character 2, 6 or 7. Nothing
+   names this function in the C yet.
+   In: id, the player's number; a, the player. Out: 1 when it may not, else 0.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1473,8 +1568,11 @@ s8 func_0065A490(s32 id, ActorF2 *a) {
     return 0;
 }
 
-/* Claims or releases a player's timed slot and, in a running session, sends the new state to the other players. Called
-   by InteractionJob_ClaimItemSlot, script_op_start_actor_callback.
+/* Takes or lets go of an online claim: a lock that lets only one player at a time use a thing (an item, a switch).
+   Online it sets the claim's time and count and sends the change to the other machines (message 5, kind 2). Offline (or
+   in other session modes) it gives the claim to owner when no one else holds it, or frees it. The item jobs and room
+   scripts call it.
+   In: slot, the claim's number; set, 1 take or 0 let go; time, frames it lasts; owner, the player. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1517,7 +1615,8 @@ void Claim_TakeOrRelease(s32 slot, s32 set, s16 time, u8 owner) {
     gClaimHolders[slot] = 0xFF;
 }
 
-/* Hides the actor and sets its byte 0x32 to 0xFF.
+/* Hides a monster, and nothing can hit it. Nothing names this function in the C yet.
+   In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1527,7 +1626,9 @@ void Actor_Hide(ActorF2 *a) {
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
 }
 
-/* A monster's action: it runs the function of its current step.
+/* A monster's action, once a frame: it runs its current step from the step table jtbl_24A410. Which monster is not
+   worked out yet; nothing names this function in the C yet.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1535,9 +1636,10 @@ void func_006F6BE0(Thing *t) {
     (&jtbl_24A410)[t->act[1]](t);
 }
 
-/* A room job: it shows the message of the job's third argument for 60 frames and ends the job; unless
-   Player_IsBusyOrFlagged allows the local player, the map cannot be opened any more. Runs from step table
-   D_0074EE20[0x4].
+/* Entry 4 of the room-job table D_0074EE20: it shows text args[2] for 60 frames (2 seconds, TimedText_ShowMode0), then
+   ends. When the player is not busy (Player_IsBusyOrFlagged answers 0) it also stops the map from being opened (gGame
+   .unkB9 3).
+   In: job, the job. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1551,8 +1653,10 @@ void func_006FB020(Job *job) {
     Job_Clear(job);
 }
 
-/* A room job: it ends at once for a computer partner; otherwise sets script counter 2 to the difficulty's entry of
-   D_0074EF10 (the first row offline, the second online), then ends. Runs from step table D_0074EE20[0x8].
+/* Entry 8 of the room-job table D_0074EE20: for a human player it sets script counter 2 from the table D_0074EF10 by
+   the difficulty (the first row offline, the second online), then ends; a computer partner ends at once. What the
+   counter counts is set by the room's script.
+   In: j, the job. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1572,7 +1676,9 @@ void func_006FB9F0(Job *j) {
     Job_Clear(j);
 }
 
-/* A monster's action: it runs the function of its current step. Runs from step table D_0074FF30[0x0].
+/* Entry 0 of the action table D_0074FF30 (the monster that walks between rooms): runs its current step from
+   jtbl_24A570, once a frame.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1580,8 +1686,9 @@ void func_006FE170(Thing *t) {
     (&jtbl_24A570)[t->act[1]](t);
 }
 
-/* Hides the actor: its flags at 0x546 become 0xF, its bytes 0x32 and 0xC55 0xFF and 0. Runs from step table
-   D_0074FF30[0x9].
+/* Entry 9 of the action table D_0074FF30: the monster is hidden and out of play: walls do not stop it, it keeps its
+   floor, nothing can hit it, and its unkC55 goes to 0.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1592,7 +1699,8 @@ void func_006FE870(ActorF2 *a) {
     a->unkC55 = 0;
 }
 
-/* A monster's action: it runs the function of its current step. Runs from step table D_0074FF30[0x2].
+/* Entry 2 of the action table D_0074FF30: runs its current step from jtbl_0074FF90, once a frame.
+   In: t, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1600,7 +1708,11 @@ void func_006FF230(Thing *t) {
     jtbl_0074FF90[t->act[1]](t);
 }
 
-/* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
+/* An NPC's whole update, once a frame: its state picks the job (0 reset, 1 shown and set to mode 2, 2 talking
+   (Npc_RunTalk), 3, 5 and 6 not named yet, 7 its turn in the room's talk, 4 nothing), then it runs a short form of the
+   player step (Player_StepReduced), plays a queued change of scene message, and sends its actions to the other machines
+   from time to time.
+   In: n, the NPC. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1637,8 +1749,8 @@ void func_00703560(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* Hides the actor: its flags at 0x546 become 0xF, its bytes 0x32 and 0xC55 0xFF and 0. Runs from step table
-   D_00750110[0x9].
+/* Entry 9 of the action table D_00750110: the same as func_006FE870 (hidden and out of play, nothing can hit it).
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1649,7 +1761,9 @@ void func_007046A0(ActorF2 *a) {
     a->unkC55 = 0;
 }
 
-/* Runs the interaction update of mode 2 for player p with b - 0x10. Returns 2.
+/* Starts player p on a door or pose (Char_StartDoorOrPose, way 2) with number b - 0x10. Nothing names this function in
+   the C yet; it always answers 2.
+   In: p, the player; b, the number. Out: 2.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1658,7 +1772,9 @@ s32 func_00707E90(DrawObjFull *p, u8 b) {
     return 2;
 }
 
-/* Puts the actor in action 0xA, step 0. Runs from table gEnemySlideStarts[0x29].
+/* Entry 0x29 of gEnemySlideStarts (what a monster does after an online glide): action 0xA, step 0, from the first
+   piece. What action 0xA is is not worked out yet.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1669,7 +1785,8 @@ void func_00708D80(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Hides the actor. Runs from step table D_007502E0[0x3].
+/* Entry 3 of the action table D_007502E0 (a File 2 monster not worked out yet): hides it.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1677,7 +1794,8 @@ void func_00709BF0(ActorF2 *a) {
     a->visible = 0; /* not drawn */
 }
 
-/* Sets bit 4 of byte 0x45 of the actor's enemy set. Runs from step table D_007507D0[0x3].
+/* Entry 3 of the step table D_007507D0: marks the monster's enemy group as hurt (gEnemySets flag 0x10).
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1685,8 +1803,10 @@ void func_0070D200(ActorF2 *a) {
     gEnemySets[a->set].dead |= 0x10;
 }
 
-/* Saves the actor's action and step, starts the given ones with their timers (Enemy44_SetStepTimer) and sets its
-   message number (0xC54) to 1. Called by Enemy_CheckDeathOrHit, Enemy_ChooseApproachStep, func_0070C2B0.
+/* Starts a new action and step for a monster: it keeps the old action and step, starts the new one from its first
+   piece, sets its timers (Enemy44_SetStepTimer) and marks message 1 to send to the other machines. Its steps
+   call it (Enemy_CheckDeathOrHit and others).
+   In: a, the monster; act, step: the new action and step. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1701,7 +1821,9 @@ void func_0070DE40(ActorF2 *a, u8 act, u8 step) {
     a->unkC54 = 1;
 }
 
-/* Whether the actor stands in the box x 6250 to 6850, z 6550 to 7150.
+/* Says whether a monster stands in the square of the room from x 6250 to 6850 and z 6550 to 7150 (game units). Which
+   room and what that square is are not worked out yet; nothing names this function in the C yet.
+   In: a, the monster. Out: 1 inside, else 0.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1724,7 +1846,8 @@ s32 func_0070FA20(ActorF2 *a) {
     return inside;
 }
 
-/* Puts the actor in action 1, step 8. Runs from table gEnemySlideStarts[0x2c].
+/* Entry 0x2C of gEnemySlideStarts (what a monster does after an online glide): action 1, step 8, from the first piece.
+   In: a, the monster. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */

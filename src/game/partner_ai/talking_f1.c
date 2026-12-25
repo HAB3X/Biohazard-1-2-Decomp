@@ -11,15 +11,17 @@
    queues nothing in File 1). In 5 to 8 the partner calls the table's ad-lib only when its strongest goal weight is the
    goal the table's third column names; otherwise it calls ad-lib 0xB when that goal is goal 3, and ad-lib 0xA for any
    other. The remaining situations call ad-lib 0xB instead of the table's, by the third column's chance. Delays are
-   in frames, 30 a second.
+   in frames, 30 a second. Ad-libs 0xA and 0xB (10 and 11) are two of the game's stock calls; which words each one
+   says is not mapped yet. The talk tables: gAdLibChance (each character's chance, in 100, to speak at all),
+   gAdLibNumber (the ad-lib), gAdLibDelay (its delay) and gAdLibExtra (the chance, in 100, to say ad-lib 11 instead).
 
    Games: File 1 only.
    Versions: Japanese. */
 #include "partner_ai.h"
 #include "partner_ai_talking.h"
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
-   4 while the rest of the file is at level 3. */
+/* match: (kept this way to rebuild the original exactly; the game plays the same) this function is built with the
+   compiler's level-4 setting, the rest of the file with level 3. */
 #pragma push
 #pragma optimization_level 4
 /* Queues the partner's ad-lib for a situation (0 to 12; the file top lists them). You hear the partner call it once
@@ -95,13 +97,12 @@ void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
 
 /* Rolls whether the partner does as the player's ad-lib asks: you see it obey or ignore your call. Asked for each
    ad-lib the player calls (choosing_a_goal.c). Answers 1 to obey, 0 not. By its character's chance (gObeyPercent, in
-   100), raised by 30 per cent (D_00239E34) while the player is in danger and cut by 30 per cent (D_00239D80) while
-   the partner is. With oncePerRoom set: its once-a-room chance instead, never while it sees enemies, and after a
-   failed roll not again in the same room (unk107C).
+   100), raised by 30 per cent (the number kept at D_00239E34) while the player is in danger and cut by 30 per cent
+   (D_00239D80) while the partner is. With oncePerRoom set: its once-a-room chance instead, never while it sees
+   enemies, and after a failed roll not again in the same room (the failed room is kept in unk107C).
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the result goes through
-   `hit` in the first branch, and the second sets `hit` in the order below; with direct returns the compiler builds
-   different branches.
+   Written this way so it rebuilds the original exactly; the game plays the same. Code note: the answer is kept in
+   `hit` and given back at the end, in the original's order.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -25,18 +25,21 @@
    In: o, the character. Out: nothing.
 
    The steps (o->act[1]) and the function for each:
-        0 to 8, 0xB to 0xF, 0x40   func_00596850 (the common "is hit" step)
+        0 to 8, 0xB to 0xF, 0x40   func_00596850 (the common "is hit" step: a stagger by the hit's strength;
+                                   assembly, not yet in C)
         9      Actor_StartDead             starts dying
         0xA    Char_HealAndStand      back to its usual animation
         0x10, 0x11  Char_StepGetUp         gets up
         0x12   Char_StepFallAndKnockDown   falls and is knocked down
         0x13   Char_StepDoorHit            hit by a door
-        0x14   Char_StepCryAndPlayMotion
+        0x14   Char_StepCryAndPlayMotion   cries out, plays one set animation, then step 0x81 of the normal
+                                           action
         0x15   Actor_StepFall              falls
         0x41   Char_StepShoved             shoved
         0x42   Char_StepBlownAway          blown off its feet
         0x43   Actor_StepHitTurnAway       hit, turning away
-        0x44   Actor_StepHitByOwner
+        0x44   Actor_StepHitByOwner        reels from the hitter's "owner" (the second person in its hit record)
+                                           and stands up
         0x45, 0x48  Actor_StepHitThenDie, Actor_StepHitThenDieB   hit, then dies
         0x46, 0x4A  the two "thrown forwards" steps
         0x47   Char_StepSideDrop           drops to the side
@@ -47,7 +50,8 @@
    Games: File 1 only.
    Versions: Japanese. */
 void Char_RunActionThree(DrawObjFull *o) {
-    /* Every frame: status flags 0x20000 and 0x200 and movement flag 0x4000 (not known yet). */
+    /* Every frame: status flag 0x200 (the "being hurt or held" mark the partners test), status flag 0x20000 and
+       movement flag 0x4000 (both not named yet); a script's hold on its controls (unkBD0) is let go. */
     o->unkBD0 = 0;
     o->status |= 0x20000;
     o->status |= 0x200;

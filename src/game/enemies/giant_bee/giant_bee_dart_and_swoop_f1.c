@@ -20,11 +20,12 @@
 void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode);
 void GiantBee_CommitMovement(Thing *t);
 
-/* Lines the bee's body up with the surface it holds on to and settles its move for this frame. While it moves onto
-   another surface (action 1, step 7) its matrix first takes its new place.
-
-   When the game runs it: through Enemy_AlignToFloorByType, when a message from another player's machine moves the
-   bee (online). In: t, the bee. Out: nothing.
+/* Lines the bee's body up with the surface it holds on to and moves it by this frame's pushes
+   (GiantBee_CommitMovement). While it moves onto another surface (action 1, step 7) its drawing matrix (the grid of
+   numbers that places it on screen) first gets its new position.
+   When the game runs it: through Enemy_AlignToFloorByType, when a message from another player's machine moves the bee
+   (online); you see the bee jump to where the other machine has it. In: t, the bee. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -32,6 +33,7 @@ void GiantBee_ApplyTiltAndMove(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
 
     if (t->act[0] == GIANT_BEE_ACT_MOVE && t->act[1] == 7) {
+        /* The matrix's place (its last column) is the bee's position. */
         t->mtx[12] = t->pos[0];
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
@@ -40,12 +42,13 @@ void GiantBee_ApplyTiltAndMove(Thing *t) {
     GiantBee_CommitMovement(t);
 }
 
-/* Moves the bee one frame along its flight heading (turnStep) in a swoop. Its move (swoop) swings up and down,
-   turning round every 12 frames, and its forward speed grows by accel[2] up to 40 units a frame. Over a floor it
+/* Moves the bee one frame along its flight heading in a swoop. Its move swings up and down,
+   turning round every 12 frames, and its forward speed grows each frame up to 40 game units a frame. Over a floor it
    never goes below the floor height.
 
    When the game runs it: each frame of the swoop (GiantBee_SwoopAndBob). In: t, the bee. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantBee_MoveInSwoop(Thing *t) {
@@ -83,15 +86,17 @@ void GiantBee_PlayMotionNoBlend(Thing *t, s32 m, f32 d);
 void GiantBee_FlyOn(Thing *t);
 s16 S16_ClampAbs(s16 v, s16 lim);
 
-/* Action 2, step 0: the bee's dart. It rises 2 units a frame for 15 frames while it turns to face its target (at
-   most about 11 degrees a frame), takes aim (motion 0xB), then darts down and forward (25 units each a frame) with
-   a buzz (sound 0x6D) for up to 10 frames. Its body can touch during the dart. When it touches someone it stings
-   (sound 8); time up or a wall within 50 units also ends the dart. It never goes below the floor. Then it turns half
-   way round and flies on (GiantBee_FlyOn). With no target it does nothing.
+/* Action 2, step 0: the bee's dart. It rises 2 game units a frame for 15 frames (half a second) while it turns to face
+   its target (at most about 11 degrees a frame), takes aim (its aim motion, 0xB), then darts down and forward (25 game
+   units each a frame) with a buzz (sound 0x6D of its bank) for up to 10 frames (a third of a second). Its body can
+   touch during the dart. When it touches someone it stings (its sting sound, 8); time up or a wall within 50 game
+   units also ends the dart. It never goes below the floor. Then it turns half way round and flies on (GiantBee_FlyOn).
+   With no target it does nothing.
 
    When the game runs it: every frame of the step. In: t, the bee. Out: nothing.
    Pieces: 0 start; 1 rise and aim; 2 take aim; 3 dart; 4 pull out.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantBee_DartAttackStep(Thing *t) {

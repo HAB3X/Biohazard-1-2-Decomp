@@ -1,5 +1,6 @@
 /* FILE 1 ONLY | game > other characters > command steps > room8_command_steps_f1.c */
-/* The life states of NPC models 0x0C and 0x26 and the room 8 and room 11 scene dispatch.
+/* File 1: the life states of NPC models 0x0C and 0x26 (which people they are is not known yet) and the choice of the
+   scenes in rooms 8 and 11. Words used here (state, way, request, held) are explained in command_steps.c.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -37,9 +38,9 @@ typedef struct {
 } ScenarioView;
 
 
-/* State 2 of Npc0C_Update, every frame: while the character lives it runs its room 8 or room 11 scene
-   (dispatch_room8_four_demo_phases) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
-   health, and the other players are told.
+/* State 2 of Npc0C_Update (NPC model 0x0C), every frame: while the character lives it runs its room 8 or room 11 scene
+   (dispatch_room8_four_demo_phases) and its conversation turn. When it is hurt it goes to state 3; when it dies, to
+   state 4 with no health left, and the other players are told. The name was a fan's guess; the code shows a life check.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -89,9 +90,10 @@ void dispatch_room8_four_demo_phases(Npc *n) {
     }
 }
 
-/* State 2 of Npc26_Update, every frame: while the character lives it runs its scene
-   (admit_actor_6c_command_sequence) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
-   health, and the other players are told.
+/* State 2 of Npc26_Update (NPC models 0x26, 0x79, 0x7C, 0x84), every frame: while the character lives it runs its scene
+   (admit_actor_6c_command_sequence: a scripted motion played over and over) and its conversation turn. When it is hurt
+   it goes to state 3; when it dies, to state 4 with no health left, and the other players are told. The name was a
+   fan's guess; the code shows a life check.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

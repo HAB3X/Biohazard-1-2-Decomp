@@ -15,6 +15,8 @@ sceSifRpcRendPkt *_sceRpcGetFPacket(sceSifRpcState *state);
 
 /* Picks the reply message reserved for one asker, or the next spare one when the number is out of range. In: `state`,
    the link's record; `index`, the asker's number. Out: the message.
+   sceSifExecRequest and _request_rdata call it to pick the message for their reply.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetFPacket2

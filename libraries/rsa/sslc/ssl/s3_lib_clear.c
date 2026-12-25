@@ -78,6 +78,9 @@ void ssl3_cleanup_tmp();
 #endif
 /* SSL 3: resets a connection's SSL 3 state for a new connection, keeping its read and write areas and fingerprint
    records.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by tls1_clear; the library
+   reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 467 /* the line number is part of the binary */

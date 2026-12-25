@@ -71,6 +71,8 @@
 #ifndef NO_STDIO
 /* Loads the certificate a settings record's connections show from a file, text-armoured or plain packed. Out: 1, or
    0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by sceHTTPSOpen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 589 /* the line number is part of the binary */
@@ -89,18 +91,18 @@ int type;
     X509 *x = NULL;
 
     if (!SSLCERT_get_flag(1)) {
-        SSLerr(173, 14);
+        SSLerr(173, 14); /* error note: ssl_ctx_use_certificate_file, reason 14 (not in ssl.h) */
         goto end;
     }
 
     in = BIO_new(BIO_s_file_internal());
     if (in == NULL) {
-        SSLerr(173, ERR_R_BUF_LIB);
+        SSLerr(173, ERR_R_BUF_LIB); /* error note: ssl_ctx_use_certificate_file, "the memory-block part failed" */
         goto end;
     }
 
     if (BIO_read_filename(in, file) <= 0) {
-        SSLerr(173, ERR_R_SYS_LIB);
+        SSLerr(173, ERR_R_SYS_LIB); /* error note: ssl_ctx_use_certificate_file, "sys lib" */
         goto end;
     }
     if (type == SSL_FILETYPE_ASN1) {
@@ -110,12 +112,12 @@ int type;
         j = ERR_R_PEM_LIB;
         x = SSLCERT_PEM_read_bio_SSLCERT(in, NULL, ctx->default_passwd_callback);
     } else {
-        SSLerr(173, SSL_R_BAD_SSL_FILETYPE);
+        SSLerr(173, SSL_R_BAD_SSL_FILETYPE); /* error note: ssl_ctx_use_certificate_file, "bad ssl filetype" */
         goto end;
     }
 
     if (x == NULL) {
-        SSLerr(173, j);
+        SSLerr(173, j); /* error note: ssl_ctx_use_certificate_file, reason j (not in ssl.h) */
         goto end;
     }
 

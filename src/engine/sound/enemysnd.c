@@ -15,13 +15,16 @@
 
 void flSndJointSet(u8 *snd);
 
-/* Where the files are read to, as byte counts from the start of the work memory; each is rounded up to 64 bytes. */
+/* Where the files are read to, as byte counts from the start of the work memory (the game's big shared area for
+   loading, gOptions.workMemory); each is rounded up to 64 bytes: the files at 16 KB, the sound headers at 512 KB,
+   the waves at 768 KB. */
 #define ENEMY_SOUND_FILE_AREA 0x4000
 #define ENEMY_SOUND_SEQUENCE_AREA 0x80000
 #define ENEMY_SOUND_WAVE_AREA 0xC0000
 #define ALIGN_64(address) (((u32)(address) + 0x3F) & ~0x3F)
 
-/* clear_enemy_sound_state: starts the loading of enemy sounds over from its first step.
+/* clear_enemy_sound_state: starts the loading of enemy sounds over from its first step. Runs each time a room's enemy
+   sounds start loading (load_enemy_type_sounds).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -51,8 +54,9 @@ s32 load_enemy_sounds_step(u8 *types) {
     u8 *buf;
 
     switch (gEnemySoundLoadStep[0]) {
-    /* Step 0: no enemies at all: stop. Else get the sound player ready, then load the shared files enemy.tq and
-       enemy.tsb one after the other and hand them to the sound player. */
+    /* Step 0: no enemies at all: stop. Else tell the sound code where the merged headers (512 KB into the work
+       memory) and waves (768 KB in) go, then load the shared files enemy.tq and enemy.tsb one after the other and
+       stage them (stage_enemy_sound_bank_data). */
     case 0:
         if (types[0] == 0) {
             return -1;
@@ -77,7 +81,8 @@ s32 load_enemy_sounds_step(u8 *types) {
     case 1:
     case 2:
     case 3:
-    /* Steps 1 to 4: the file of kind number step - 1 (none for an empty place). */
+    /* Steps 1 to 4: step 1 loads the file of the first kind in the list, step 2 the second, and so on (nothing for an
+       empty place). */
     case 4:
         type = types[gEnemySoundLoadStep[0] - 1];
         if (type == 0) {

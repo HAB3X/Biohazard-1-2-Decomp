@@ -102,10 +102,11 @@ typedef struct Updatable {
 /* The room's item things, once a frame. */
 extern Updatable *gLastItemObj;
 
-/* While a message plays (gGame.msgPlaying), moves on each of the 16 actors in the bank at D_00360104 that is in use
-   (each 0x11A0 bytes): its matrix and the motion it asked for (init_matrix_and_start_requested_motion).
-   Runs once a frame from GamePhase_PlayMessage; which actors the bank holds is not shown here. In: nothing. Out:
-   nothing.
+/* While a message plays (gGame.msgPlaying, a story scene), moves on each of the 16 characters of a separate store of
+   characters (the bank D_00360104 points to; each record 0x11A0 bytes) that is in use: it places and turns its model
+   (its matrix, the table of numbers that does that) and starts the animation it asked for
+   (init_matrix_and_start_requested_motion). Runs once a frame from GamePhase_PlayMessage.
+   In: nothing. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -128,7 +129,10 @@ void Actor_UpdateActiveBank(void) {
     }
 }
 
-/* Reaction slot 0x1A: starts action 1, step 0xCF and tells the other machines (message kind 3, the door message).
+/* Reaction slot 0x1A (an entry of File 1's reaction table D_006DDA80, which Char_StartReaction runs when a zone or
+   script asks a character to react): starts action 1, step 0xCF and tells the other machines (update kind 3, the door
+   message). In step 0xCF the character walks to a spot, plays one animation, turns a quarter turn and goes into the
+   sideways stance (step 0xCD); step 0xCE turns the other way.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -139,7 +143,8 @@ void Player_StartAction1StepCFAndTell(DrawObjFull *o) {
     Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Reaction slot 0x1B: starts action 1, step 0xCE and tells the other machines (message kind 3, the door message).
+/* Reaction slot 0x1B: starts action 1, step 0xCE (into the sideways stance, turning the other way from step 0xCF)
+   and tells the other machines (update kind 3, the door message).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -150,9 +155,10 @@ void Player_StartAction1StepCEAndTell(DrawObjFull *o) {
     Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* The control check of step 0xD0 (moving sideways one way): letting go of CTRL_RIGHT (8) goes back to step 0xCD.
-   Answers 1 when it did. The name says left, but the code tests right.
-   Name: worked out from what it does.
+/* The control check of step 0xD0 (moving sideways one way from the sideways stance): letting go of right (control 8)
+   goes back to the stance, step 0xCD. Answers 1 when it did, else 0. Runs every frame beside step 0xD0.
+   Name: worked out from what it does. The name says left, but the code tests the right control; it is listed for a
+   rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -165,9 +171,10 @@ s32 Player_StartStepCDOnLeftReleased(DrawObjFull *o) {
     return 0;
 }
 
-/* The control check of step 0xD1 (moving sideways the other way): letting go of CTRL_LEFT (4) goes back to step 0xCD.
-   Answers 1 when it did. The name says right, but the code tests left.
-   Name: worked out from what it does.
+/* The control check of step 0xD1 (moving sideways the other way): letting go of left (control 4) goes back to the
+   stance, step 0xCD. Answers 1 when it did, else 0. Runs every frame beside step 0xD1.
+   Name: worked out from what it does. The name says right, but the code tests the left control; it is listed for a
+   rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -180,14 +187,16 @@ s32 Player_StartStepCDOnRightReleased(DrawObjFull *o) {
     return 0;
 }
 
-/* Step 0xCD: the character holds the stance of the sideways moves (motionKind 0x27; animation entry 0 of D_006D57D0),
-   playing it on a loop. What the stance looks like in the game is not proven. Steps 0xD0 and 0xD1 move sideways from
-   it.
+/* Step 0xCD: the character holds the sideways stance (others see motion kind 0x27; the first animation of the
+   stance's list D_006D57D0), playing it on a loop. What the stance looks like in the game is not proven. Steps 0xD0
+   and 0xD1 move sideways from it, and its control check (Player_ReadControlsWhileWaiting) reads left and right.
    Runs every frame while the character is in action 1, step 0xCD (both games' step tables). In: o, the character. Out:
    nothing.
    Name: worked out from what it does.
 
-   Pieces (act[2]): 0 sets up (Char_KeepOffWallAhead), runs on into 1; 1 starts the animation; 2 plays it.
+   Pieces (act[2]): 0 sets up (with Char_KeepOffWallAhead) and runs on into 1; 1 starts the animation;
+   2 plays it.
+   Name: the name is an old guess made of code words; it is listed for a rename (to say "the sideways stance").
 
    Games: Both games.
    Versions: Japanese. */
@@ -224,9 +233,12 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
     }
 }
 
-/* Moves the character sideways from the stance of step 0xCD: step 0xD0 one way, 0xD1 the other (animation entries 3
-   and 4 of D_006D57D0). Each frame a probe a quarter turn to that side (0xC000 or 0x4000) answers: 0 go on; 1 or 2
-   stop after the distance D_0023BE50 or D_0023BE54 and go on in steps 0xD2/0xD3 or 0xD4/0xD5; 3 blocked, stay put.
+/* Moves the character sideways from the stance of step 0xCD: step 0xD0 one way, 0xD1 the other (the stance list's
+   4th and 5th animations, D_006D57D0). Each frame it looks a quarter turn to that side (0xC000 or 0x4000 of the full
+   turn 0x10000) with a test of what is there (classify_rotated_side_offset_forward_probe_surface_bits_candidate),
+   which answers: 0 go on; 1 or 2, stop after one more set distance (D_0023BE50 or D_0023BE54, in game units; their
+   values are kept in the main program, not here) and go on in steps 0xD2/0xD3 or 0xD4/0xD5; 3 blocked, so it plays
+   the animation without moving. What each answer finds (an edge, a wall) is not known yet.
    Runs every frame while the character is in action 1, step 0xD0 or 0xD1 (both games' step tables); letting go of the
    direction ends it (the control checks). In: o, the character. Out: nothing.
    Name: worked out from what it does ("roll" is a guess: the code shows a sideways move).
@@ -337,14 +349,15 @@ void Char_StepSideRoll(DrawObjFull *o) {
     }
 }
 
-/* Steps 0xD2 and 0xD3, after a sideways move stopped (Char_StepSideRoll): plays animation entry 5 or 6 of D_006D57D0,
-   then turns a quarter turn (0x4000) to that side and goes back to the stance of step 0xCD. Nothing can hit it
-   meanwhile.
+/* Steps 0xD2 and 0xD3, after a sideways move stopped (Char_StepSideRoll): plays the stance list's 6th or 7th animation
+   (D_006D57D0), then turns a quarter turn (0x4000) to that side and goes back to the stance of step 0xCD. Nothing can
+   hit it meanwhile; it carries the scripted-move status bit (0x800000 in File 1, 0x2000 in File 2).
    Runs every frame while the character is in action 1, step 0xD2 or 0xD3 (both games' step tables). In: o, the
    character. Out: nothing.
    Name: worked out from what it does.
 
    How the games differ: the status bit it sets is 0x800000 in File 1, 0x2000 in File 2.
+   The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -401,10 +414,11 @@ void play_d2_d3_recovery_motion(DrawObjFull *o) {
     }
 }
 
-/* In the scenario "Outbreak", room 0x17, makes eight scrolling effects (scroll_room_work_effect), one per place of
-   D_006D5890, when at least eight effects are free. Their variant is `variant`.
-   Runs when a room's effect set starts (Room_StartEffectSet). What the player sees is not shown here. In: variant.
-   Out: nothing.
+/* In the scenario Outbreak, room 0x17 (23), makes eight effects that slide along the room (scroll_room_work_effect),
+   one at each of eight places (the table D_006D5890), when at least eight effect slots are free (the free count,
+   D_0023BDC0). Each keeps `variant` (in its byte unk1FC[2]; what it changes is not shown here). What the player sees
+   is not shown here either: something moving steadily along the room's depth and starting over.
+   Runs when a room's effect set starts (Room_StartEffectSet). In: variant. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -430,10 +444,11 @@ void Effect_SpawnRoom17Scrollers(u8 variant) {
     }
 }
 
-/* One of room 0x17's scrolling effects (Effect_SpawnRoom17Scrollers): it starts at its place of D_006D5890 and moves
-   along z by D_00239DB4 game units a frame; every 150 frames, when it has passed 0, it jumps back to D_00239DB8.
-   Runs once a frame for each such effect. In: e, the effect. Out: nothing.
-   Name: worked out from what it does.
+/* One of room 0x17's sliding effects (Effect_SpawnRoom17Scrollers): it starts at its place of D_006D5890 and moves
+   along the room's depth (z, front to back) by a set speed each frame (D_00239DB4, in game units; its value is kept in
+   the main program); every 150 frames (5 seconds), when it has gone past depth 0, it jumps back to a set start depth
+   (D_00239DB8). Runs once a frame for each such effect. In: e, the effect. Out: nothing.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Stages (act[0]): 0 set up, runs on into 1; 1 moves; 2 hides it; 3 frees it.
 
@@ -472,7 +487,9 @@ void scroll_room_work_effect(Obj250L *e) {
     }
 }
 
-/* Reaction slot 0x2A: starts action 1, step 0xB9 with a button-mash count (struggle) of 60.
+/* Reaction slot 0x2A: starts the mash hold (action 1, step 0xB9, then 0xBA to 0xBD; player_7.c): the character is held
+   and the player must press buttons to break out, with a mash count (struggle) of 60 to wear down. What holds it is
+   not shown here.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -483,8 +500,9 @@ void Player_StartAction1StepB9Mash60(DrawObjFull *o) {
     Char_SaveStart(o); /* remember where it stands as this begins */
 }
 
-/* Reaction slot 0x13: starts action 1, step 0xBE (the timed button press) and tells the other machines (message kind
-   3).
+/* Reaction slot 0x13: starts action 1, step 0xBE, the timed button press (the character steps into a spot and plays a
+   long move; pressing the action button at the right moment changes how it ends:
+   choose_step_3_or_4_by_chance_or_frames) and tells the other machines (update kind 3).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -495,7 +513,8 @@ void Player_StartAction1StepBEAndTell(DrawObjFull *o) {
     Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Reaction slot 0x14: starts action 1, step 0xC2 and tells the other machines (message kind 3).
+/* Reaction slot 0x14: starts action 1, step 0xC2 (the line-up at a spot a room script saved, then one animation
+   there: Char_AlignAction30ToGoal) and tells the other machines (update kind 3).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -506,7 +525,8 @@ void Player_StartAction1StepC2AndTell(DrawObjFull *o) {
     Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Reaction slot 0x15: starts action 1, step 0xC3 and tells the other machines (message kind 3).
+/* Reaction slot 0x15: starts action 1, step 0xC3 (going to help a caught player; its control check is
+   Player_WaitForHelpers) and tells the other machines (update kind 3).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -517,7 +537,9 @@ void Player_StartAction1StepC3AndTell(DrawObjFull *o) {
     Char_SendUpdate(o, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* The empty control check of action 1, step 0xB9 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xB9 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: the start of the mash hold
+   (Char_PlayMotion2AThenNext).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -525,7 +547,9 @@ s32 func_00558920(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xBC (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xBC (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: breaking out of the mash
+   hold (Char_PlayMotionThenIdle1).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -533,24 +557,28 @@ s32 func_00558A40(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xBD (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xBD (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: the other way out of the
+   mash hold (Char_PlayMotionThenIdle2).
 
    Games: File 1 only.
    Versions: Japanese. */
 s32 func_00558A50(void) {
     return 0;
 }
-/* The control check of step 0xBE, a timed button press: in piece 2, a player who presses confirm while the animation
-   is between frames 120 and 130 goes to piece 3 (in time), earlier to piece 4 (too soon), and the change is sent to
-   the other machines; after frame 130 nothing more. A computer partner (isNpc) instead rolls against its chance for
-   its health level (D_006D58F0 by motion set; level 4 while bleeding, 5 while poisoned): piece 3 or 4.
+/* The control check of step 0xBE, the timed button press: in step 0xBE the character steps into a spot and plays one
+   long move there (Char_SlideIntoSpotThenEndAction). In its piece 2, a player who presses confirm (the action button)
+   while the animation is between its frames 120 and 130 (4 to 4.3 seconds in, at 30 a second) is in time: piece 3,
+   which ends in step 0xBF (Player_InteractionMotionA). An earlier press is too soon: piece 4, which ends in step 0xC0
+   (play_hidden_flag_action30) and from there the harder catch (step 0xC8, 60 presses to break free). Either way the
+   change is sent to the other machines. With no press by frame 130 the move ends in step 0xC1. A computer partner
+   (isNpc) does not press: it rolls against its chance of success for its character and health level (the table
+   D_006D58F0; level 4 while bleeding, 5 while poisoned): piece 3 or 4. Which room spots use this is not known yet.
    Runs every frame beside action 1, step 0xBE (D_006DDB30 in File 1, D_0071ED30 in File 2); reaction slot 0x13
-   starts the step. What pieces 3 and 4 show is not shown here. In: o, the character. Out: 1 when a player's press was
-   sent, else 0.
-   Name: worked out from what it does.
-   Code note: a draft (NON_MATCHING), one word more than the original (93 against 94): the original keeps the return-0
-   value out of the branch delay slot (a nop there) and ends the table and frame-window branches in one shared return
-   0; an older note says 2 words off, with the delay slot of the 130 test left empty.
+   starts the step. In: o, the character. Out: 1 when a player's press was sent, else 0.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
+   Code note: a draft. It does what the original does, but it is one machine instruction longer (94 against 93),
+   because the original orders its last tests differently.
 
    Games: Both games.
    Versions: Japanese. */
@@ -590,7 +618,9 @@ s32 choose_step_3_or_4_by_chance_or_frames(DrawObjFull *o) {
 }
 #endif
 
-/* The empty control check of action 1, step 0xBF (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xBF (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: the in-time ending of the
+   timed button press (Player_InteractionMotionA).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -598,7 +628,9 @@ s32 func_00558BE0(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xC0 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xC0 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: the too-soon ending of the
+   timed button press, which leads into the harder catch (play_hidden_flag_action30).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -606,7 +638,9 @@ s32 func_00558BF0(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xC1 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xC1 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: the ending of the timed
+   button press when the player did not press (Player_InteractionMotionB).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -614,7 +648,9 @@ s32 func_00558C00(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xC2 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xC2 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: lining up at a spot a room
+   script saved and playing an animation there (Char_AlignAction30ToGoal).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -622,7 +658,9 @@ s32 func_00558C10(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xC4 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xC4 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: being freed from a catch
+   with help, after a short wait (delay_action3d_motion).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -630,7 +668,9 @@ s32 func_00558D00(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xC6 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xC6 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: breaking free from a catch
+   (play_ba0_flagged_action30).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -638,7 +678,9 @@ s32 func_00558E50(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xC7 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xC7 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: falling into a catch
+   (play_ba0_ba4_flagged_action30).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -646,7 +688,9 @@ s32 func_00558E60(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xC9 (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xC9 (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: falling into the other
+   catch (play_ba0_ba4_flagged_action30_c5).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -654,7 +698,9 @@ s32 func_00559000(void) {
     return 0;
 }
 
-/* The empty control check of action 1, step 0xCA (D_006DDB30): answers 0.
+/* The empty control check of action 1, step 0xCA (File 1's list of control checks, D_006DDB30, one per step; it
+   runs every frame beside the step): it always answers 0, so no button breaks off this step: sinking and dying
+   (Char_StepSinkToDeath).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -662,11 +708,13 @@ s32 func_00559010(void) {
     return 0;
 }
 
-/* Step 0xC0: plays the scripted animation D_006D5960 (motionKind 0x30) with no shadow, nothing able to hit it, then
-   goes on to step 0xC8.
-   Runs every frame while the character is in action 1, step 0xC0 (both games' step tables). What it looks like in the
-   game is not shown here. In: o, the character. Out: nothing.
-   Name: worked out from what it does.
+/* Step 0xC0, the too-soon ending of the timed button press (choose_step_3_or_4_by_chance_or_frames sends a press that
+   came too early here): plays one animation (kept in D_006D5960; others see motion kind 0x30) with no shadow and
+   nothing able to hit it, then goes on to step 0xC8, the harder catch (60 presses to break free). An animation change
+   ordered from outside stands it at once.
+   Runs every frame while the character is in action 1, step 0xC0 (both games' step tables). In: o, the character.
+   Out: nothing.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -722,14 +770,18 @@ void play_hidden_flag_action30(DrawObjFull *o) {
     }
 }
 
-/* Step 0xC4: waits D_0023A7F8 frames, plays the animation D_006D5980 (motionKind 0x3D) with no shadow and nothing able
-   to hit it, then ends the interaction job for this player and stands. While it plays, the character is marked as one
-   of a pair (STATUS_PAIRED).
+/* Step 0xC4, being freed from a catch with help (Player_WaitForHelpers moves the helper on when a caught player is
+   in this step): waits a set number of frames (D_0023A7F8, at 30 a second; its value is kept in the main program),
+   then plays one animation (kept in D_006D5980; others see motion kind 0x3D) with no shadow and nothing able to hit
+   it, then ends the room-script interaction job for this player and stands. While it plays, the character is marked
+   as one of a pair (STATUS_PAIRED) and carries flag 0x40 (not known yet). An animation change ordered from outside
+   sends it back into the catch's struggle (step 0xC5).
    Runs every frame while the character is in action 1, step 0xC4 (both games' step tables). What it looks like in the
    game is not shown here. In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    How the games differ: File 2 ends the job with func_00590380, File 1 with InteractionJob_FinishForPlayer.
+   The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -798,14 +850,17 @@ void delay_action3d_motion(DrawObjFull *o) {
     }
 }
 
-/* Step 0xC6: plays the animation D_006D5988 (motionKind 0x30, blend 20 frames) with no shadow and nothing able to hit
-   it, then ends the interaction job for this player and stands.
+/* Step 0xC6, breaking free from a catch (the mash checks of player_held_until_mashed.c send a character here when its
+   presses wear the catch down): plays one animation (kept in D_006D5988; others see motion kind 0x30), blended in
+   over 20 animation frames, with no shadow and nothing able to hit it, then ends the room-script interaction job for
+   this player and stands. It carries the scripted-move status bit and flag 0x40 (not known yet) while it plays.
    Runs every frame while the character is in action 1, step 0xC6 (both games' step tables). In: o, the character. Out:
    nothing.
    Name: worked out from what it does.
 
    How the games differ: as delay_action3d_motion (the job's end), and the status bit it sets is 0x800000 in File 1,
    0x2000 in File 2.
+   The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -859,8 +914,9 @@ void play_ba0_flagged_action30(DrawObjFull *o) {
     }
 }
 
-/* Starts animation `motion` of the actor's own set (motions[2]) on every layer, from frame `start`, blending over
-   `blend` frames. Enemies use it (Actor_KeepMotion, Enemy_PlayLoopingMotion and others).
+/* Starts animation number `motion` of the actor's own animation set (its third set) on every animation layer, at
+   animation frame `start`, blending into it from the old pose over `blend` animation frames. Monster steps use it
+   (Actor_KeepMotion, Enemy_PlayLoopingMotion and others).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -882,12 +938,14 @@ void Model_SetBoneAngles(Actor *o, u8 node, s16 *ang) {
     Mtx_SetAngles(ang[0], ang[1], ang[2], (Mat44 *)bones[node]->local[0]);
 }
 
-/* Moves one animation layer on by `speed` frames (twice as far at 30 frames a second) and poses the model at the frame
-   it reaches. A layer that does not loop (unkC 0) and has reached its end is left alone and answers 1. Else it answers
-   what Actor_AdvanceTrackFrame says.
-   Runs from Actor_StartRequestedMotion. In: model; track; speed. Out: as above.
-   Name: worked out from what it does. Code note (match): both arms of the switch are the same call; the original keeps
-   two copies of it.
+/* Moves one animation layer on by `speed` animation frames (twice as far at 30 frames a second, so animations keep
+   their speed) and poses the model at the frame it reaches. A layer that plays only once (its loop byte, unkC, is 0)
+   and has reached its last frame is left alone and answers 1 ("ended"). Else it answers what Actor_AdvanceTrackFrame
+   says.
+   Runs from Actor_StartRequestedMotion. In: model; track, the layer; speed. Out: as above.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
+   Code note: match: (kept this way to rebuild the original exactly) the code has two choices that make the same
+   call; the original keeps both copies.
 
    Games: Both games.
    Versions: Japanese. */
@@ -913,8 +971,9 @@ s32 tick_track_frame(void *model, MotionFrames *track, f32 speed) {
     return result;
 }
 
-/* Starts animation `motion` of the character's own set (motions[2]) on layer `layer`, from frame `start`. The Regis
-   Licker's tongue attack uses it (RegisLicker_AimTongueSlash).
+/* Starts animation number `motion` of the character's own animation set (its third set) on animation layer `layer`,
+   at animation frame `start`; `d` is passed on unchanged to the animation code (what it sets there is not known yet).
+   The Regis Licker's tongue attack uses it (RegisLicker_AimTongueSlash).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -923,7 +982,9 @@ void Char_StartMotionOnTrack(DrawObjFull *o, s32 motion, s32 layer, s32 d, f32 s
     Actor_StartTrackOfBank(start, o, o->motions[2], motion, layer, d);
 }
 
-/* Looks up an animation's variant in the character's own set (motions[2]); pick_random_available_motion calls it.
+/* Looks up animation number `id` in the character's own animation set (its third set): File 1 with
+   lookup_first_nonzero_motion_entry (by its name, the first entry of that number that is not empty), File 2 with
+   func_0055F9D0. What is done with the answer is inside those functions. pick_random_available_motion calls it.
    Name: worked out from what it does.
 
    How the games differ: File 2 uses func_0055F9D0, File 1 lookup_first_nonzero_motion_entry.
@@ -938,13 +999,15 @@ void Char_LookUpMotionVariant(DrawObjFull *o, s32 id) {
 #endif
 }
 
-/* Moves on every item object in the room (the list from gLastItemObj), once a frame, and rebuilds the room's grid
-   collision when one of them asked for it (D_0023BF44). Nothing while gGame.unkCA is set (File 2: the byte at
-   0x491370).
+/* Moves on every item lying in the room (the chain of item things, starting at gLastItemObj), once a frame, and works
+   out the room's floor-grid collision again when one of
+   them asked for it (the flag D_0023BF44). Nothing while the game-wide byte gGame.unkCA is set (File 2: the byte at
+   0x491370; what sets it is not known yet).
    Runs once a frame from Game_UpdateFrame. In: nothing. Out: nothing.
    Name: worked out from what it does.
 
-   How the games differ: File 2 also calls func_00566DA0 and Items_RunTimers, and reads its flag by a raw address.
+   How the games differ: File 2 also calls func_00566DA0 and Items_RunTimers, and reads its
+   flag by its address.
 
    Games: Both games.
    Versions: Japanese. */
@@ -972,10 +1035,12 @@ void Items_UpdateAll(void) {
     }
 }
 
-/* The control check of action 1 steps 0x13, 0x14, 0x47 and 0x62 (D_006DDB30): once the animation has passed its mark
-   0x80 (motionPassed), any held button but 0x40 and 0x80 (mask 0xF3F) ends the step: the character stands (action 1,
-   step 0) at once. Answers 1 when it did.
-   Name: worked out from what it does.
+/* The control check of action 1 steps 0x13, 0x14, 0x47 and 0x62 (D_006DDB30; 0x62 is the change of look with
+   condition, Player_ConditionChangeMotion; the others are scripted moves not named yet): once the animation has passed
+   its break-off point (bit 0x80 of motionPassed, set by a mark in the animation), holding any of the walking and
+   action controls (the four directions, run, confirm, aim, use item, and controls 0x100 and 0x200: the mask 0xF3F)
+   ends the step: the character stands (action 1, step 0) at once. Answers 1 when it did.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    How the games differ: File 2's is Char_WakeOnButton.
 
@@ -999,8 +1064,11 @@ s32 actor_action_one_ce2_f80_transition(DrawObjFull *o) {
     return 0;
 }
 
-/* Sets status bit 0x400 (File 2 0x10) and drops what the character holds. Char_EnterDownOrDead and Player_UpdateVirus
-   call it; what the bit is for is not known yet.
+/* Sets status bit 0x400 (File 2: 0x10) and drops what the character holds. Char_EnterDownOrDead and Player_UpdateVirus
+   call it when a character goes down or the virus takes it, so it lets go of its item; what the bit is for is not
+   known yet (it is one of the "out of the game" bits Char_IsOutOfGame tests).
+   Name: worked out from what it does. "Flag400" in the name is the bit's number; it is listed for a rename once the
+   bit is named.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1011,13 +1079,16 @@ void Char_DropHeldAndSetFlag400(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
-/* Gives the character bleeding (mode 1, status bit 1) or poison (mode 2, status bit 2): poison ticks every 60 frames
-   (poisonTick) and lasts a random 1200 to 4499 frames (40 to 150 seconds at 30 a second), with its effect, and is told
-   to the other machines (message kind 14). A poisoned character is not poisoned again.
+/* Gives the character bleeding (mode 1, status bit 1) or poison (mode 2, status bit 2). Poison starts only once: it
+   sets bit 2, the poison's hurt timer to 1 second (poisonTick: 30 frames at 30 a second, 60 at 60 a second) and its
+   length to a random 40 to 150 seconds (1200 to 4499 frames at 30 a second, twice that at 60), starts the poison
+   effect and tells the other machines (update kind 0xE). A poisoned character is not poisoned again.
    Runs when a hit or a hold brings it (Char_TakeHitByKind, Char_TakePendingHit, Player_StartGrabbed). In: o; mode.
    Out: nothing.
-   Name: worked out from what it does (bit 1 is bleeding: include/person_fields.h). Code note (match): each end of the
-   range is written out as its own ?: (the original works out the low end twice), the remainder is a u16.
+   Name: worked out from what it does (bit 1 is bleeding: include/person_fields.h). The name is made of code words;
+   it is listed for a rename.
+   Code note: match: (kept this way to rebuild the original exactly) each end of the length's range is written as its
+   own either-or choice (the original works the low end out twice), and the remainder is kept to 16 bits.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1040,7 +1111,10 @@ void set_status_bit_or_start_poison(DrawObjFull *o, s32 mode) {
     }
 }
 
-/* Sets the character (which person) and its form, with costume 0 and a shadow.
+/* Sets which person a character is (`model`) and its form (`variant`: which version of the person's model it shows;
+   form 1 shows model part 1, as Npc_NewFromModel's part test shows), with
+   costume 0 and a shadow. Its caller is func_005BF950 (in both games, not turned into C yet), so when it runs is not
+   shown here.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1052,8 +1126,11 @@ void Char_SetFormAndCostume(DrawObjFull *o, u8 model, u8 variant) {
     o->castsShadow = 1;
 }
 
-/* The frames left of the character's online move (pushTime); Char_ReceiveUpdate reads it.
-   Name: worked out from what it does.
+/* Answers how many frames are left of the character's online slide (pushTime: another machine sent where its
+   character is, and the copy here slides there over that many frames, Actor_StartPushTo). Char_ReceiveUpdate reads
+   it when new news arrives.
+   Name: worked out from what it does. The name is made of code words (the field's place and size); it is listed for
+   a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1074,8 +1151,10 @@ s32 Char_GetHitterIndex(DrawObjFull *o) {
     return o->hitterIndex;
 }
 
-/* Clears status bit 0x80000 (STATUS_PAIRED: one of a pair); Char_TakePendingHit calls it, so a hit ends a pair.
-   Name: worked out from what it does.
+/* Clears status bit 0x80000 (STATUS_PAIRED: one of a pair, such as a character carried or helped by another);
+   Char_TakePendingHit calls it, so a hit ends a pair.
+   Name: worked out from what it does. The name is made of code words (the field's place and the bit); it is listed
+   for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1083,8 +1162,9 @@ void clear_actor_ba0_bit_80000(DrawObjFull *o) {
     o->status &= ~0x80000;
 }
 
-/* The computer character in use whose model number (npcModel) is `id`, or NULL. Online messages name computer
-   characters this way (Char_SendUpdate, Char_ReceiveUpdate, Char_GetLinked).
+/* Answers the first computer character in the room's list whose model number (npcModel) is `id`, or nothing (NULL,
+   an empty pointer). Unlike Npc_FindByModel it does not check that the character is active. Online messages name
+   computer characters this way (Char_SendUpdate, Char_ReceiveUpdate, Char_GetLinked).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1100,8 +1180,9 @@ DrawObjFull *Npc_FindInUseByModel(s32 id) {
     return p;
 }
 
-/* For a player character, clears its count at 0xD28 (unkD28); Char_TakePendingHit calls it when a hit lands. What the
-   count is for is not known yet.
+/* For a player character, sets its frame counter at 0xD28 (unkD28; -1 is stopped) back to 0; Char_TakePendingHit
+   calls it when a hit lands. What the counter times is not known yet.
+   The name is made of code words; it is listed for a rename.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1112,10 +1193,12 @@ void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o) {
     }
 }
 
-/* In motionKind 0x80, the mode at byte 0xBCD (aimHeight) turned into 1 to 3 (0 is 1, 1 is 2, 2 is 3); otherwise 0. The
-   Queen Leech's hit answer reads it (QueenLeech_AnswerHit).
-   Name: worked out from what it does. Code note (match): the switch cases are written in the reverse of the original's
-   compare order (2, 0, 1).
+/* While the character is firing or aiming (motion kind 0x80, as Char_StepFire and Char_StepAimAtTarget set it),
+   answers its mode (the byte at 0xBCD; what each mode is is not known yet)
+   counted from 1: mode 0 gives 1, 1 gives 2, 2 gives 3. Otherwise 0. The Queen Leech reads it when it is hit
+   (QueenLeech_AnswerHit).
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
+   Code note: match: (kept this way to rebuild the original exactly) the cases are listed in the order 1, 0, 2.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1160,8 +1243,10 @@ s32 Virus_PointsForLevel(DrawObjFull *o, u8 level) {
     return actor_gauge_threshold(o, pct);
 }
 
-/* Clears status bit 0x200000. No caller was found in our C.
-   Name: worked out from what it does.
+/* Clears status bit 0x200000 (what it marks is not known yet). Its callers are two File 1 functions not turned into C
+   yet (func_00546210, func_006C7B30), so when it runs is not shown here.
+   Name: worked out from what it does. The name says "command", which the code does not show; it is listed for a
+   rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1169,7 +1254,8 @@ void Char_ClearTransientCommand(DrawObjFull *o) {
     o->status &= ~0x200000;
 }
 
-/* Does nothing: the empty entry of the action tables (D_006DEC90 rows 0, 4, 6 to 12; jtbl_006DECD0 rows 8 to 13).
+/* Does nothing: the empty entry of File 1's two action tables (the list of each action's step, D_006DEC90, for actions
+   0, 4 and 6 to 12; and the list of what runs after the step, jtbl_006DECD0, for actions 8 to 13).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1177,7 +1263,8 @@ void Char_ClearTransientCommand(DrawObjFull *o) {
 void actor_dispatch_noop(void) {
 }
 
-/* Does nothing: action 1 steps 0xC to 0xE in File 1's step table.
+/* Does nothing: action 1, steps 0xC to 0xE in File 1's step table, three steps File 1 does not use (File 2's step
+   0xC stands).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1185,7 +1272,7 @@ void actor_dispatch_noop(void) {
 void actor_action_one_step0c_secondary_noop(void) {
 }
 
-/* Does nothing: action 1 step 0x19 in File 1's step table.
+/* Does nothing: action 1, step 0x19 in File 1's step table, a step File 1 does not use.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1193,7 +1280,7 @@ void actor_action_one_step0c_secondary_noop(void) {
 void actor_action_one_step19_secondary_noop(void) {
 }
 
-/* Does nothing: action 1 step 0x1F in File 1's step table.
+/* Does nothing: action 1, step 0x1F in File 1's step table, a step File 1 does not use.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1201,16 +1288,19 @@ void actor_action_one_step19_secondary_noop(void) {
 void actor_action_one_step1f_secondary_noop(void) {
 }
 
-/* Gets the character to a spot by a door or room part, then plays that door's animation (D_006E78F0 by doorAction). At
-   the animation's frame for the character's motion set, steps 0x28 and 0x29 start the door's model program (File 1's
-   steps 0x26 and 0x27 call Door_EmptySlotStartHook). Then it stands.
+/* Gets the character to a spot by a door or room part, then plays that door's animation (the door table D_006E78F0,
+   by doorAction: the door's own animation and the frame its model starts moving, per character). At that animation
+   frame, steps 0x28 and 0x29 start the door model's own animation (Actor_StartDoorModelProgram: the door swinging or
+   sliding open; File 1's steps 0x26 and 0x27 call Door_EmptySlotStartHook). Then it stands.
    Runs every frame while the character is in action 1, step 0x26 to 0x29, 0x69 or 0x6A (both games' step tables). You
    see the character work the door or room part. In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
-   Pieces (act[2]): 0 the spot (standPos, standHeading); 1 getting there (Char_StepToDoorSpot; motionKind 0x39 for
-   steps 0x69, 0x6A, 0x3A for 0x28, 0x29, else 0xA); 2 the door's animation (blend -10 after a side step, else 2
-   frames); 3 until the door's frame, then stands at the animation's end; 4 can be hit again, stands at the end.
+   Pieces (act[2]): 0 the spot (standPos, standHeading); 1 getting there (Char_StepToDoorSpot); others see motion kind
+   0x39 for steps 0x69, 0x6A and 0x3A for 0x28, 0x29 (both not named yet), else 0xA, busy at a door; 2 the door's
+   animation, blended in over 10 animation frames given as -10 after a side step (a negative blend, which the
+   animation code takes as its second way of blending), else over 2 frames; 3 until the door's frame, then stands at
+   the animation's end; 4 can be hit again, stands at the end.
 
    How the games differ: File 2 starts no door model for steps 0x26 and 0x27 (File 1: Door_EmptySlotStartHook).
 
@@ -1321,7 +1411,9 @@ void Char_StepDoorMotion(DrawObjFull *o) {
     }
 }
 
-/* Step 0x30: the character stays where it is, not drawn and not able to be hit (motionKind 0x18).
+/* Step 0x30: the character stays where it is, not drawn and not able to be hit (others see motion kind 0x18, not
+   named yet): it is away from the room for a while. Player_LeaveRoomTemporarily (player_7.c) tells the other machines
+   a character is in this step when a room script makes the player leave for a while.
    Runs every frame while the character is in action 1, step 0x30 (both games' step tables). In: o, the character. Out:
    nothing.
    Name: worked out from what it does.
@@ -1351,8 +1443,8 @@ void Char_HideAtAction1Step30(DrawObjFull *o) {
     }
 }
 
-/* Does nothing: action 1 step 0x32 in File 1's step table.
-   Name: worked out from what it does.
+/* Does nothing: action 1, step 0x32 in File 1's step table, a step File 1 does not use.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    How the games differ: File 2's step 0x32 is Char_StepStand.
 
@@ -1361,10 +1453,12 @@ void Char_HideAtAction1Step30(DrawObjFull *o) {
 void actor_action_one_step32_noop(void) {
 }
 
-/* Action 2, step 0x11: levels the gun (aim pitch 0), plays the animation D_0023AC60 (motionKind 0x80), then stands.
-   Runs every frame while the character is in action 2, step 0x11 (D_006DF100 in File 1, D_0071FFB0 in File 2). In: o,
-   the character. Out: nothing.
-   Name: worked out from what it does.
+/* Action 2, step 0x11 (action 2 is readying and using weapons and items): levels the gun (aim pitch 0), plays one
+   animation (kept in D_0023AC60; others see motion kind 0x80, the kind of firing and aiming), then stands. What the
+   animation shows is not known yet.
+   Runs every frame while the character is in action 2, step 0x11 (action 2's step lists: D_006DF100 in File 1,
+   D_0071FFB0 in File 2). In: o, the character. Out: nothing.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1433,7 +1527,9 @@ void Char_StepScriptedMotionAtStep23(DrawObjFull *o) {
     }
 }
 
-/* The scripted animation's speed: 1, or a half while unkB40 is set.
+/* The scripted animation's speed: 1, or a half while the character's byte unkB40 is set. A story scene sets that
+   byte (message_actors_f1.c, its cue of kind 1 with its first number not 0), so the character's animation plays at
+   half speed in that scene. Char_StepScriptedMotion asks it.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1442,7 +1538,9 @@ f32 Char_MotionSpeedFactor(DrawObjFull *o) {
     return o->unkB40 == 0 ? 1.0f : 0.5f;
 }
 
-/* The scripted animation's blend time factor: 1, or 2 while unkB40 is set.
+/* The scripted animation's blend time factor (how many times longer the change from one animation to the next
+   takes): 1, or 2 while the character's byte unkB40 is set (by a story scene's cue, as for Char_MotionSpeedFactor),
+   so the slowed animation also blends in twice as slowly.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1463,9 +1561,10 @@ void clear_room_queue_counts(void) {
 }
 
 #ifndef VERSION_F2
-/* A player whose health has run out goes down: status bits 8, 0x10 and 0x20 are cleared and 0x80 goes on, deathWait
-   (frames before it falls for good) is set to 3600 frames (2 minutes at 30 a second), and bleeding and poison end
-   (Char_Recover 5; Char_Recover 8 only tells the others). Offline it dies at once (action 4). Online its last
+/* A player whose health has run out goes down: the dying and dead status bits (8, 0x10 and 0x20) are cleared and the
+   "down" bit 0x80 goes on, deathWait (frames before it falls for good) is set to 3600 frames (2 minutes at 30 a
+   second), and bleeding and poison end (Char_Recover with its kind 5, the cure; Char_Recover with kind 8 only tells
+   the others). Offline it dies at once (action 4) and takes status bit 0x40000000 (not known yet). Online its last
    condition is set to danger (prevCondition 2), and by `kind` it starts action 3, step 0x11 (kind 0) or 0x10 (kind 1),
    both getting-up steps, or stands (kind 2); it tells the other machines and drops what it holds.
    Runs from Player_UpdateVirus when health runs out. In: actor, the character; kind. Out: nothing.

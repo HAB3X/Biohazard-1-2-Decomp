@@ -39,15 +39,18 @@ typedef struct {
     u8 unk2;
     u8 unk3;
     u8 item;
-    u8 who;             /* the player's id */
+    u8 who;             /* filled with the player's room number (o->room), not its id, in every kind */
     u8 req;             /* the request's number */
     s8 dir;             /* the heading's high byte (3, 5) */
 } ItemMsg;
 
 f32 Virus_ToPercent(u32 n);
 
-/* Action 1, step 0xBF (File 1's step table D_006DED10): the character plays one animation of a room interaction
-   (D_006D5958, motion kind 0x30) once, with nothing able to hit it, then the interaction ends and it stands.
+/* Action 1, step 0xBF (File 1's step table D_006DED10): the character plays one animation of a room interaction (the
+   animation kept in D_006D5958; others see motion kind 0x30, an interaction at a room spot) once, with nothing able
+   to hit it, then the interaction ends and it stands. It is the ending of the timed button press of step 0xBE when
+   the player pressed in time (Char_SlideIntoSpotThenEndAction sends it here); which room spots use it is not known
+   yet.
    When it runs: once a frame while the character is in step 0xBF.
    Pieces (act[2]): 0 starts the step and runs straight on into 1, which starts the animation; 2 plays it to its end;
    0xFF ends the player's interaction job (InteractionJob_FinishForPlayer) and goes back to normal standing (action 1,
@@ -116,7 +119,9 @@ void Player_InteractionMotionA(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 0xC1 (D_006DED10): the same as step 0xBF (Player_InteractionMotionA) with the animation D_006D5968.
+/* Action 1, step 0xC1 (D_006DED10): the same as step 0xBF (Player_InteractionMotionA) with another animation (kept in
+   D_006D5968): the ending of step 0xBE's timed press when the player did not press at all. Runs every frame while the
+   character is in the step.
    Name: worked out from what it does.
    How the games differ: File 2's step 0xC1 is func_0055C870.
 
@@ -180,13 +185,15 @@ void Player_InteractionMotionB(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 0xC5 (D_006DED10): a caught character struggles. It plays the struggling animation D_006D5998 and
-   stays in it, casts no shadow and is not stopped by walls. Its control check (Player_HeldUntilMashedOrHelped20) counts
-   the button presses and sends it back to piece 1 on each one that counts, so the animation starts again.
+/* Action 1, step 0xC5 (D_006DED10): a caught character struggles (the first catch: 20 presses to break free). It plays
+   the struggling animation (kept in D_006D5998) and stays in it, casts no shadow and is not stopped by walls. Its
+   control check (Player_HeldUntilMashedOrHelped20) counts the button presses and sends it back to piece 1 on each one
+   that counts, so the animation starts again.
    When it runs: once a frame while the character is in step 0xC5.
    Pieces: 0 starts the step and runs straight on into 1, which starts the animation (blended in over 20 animation
    frames); 2 plays it. An animation change ordered from outside starts the step again.
-   Name: worked out from what it does.
+   Name: worked out from what it does. The name is an old guess made of code words; it is listed for a rename (to
+   say "the first catch's struggle").
    How the games differ: File 2's step 0xC5 is func_0055D440.
 
    Games: File 1 only.
@@ -195,6 +202,7 @@ void hold_action30_descriptor7092c8(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
+    /* flags 0x40 and 0x1000000, set every frame of the catch steps (what each does is not known yet) */
     o->flags |= 0x40;
     o->flags |= 0x1000000;
     o->castsShadow = 0;
@@ -226,8 +234,11 @@ void hold_action30_descriptor7092c8(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F2
-/* File 2's action 1, step 0xC7: as play_ba0_ba4_flagged_action30 with the animation D_007179A0; at its end the
-   character goes on to step 0xC8 (the harder catch).
+/* File 2's action 1, step 0xC7: a character falls into a catch, like play_ba0_ba4_flagged_action30 (one animation,
+   kept in D_007179A0, with nothing able to hit it and no shadow); at its end the character goes on to step 0xC8, the
+   harder catch (60 presses to break free). Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 3 goes on to step
+   0xC8.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -235,6 +246,8 @@ void f2_func_0055D6D0(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
+    /* status bit 0x2000 (File 2's place for File 1's scripted-move bit 0x800000) and flags 0x40 and 0x1000000, set
+       every frame of the catch steps (what the flags do is not known yet) */
     o->status |= 0x2000;
     o->flags |= 0x40;
     o->flags |= 0x1000000;
@@ -280,9 +293,13 @@ void f2_func_0055D6D0(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* File 2's action 1, step 0x84: the character plays one animation (D_007179C0, motion kind 0x30) once, with nothing
-   able to hit it and no shadow, then the player's interaction job ends (func_00590380) and it stands (action 1, step 0,
-   the standing animation 0x2050). An animation change ordered from outside starts it again.
+/* File 2's action 1, step 0x84: the character plays one animation at a room spot (kept in D_007179C0; others see
+   motion kind 0x30, an interaction at a room spot) once, with nothing able to hit it and no shadow, then the player's
+   room-script interaction job ends (func_00590380) and it stands (action 1, step 0, the standing animation 0x2050).
+   Which room spots use it is not known yet. An animation change ordered from outside starts it again. Runs every
+   frame while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 0xFF ends the job and
+   stands.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -290,6 +307,7 @@ void func_0055DD90(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
+    /* status bit 0x2000 (File 2's scripted-move bit) and flag 0x40 (not known yet) */
     o->status |= 0x2000;
     o->flags |= 0x40;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -342,7 +360,8 @@ void func_0055DD90(DrawObjFull *o) {
 }
 #endif
 
-/* A character falls into a catch: it plays one animation (D_006D59A0 in File 1), with nothing able to hit it and no
+/* A character falls into a catch (a trap or hold it must break out of by pressing buttons fast; which ones in the game
+   is not known yet): it plays one animation (kept in D_006D59A0 in File 1), with nothing able to hit it and no
    shadow, then goes on to the struggling step.
    When it runs: once a frame while the character is in this step: action 1, step 0xC7 in File 1 (a hit during step 0xC5
    starts it: override_hit_reaction), step 0xC9 in File 2.
@@ -350,8 +369,10 @@ void func_0055DD90(DrawObjFull *o) {
    frames); 2 plays it to its end; 3 starts the next step: 0xC8 in File 1 (the harder catch, 60 presses in 20 seconds),
    0xC5 in File 2. An animation change ordered from outside starts the step again.
    Name: worked out from what it does.
-   How the games differ: the status bit set every frame is 0x800000 in File 1, 0x2000 in File 2. File 2's step 0xC7 is
-   f2_func_0055D6D0.
+   How the games differ: the status bit set every frame is 0x800000 in File 1, 0x2000 in File 2 (the scripted-move bit
+   File 1's monsters check). File 2's step 0xC7 is f2_func_0055D6D0.
+   The name is an old guess made of code words (two field offsets and an action number); it is listed for a rename
+   (to say "falls into the catch").
 
    Games: Both games.
    Versions: Japanese. */
@@ -360,6 +381,7 @@ void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
+    /* flags 0x40 and 0x1000000, set every frame of the catch steps (what each does is not known yet) */
     o->flags |= 0x40;
     o->flags |= 0x1000000;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -402,9 +424,12 @@ void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 0xC8 (D_006DED10): the harder catch. As step 0xC5 (hold_action30_descriptor7092c8) with the struggling
-   animation D_006D59A8; its control check is Player_HeldUntilMashedOrHelped60.
-   Name: worked out from what it does.
+/* Action 1, step 0xC8 (D_006DED10): the harder catch (60 presses to break free). As step 0xC5
+   (hold_action30_descriptor7092c8) with another struggling animation (kept in D_006D59A8); its control check is
+   Player_HeldUntilMashedOrHelped60. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it.
+   Name: worked out from what it does. The name is an old guess made of code words; it is listed for a rename (to say
+   "the harder catch's struggle").
    How the games differ: File 2's step 0xC8 is func_0055D830.
 
    Games: File 1 only.
@@ -413,6 +438,7 @@ void hold_action30_descriptor7092d8(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
+    /* flags 0x40 and 0x1000000, set every frame of the catch steps (what each does is not known yet) */
     o->flags |= 0x40;
     o->flags |= 0x1000000;
     o->castsShadow = 0;
@@ -443,9 +469,12 @@ void hold_action30_descriptor7092d8(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 0xC9 (D_006DED10): as play_ba0_ba4_flagged_action30 (falling into the catch) with the animation
-   D_006D59B0; at its end the character goes on to step 0xC5 (the first catch, 20 presses).
-   Name: worked out from what it does.
+/* Action 1, step 0xC9 (D_006DED10): as play_ba0_ba4_flagged_action30 (falling into the catch) with another animation
+   (kept in D_006D59B0); at its end the character goes on to step 0xC5 (the first catch, 20 presses). Runs every frame
+   while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 3 goes on to step
+   0xC5.
+   Name: worked out from what it does. The name is an old guess made of code words; it is listed for a rename.
    How the games differ: File 2's step 0xC9 is play_ba0_ba4_flagged_action30 itself.
 
    Games: File 1 only.
@@ -454,6 +483,8 @@ void play_ba0_ba4_flagged_action30_c5(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
+    /* status bit 0x800000 (the scripted-move bit File 1's monsters check) and flags 0x40 and 0x1000000 (what each
+       does is not known yet) */
     o->status |= 0x800000;
     o->flags |= 0x40;
     o->flags |= 0x1000000;
@@ -544,11 +575,12 @@ s32 Player_GetVirusLevel(s32 i) {
     return v >= 50; /* 1 from 50%, else 0 */
 }
 
-/* Answers whether a character is in one of the steps of action 1 the code treats as moving about freely (standing,
-   walking and turning in place among them: steps 0 to 0xE, 0x24, 0x31, 0x32, 0x4A to 0x55, 0x74 to 0x7C, 0x81 to 0x83,
-   0x98 to 0xA0, 0xCD, 0xD0 and 0xD1). Online, only these let another machine's copy of the character slide smoothly to
-   the place it was sent (player.c), and the update this machine sends marks them (status bit 0x8000000,
-   send_char_update.c).
+/* Answers whether a character is in one of the steps of action 1 the code treats as moving about freely: standing,
+   walking, running and turning (steps 0 to 0xE), the deep-water set (0x4A to 0x55), the sideways stance and its
+   sideways moves (0xCD, 0xD0, 0xD1), and a few more groups (0x24, 0x31, 0x32, 0x74 to 0x7C, 0x81 to 0x83, 0x98 to
+   0xA0) whose moves are not named yet. Online, only these let another machine's copy of the character slide smoothly
+   to the place it was sent (player.c), and the update this machine sends marks them (status bit 0x8000000, the
+   "moving freely" mark, send_char_update.c).
    Out: 1 in one of those steps, else 0.
    Name: worked out from what it does.
 
@@ -619,9 +651,12 @@ s32 Char_IsStandingStep(DrawObjFull *o) {
     return 0;
 }
 
-/* For a character this machine plays: when the virus gauge goes from from to to past 50%, 70% or 90%, it records event
-   0x21, 0x22 or 0x23 (only the first one passed). The game calls it whenever the gauge rises (player.c, player_11.c).
-   Name: worked out from what it does.
+/* For a character this machine plays: when the virus gauge rises from the amount `from` to the amount `to` past 50%,
+   70% or 90%, it records play-log event 0x21, 0x22 or 0x23 (the play log keeps notable moments of the game; only the
+   first point passed is recorded). It sends nothing to the other machines. The game calls it whenever the gauge rises
+   (player.c, player_11.c, Char_ChangeVirusGauge).
+   Name: worked out from what it does. The name says it sends messages, but it records log events; it is listed for a
+   rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -662,7 +697,8 @@ f32 Player_GetVirusPercent(void) {
     return 100.0f * ((f32)(u32)p->virus / (f32)gVirusMax[p->character]);
 }
 
-/* Answers a virus count n as a percentage of the full gauge of this machine's player's character.
+/* Answers a virus amount n as a percentage of the full gauge of this machine's player's character (each character's
+   gauge holds a different amount, gVirusMax). Virus_SendThresholdMessages uses it as the gauge rises.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -695,9 +731,10 @@ u8 Player_GetVirusBandLocal(void) {
     return r;
 }
 
-/* Action 1, steps 0x4D to 0x4F (D_006DED10): the character holds the animation 0x1011 (motion kind 0x22) and stands
-   still (step 0x4D) or turns one way (0x4E) or the other (0x4F) at its turn speed. What the animation shows is not
-   known yet.
+/* Action 1, steps 0x4D to 0x4F (D_006DED10), part of the set for floor kind 3 (deep water, as a good guess; see
+   player_action_one_steps.c): the character holds the animation 0x1011 (others see motion kind 0x22) and stands still
+   (step 0x4D) or turns one way (0x4E) or the other (0x4F) at its turn speed. What the animation shows is not known
+   yet.
    When it runs: once a frame while the character is in one of these steps.
    Pieces: 0 and 1 start the animation (blended in over 40 animation frames, unless it already plays) and run straight
    on into 2, which plays it. An animation change ordered from outside sends it to step 0x4A.
@@ -708,6 +745,7 @@ u8 Player_GetVirusBandLocal(void) {
    Versions: Japanese. */
 void Player_TurnLoopA(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
+    /* told to change its animation: back to the first step of the set, 0x4A */
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
         o->act[1] = 0x4A;
@@ -746,8 +784,9 @@ void Player_TurnLoopA(DrawObjFull *o) {
     }
 }
 
-/* Action 1, steps 0x50 to 0x52 (D_006DED10): as Player_TurnLoopA with the animation 0x1015 and motion kind 0x24 (0x50
-   stands still, 0x51 and 0x52 turn).
+/* Action 1, steps 0x50 to 0x52 (D_006DED10), the same deep-water set: as Player_TurnLoopA with another standing
+   animation, 0x1015 (others see motion kind 0x24): 0x50 stands still, 0x51 and 0x52 turn. What the animation shows,
+   and how it differs from 0x1011, is not known yet. Runs every frame while the character is in one of these steps.
    Name: worked out from what it does.
    How the games differ: File 2's copy is func_0064BF20.
 
@@ -795,8 +834,9 @@ void Player_TurnLoopB(DrawObjFull *o) {
 
 /* Sends the server a message about an item or a room object (item) and clears the last answer (serverAnswer). Online,
    only this machine's own player sends: kinds 1, 3 and 5 are requests that wait for an answer (each gets a new request
-   number); 2, 4 and 6 are notices. Kinds 3 and 5 also carry the player's heading. Offline there is no server, so kinds
-   1, 3 and 5 are granted at once (answer 1).
+   number, counted from 1); 2, 4 and 6 are notices. Kinds 3 and 5 also carry the player's heading. Every kind carries
+   the player's room in the field called `who`. Offline there is no server, so kinds 1, 3 and 5 are granted at once
+   (answer 1).
    When it runs: when a player asks to pick up an item (1), gives one up (2), leans on or pushes a room object (3, 4),
    and the like (5, 6: action_checks.c, player_room_start.c).
    Name: worked out from what it does.
@@ -879,8 +919,10 @@ void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item) {
     }
 }
 
-/* Stores the server's answer r (1 yes, 2 no) to request number req of player to (counted from 1). The message code
-   calls it when the answer comes in (aq09.c online, single.c offline).
+/* Stores the server's answer r (1 yes, 2 no) to request number req, for the player numbered `to` (1 is the first
+   player). It stores it only in session modes 1 and 2 (online). The message code calls it when the answer comes in
+   (aq09.c online; single.c, the offline stand-in, calls it too, but offline the request was already granted when it
+   was sent, by clear_answer_and_send_item_message).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -895,9 +937,11 @@ void Item_SetRequestReply(s32 to, s32 r, s32 req) {
     }
 }
 
-/* Answers who holds a claim slot (a lock that lets one player at a time use something, held for a time): 0 the owner
-   asked about (online: this machine's player, with its two counts equal), 1 nobody (its time is 0), 2 someone else.
-   InteractionJob_ClaimItemSlot uses it.
+/* Answers who holds a claim (a lock that lets one player at a time use something in a room script, held for a time):
+   0 the owner asked about, 1 nobody (its time is 0), 2 someone else. Online the owner is this machine's player, and
+   only when its claim is the latest: the claim's request count (claimCount, raised by each request) equals the count
+   it was taken at (claimStamp), so a newer request from someone else has not overtaken it. Runs while a room-script
+   job waits for a claim (InteractionJob_ClaimItemSlot).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -932,8 +976,10 @@ s32 Claim_WhoHolds(s32 slot, s32 owner) {
         Actor_SetTrackRestartMarks(a); \
     } while (0)
 
-/* Action 1, step 0xC2 in File 1 (D_006DED10; reaction 0x14 starts it): the character lines up with a saved goal spot
-   and heading, then plays out its animation.
+/* Action 1, step 0xC2 in File 1 (D_006DED10; reaction 0x14 starts it, Player_StartAction1StepC2AndTell): the character
+   lines up at a spot a room script saved for it (its place and facing) and plays one animation there (kept in
+   D_006D5970; others see motion kind 0x30, an interaction at a room spot), then stands again. Which room spots use it
+   is not known yet.
    When it runs: once a frame while the character is in step 0xC2.
    Pieces: 0 sets the goal from the saved place and runs straight on into 1, which starts the animation (D_006D5970) and
    moves the goal on by the animation's own travel over 20 animation frames; 2 eases the character to the goal over 10
@@ -980,6 +1026,7 @@ void Char_AlignAction30ToGoal(DrawObjFull *a) {
         *(s16 *)a->unkC4E = a->rot[1];
         a->timer3 = (gOptionsHalfRate[0] != 0) ? 0xA : 0x14; /* a third of a second */
         flCalcTransVelocity(0.0f, 20.0f, delta, ((FlBone **)((Slot1468 *)a->model)->blockTable)[1]);
+        /* turn that move by the goal's facing (D_00239D30 holds two pi, which turns the game's angle into radians) */
         flvecRotY(delta, D_00239D30 * (f32)(s32)*(u16 *)&a->moveHeading / 65536.0f);
         ((Vec3 *)a->moveStart)->x += ((Vec3 *)delta)->x;
         ((Vec3 *)a->moveStart)->y += ((Vec3 *)delta)->y;

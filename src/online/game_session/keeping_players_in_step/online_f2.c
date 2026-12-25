@@ -21,12 +21,12 @@ s32 random_number(s32 n);
 /* Licker_CheckSavedPose: online, decides whether a Licker (the wall-crawling enemy) on this console should glide to
    where another console says it is.
 
-   Each enemy is run by one console; the others get its position sent and must move their copy there without a
-   visible jump. The enemy code runs it as test 0 of its enemy tests (enemy_handlers_f2.c).
-   In: o, the Licker. Out: 1 when it should glide: a position has arrived for it while it does one of the movements
-   0 to 10 of action 1, two marks are clear (bytes 0xBBB and 0xCE3, not read yet; the same marks as File 1's), and
-   it is more than 10 and less than 500 units from that position. Otherwise 0. The field names are File 1's
-   (online.c), where the same fields have names.
+   Each enemy is run by one console; the others get its position sent and must move their copy there without a visible
+   jump. The enemy code runs it as test 0 of its enemy tests (enemy_handlers_f2.c). In: o, the Licker. Out: 1 when it
+   should glide: a position has arrived for it while it does one of the movements 0 to 10 of action 1, two marks are
+   clear (the Licker's bytes at 0xBBB and 0xCE3, not named yet; the same marks as File 1's), and it is more than 10 and
+   less than 500 game units from that position. Otherwise 0. In File 2 the fields still have only their places as names
+   (unkCDA, unkCC8 and so on); the comments give File 1's names for the same fields (online.c).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -60,7 +60,7 @@ s32 Licker_CheckSavedPose(ActorF2 *o) {
                     if (d <= 10.0f || d >= 500.0f) {
                         return 0;
                     }
-                    /* Over 200 units away: mark the glide as a far one (farBand), which goes faster. */
+                    /* Over 200 units away: mark the glide as a far one (farBand); the glide's own code reads it. */
                     if (d <= 200.0f) {
                         o->unkCE2 = 0;
                     } else {
@@ -88,17 +88,19 @@ void Reaction2B_EnterStepB9(Thing *t) {
     t->act[1] = 0xB9;
     t->act[2] = 0;
     t->act[3] = 0;
-    /* Remember where it started, and pick one of the movement's forms at random. */
+    /* Remember where it started, and give the movement a random number as its fourth action number
+       (random_number(1): the second generator's next number, 1 to 65,362); how the movement uses it is not known
+       yet. */
     Char_SaveStart((DrawObjFull *)t);
     t->act[3] = (u16)random_number(1);
     Char_SendUpdate((DrawObjFull *)t, 1);
 }
 
-/* Scr_EndIfF2: a level script's "end if" command (command number 229, 0xE5). Scripts can test a condition and skip
-   the lines up to the matching "end if"; tests can sit inside tests, and each running script has a counter of how
-   deep it is (gScriptIfDepth, one per script: D_00491291 holds the number of the script running now). This lowers
-   that script's counter by one. Out: always 0. File 1's command raises the counter instead, which its skipping
-   code puts up with.
+/* Scr_EndIfF2: a level script's "end if" command (command number 229, 0xE5). Scripts can test a condition and skip the
+   lines up to the matching "end if"; tests can sit inside tests, and each running script has a counter of how deep it
+   is (gScriptIfDepth, one per script: D_00491291 holds the number of the script running now). This lowers that script's
+   counter by one. Out: always 0. File 1's command raises the counter instead; File 1's skipping code still works with
+   that.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -8,7 +8,9 @@
 
 int sceNetGlueAbort(int sock);
 
-/* Breaks off whatever a web connection is sending or receiving right now. In: `conn`, the connection. Out: 0.
+/* Breaks off whatever a web connection is sending or receiving right now. sceHTTPAbort calls it when the player backs
+   out while a page is loading. In: `conn`, the connection. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0A570.c func_00C0A570

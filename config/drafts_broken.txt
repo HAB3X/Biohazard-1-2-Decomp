@@ -1,5 +1,5 @@
 # Drafts (code under #ifdef NON_MATCHING) that did not compile when tools/drafts.py came (2026-12-22): renames and
 # declaration moves had not reached them. tools/drafts.py lets these through and refuses any other broken draft.
 # The list only shrinks: mend a draft, then run `python3 -I tools/drafts.py --known`. One line: file, draft, game.
-src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f1  # 256: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);
-src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f2  # 256: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);
+src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f1  # 290: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);
+src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f2  # 290: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);

@@ -4,7 +4,8 @@
 
    File 2 keeps in each object's record what File 1 reads from the object's kind: byte 0x24 the most players who may
    stand on it, 0x25 how much pushing it needs (Mark counts as two players), 0x26 the most players who may push it.
-   Bytes 0x19 and 0x27 have one bit for each player standing on it and pushing it.
+   Bytes 0x19 and 0x27 have one on/off mark for each player standing on it and pushing it (mark 1 << n for player
+   n).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -94,8 +95,10 @@ typedef struct RoomGridF2 {
 void bind_model_slot_to_pose(u8 k, void *m);
 void func_00688950(RoomGridF2 *r); /* moves an object's model to where it stands (File 1's Grid_UpdatePos) */
 
-/* Empties every room object record (16) and the room's grid, and clears the five bytes that go with them (objects on,
-   placed, and three counts). Runs before a scenario's placements load.
+/* Empties every room object record (16) and the room's grid, and clears the five values that go with them: the count
+   of records in use (D_0024B1AC), "objects active" and "objects placed", and two more (D_0024B1A0, not worked out yet;
+   D_0024B19C, set to 1 once the room's objects are set up, func_00688AE0).
+   When the game runs it: before a scenario's placements load (Grid_LoadPlacementsF2).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -110,9 +113,13 @@ void RoomObjects_Reset(void) {
 }
 
 /* Loads the scenario's room objects from its placement file and fills in one record for each, until the 16 records
-   are used up. Runs when a scenario starts.
+   are used up.
+   What the player sees: nothing at once; the scenario's boxes and cabinets come from this file.
+   When the game runs it: when a scenario's resources load (Scenario_LoadAllResources).
    The file starts with the number 3 (its format), then n, then n placements of 20 bytes. It is read from a folder of
-   loose files (data/rom/scene/obj_set) or, when the game reads archives, as r%03d.sto from the scenario's archive.
+   loose files (the names D_00753B38 and D_00753B50 give: data/rom/scene/obj_set) or, when the game reads archives, as
+   r%03d.sto (D_00753B68) from the scenario's archive.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Grid_LoadPlacementsF2(void) {
@@ -140,8 +147,8 @@ void Grid_LoadPlacementsF2(void) {
     }
     n = buf[1];
     spot = (StoSpotF2 *)(buf + 2);
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: i is cleared between the
-       two tests. */
+    /* match: (kept this way to rebuild the original exactly) i is cleared between the two tests, as the original
+       does. */
     if (buf[0] != 3 || (i = 0, n == 0)) { /* not format 3, or no objects */
         return;
     }
@@ -173,9 +180,12 @@ void Grid_LoadPlacementsF2(void) {
     }
 }
 
-/* Makes room object r's model in the room, turned the way it faces, and puts it where it stands. Out: the model, or
-   NULL when the object has its own size (flag 4: no model) or none could be made.
-   Grid_EnableById calls it when a room script puts an object back.
+/* Makes room object r's model in the room, turned the way it faces, and puts it where it stands (func_00688950, File
+   2's Grid_UpdatePos). Out: the model, or none (NULL) when the object has its own size (flag 4: no model) or none
+   could be made.
+   What the player sees: the box or cabinet appears where it stands.
+   When the game runs it: as the room's objects are set up (func_00688AE0) and when a room script puts an object back
+   (Grid_EnableById).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -197,8 +207,8 @@ ItemObj *Grid_MakeActor(RoomGridF2 *r) {
     /* a model of its own: mark its model slot used and give the slot the object's pose */
     if ((o->flags & 8) && o->model != 0xFF) {
         o->modelLoaded = 0;
-        k = resolve_resource_byte_id_table32(o->model);
-        D_475080[k] = 1;
+        k = resolve_resource_byte_id_table32(o->model); /* the model's slot (a raw label: a lookup in a table of 32) */
+        D_475080[k] = 1; /* D_475080: one mark for each model slot, set while a room object uses it */
         if (k != 0xFF) {
             bind_model_slot_to_pose(k, o->mat);
         }
@@ -208,8 +218,11 @@ ItemObj *Grid_MakeActor(RoomGridF2 *r) {
     return o;
 }
 
-/* Is there enough pushing on room object rec when player slot joins in? The players pushing it (bits of byte 0x27,
-   plus slot) are added up, Mark counting as two; out: 1 when that reaches the object's need (byte 0x25), else 0.
+/* Is there enough pushing on room object rec when player slot joins in? The players pushing it (the marks of byte
+   0x27, plus slot) are added up, Mark counting as two; out: 1 when that reaches the object's need (byte 0x25), else
+   0.
+   What the player sees: a heavy box moves only with enough hands on it; Mark counts double.
+   When the game runs it: as a push is checked (Grid_GetPushStatus).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -230,8 +243,10 @@ s32 Grid_EnoughPushersWeighted(RoomObjRec *rec, s32 slot) {
     return total >= rec->unk25;
 }
 
-/* Is there room for player slot to help push room object rec? Out: 1 when the players pushing it (bits of byte 0x27,
-   plus slot) are no more than byte 0x26 allows, else 0.
+/* Is there room for player slot to help push room object rec? Out: 1 when the players pushing it (the marks of byte
+   0x27, plus slot) are no more than byte 0x26 allows, else 0.
+   What the player sees: a small box cannot take more pushers than it has room for.
+   When the game runs it: as a push is checked (Grid_GetPushStatus).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -252,8 +267,9 @@ s32 Grid_PusherCountWithinMax(RoomObjRec *rec, s32 slot) {
     return rec->unk26 >= count;
 }
 
-/* How many players stand on room object rec, counting player slot too (bits of byte 0x19). Grid_CanStartPush compares
-   it with byte 0x24.
+/* How many players stand on room object rec, counting player slot too (the marks of byte 0x19). Grid_CanStartPush,
+   Grid_CanStepOn and Grid_GetHalfValue compare it with byte 0x24 (the most who may stand on it).
+   When the game runs it: as a player starts a push or climbs onto the object.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

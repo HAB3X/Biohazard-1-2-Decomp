@@ -24,8 +24,9 @@ typedef struct {
 
 int __cnet_SendReq_DlData(u8 file, int off, int n); /* the definition takes int */
 
-/* Asks the server for n bytes of file `file`, from byte off on (request 0x6882); done is run with the answer. Answers
-   the request's background slot, or -1 when no slot is free. The download job runs it for each part.
+/* Asks the server for n bytes of one file (by its number in the server's list), starting off bytes into it (command
+   0x6882); done hears the answer. Gives back the number of the waiting request, or -1 when all 128 are in use and
+   nothing was sent. Runs each frame the download job asks for the next part (Download_RunJob).
    Name: worked out from what it does, in the form of Capcom's names for its other requests.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -41,10 +42,13 @@ int cnLBS_Read_DlData(u8 file, int off, int n, void (*done)()) {
 }
 
 /* The server's answer to request 0x6882 (a part of a file): reads which file, where in it and how long the part is,
-   copies the part to its place in the file's memory and adds its length to the bytes got. Runs when the answer arrives.
+   copies the part to its place in the file's memory and adds its length to the bytes got. It also keeps the file's
+   number, the part's place and its length (D_00687898, D_0068789C, D_006878A0; nothing we have found reads them).
+   Runs when the answer arrives (the lobby's table of message readers calls it).
    Name: worked out from what it does, in the form of Capcom's names for its other requests.
 
-   match: the table is reached from CnetSys_w; by its own address the code is three instructions shorter.
+   Code note: the file table is reached through CnetSys_w; by its own address the code is three instructions shorter
+   than the original.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -86,7 +90,9 @@ void __cnet_CallBack_Result_DlFileList(CNET_RES res) {
     CnetSys_w.burst[11].res = 2;
 }
 
-/* Runs when the answer to one part arrives: counts the part, or sets the count to 100 when it failed.
+/* Hears the answer to one part of a download: counts the part for the download job, or sets the count to 100 when it
+   failed (a mark well past any file's count of parts; the job itself waits on the bytes received, not on this count).
+   Runs when that answer arrives.
    Name: worked out from what it does, in the form of Capcom's names for its other requests.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -98,15 +104,14 @@ void __cnet_CallBack_Result_DlData(NetResult res) {
     }
 }
 
-/* The download job (burst job 11), one step a frame while it runs: asks for the list of files, then each file 0x200
-   bytes (512) at a time, one request a frame while a request slot is free, and waits until all of a file has arrived
-   before it starts the next. When all are in it answers 0 to the code that started it, or -1 when the list could not be
-   had.
-
-   Step map (job->x21): 0 ask for the list; 1 wait for it (no files: 4; failed: 5); 2 ask for the next part; 3 wait
-   until the file is complete, then the next file (2) or done (4); 4 answer 0; 5 answer -1.
+/* The download job (burst job 11), one step each frame (30 a second) while it runs: asks for the list of files, then
+   each file 0x200 bytes (512) at a time, one request a frame while a waiting-request place is free, and waits until all
+   of a file has arrived before it starts the next. When all are in it tells the code that started it 0, or -1 when the
+   list could not be had. Runs after async_request_begin starts it, once the login finishes. The job keeps the file it
+   is on (a08) and the place in it where the next part starts, in bytes (a0C); its step is x21.
+   Step map: 0 ask for the list; 1 wait for it (no files: 4; failed: 5); 2 ask for the next part; 3 wait until the file
+   is complete, then the next file (2) or done (4); 4 answer 0; 5 answer -1.
    Name: worked out from what it does.
-
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Download_RunJob(int slot) {

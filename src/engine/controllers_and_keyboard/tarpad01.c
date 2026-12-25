@@ -40,7 +40,8 @@ void flPADConfigSetACRtoXX(s32 i, s16 a, s16 b, s16 c) {
 
 /* ps2PADWorkClear: wipes the record of each controller: its state, what was read this frame and last frame, and the
    "nothing pressed" pattern (a copy of how a controller reads with no button down, which a controller that is not
-   connected or not ready is given, so the game sees no presses from it) (PAD: controller).
+   connected or not ready is given, so the game sees no presses from it) (PAD: controller). Runs when the controllers
+   start (tarPADInit) and stop (tarPADDestroy).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

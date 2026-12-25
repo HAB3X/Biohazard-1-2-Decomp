@@ -25,10 +25,12 @@
 
    What the player sees: the enemy heads for an item on the ground.
    In: a, the enemy. Out: 1 when an item was found and the enemy sent after it; 0 when not. Only variant 0 looks, and
-   not when its handler set (unk4) is 1. The step of action 1 depends on how far the item is: over 200 units, step 7
-   (Enemy18_StepJumpToNearItem, not named yet); over 50, step 8 (Enemy18_StepGoToItem, not named yet); nearer, step 9
-   (Enemy_EatNearestItem: it eats the item).
+   not when the enemy's set of step functions (picked by a value of its own, unk4) is set 1. The step of action 1
+   depends on how far the item is: over 200 game units, step 7; over 50, step 8 (both are code not turned into C yet,
+   by their distances a far and a near approach); nearer, step 9 (Enemy_EatNearestItem: it eats the item).
+   Enemy_Update (player_36_f2.c) calls it as the enemy looks about.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s8 Enemy_GoToNearestItem(ActorF2 *a) {
@@ -55,13 +57,16 @@ s8 Enemy_GoToNearestItem(ActorF2 *a) {
     return 0;
 }
 
-/* Runs action 5, the enemy hidden and waiting to come back, for one frame. Its steps (D_007201D0) are: 0 waits hidden
-   until it may come back (Enemy_HiddenWaitForRespawn), 1 comes back to life (Enemy_Revive), 2 shows itself again
-   (Enemy_Reappear), 3 a hidden step (Enemy_StepHidden), 4 Enemy18_StepComeBackIn (not named yet).
+/* Runs action 5, the enemy hidden and waiting to come back, for one frame. Its steps (a table in the game's data,
+   D_007201D0) are: 0 waits hidden until it may come back (Enemy_HiddenWaitForRespawn), 1 comes back to life
+   (Enemy_Revive), 2 shows itself again (Enemy_Reappear), 3 a hidden step (Enemy_StepHidden), 4 not turned into C yet
+   (Enemy18_StepComeBackIn). The name (ours) says only that it runs an action; it runs only action 5, for the enemies
+   whose table of actions (game_ptr_tables_f2.c) lists it there.
 
    When the game runs it: once a frame while the enemy is in action 5.
    In: a, the enemy. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_RunAction(ActorF2 *a) {
@@ -95,17 +100,20 @@ void Enemy_RunAction(ActorF2 *a) {
 
    In: a, the enemy; p, its target (a player or a partner). Out: nothing; act[0] (the action) and act[1] (its step)
    are set:
-        the target is within reach (chaseRange) and in front: action 2, attack
-        the target is more than a quarter turn to either side: action 1, step 4 (Enemy18_StepJumpToSide, not named yet)
-        the target is nearer than chaseRange: action 1, step 3 (func_00654FD0: it stands in place until its timer
+        the target is within reach (chaseRange) and the enemy notices it: action 2, attack
+        the target is more than a quarter turn to either side: action 1, step 4 (code not turned into C yet; by this
+        choice, a turn)
+        the target is nearer than chaseRange: action 1, step 3 (code not in C yet: it stands in place until its timer
         runs out)
         otherwise: action 1, step 6 (Enemy_ChaseGoal: it chases) one time in three, step 4 the rest
+   No C code calls it by name: a table of enemy functions (game_ptr_tables_f2.c) holds it.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_PickActionByTarget(ActorF2 *a, void *p) {
-    /* Npc_MayInteractWith: whether the enemy notices its target within chaseRange; it passes 0x8000 and 0x11 on to
-       Enemy_Notices (what they pick is not known yet) */
+    /* Npc_MayInteractWith: whether the enemy notices its target within chaseRange. The two numbers it passes on to
+       Enemy_Notices, 0x8000 and 0x11, pick how it looks; what each picks is not known yet. */
     if (Npc_MayInteractWith(a, p, 0x8000, 0x11, a->chaseRange) != 0) {
         a->act[0] = 2;
         a->act[1] = 0;
@@ -130,11 +138,12 @@ void Enemy_PickActionByTarget(ActorF2 *a, void *p) {
 
    What the player sees: an enemy that was lying hidden comes to life.
    In: a, the enemy doing the waking; only variant 2 does anything. Out: nothing. It takes the first enemy of type 18
-   (0x12, not identified yet) in use that is variant 1 (def), waits hidden (hidden step 4, kept in unkC48) and whose
-   room timer is off. A hidden step is how far a hidden enemy has got towards coming back; the room's record of the
-   enemy (gEnemySets) keeps it too. That enemy's hidden step becomes 5, the other players are told (message 0x32: an
-   enemy's hidden step changed), and it goes to action 5 (hidden), step 4.
+   (0x12; which enemy that is is not known yet) in use that is variant 1, waits hidden (its hidden step, a value of its
+   record, is 4) and whose room timer is off. A hidden step is how far a hidden enemy has got towards coming back; the
+   room's record of the enemy (gEnemySets) keeps it too. That enemy's hidden step becomes 5, the other players are told
+   (message 0x32: an enemy's hidden step changed), and it goes to action 5 (hidden), step 4.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_WakeHiddenEnemy(ActorF2 *a) {

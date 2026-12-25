@@ -1,6 +1,10 @@
 /* BOTH GAMES | game > not sorted yet > contact_sweep_tracked_point.c */
 /* How an attack's hit points and hit lines are tested each frame: each moves from where it was last frame to where
    it is now, against the characters and the room; the first hit is kept.
+   Words: the "room grid" is the room's walls, doors and other solid parts kept in a grid of squares for quick tests;
+   the room's "triangles" are its floor and wall surfaces, made of flat three-cornered pieces. A "normal" is the
+   direction pointing straight out of a surface. Actor type 9 is a thrown or flying thing (ACTOR_TYPE_ITEM: shots and
+   thrown items).
    Games: Both games.
    Versions: Japanese. */
 
@@ -33,12 +37,15 @@
 #include "contact_sweep_tracked_point_f2_names.h"
 #endif
 
-/* Gives back v unchanged. It is there only for the build: see Contact_SweepTrackedPoint's note.
+/* Gives back v unchanged. It exists only so the compiler reads and adds the numbers in the original's order, to
+   rebuild the original exactly: see Contact_SweepTrackedPoint's note.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) { return v; }
 
-/* Gives back v unchanged. It is there only for the build: see Contact_SweepTrackedPoint's note.
+/* Gives back v unchanged, for the same reason as Identity_S32 above (see Contact_SweepTrackedPoint's note).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) { return v; }
@@ -53,15 +60,18 @@ extern u8 gDoorOpen[];
 /* Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame
    to where it is now, and tests that path: first against the characters (Hit_SweepBall), then, when the attack hits
    the room, against the room grid twice (doors and walls, then other room parts) and against the room's triangles.
-   The first hit is kept (rec->hit 1 for the grid, 2 for a triangle), *hit is set, and a hit effect starts unless the
-   attack's record turns it off. Answers 1 for a door that is not open, 2 for another room part (out gets the part's
-   number), else 0. An enemy in action 3 tests nothing. Attacks_UpdateInProgress calls it every frame for each hit
-   point of an attack in progress.
+   The first hit is kept in the record (its hit mark: 1 for the grid, 2 for a triangle), the caller's "hit" mark is
+   set, and a hit effect starts unless the attack's record turns it off. Answers 1 for a door that is not open, 2 for
+   another room part (the caller's out number gets the part's number), else 0. When the moving thing is itself a
+   thrown or flying thing (actor type 9), a grid hit also writes the hit place and the surface's normal into it, and
+   a triangle hit on a water floor (kind 0x81) marks it as in water. An enemy in action 3 tests nothing.
+   Attacks_UpdateInProgress calls it every frame for each hit point of an attack in progress; the player sees a blow
+   stop at a wall or a door, or land on someone.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2's copy is in effects_npc_walk_and_room_cells_f2.c.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 around the
-   first addend and Identity_S32 around the bone offset are identity inlines (load order, address sum order); found
-   is tested with `& 0xFF`; the vector copies are struct assignments through casts.
+   Code note: kept this way to rebuild the original exactly: Identity_F32 and Identity_S32 (above) wrap two values so
+   the compiler reads and adds them in the original's order; the "found" mark is tested as one byte; the groups of
+   three numbers are copied whole.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
@@ -169,9 +179,10 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
 }
 
 /* Tests one hit line of an attack (a line of len game units from a point on the actor's body or a bone) against the
-   room grid, the room's triangles and then the characters, with the line's margin added for the characters. It
-   answers 1 or 2 as Contact_SweepTrackedPoint does, and counts the hit. Attacks_UpdateInProgress calls it every
-   frame for each hit line of an attack in progress.
+   room grid, the room's triangles and then the characters; for the characters the line counts as a thick bar, its
+   margin (in game units) added all round. It answers 1 or 2 as Contact_SweepTrackedPoint does, and counts the hit.
+   Attacks_UpdateInProgress calls it every frame for each hit line of an attack in progress; the player sees a swing
+   stop at a wall or catch someone near the line.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

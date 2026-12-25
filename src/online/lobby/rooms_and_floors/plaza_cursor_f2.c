@@ -1,7 +1,8 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_cursor_f2.c */
-/* NETWK.BIN (the online program), File 2: the plaza list's highlight bar and its two cursor lines (a plaza is one of
-   the lobby's areas). Each is a widget (one moving picture on the screen) whose task runs every frame and follows the
-   row the player has chosen (gLobbySelection.m.unk7). Frames are at 30 a second.
+/* NETWK.BIN (the online program), File 2: the plaza list's highlight bar and its two cursor lines (a plaza is the lobby
+   server's top level; File 2's screens call plazas "areas"). Each is a widget (one moving picture on the screen) whose
+   task runs every frame and follows the row the player has chosen (gLobbySelection.m.unk7). Frames are at 30 a second.
+   Colours are written 0xAABBGGRR: how solid first (0x80 is fully solid), then blue, green and red.
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -22,7 +23,7 @@ typedef struct {
    frames (about a quarter of a second) and flashes once: it brightens over 8 frames, stays bright for 15, then dims
    over 8 back to its usual faint white. Runs every frame while the plaza list is on screen.
 
-   Step map (w->step): 0 set up (picture 0x130, faint white: alpha 0x4C, where 0x80 is fully solid), runs on into 1; 1
+   Step map (w->step): 0 set up (picture 0x130, faint white: 0x4C solid, about 60% of fully solid), runs on into 1; 1
    wait for a move; 2 brighten; 3 stay bright; 4 dim, then back to 1. A move during 2, 3 or 4 starts again from 1.
    Name: worked out from what it does.
 
@@ -34,7 +35,8 @@ void PlazaList_DrawBar(NetWidget *w) {
 
     switch (w->step) {
     case 0:
-        /* Step 0: picture 0x130, faint white, on the chosen row; runs on into step 1. */
+        /* Step 0: picture 0x130, faint white, on the chosen row; runs on into step 1. Flag 0x80 makes the drawing
+           use the colour's see-through part (without it the bar is drawn fully solid). */
         w->pic = 0x130;
         w->flags |= 0x80;
         w->colour = 0x4CFFFFFF;
@@ -44,7 +46,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         /* Step 1: the row changed: slide an eighth of the way each frame for 8 frames, and brighten next. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             f->step = (w->y - (f32)rows.y[gLobbySelection.m.unk7]) / 8.0f;
-            /* match: the row reread through .b where mwcc would reuse a read */
+            /* Code note: reading the row again through .b keeps the code the same as the original's. */
             w->unk38 = gLobbySelection.b[7];
             w->step++;
             w->unk9 = 8;
@@ -53,7 +55,8 @@ void PlazaList_DrawBar(NetWidget *w) {
         }
         break;
     case 2:
-        /* Step 2: brighten by 0x16 alpha each frame for 8 frames; then full white, held for 15 frames. */
+        /* Step 2: grow more solid by 0x16 each frame (about a sixth of fully solid) for 8 frames; then full white,
+           held for 15 frames (half a second). */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->colour = 0x4CFFFFFF;
@@ -86,7 +89,7 @@ void PlazaList_DrawBar(NetWidget *w) {
         }
         break;
     case 4:
-        /* Step 4: dim by 0x16 each frame (fadeSpeed is now -0x16) for 8 frames, then back to step 1. */
+        /* Step 4: grow fainter by 0x16 each frame (fadeSpeed is now -0x16) for 8 frames, then back to step 1. */
         if ((u8)w->unk38 != gLobbySelection.m.unk7) {
             w->unk38 = gLobbySelection.m.unk7;
             w->colour = 0x4CFFFFFF;
@@ -126,7 +129,8 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
 
     switch (w->step) {
     case 0:
-        /* Step 0: picture 0x138 or 0x139, colour 0x80FF0000, on the chosen row; runs on into step 1. */
+        /* Step 0: picture 0x138 (the line across) or 0x139 (the line down), solid blue (0x80FF0000), on the chosen
+           row; runs on into step 1. */
         w->pic = w->index + 0x138;
         w->step++;
         if (w->index == 0) {
@@ -137,7 +141,7 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
             w->y = 0;
         }
         w->colour = 0x80FF0000;
-        /* match: the row reread through .b, so it is loaded again */
+        /* Code note: the row is read again through .b, as the original does. */
         w->unk38 = gLobbySelection.b[7];
     case 1:
         /* Step 1: the row changed: note where the line starts and the step it moves each frame. */
@@ -167,10 +171,9 @@ void PlazaList_DrawCursorLine(NetWidget *w) {
                 w->x = rows.pos[gLobbySelection.m.unk7][0];
             }
             w->step = 1;
-            /* match: the row reread through .b, so it is loaded again */
+            /* Code note: the row is read again through .b, and step 2 jumps back to step 1's test (goto check)
+               rather than repeating it, as the original does. */
             w->unk38 = gLobbySelection.b[7];
-            /* match: state 2 runs state 1's test again through the goto; a copy of the test differs by one
-               instruction */
             goto check;
         } else if (w->unk8 != 0) {
             /* Widget 0 waits its 5 frames first. */

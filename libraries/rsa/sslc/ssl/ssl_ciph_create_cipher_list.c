@@ -229,6 +229,8 @@ void ll_append_tail();
 /* Builds a connection's list of cipher choices from a rule text such as "ALL:!EXPORT": starts from every choice the
    library can use, then applies each rule in turn (add, remove, move to the end, delete for good). It also makes the
    copy sorted by identity. Out: the list, or nothing with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_CTX_new.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c ssl_create_cipher_list
@@ -269,7 +271,7 @@ char *str;
         i = strlen(str) + 2 + strlen(SSL_DEFAULT_CIPHER_LIST);
         if ((tmp_str = Malloc(i)) == NULL) {
 #line 295 /* the line number is part of the binary */
-            SSLerr(166, ERR_R_MALLOC_FAILURE);
+            SSLerr(166, ERR_R_MALLOC_FAILURE); /* error note: ssl_create_cipher_list, "out of memory" */
             goto err;
         }
         strcpy(tmp_str, SSL_DEFAULT_CIPHER_LIST);

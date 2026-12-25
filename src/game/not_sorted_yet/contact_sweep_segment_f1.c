@@ -34,9 +34,11 @@
 s32 Grid_FirstTriangleHit(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, u8 *kind);
 s32 Grid_ShortenSegment(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
-/* Sweeps a segment tied to an owner against the room and the characters, ends it at the first hit and records the
-   contact. The segment is len game units long, from a point on the owner or on one of its bones. It answers 1 for a
-   door that is not open, 2 for another room part, else 0, as Contact_SweepTrackedPoint does.
+/* Tests one hit line of an attack (the line a swing or blow reaches along) against the room and the characters, ends it
+   at the first thing it hits and records that hit. The line is len game units long, from a point on the owner or on
+   one of its bones (a moving part of its model). It answers 1 for a door that is not open, 2 for another room part,
+   else 0, as Contact_SweepTrackedPoint does. When a test switch (number 0x3D, read by disabled_feature_query_zero,
+   which always answers 0 in the released game) is on, it would also draw the line in red on the screen.
    Attacks_UpdateInProgress calls it every frame for each hit line of an attack in progress.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.

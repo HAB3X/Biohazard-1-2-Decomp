@@ -46,13 +46,14 @@ SlidingAction gSlidingModelActions[4] = {
    When the game runs it: once a frame while the sliding model is in the room.
    In: t, the sliding model. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void SlidingModel_Run(Thing *t) {
     /* movement flags for this frame: walls do not stop it (1), it keeps its floor (2), and 0x10 (not known yet) */
     t->moveFlags = 0x13;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
-    t->noHitTimer = 0xFF; /* nothing can hit it */
+    t->noHitTimer = 0xFF; /* nothing can hit it: 0xFF is "never", the value written NO_HIT_FOREVER elsewhere */
     gSlidingModelActions[t->act[0]](t); /* run the current action */
 }
 
@@ -65,6 +66,7 @@ void SlidingModel_Run(Thing *t) {
         piece stands and tie the piece to this object, so that the piece moves when it moves. Then find the room
         object with id 0x1A, which moves with it too (kept as "link"); what that object is is not known yet
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void SlidingModel_Init(SlidingModel *s) {
@@ -83,9 +85,9 @@ void SlidingModel_Init(SlidingModel *s) {
         s->shadowDef = NULL; /* no shadow */
         s->hitShape = gSlidingModelShape;
         s->enemyFlags |= 2; /* not known yet */
-        /* Room for the piece's place and turn inside its own work bytes. The address must be a multiple of 16 for the
-           matrix maths, so it is moved on to the next multiple of 16; it always moves
-           on, by 1 to 16 bytes. */
+        /* Room for the piece's place and turn inside its own work bytes. The address must be a multiple of 16 bytes,
+           because the code that turns and moves the piece (the game's matrix maths) reads its numbers 16 bytes at a
+           time from such addresses; so it is moved on to the next multiple of 16 (always by 1 to 16 bytes). */
         addr = (s32)s->work;
         addr = (addr + 16) & ~15;
         s->bound = (SlidingPose *)addr;

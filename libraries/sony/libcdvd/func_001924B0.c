@@ -14,9 +14,11 @@ extern s32 atoi(void *);
 extern u8 D_0021A238[];
 
 
-/* Reads the console's version text from its built-in memory and compares the number at its end with a fixed one. The
-   network settings screens use it to tell newer consoles from older ones. Out: 1 for a newer console, 0 for an older
-   one, -1 when the text could not be opened.
+/* Reads the console's version text from its built-in memory and compares the number at its end with a fixed one: the
+   date 20010608 (8 June 2001). The screen set-up (sceGsSetDefDispEnv) calls it at start-up to learn whether the
+   console keeps a screen-position setting. Out: 1 for a console made after that date, 0 for an older one, -1 when the
+   text could not be opened.
+   Name: Sony's, from Pro Evolution Soccer 6's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/checkModelVersion.c checkModelVersion
@@ -44,7 +46,7 @@ s32 checkModelVersion(void) {
         }
         i++;
     }
-    /* Step 3. Close it, read the last nine characters as a number, and compare with 20010608. */
+    /* Step 3. Close it, read the last nine characters as a number, and compare with 20010608 (8 June 2001). */
     sceClose(fd);
     return 0x1315670 < atoi(buf + (i - 9));
 }

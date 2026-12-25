@@ -41,7 +41,8 @@ void end_render_pass(void) {
 }
 
 /* flBeginRender: fl stands for Capcom's low-level library.
-   Marks the drawing buffer as open for this frame's drawing (bufState 1); always returns 1.
+   Marks the drawing buffer as open for this frame's drawing (its state, bufState, 1: being drawn); always returns 1.
+   Runs at the start of each frame's drawing (begin_render_pass_once).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -52,7 +53,8 @@ s32 flBeginRender(void) {
 }
 
 /* flEndRender: fl stands for Capcom's low-level library.
-   Marks this frame's drawing as finished (bufState 2), ready to be shown; always returns 1.
+   Marks this frame's drawing as finished (its state, bufState, 2: done), ready to be shown; always returns 1. Runs at
+   the end of each frame's drawing (end_render_pass).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -89,7 +91,8 @@ void flSetRenderState(s32 cmd, u32 arg) {
 }
 
 /* Sets how what is drawn mixes with what is already on screen: a picks how much of the new colour, b how much of the
-   old (each turned into the GS's setting through a table); the options keep both. Fades and notices call it.
+   old (each turned into the GS's setting through a table: D_002167F0 for a, D_00216820 for b); the options keep both
+   (gOptions.unk40). Fades and notices call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -100,7 +103,8 @@ void set_blend_mode(s32 a, s32 b) {
 }
 
 /* Turns the next movie picture into an image, after each frame: through SUBMAIN's movie player (update_movie) when
-   gOptions.unk15 is 1, else the effect movie's.
+   that player is in use (gOptions.unk15 is 1, set while one of its movies plays), else the effect movie's (a movie
+   shown inside a scene).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -113,8 +117,8 @@ void Movie_DecodeFrame(void) {
 }
 
 /* Reads the controllers for this frame, after each frame: the players' controllers, then the held-direction repeat on
-   the four menu controller records (a held direction moves a menu cursor again after a while), then the menus' input
-   for the frame.
+   the four menu controller records (gCtrl and the three others, D_00306500, D_00306530 and D_00306560; a held
+   direction moves a menu cursor again after a while), then the menus' input for the frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

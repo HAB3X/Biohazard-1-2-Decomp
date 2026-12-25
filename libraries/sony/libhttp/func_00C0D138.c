@@ -10,8 +10,10 @@ int SSL_shutdown(void *ssl);
 void SSL_free(void *ssl);
 void SSL_CTX_free(void *ctx);
 
-/* Closes the secure (SSL) side of a web connection: says goodbye to the server and frees the SSL records. In: `conn`.
-   Out: 0.
+/* Closes the secure (SSL) side of a web connection: says goodbye to the server and frees the SSL library's records
+   for it (the blocks of memory that hold the secure line's keys and state). sceHTTPClose calls it, and sceHTTPSOpen
+   after a failed opening. In: `conn`. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0D138.c func_00C0D138

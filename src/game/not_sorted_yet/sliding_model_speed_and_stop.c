@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > not sorted yet > sliding_model_speed_and_stop.c */
-/* File 1's sliding room model (a door or a panel that slides along x): one step of its speed, and its stop with a
-   sound. The slide back is in sliding_model_slide_back.c.
+/* File 1's sliding room object (a wall, shelf or door the room moves along its x direction): one step of its speed, and
+   its stop with a sound. The slide back is in sliding_model_slide_back.c.
    Games: Both games.
    Versions: Japanese. */
 
@@ -65,10 +65,12 @@ typedef struct {
 extern f32 D_006D5F38[];
 void Slider_MoveAlongX(void *o);
 
-/* One step of a sliding model: moves it by its speed, speeds it up by the acceleration up to the limit, and puts the
-   panel's bounds half the distance from the anchor either side. Distances are in game units and speeds in game units
-   a frame. The sliding model's steps call it every frame (Slider_StepMove, Slider_StartBackAlongX,
+/* One frame of a sliding room object's movement: it moves by its speed, and its speed grows by its acceleration up to
+   its limit (game units a frame). It then works out how far it is from its starting place (its "anchor") and moves both
+   edges of the area that goes with it (left from 50, right from 500 game units, D_006D5F38) by half that distance, both
+   the same way. The sliding object's steps call it every frame (Slider_StepMove, Slider_StartBackAlongX,
    slide_door_to_stop, advance_positive_x_return_and_snap).
+   File 2 does not use it, so its build leaves it out.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -87,11 +89,12 @@ void integrate_slider_velocity(Slider *s) {
     s->panel->right = D_006D5F38[0] - s->offset / 2.0f;
 }
 
-/* A sliding model brought to a stop: the first frame sets its speed limit and acceleration to 0, starts a 20-frame
-   timer and a sound (with a camera shake and rumble if one was pending). It slides on until it reaches x 2255, the
-   timer runs out or its speed is 0, then goes to mode 4 for 45 frames. At 30 frames a second 20 frames is two thirds
-   of a second and 45 frames 1.5 seconds; the sound is bank-2 sound 0x7B. It is step 3 of the sliding model's step
-   table D_006D5FF0, run every frame.
+/* Step 3 of a sliding room object (the list D_006D5FF0, run every frame): it slides to a stop with a sound. On the
+   first frame it takes away its acceleration and speed limit, starts a 20-frame wait (two thirds of a second) and plays
+   sound 0x7B of sound table 2 there, with a camera shake and pad rumble when one was asked for. It slides on until it
+   reaches x = 2255 game units in the room (its end), the wait runs out or it has stopped; then it goes to step 4 (a
+   pause, then the way back) with a 45-frame wait (1.5 seconds).
+   File 2 does not use it, so its build leaves it out.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

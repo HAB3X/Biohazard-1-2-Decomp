@@ -140,8 +140,9 @@ void load_screen_data_packs(void) {
     }
 }
 
-/* Copies the pack's door piece into the door area (gOptions.door, 0x4000 bytes, cleared first) when a scenario starts,
-   and turns its offsets into addresses, as File 1's load_door_records does for its door%03d.dat file. Nothing happens
+/* Copies the pack's door piece into the door area (16 KB, cleared first) when a scenario starts
+   (Scenario_LoadAllResources), and turns its first number (a place counted from byte 16) into a place in memory, as
+   File 1's load_door_records does for its door%03d.dat file. Nothing happens
    when the pack has no door piece or no door area was set up. Name: worked out from what it does (File 2's twin of
    load_door_records).
    Games: File 2 only.
@@ -171,11 +172,14 @@ void load_door_records_f2(void) {
     memset(d->end, 0, 0x80);
 }
 
-/* Picks the data the loading message reads (D_0023BFC8; what reads it is not known yet), clears a 0xE8-byte block and
-   sets D_0023BFCC to 0x16000 bytes past the address kept at 0x31388C. Mode 0: when the pack's piece 9 is there, reads
-   the packs (load_screen_data_packs) and takes piece 9, else none. Mode 1: the map's piece, unless the scenario is a
-   special one (Scenario_IsSpecial) or the pack's piece 8 is missing. Does nothing while D_0023BB98 is 1. Name: worked
+/* Picks the data the loading message reads (what reads it is not known yet), clears the text window's notes (232
+   bytes) and sets the window's work area (88 KB past the start of a work area the game keeps). Mode 0: when the
+   pack's piece 9 (the loading texts, as a guess) is there, reads the packs (load_screen_data_packs) and takes piece
+   9, else none. Mode 1: the map's piece, unless the scenario is a special one (Scenario_IsSpecial) or the pack's
+   piece 8 is missing. Does nothing while the menu is in its mode 1 (D_0023BB98, not named yet). File 2's twin of
+   load_loading_message. Name: worked
    out from what it does.
+   Runs from LoadingText_Show, which the game calls when it changes room and when it shows a message.
    Games: File 2 only.
    Versions: Japanese. */
 void select_loading_message_pack(s32 mode) {
@@ -234,9 +238,10 @@ void cycle_ui_subpage(void) {
     v->changePage = 0;
 }
 
-/* Draws an item's icon at x, y (dots) for an entry in use whose icon record names a picture (its byte 1 is not 0xFF):
-   from the item icon pictures (append_consecutive_item_icon_uploads), or from the second icon sheet
-   (draw_item_atlas_icon) when the entry's byte 0x4D is set. mode is passed on. The item pages call it for each icon.
+/* Draws an item's icon at x, y (dots) for an item cell in use whose icon record names a picture (an empty record
+   holds 255): from the item icon pictures (append_consecutive_item_icon_uploads), or from the second icon sheet
+   (draw_item_atlas_icon) when the cell's sheet mark is on. mode is passed on to the drawing. The item pages call it for
+   each icon.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -267,10 +272,10 @@ extern MapState gMapScreen;
 s32 append_item_icon_clut_upload_reference(MapState *g, s32 a, void *b);
 
 /* Lays out the map page's picture in memory and builds its two drawing packets, one for each of the two screen images
-   the game draws in turn. The picture is 0x30 by 0x81 rows of 0x900 bytes with two palettes (colour lists); the
-   palettes go to clutBase in the graphics chip's memory. When D_0048C00C is 2, each colour's see-through part is halved
-   first. Answers the first free address after the packets, rounded up to 64 bytes. The game calls it when it loads the
-   map. Name: worked out from what it does.
+   the game draws in turn. The picture is 129 rows of 2,304 bytes (48 units across) with two colour lists
+   (palettes); the colour lists go to clutBase in the graphics chip's memory. When D_0048C00C is 2, each colour's
+   see-through part is halved first. Answers the first free address after the packets, rounded up to 64 bytes. The game
+   calls it when it loads the map. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase) {
@@ -371,9 +376,11 @@ typedef struct GsPacketList {
 extern s32 D_0076A6E8[];
 u32 *append_file_clut_upload_reference();
 
-/* The same for the files page's picture: 0x80 high, 7 rows of 0x4000 bytes, seven palettes (to clutBase), the halved
-   see-through part while the packs load, and the two packets. Answers the first free address after the packets, rounded
-   up to 64 bytes. Name: worked out from what it does (File 2's twin of File 1's function of the same name).
+/* The same for the files page's picture: 128 high, 7 rows of 16 KB, seven colour lists (to clutBase), their
+   see-through part halved while the packs load, and the two lists of copy orders. Answers the first free address after
+   the packets, rounded up to 64 bytes. Name: worked out from what it does (File 2's twin of File 1's function of the
+   same name).
+   Runs when the menu's pictures load (load_menu_icon_images).
    Games: File 2 only.
    Versions: Japanese. */
 u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase) {

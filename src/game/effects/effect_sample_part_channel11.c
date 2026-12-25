@@ -1,5 +1,5 @@
 /* BOTH GAMES | game > effects > effect_sample_part_channel11.c */
-/* Effects: starting a spinning particle, freeing an effect, reading a piece's size channel, and the effect a
+/* Effects: starting a spinning particle, freeing an effect, reading a piece's fade channel, and the effect a
    character's motion starts on it.
    Games: Both games.
    Versions: Japanese. */
@@ -107,9 +107,13 @@ void Effect_ReleaseParts(Obj250L *p);
 void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
 
 
-/* Starts a spinning particle (action 0 of its update): shown, with random spin speeds, 5 frames before it fades, and
-   a drift: variant 0 sideways 5 game units a frame (left or right at random), others backwards and up a little at
-   random, unless mode is 5. It sits in an effect's action table, so nothing in the C calls it by name.
+/* Starts a spinning particle (step 0 of its list of steps; Effect_UpdateScatteredFragment is step 1): shown, with
+   random spin speeds, 5 frames (a sixth of a second at 30 a second) before it fades by 0.05 a frame. It rises at 5
+   game units a frame and a pull of -0.98 game units a frame is added to that each frame (the word D_00239D20), so it
+   arcs back down. Kinds 0 and 1 also spin about the height axis; other kinds do not. Its drift: variant 0 goes
+   sideways 5 game units a frame (left or right at random); other variants go backwards 3 to 6 game units a frame,
+   with a random change of -1.5 to +1.5 to the rising speed and a sideways drift of -0.15 to +0.15, unless mode is 5.
+   No code calls it by name: it is reached through its effect's list of steps.
    Name: worked out from what it does.
    How the games differ: File 2 drifts only for modes below 5, and reads its own copy of the fade constant.
    Games: Both games.
@@ -149,8 +153,9 @@ void Effect_InitSpinningParticle(SpinFx *e) {
 #endif
         t = random_number(1) & 3;
         e->vel[2] = -3.0f - t;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: one variable carries
-           the value through all three steps. */
+        /* t (0 to 3) gives the backward speed above; now t - 1.5 changes the rising speed, and a tenth of that is the
+           sideways drift. Code note: one value is carried through all three sums, as the original does, so it
+           rebuilds exactly. */
         t -= 1.5f;
         e->vel[1] += t;
         t /= 10.0f;
@@ -160,9 +165,10 @@ void Effect_InitSpinningParticle(SpinFx *e) {
 
 #ifdef VERSION_F1
 
-/* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action). The game
+/* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last step). The game
    has three copies of the same code at three addresses (Effect_Release, Effect_ReleaseCopyB and
-   Effect_ReleaseCopyC), so all three are kept.
+   Effect_ReleaseCopyC), so all three are kept. No code calls it by name: effects reach it through their lists of
+   steps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -172,9 +178,8 @@ void Effect_Release(Obj250L *p) {
     Effect_Free(p);
 }
 
-/* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action). The game
-   has three copies of the same code at three addresses (Effect_Release, Effect_ReleaseCopyB and
-   Effect_ReleaseCopyC), so all three are kept.
+/* The second of the three copies of Effect_Release (see there): frees an effect's parts and gives the effect back to
+   the pool at its last step. Effects reach it through their lists of steps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -184,9 +189,8 @@ void Effect_ReleaseCopyB(Obj250L *p) {
     Effect_Free(p);
 }
 
-/* Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action). The game
-   has three copies of the same code at three addresses (Effect_Release, Effect_ReleaseCopyB and
-   Effect_ReleaseCopyC), so all three are kept.
+/* The third of the three copies of Effect_Release (see there): frees an effect's parts and gives the effect back to
+   the pool at its last step. Effects reach it through their lists of steps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -197,9 +201,12 @@ void Effect_ReleaseCopyC(Obj250L *p) {
 }
 #endif
 
-/* Reads every type-11 channel of an effect piece at the owner's frame and keeps one minus its value over 16, times
-   scale, as the piece's size. Eff_SampleChildTrack calls it for each part, once a frame.
-   Name: worked out from what it does.
+/* Reads a piece's fade for this frame: what the player sees is the piece fading in or out. A piece's animation has
+   channels (lists of key frames, each for one number); channel type 11 holds how see-through it is. For each such
+   channel it keeps one minus the key value over 16, times scale (the effect's own level), in the piece's list of
+   colour values (from 0, none, to 1, full: the list Effect_AdjustPartFade fades). Eff_SampleChildTrack calls it for
+   each part, once a frame, when the effect's switch 0x100 is on.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
@@ -207,6 +214,8 @@ void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
     u8 *b = sets->b;
     PieceSetA *a = (PieceSetA *)sets->a;
     u32 i = 0;
+    /* Find the piece's channel list: a table 0x1024 bytes into the effect's first data set gives a list number for
+       each block and row, and each list's record is 0x98 (152) bytes long. */
     s32 off = ((s16 (*)[16])((u8 *)a + 0x1024))[st->block][st->row] * 0x98;
 
     for (; i < ((PieceChannelList *)(off + (s32)a->lists))->count; i++) {
@@ -225,10 +234,13 @@ void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
 }
 
 #ifdef VERSION_F1
-/* Starts effect 0x23 on a character when its motion's effect event says so (MotEvent_Effect). Mode bit 0x40 starts
-   nothing. With bit 0x80 the effect's unk5 is 0 and its step 5 for mode 0x81, else 8; otherwise unk5 is 1 and the
-   step 8 (the test for 0x41 there can never be true, as bit 0x40 has already returned). In File 1 it starts only
-   while event flag 0x40000 of bank 7 is clear and the room has a height listed in D_006D8190.
+/* Starts effect number 35 (0x23; what it looks like is not known yet) on a character when its motion's effect event
+   says so (MotEvent_Effect). The event's mode value says how: with its bit 0x40 on, nothing starts. With its bit 0x80
+   on, the effect sits 15 game units in front of the character, on joint 5 of the skeleton for mode 0x81, else on
+   joint 8. Otherwise it sits 10 game units behind, turned half a turn, on joint 8 (the code also tests for mode 0x41
+   there, which can never be true: a mode with bit 0x40 has already stopped). Effect_PlaceOnOwnerJoint reads both
+   choices. In File 1 it starts only while one story flag (flag 18 of bank 7, bit 0x40000) is still off and the room
+   has a height in a table of one height for each room (D_006D8190; 0 is none).
    Name: worked out from what it does.
    How the games differ: File 2 has no flag or room test, and its update is func_005BD7D0 (File 1:
    Effect_RunOwnerEffectStep).
@@ -241,6 +253,7 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
 
     if (!(mode & 0x40) && !(gWorldState.flagBanks[7][0] & 0x40000) && gate != 0.0f && owner != NULL) {
         if ((fx = Effect_AllocForId(0x23)) != NULL) {
+            /* Which side (0 in front, 1 behind) and which joint (5 or 8). */
             if (mode & 0x80) {
                 fx->unk5 = 0;
                 mode = (u8)((mode == 0x81) ? 5 : 8);
@@ -248,6 +261,8 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
                 fx->unk5 = 1;
                 mode = (u8)((mode == 0x41) ? 5 : 8);
             }
+            /* Kind number 16 (0x10), hidden until its first step places it, its updates, the joint, its own turn and
+               place, and its switches 0x1A593 (what each switch does is not known yet). */
             fx->kind = 0x10;
             fx->visible = 0; /* not drawn */
             fx->update = Effect_RunOwnerEffectStep;

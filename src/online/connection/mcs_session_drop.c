@@ -17,6 +17,7 @@
    player numbers.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
+   mcsls_recv and mcsls_app_que_recv_rot call it when a player drops out or goes silent.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00232A90
@@ -45,6 +46,8 @@ int mcsls_get_error_code(void) {
 /* mcsls_critical_error: records a serious error that ends the online game, such as a broken message (mcsls: keeping
    online players in step). In: code, which error.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The message readers and writers call it when a message is broken or too big, and the session's poll when the
+   link fails.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00232B50
@@ -56,6 +59,7 @@ void mcsls_critical_error(int code) {
 /* CCnNetMsg_CnShareMSGDAT: copies a message list's 20-byte notes (where it is and how far it has been read), not the
    messages themselves. In: dst, the copy; src, the original.
    Name: worked out from what it does.
+   CCnNetMsg_Construct uses it, each time a message is read ahead.
    Games: Both games.
    Versions: Japanese. */
 void CCnNetMsg_CnShareMSGDAT(void *dst, void *src) {
@@ -65,6 +69,7 @@ void CCnNetMsg_CnShareMSGDAT(void *dst, void *src) {
 /* CCnNetMsg_Construct: makes a second set of notes for a message list, so a reader can look ahead without moving the
    original's place (CCnNetMsg: in-game network message). In: dst, the copy; src, the original.
    Name: worked out from what it does.
+   mcsls_recv and mcsls_app_que_send call it for each message they read or send.
    Games: Both games.
    Versions: Japanese. */
 void CCnNetMsg_Construct(void *dst, void *src) {

@@ -20,9 +20,13 @@
    How the games differ: File 1's ChatWindow_DrawRows (chat_window_draw_f1.c) has two sizes (10 or 5 rows) and leaves a
    gap after the name twice as wide.
 
-   match: the game's code needs the compiler's optimization level 4 for this function, and the first line and the row
-   counter set at the end of each half of the if (then the values worked out before the loop sit in a block at the
-   function's end, as the original has them)
+   Positions: x starts 64 pixels in; `width` is a full-width letter's width (16 pixels less the font's letter gap) and
+   half of it a half-width letter's. The sender's id takes 6.5 half-width letters, then a space (f2_D_005F8C80), the
+   name, two spaces (f2_D_005F8C88) and the message one full letter on.
+
+   Code note, match: the original was built at optimization level 4 for this function (the #pragma lines),
+   and sets the first line and the row counter at the end of each half of the `if`; ours does the same so it rebuilds
+   byte for byte.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -113,7 +117,7 @@ void ChatWindow_DrawRowsF2(s32 mode) {
         line = log->unkE78;
         i = 0;
     }
-    /* Each row: the sender's ID, a space, the name, two spaces, then the message. */
+    /* Each row: the sender's ID, a space (f2_D_005F8C80), the name, two spaces (f2_D_005F8C88), then the message. */
     for (; i < rows; i++) {
         x = 64.0f;
         z = 0.0f;

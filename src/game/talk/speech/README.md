@@ -20,36 +20,36 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Text_DrawBankAndApplyFlags` | Shows entry b of text bank a (text bank mode (0 the message pack gMsgPack, 1 the main load buffer, 2 one interaction prompt)) at x c, y d, lines 22 (0x16) ... |
+| `Text_DrawBankAndApplyFlags` | Shows entry b of text bank a at screen place x c, y d, then applies the room script's flag row for that entry (Room_ApplyScriptFlagRow), so showing a message ... |
 
 ### [speech.c](speech.c)
 
 | Function | What it does |
 |---|---|
-| `Talk_CheckInput` | Answers 1 when our player p asks for an ad-lib (a spoken line, "talk" command) this frame, and notes which: control bit 0x2000 gives the fifth one, a push of ... |
+| `Talk_CheckInput` | Answers 1 when our player p asks for an ad-lib (a spoken line, "talk" command) this frame, and notes which |
 | `Talk_Update` | Every frame of play (Game_UpdateFrame): runs the ad-libs |
-| `Talk_FindTalker` | Answers which of the two characters speaking now (which bit 1: channel 1's speaker, bit 2: channel 0's) is talking to listener model: a 1 looks for one talking ... |
+| `Talk_FindTalker` | Answers which of the two characters speaking now is talking to listener model |
 | `Identity_S32` | Gives back the number it is handed |
 | `Talk_GetEntry` | Answers talk entry i of character who from the room's speech data, or NULL when it has none: who 8 is the non-player characters' own list |
 | `Talk_CheckEntry` | Checks whether character p may say talk entry e now: its four conditions (TalkCond_Check), joined by "and" or "or" as e->ops say; not blocked by its limit ... |
 | `Talk_RunKind3` | Every frame (from Talk_Update), checks our own character's automatic lines (kind 3, up to 5000 entries) and records each that may be said now in the line ... |
 | `Talk_FindListener` | Picks who character p talks to: the nearest shown player or non-player character in its room, less than 100 game units away and within 135 degrees each side of ... |
-| `Talk_GetReplyLimit` | For our own player: the limit number of the talk entry asked for (D_0071956A, its unkA); 0x63 (99) for anyone else or when none is asked for |
+| `Talk_GetReplyLimit` | For our own player: the reply limit of the talk entry being answered (the entry whose number D_0071956A holds: its number at 0xA); 0x63 (99) for anyone else or ... |
 | `Talk_PickReply` | For a player character: picks the first reply line (kind 6) it may say now and marks it to be said |
-| `Talk_ChooseSpeech` | Takes the first line picked this frame (kinds 0 to 4; kind 3 not for non-player characters) that is within its limit and whose listener can hear (not status ... |
-| `Talk_Answer` | Character p answers o when o's last line was to p (or to everyone): checks the kind-4 lines that o's line lists as its replies and chooses one (any other pick ... |
+| `Talk_ChooseSpeech` | Takes the first line picked this frame (kinds 0 to 4; kind 3 not for non-player characters) that is within its limit and whose listener can hear (a player ... |
+| `Talk_Answer` | Character p answers o when o's last line was to p (or to everyone): checks the kind-4 lines (replies) that o's line lists and chooses one |
 | `Talk_AnswerLast` | Answers 1 when character p answers someone who just spoke to it: our own player answers the last speaker, other players answer our player, non-player ... |
 | `Talk_UpdateChar` | Every frame, for each character and non-player character (from Talk_Update): counts its talk timers down, and when it asks to talk picks what to say: a reply ... |
 | `return_without_actor_spk_trigger_side` | Does nothing |
 | `Talk_SayPicked` | Every frame after the choice (from Talk_Update): when character p chose a line, starts it as a speech (Talk_StartSpeech) |
 | `Speech_Alloc` | Answers a free speech (of 16) marked in use and reset, or NULL when all are in use |
-| `Talk_ApplyFlags` | Sets or clears the eight talk flags that a line (kind) lists in the speech data (top bit set: set the flag, else clear it; 0xFFFF: none) |
+| `Talk_ApplyFlags` | Sets or clears the eight talk flags that a line (kind) lists in the speech data |
 | `Talk_StartSpeech` | Starts character p's chosen line as a speech you see on screen: only when p is within 800 game units of our player and, in another room, within 200 game units ... |
 | `Talk_FindLine` | Answers where line n of a speech's text starts (lines end with a new-line byte) |
 | `Talk_GetLineLength` | Answers how many bytes a line of text has, up to its end (a 0, new-line or return byte) |
 | `check_code` | Answers 0 when byte c is the first byte of a two-byte Japanese letter (Shift-JIS: 0x80 to 0x9F or 0xE0 to 0xFF), else 1 |
 | `Speech_Queue` | Puts a live speech in its channel's queue of 16, kept with the longest-running first (by timer, in frames) |
-| `Speech_UpdateAll` | Every frame (from Talk_Update), unless a message scene is playing (D_0048BF88, cleared by MsgPlay_End) or the game holds speeches (gGame.unkBD, bit 4 of ... |
+| `Speech_UpdateAll` | Every frame (from Talk_Update), unless a message scene is playing (D_0048BF88, cleared by MsgPlay_End) or the game holds speeches (gGame.unkBD not 0, or the ... |
 | `Talk_CountSaid` | Every frame (from Talk_Update): for each of the 512 talk entries, counts the frames it has been going (30 a second); 0 once it stops |
 | `Talk_IsSpeaker` | Answers 1 when one of the two speaking now (channel 1's or channel 0's speaker) is character id (by 0) or the non-player character with model id (by not 0) |
 | `Talk_FindHistorySlot` | Finds line id in the line history (D_00717B20, 1000 entries), or puts it in the first free (negative) entry |
@@ -62,8 +62,8 @@ Drafts that do not match the game yet: `Speech_Update`.
 
 | Function | What it does |
 |---|---|
-| `CurveTask_StepSlotMatrix` | A room-part curve task, every frame while it lives: moves a room part (a model slot's matrix in the room, D_00470090 from 0xB20) along ten channels of keys: ... |
-| `bind_actor_or_common_spk_subtables` | Notes where speech file p for speech slot slot is (kind 0: its two line tables, at the offsets held at 0x10 and 0x14; any other kind: the file itself) and ... |
+| `CurveTask_StepSlotMatrix` | A room-part curve task, every frame while it lives: moves a part of the room's model, such as a door or a lift (one of the room's model slots: its position and ... |
+| `bind_actor_or_common_spk_subtables` | Notes where speech file p for speech slot slot is |
 | `Talk_PickLeastUsedIdleLine` | Offers line id as the idle line to say next (kind 3, the automatic lines): it replaces the current pick (D_007195A4) when it has been said fewer times than ... |
 
 ### [speech_f2.c](speech_f2.c)
@@ -73,11 +73,11 @@ Drafts that do not match the game yet: `Speech_Update`.
 | Function | What it does |
 |---|---|
 | `Identity_S32` | Gives back the number it is handed; Talk_GetEntryF2 adds the line's offset through it so the code rebuilds the same |
-| `Script_LookupRoomTalkByte` | Answers the current room's byte in row gWorldState.speechRow of a table in the room script (the list of row places at 0x60, ending in -1); -1 when there is no ... |
+| `Script_LookupRoomTalkByte` | File 2's Room_GetSpeechVariant: which variant of the scene's speech the current room uses |
 | `Talk_ResetAll` | Resets the talk state: clears the talk table, the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots unused, zeroes both counters ... |
 | `Talk_ResetKeepTable` | File 2's reset_scene_auxiliary_work_pools: Talk_ResetAll without clearing the talk work |
-| `Talk_PickReactionSound` | Picks a sound id for a character: one of six from 0xB8 when its 0xBC8 is set (and not 0x5B), one of three from 0x29 when value is set (and not 0x5B), else one ... |
-| `Talk_AfterLine` | File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (unkDD0), starts it (Talk_StartSpeech); when our own player says one, it ... |
+| `Talk_PickReactionSound` | Picks a voice sound for a character as a line starts (Talk_StartSpeech, File 2's start of a chosen line, not decompiled yet, calls it): 1 |
+| `Talk_AfterLine` | File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (its "line picked" mark at 0xDD0 is set), starts it (Talk_StartSpeech); ... |
 | `Talk_ScanIdleEntries` | File 2's Talk_RunKind3, every frame: checks our own character's automatic lines (kind 3, up to 3000 entries) and offers each that may be said now as the idle ... |
 
 ### [speech_2_f2.c](speech_2_f2.c)
@@ -89,8 +89,8 @@ Drafts that do not match the game yet: `Speech_Update`.
 | `ClearBytes` | Sets n bytes at dst to 0 (nothing when dst is NULL) |
 | `Raised` | Adds rise to height; the curve steps add a channel offset to a room part's height through it so the code rebuilds the same |
 | `Task_ShowTimedSpeechText` | A line of timed text at the bottom of the screen (the lock-pick and item messages and the like; TimedText_Request starts it as a task, which then runs every ... |
-| `SceneCurve_StepSlotMatrix` | A room-part curve task, every frame while it lives: moves a room part (a model slot's matrix in the room, D_00470090 from 0xB20) along ten channels of keys: ... |
-| `Talk_RegisterPack` | File 2's bind_actor_or_common_spk_subtables: notes where speech file p for speech slot slot is (kind 0: its two line tables, at the offsets held at 0x10 and ... |
+| `SceneCurve_StepSlotMatrix` | A room-part curve task, every frame while it lives: moves a part of the room's model, such as a door or a lift (one of the room's model slots: its position and ... |
+| `Talk_RegisterPack` | File 2's bind_actor_or_common_spk_subtables: notes where speech file p for speech slot slot is |
 | `func_00693D30` | Does nothing: File 2's return_without_actor_spk_trigger_side, an empty hook Talk_AfterLine calls with 1 or 2 |
 | `Talk_PickLeastUsedIdleLine` | Offers line id as the idle line to say next (kind 3, the automatic lines): it replaces the current pick (D_007195A4) when it has been said fewer times than ... |
 
@@ -101,7 +101,7 @@ Drafts that do not match the game yet: `Speech_Update`.
 | Function | What it does |
 |---|---|
 | `Raised` | Adds rise to height; the curve step adds a channel offset to a room part's height through it so the code rebuilds the same |
-| `SceneCurve_StepSlotMatrix` | A room-part curve task, every frame while it lives: moves a room part (a model slot's matrix in the room, D_00470090 from 0xB20) along ten channels of keys: ... |
+| `SceneCurve_StepSlotMatrix` | A room-part curve task, every frame while it lives: moves a part of the room's model, such as a door or a lift (one of the room's model slots: its position and ... |
 
 Drafts that do not match the game yet: `SlotTask_TurnSlotMatrix`.
 

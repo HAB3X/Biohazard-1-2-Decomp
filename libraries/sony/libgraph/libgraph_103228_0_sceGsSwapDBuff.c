@@ -25,13 +25,16 @@ extern int sceGsPutDrawEnv(void *);
    frame, so the player never sees a half-drawn picture.
    In: `db`, the settings for the pair; `field`, which of the two to show (odd or even). Out: 0 when done, -1 on
    failure.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsSwapDBuff
 int sceGsSwapDBuff(char *db, int field)  {
     int odd = field & 1;
     int r;
-    /* Show one picture, and send the drawing settings for the other. */
+    /* Show one picture, and send the drawing settings for the other. The pair's record holds each picture's display
+       settings (40 bytes each: picture 0 at byte 0, picture 1 at byte 0x28) and its drawing settings (picture 0 at byte
+       0x50, picture 1 at byte 0x140). */
     sceGsPutDispEnv(db + odd * 0x28);
     if (odd) r = sceGsPutDrawEnv(db + 0x140);
     else r = sceGsPutDrawEnv(db + 0x50);

@@ -17,9 +17,10 @@ extern char _ctype_[];
 
 /* Gives the capital of a small letter; any other character comes back unchanged. Used for comparing texts without
    regard to capitals.
-   It looks the character up in the C library's table of character kinds (_ctype_); _L marks a small letter, and
-   taking 0x20 (32) off turns a small letter into its capital ("a" is 97, "A" is 65).
-   match: (for programmers) written as an inline function: as a macro the code differs.
+   It looks the character up in a table of character kinds that comes with the C library (the standard helpers every
+   C program has): the table's mark for a small letter is set, and taking 32 off turns a small letter into its
+   capital ("a" is 97, "A" is 65). sceHTTPLibStrcasecmp and sceHTTPLibStrcasesub use it.
+   match: (for programmers) written as a small function of its own, not a macro: only that rebuilds the game's code.
    Name: worked out from what it does (open-bn's source reads glibc's __ctype_toupper table here).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

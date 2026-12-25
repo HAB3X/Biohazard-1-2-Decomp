@@ -15,9 +15,10 @@
 #include "item_follow_bone_basis_decls.h"
 
 
-/* Keeps an item's model in a character's hand: it takes the bone's matrix (with its size taken out), adds a fixed
-   offset (D_006D7918) scaled by the character's size, mirrored for bone 0xF, and turns the item half a turn when the
-   effect asks (unk4). Char_ShowHeldItem calls it every frame.
+/* Keeps an item's model in a character's hand, every frame (Char_ShowHeldItem calls it). It takes the bone's place and
+   turn (with the bone's size taken out, so the item keeps its own size), adds a fixed offset (D_006D7918) scaled by
+   the character's size and turned with the bone, mirrored across for bone 0xF (by the mirror, the other hand's bone;
+   which hand is not known yet), and turns the item half a turn when the effect asks (its byte 4 set).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -56,11 +57,13 @@ void Item_FollowBoneBasis(DrawObjFull *o, void *fx, s32 bone) {
 }
 
 #ifdef VERSION_F1
-/* Callback task of a motion of character 2 (action 1, step 0xB6 or 0x40, motion 0x125): creates item object 0x193 at
-   an offset turned to the character's facing, then moves it each frame (twice at the half rate) along two key
-   curves, one for its turn about X and one for its height, showing it from frame 0x62; frees it and itself at the
-   end or when the motion stops. The keys are in 60ths of a second, so it runs two keys' worth each frame at 30
-   frames a second; frame 0x62 is about 1.6 seconds in. create_class_two_actor_callback starts it.
+/* Jim's coin toss (character 2, Jim; item 0x193, his coin), File 1. A task that runs with Jim's animation 0x125 while
+   he is in action 1, step 0xB6 or 0x40: it makes the coin's model at an offset turned to Jim's facing, hidden, then
+   moves it each frame along two curves (lists of values at set frames, read between their points): one for how far
+   the coin has turned end over end, one for its height. It shows the coin from frame 0x62 (98 sixtieths, about 1.6
+   seconds in). It frees the coin and itself at the end of the curves or when the animation stops. The curve frames
+   are in 60ths of a second, so it moves two of them each frame at 30 frames a second.
+   create_class_two_actor_callback starts it; the player sees Jim flip his coin.
    Name: worked out from what it does.
    How the games differ: File 2 has its own copy, not yet written as C.
    Games: File 1 only.
@@ -96,11 +99,11 @@ void Task_MoveItemAlongKeyCurves(SwingItemTask *task) {
         flvecRotY(&ofs, D_00239D30 * (f32)(s32)(u16)owner->rot[1] / 65536.0f);
         Vec3_Add(task->at, owner->pos, &ofs.x);
         item = task->item;
-        item->flags |= 0x80000000;
+        item->flags |= 0x80000000; /* hidden for now */
         /* fall through */
     case 1:
         for (n = 0, y = &v[1]; n < gOptionsHalfRate[0] + 1; n++) {
-            if (task->frame == 0x62) {
+            if (task->frame == 0x62) { /* show it from frame 0x62 */
                 item->flags &= ~0x80000000;
             }
             for (j = 0; j < 2; j++) {

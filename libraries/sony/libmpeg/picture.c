@@ -22,6 +22,8 @@ extern char D_0021FC20[];
 /* Decodes one movie picture into the right picture slot: the whole-frame slot, or the slot for the top or the bottom
    half of an interlaced frame (each frame sent as two half-pictures). In: `dec`, the decoder. Out: 1 when decoded, 0
    when the picture was given up.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _decPicture
@@ -59,10 +61,15 @@ int _decPicture(_sceMpegDecoder *dec) {
 }
 
 
-/* Hands out whichever picture is now due to be shown. A B picture is shown at once. I and P pictures are held one
-   step, so that B pictures that belong before them can go first; when a new one arrives, the one before it is shown.
+/* Hands out whichever picture is now due to be shown. Picture kinds: an I picture is stored whole, a P picture is
+   built from the one before it, a B picture from the ones before and after it. A B picture is shown at once. I and P
+   pictures are held one step, so that B pictures that belong before them can go first; when a new one arrives, the
+   one before it is shown.
    In: `dec`, the decoder; `count`, the number of the frame now being decoded (the one shown is the frame before it,
    so count - 1 is passed on); `output`, 0 when there is nothing to show yet.
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it). You see
+   the picture it hands out.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _sceMpegOutputFrame
@@ -84,8 +91,7 @@ void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
             _outputFieldPair(dec, top, bottom, count - 1);
         }
     }
-    /* A time stamp the game gave with _sceMpegSetPtm (state 1, "given") has now been used for a shown picture
-       (state 2). */
+    /* A time stamp the game handed in (marked "given") has now been used for a shown picture: mark it "used". */
     if (dec->ptm_state == 1) {
         dec->ptm_state = 2;
     }
@@ -97,6 +103,8 @@ void _sceMpegOutputFrame(_sceMpegDecoder *dec, int count, int output) {
    there.
    In: `dec`, the decoder; `second`, 1 for the second half of an interlaced frame. Out: 1 when the pictures it builds
    on are there, 0 when not (the picture is then passed over).
+   Name: from Sony's library names (Digimon World 4's decomp).
+   Runs for each picture while the game plays a movie (_decodeOrSkipFrame and _decodeOrSkipField call it).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/picture.c _updateRefImage
@@ -128,8 +136,8 @@ int _updateRefImage(_sceMpegDecoder *dec, int second) {
         }
         dec->set_broken_link = 0;
         dec->broken_link = 0;
-        /* Ready when the picture after (prev_image) is there and so is the picture before (ref_image). A "closed"
-           group (closed_gop: its B pictures use nothing from the group before) needs no picture before. */
+        /* Ready when the picture after is there and so is the picture before. A "closed" group of pictures (its B
+           pictures use nothing from the group before) needs no picture before. */
         if (dec->picture_structure == MPEG_FRAME_PICTURE) {
             if (dec->slots[0].ref_image->decoded == 1 || dec->closed_gop) {
                 if (dec->slots[0].prev_image->decoded == 1) {

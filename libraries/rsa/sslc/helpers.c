@@ -47,14 +47,20 @@ typedef struct {
 } X509_NAME_ENTRY;
 
 /* Runs a working record's scrambling function on a piece of data.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_enc and tls1_enc.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int EVP_Cipher(METHOD_CTX *ctx, unsigned char *out, const unsigned char *in, unsigned int inl) {
     return ctx->meth->fn14(ctx, out, in, inl);
 }
 
-/* Middle pass of emptying the table of added names: counts, on each name, how many of the table's entries point at
-   it.
+/* One step of OBJ_cleanup, which empties the table of names the program added to the library's list of object names
+   (the numbers that name things in certificates). This middle pass counts, on each name, how many of the table's
+   entries point at it, so the last pass frees each name only once.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); OBJ_cleanup passes it on to be
+   called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void cleanup2(void **a) {
@@ -62,13 +68,19 @@ void cleanup2(void **a) {
 }
 
 /* Counts one more user of a session, with the library's lock held.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void SSL_SESSION_reference_inc(SSL_SESSION *s) {
     R_locked_add(&s->references, 1, 14, D_0071F558, 0x18F); /* lock 14: SSL_SESSION */
 }
 
-/* Gives the base function table for "any version" connections, filled in on first use.
+/* Gives the table of functions (see libraries/README.md) for "any version" connections (the link that tries SSL 3 or
+   TLS and falls back to SSL 2), filled in on first use. The table is SSLv23_data.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSLv23_client_method.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *sslv23_base_method(void) {
@@ -76,7 +88,10 @@ void *sslv23_base_method(void) {
     return SSLv23_data;
 }
 
-/* Gives the base function table for SSL 2 connections, filled in on first use.
+/* Gives the table of functions (see libraries/README.md) for SSL 2 connections, filled in on first use. The table is
+   D_00718B60.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSLv2_client_method.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *sslv2_base_method(void) {
@@ -84,7 +99,10 @@ void *sslv2_base_method(void) {
     return D_00718B60;
 }
 
-/* Switches optional parts of the library on, by their marks. Out: 1.
+/* Switches optional parts of the library on (such as DSA or Diffie-Hellman; see libraries/README.md), by their marks
+   in the feature word (D_00719270). Out: 1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_library_evp_setup.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int SSL_feature_set(long f) {
@@ -92,7 +110,10 @@ int SSL_feature_set(long f) {
     return 1;
 }
 
-/* Switches optional parts of the library off, by their marks. Out: 1.
+/* Switches optional parts of the library off, by their marks in the feature word (D_00719270). Out: 1.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int SSL_feature_clear(long f) {
@@ -100,7 +121,11 @@ int SSL_feature_clear(long f) {
     return 1;
 }
 
-/* Says whether optional parts of the library are on. Out: not 0 when any of the asked marks is set.
+/* Says whether optional parts of the library are on, from the feature word (D_00719270). Out: not 0 when any of the
+   asked marks is set.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_CTX_new,
+   SSL_EVP_PKEY_bits, SSL_EVP_PKEY_cmp_parameters and others.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int SSL_feature_test(long f) {
@@ -108,6 +133,9 @@ int SSL_feature_test(long f) {
 }
 
 /* Gives the list of parts of a certificate name; 0 for no name.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *X509_NAME_get_entries(X509_NAME *name) {
@@ -118,6 +146,9 @@ void *X509_NAME_get_entries(X509_NAME *name) {
 }
 
 /* Gives which part of a name an entry is; 0 for no entry.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *X509_NAME_ENTRY_get_object(X509_NAME_ENTRY *entry) {
@@ -128,6 +159,9 @@ void *X509_NAME_ENTRY_get_object(X509_NAME_ENTRY *entry) {
 }
 
 /* Gives the text of one part of a name; 0 for no entry.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   X509_NAME_get_text_by_OBJ.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *X509_NAME_ENTRY_get_data(X509_NAME_ENTRY *entry) {
@@ -138,15 +172,18 @@ void *X509_NAME_ENTRY_get_data(X509_NAME_ENTRY *entry) {
 }
 
 /* Turns a byte that holds two decimal digits, one in each half (as the console's clock gives them), into the number.
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link; called by
+   verify_cert_expiration.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int bcd_to_int(unsigned char *p) {
     return (*p >> 4) * 10 + (*p & 0xF);
 }
 
-/* likely: bcd_to_int (high; the same instructions, a second copy that sceGetTime calls; name held: already a symbol of
-   the game) */
-/* Turns a byte that holds two decimal digits, one in each half, into the number. The same code as bcd_to_int.
+/* Turns a byte that holds two decimal digits, one in each half (0x25 is 25), into the number. A second copy of
+   bcd_to_int, with the same machine code; it keeps its own name because bcd_to_int is already taken.
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by sceGetTime.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int decode_packed_bcd_byte(unsigned char *p) {

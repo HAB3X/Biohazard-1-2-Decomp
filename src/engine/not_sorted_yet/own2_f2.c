@@ -38,7 +38,8 @@ extern s32 gUpdatePatch[];
 extern s32 gUpdatePatchInfo[];
 
 /* Frees every loaded set of character motions (the stored animations): the characters' own, the extra and paired
-   stores, and the event scenes' motions.
+   stores, and the event scenes' motions. Runs when a room's or scenario's models and motions are let go (File 2's
+   release_room_resources, release_models_and_motion_caches, clr_shell_work).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -49,7 +50,9 @@ void release_all_motion_resources(void) {
     release_scene_motion_resources();
 }
 
-/* Points the current update patch, its work copy and its record at the game's own three areas for them.
+/* Makes the game use its own three areas again for the current update patch, its work copy and its record. Runs at
+   start-up once the patch check has answered (build_update_patch_buffers_once) and on the data screen
+   (step_data_screen).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -61,7 +64,8 @@ void reset_update_patch_pointers(void) {
 
 /* Checks part 0 of a save just read from the memory card and, when it is sound, puts its options and its system save
    back into the game. In: the card screen's work (+0xEC: the read data, +0x20: the encoding mode). Returns 0 when done,
-   -1 when the check fails (the save is damaged).
+   -1 when the check fails (the save is damaged). Runs when the memory card is checked for a save to load
+   (SaveScreen_CheckMemoryCard). The name says sections, but it checks only part 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -87,7 +91,8 @@ static void set_bit_in_array(u32 *bits, s32 n) {
     bits[n >> 5] |= 1 << (n & 0x1F);
 }
 
-/* Returns text n of the save screens in the language the options choose.
+/* Returns text n of the save screens in the language the options choose. The save screens' messages, lists and
+   summary panel ask it each frame they are drawn.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -125,7 +130,9 @@ extern s32 flSystemRenderOperation;
 void merge_save_flags_into_game_state(s32 p);
 void load_overlay_4_or_6(s32 a);
 
-/* Sets the drawing's see-through setting (alpha) to mode 2.
+/* Sends the drawing's blend setting (how a picture mixes with what is behind it, the ALPHA setting) number 2 to the
+   graphics chip. Runs every frame from draw_screen_effects_f2, before it draws the screen's covers; which mix
+   setting 2 gives is not known yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -134,7 +141,7 @@ void set_alpha_render_state_two(void) {
 }
 
 /* Adds what a save just read has unlocked to the game's system save. In: the card screen's work (+0xEC: the read data;
-   its unlocks start at +0x108).
+   its unlocks start 264 bytes, 0x108, in). Runs when a save's unlocks are loaded (SaveScreen_LoadFlags).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -142,7 +149,8 @@ void restore_flag_sets_from_save(s32 base) {
     merge_save_flags_into_game_state(*(s32 *)(base + 0xEC) + 0x108);
 }
 
-/* Empties the extra save block (the 0x140 bytes with the save's summary text).
+/* Empties the extra save block (the 320 bytes, 0x140, with the save's summary text). Two GAME.BIN functions not
+   identified yet call it (at 0x005CEB70 and 0x006CA2D0).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -151,8 +159,9 @@ void clear_extra_save_block(void) {
 }
 
 /* Starts the online game itself once every player is ready: sets how full the send queue may get before the connection
-   counts as stuck (D_00249564 bytes left free), clears D_00325921 and moves the session to its running state (5,
-   MCSLS_ST_GAME).
+   counts as stuck (to the byte count D_00249564), clears the switch D_00325921 (not identified yet) and moves the
+   session to its running state (5; the online library's name for it is MCSLS_ST_GAME, "in a game"). It is the step
+   of state 4 in the online session's table of state steps (_jump_tbl), which mcsls_move runs each frame.
    Games: File 2 only.
    Versions: Japanese. */
 void func_001CCAF0(void) {
@@ -183,8 +192,9 @@ s32 func_006AF1D0(s8 *step, s8 *count, u8 *data, s32 size, s32 limit);
    (0x18 bytes: a version stamp, then the size at +0x14). Returns 0 while it is still running, 1 when there is no patch
    to check, 2 when it passed, -1 when it failed.
 
-   Steps (D_0024AEF4): 0 starts (or answers 1 when there is nothing to check) and runs on through 1 and 2 in the same
-   frame; from the next frame, 3 checks a piece each frame until it answers.
+   Steps (kept in D_0024AEF4): 0 starts (or answers 1 when there is nothing to check), copying the 32 KB (0x8000
+   bytes) patch into the work area, and runs on through 1 and 2 in the same frame; from the next frame, 3 checks a
+   piece each frame until it answers.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -271,7 +281,8 @@ static void set_bits_from_byte_list(u8 *src, u32 *bits, s32 n) {
     }
 }
 
-/* Answers 1 when part 1 of a save has summary text (its extra block, at +0x8390, is not empty), 0 when it does not.
+/* Answers 1 when part 1 of a save has summary text (its extra block, 33,680 bytes, 0x8390, into the part, is not
+   empty), 0 when it does not. Runs when the player saves, saves over a save, or takes over a saved game.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -298,8 +309,8 @@ extern char app_send_que[];
 extern char tcp_send_buff[];
 s32 CCnNetMsg_CnGetReadSize(void *q);
 
-/* Clears four pairs of option values (the bytes at +0xE0 and the halfwords at +0xE4 of gOptions) when the game starts
-   up. What they hold is not known yet.
+/* Clears four pairs of option values (four 1-byte values 224 bytes, 0xE0, into gOptions and four 2-byte values after
+   them) when the game starts up (Boot_SequenceStep). What they hold is not known yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -313,8 +324,9 @@ void clear_four_option_pairs(void) {
     }
 }
 
-/* Empties each of the 32 entries of D_002F7450 in use (first halfword not 0) whose number at +0xB is above limit. What
-   the entries are is not known yet.
+/* Empties each of the 32 records of the table D_002F7450 (140 bytes each) in use (first 2-byte value not 0) whose
+   number 11 bytes in is above limit. What the records are is not known yet, so what this changes in the game is not
+   known either; a GAME.BIN function not identified yet calls it (Job_AskToResetSetCounter).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -329,7 +341,8 @@ void clear_slots_over_limit(s32 limit) {
     }
 }
 
-/* Copies part 1 of a save just read into the game: the suspended game (0x7800 bytes) and the extra block.
+/* Copies part 1 of a save just read into the game: the suspended game (30 KB, 0x7800 bytes) and the extra block.
+   Runs when the player takes over a saved game (SaveScreen_LoadTakeOver).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -339,7 +352,7 @@ void load_save_sections_from_block(char *base) {
 }
 
 /* Loads the sound set (bank) of the scenario being played into sound slot 13. The file name comes from the scenario
-   number.
+   number. A GAME.BIN function not identified yet calls it (Npc_PlaceFromScenario); you then hear the scenario's sounds.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -351,7 +364,8 @@ void load_scenario_sound_bank(void) {
 }
 
 /* Loads one program part (overlay) for the online check: NETDNAS (4) when a is 0, INSDNAS (6) otherwise. It records
-   which one is loaded so the game can come back to it.
+   which one is loaded so the game can come back to it. Runs when the title starts (init_title_task), when the network
+   screens open or close, and before the update patch is checked again (reset_data_check_state).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -365,7 +379,9 @@ void load_overlay_4_or_6(s32 a) {
     }
 }
 
-/* Frees the list screen's pictures and sounds (asset keys 1 to 4 and 10) and packs the free memory together.
+/* Frees the list screen's pictures and sounds (the assets numbered 1 to 4 and 10: the name's "channels") and packs the
+   free memory together. Its only caller, release_list_screen_assets, has no caller we know of, so which list screen
+   is not known yet.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
@@ -375,7 +391,9 @@ void release_list_channels_and_flush(void) {
     flCompact();
 }
 
-/* Frees the lobby's pictures (asset keys 0x4000 to 0x401C and 0x4100) and packs the free memory together.
+/* Frees the lobby's pictures (the assets numbered 0x4000 to 0x401C and 0x4100) and packs the free memory together.
+   Despite its name it registers nothing. Runs when a lobby page reloads (LobbyPage_Reload), before its pictures
+   load again.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
@@ -387,8 +405,8 @@ void register_lobby_texture_slots(void) {
     flCompact();
 }
 
-/* Answers how many bytes are still waiting to be sent in the online game's two send queues, or 0 when D_003181D6 is 7
-   (what 7 is not known yet).
+/* Answers how many bytes are still waiting to be sent in the online game's two send queues, or 0 when the connection
+   state D_003181D6 is 7 (what 7 is not known yet). A GAME.BIN function not identified yet asks it (at 0x005D06A0).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -404,9 +422,10 @@ s32 count_pending_send_bytes(void) {
     return n;
 }
 
-/* Answers a sound number offset for a character: from table D_73DED1 when it wears another model (+0xBC8 not 0), else
-   from table D_73E000 by its character (+0xBB0) and its costume (+0xBD0). Actor_PlayKindSound adds it so each character
-   sounds like themselves.
+/* Answers a sound number offset for a character: when it wears another model (its other-model number, kept 3,016
+   bytes, 0xBC8, into it, is not 0) from the GAME.BIN table D_73DED1 by that model, else from the GAME.BIN table
+   D_73E000 by its character number and its costume (kept 0xBB0 and 0xBD0 bytes in). Actor_PlayKindSound adds it so
+   each character sounds like themselves.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_001B87B0(u8 *obj) {
@@ -429,7 +448,8 @@ extern f32 gViewMatrix[4][4];
 /* Plays one of a character's motion sounds (footstep-like sounds for kinds 0 and 1, picked at random from two; one
    sound for kinds 2 and 3; two at random for kind 4) at the character or at one of its bones. File 1's
    play_footstep_sound (engine/sound/sebank.c) is its relative. In: obj, the character; kind; part, the bone (0: the
-   character's own place).
+   character's own place). Runs when a motion reaches the frame that has a sound (Actor_SoundAtFrame and the players',
+   other characters' and enemies' motion events); you hear the step or grunt.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -468,7 +488,8 @@ void Actor_PlayKindSound(u8 *obj, s32 kind, s32 part) {
         sound = (random_number(1) & 1) + 6;
         break;
     }
-    /* A player character (byte 2 is 0) adds its own sound offset; one case hears it from the camera. */
+    /* A player character (byte 2 is 0) adds its own sound offset. One case hears it from the camera: byte 0x54B
+       holds 43 (0x2B) and the action step (byte 9) is 109 (0x6D); which motion that is is not known yet. */
     inverted = 0;
     if (obj[2] == 0) {
         id = sound + (s8)func_001B87B0(obj);
@@ -512,7 +533,8 @@ void f2_func_001AD420(s32 a, s32 b, s32 c);
 void request_voice_member(s32 id, s32 n);
 
 /* Fills part 1 of a save about to be written: the suspended game (0x7800 bytes at +0x10) and the extra block (0x140
-   bytes at +0x8390), each cleared first.
+   bytes at +0x8390), each cleared first. Runs when the player saves (fill_and_sign_save_image,
+   write_and_sign_save_part).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -524,7 +546,7 @@ void store_save_sections_to_block(char *base) {
 }
 
 /* Fills part 2 of a save about to be written: the update patch (0x8000 bytes at +0x10) and its record (0x40 bytes at
-   +0x10010). When no patch is in use yet, the game's own areas are used first.
+   +0x10010). When no patch is in use yet, the game's own areas are used first. Runs when the player saves.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -538,8 +560,10 @@ void store_update_patches_to_block(char *base) {
     memcpy(base + 0x10010, gCurrentUpdatePatchInfo[0], 0x40);
 }
 
-/* Starts the lines of speech for Collection movie n that time their text without a file (see
-   collection_subtitles_f2.c): clears the text work and loads the movie's first line.
+/* Starts the lines of speech for movie n that time their text without a file (see collection_subtitles_f2.c): clears
+   the timed text work (D_003160B0, 544 bytes) and loads the movie's first line, from the list D_0021EA20 and the
+   movie's own start D_0021E9F0[n]. Runs when a COLLECTION movie's subtitles start (MovieSubtitles_Start) and when an
+   ending movie's sound starts (play_movie_sound); you see the lines of speech under the movie.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -563,8 +587,9 @@ extern NumberedItem D_35A080[];
 /* Adds what a save just read has unlocked to the game's system save (fill_save_flag_sets does the opposite), then marks
    each group of items the player now has in full. In: block, the save's unlocks.
 
-   Step map: 1. the eight unlock bytes and four unlock words, masked by tables; 2. the 16 item groups; 3. the 31 listed
-   unlocks; 4. one fixed switch.
+   Step map: 1. the eight unlock bytes and four unlock words, masked by tables (D_002493E8 and its neighbours: which
+   switches a save may carry); 2. the 16 item groups; 3. the 31 listed unlocks; 4. one fixed switch. Runs when a save's
+   unlocks are loaded (restore_flag_sets_from_save, verify_and_restore_flag_block).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -617,7 +642,7 @@ void merge_save_flags_into_game_state(s32 block) {
             set_bit_in_array((u32 *)(g + 0x1420), k + 0x16);
         }
     }
-    /* match: the cast keeps the loop test at the bottom, entered by a jump (as fill_save_flag_sets). */
+    /* Code note: the cast keeps the loop's test where the original has it (as in fill_save_flag_sets). */
     /* 3. Each of the 31 unlocks the save has on is turned on in both lists. */
     for (k = 0; (u8)((u32)k < 31); k++) {
         if (test_bit_in_array((u32 *)(obj + 0x40F4), D_0021BFE0[k])) {
@@ -625,12 +650,15 @@ void merge_save_flags_into_game_state(s32 block) {
             set_bit_in_array((u32 *)(g + 0x1420), D_0021C000[k]);
         }
     }
-    /* 4. Turn on one fixed switch (0x100 of the word at +0x13F8). */
+    /* 4. Turn on one fixed switch: switch 0x100 of the 4-byte number 5,112 bytes (0x13F8) into the system save. What
+       it unlocks is not known yet. */
     *(u32 *)(g + 0x13F8) |= 0x100;
 }
 
 /* Fills a save's unlock lists from the game's system save before it is written (merge_save_flags_into_game_state does
-   the opposite). In: obj, the save's unlocks.
+   the opposite). In: obj, the save's unlocks. It first turns on the switches five fixed lists name (D_0021BFE0,
+   D_0021C020, D_0021C060, D_0021C0A0, D_002493E0: 31, 62, 59, 16 and 4 switch numbers); which unlocks those are is not
+   known yet. Runs when a save is checked and written again (verify_and_restore_save_block).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -654,7 +682,7 @@ void fill_save_flag_sets(u8 *obj) {
     for (i = 0; i < 4; i++) {
         *(u32 *)(obj + 0xC + i * 4) |= *(u32 *)(g + 0x10 + i * 4) & D_0021C100[i];
     }
-    /* match: the cast makes the loop test stay at the bottom, entered by a jump (as the original's). */
+    /* Code note: the cast keeps the loop's test where the original has it. */
     /* Each of the 31 listed unlocks the player has is turned on in the save. */
     for (j = 0; (u8)(j < 31); j++) {
         if (test_bit_in_array((u32 *)(g + 0x1420), D_0021C000[j])) {
@@ -663,8 +691,9 @@ void fill_save_flag_sets(u8 *obj) {
     }
 }
 
-/* Turns on the first switches of each of the five unlock lists at +0x13A8 of the system save: how many comes from the
-   table D_002493F8.
+/* Turns on the first switches of each of the five unlock lists that start 5,032 bytes (0x13A8) into the system save:
+   how many in each comes from the table D_002493F8. Runs when the secret button code gives the starting unlocks
+   (set_new_game_flags).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -682,8 +711,9 @@ void set_default_flag_bits(void) {
     }
 }
 
-/* Gives a new system save what the player has from the start: the first switches of both sets of five unlock lists, the
-   starting unlock bytes and words, and some fixed values.
+/* Gives the system save the starting unlocks: the first switches of both sets of five unlock lists, the starting
+   unlock bytes and words, and four fixed values. Its one caller is the title screen's secret button code
+   (Title_CheckButtonCode, once the player has over 800,000 points); you hear a sound and the unlocks are there.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -710,7 +740,8 @@ void set_new_game_flags(void) {
     for (i = 0; i < 4; i++) {
         *(u32 *)(g + 0x10 + i * 4) |= D_0021C0E0[i] | D_0021C0F0[i];
     }
-    /* Fixed starting values. */
+    /* Four fixed values; what each unlocks is not known yet: 4,095 (0xFFF) 5,004 bytes in, 4,094 (0xFFE) 2,600
+       bytes in, 15 (0xF) 37 bytes in, and switches 1, 4 and 8 (0xD) of D_00311D53. */
     *(s32 *)(g + 0x138C) = 0xFFF;
     *(s32 *)(g + 0xA28) = 0xFFE;
     g[0x25] = 0xF;
@@ -718,7 +749,8 @@ void set_new_game_flags(void) {
 }
 
 /* Loads voice n from the voice archive into voice slot id (0 to 4) and records which one is there (n plus 1), or 0 when
-   loading fails.
+   loading fails. The name it writes into buf is never used. Runs when a scenario loads its sounds, when a character's
+   motion sound or a sound table entry needs a voice, and for the sound screen's voice.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -736,7 +768,8 @@ void request_voice_member(s32 id, s32 n) {
 }
 
 /* Plays voice 5 on sound stream 1 unless the stream is already playing. When a is 0 it first makes sure voice 5 is
-   loaded in voice slot 0. In: b, passed to the stream's start.
+   loaded in voice slot 0 (the byte at 0x491341 says which voice slot 0 holds; it is not named yet). In: b, passed to
+   the stream's start. Runs on the sound settings screen (step_sound_screen). Which voice line 5 is is not known yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -763,7 +796,8 @@ s32 encode_profile_container();
 void fill_save_flag_sets();
 
 /* Fills all three parts of a save about to be written and encodes each (see the top of this file). In: obj, the card
-   screen's work (+0xE8: the save image, +0x20: the encoding mode).
+   screen's work (+0xE8: the save image, +0x20: the encoding mode). Runs when the player saves (SaveScreen_SavingF2,
+   SaveScreen_Overwrite, SaveScreen_CheckedSave).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -784,8 +818,9 @@ void fill_and_sign_save_image(char *obj) {
     encode_profile_container(b, 0x10050, *(s32 *)(obj + 0x20));
 }
 
-/* Puts the update patch of a save just read in place: lays out the patch (0x8000 bytes), its record (0x100) and its
-   work area in the memory at D_0031383C[0], then copies the patch and its record in from part 2.
+/* Puts the update patch of a save just read in place: lays out the patch (32 KB, 0x8000 bytes), its record (256
+   bytes, 0x100) and its work area in the patch memory (D_0031383C points at it), then copies the patch and its record
+   in from part 2. Runs when part 2 of a save is loaded (verify_and_restore_update_patch_block).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -801,7 +836,8 @@ void load_update_patches_from_block(char *base) {
 }
 
 /* Checks a whole save just read and, when it is sound, keeps a copy, fills its unlock lists from the system save and
-   encodes the copy again. Returns 0 when done, -1 when the check fails (the save is damaged).
+   encodes the copy again. Returns 0 when done, -1 when the check fails (the save is damaged). Runs when the player
+   saves over a save with the same game (SaveScreen_Rewrite).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -820,8 +856,8 @@ s32 verify_and_restore_save_block(char *obj) {
     return 0;
 }
 
-/* Fills one part of a save about to be written and encodes it: the part the card screen's mode (+0xF8) names (0, 1 or
-   2; see the top of this file).
+/* Fills one part of a save about to be written and encodes it: the part the card screen's mode names (0, 1 or 2; kept
+   248 bytes, 0xF8, into the card screen's work; see the top of this file). Runs when the player saves.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -849,7 +885,11 @@ void write_and_sign_save_part(char *obj) {
 
 extern s32 D_00312758[];
 
-/* Empties the system save and sets what a brand-new one starts with (File 2's version).
+/* Empties the system save and sets what a brand-new one starts with (File 2's version). The name's "game state" is
+   that system save. Steps: clear its 5,236 bytes (0x1474); set four starting values (D_003130BC to 31, D_00312758 to
+   30, D_00311D51 to 1, switches 1 and 2 of D_00311D55; what each is is not known yet); turn on the starting save
+   switches (set_starting_flag_bits); count the list D_0021BF00 (it ends at 0xFF) into D_00311D54. Runs when the game's
+   memory is set up and when a new game starts (allocate_game_system_memory, init_new_game_state).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -873,7 +913,9 @@ char *strcpy();
 extern u8 gPlayers[];
 
 /* Writes the summary a save shows on the card screen into the extra block: the scenario's name, the room's name and the
-   player's character (or the other model they wear). Only while overlay 2 is loaded.
+   player's character (or the other model they wear). Only while overlay 2 is loaded (an overlay is a GAME.BIN part
+   loaded only when needed; overlay 2 is not identified yet). A GAME.BIN function not identified yet calls it
+   (at 0x006CA2D0).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -905,7 +947,8 @@ extern u8 *gPadInputPorts;
 
 /* Checks the controller in the first port at start-up. Returns -1 while the port's state is 2 (the boot step asks again
    next frame), -2 when no DualShock 2 in analog mode is there (the game shows a notice), else what
-   is_known_pad_in_port0 answers.
+   is_known_pad_in_port0 answers. The analog kind is 115 (0x73), the number a DualShock 2 reports with its sticks on.
+   Runs at start-up (Boot_SequenceStep) until the controller is ready.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -952,7 +995,8 @@ extern F2Overlay gFullscreenFade;
 s32 Sprite2D_DrawRectScreen();
 
 /* Draws the full-screen fade (a 640 by 448 cover of one colour that black-outs use) when it is on, in its colour and
-   see-through amount.
+   see-through amount. Debug switch 0x58 turns it off. Runs every frame from draw_screen_effects_f2; you see the
+   screen go dark or come back.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -978,8 +1022,10 @@ typedef struct McFile {
 extern McFile *mc_file_tbl[];
 extern s32 MemcardWork[];
 
-/* Starts memory card job 2 for the current save file: sets the job's two values, the file's path and its size from the
-   card's file table. The card save screens call it after a save checks sound.
+/* Starts memory card job 2 for the current save file: sets the job number (D_00308E18 = 2), clears its state
+   (D_00308DA4, MemcardWork, D_00308D84), keeps its two values a and b (D_00308D94, D_00308E1C; what they are is not
+   known yet), writes the file's path (D_00308DC4) and takes its size from the card's file table. The card screens
+   call it after a save checks sound (SaveScreen_CheckMemoryCard, SaveScreen_Loading, CnfWork_RunCardSteps).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -998,7 +1044,9 @@ void start_card_job_two(s32 a, s32 b) {
 
 /* Queues the sounds (sound bank "weapon%02d") of the item in the character's hand to load into the character's weapon
    sound slot (its number plus 8), and tells the sound code which weapon it is. Nothing when the hand is empty (0xFF) or
-   the item has no sounds. WeaponSound_LoadBank loads it at once instead.
+   the item has no sounds. Two GAME.BIN functions not identified yet give the item's weapon sound number
+   (func_5895C0) and pass it to the sound code (func_6905D0). WeaponSound_LoadBank loads it at once instead. Runs when
+   an item is put in the hand, when a room finishes loading and when a launcher's rounds change.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1017,8 +1065,10 @@ void WeaponSound_QueueBank(u8 *obj) {
     }
 }
 
-/* Answers 1 when the actor is of one of the world's three grouped kinds and its room is in the same group (by that
-   kind's room table) as the room in view, 0 otherwise.
+/* Answers 1 when the actor belongs to one of the room's three enemy groups (its type byte matches that group's type
+   in gWorldState.type) and its room is in the same area as the room in view, by that group's area table (D_490910,
+   D_490A10, D_490B10: rows 1 to 3 of the area table D_00490810), else 0. Runs when a room's enemies are put in place
+   (File 2's Placement_CreateRoomEnemies).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1035,7 +1085,8 @@ s32 Actor_InViewRoomGroup(u8 *actor) {
     return 0;
 }
 
-/* Copies the system save (0x1474 bytes) to p.
+/* Copies the system save (5,236 bytes, 0x1474) to p. Runs when the player saves (fill_and_sign_save_image,
+   write_and_sign_save_part).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1047,7 +1098,8 @@ char *p;
 }
 
 /* Loads the sounds (sound bank "weapon%02d") of the item in the character's hand into the character's weapon sound slot
-   (its number plus 8) at once. Like WeaponSound_QueueBank, which queues the load instead.
+   (its number plus 8) at once. Like WeaponSound_QueueBank, which queues the load instead. Runs when a scenario loads
+   its sounds (Scenario_LoadAllResources).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1067,7 +1119,8 @@ void WeaponSound_LoadBank(u8 *obj) {
 }
 
 /* Loads a character's voice sounds into its voice slot (its number plus 4): the file is named by the character, or by
-   the other model it wears (one fixed name for model 0x5B).
+   the other model it wears (one fixed name for model number 91, 0x5B, not identified yet). Runs when a scenario loads
+   its sounds (Scenario_LoadAllResources); you then hear each character's voice.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1088,7 +1141,8 @@ void load_character_voice_bank(u8 *obj) {
 void *flFindGroupRoot(void *g);
 
 /* Blends one animation layer of a model's bones between its current pose (weight t) and the pose kept before (1 minus
-   t). Always 1.
+   t). Always 1. Two GAME.BIN functions not identified yet call it (func_005A7050, Char_StepDirectionalPose); you see a
+   character's motion change smoothly instead of jumping.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1102,8 +1156,9 @@ s32 blend_layer_motion(void *g, s32 a, f32 t) {
 }
 
 /* Blends every bone of layer id, from bone n on, between its current pose (weight t) and the pose save_layer_pose kept
-   (weight inv): its size, its turn (the first two rows of its matrix, made square again) and its place. A matrix is the
-   table of numbers that turns and places a bone. Always 1.
+   (weight inv): its size, its turn (the first two rows of its matrix, set back to right angles and one unit long
+   after the blend) and its place. A matrix is the table of numbers that turns and places a bone. Always 1.
+   blend_layer_motion calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1137,7 +1192,8 @@ s32 blend_layer_pose(FlBone *n, f32 t, f32 inv, s32 id) {
     return 1;
 }
 
-/* Forgets the player motion set loaded.
+/* Forgets which player motion set is loaded (gWorldState.playerMotions = 0), so the next room loads its own set again.
+   Runs after the shared player motions load (load_common_player_motion_once).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1145,7 +1201,8 @@ void f2_func_001B29F0(void) {
     gWorldState.playerMotions = 0;
 }
 
-/* Empties one 0x820-byte Collection slot and marks it unused (0xFFFF at +0x810).
+/* Empties one COLLECTION model slot (2,080 bytes, 0x820) and marks it unused (0xFFFF in its number, 2,064 bytes,
+   0x810, in). Runs when the COLLECTION frees its models (Collection_FreeModels).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

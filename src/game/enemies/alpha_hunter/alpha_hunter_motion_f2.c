@@ -18,7 +18,9 @@
 #include "enums/scenario.h"
 void Enemy_StartMotionLayers(void *t, s16 motion, f32 start, f32 blend);
 
-/* Starts the motion without blending, or steps the animation when the actor is already in it.
+/* File 2: starts a new motion for the hunter with no easing: it snaps straight into the new pose instead of blending
+   from the old one; when it is already in that motion, the motion just runs on one frame. File 2's steps call it
+   after a half-turn, on landings and when they need an instant change.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

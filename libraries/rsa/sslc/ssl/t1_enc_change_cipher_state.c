@@ -72,6 +72,9 @@ int tls1_PRF();
 /* TLS: switches one direction (reading or writing) to the new keys: cuts the check key, the scrambling key and the
    starting value for it out of the key block, with the extra stretching step for export ciphers. Out: 1, or 0 with
    an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/t1_enc.c tls1_change_cipher_state
@@ -161,7 +164,7 @@ int which;
 
     if (n > s->s3->tmp.key_block_length) {
 #line 257 /* the line number is part of the binary */
-        SSLerr(210, 157);
+        SSLerr(210, 157); /* error note: tls1_change_cipher_state, "internal error" */
         goto err2;
     }
 
@@ -240,7 +243,7 @@ int which;
     return (1);
 err:
 
-    SSLerr(210, 33);
+    SSLerr(210, 33); /* error note: tls1_change_cipher_state, "out of memory" */
 err2:
     return (0);
 }

@@ -1,8 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_pick_calm_action.c */
-/* Thanatos Tyrant (type 43).
+/* Thanatos Tyrant (enemy type 43): turning to face a point, its route moves, sliding onto a spot, and choosing what
+   to do next (calm, on spotting a player, or attacking). Its actions are listed at the top of thanatos.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -39,7 +42,10 @@ s8 func_006D4F90(Thing *t);
 #endif
 
 #ifdef VERSION_F1
-/* Sets the turn rate (0x9A) and the frame count (0xC) needed to face point p.
+/* Sets Thanatos turning to face point p: its turn each frame (turnStep, the field at 0x9A: rate times gFrameStep,
+   the way that is shorter) and how many frames the turn takes (timer0, the field at 0xC).
+   Called by Thanatos_StrikeStep, Thanatos_StrikeStepF2 and Thanatos_TurnAndWatchTarget as a swing starts; you see it
+   turn towards the player as it strikes.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -55,7 +61,9 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
         d += 0x10000;
     }
     d -= cur;
-    /* @bug: turning back takes 0x10000 - d, not d - 0x8000, so the count is right only for a quarter turn. */
+    /* @bug: for a turn the other way (more than half a turn clockwise, so it turns back), the frame count uses
+       d - 0x8000 where the turn left is 0x10000 - d. The two agree only for a quarter turn: for any other turn
+       Thanatos stops turning too early or too late. */
     if (d > 0x8000) {
         step = rate * gFrameStep;
         t->turnStep = -step;
@@ -67,8 +75,13 @@ void Thanatos_SetTurnToPoint(Thing *t, Vec3 *p, s16 rate) {
     }
 }
 
-/* Maps the frame of motion 0xC8 (low byte, bits 0x7E, so the 0x8C case never comes up) to 0x18, 0x1A, 0x28 or 0x2A; 0
-   for other frames or when the target is within 300 game units, 1 in another motion.
+/* Where in its stride Thanatos_WanderStep should start motion 4, when Thanatos, roaming, notices a far player. Out:
+   0 (do not start it) when the target is within 300 game units, or in motion 0xC8 at any other frame; in motion 0xC8
+   at frame 0x1A, 0x30, 0x3E or 0x6C (26, 48, 62 or 108) the frame to start motion 4 from (0x2A, 0x18, 0x1A or 0x28);
+   in any other motion 1.
+   The frame is read as a whole number with its lowest bit dropped (& 0x7E), so frame 0x8C (140) never comes up.
+   Called by Thanatos_WanderStep.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 func_006C21E0(Thing *t) {
@@ -94,8 +107,10 @@ s32 func_006C21E0(Thing *t) {
     return 1;
 }
 
-/* Advances the record route of this actor's slot, samples its first route point and updates the actor's record
-   position from the resolved descriptor with a random 0 to 7 variant.
+/* Thanatos leaves through a door: its enemy set moves on along its route list (when it has one), and the set's entry
+   moves to the room the door link b leads to, the other players being told (event 0x23, with a random number 0 to 7).
+   The route point it picks into pt is not used afterwards. In: a, the route point (node) number; b, the door link.
+   Called by Thanatos_OpenAndCrossDoor, as it goes through the door: Thanatos is gone from this room.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -113,14 +128,19 @@ void Thanatos_AdvanceRoute(Thing *t, s8 a, void *b) {
 
 #endif
 
-/* The float the slide keeps the root motion's z in: at 0xD60 in File 1, 0xD7C in File 2. */
+/* Where the slide keeps its forward speed between frames (the number at 0xD60 in File 1, 0xD7C in File 2). */
 #define SLIDE_SAVED_Z(t) (*(f32 *)VER(&(t)->unkD60, &(t)->f2_unkD7C))
 
 
-/* One step (act[3]) of moving onto a spot over a number of frames: step 0 sets the forward speed so the walk covers
-   the distance to the spot in `frames` frames (frames / gFrameStep ticks) and a turn per tick that reaches heading
-   `yaw` the short way round, and faces the spot; step 1 counts down, then puts the actor at goalPos facing `yaw`.
-   Returns 1 when done, 0 while moving.
+/* Walks Thanatos onto a spot, using its spare number (act[3]) as its own two pieces:
+     0  set the forward speed so the walk covers the distance to `to` in `frames` sixtieths of a second (frames /
+        gFrameStep game frames), and a turn each frame that reaches heading `yaw` the shorter way round; note the
+        direction to the spot (in unk96, its fourth angle);
+     1  count down; then stand exactly at goalPos (its route point, which its caller has set to the spot) facing
+        `yaw`.
+   While it slides, D_0023BFE0 is 1: Thanatos_Update then moves it by this forward speed, not by its motion.
+   Out: 1 when done, 0 while moving.
+   Called by Thanatos_OpenAndCrossDoor every frame; you see it step onto its spot at the door.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -248,8 +268,10 @@ s32 Caterpillar_SlideToSpot(Thing *t, Vec3 *to, u16 yaw, u16 frames) {
 #endif
 
 #ifdef VERSION_F1
-/* Two-step timer tick (act[2] 0 and 1): sets a countdown, then calls Thanatos_ChooseNext and Enemy_ForgetTargets
-   when it ends; runs the actor's animation and sets player flag 0x50 every frame.
+/* Action 9, step 2: after coming into the room, Thanatos stands for 3 seconds (0xB4, 180 sixtieths), then chooses
+   what to do, having forgotten everyone. Every frame its motion plays on and player flag 0x50 is set (what it marks
+   is not known yet).
+   Runs every frame it is in action 9, step 2 (from Thanatos_ComeIntoRoom); you see it pause in the doorway.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -271,8 +293,14 @@ void Thanatos_PauseAfterEntryStep(Thing *t) {
 }
 #endif
 
-/* Picks a new four-step action for the actor from the table row the dice choose and arms its wait, unless the actor's
-   state check refuses. File 2 uses its own check and its own look behind.
+/* Chooses what Thanatos does when no one has caught its eye. Only on the machine that runs it (else
+   Thanatos_WaitIfNotRoomOwner makes it wait). It first looks behind itself for a player (Thanatos_FindPlayerBehind),
+   then copies a row of four numbers, picked by a random number 0 to 15 from the table D_00707BA0, into action, step,
+   piece and spare number: 12 times in 16 it roams (action 1, step 0), once it waits (action 5, step 0) and 3 times it
+   waits another way (action 5, step 2). The piece is then set to 0xFF, so the step tells the others, and its wait
+   (timer1) is 2, 3 or 5 seconds at random (D_0023B2F0).
+   Called by Thanatos_ChooseNext.
+   How the games differ: File 2 uses its own check (func_006D4B20) and its own look behind (func_006D4F90).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -283,8 +311,7 @@ void Thanatos_PickCalmAction(Thing *t) {
     if (VER(Thanatos_WaitIfNotRoomOwner(t) == 0, func_006D4B20(t) != 0)) {
         VER(Thanatos_FindPlayerBehind, func_006D4F90)(t);
         gThanatosRandom = random_number(1) & 0xF;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the index is copied
-           in the condition; using the counter itself loads it again */
+        /* Code note: the counter is copied into i inside the test, as the original does; the game plays the same. */
         for (gSharedLoopCounter = 0; (i = gSharedLoopCounter) < 4; gSharedLoopCounter++) {
             t->act[i] = D_00707BA0[gThanatosRandom][i];
         }
@@ -294,9 +321,13 @@ void Thanatos_PickCalmAction(Thing *t) {
     }
 }
 
-/* As Thanatos_PickCalmAction for a three-step row: also copies the row's fourth byte into the actor and clears the
-   last step.
-   File 2 uses its own check first, as in Thanatos_PickCalmAction.
+/* Chooses what Thanatos does when it has spotted a player. As Thanatos_PickCalmAction, from the table D_00707BE0:
+   13 times in 16 it chases (action 6, step 0); 3 times in 16 it waits (action 5, step 0 twice, step 1 once). Only the
+   first three numbers of the row are copied (the spare number is set to 0); the fourth goes into unkD65 (1 for the
+   waits), which makes Thanatos_WanderStep ignore players for now.
+   Called by Thanatos_WanderStep and Thanatos_Wait when they notice a player (File 2: Thanatos_StepMain); you see it
+   go for the player or hold back.
+   How the games differ: File 2 uses its own check first, as in Thanatos_PickCalmAction.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -316,10 +347,12 @@ void Thanatos_PickSpottedAction(Thing *t) {
     }
 }
 
-/* As Thanatos_PickSpottedAction, also timing its next move from the actor's step row; for a player in danger
-   (condition 2) step 2
-   becomes step 1.
-   File 2 uses its own check first, as in Thanatos_PickCalmAction.
+/* Chooses Thanatos's attack. As Thanatos_PickSpottedAction, from the table D_00707C20: 6 times in 16 attack step 0,
+   3 times step 1, 5 times step 3 (the three swings of Thanatos_StrikeStep), once step 2 (Thanatos_TurnAndWatchTarget)
+   and once a wait (action 5, unkD65 1). It also rolls timer3 (Enemy_PickRandomWait with unkC88, a number kept in the
+   enemy). When its target is in danger (condition 2, the player's status shown as "Danger"), step 2 becomes step 1.
+   Called by Thanatos_WalkToDoorStep when a player comes near; you see it swing.
+   How the games differ: File 2 uses its own check first, as in Thanatos_PickCalmAction.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

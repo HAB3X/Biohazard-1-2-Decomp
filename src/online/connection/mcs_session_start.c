@@ -224,9 +224,10 @@ int mcsls_app_que_recv_is_stock(void) {
     return 0;
 }
 
-/* Finds the master player: the first one still in the game. Out: their number, or -1 when none is left. Name: from
-   Monster Hunter 1's decomp (mh1-xbox).
-   Called every frame of an online game.
+/* Finds the master player (the one whose console leads the session from then on): the first player still in the
+   game. Out: their number, or -1 when none is left. It is called only when a player drops out or goes silent
+   (mcsls_recv and mcsls_app_que_recv_rot), to pick the new master.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002315D0

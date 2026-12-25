@@ -7,18 +7,23 @@
 
 #include "sdk/eesdk.h"
 
-/* Each function below turns interruptions off (DIntr) while it uses the co-processor's number slots (vf4 and up),
-   and on again after if they were on (EIntr), so that no interruption handler can change those slots in the middle.
-   vf0 is always (0, 0, 0, 1); ACC is the co-processor's running total; Q is its slot for divisions and square roots.
-   The "How:" line of each opening says what its assembly (the processor's own instructions) does. */
+/* Words used below. The maths co-processor (VU0) keeps 32 number slots, vf0 to vf31, each holding four numbers: x, y,
+   z and w (w, the fourth, is 1 for a position). vf0 always holds (0, 0, 0, 1). ACC is its running total, and Q the
+   slot that takes the answer of a division or square root. Names with a dollar sign ($3, $7) are the main processor's
+   own working slots. A "matrix" is a grid of 16 numbers (four rows of four) that moves, turns or scales positions.
+   Each function turns interruptions (hardware signals that break into the program's work) off while it uses the
+   slots, and on again after, so nothing changes the slots in the middle. The "How:" line of each opening says what
+   its machine instructions do, for programmers; code notes are for programmers too. */
 
 /* VIF0's two rows of start-up settings, which sceVpu0Reset feeds it. */
 extern u128 D_00211F30[2];
 
 /* Moves one position or direction by a matrix: the basic step of placing a model's corner in the world or on the
    screen. In: `v0`, the result; `m0`, the matrix; `v1`, the position. Written in assembly for the maths co-processor.
-   How: Load the matrix's four rows (vf4 to vf7) and the position (vf8); add up x times row 1, y times row 2, z times
-   row 3 and w times row 4 in the co-processor's running total (ACC); store the answer.
+   How: Load the matrix's four rows and the position; add up x times row 1, y times row 2, z times row 3 and w times
+   row 4 in the co-processor's running total; store the answer.
+   Name: from Sony's library names (libvu0, whose code this is).
+   The game uses it while it draws shadows (Shadow_DrawStripVolume calls it).
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ApplyMatrix(f32 *v0, f32 (*m0)[4], f32 *v1) {
@@ -43,8 +48,10 @@ void sceVu0ApplyMatrix(f32 *v0, f32 (*m0)[4], f32 *v1) {
 
 /* Combines two matrices into one that does the work of both in turn. In: `m0`, the result; `m1`, `m2`, the two.
    Written in assembly for the maths co-processor.
-   How: Load m1's four rows; then, four times (counted in $7), take the next row of m2, move it by m1 as
+   How: Load m1's four rows; then, four times, take the next row of m2, move it by m1 as
    sceVu0ApplyMatrix does, and store it as the next row of the answer.
+   Name: from Sony's library names (libvu0, whose code this is).
+   The game uses it while it draws shadows (Shadow_DrawStripVolume calls it); sceVu0ViewScreenMatrix calls it too.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]) {
@@ -77,8 +84,10 @@ void sceVu0MulMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4]) {
 
 /* Works out the direction at right angles to two given directions (the "cross product"). The game uses it to find
    which way a surface faces. In: `v0`, the result; `v1`, `v2`, the two directions.
-   How: vopmula/vopmsub work out the cross product (the direction square to both: y1 z2 - z1 y2 and so on) into vf6;
-   its w part is set to 0.
+   How: Two of VU0's instructions made for this work out the direction square to both; its fourth number is set to 0.
+   Name: from Sony's library names (libvu0, whose code this is).
+   The game uses it while it draws shadows (Shadow_LayBufferOverScreen and compute_shadow_normals call it);
+   sceVu0CameraMatrix calls it too.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0OuterProduct(f32 *v0, f32 *v1, f32 *v2) {
@@ -98,9 +107,10 @@ void sceVu0OuterProduct(f32 *v0, f32 *v1, f32 *v2) {
 }
 
 /* Works out how far two directions agree (the "dot product"): large when they point the same way, zero at right
-   angles, negative when opposed. Lighting uses it. In: `v0`, `v1`. Out: the number.
-   How: Multiply the two part by part, add the x, y and z products together (the dot product: how far the two point the
-   same way), and hand the sum back through the main processor.
+   angles, negative when opposed. In: `v0`, `v1`. Out: the number.
+   How: Multiply the two part by part, add the x, y and z products together, and give the sum back as the answer.
+   Name: from Sony's library names (libvu0, whose code this is).
+   The game uses it while it draws shadows (Shadow_DrawStripVolume calls it).
    Games: Both games.
    Versions: Japanese. */
 f32 sceVu0InnerProduct(f32 *v0, f32 *v1) {
@@ -124,8 +134,11 @@ f32 sceVu0InnerProduct(f32 *v0, f32 *v1) {
 }
 
 /* Scales a direction to be exactly one unit long, keeping where it points. In: `v0`, the result; `v1`, the direction.
-   How: Add up x*x + y*y + z*z; take its square root (the length) in the co-processor's Q slot (the .word line is that
-   square-root instruction, written as a number); divide 1 by the length; multiply x, y and z by that; w becomes 0.
+   How: Add up x*x + y*y + z*z; take its square root (the length) into the Q slot; divide 1 by the length; multiply x,
+   y and z by that; w becomes 0.
+   Name: from Sony's library names (libvu0, whose code this is).
+   The game uses it while it draws shadows (Shadow_LayBufferOverScreen and compute_shadow_normals call it);
+   sceVu0CameraMatrix and sceVu0NormalLightMatrix call it too.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0Normalize(f32 *v0, f32 *v1) {
@@ -136,8 +149,8 @@ void sceVu0Normalize(f32 *v0, f32 *v1) {
         "vmul.xyz vf5,vf4,vf4\n\t"
         "vaddy.x vf5,vf5,vf5y\n\t"
         "vaddz.x vf5,vf5,vf5z\n\t"
-        /* The square-root instruction (vsqrt Q,vf5x) written as its number: match: the assembler would set one part
-           of the instruction that the original leaves clear, so only the number rebuilds the same bytes. */
+        /* Code note: the square-root instruction is written as its number, because the usual spelling would set one
+           part of it that the original leaves clear. */
         ".word 0x4A0503BD\n\t"
         "vwaitq\n\t"
         "vaddq.x vf5,vf0,Q\n\t"
@@ -155,8 +168,10 @@ void sceVu0Normalize(f32 *v0, f32 *v1) {
 }
 
 /* Swaps a matrix's rows and columns. In: `m0`, the result; `m1`, the matrix.
-   How: Done on the main processor, which can load and store 16 bytes at once (lq/sq): its pack instructions (pextlw,
-   pextuw, pcpyld, pcpyud) interleave the four rows' numbers so that rows become columns.
+   How: Done on the main processor, which can move 16 bytes at once; its "pack" instructions mix the four rows'
+   numbers so that rows become columns.
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0NormalLightMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0TransposeMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
@@ -185,11 +200,13 @@ void sceVu0TransposeMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* Works out the matrix that undoes a turn-and-move matrix. The game uses it to go from the world to a camera's or a
-   model's own view. In: `m0`, the result; `m1`, the matrix.
+/* Works out the matrix that undoes a turn-and-move matrix, for example to go from the world to a camera's own view.
+   In: `m0`, the result; `m1`, the matrix.
    How: Works for a matrix that only turns and moves (no stretching): the turning part's rows and columns are swapped,
    as in sceVu0TransposeMatrix, and the new moving part is minus the old one moved by the swapped turning part. The
-   last row keeps its w.
+   last row keeps its fourth number (w).
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0CameraMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0InversMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
@@ -229,7 +246,9 @@ void sceVu0InversMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
 }
 
 /* Divides all four numbers of a position or direction by one number. In: `v0`, the result; `v1`; `q`, the divisor.
-   How: Work out 1 / q in the Q slot (vdiv), then multiply all four parts by it.
+   How: Work out 1 / q in the Q slot, then multiply all four parts by it.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0DivVector(f32 *v0, f32 *v1, f32 q) {
@@ -252,6 +271,8 @@ void sceVu0DivVector(f32 *v0, f32 *v1, f32 q) {
 /* Divides the first three numbers (x, y, z) of a position or direction by one number. In: `v0`, the result; `v1`; `q`,
    the divisor.
    How: As sceVu0DivVector, but only x, y and z are divided; w is kept.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0DivVectorXYZ(f32 *v0, f32 *v1, f32 q) {
@@ -273,7 +294,10 @@ void sceVu0DivVectorXYZ(f32 *v0, f32 *v1, f32 q) {
 
 /* Finds a point part-way between two points. In: `v0`, the result; `v1`, `v2`, the two points; `t`, how much of `v1`
    to take, from 0 (all `v2`) to 1 (all `v1`).
-   How: Work out 1 - t (vf0's w part is always 1), then the answer is v1 times t plus v2 times (1 - t), all four parts.
+   How: Work out 1 - t (using vf0's fourth number, which is always 1), then the answer is v1 times t plus v2 times
+   (1 - t), all four parts.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0InterVector(f32 *v0, f32 *v1, f32 *v2, f32 t) {
@@ -296,7 +320,9 @@ void sceVu0InterVector(f32 *v0, f32 *v1, f32 *v2, f32 t) {
 }
 
 /* Adds two positions or directions, number by number. In: `v0`, the result; `v1`, `v2`.
-   How: Load both, add part by part (vadd), store.
+   How: Load both, add part by part, store.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2) {
@@ -315,7 +341,9 @@ void sceVu0AddVector(f32 *v0, f32 *v1, f32 *v2) {
 
 /* Subtracts one position or direction from another, number by number. The result is the direction and distance from
    the second to the first. In: `v0`, the result; `v1`, `v2`.
-   How: Load both, subtract part by part (vsub), store.
+   How: Load both, subtract part by part, store.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0SubVector(f32 *v0, f32 *v1, f32 *v2) {
@@ -332,9 +360,11 @@ void sceVu0SubVector(f32 *v0, f32 *v1, f32 *v2) {
     }
 }
 
-/* Multiplies two sets of four numbers, number by number. Used to tint one colour by another. In: `v0`, the result;
-   `v1`, `v2`.
-   How: Load both, multiply part by part (vmul), store.
+/* Multiplies two sets of four numbers, number by number (for example, to tint one colour by another). In: `v0`, the
+   result; `v1`, `v2`.
+   How: Load both, multiply part by part, store.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0MulVector(f32 *v0, f32 *v1, f32 *v2) {
@@ -353,6 +383,8 @@ void sceVu0MulVector(f32 *v0, f32 *v1, f32 *v2) {
 
 /* Multiplies all four numbers of a position or direction by one number. In: `v0`, the result; `v1`; `s`, the number.
    How: Move s into the co-processor and multiply all four parts by it.
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0NormalLightMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ScaleVector(f32 *v0, f32 *v1, f32 s) {
@@ -373,6 +405,8 @@ void sceVu0ScaleVector(f32 *v0, f32 *v1, f32 s) {
 /* Adds a move to a matrix: what it places ends up shifted by `tv`. In: `m0`, the result; `m1`, the matrix; `tv`, the
    shift.
    How: Copy m1's first three rows as they are; add tv's x, y and z to its last row (the place part) and store that.
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0CameraMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0TransMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 *tv) {
@@ -396,7 +430,9 @@ void sceVu0TransMatrix(f32 (*m0)[4], f32 (*m1)[4], f32 *tv) {
 }
 
 /* Copies the four numbers of a position or direction. In: `v0`, to; `v1`, from.
-   How: One 16-byte load and store on the main processor (lq/sq).
+   How: One 16-byte copy on the main processor.
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0LightColorMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0CopyVector(f32 *v0, f32 *v1) {
@@ -413,6 +449,8 @@ void sceVu0CopyVector(f32 *v0, f32 *v1) {
 
 /* Copies a matrix (16 numbers). In: `m0`, to; `m1`, from.
    How: Four 16-byte loads, then four stores, on the main processor.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0CopyMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
@@ -433,10 +471,11 @@ void sceVu0CopyMatrix(f32 (*m0)[4], f32 (*m1)[4]) {
     }
 }
 
-/* Turns four decimal numbers into whole numbers that keep four binary places of fraction, the form the graphics chip
-   wants for screen positions. In: `v0`, the result; `v1`.
-   How: One instruction (vftoi4): each number times 16, kept as a whole number ("four binary places of fraction": the
-   last four bits hold sixteenths).
+/* Turns four decimal numbers into whole numbers that count in sixteenths, the form the graphics chip wants for screen
+   positions. In: `v0`, the result; `v1`.
+   How: One instruction: each number times 16, kept as a whole number (so 2.5 becomes 40).
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0FTOI4Vector(s32 *v0, f32 *v1) {
@@ -453,7 +492,9 @@ void sceVu0FTOI4Vector(s32 *v0, f32 *v1) {
 }
 
 /* Turns four decimal numbers into whole numbers, dropping the fraction. In: `v0`, the result; `v1`.
-   How: One instruction (vftoi0): each number cut to a whole number.
+   How: One instruction: each number cut to a whole number.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0FTOI0Vector(s32 *v0, f32 *v1) {
@@ -469,10 +510,11 @@ void sceVu0FTOI0Vector(s32 *v0, f32 *v1) {
     }
 }
 
-/* Turns four whole numbers that hold four binary places of fraction back into decimal numbers. In: `v0`, the result;
-   `v1`.
-   How: One instruction (vitof4): each whole number divided by 16 back into a decimal number (the reverse of
+/* Turns four whole numbers that count in sixteenths back into decimal numbers. In: `v0`, the result; `v1`.
+   How: One instruction: each whole number divided by 16 back into a decimal number (the reverse of
    sceVu0FTOI4Vector).
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ITOF4Vector(f32 *v0, s32 *v1) {
@@ -489,7 +531,9 @@ void sceVu0ITOF4Vector(f32 *v0, s32 *v1) {
 }
 
 /* Turns four whole numbers into decimal numbers. In: `v0`, the result; `v1`.
-   How: One instruction (vitof0): each whole number turned into a decimal number.
+   How: One instruction: each whole number turned into a decimal number.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ITOF0Vector(f32 *v0, s32 *v1) {
@@ -507,8 +551,10 @@ void sceVu0ITOF0Vector(f32 *v0, s32 *v1) {
 
 /* Fills a matrix with the "no change" values: a position moved by it stays where it is. The starting point for
    building any other matrix. In: `m0`, the matrix.
-   How: Build (0, 0, 0, 1) and store it as the last row; each vmr32 turns the four parts round one place, giving (0, 0,
-   1, 0), (0, 1, 0, 0) and (1, 0, 0, 0) for the rows above.
+   How: Build (0, 0, 0, 1) and store it as the last row; turning the four numbers round one place each time gives
+   (0, 0, 1, 0), (0, 1, 0, 0) and (1, 0, 0, 0) for the rows above.
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0CameraMatrix and sceVu0ViewScreenMatrix call it, and nothing in the game calls those.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0UnitMatrix(f32 (*m0)[4]) {
@@ -531,16 +577,17 @@ void sceVu0UnitMatrix(f32 (*m0)[4]) {
 }
 
 /* Turns a matrix about the z axis. In: `m0`, the result; `m1`, the matrix; `r`, the angle in radians.
-   How: First block: turn the angle into pi/2 - |r| in vf6 and its sign into $7 (1 below zero), then call
-   _sceVu0ecossin, which leaves the sine in vf4.x and the cosine in vf4.y. Second block: build the turning rows (cos,
-   sin, 0, 0), (-sin, cos, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) in vf6 to vf9; then, four times, move the next row of m1
-   by them and store it in m0.
+   How: First the angle is put in the form _sceVu0ecossin reads (a quarter turn, pi/2, minus the angle's size, and
+   whether the angle is below zero), and _sceVu0ecossin works out its sine and cosine. Then the turning rows (cos,
+   sin, 0, 0), (-sin, cos, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) are built, and each row of m1 is moved by them into m0.
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0RotMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotMatrixZ(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     s32 ie = DIntr();
 
-    /* the angle becomes pi/2 - |r| in vf6 and its sign goes in $7, as _sceVu0ecossin reads them */
+    /* put the angle in the form _sceVu0ecossin reads: a quarter turn minus its size, and its sign */
     __asm__ __volatile__(
         "mtc1 $0,$f0\n\t"
         "c.olt.s %0,$f0\n\t"
@@ -596,12 +643,14 @@ void sceVu0RotMatrixZ(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
 /* Turns a matrix about the x axis. In: `m0`, the result; `m1`, the matrix; `r`, the angle in radians.
    How: As sceVu0RotMatrixZ, with the rows for the x axis: (1, 0, 0, 0), (0, cos, sin, 0), (0, -sin, cos, 0), (0, 0, 0,
    1).
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0RotMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotMatrixX(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     s32 ie = DIntr();
 
-    /* the angle becomes pi/2 - |r| in vf6 and its sign goes in $7, as _sceVu0ecossin reads them */
+    /* put the angle in the form _sceVu0ecossin reads: a quarter turn minus its size, and its sign */
     __asm__ __volatile__(
         "mtc1 $0,$f0\n\t"
         "c.olt.s %0,$f0\n\t"
@@ -655,16 +704,18 @@ void sceVu0RotMatrixX(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* Turns a matrix about the y axis (the upright one), as when a character turns on the spot. In: `m0`, the result;
-   `m1`, the matrix; `r`, the angle in radians.
+/* Turns a matrix about the y axis (the upright one). In: `m0`, the result; `m1`, the matrix; `r`, the angle in
+   radians.
    How: As sceVu0RotMatrixZ, with the rows for the y axis: (cos, 0, -sin, 0), (0, 1, 0, 0), (sin, 0, cos, 0), (0, 0, 0,
    1).
+   Name: from Sony's library names (libvu0, whose code this is).
+   Only sceVu0RotMatrix calls it, and nothing in the game calls that.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotMatrixY(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     s32 ie = DIntr();
 
-    /* the angle becomes pi/2 - |r| in vf6 and its sign goes in $7, as _sceVu0ecossin reads them */
+    /* put the angle in the form _sceVu0ecossin reads: a quarter turn minus its size, and its sign */
     __asm__ __volatile__(
         "mtc1 $0,$f0\n\t"
         "c.olt.s %0,$f0\n\t"
@@ -718,9 +769,11 @@ void sceVu0RotMatrixY(f32 (*m0)[4], f32 (*m1)[4], f32 r) {
     }
 }
 
-/* Holds each of four numbers between a lowest and a highest value. Used to keep colours in range. In: `v0`, the
-   result; `v1`; `min`, `max`.
-   How: vmaxx raises each part to at least min; vminix lowers it to at most max.
+/* Holds each of four numbers between a lowest and a highest value (for example, to keep colours in range). In: `v0`,
+   the result; `v1`; `min`, `max`.
+   How: Raise each part to at least min, then lower it to at most max.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ClampVector(f32 *v0, f32 *v1, f32 min, f32 max) {
@@ -744,9 +797,11 @@ void sceVu0ClampVector(f32 *v0, f32 *v1, f32 min, f32 max) {
 /* Works out where a list of points appears on the screen: each is moved by the matrix and divided by its distance, so
    far things come out smaller. In: `v0`, the screen positions; `m0`, the matrix; `v1`, `n`, the points; `mode`, how
    depth is written.
-   How: Load the matrix; for each point: move it by the matrix, divide x, y and z by its w (distance), and turn all
-   four into whole numbers with four binary places of fraction (times 16). With `mode` not 0, z and w are made plain
-   whole numbers instead (vftoi0). Then step on to the next point, n times.
+   How: Load the matrix; for each point: move it by the matrix, divide x, y and z by its fourth number (its distance),
+   and turn all four into whole numbers that count in sixteenths (times 16), the form the graphics chip wants. With
+   `mode` not 0, z and w are made plain whole numbers instead. Then step on to the next point, n times.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotTransPersN(s32 (*v0)[4], f32 (*m0)[4], f32 (*v1)[4], s32 n, s32 mode) {
@@ -785,8 +840,10 @@ void sceVu0RotTransPersN(s32 (*v0)[4], f32 (*m0)[4], f32 (*v1)[4], s32 n, s32 mo
 
 /* Works out where one point appears on the screen: it is moved by the matrix and divided by its distance. In: `v0`,
    the screen position; `m0`, the matrix; `v1`, the point; `mode`, how depth is written (see How).
-   How: As sceVu0RotTransPersN, for one point: mode 0 keeps four binary places of fraction in all four parts; any other
-   mode makes z and w plain whole numbers.
+   How: As sceVu0RotTransPersN, for one point: mode 0 counts all four parts in sixteenths; any other mode makes z and
+   w plain whole numbers.
+   Name: from Sony's library names (libvu0, whose code this is).
+   The game uses it while it draws shadows (Shadow_DrawStripVolume calls it).
    Games: Both games.
    Versions: Japanese. */
 void sceVu0RotTransPers(s32 *v0, f32 (*m0)[4], f32 *v1, s32 mode) {
@@ -819,6 +876,8 @@ void sceVu0RotTransPers(s32 *v0, f32 (*m0)[4], f32 *v1, s32 mode) {
 /* Finds a point part-way between two points, for the first three numbers (x, y, z); the fourth comes from `v1`. In:
    `v0`, the result; `v1`, `v2`; `t`, how much of `v1` to take, 0 to 1.
    How: As sceVu0InterVector for x, y and z; the answer's w is v1's.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0InterVectorXYZ(f32 *v0, f32 *v1, f32 *v2, f32 t) {
@@ -844,6 +903,8 @@ void sceVu0InterVectorXYZ(f32 *v0, f32 *v1, f32 *v2, f32 t) {
 /* Multiplies the first three numbers (x, y, z) of a position or direction by one number. In: `v0`, the result; `v1`;
    `s`.
    How: Multiply x, y and z by s; w is kept.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0ScaleVectorXYZ(f32 *v0, f32 *v1, f32 s) {
@@ -863,15 +924,16 @@ void sceVu0ScaleVectorXYZ(f32 *v0, f32 *v1, f32 s) {
 
 /* Says whether a screen position lies outside the area the graphics chip can draw in. In: `v0`, the position. Out:
    non-zero when outside.
-   How: 0x4580000045800000 is two copies of 4096.0 (the decimal number's bit pattern), the size of the drawing area.
-   Clear the co-processor's flags; work out x - 0, y - 0, w - 0 and 4096 - x, 4096 - y. Any result at zero or below
-   sets a flag; & 0xc0 picks the "some result was zero" and "some result was below zero" marks. So the answer is not 0
-   when x or y lies outside 0 to 4096, or w is not above 0.
+   How: The drawing area is 4,096 by 4,096 (the code holds the number 4,096.0 twice in one 8-byte value). Clear VU0's
+   result marks; take 0 from x, y and w, and x and y from 4,096. Any result at zero or below sets a mark, and the
+   answer keeps just those marks. So the answer is not 0 when x or y lies outside 0 to 4,096, or w is not above 0.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 s32 sceVu0ClipScreen(f32 *v0) {
-    /* The flags are read into the processor's slot $3 and copied out after. match: only this spelling rebuilds the
-       original. */
+    /* Code note: the marks are read into one of the main processor's working slots ($3) and copied out after; only
+       this spelling rebuilds the original. */
     register s32 clip __asm__("$3");
     s32 flags;
     s32 ie = DIntr();
@@ -901,13 +963,15 @@ s32 sceVu0ClipScreen(f32 *v0) {
 
 /* Says whether any of a triangle's three corners lies outside the area the graphics chip can draw in. In: the three
    positions. Out: non-zero when one is outside.
-   How: The same test as sceVu0ClipScreen, done on all three corners before the flags are read, so one corner outside
+   How: The same test as sceVu0ClipScreen, done on all three corners before the marks are read, so one corner outside
    is enough.
+   Name: from Sony's library names (libvu0, whose code this is).
+   No C or asm code in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 s32 sceVu0ClipScreen3(f32 *v0, f32 *v1, f32 *v2) {
-    /* The flags are read into the processor's slot $3 and copied out after. match: only this spelling rebuilds the
-       original. */
+    /* Code note: the marks are read into one of the main processor's working slots ($3) and copied out after; only
+       this spelling rebuilds the original. */
     register s32 clip __asm__("$3");
     s32 flags;
     s32 ie = DIntr();
@@ -943,21 +1007,23 @@ s32 sceVu0ClipScreen3(f32 *v0, f32 *v1, f32 *v2) {
 
 /* Resets the first vector unit (VU0) and the unit that feeds it (VIF0), and loads VIF0's start-up settings. The game
    calls it once at start-up.
+   Name: from Sony's library names (libvu0, whose code this is).
+   init_iop_and_graphics_hardware calls it.
    Games: Both games.
    Versions: Japanese. */
 void sceVpu0Reset(void) {
     /* Step 1. Interruptions off. */
     s32 ie = DIntr();
 
-    /* Step 2. Clear VIF0's mark word (0x10003830) and fault settings (0x10003820), and reset it by writing 1 to its
-       reset word (0x10003810). */
+    /* Step 2. Clear VIF0's mark word and fault settings, and reset it by writing 1 to its reset word (hardware
+       words at fixed addresses). */
     *(volatile u32 *)0x10003830 = 0;
     *(volatile u32 *)0x10003820 = 0;
     *(volatile u32 *)0x10003810 = 1;
-    /* Step 3. Reset VU0: set bit 0x2 of control slot vi28. Reading and writing a control slot needs the
-       co-processor's own instructions (cfc2/ctc2), which C has no words for. */
+    /* Step 3. Reset VU0: turn on its reset switch in the switch word both vector units share. That word can only be
+       read and written with the co-processor's own instructions, which C has no words for. */
     __asm__ __volatile__("cfc2 $8,$vi28\n\tori $8,$8,0x2\n\tctc2 $8,$vi28\n\tsync.p" : : : "$8");
-    /* Step 4. Feed VIF0 its two rows of start-up settings through its input, 0x10004000. */
+    /* Step 4. Feed VIF0 its two rows of start-up settings (16 bytes each) through its input. */
     *(volatile u128 *)0x10004000 = D_00211F30[0];
     *(volatile u128 *)0x10004000 = D_00211F30[1];
     /* Step 5. Allow interruptions again. */

@@ -147,7 +147,7 @@ void combine_selected_items(DrawObjFull *o, u8 *slot) {
         request_bank_zero_sound_event_zero();
         break;
     case 2:
-        /* 2: the slot's item is used up; the stored item moves to the spare place (0x1C). */
+        /* 2: the slot's item is used up; the stored item moves to the spare place (cell 28, the one beside the bag). */
         play_bank_sound_default(5, 0);
         if (*slot == o->handItem) {
             ItemSlot_PutAway(*slot);
@@ -224,7 +224,7 @@ void draw_inventory_screen(void) {
                 draw_ui_sprites(&s, 1, -1);
             }
         }
-        /* The other backdrop lists; the last piece of the second list moves to x D_0023B208. */
+        /* The other backdrop lists; the last piece of the second list moves across to a place the game keeps. */
         draw_ui_sprites(D_006FE9F0, count_sprites(D_006FE9F0), -1);
         q = D_006FEAD0;
         n = count_sprites(q) - 1;

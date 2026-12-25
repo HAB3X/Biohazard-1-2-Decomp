@@ -22,12 +22,16 @@ u8 D_006DEC68[] = { 6, 6, 6, 7, 6, 7, 8, 6, 8 };
 /* Shakes the controller (pad 0) when the character is this machine's own player, by what happened (a):
      3     a hit: shake 1 for damage under 201, 2 under 700, else 3
      4     shake 4
-     5     the held weapon's shake (D_006DEC68 by the weapon's class; class 0: none)
+          5     the held weapon's shake (by the weapon's shake class, byte 0 of its row of the weapon table D_006E5948,
+           through the list D_006DEC68 above; class 0: none)
      6-8   shakes 1, 2 and 3
+   A shake number is one of the game's nine vibration patterns (gVibrationPatterns, started by
+   start_pad0_vibration); how strong and how long each one is lives in that table, so the numbers here only pick one.
    Runs when the character is hurt, bleeds or is poisoned, mashes or breaks free in a hold, takes a health item's
    effect, and the like; you feel the controller shake. In: o, the character; a, as above. Out: nothing.
    Name: worked out from what it does.
-   Code note (match): the three-way choice for selector 3 is one chain of ?: feeding one call, as the original does.
+      Code note: match: (kept this way to rebuild the original exactly) the three-way choice for a hit is written as one
+   expression that feeds one call, as the original does.
 
    How the games differ: File 2's is in player_vibration_f2.c (its weapon row gives the shake directly).
 
@@ -71,12 +75,16 @@ void Player_StartVibration(DrawObjFull *o, s32 a) {
 
 /* Online: says how much of another machine's whole-state message to take for a character in a pair. req is the
    message's step (req[0] the action, req[1] the step). For action 1, step 0xA2 (the shouldered pair) or 0xAD (held up),
-   answers 3 (keep its own place and step) when this copy is not in the matching motionKind (0x16 or 0x3B) or is in
-   that step already, else 1 (keep its place, take the step); any other message: 0 (take both).
-   Runs when a whole-state or place message arrives (Char_ReceiveUpdate: bit 1 keeps the place, bit 2 the step).
+      answers 3 (keep its own place and step) when this copy is not in the matching move (motion kind 0x16, carrying a
+   partner on the shoulder, or 0x3B, the kind Char_StepBeingRevived also sets) or is in that step already, else 1 (keep
+   its place, take the step); any other message: 0 (take both).
+   Runs when a whole-state or place message arrives (Char_ReceiveUpdate reads the answer as two yes-or-no parts: 1
+   "keep our place", 2 "keep our step").
    In: t, the character; req. Out: 0, 1 or 3.
    Name: worked out from what it does.
-   Code note (match): the unused step numbers are listed so the compiler makes the jump table.
+      Code note: match: (kept this way to rebuild the original exactly) the step numbers that do nothing are listed
+   anyway, so the compiler builds the same table of jumps as the original.
+   The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -1,8 +1,15 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB5638.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    HMAC_new: an HMAC context with its three digest contexts. Derived from SSLeay / OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: HMAC: a fingerprint mixed with a secret key, so only the key holder can make or check it; digest: a
+   fingerprint, a short number worked out from data (MD2, MD5 and SHA-1 are three ways); cipher: one way of scrambling
+   data with a key (DES, RC2 and RC4 are three); error report a/b/c: a note kept in a list for a developer (no player
+   sees it); a is the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from
+   another part (2048 plus that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -70,7 +77,11 @@
 #define func_00BC0A38 R_malloc
 #include "http/hmac_state.h"
 
-/* Makes an empty keyed-fingerprint record with its three working parts. Out: the record, or 0 with an error noted.
+/* Makes an empty keyed-fingerprint record with its three working parts. Out: the record, or 0 when memory runs out (an
+   error is noted only when a working part could not be made).
+   @bug: when a working part cannot be made, the record itself is never freed.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called by crypto_sslc_digest_ctx_init.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB5638.c func_00BB5638
@@ -90,6 +101,7 @@ HmacContext *HMAC_new(void) {
         if (ctx->outer) {
             EVP_MD_CTX_free(ctx->outer);
         }
+        /* Error report 24/100/33 (HMAC): out of memory. */
         ERR_put_error(24, 100, 33, 0, 0);
     }
     return 0;

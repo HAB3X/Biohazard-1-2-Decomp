@@ -52,6 +52,7 @@ extern int GetEntryAddress(int);
 
 /* Installs a repair into the console's built-in program at start-up. Sony's start-up code does this on consoles whose
    built-in program has a known fault. The player sees nothing.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libkernel/InitTLBFunctions.c InitTLBFunctions
@@ -61,7 +62,7 @@ void InitTLBFunctions(void) {
     struct Pair *p;
     /* Step 1. Install the small routine that lets this code write into the built-in program's memory. */
     setup(base[0].reg, base[0].value);
-    /* Step 2. Copy 0x330 bytes of replacement code to its place there. */
+    /* Step 2. Copy 816 bytes (0x330) of replacement code to its place there. */
     Copy(0x80075000U, tlbsrc, 0x330);
     /* Step 3. Empty the processor's fast copies of memory, so the new code is the one that runs. */
     FlushCache(0);

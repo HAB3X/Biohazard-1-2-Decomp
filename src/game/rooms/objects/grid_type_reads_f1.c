@@ -15,7 +15,10 @@
 extern RoomExtraSlot gRoomObjects[32];
 
 /* The fewest players who must push room object id together for it to move. An id of 0x20 or more is no object of the
-   table: then the kind in D_00395E68 is used. Runs while players push; the push stops when too few push.
+   table: then the kind in D_00395E68 is used (a kind kept apart from the table, for such ids; what object it is, is
+   not worked out yet).
+   When the game runs it: when a push request is answered (route_grid_slot_request_by_answer); the push stops when too
+   few push.
    Name: worked out from what it does (the push steps compare it with the number of players pushing).
    Games: File 1 only.
    Versions: Japanese. */
@@ -30,7 +33,9 @@ s8 Grid_GetFewestPushers(u8 id) {
     return gRoomObjTypes[type].fewestPushers;
 }
 
-/* The most players who may push room object id together (the same id rule as above); the push stops when more push.
+/* The most players who may push room object id together (the same id rule as above: an id of 0x20 or more takes the
+   kind in D_00395E68); the push stops when more push.
+   When the game runs it: when a push request is answered (route_grid_slot_request_by_answer).
    Name: worked out from what it does (the push steps compare it with the number of players pushing).
    Games: File 1 only.
    Versions: Japanese. */
@@ -45,8 +50,12 @@ s8 Grid_GetMostPushers(u8 id) {
     return gRoomObjTypes[type].mostPushers;
 }
 
-/* The sound number room object id's push plays (the same id rule as above); the push steps pass it to the sound call.
-   Name: worked out from what it does (the push steps pass it to the sound call).
+/* The push-sound value of room object id's kind (the same id rule as above: an id of 0x20 or more takes the kind in
+   D_00395E68).
+   What the player sees: each kind of box scrapes with its own sound.
+   When the game runs it: as a character shoves the object (Char_PushBoxWithSound, Char_PushTogether), which hand it to
+   the sound call.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 u8 Grid_GetPushSound(u8 id) {
@@ -61,9 +70,12 @@ u8 Grid_GetPushSound(u8 id) {
 }
 
 /* Where player o must stand to push room object id, and which way to face: one square (50 game units) out from the
-   side o is facing, centred on that side. Runs when a player starts a push; the player then walks to that spot.
+   side o is facing, centred on that side.
+   What the player sees: the character walks to the middle of the side and faces it.
+   When the game runs it: as a player gets onto a lift online (Player_LiftBoardOnline); the player then walks to that
+   spot.
    In: o, the player; id, the object (only its low 5 bits count). Out: o->standPos (x or z) and o->standHeading.
-   Name: from a community label (not checked against the game).
+   Name: worked out from what it does (first given by a fan's label list; the "grid slot" is the room object).
    Games: File 1 only.
    Versions: Japanese. */
 void set_stand_position_beside_grid_slot(DrawObjFull *o, u8 id) {

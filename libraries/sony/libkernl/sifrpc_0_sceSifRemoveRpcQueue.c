@@ -17,6 +17,8 @@ extern sceSifRpcState _data_table;
 
 /* Removes a waiting line from the link's list of lines. In: `queue`, the line. Out: the list entry that was found (0
    when the line was not on the list).
+   The network settings call it when they close their callback job (sce_delete_callback_thread).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifRemoveRpcQueue

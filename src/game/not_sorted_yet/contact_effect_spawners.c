@@ -25,15 +25,18 @@
 #include "contact_effect_spawners_decls.h"
 
 
-/* Shows the effect for one kind of contact (a hit, a splash) and plays its sound.
+/* Shows the effect for one kind of contact and plays its sound.
 
-   In: owner, whose sound bank to use; arg1, a matrix (place and turn) the effect follows, or none; pos, the place,
-   added to the matrix's; kind, the kind of contact. Out: nothing. The table D_006D7BD0 gives the effect for each kind;
-   -1 is none.
-        effect 0x2F: moved up to 32 units sideways at random, at a random size from 0.84 to 1.15
-        effect 0x30: effect 0x37 is started first, at the same place
-        any other: started as it is
-   Then the effect gets the usual tint, and sound 0x13 plays at the place.
+   When it runs: when an attack's hit lands on a water floor (floor kind 0x81), from Eff_SpawnPlayerHitByFloor; the
+   player sees a splash where the blow or shot meets the water.
+   In: owner, whose sound bank to use; arg1, the place-and-turn the effect follows (a matrix: 16 numbers holding a
+   position and a turn), or none; pos, the place, added to the matrix's; kind, the kind of contact. Out: nothing. A
+   table in the program's data (D_006D7BD0) gives the effect for each kind; -1 is none. Then, by the effect:
+   - effect 0x2F: moved up to 32 game units sideways at random, at a random size from 0.84 to 1.15 of full size;
+   - effect 0x30: effect 0x37 is started first, at the same place;
+   - any other: started as it is.
+   Then the effect gets the usual tint, and sound 19 (0x13) of sound bank 8, picked for the owner's kind, plays at the
+   place. Which pictures the effects are has not been checked in the game. Name: worked out from what it does.
 
    How the games differ: File 1 knows kinds below 0x44, File 2 below 0x48.
 

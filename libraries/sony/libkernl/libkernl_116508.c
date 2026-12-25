@@ -12,6 +12,8 @@ extern void SetOsdConfigParam(unsigned int *);
 
 /* Tests whether this console's built-in program has a known fault in how it keeps the console's settings. Early
    consoles have it and get repairs at start-up. Out: 1 when the repairs are needed.
+   Only InitExecPS2 calls it, at start-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c PatchIsNeeded
@@ -19,7 +21,8 @@ int PatchIsNeeded(void)  {
     unsigned int cfg[2];
     /* Step 1. Read the settings. */
     GetOsdConfigParam(&cfg[0]);
-    /* Step 2. Write them back with one three-bit field changed, and read them again. */
+    /* Step 2. Write them back with one small setting changed (three on-off places, 0xE000, set to 0x2000), and read
+       them again. */
     cfg[1] = (cfg[0] & ~0xE000) | 0x2000;
     SetOsdConfigParam(&cfg[1]);
     GetOsdConfigParam(&cfg[1]);
@@ -110,6 +113,7 @@ extern void FlushCache(int);
 
 /* On consoles with the faulty built-in program (see PatchIsNeeded), installs repaired versions of the "run another
    program" requests. Runs once at start-up; the player sees nothing.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libkernl/libkernl_116508.c InitExecPS2

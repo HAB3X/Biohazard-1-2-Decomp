@@ -91,8 +91,10 @@ void Player_BecomeZombie();
 #endif
 void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
 
-/* Turns a place in the world (x, z) into a place on the map screen, by the scale and corner of the floor the map shows.
-   Out: 1, or 0 when the map screen is not set up or that floor has no corner set (all -1).
+/* Turns a place in the world (x, z, in game units) into a place on the map screen: it measures from the corner of the
+   floor the map shows, divides by 100 (the map's own units) and multiplies by the floor's scale and the zoom. Out: 1,
+   or 0 when the map screen is not set up or that floor has no corner or height set (all -1). Runs each frame the map
+   draws a mark (Map_DrawScreen).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -119,8 +121,9 @@ s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
 }
 
 #ifdef VERSION_F1
-/* Writes the drawing commands for one picture of an item message (a 0x40-byte packet: its texture, then two corners
-   with their texture places) and gives the end of the packet. In: uv, when given, gets where the texture places go.
+/* Writes the drawing commands for one picture of an item message (64 bytes of commands: which picture, then two
+   corners, each with the place on the picture sheet it shows) and gives where the commands end. In: uv, when given,
+   gets where the sheet places go. Runs when the menu's background picture is drawn (append_background_sprite).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -140,8 +143,10 @@ void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
 }
 #endif
 
-/* Finds the map's index-th group of room marks. With countOut: gives the group's marks and how many there are. Without:
+/* Finds the map's index-th group of door marks (the doors the map draws for a room). With countOut: gives the group's
+   marks and how many there are. Without:
    marks every mark of the group as seen and gives NULL. NULL also when the map is not loaded or the group is not there.
+   Runs when the map draws its doors (Map_DrawDoors) and when a room is marked seen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -190,8 +195,9 @@ void *get_or_mark_marker_group(s32 index, s32 *countOut) {
    temporaries sit in other registers (a0/v0 instead of a1/v1) and the zero of the count starts in another slot. */
 #ifdef NON_MATCHING
 
-/* Marks a room as seen on the map (reloading the map first when it is loaded) and marks every mark of the room's
-   groups. Out: how many groups the room has.
+/* Marks a room as seen on the map (reloading the map first when it is loaded) and marks every door mark of the room's
+   groups. Out: how many groups the room has. Runs when the player enters a room, once it has loaded
+   (Room_FinishLoading); the room then shows on the map.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -314,8 +320,8 @@ void draw_message_subtitle(void) {
 }
 
 /* Fills the item box panel's 32 cells from the owner's stored items, for our own player only: each cell gets its item,
-   text and details (an empty cell, or an item with no details, is marked unused). The owner's chosen item becomes the
-   panel's cursor.
+   text and details (an empty cell, or an item with no details, has its in-use mark cleared). The owner's chosen item
+   becomes the panel's cursor. Runs when the item box opens (Menu_LoadPlayerItems).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -358,9 +364,11 @@ void load_storage_cells(StorageOwner *owner) {
 
 
 
-/* Says whether two item entries hold the same item in a way that lets them go together: two stackable items (flag 2) of
-   the same kind, or the same item among a few kinds that always pair (0x136, 0x137, 0x13A to 0x13D, the ammunition
-   kinds from 0x9C (File 2: 0x9B) to 0x9F, and 0x72). Out: 1 yes, 0 no (also when b is empty).
+/* Says whether two item cells hold the same item in a way that lets them go together: two items marked stackable (the
+   cell's mark 2) with the same id, or the same item twice among recovery medicine, hemostat, antidote, large recovery
+   medicine, antivirus and large antivirus (0x136, 0x137, 0x13A to 0x13D), the coloured bottles (0x9C to 0x9F; File 2
+   also the empty bottle, 0x9B) and the firebomb (0x72). Out: 1 yes, 0 no (also when b is empty). The item screen's
+   code asks when the player puts one item on another (func_006B4C70, not named yet).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -392,8 +400,9 @@ s32 test_same_content_inventory_pair(InvEntry *a, InvEntry *b) {
     return 0;
 }
 
-/* Counts the pictures in a list (it ends with a negative id). Static and defined before its caller: the original keeps
-   the caller's list in a2 across the call.
+/* Counts the pictures in a list (it ends with a negative id). The menu pages count their frame pieces with it each
+   frame they draw. match: kept private to this file and written before its callers, as in the original; the
+   callers then build the original's code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -417,7 +426,8 @@ static s32 count_sprites(UiSprite *s) {
    Versions: Japanese. */
 void draw_options_screen(void) {
     char text[136];
-    char letter[8]; /* match: the buffer's size sets where it sits in the frame */
+    char letter[8]; /* match: this text holder's size sets where it sits in the function's memory, as the original.
+                       */
     u8 *buttons;
     s32 line;
     s32 label;
@@ -445,7 +455,7 @@ void draw_options_screen(void) {
         draw_menu_border();
         set_active_font_packed_rgba(0x80808080);
         y = 0xB4;
-        /* match: the loop counter is set before the loop, not in its head */
+        /* match: the loop counter is set before the loop, not in its head, as the original. */
         line = 0;
         for (; line < 5; line++) {
             /* Line 0 offline only, line 1 online only; in the training ground only lines 0 to 2. */
@@ -469,7 +479,7 @@ void draw_options_screen(void) {
                     set_active_font_packed_rgba(0x80000080);
                     draw_text_at_cursor(get_plain_yes_no_label_unchecked(1));
                 } else {
-                    /* The other lines; 3 and up in blue. */
+                    /* Choice 0: the first answer in red. */
                     set_active_font_packed_rgba(0x80000080);
                     draw_text_at_cursor(get_plain_yes_no_label_unchecked(0));
                     set_active_font_packed_rgba(0x80808080);
@@ -477,6 +487,7 @@ void draw_options_screen(void) {
                     draw_text_at_cursor(get_plain_yes_no_label_unchecked(1));
                 }
             } else {
+                /* The other lines; 3 and up in blue. */
                 if (line >= 3) {
                     set_active_font_packed_rgba(0x80008080);
                 }
@@ -497,8 +508,8 @@ void draw_options_screen(void) {
     draw_ui_sprites(frame, count_sprites(frame), -1);
     draw_menu_border();
     labelPos = D_007402C0[0];
-    /* match: the row counter is set before the label index, outside the loop head, and the position goes through x and
-       y */
+    /* match: the row counter is set before the label number, outside the loop head, and the place goes through x
+       and y, as the original. */
     row = 0;
     label = 0;
     /* The seven row names; a name is lit while the cursor is on one of its rows. */
@@ -675,7 +686,7 @@ void draw_options_screen(void) {
    Games: File 1 only.
    Versions: Japanese. */
 void draw_options_screen(void) {
-    /* match: the order of the locals' declarations decides the saved registers */
+    /* match: the locals are declared in this order, as the original's code needs. */
     char text[128];
     u8 *buttons;
     s32 line;
@@ -707,12 +718,12 @@ void draw_options_screen(void) {
         set_active_font_packed_rgba(0x80808080);
         x = 0x96;
         y = 0xB4;
-        /* match: the cut points are held in registers across the loop, set up after the loop counter */
+        /* match: the two cut points are set up after the loop counter and kept across the loop, as the original. */
         line = 0;
         split5 = &text[5];
         split4 = &text[4];
         for (; line < 5; line++) {
-            /* Line 1 online only, line 2 offline only. */
+            /* Line 1 offline only, line 2 online only. */
             if (line == 1 && get_session_mode_byte() == 1) {
                 continue;
             }
@@ -757,8 +768,8 @@ void draw_options_screen(void) {
     draw_ui_sprites(frame, count_sprites(frame), -1);
     draw_menu_border();
     labelPos = D_006FF4B0[0];
-    /* match: the row counter is set before the label index, outside the loop head, and the position goes through x and
-       y */
+    /* match: the row counter is set before the label number, outside the loop head, and the place goes through x
+       and y, as the original. */
     row = 0;
     label = 0;
     /* The seven row names; a name is lit while the cursor is on one of its rows. */
@@ -934,7 +945,10 @@ void draw_options_screen(void) {
 }
 #endif
 
-/* Frees every place record of type 4, then packs the 64-record pool so the records in use come first.
+/* Frees every map place record of type 4 (one kind of map mark; which is not known yet), then closes the gaps in the
+   pool of 64 records: for each free record it moves the later records up one place. Two free records side by side
+   are closed up only by one place, because the loop moves on after the shift. Runs when the player's own character
+   starts in a room (Player_RoomStartOwn).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -947,7 +961,7 @@ void deactivate_type_four_position_records(void) {
     PosRecord *slot;
 
     entry = (PosRecordBytes *)gPositionRecords;
-    /* Free each record in use (bit 7) of type 4. */
+    /* Free each record in use (its top mark, 0x80) of type 4. */
     for (i = 0; i < 64; i++, entry++) {
         if ((entry->type & 0x80) && (entry->type & 0x7F) == 4) {
             deactivate_first_position_record(entry->id);
@@ -974,8 +988,9 @@ void deactivate_type_four_position_records(void) {
    game (a yes/no question), 10 close the page, 11 the quit's countdown.
    Name: worked out from what it does.
 
-   How the games differ: File 2 skips row 2 and has a row 12 (func_1B3820); on quitting it calls Player_BecomeZombie
-   where File 1 turns the player into a zombie, and also sets gGame.unk2A.
+   How the games differ: File 2 skips row 2 and has a row 12 (it runs func_1B3820, not named yet); on quitting it calls
+   Player_BecomeZombie where File 1 turns the player into a zombie, and also sets a game mark (gGame.unk2A,
+   not named yet). Runs every frame while the page is open (gameplay_ui_update_dispatch).
 
    Games: Both games.
    Versions: Japanese. */
@@ -990,7 +1005,7 @@ void update_options_screen(void) {
     s32 before;
 
     menu = &gMenu;
-    /* match: buttons is built before pressed is read into its own variable. */
+    /* match: buttons is worked out before pressed is read into its own variable, as the original. */
     buttons = (u16)gMenuPad.repeat | (u16)gMenuPad.pressed;
     pressed = gMenuPad.pressed;
     action = D_0048C020[0];

@@ -123,11 +123,13 @@ void Effect_FreeAllInList(u8 list) {
 #pragma optimize_for_size off
 
 /* Queues the visible effects of list 0 for drawing, once a frame (Effect_QueueBothLists), sorted by their distance
-   from the camera. One with flag 0x2000 queues its parts instead, and one without flag 0x8000 is drawn as a picture
-   when it is on screen. Effects whose owner is not drawn are left out.
+   from the camera. Two switches of the effect decide how: with switch 0x8000 on it is drawn in the 3D world, and then
+   with switch 0x2000 also on each of its parts is queued on its own (Eff_QueueParts), else the whole effect is.
+   Without switch 0x8000 it is drawn as a flat picture, and only when it is on screen. Effects whose owner is not
+   drawn are left out.
+   Code note: built with the compiler set to favour speed over size (the #pragma lines), as the original was, so it
+   rebuilds exactly. match: optimize_for_size off.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: built for speed (-O4,p), so
-   the addresses of v's elements stay in registers.
    Games: File 1 only.
    Versions: Japanese. */
 void Effect_QueueList0(void) {
@@ -170,10 +172,11 @@ void Effect_QueueList0(void) {
 
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_f2.c. */
-/* Queues the visible effects of list 1 for drawing, once a frame: by their distance from the camera, or by depth
-   with flag 0x10000. Effect_QueueBothLists (and File 2's Effect_QueueBothListsF2) call it.
+/* Queues the visible effects of list 1 for drawing, once a frame: sorted by their distance from the camera, or, when
+   the effect's switch 0x10000 is on, by its depth value instead (DrawCb_AddByDepth). Effect_QueueBothLists calls it.
+   File 2 has its own copy, which its Effect_QueueBothListsF2 calls.
+   Code note: built to favour speed, as Effect_QueueList0 is. match: optimize_for_size off.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: built for speed, as above.
    Games: File 1 only.
    Versions: Japanese. */
 void Effect_QueueList1(void) {

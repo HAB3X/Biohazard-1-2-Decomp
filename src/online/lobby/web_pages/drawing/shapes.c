@@ -45,7 +45,8 @@ extern void (*gDrawCallbacks[])(void);
 s32 chopLine(f32 *, f32 *, f32 *, f32 *);
 
 /* BsDrawTriangle: Bs stands for lobby web browser.
-   Draws a flat triangle of one colour (no picture) through three points.
+   Draws a flat triangle of one colour (no picture) through three points, in screen pixels. Draw_TriClipped calls it
+   when Page_DrawObjBack draws the edges of the page's tables and cells, every frame the page is drawn.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -54,6 +55,7 @@ s32 chopLine(f32 *, f32 *, f32 *, f32 *);
 void BsDrawTriangle(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) {
     PrimTri tri;
 
+    /* Lighting off (setting 1, RS_LIGHTING), so the colour shows as given. */
     BsSetRenderState(1, 0);
     tri.color = color;
     tri.x0 = x0;
@@ -65,8 +67,12 @@ void BsDrawTriangle(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) {
     Prim_Tri(&tri);
 }
 
-/* Draws the browser each frame: sets the drawing settings it uses (see-through blending on, no depth), runs each of its
-   gDrawCallbackCount drawing functions in turn, then turns depth writing back on.
+/* Draws the browser each frame (Browser_RunFrame calls it): sets the drawing settings it uses, runs each drawing
+   function on the frame's draw list in turn (the list TransSet fills; gDrawCallbackCount is how many), then lets
+   things drawn later be hidden behind it again. The settings: see-through parts mix with what is behind; pixels that
+   are fully see-through are not drawn at all (the alpha test: only see-through-ness above 0 passes); pictures are
+   not smoothed; and nothing drawn writes its depth, so the browser's layers never hide each other by depth, only by
+   order.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -88,12 +94,13 @@ void run_browser_draw_callbacks(void) {
 }
 
 /* Draws a filled rectangle of one colour from its top left to its bottom right corner, each corner first kept on the
-   640 by 448 screen. The colour comes first, as in the line functions: only in this order do the callers set their
-   values up as the game's code does.
+   640 by 448 screen. The page's boxes, cells, bars and the dimmed screen are drawn with it, every frame they show.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Code note: the colour comes first, as in the line functions; only in this order do the callers rebuild the
+   original.
 
-   @bug the top edge is kept above 640, not 448 as the bottom edge is, so a rectangle that starts below the screen is
-   not pulled back onto it.
+   @bug the top edge is cut back to 640 at most, not to 448 as the bottom edge is, so a rectangle that starts below the
+   screen (between 448 and 640) is not pulled back onto it.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -323,7 +330,8 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
     }
 }
 
-/* Draws a loaded page picture whole at (x, y), stretched to w by h.
+/* Draws a loaded page picture whole at (x, y), stretched to w by h, in screen pixels. srcW and srcH are not used: the
+   picture's own size is read from the browser's notes on the loaded pictures instead.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -520,11 +528,11 @@ void drawScreenFilter(void) {
 /* Draws a page object's background, before the objects themselves (DlgPage_Draw calls it for each object, last to
    first), when it lies on the page view: a table's colour and, with a border, a one-pixel raised edge (a bevel: light
    on two sides, dark on the other two); a cell's fill, or its border (a bevel, or one colour); a loaded background
-   picture of a table or cell, repeated across it. The light edges are grey on a white page.
+   picture of a table or cell, repeated across it. The light edges are grey on a white page. Runs every frame the page
+   is drawn.
    Name: from Monster Hunter 2's decomp.
-
-   match: the scroll x is declared before the kind, and the colour local serves only the test and the first rectangle:
-   only so does the compiler assign registers as the game did.
+   Code note: the order of the working values below, and the colour value used only for the first rectangle, are
+   kept as they are so the code rebuilds the original.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -893,12 +901,13 @@ void Page_DrawObj(BrowserObj *pageObj) {
 #define PAST_EDGE(y, edge) (!((y) <= (edge)))
 #define LIST_FITS DROPLIST_ROWS
 #endif
-/* match: the drop-down list compiles to the game's code only at the compiler's optimization level 4 */
+/* match: the drop-down list rebuilds the original only with the compiler's level 4 settings. */
 #pragma optimization_level 4
-/* Draws an open drop-down list (the select object at listObjIdx) while the player picks from it. It places the scroll
-   thumb from listTop (keeping both at the ends), draws the box above or below the field (listUp), a blue bar on the row
-   under the pointer, a scroll bar when there are over 10 options, and up to 10 options from listTop, the chosen one on
-   a green bar.
+/* Draws an open drop-down list (the select object at listObjIdx) while the player picks from it, every frame the list
+   is open. It places the scroll thumb (the bar's movable block) by the first option shown (keeping both at the ends),
+   draws the box above or below the field (whichever way the list opens), a blue bar on the row under the pointer, a
+   scroll bar when there are over 10 options, and up to 10 options from the first shown, the chosen one on a green bar.
+   Rows are 18 pixels tall.
    Name: worked out from what it does.
 
    How the games differ: File 2 counts the pointer as over the list up to its right edge when the list has no scroll
@@ -1013,7 +1022,7 @@ void Page_DrawDropList(s32 listObjIdx) {
                     if (!((f32)gBrowserSub->cursorY <= (20.0f + y0))) {
                         rowCount = PAGE_OBJ(j - 1)->tex;
                         if ((f32)gBrowserSub->cursorY < (20.0f + y0) + (f32)(rowCount * DROPLIST_ROW_H)) {
-                            /* The options, from the first shown, at most 10; the chosen one on a green bar. */
+                            /* The blue bar on the row under the pointer. */
                             for (k = 0; k < PAGE_OBJ(j - 1)->tex; k++) {
                                 if (PAST_EDGE((f32)gBrowserSub->cursorY, (20.0f + y0) + (f32)(k * DROPLIST_ROW_H)) &&
                                     (f32)gBrowserSub->cursorY < (20.0f + y0) + (f32)((k + 1) * DROPLIST_ROW_H)) {
@@ -1049,6 +1058,7 @@ void Page_DrawDropList(s32 listObjIdx) {
                                     (f32)(gBrowserSub->thumbBottom - gBrowserSub->thumbTop), 0);
                 }
             }
+            /* The options, from the first shown, at most 10; the chosen one on a green bar. */
             k = 0;
             for (j = selectIdx + gBrowserSub->listTop; j < PAGE_OBJ_COUNT; j++) {
                 option = PAGE_OBJ(j);

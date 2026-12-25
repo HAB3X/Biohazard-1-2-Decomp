@@ -24,13 +24,13 @@
    When the game runs it: once a frame while the dog is in action 2, step 0.
    In: enemy, the dog. Out: nothing. Without a target, nothing happens.
 
-   The pieces, by the number in act[2]:
-        0       its bite can hurt; start the leap animation (0x14) with its sound 8
+   The pieces, in the order the step runs them:
+        0       its bite can hurt; start the leap animation (0x14) with sound 8 of its sound set
         1       the leap. Once it is over 122 game units off the floor: touching a character, bounce off them (piece 2);
                 a wall within 120 game units, bounce off it (piece 3). If the animation ends first: a miss (piece 10)
         2, 3    the bounce (animation 0xC), sinking back to the floor; in piece 2 nothing can hit it
-        4, 5    land (animation 0x15); then chase again (action 1, step 5)
-        10, 11  the landing after a miss; then chase again
+        4, 5    land (animation 0x15); then rush at the target again (action 1, step 5)
+        10, 11  the landing after a miss; then rush at the target again
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -63,7 +63,8 @@ void Dog_LeapAttackStep(Thing *enemy) {
         } else if (boneY - floorY > 122.0f) {
             if (Enemy_HasTouchedCharacter((Thing *)t)) {
                 /* The bounce off a character: its bite stops hurting; it is put just short of the target, turned half
-                   round, and set to sink to the floor over the bounce's 36 frames. */
+                   round, and set to sink to the floor over 36 / frame step frames (18 frames, about two thirds of a
+                   second, at the normal 30 a second). */
                 push = gDogBounceOffset;
                 t->e.act[2] = 2;
                 t->hitOff |= 1;

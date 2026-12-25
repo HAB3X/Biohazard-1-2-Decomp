@@ -23,20 +23,24 @@ s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void Enemy_GoAfterTarget(ActorF2 *a);
 void Enemy_PickNextIdleStep(ActorF2 *a);
 
-/* An enemy falls to the floor.
+/* An enemy's drop: its height follows its up-down speed, which keeps turning upward.
 
-   What the player sees: the enemy drops, ever faster, and lands.
-   When the game runs it: once a frame while the enemy is in this action.
-   In: a, the enemy. Out: nothing; at the end it goes to action 1 (moving about), step 8.
+   What the player sees: the enemy plays its drop animations (0x1A, then 7) while it moves up or down by its speed;
+   a downward speed slows each frame and turns into a rise, and it never sinks below the floor.
+   When the game runs it: once a frame while the enemy is in this action; no C code calls it by name (a table of enemy
+   functions, game_ptr_tables_f2.c, holds it). Out: nothing; at the end it goes to action 1 (moving about), step 8.
 
-   Its up-down speed (unkD1C) is added to its height each frame, and the speed itself grows by the same amount each
-   frame (unkD0, set from D_249198), so the fall speeds up. Its height never goes below the floor (unkD20[2]).
+   Each frame its up-down speed (a value of its record, unkD1C; set before this action starts) is added to its height
+   (up is a larger height), and then 0.8 game units a frame is added to the speed (the word D_249198, kept in the
+   enemy's up-down push, unkD0). So a fall slows, stops and becomes a rise. Its height never goes below a floor height
+   it keeps (unkD20[2]).
 
    The pieces, by the number in act[2]:
-        0  start the falling animation (0x1A) and set how fast the fall speeds up
-        1  fall; when the animation ends, start animation 7
-        2  fall on; once the up-down speed has grown to 1 or more, go to action 1, step 8
+        0  start the drop animation (0x1A) and set the push of 0.8 a frame
+        1  move by the speed; when the animation ends, start animation 7
+        2  move on; once the up-down speed has grown to 1 or more (it is rising), go to action 1, step 8
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_RunFallAction(ActorF2 *a) {
@@ -45,14 +49,14 @@ void Enemy_RunFallAction(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++; /* on to the next piece */
-        a->unkD0 = D_249198; /* the speed-up of the fall, each frame (unkCC, unkD0, unkD4: across, up-down, along) */
+        a->unkD0 = D_249198; /* the push added to the speed each frame (unkCC, unkD0, unkD4: across, up-down, along) */
         a->unkCC = 0;
         a->unkD4 = 0;
         Enemy_SetMotion((Enemy *)a, 0x1A, 20.0f);
         Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         break;
     case 1:
-        /* Add the fall speed to its height and the speed-up to the fall speed; stop at the floor. */
+        /* Add the up-down speed to its height and the push to the speed; never below the floor height. */
         a->pos[1] = a->pos[1] + a->unkD1C;
         a->unkD1C = a->unkD1C + a->unkD0;
         lim = a->unkD20[2];
@@ -66,7 +70,7 @@ void Enemy_RunFallAction(ActorF2 *a) {
         }
         break;
     case 2:
-        /* The same fall as piece 1. */
+        /* The same move as piece 1. */
         a->pos[1] = a->pos[1] + a->unkD1C;
         a->unkD1C = a->unkD1C + a->unkD0;
         lim = a->unkD20[2];
@@ -89,10 +93,12 @@ void Enemy_RunFallAction(ActorF2 *a) {
 
    At the end the enemy goes into hiding: action 5 (hidden, waiting to come back). Its "hidden step" says how far a
    hidden enemy has got towards coming back; the enemy keeps it (unkC48), so does the room's record of it
-   (gEnemySets), and the other players are told (message 0x32: an enemy's hidden step changed). Variant 1 with unkC55
-   set (what unkC55 is is not known yet) goes to hidden step 4 and action 5, step 3 (Enemy_StepHidden). Every other
-   enemy goes to hidden step 1 and action 5, step 0 (Enemy_HiddenWaitForRespawn: it waits to come back).
+   (gEnemySets), and the other players are told (message 0x32: an enemy's hidden step changed). Variant 1 with a switch
+   of its record on (unkC55; what turns it on is not known yet) goes to hidden step 4 and action 5, step 3
+   (Enemy_StepHidden). Every other enemy goes to hidden step 1 and action 5, step 0 (Enemy_HiddenWaitForRespawn: it
+   waits to come back). No C code calls it by name (a table of enemy functions, game_ptr_tables_f2.c, holds it).
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_RunFadeOutAction(ActorF2 *a) {
@@ -103,11 +109,11 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
     /* Every frame: nothing can hit it, and players' aim (flag 1) and partners (0x200) skip it; what flag 0x100 does is
        not known yet. */
     a->noHitTimer = NO_HIT_FOREVER;
-    a->moveFlags |= 4; /* movement flag 4, for this frame: nothing can hit it */
+    a->moveFlags |= 4; /* move switch 4 (MOVE_NO_HITS), for this frame: nothing can hit it */
     a->enemyFlags |= 0x301;
     switch (a->act[2]) {
     case 0:
-        /* Piece 0: no health; one second (60 frames of game time) for the fade. */
+        /* Piece 0: no health; one second for the fade (0x3C / gFrameStep: 60 60ths of a second, 30 frames). */
         a->act[2]++; /* on to the next piece */
         a->hp = 0; /* no health left */
         time = 0x3C / gFrameStep;
@@ -149,12 +155,14 @@ void Enemy_RunFadeOutAction(ActorF2 *a) {
 
    The pieces, by the number in act[2]:
         0  start the animation
-        1  play it. With timer3 set (something has already set it on a target), go after the target at once. When
-           the animation ends, pick the next idle step. When it notices a target, wait a short random time (piece 2)
+        1  play it. With timer3 set (code elsewhere sets it to send the enemy after its target at once; which code is
+           not traced here), go after the target at once. When the animation ends, pick the next idle step. When it
+           notices a target, wait a short random time (piece 2)
         2  after the wait: go after the target if it still notices one; else back to piece 1
 
    Crow_IdleLookout (player_9_f2.c) has the same pieces.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_IdleRandomMotion(ActorF2 *a) {

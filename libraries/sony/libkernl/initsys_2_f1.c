@@ -9,9 +9,12 @@
 
 #define kCopy kCopy_void_3
 
-/* Copies a block of memory four bytes at a time (size >> 2 turns the byte count into four-byte words; any last one
-   to three bytes are not copied). It is made to run inside the console's built-in program, where the ordinary copy
-   functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
+/* Copies a block of memory four bytes at a time (the byte count is divided by four; any last one to three bytes are
+   not copied). It is made to run inside the console's built-in program, where the ordinary copy functions cannot be
+   called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
+   No code calls it by name: Sony's start-up repair code installs it in the console's built-in program as a numbered
+   request (see setup) and the built-in program runs it there.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c kCopy

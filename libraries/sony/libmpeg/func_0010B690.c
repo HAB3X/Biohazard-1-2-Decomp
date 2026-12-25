@@ -28,7 +28,7 @@ int _getpic(sceMpeg *mp) {
     int code;
 
     /* Step 1. Clear the "movie ended" mark. Refuse when the picture memory (image_buff) does not start at a whole
-       multiple of 64 bytes (its low six bits, 0x3F, not all 0), or when the game stopped the last decode (abort):
+       multiple of 64 bytes, or when the game stopped the last decode (abort):
        the picture decoder chip has to be set up again first. */
     ret = 0;
     code = 1;

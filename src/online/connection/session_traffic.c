@@ -11,9 +11,10 @@
 
 
 
-/* CngGetTrafficLevel: says whether the online game can send more data right now (Cng: in-game network library). Out: 1
-   when the session is running, is not still starting (the session's "starting" mark is not 1), and has room for 700
-   more bytes; 3 when not (the game then holds its data back). In: s, the link's notes.
+/* CngGetTrafficLevel: says whether the online game can send more data right now (Cng: Capcom's online library). Out: a
+   level, low for free: 1 when the session is running, is not still starting (the session's "starting" mark is not 1),
+   and has room for 700 more bytes; 3 when not (the game then holds its data back). In: s, the link's notes. Runs each
+   time the online game sends its packet (CngNetAQPacketSend).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -25,9 +26,10 @@ int CngGetTrafficLevel(CNGP2P *s) {
     return 3;
 }
 
-/* CngSendMsg: puts a message in the line of data waiting to be sent to the other players (Cng: in-game network
-   library). In: s, the link's notes; a1, not used; msg, the message. Out: 1 when taken; 0 when the session is not
-   running.
+/* CngSendMsg: Cng stands for in-game network library.
+   CngSendMsg: puts a message in the line of data waiting to be sent to the other players (Cng: Capcom's online
+   library). Runs each time the online game sends its packet. In: s, the link's notes; a1, not used; msg, the message.
+   Out: 1 when taken; 0 when the session is not running.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -40,11 +42,12 @@ int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg) {
     return 1;
 }
 
-/* CngRecvMsg: takes the next message that has arrived from the other players.
+/* CngRecvMsg: takes the next message that has arrived from the other players. Runs each frame of an online game, as the
+   queue receives (CngNetAQPacketReceive).
 
-   In: s, the link's notes; id, where to put who sent it; out, the message to add the data to. Out: 0 nothing
-   waiting; 1 game data was added to the message; 4 a player has left (that player is taken out of the order of play,
-   and this console becomes the host if it is now first); 32 the session has ended with an error.
+   In: s, the link's notes; id, where to put who sent it; out, the message to add the data to. Out: 0 nothing waiting; 1
+   game data was added to the message; 4 a player has left (that player is taken out of the order of play, and this
+   console becomes the host if it is now first); 32 the session has ended with an error.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
