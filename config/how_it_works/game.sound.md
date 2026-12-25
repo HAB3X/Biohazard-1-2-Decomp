@@ -1,0 +1,3 @@
+- **In the game:** which sound plays when an enemy moves, a part of the room moves, or a footstep lands.
+- **Data:** sound table 0 (`gSoundDefsMain`) holds one 32-byte row for each of 512 sound numbers (`sound_tables.c`). Each kind of enemy has a sound list tied to its animations (`sound.c`'s top says how to read them).
+- **Not worked out yet:** File 2's enemy types 13, 35 (probably the ivy) and 48 (probably the flying bug).

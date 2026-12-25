@@ -39,13 +39,18 @@ extern Task *gEnemyList;
 
 /* Takes a free enemy from the pool, cleared, and adds it to the list of enemies in use.
 
-   In: last, 0 to put it first in the list, anything else to put it last. Out: the enemy; NULL when all 50 are in use.
+   The game calls it as it creates a room's enemies (Placement_CreateRoomEnemies) and for scripted-scene enemies
+   (Enemy_AllocModelNode). The list: each enemy in use points to the one before and the one after it, so the game can
+   run them in turn.
+   In: last, 0 to put it first in the list, anything else to put it last. Out: the enemy; NULL when none is free.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
 Task *Enemy_Alloc(s32 last) {
     Task *t;
 
+    /* D_24AFA4 counts the free enemies; D_388250 lists them (this file declares only its first 0x20 places). */
     if (D_24AFA4 == 0) {
         return NULL;
     }
@@ -53,6 +58,7 @@ Task *Enemy_Alloc(s32 last) {
     t = D_388250[D_24AFA4];
     memset(t, 0, sizeof(Task));
     t->index = (u32)((u8 *)t - (u8 *)gEnemyPool) / sizeof(Task);
+    /* D_24AFA8 is the last enemy of the list. */
     if (gEnemyList == NULL) {
         D_24AFA8 = t;
         gEnemyList = t;

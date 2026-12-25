@@ -37,9 +37,11 @@ s32 dnas2_IsShutdownAsked(void);
 s32 dnas2_IsCancelAsked(void);
 
 /* Builds the detail number of a disc check error, which the game can read in the status: the failed step in the top
-   byte, and bits of three bytes the library keeps (unk10684-unk10686; what they hold is not known yet) below it.
-   In: `step`, 1 to 4. Out: the detail number.
-   match: (for programmers) the three byte locals and this order of the parts give the original registers.
+   byte (`step` times 16,777,216), and below it parts of three bytes the library keeps in its state record (still
+   named by their places, unk10684 to unk10686; what they hold is not known yet; the worker sets them to 1, 2 and 1
+   for one answer of the server): the first byte times 256, the second times 16 (both kept within 0x3F0), the third
+   times 4. In: `step`, 1 to 4. Out: the detail number.
+   match: (kept this way to rebuild the original exactly) the three single-byte copies and this order of the parts.
    Name: worked out from what it does. _sce_dnas2_symbol15 calls it to fill in a failure's detail number.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -98,9 +100,9 @@ void dnas2_EndCancelledRequest(void) {
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
-    /* match: (for programmers) the status is reached by its own address name, D_00754830, not as
-       _sce_dnas2_symbol110.status: the build finds this function's table of jumps from the data addresses its code
-       uses that the C does not name, and this is one of them. */
+    /* The status record the game reads. match: (kept this way to rebuild the original exactly) it is reached by its
+       own address name, D_00754830, not as _sce_dnas2_symbol110.status: the build tool finds this function's table
+       of jumps (the list of places a multi-way choice goes to) from data addresses the C does not name. */
     DnasStatus *status = &D_00754830;
     s32 ret = 0;
     s32 step;
@@ -108,9 +110,9 @@ s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
     /* Take the lock on the status. */
     WaitSema(_sce_dnas2_symbol110.statusSema);
     /* Stage 0 is "waiting for a request". Moving there ends a request: a negative `error` is a cancel (status 2); 10
-       and 11 are a network or server failure (status 6 or 7); 4, 8, 7 and 13 give status 5 with a detail number that
-       names the step. The worker also comes back from those four stages when a check finishes, so status 5 is not
-       only a failure. Any other is refused. */
+       is a server failure (status 6) and 11 a network failure (status 7); 4, 8, 7 and 13 give status 5 with a
+       detail number that names the step. The worker also comes back from those four stages when a check finishes,
+       so status 5 is not only a failure. Any other is refused. */
     switch (state) {
     case 0:
         if (error < 0) {
@@ -272,9 +274,11 @@ s32 _sce_dnas2_symbol12(void) {
     return 0;
 }
 
-/* Fetches a 16-byte record from the library (func_006C34A0) and tests a number from 0 to 7 kept in its first two
-   bytes (bits 11-13). Then overwrites those two bytes with random ones so they do not linger in memory. In: `arg0`,
-   the number to test for. Out: 1 when they are equal.
+/* Fetches a 16-byte record from the library (through a routine still named by its address, func_006C34A0) and tests
+   a number from 0 to 7 kept in its first two bytes: the 16-bit value divided by 2,048, keeping the last three bits
+   (bits 11 to 13). The worker uses it to tell the kind of check under way (it tests for 1 to 5; what each kind is
+   called is not known yet). Then it overwrites those two bytes with random ones so they do not linger in memory.
+   In: `arg0`, the number to test for. Out: 1 when they are equal.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine); dnas2_WorkerThread calls it while it
    works through a check with Sony's server.
    Games: Both games.
@@ -286,7 +290,7 @@ s32 func_006C05A8(s32 arg0) {
     u32 i;
 
     func_006C34A0(buf);
-    /* match: (for programmers) through `p`; indexing buf directly gives different registers. */
+    /* match: (kept this way to rebuild the original exactly) the wipe goes through `p`, not buf itself. */
     p = buf;
     ret = ((*(u16 *)buf >> 11) & 7) == arg0;
     for (i = 0; i < 2; i++) {
@@ -295,8 +299,10 @@ s32 func_006C05A8(s32 arg0) {
     return ret;
 }
 
-/* The same as func_006C05A8, for the number in bits 8-10 of the record's first two bytes. In: `arg0`, the number to
-   test for. Out: 1 when they are equal.
+/* Fetches the same 16-byte record and tests a second number from 0 to 7 in its first two bytes: the 16-bit value
+   divided by 256, keeping the last three bits (bits 8 to 10). The worker tests it for 2 before it sends the game's
+   data. The two bytes are then overwritten with random ones. In: `arg0`, the number to test for. Out: 1 when they
+   are equal.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine); dnas2_WorkerThread calls it while it
    works through a check with Sony's server.
    Games: Both games.
@@ -308,7 +314,7 @@ s32 func_006C0698(s32 arg0) {
     u32 i;
 
     func_006C34A0(buf);
-    /* match: (for programmers) through `p`; indexing buf directly gives different registers. */
+    /* match: (kept this way to rebuild the original exactly) the wipe goes through `p`, not buf itself. */
     p = buf;
     ret = ((*(u16 *)buf >> 8) & 7) == arg0;
     for (i = 0; i < 2; i++) {
@@ -363,6 +369,9 @@ s32 dnas2_AbortThread(void) {
    ends the request and goes back to stage 0; (5) on shut-down, tidy up.
    Result numbers used here: -601, the game cancelled; -603, the subCode of a cancel from outside; -107, a stage
    that could not move on; -110 and -109, the two special answers of stage 2.
+   Two routines still named by their addresses do the talking: func_006C59B8 builds and sends message N to Sony's
+   server, func_006C7778 reads and checks answer N. Two values the game supplied through the library's calls go
+   with stages 6 and 12 (unk1068C from sceDNAS2AuthRecordData, unk10694 from func_006C1F38).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -370,8 +379,9 @@ s32 dnas2_WorkerThread(void) {
     s32 ret;
     s32 result = 0;
 
-    /* Step 1. Start three network pieces, the second on port 443 (secure web). Any failure is reported to the job that
-       started this one. */
+    /* Step 1. Start three network pieces through the three start routines set in the state record (still named by
+       their places: unk10710, unk1072C, unk10730), the second on port 443 (secure web). Any failure is reported to
+       the job that started this one. */
     ret = _sce_dnas2_symbol110.unk10710();
     if (ret < 0) {
         _sce_dnas2_symbol110.startError = ret;
@@ -451,7 +461,7 @@ s32 dnas2_WorkerThread(void) {
                 if (_sce_dnas2_symbol15(0, 4, 0) < 0) {
                     goto stateError;
                 }
-                /* DnasErrSub's three bytes and, for step 1, the sub code they make */
+                /* Set the three bytes DnasErrSub reads (1, 2, 1) and, for step 1, the sub code they make. */
                 _sce_dnas2_symbol110.unk10684 = _sce_dnas2_symbol110.unk10686 = 1;
                 _sce_dnas2_symbol110.unk10685 = 2;
                 _sce_dnas2_symbol110.status.subCode = 0x1000124;
@@ -677,8 +687,8 @@ shutdown:
 }
 
 /* Makes a job and starts it. The disc check library uses it for its worker. In: `entry`, the job's function; `stack`,
-   `stackSize`, memory for it; `priority`; `arg`, a value handed to the function. Out: the job's number, or the error
-   from making or starting it.
+   `stackSize`, memory for it (bytes); `priority`, its turn order (a lower number runs first); `arg`, a value handed to
+   the function. Out: the job's number, or the error from making or starting it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -706,7 +716,8 @@ s32 dnas2_StartThread(void *entry, void *stack, s32 stackSize, s32 priority, voi
     return id;
 }
 
-/* Restarts the second processor from a given file of system programs, through func_00732FA8. In: `img`, the file.
+/* Restarts the second processor (the IOP, the PlayStation 2's input/output chip) from a given file of system
+   programs, through a routine still named by its address (func_00732FA8). In: `img`, the file.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
    the disassembly yet.
    Games: Both games.
@@ -716,8 +727,9 @@ void func_006C10E8(const char *img) {
 }
 
 /* Starts the disc check library on a console without a hard disk. (The disc check, "DNAS", is Sony's test that the
-   game disc is genuine; the game must pass it before the online lobby opens.) Out: 0 when started, or a negative error
-   number.
+   game disc is genuine; the game must pass it before the online lobby opens.) In: five values passed on unchanged
+   to the library's start routine (still named by its address), with 1 and 0 added for this no-hard-disk form; the
+   game passes its title record, 48 (0x30) and three zeros. Out: 0 when started, or a negative error number.
    Name: Sony's, from Monster Hunter's symbol list. The game's disc check start-up calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

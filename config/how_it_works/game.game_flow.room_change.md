@@ -1,0 +1,2 @@
+- **In the game:** going through a door to the next room, the start of an online game, and the end of a scenario with its results screen.
+- **How:** `game_task.c` runs the phase in `gGame.state` once a frame; `game_phases.c` holds the phases that wait or change room (3 through a door, 5 and 7 the start of an online game, 6 waiting for a request to leave). Phase 13 is the end of a scenario: offline the save picture and the memory card save; online the results pages first (players, stats, events).

@@ -92,7 +92,7 @@ void route_claim_slot_owner_timer_update(s32 slot, s32 owner, s32 a, s32 b);
 extern void (*D_0074FF70[])(ActorF2 *);
 s8 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
 void func_0070E6D0(ActorF2 *a, s32 x, s32 y);
-s32 func_0070E890(ActorF2 *a, f32 speed);
+s8 func_0070E890(Thing *t, f32 speed);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
@@ -1201,7 +1201,8 @@ void Enemy_SlideToSavedPos10(ActorF2 *a) {
 
 /* Action 2 of one File 2 monster family (its action table D_00720110, entry 2): runs the monster's current step of
    action 2 from the step table D_00720170, once a frame. On the step's first frame (piece 0) it shows the monster, runs
-   func_0065A670 (not named yet; 1 when unkBBB is past unkBC4, else 0), sets its size from its type (Enemy_GetScale),
+   Enemy_ChangeShape (not named yet; 1 when unkBBB is past unkBC4, else 0), sets its size from its type
+   (Enemy_GetScale),
    offline its push weight, and for variant 0 its shadow (D_00720940).
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
@@ -1217,9 +1218,9 @@ void Enemy_UpdateClassA(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -1256,9 +1257,9 @@ void Enemy_UpdateClassB(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -1294,9 +1295,9 @@ void Enemy_UpdateClassC(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2 && a->act[1] < 4) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -1455,7 +1456,7 @@ void Enemy_Revive(ActorF2 *a) {
         a->visible = 1; /* drawn */
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);
-        func_0065A670(a, 0);
+        Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         if ((s8)func_0065A7E0(a) != 0) {
             Actor_ChangeMotion(a, 0xA, 0.0f);
@@ -2017,7 +2018,8 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
 /* One action of a File 2 monster that walks between rooms (entry 5 of the action table D_0074FF30; its steps are in
    D_0074FF70, and func_00702220 is a copy of Thanatos's move picker). Once a frame it runs the current step, but first,
    while it is free to pick (unkD6B 0) and finds a target (Enemy_PickTarget, with 250 as the interest a target must
-   hold), it decides: with the target within 150 game units and half a turn of its view (func_006FEF60, not named yet),
+   hold), it decides: with the target within 150 game units and half a turn of its view (Enemy_NoticeBrainTargetA, not
+   named yet),
    func_00702300 (not named yet) may start an attack; else it picks one of sixteen moves at random (func_00702220).
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
@@ -2026,7 +2028,7 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
    Versions: Japanese. */
 void Enemy_UpdateBrain(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
-        if (func_006FEF60(a, 0x8000, 150.0f) != 0) {
+        if (Enemy_NoticeBrainTargetA(a, 0x8000, 150.0f) != 0) {
             if (func_00702300(a) != 0) {
                 return;
             }
@@ -2040,7 +2042,8 @@ void Enemy_UpdateBrain(ActorF2 *a) {
 
 /* Checks whether a monster would notice any player if it turned round: it turns itself half a turn for the test, keeps
    the position of its kept target (D_24B2C4) as its goal, and asks for each of the four players whether it notices them
-   within 500 game units (Enemy_NoticesIfRunHere), then turns back. Called by func_007020D0 (still in assembly).
+   within 500 game units (Enemy_NoticesIfRunHere), then turns back. Called by Enemy_ChaseOrPickStepA (still in
+   assembly).
    In: a, the monster. Out: the first player's number (0 to 3), or -1 for none.
    Name: worked out from what it does.
 
@@ -2182,7 +2185,7 @@ void Enemy_SlideToSavedPos20C(ActorF2 *a) {
         func_0070E6D0(a, 0, 0);
         break;
     case 1:
-        func_0070E890(a, 1.0f);
+        func_0070E890((Thing *)a, 1.0f);
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;

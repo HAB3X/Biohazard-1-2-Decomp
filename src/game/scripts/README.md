@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../README.md) > [src](../..) > [game](..) > **scripts**
 
-**This folder:** The scripts that run a room's events.
+**This folder:** The scripts that run a room's events: what happens, and when, as players move through it.
+
+## How it works
+
+- **In the game:** everything a room does on its own: doors that open, items that appear, cutscenes, enemies that start moving.
+- **Data:** each scenario's scripts are its `rSSS.evb` file: a header of 32 offsets, then instructions. An instruction's first word holds its number (the opcode) and its length; the words after are its arguments ([FORMATS.md](../../../docs/FORMATS.md)).
+- **How:** six scripts run side by side (`ScriptVM.pc[6]`); the loader starts script 0 and script 4. `scripts.c` has one function per opcode, from the table `gScriptOpHandlers`. Enemies start when the script names their group and number (from caprado's notes, not checked against our code).
+- **Read more:** every opcode, its arguments and its handler: [SCRIPT_OPCODES.md](../../../docs/SCRIPT_OPCODES.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -96,6 +103,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `script_op_set_flag_on_actor_pair_match` | Room script instruction 0xEB (235): sets an event flag (the script's third number) when some player was last hit by a character of the kind the script names ... |
 
 Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
+
+### [script_update_f2.c](script_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Script_Update` | Each frame: the delayed flags, thread 0, Room_ClearTextureAnimations, thread 1, then the zones of kind 11 |
 
 ### [scripts.c](scripts.c)
 

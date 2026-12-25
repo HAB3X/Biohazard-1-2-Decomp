@@ -23,8 +23,8 @@
 
 
 extern Vec4f **D_006F4CE8[];
-/* Returns 1 when the enemy notices the actor p within the view (range: how wide) and distance given. match: declared
-   here as giving a full-size number, so the call below tests the answer the way the original does. */
+/* Returns 1 when the enemy notices the actor p within the view (range: how wide) and distance given. Code note:
+   declared here as giving a full-size number so the call below tests the answer as the original does (match). */
 s32 Enemy_Notices(Thing *t, void *p, u32 range, s32 a, f32 far);
 
 /* Action 0: sets the shark up.
@@ -32,6 +32,7 @@ s32 Enemy_Notices(Thing *t, void *p, u32 range, s32 a, f32 far);
    When the game runs it: on the shark's first frame in the room.
    In: t, the shark. Out: nothing; it is at the water's surface, in action 1, aimed at the first player in play. A shark
    with no health starts as a floating body instead.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -63,8 +64,8 @@ void Neptune_Init(Thing *t) {
     for (gNeptuneLoop = 0; gNeptuneLoop < t->anims->per; gNeptuneLoop++) {
         t->motionTracks[gNeptuneLoop].unk1B = 0;
     }
-    /* Its shadow, the shapes attacks can hit, and its body sphere for its kind (copied into postureQuat and its two
-       copies). */
+    /* Its shadow, the shapes attacks can hit, and its body sphere for its kind (the ball round its body that hits and
+       walls test: four numbers, its centre and size, kept in postureQuat, sphere and prevSphere). */
     t->shadowDef = D_0023B0B8[0];
     t->hitShape = D_0023B0C0[0];
     q = D_006F4CE8[0][t->unk4];
@@ -72,8 +73,8 @@ void Neptune_Init(Thing *t) {
     *(Vec4f *)t->sphere = t->postureQuat;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->pos[1] = -1280.0f; /* the water's surface */
-    /* What it bumps into (collMask: one bit for each kind of wall or floor; which kinds 0x20FFFF picks is not known
-       yet); unk551 is 4 (not known yet); others look at bone 4. */
+    /* What it bumps into (collMask: a number whose yes/no marks each stand for a kind of wall or floor; which kinds
+       0x20FFFF picks is not known yet); unk551 is 4 (not known yet); others look at bone 4. */
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 4;
@@ -112,6 +113,7 @@ void Neptune_Init(Thing *t) {
         4        the recovery; then get ready for the next attack
    Beside them, act[3] watches for the catch: when the shark touches someone (the victim's side answers grabAnswer 1:
    caught) and can take them as its target, it marks them grabbed.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -133,8 +135,8 @@ void Neptune_LungeAndBite(Thing *t) {
         t->act[3] = 0;
         t->grabAnswer = 0;
         Neptune_StartMotion(t, 6, 10, 0, 0.0f);
-        /* For the attack it takes the body sphere of kind 0 (D_006F4CE8 holds one for each kind), copied into
-           postureQuat and its two copies. */
+        /* For the attack it takes the body sphere (the ball round its body that hits test) of kind 0 (D_006F4CE8
+           holds one for each kind), kept in postureQuat, sphere and prevSphere. */
         t->postureQuat = *D_006F4CE8[0][0];
         *(Vec4f *)t->sphere = t->postureQuat;
         *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
@@ -161,7 +163,8 @@ void Neptune_LungeAndBite(Thing *t) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            /* It caught someone: tell the victim it is caught (grabAnswer 0x62) and bite. */
+            /* It caught someone: tell the victim it is caught (its grabAnswer becomes 0x62, 98, the caught answer the
+               zombies' grabs also use) and bite. */
             if (t->grabAnswer == 1) {
                 t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 t->act[2]++; /* on to the next piece */
@@ -220,6 +223,9 @@ void Neptune_LungeAndBite(Thing *t) {
 
    The pieces, by the number in o->act[2]: 0xFF and 0 start swimming; 1 swims and looks for the target; 2 is the
    turn-round.
+   "In the water" below: the player's motion is of kinds 21 to 24 (Char_IsMotionKind21To24);
+   Neptune_TargetPlayerInAction21 tests that, and the 21 in its name is the first of those kinds, not an action.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -245,7 +251,8 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
             Actor_ClearTrackRestartMarks(t);
             return;
         }
-        /* Start swimming (row 0; D_006FC5D4 holds the game's number for it), unless it is swimming already. */
+        /* Start swimming (row 0 of its motion table; D_006FC5D4 holds the game's motion number for each row), unless
+           it is swimming already. */
         if (D_006FC5D4[0] != t->motionTracks[0].motion) {
             Neptune_StartMotion(t, 0, 10, 0, 0.0f);
         }
@@ -302,6 +309,7 @@ extern s16 D_0023B0A8[4];
    The pieces, by the number in o->act[2]: 0xFF picks the next point of the route; 0 starts swimming; 1 swims; 3 is
    the turn-round. Piece 2 plays an animation out and gets ready for the next attack; nothing in this function sets
    piece 2.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -330,6 +338,7 @@ void Neptune_SwimRoute(Thing *t) {
         t->tellOthers = 0x3B;
     case 0:
         t->act[2] = 1;
+        /* Swim (row 0 of its motion table, D_006FC5D4), unless it is swimming already. */
         if (D_006FC5D4[0] != t->motionTracks[0].motion) {
             Neptune_StartMotion(t, 0, 10, 0, 0.0f);
         }
@@ -370,7 +379,7 @@ void Neptune_SwimRoute(Thing *t) {
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2] = 1;
-            t->timer0 = 6 / gFrameStep;
+            t->timer0 = 6 / gFrameStep; /* 6 60ths of a second (a tenth of a second) before it may turn again */
             t->rot[1] ^= 0x8000;
             Neptune_StartMotion(t, 0, 0, 0, 0.0f);
         }

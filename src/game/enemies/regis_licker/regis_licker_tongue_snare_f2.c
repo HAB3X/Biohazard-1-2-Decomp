@@ -26,10 +26,11 @@
 
    The pieces, by the number in act[2]:
         0  start the tongue animation (5); aim at one bone of the target; work out how long the tongue must stretch
-           (up to 300 units); its tongue can catch now (sound 0x3F plays)
+           (up to 300 game units); its tongue can catch now (its tongue sound, 0x3F of its bank, plays)
         1  play it. Caught someone it can take: enemy flag 0x2000 and step 2 (the pull). The animation ended first:
            choose the next action. Each frame the head bone is turned at the aim point and the tongue bone is
            stretched: out until frame 36, then back
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy does not set enemy flag 0x2000.
 
@@ -53,7 +54,8 @@ void RegisLicker_TongueSnareF2(Thing *t) {
         RegisLicker_StartMotion(t, 5, 0.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         *(RegisVec3 *)t->goalPos = *(RegisVec3 *)((RegisBones *)target->model)->targetBone->world[3];
-        /* After frame 40 the aim point drifts back toward the licker at this speed. */
+        /* After frame 40 the aim point drifts back toward the licker at this speed: the whole way in 38 60ths of a
+           second (about two thirds of a second), times gFrameStep for each frame. */
         t->vel[0] = (t->pos[0] - t->goalPos[0]) / 38.0f * gFrameStep;
         t->vel[1] = 0.0f;
         t->vel[2] = (t->pos[2] - t->goalPos[2]) / 38.0f * gFrameStep;
@@ -62,7 +64,7 @@ void RegisLicker_TongueSnareF2(Thing *t) {
         if (!(dist <= 300.0f)) {
             dist = 300.0f;
         }
-        t->unkC40 = dist / (headPos.v[1] - t->goalPos[1]);
+        t->unkC40 = dist / (headPos.v[1] - t->goalPos[1]); /* the tongue's stretch (1 is its own length) */
         t->grabAnswer = 0;
         t->contactFlags &= ~1;
         Sound_StartFromBank((SndOwner *)t, 0x3F, 1);
@@ -70,8 +72,11 @@ void RegisLicker_TongueSnareF2(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_ChooseNextAction(t);
+        /* Caught someone (grabAnswer 1) it can take as its target (func_0057E600 is Enemy_TakeCachedTarget
+           called by its address: File 2's Enemy_TakeTouchedAsTarget): enemy flag 0x2000, the mark kept while a grab
+           lasts. */
         } else if (t->grabAnswer == 1 && func_0057E600(t) != 0) {
-            t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
+            t->enemyFlags |= 0x2000; /* File 2 also sets enemy flag 0x2000 */
             RegisLicker_SetAction(t, 2, 2);
         }
         /* Turn the head bone to point at the aim point. */
@@ -119,6 +124,7 @@ void RegisLicker_TongueSnareF2(Thing *t) {
            tongue's end
         2  the tongue shrinks back as the letting-go animation plays; then choose the next action, or die if it has
            no health left
+   Name: worked out from what it does.
 
    How the games differ: File 2 keeps enemy flag 0x2000 set during the pull, and in scenarios 21 to 23 turns the licker
    toward heading 0.
@@ -143,7 +149,7 @@ void RegisLicker_PullHeldVictimF2(Thing *t) {
         RegisLicker_StartMotion(t, 6, 0.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         t->timer1 = 4;
-        ((RegisView *)t)->unkD32 = 1;
+        ((RegisView *)t)->unkD32 = 1; /* its "let go" byte: Task_CopyTargetAnchor stops while it is set */
         break;
     case 1:
         if (gOptionsScenario[0] >= 21 && gOptionsScenario[0] < 24) {
@@ -165,8 +171,8 @@ void RegisLicker_PullHeldVictimF2(Thing *t) {
         if (t->motionTracks[0].frame == 10.0f) {
             task = create_callback_task(t, Task_CopyTargetAnchor);
             if (task != NULL) {
-                ((RegisView *)t)->unkD32 = 0;
-                task->kind = 0x23;
+                ((RegisView *)t)->unkD32 = 0; /* holding: the job may run */
+                task->kind = 0x23; /* the job moves bone 35 (0x23) of the licker's model, a bone of its tongue */
             }
         }
         t->unkC40 = (((RegisBones *)t->model)->headBone->world[3][1] -
@@ -183,7 +189,7 @@ void RegisLicker_PullHeldVictimF2(Thing *t) {
             }
         }
         if (t->motionTracks[0].frame == 34.0f) {
-            ((RegisView *)t)->unkD32 = 1;
+            ((RegisView *)t)->unkD32 = 1; /* let go: the job ends */
         }
         s = t->unkC40 - t->motionTracks[0].frame * ((t->unkC40 - 1.0f) / t->motionTracks[0].endFrame);
         s /= t->scale[2];

@@ -21,6 +21,7 @@ void SeveredArms_SetStepTimers(Thing *t);
 
    When the game runs it: once a frame in the grab's pieces 4 and 5.
    In: t, the arms. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 1's is SeveredArms_FinishGrab.
 
@@ -38,6 +39,8 @@ void SeveredArms_LetGoStep(Thing *t) {
 
    In: t, the arms; act, the action; step, the step. Out: nothing; the action they were in is kept in prevAct, the new
    step's wait is set, and (online) the other players are told.
+   When the game runs it: whenever one of the arms' steps hands over to the next.
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy is in severed_arms_start_action.c.
 

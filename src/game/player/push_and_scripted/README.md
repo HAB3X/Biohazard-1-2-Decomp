@@ -4,6 +4,11 @@
 
 **This folder:** Pushing objects, holding and releasing others, scripted walking.
 
+## How it works
+
+- **In the game:** pushing heavy objects, working doors, each character's own special action (such as Jim's lie-down and Yoko's turn-and-tilt), and walks the scripts play.
+- **How:** these are steps of action 1 at doors and pushable objects: getting into place, the moves themselves, and ending them. Steps 0x74 to 0x7E are a special way of moving; some steps play one set animation and then hand on.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -214,8 +219,7 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 | `Char_StepTilt` | Jim's own special action: he lies down flat, stays down while the player holds the run control, then gets up |
 | `Char_StepTiltTurn` | Yoko's own special action in File 1: she tilts to the ground, turns half round (0x8000) and plays a second animation, then gets up |
 | `Char_SteerWhileTurningInPlace` | Steps 117 and 118 (0x75, 0x76) of action 1 (File 1): in the special way of moving of steps 0x74 to 0x7E (the one step 0x63 leads into after a climb; what it ... |
-
-Drafts that do not match the game yet: `align_states8e_8f`.
+| `align_states8e_8f` | Steps 0x8E and 0x8F of action 1 (File 1): the character walks to a door's spot, plays an animation there, then goes on to step 0x90 (from 0x8E) or 0x91 (from ... |
 
 ### [push_and_scripted_twins_f2.c](push_and_scripted_twins_f2.c)
 
@@ -244,5 +248,14 @@ Drafts that do not match the game yet: `align_states8e_8f`.
 | `play_visual37_descriptorf6` | Step 183 (0xB7) of action 1 (File 1): the character plays one animation (D_006DC3C0, this step's list: animation 0xF6; what it shows is not worked out yet) at ... |
 | `play_descriptor_2d6_with_task` | Step 111 (0x6F) of action 1 (File 1): the character plays its door animation (D_006DC128, this step's list: animation 0x2D6) while the door's model (doorModel) ... |
 | `initialize_resource_flag` | Step 109 (0x6D) of action 1 (File 1): at a door, the item in the character's hand is hidden, the character casts no shadow, and it holds its pose (D_006DC138, ... |
+
+### [turn_linked_push_f1.c](turn_linked_push_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Push_AddVec3` | Adds two vectors, for the paired push turn below |
+| `Char_TurnLinkedPush` | Turns a character and its linked partner around their shared push pivot, for the paired push steps 0x98 to 0xA0 (two characters pushing one object together), ... |
 
 Made by `tools/signs.py`.

@@ -259,7 +259,7 @@ void Script_UpdateDelayedFlags(s32 arg) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/scripts/script_update_f2.c. */
 /* Every frame of play (Game_UpdateFrame): the delayed flags, thread 0, the room's texture animations, thread 1, then
    clears the marks of the kind-11 zones (zones that set or clear a room mark when you walk in). After 540,000
    frames of play (5 hours at 30 a second) our player dies and the game is over.

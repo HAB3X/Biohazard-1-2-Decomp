@@ -135,9 +135,9 @@ void Zombie_EntryDoorCheck(Thing *t);
 void func_00683DB0(Thing *t);
 void Zombie_CountdownToPhase11(Thing *t);
 void func_00683E60(Thing *t);
-void func_00684070(Thing *t);
+void Zombie_ChooseStepByDoorStatus();
 void Zombie_EntranceStart(ActorF2 *a);
-void func_00684220(Thing *t);
+void Zombie_StepLunge();
 
 /* The two-entry sub-step tables in MAIN. */
 void Zombie_RushStart(Thing *t);

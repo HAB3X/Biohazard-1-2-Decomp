@@ -289,10 +289,10 @@ void Player_StepPairedAction(DrawObjFull *o) {
         partner->unk4E4[2] = 0;
         break;
     }
-    /* two helpers still only in the original's machine code (the code at 0x00601530, and one with a long raw label
-       that guesses it corrects the pair's pose from a timer); what they do is not worked out yet. Char_ShoulderPartner
-       runs the second too. */
-    func_00601530(o);
+    /* Turn the pair around their shared pivot (Char_TurnLinkedPush), then a helper still only in the original's
+       machine code (one with a long raw label that guesses it corrects the pair's pose from a timer;
+       Char_ShoulderPartner runs it too). */
+    Char_TurnLinkedPush(o);
     compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
 }
 #endif

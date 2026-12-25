@@ -29,6 +29,7 @@ extern Quad *D_0023B028; /* the rat's collision sphere: its offset (x, y, z) and
 
    When the game runs it: once, on the rat's first frame.
    In: t, the rat. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: each game starts the animation with its own function.
 
@@ -41,9 +42,9 @@ void Rat_SetUp(Thing *t) {
     t->visible = 1; /* drawn */
     t->castsShadow = 0;
     t->moveScale = 1.0f; /* it moves as far as its animations say */
-    FIELD(t, s8, VER(0xC80, 0xC9C)) = 0; /* Enemy.unkC80: not known yet */
-    /* Its collision sphere, the ball that hits and walls are tested against: copied to Enemy.postureQuat (0xC70),
-       then to this frame's sphere and last frame's. */
+    FIELD(t, s8, VER(0xC80, 0xC9C)) = 0; /* Enemy.unkC80 (written by its place, 0xC80; File 2 0xC9C): not known yet */
+    /* Its collision sphere, the ball that hits and walls are tested against: copied to Enemy.postureQuat (written by
+       its place, 0xC70; File 2 0xC8C), then to this frame's sphere (0x1AC) and last frame's (0x1BC). */
     p = D_0023B028;
     FIELD(t, Quad, VER(0xC70, 0xC8C)) = *p;
     FIELD(t, Quad, 0x1AC) = FIELD(t, Quad, VER(0xC70, 0xC8C));
@@ -68,11 +69,13 @@ void Rat_SetUp(Thing *t) {
    When the game runs it: once a frame while the rat stands still.
    In: t, the rat. Out: nothing.
    The pieces, by the number in act[2]:
-        0  roll how long it stands still (timer0: 120 to 299 frames, 60 frames a second), then runs straight on
-           into piece 1
-        1  roll how long this animation plays (timer1: 60 to 119 frames) and pick one of the two
+        0  roll how long it stands still (timer0: 120 to 299 60ths of a second, halved by gFrameStep), then runs
+           straight on into piece 1
+        1  roll how long this animation plays (timer1: 60 to 119 60ths) and pick one of the two
         2  count both down: when timer0 runs out, go to step 1; when timer1 runs out, pick another animation (piece 1)
-   Timers are counted in game frames (gFrameStep: 1, or 2 when the game runs at 30 frames a second).
+   The rolls are divided by gFrameStep (2 in normal play, where the game runs at 30 frames a second), so they are in
+   60ths of a second.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -106,12 +109,14 @@ void Rat_IdleStep(Thing *t) {
    When the game runs it: once a frame while the rat runs about.
    In: t, the rat. Out: nothing.
    The pieces, by the number in act[2]:
-        0  roll how long it runs (timer0: 120 to 299 frames) and how long until its next turn (timer1: 30 to 59), start
+        0  roll how long it runs (timer0: 120 to 299 60ths of a second) and how long until its next turn (timer1: 30 to
+           59 60ths), start
            its running animation (0x66) and stop turning; at a wall, turn at once
         1  each frame: when timer0 runs out, go back to step 0. When timer1 runs out, pick a new turn: at a wall a
            hard turn (0x800, about 11 degrees a frame, left or right) for half a second, else a gentle random turn
            (up to about 6 degrees a frame) for one to two seconds. timer2 is 1 while a hard turn lasts, so a wall
            does not start another one.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

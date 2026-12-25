@@ -14,6 +14,8 @@
 
    In: t, the arms; act, the action; step, the step. Out: nothing; the action they were in is kept in prevAct, the new
    step's wait is set, and (online) the other players are told.
+   When the game runs it: whenever one of the arms' steps hands over to the next.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in severed_arms_let_go_f2.c.
 
@@ -31,6 +33,8 @@ void SeveredArms_StartAction(Thing *t, s32 act, s32 step) {
 }
 
 /* Puts the arms in action 4 (dead), step 0, from its first piece. It leaves act[3] as it was.
+   When the game runs it: from SeveredArms_TakeHit, when a hit kills the arms.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -45,6 +49,8 @@ void SeveredArms_StartDeadAction(Thing *t) {
 
    In: t, the arms. hitStrength is how strong the hit was. Out: 1 when the hit was of strength 0 to 2 (the arms start
    the hurt step 0); 0 for any other (the step number stays as it was). Only the hit's strength is tested.
+   When the game runs it: from SeveredArms_TakeHit, when a hit hurts the arms but does not kill them.
+   Name: worked out from what it does.
 
    How the games differ: File 2's (severed_arms_f2.c) always starts step 0.
 

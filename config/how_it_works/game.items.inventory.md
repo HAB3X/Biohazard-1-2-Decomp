@@ -1,0 +1,3 @@
+- **In the game:** what a character carries: picking items up, using them (healing, sprays, weapons), combining two (the item screen's "combine", mixing herbs among them), and spending ammunition.
+- **How:** each character has item slots with a count; using an item spends its count, and an empty item leaves play. Online, item changes are sent to the other players.
+- **Also here:** George's medical set, and File 2's placed items such as the time bomb (`inventory.c`, `inventory_f2.c`).

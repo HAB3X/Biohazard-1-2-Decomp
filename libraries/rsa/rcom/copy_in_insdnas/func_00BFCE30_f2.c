@@ -1,10 +1,12 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BFCE30_f2.c */
-/* insdnas: one-shot cipher over whole blocks with one 8-byte key. Returns 0, or -1. The shape of the DNAS2 DES
-   one-shots in open-bn's dnas2m11_des.c (make a cipher object, run it over the blocks, destroy it); the cipher and
-   direction the maker sets up are not read here. File 2's insdnas copy of netdnas's func_0072F450.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: a one-call DES unscrambler with one 8-byte key: make the record, run it over
+   the blocks, destroy it. The same shape as the DNAS2 DES one-calls in open-bn's dnas2m11_des.c. File 2's copy of
+   netdnas's func_0072F450; the matching C came from Pro Evolution Soccer 6's decomp (the // src: tag). Words such as
+   block and record are explained in libraries/README.md. The direction, read from the game's code: the routine that
+   runs the blocks (func_006D47C0) goes through B_DecryptUpdate (func_006C2D08), so this one unscrambles.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
@@ -12,9 +14,10 @@ extern s32 func_006D42C0(const u8 key[8], DnasCipher **cipher);
 extern s32 func_006D47C0(DnasCipher *cipher, const u8 *input, u8 *output, s32 blocks);
 extern s32 func_006D4878(DnasCipher *cipher);
 
-/* Scrambles or unscrambles a number of 8-byte blocks with DES and one 8-byte key, in one call: sets a scrambler up,
-   runs the data through, and finishes. Out: 0, or -1 on failure. The game's DNAS program (the disc and network
-   check) uses it.
+/* Unscrambles a number of 8-byte blocks with DES and one 8-byte key, in one call: sets an unscrambler up
+   (func_006D42C0), runs the data through (func_006D47C0), and finishes and destroys it (func_006D4878). In: the
+   scrambled data, the key, where the answer goes, and the number of blocks. Out: 0, or -1 on any failure. No caller
+   was found in the C or the asm.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BFCE30.c func_00BFCE30

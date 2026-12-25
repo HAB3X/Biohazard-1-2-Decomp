@@ -1,0 +1,12 @@
+/* FILE 2 ONLY | include > grid_get_pos_f2.h */
+#ifndef GRID_GET_POS_F2_H
+#define GRID_GET_POS_F2_H
+
+#include "common.h"
+#include "roomslot.h"
+
+extern Vec3 gRoomGrid;      /* where the grid starts */
+
+void Grid_GetPos(f32 *out, RoomExtraSlot *s);
+
+#endif

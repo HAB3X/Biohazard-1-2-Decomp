@@ -1,0 +1,4 @@
+- Friend lists, and the messages (mail) players send each other.
+- A friend list holds 50 rows; the member page keeps the up to 50 players met, each marked not a friend, marked, or a friend.
+- The screens are built from widgets: things drawn on the screen, each running its own small task every frame, such as a row's unread mark or a pulsing cursor.
+- What one count kept with each friend counts is not worked out yet.

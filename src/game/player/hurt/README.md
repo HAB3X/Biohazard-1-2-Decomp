@@ -4,6 +4,11 @@
 
 **This folder:** Falling, getting up, being shoved and dying.
 
+## How it works
+
+- **In the game:** characters falling over, getting back up, being shoved, being caught by a breaking door, blown off their feet, and dying.
+- **How:** these are the steps of the hurt and dead actions. A character blown off its feet flies, lands, slides to a stop and lies there; a dying character turns to face its attacker, or turns its back, and plays its death.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

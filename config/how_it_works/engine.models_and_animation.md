@@ -1,0 +1,5 @@
+- The 3D models of characters and things, and playing their movements (animations, which the code calls motions).
+- A model is a tree of bones. Each frame, every bone is posed from its motion at the current time; a motion's length is counted in frames (30 a second) and may loop back to a set frame.
+- Bones can be split into layers, so one part of a body plays one motion while the rest plays another (the player's actions use this).
+- Each character's data block (its model and motion tables) is loaded from its file into a row of blocks.
+- The motion kinds are listed in docs/VALUES.md, Motion kinds. How motion files are packed is only partly worked out.

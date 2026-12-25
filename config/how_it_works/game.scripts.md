@@ -1,0 +1,4 @@
+- **In the game:** everything a room does on its own: doors that open, items that appear, cutscenes, enemies that start moving.
+- **Data:** each scenario's scripts are its `rSSS.evb` file: a header of 32 offsets, then instructions. An instruction's first word holds its number (the opcode) and its length; the words after are its arguments ([FORMATS.md](../../../docs/FORMATS.md)).
+- **How:** six scripts run side by side (`ScriptVM.pc[6]`); the loader starts script 0 and script 4. `scripts.c` has one function per opcode, from the table `gScriptOpHandlers`. Enemies start when the script names their group and number (from caprado's notes, not checked against our code).
+- **Read more:** every opcode, its arguments and its handler: [SCRIPT_OPCODES.md](../../../docs/SCRIPT_OPCODES.md).

@@ -121,16 +121,17 @@ void _sceCd_cbLoop(void *arg) {
             D_0023C494 = 0;     /* no power-button call pending either */
             ExitDeleteThread();
         }
-        /* Step 3. For developers: print which function is about to be called (D_00219100 holds that message's
-           text). */
+        /* Step 3. For developers: print which function is about to be called and for which command (the message's
+           text is kept in the data, still named by its address). */
         if (SCE_CD_debug > 0) {
             scePrintf(D_00219100, sceCdCbfunc, sceCdCbfunc_number);
         }
         /* Step 4. If the game set a function and a command really finished, call it. Around the call, one processor
-           setting is swapped for the game's own and back: the one the game's code uses to find its data (D_0023C484
-           holds the game's value). */
+           setting is swapped for the game's own and back: the one the game's code uses to find its data (the
+           game's value was saved when it set the function, in sceCdCallback). */
         if (sceCdCbfunc != 0 && sceCdCbfunc_number != 0) {
-            /* match: written in machine code because C cannot set that setting (the $gp register) */
+            /* match: (kept this way to rebuild the original exactly) written in machine code, because C has no way
+               to set that processor setting (for programmers: the $gp register). */
             __asm__ volatile("move %0, $28\n\tlw $28, %1" : "=&r"(gp) : "m"(D_0023C484));
             sceCdCbfunc(sceCdCbfunc_number);
             __asm__("move $28, %0" : : "r"(gp));
@@ -152,9 +153,9 @@ void _sceCd_cbLoop(void *arg) {
 int sceCdInitEeCB(int cb_prio, void *stack_addr, int stack_size) {
     int ret = 1;
 
-    /* Not running yet: describe the job (D_0023C4D0) and start it. The calling job's details are read into
-       my_th_info, but nothing here uses them, and ReferThreadStatus's answer is not kept. A gpReg of 0 leaves the
-       job's data-finding setting to the system. */
+    /* Not running yet: fill in the job's description (stack size, start function, stack memory, priority) and start
+       it. The calling job's own details are read from the system first, but nothing here uses them. The
+       data-finding setting is left at 0, so the system fills it in. */
     if (cb_thid == 0) {
         my_thid = GetThreadId();
         ReferThreadStatus(my_thid, &my_th_info);

@@ -19,6 +19,7 @@ void QueenLeech_ChooseNext(Thing *t, s32 a);
    What the player sees: it recoils from the hit (row 12 of its animations), then carries on.
    When the game runs it: once a frame in action 3, steps 0, 1 and 3 to 6.
    In: t, the Queen Leech. Out: nothing; when the animation ends it chooses its next step.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

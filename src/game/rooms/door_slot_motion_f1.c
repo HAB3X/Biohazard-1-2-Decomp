@@ -11,7 +11,8 @@
    - put a slot's model at the first part of its curve (a draft).
 
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese.
+   Includes enemy code matched by zm2283145. */
 
 #include "common.h"
 #include "character.h"
@@ -338,67 +339,55 @@ void task_swing_door_slot(DoorCurveTask *t) {
    The curve is a row of D_006ED8D0 (keys: a value at a set frame). Modes: 0 turn about the up line, 1 slide sideways,
    2 lift, 3 slide forward.
    Name: worked out from what it does.
-   Code note: not yet rebuilt exactly (NON_MATCHING): 206 compiled instructions against the original's 192; the
-   original copies the 16 numbers of a model's place in larger pieces.
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* 206 instructions against 192: the original unrolls the matrix copies (try 8-byte moves) */
 void set_door_slot_pose_from_first_key(DoorSlot *t) {
+    Room *matrices = &D_00470090;
     DoorCurveKey *key;
     f32 v;
-    Mat44 rot;
+    f32 rot[16];
     f32 local[3];
     f32 out[3];
-    s32 i;
 
-    for (i = 0; i < 16; i++) {
-        t->pose[i] = D_00470090.partMtx[t->model].m[0][i];
-    }
+    *(Mat44 *)t->pose = matrices->partMtx[t->model];
     key = D_006ED8D0[t->curve];
-    v = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame) +
-        key[0].value;
+    v = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
+    v += key[0].value;
     switch (t->mode) {
-    case 0: /* turn about the up line by the curve's angle */
-        Mtx_SetAngles(0, (u16)flConvertRtoS(v), 0, &rot);
+    case 0:
+        Mtx_SetAngles(0, (u16)flConvertRtoS(v), 0, (Mat44 *)rot);
         flmatInit(t->pose);
-        flmatMul33(t->pose, D_00470090.partMtx[t->model].m, &rot);
-        t->pose[12] = D_00470090.partMtx[t->model].m[3][0];
-        t->pose[13] = D_00470090.partMtx[t->model].m[3][1];
-        t->pose[14] = D_00470090.partMtx[t->model].m[3][2];
-        t->pose[15] = D_00470090.partMtx[t->model].m[3][3];
+        flmatMul33(t->pose, rot, matrices->partMtx[t->model].m);
+        t->pose[12] = matrices->partMtx[t->model].m[3][0];
+        t->pose[13] = matrices->partMtx[t->model].m[3][1];
+        t->pose[14] = matrices->partMtx[t->model].m[3][2];
+        t->pose[15] = matrices->partMtx[t->model].m[3][3];
         break;
-    case 1: /* slide sideways (along its own x) by the curve's distance */
-        for (i = 0; i < 16; i++) {
-            t->pose[i] = D_00470090.partMtx[t->model].m[0][i];
-        }
+    case 1:
+        *(Mat44 *)t->pose = matrices->partMtx[t->model];
         local[0] = v;
-        local[1] = 0.0f;
         local[2] = 0.0f;
-        flvecApplyMat33(out, local, t->pose);
-        t->pose[12] = D_00470090.partMtx[t->model].m[3][0] + out[0];
-        t->pose[14] = D_00470090.partMtx[t->model].m[3][2] + out[2];
-        break;
-    case 2: /* lift by the curve's distance */
-        for (i = 0; i < 16; i++) {
-            t->pose[i] = D_00470090.partMtx[t->model].m[0][i];
-        }
-        t->pose[13] = D_00470090.partMtx[t->model].m[3][1] + v;
-        break;
-    case 3: /* slide forward (along its own z) by the curve's distance */
-        for (i = 0; i < 16; i++) {
-            t->pose[i] = D_00470090.partMtx[t->model].m[0][i];
-        }
-        local[0] = 0.0f;
         local[1] = 0.0f;
-        local[2] = v;
         flvecApplyMat33(out, local, t->pose);
-        t->pose[12] = D_00470090.partMtx[t->model].m[3][0] + out[0];
-        t->pose[14] = D_00470090.partMtx[t->model].m[3][2] + out[2];
+        t->pose[12] = Offset(matrices->partMtx[t->model].m[3][0], out[0]);
+        t->pose[14] = Offset(matrices->partMtx[t->model].m[3][2], out[2]);
+        break;
+    case 2:
+        *(Mat44 *)t->pose = matrices->partMtx[t->model];
+        t->pose[13] = matrices->partMtx[t->model].m[3][1] + v;
+        break;
+    case 3:
+        *(Mat44 *)t->pose = matrices->partMtx[t->model];
+        local[2] = v;
+        local[1] = 0.0f;
+        local[0] = 0.0f;
+        flvecApplyMat33(out, local, t->pose);
+        t->pose[12] = Offset(matrices->partMtx[t->model].m[3][0], out[0]);
+        t->pose[14] = Offset(matrices->partMtx[t->model].m[3][2], out[2]);
         break;
     }
 }
-#endif
 
 /* A task that slides the door's model sideways (along x) by a curve (the second pair of the move lists), tells the
    task that started it when each part is done, and lets go of the slot at the end. File 1's sliding doors play

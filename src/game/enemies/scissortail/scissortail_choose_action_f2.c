@@ -14,7 +14,8 @@
 /* Chooses the scissortail's next action and step.
 
    In: actor, the scissortail. Out: nothing; act[0] and act[1] are set. Without a target, nothing changes.
-        the target cannot be attacked (flags 0x8DC8): action 1, step 5 when in reach, step 4 when not
+        the target cannot be attacked (its status marks 0x8DC8; which states, not known yet): action 1, step 5 when
+        in reach, step 4 when not
         on the floor (posture 0): within reach, attack (action 2, step 0); within 700 game units, the lunge (action 2,
         step 1) if the target is within 60 degrees of straight ahead and at the same height, else step 6 of
         action 1; further away, action 1, step 7
@@ -22,6 +23,8 @@
         ahead, and the scissortail is 200 to 500 above the floor; otherwise action 1, step 6 or 4 at random
         any other posture: action 1, step 4
    "Reach" is 180 game units past bone 25 of its skeleton.
+   When the game runs it: as it picks its response to its target (choose_response_action).
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads).
 
    How the games differ: File 1 tests another flag (0x02000000) and lunges only within 11 degrees of straight ahead.
 

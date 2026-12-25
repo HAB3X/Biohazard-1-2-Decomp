@@ -6,36 +6,41 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Clears the part of a jump record that holds what was read from the movie: its header and the rates of the file,
-   the pictures and the sound.
+/* Clears the part of a jump record that holds what was read from the movie: its header, and the rates of the file, the
+   pictures and the sound. For the file: the counts of picture and sound tracks in its header, its first clock reading
+   and time stamp, and its first picture and sound track numbers all go to 0. The pictures' first time stamp starts at
+   0x7FFFFFFF, the largest number, as "none seen yet". The sound's time unit starts at 1, not 0, so later sums never
+   divide by 0.
+   Runs from sfsee_InitSeekInf, which nothing in either game reaches.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_InitHeadInf
 void sfsee_InitHeadInf(SfdRec *rec) {
-    SfdRecSys *a = &rec->sys;
-    SfdRecAudio *c = &rec->audio;
-    SfdRecVideo *b = &rec->video;
+    SfdRecSys *sys = &rec->sys;
+    SfdRecAudio *audio = &rec->audio;
+    SfdRecVideo *video = &rec->video;
     rec->state = 0;
     rec->time = 0;
     rec->unit = 0;
     SFHDS_InitFhd(&rec->hdrInf);
-    a->valid = 0;
-    a->time = 0;
-    a->unit = 0;
-    a->nvid = 0;
-    a->naud = 0;
-    a->scrBase = 0;
-    a->ptsMin = 0;
-    a->stmidVid = 0;
-    a->stmidAud = 0;
-    b->valid = 0;
-    b->time = 0;
-    b->unit = 0;
+    sys->valid = 0;
+    sys->time = 0;
+    sys->unit = 0;
+    sys->nvid = 0;
+    sys->naud = 0;
+    sys->scrBase = 0;
+    sys->ptsMin = 0;
+    sys->stmidVid = 0;
+    sys->stmidAud = 0;
+    video->valid = 0;
+    video->time = 0;
+    video->unit = 0;
     SFTIM_InitTtu(&rec->video.stamp, 0x7FFFFFFF);
-    c->valid = 0;
-    c->time = 0;
-    c->nch = 0;
-    c->sfreq = 0;
-    c->nsmpl = 0;
-    c->unit = 1;
+    audio->valid = 0;
+    audio->time = 0;
+    audio->nch = 0;
+    audio->sfreq = 0;
+    audio->nsmpl = 0;
+    audio->unit = 1;
 }

@@ -34,10 +34,12 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
    What the player sees: the shark that waits out of sight comes up at one side of the pool (x = 450), level with its
    target, or (two times in three) at a random place along the pool (z = 5700 to 7600, in steps of 100), facing across
    (a quarter turn).
-   When the game runs it: before its leap. In: t, the shark. Out: nothing.
+   When the game runs it: before its leap (Neptune_WaitForPlayerStep). In: t, the shark. Out: nothing.
+   Name: worked out from what it does.
 
-   Not matched yet: the compiler's output differs from the original in 9 places. The C says what the original does;
-   the game itself uses the original's code.
+   Code note: this C does what the original does, but it does not yet rebuild the same machine code (9 small
+   differences: the original keeps its random numbers in other places and sets one value a step later), so the
+   build uses the original's code here.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -46,7 +48,8 @@ void Neptune_PickStartPosition(Thing *t) {
     u32 pick;
     u32 n;
 
-    FIELD(t, u32, 0x38) = 0x43E10000; /* pos[0], x = 450.0, written as the four bytes that hold 450.0 */
+    FIELD(t, u32, 0x38) = 0x43E10000; /* its x place (pos[0]) = 450.0, written as the raw number the game stores for
+                                         450.0, as the original does */
     t->pos[2] = gNeptuneTarget->pos[2];
     t->rot[1] = 0x4000;
     pick = ((random_number(1) & 0xFFFF) % 3U) & 0xFFFF;
@@ -62,6 +65,7 @@ void Neptune_PickStartPosition(Thing *t) {
    What the player sees: the shark recoils; harder for the strongest hits (step 2).
    When the game runs it: once a frame in action 3.
    In: t, the shark. Out: nothing; when the animation ends it gets ready for its next attack.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -93,7 +97,7 @@ void Neptune_Flinch(Thing *t) {
             break;
         }
         /* Start it, fading in over 10 frames. The call passes one value more than Neptune_StartMotion uses; the game
-           plays the same. match: the original passes it too. */
+           plays the same. Code note: the original passes it too, so this does (match). */
         Neptune_StartMotion(t, motion, 0xA, 0, 0.0f);
         break;
     case 1:
@@ -106,12 +110,13 @@ void Neptune_Flinch(Thing *t) {
 }
 
 /* Puts the shark in action 1 (move): step 0 (wait hidden) for kind 0, step 1 (swim the route) for the other kind.
-   There are two kinds of Neptune; the room's set-up gives each its kind (unk4). Kind 0 waits out of sight and leaps
-   out at its target; kind 1 swims a route round the pool.
+   There are two kinds of Neptune; the room's set-up gives each its kind (unk4, a byte of the enemy's data). Kind 0
+   waits out of sight and leaps out at its target; kind 1 swims a route round the pool.
 
    When the game runs it: at set-up (Neptune_Init), and when the shark has finished an attack or a flinch
    (Neptune_ResetForNextAttack).
    In: t, the shark. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -133,7 +138,8 @@ void Neptune_StartIdleAction(Thing *t) {
    a route) attacks (action 2, step 1: lunge and bite).
 
    When the game runs it: from Neptune_SwimAndSpotTarget, when the shark has spotted a target. In: t, the shark.
-   Out: nothing.
+   Out: nothing. Kind 0 has no chase of its own, so it simply goes back to waiting for a player to walk into its box.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -156,6 +162,7 @@ void Neptune_StartIdleOrAttackAction(Thing *t) {
    What the player sees: the hit's effect on the shark; it flinches, or dies.
    When the game runs it: from Neptune_Update, on a frame in which the shark was hit.
    In: t, the shark. Out: 0 when the hit killed it (action 4 is started); 1 otherwise.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -166,13 +173,14 @@ s32 Neptune_TakeHit(Thing *t) {
     D_0023BFA8 = Enemy_FindAttacker(t);
     t->attacker = D_0023BFA8;
     t->hitWhere = (u16)((u32)(u16)(return_cached_target_bearing_relative(t, D_0023BFA8) & 0xC000) >> 14);
-    /* For 8 ticks (timer2, here by its old name unk10) its own attack cannot touch anyone (contact flag 1, unk115). */
+    /* For 8 60ths of a second (about a seventh of a second; a count divided by gFrameStep, kept in timer2, here by its
+       old name unk10) its own attack cannot touch anyone (contact mark 1, unk115). */
     *(s16 *)t->unk10 = 8 / gFrameStep;
     ((Neptune *)t)->unk115 |= 1;
     /* Take the damage off: result is 1 when this hit killed it (and 2 when its count of hits towards a knock-down
        reached 1000; the shark does nothing more for that). */
     result = Enemy_ApplyHitDamage(t, D_0023BFA8, 1000);
-    gHitEffects[t->hitKind](t, 0x1A); /* the effect for this kind of hit, on an enemy of type 0x1A (Neptune) */
+    gHitEffects[t->hitKind](t, 0x1A); /* the effect for this kind of hit, on an enemy of type 26 (0x1A, Neptune) */
     gEnemySets[t->set].hp = t->hp; /* the room's record of this enemy keeps its health */
     Player_ClearFrameCounterD2C(D_0023BFA8); /* (what this counter of the attacker's counts is not known yet) */
     /* Killed: die and float (action 4), and count the kill for the attacker. */
@@ -208,7 +216,9 @@ s32 Neptune_TakeHit(Thing *t) {
 /* (Online) tells the other players' machines what the shark is doing, when an action asked for that.
 
    When the game runs it: at the end of each frame, from Neptune_Update. Only in an online game
-   (is_session_submode_1_or_2). In: t, the shark; its tellOthers holds the message to send (0: none). Out: nothing.
+   (is_session_submode_1_or_2 answers 1 in one). In: t, the shark; its tellOthers holds the message to send (0: none).
+   Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -220,9 +230,11 @@ void Neptune_SendActionOnline(Thing *t) {
 
 /* Action 4: the shark dies and floats.
 
-   What the player sees: the shark thrashes, goes still, and after 50 frames floats up 20 units to lie on the water.
+   What the player sees: the shark thrashes, goes still, and after 50 frames (about 1.7 seconds at 30 a second)
+   floats up 20 game units to lie on the water.
    When the game runs it: once a frame in action 4.
    In: t, the shark. Out: nothing.
+   Name: worked out from what it does.
 
    It does two things at once, each with its own counter: act[2] plays the dying animation (14) and then the floating
    one (15); act[3] waits 50 frames (1), lifts the body (2) and then holds it (3 and up).
@@ -251,7 +263,7 @@ void Neptune_DieAndFloat(Thing *t) {
         Neptune_StartMotion(t, 14, 10, 0, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, D_00239D14) != 0) {
+        if (Actor_AdvanceMotionTracks(t, D_00239D14) != 0) { /* the dying animation at its own speed (D_00239D14) */
             t->act[2] = 99;
             Neptune_StartMotion(t, 15, 10, 0, 0.0f);
         }
@@ -264,7 +276,8 @@ void Neptune_DieAndFloat(Thing *t) {
     case 0:
         break;
     case 1:
-        /* The wait is over: set the lift's speed, its change each frame, and the height to stop at (20 units up). */
+        /* The wait is over: set the lift's speed (the constant D_00239CF0), its change each frame (D_00239E38), and
+           the height to stop at (20 game units up). */
         if (--t->timer0 <= 0) {
             t->act[3]++;
             t->accel[0] = D_00239CF0;

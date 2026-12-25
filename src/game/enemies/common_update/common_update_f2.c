@@ -672,7 +672,8 @@ void func_006EB9E0(ActorF2 *a, EnemySet *set) {
 }
 
 /* Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message with
-   func_006EC7E0 (still machine code: it writes a packed position and the enemy's interest). It keeps the other
+   Enemy_WriteInterestStepMsg43 (still machine code: it writes a packed position and the enemy's interest). It keeps
+   the other
    machines' copy of the enemy where this one is.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
@@ -684,10 +685,11 @@ void Enemy_WritePlaceByteFullMsg40(Thing *t, EnemySet *set) {
     set->pos[2] = (s32)t->pos[2];
     set->rot[1] = t->rot[1];
     set->posture = t->posture;
-    func_006EC7E0(t, set);
+    Enemy_WriteInterestStepMsg43(t, set);
 }
 
-/* Message 41, write: the same as message 40, but the message is written by func_006ECA70 (still machine code; it too
+/* Message 41, write: the same as message 40, but the message is written by Enemy_WriteInterestStepMsg44 (still machine
+   code; it too
    writes a packed position and the enemy's interest). How messages 40 and 41 differ in the game is not known yet.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
@@ -699,7 +701,7 @@ void Enemy_WritePlaceByteFullMsg41(Thing *t, EnemySet *set) {
     set->pos[2] = (s32)t->pos[2];
     set->rot[1] = t->rot[1];
     set->posture = t->posture;
-    func_006ECA70(t, set);
+    Enemy_WriteInterestStepMsg44(t, set);
 }
 
 /* Message 42, write: puts the enemy's position and heading in its set, then writes the message with func_006ECD30

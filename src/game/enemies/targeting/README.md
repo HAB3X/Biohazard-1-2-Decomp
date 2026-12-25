@@ -4,6 +4,13 @@
 
 **This folder:** Angles, distances and choosing who to attack.
 
+## How it works
+
+- **In the game:** whom an enemy notices, whom it goes for, and how fast it turns to face them.
+- **How:** each enemy keeps "interest" numbers for the characters and goes for the one that wins; it then turns toward them at its turn rate (`targeting.c`, `targeting_interest_and_waits.c`). File 2 can also pick a partner or another enemy as the target.
+- **Data:** how far an enemy sees and the angle it sees in come from its `.emd` record (from caprado's notes, not checked against our code). `timer_choices.c` holds the tables of waits an enemy picks from at random.
+- **Read more:** the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -72,9 +79,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_TurnTowardPos` | Works out how far an enemy should turn this frame to face a place |
 | `Enemy_NoticesIfRunHere` | The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does) |
 | `Enemy_BearingFromTarget` | Returns the direction from a player to an enemy: the direction to the player, turned half a turn |
-| `Enemy_GetRandomLongWait` | Returns a random long wait, 1 to 7 seconds, in frames of game time (at least 1) |
+| `Enemy_GetRandomLongWait` | Returns a random long wait, 1 to 7 seconds: one of eight from the table D_006F78C0 (in 60ths of a second), divided by gFrameStep (at least 1) |
 | `Enemy_TableRowHasBits` | Tells whether mark number i is on in a set of eight on-off marks |
-| `Vec_StepForward10` | Makes a step of 10 units in a direction on the flat |
+| `Vec_StepForward10` | Makes a step of 10 game units in a direction on the flat (ang: 0x10000 a full turn) |
 
 ### [targeting_f1.c](targeting_f1.c)
 
@@ -109,9 +116,9 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_AddToHittableList` | Puts an enemy on this frame's list of things that can be hit (register_hit_entry, list 2, kind 7), unless movement flag 4 (nothing can hit it) is set |
-| `Enemy_PickRandomWait` | Returns a random short wait from one row of the table D_006F7700, in frames of game time (at least 1) |
-| `Vec_RotateByAngles` | Turns a direction by three angles |
+| `Enemy_AddToHittableList` | Puts an enemy on this frame's list of things that can be hit (register_hit_entry: list 2, the hittable things; kind 7, an enemy), unless this frame's movement ... |
+| `Enemy_PickRandomWait` | Returns a random short wait from one row of the wait table D_006F7700 (in 60ths of a second), divided by gFrameStep (at least 1) |
+| `Vec_RotateByAngles` | Turns a direction by three angles (0x10000 a full turn each) |
 | `Enemy_BearingToPlayer` | Returns where a player is, seen from an enemy: the direction to the player, counted from a quarter turn before the way the enemy faces |
 | `return_geometric_target_bearing_relative` | The same answer as Enemy_BearingToPlayer, but measured afresh from the two places instead of read from the table |
 | `return_cached_target_bearing_relative` | Returns where a player is, seen from an enemy, counted from an eighth of a turn before the way the enemy faces |
@@ -126,10 +133,10 @@ Drafts that do not match the game yet: `Angle_TurnStepToward`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_UpdatePlayerInterest` | Brings an enemy's interest in each player up to date (func_00604870 does the work) |
-| `Enemy_RollWaitFrames` | Returns a random short wait from one row of D_006F7840, in frames of game time (at least 1) |
-| `Enemy_RandomWaitFrames` | Returns a random short wait from D_006F78D0 (2 to 6), in frames of game time (at least 1) |
-| `start_motion_on_unmarked_tracks` | Starts an animation on every layer of an enemy that is not marked to keep what it is playing |
+| `Enemy_UpdatePlayerInterest` | Brings an enemy's interest in each player up to date |
+| `Enemy_RollWaitFrames` | Returns a random short count from one row of the table D_006F7840 (1 to 4 in its rows), divided by gFrameStep (at least 1) |
+| `Enemy_RandomWaitFrames` | Returns a random short count from the table D_006F78D0 (2 to 6), divided by gFrameStep (at least 1) |
+| `start_motion_on_unmarked_tracks` | Starts an animation on every layer of an enemy (a layer is one animation playing on the model; several may play at once) that is not marked to keep what it is ... |
 
 Drafts that do not match the game yet: `Enemy_RollWaitByDifficulty`.
 

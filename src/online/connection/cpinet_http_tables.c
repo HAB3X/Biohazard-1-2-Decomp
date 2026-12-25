@@ -14,10 +14,11 @@
 /* CpInetHttpInitialize: gets the web-page part of the network layer ready (CpInet: network layer).
 
    It makes two "semaphores" if they do not exist yet. A semaphore is a take-a-number system: only the job holding it
-   may use what it guards. The first (Inet_http_static_sema) starts free and guards the socket layer, the part that
-   keeps the open connections (wait_http_static_sema and signal_http_static_sema take and give it back); the second
-   (Inet_http_thread_sema) starts taken, and what waits on it is not known yet. Then it empties the table of open
-   connections and the table of fetches to cancel (0xFF in every byte is "none") and clears the two error numbers.
+   may use what it guards. The first (Inet_http_static_sema) starts free and guards the tables below (open connections,
+   fetches to cancel) and the saved name look-ups (wait_http_static_sema and signal_http_static_sema take and give it
+   back); the second (Inet_http_thread_sema) starts taken, and what waits on it is not known yet. Then it empties the
+   table of open connections and the table of fetches to cancel (0xFF in every byte is "none") and clears the two error
+   numbers.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    It runs when the game starts its web-page task (HttpTaskInitialize) and during DNAS, Sony's online disc check.

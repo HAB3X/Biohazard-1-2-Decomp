@@ -19,14 +19,14 @@
 
 #include "http/types_5.h"
 
-extern s32 D_007548F4;     /* socket, -1 when none */
+extern s32 D_007548F4;     /* socket (the network connection's handle), -1 when none */
 extern s32 D_007548F8;
 extern s32 D_007548FC;     /* the resolver's id */
 extern s32 D_00754900;     /* semaphore: taken: abort the resolver */
 extern s32 D_00754908;     /* nonzero while the connection runs over SSL */
 extern s32 D_00754910;     /* the SSL channel */
-extern s32 D_00754870;     /* users of the semaphore D_0078BB18 */
-extern s32 D_0078BB18;
+extern s32 D_00754870;     /* how many users the shared lock below has */
+extern s32 D_0078BB18;     /* the shared lock (a semaphore) */
 extern s32 DeleteSema(s32 id);
 extern s32 PollSema(s32 id);
 extern s32 sceNetGlueAbort(s32 fd);
@@ -77,7 +77,8 @@ s32 func_006CB818(void) {
     return r;
 }
 
-/* Closes the disc check's connection to Sony's server: the secure (SSL) layer first, then the network socket. Out: 0.
+/* Closes the disc check's connection to Sony's server: the secure (SSL) layer first, then the network socket (the
+   connection's handle). Out: 0.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it runs
    when the link to Sony's server is finished with.
    Games: Both games.
@@ -104,9 +105,13 @@ s32 func_006CB5F8(void) {
     return 0;
 }
 
-/* Restarts the second processor from a given file of system programs, if func_007338B0 accepts the file. In: `img`,
-   the file. Out: the restart's result, or 0 when it was not done.
-   Part of the disc check (DNAS, Sony's online check that the disc is genuine); func_006C10E8 calls it.
+/* Restarts the second processor (the IOP, the PlayStation 2's input/output chip) from a given file of system programs.
+   It first calls a routine still named by its address (func_006C9628, likely the partner that counts a user in;
+   below 0 stops here), restarts only when a
+   second one (func_007338B0) gives 1 for the file, then calls func_006C9900, which counts one user fewer of the
+   shared lock. In: `img`, the file. Out: the restart's result, or 0 when it was not done.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); the restart helper in dnas2.c
+   (func_006C10E8) calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_00732FA8(const char *img) {
@@ -121,9 +126,12 @@ s32 func_00732FA8(const char *img) {
     return r;
 }
 
-/* Sets one switch in a record to 1 (the eleventh number). What the switch does is not shown here.
-   Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
-   the disassembly yet, so what the switch does in the game is not known.
+/* Marks a block-scrambling chaining record (RSA BSAFE's "feedback" chooser; chaining feeds each scrambled block into
+   the next) to start again from a new starting value (IV): it sets the record's eleventh number to 1.
+   Name: AHChooseFeedbackSetNewIVFlag, the name netdnas's library list (config/SLPM_654.28/netdnas.lib.txt) gives
+   this address; the C name stays an address until a rename batch. Part of the crypto library the disc check (DNAS,
+   Sony's online check that the disc is genuine) uses. No call to it was found in the C or the disassembly yet; it is
+   likely reached through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void func_00713388(s32 *a) {

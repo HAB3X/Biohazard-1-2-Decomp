@@ -1,0 +1,4 @@
+- **In the game:** every monster, plus a few things the game runs as enemies (the save typewriter, crowds of far-off zombies, the Queen Leech's rods).
+- **How:** each enemy type has its own update, picked from the game's tables by type (`placement/`). An enemy keeps its action in `act[0]` and the step of that action in `act[1]`; the update runs the step it is in once a frame (30 frames a second). What all enemies share is in `common/`, `common_update/` and `targeting/`.
+- **Data:** each enemy comes from a 96-byte record of the scenario's `.emd` file; its group lets the room's script start it, and a record the script never names never moves (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **Read more:** [one page per enemy](../../../docs/enemies/README.md), [FOLLOW_ONE_ENEMY.md](../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../docs/VALUES.md).

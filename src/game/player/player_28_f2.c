@@ -41,7 +41,7 @@
 #include "player_28_f2_decls.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
-s32 f2_func_0068B150(u8 *area, f32 *pos);
+s32 Grid_FindOccupantUnder(u8 *area, f32 *pos);
 
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
 void func_005D8CF0(Thing *t);
@@ -91,7 +91,7 @@ void Char_StartMotionIfNew(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void Scissortail_ReactToHit(Thing *t);
 void func_00701FE0(ActorF2 *a);
-void func_00708430(Thing *t);
+void Enemy_ResetShapesAndDecide(Thing *t);
 void func_0070E6D0(Thing *t, s32 a, s32 b);
 s8 func_0070E890(Thing *t, f32 speed);
 void func_0070D990(Thing *t);
@@ -128,7 +128,8 @@ void func_00561D50(Thing *t) {
 }
 
 /* An attack of the same monster (from jtbl_249724): it plays its attack animation 0xF0. At animation frame 100 the blow
-   lands once (func_005B0270, not named yet; hasGoal notes it is done), its touch test turns off and it plays sound 0xD.
+   lands once (Effect_SpawnAboveActor, not named yet; hasGoal notes it is done), its touch test turns off and it plays
+   sound 0xD.
    When the animation ends it goes back to its normal moves (action 1, step 0), or with no health left it dies (action
    4, step 2). The player sees it swing and hears the hit.
    In: t, the monster. Out: nothing.
@@ -151,7 +152,7 @@ void func_00561D90(Thing *t) {
             }
         } else if (!(t->layers[0].frame < 100.0f) && t->hasGoal == 0) {
             t->hasGoal = 1;
-            func_005B0270(t);
+            Effect_SpawnAboveActor(t);
             t->contactFlags &= 0xFE;
             Sound_StartFromBank(t, 0xD, 1);
         }
@@ -1262,7 +1263,8 @@ s32 Char_FindStandSpot(ActorD *a, s16 range, f32 dist) {
     return 1;
 }
 
-/* Asks f2_func_0068B150 (not named yet) about the point 100 game units past the character's stand spot, in the way it
+/* Asks Grid_FindOccupantUnder (not named yet) about the point 100 game units past the character's stand spot, in the
+   way it
    faces (by the nearest quarter turn), with the room object at unkCC0. What that test answers (a free square for a box
    to be pushed into, as a guess) is not worked out yet. Nothing names this function in the C yet.
    In: a, the character. Out: 1 or 0, the test's answer.
@@ -1290,7 +1292,7 @@ s32 Char_IsAheadClear(ActorD *a) {
         p[0] -= 100.0f;
         break;
     }
-    return f2_func_0068B150(&a->unkCC0, p) != 0;
+    return Grid_FindOccupantUnder(&a->unkCC0, p) != 0;
 }
 
 /* Step 0 of the monster family of player_34_f2.c (f2_D_00720130, entry 0): it stands with animation 0 for its count of
@@ -1775,7 +1777,8 @@ void func_00701AC0(Thing *t) {
 }
 
 /* The second monster that walks between rooms waits, off the floor, where nothing can hit it: at piece 0 or 0xFF it
-   counts its wait (timer1, frames) down, then func_00708430 (not named yet) picks its next move. Nothing names this
+   counts its wait (timer1, frames) down, then Enemy_ResetShapesAndDecide (not named yet) picks its next move. Nothing
+   names this
    function in the C yet.
    In: t, the monster. Out: nothing.
 
@@ -1792,7 +1795,7 @@ void func_00704610(Thing *t) {
             t->act[2] = 1;
             t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
-            func_00708430(t);
+            Enemy_ResetShapesAndDecide(t);
         }
         break;
     }
@@ -1800,7 +1803,8 @@ void func_00704610(Thing *t) {
 }
 
 /* Step 5 of the second monster's table D_00750170: it plays animation 0x1B (blended over 10 animation frames) to its
-   end, then func_00708430 picks its next move. Started at piece 0xFF it first marks message 0x3C for the other machines
+   end, then Enemy_ResetShapesAndDecide picks its next move. Started at piece 0xFF it first marks message 0x3C for the
+   other machines
    and runs on into piece 0.
    In: t, the monster. Out: nothing.
 
@@ -1819,7 +1823,7 @@ void func_00705370(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            func_00708430(t);
+            Enemy_ResetShapesAndDecide(t);
         }
         break;
     }
@@ -1860,7 +1864,7 @@ s32 Enemy_AttackIsActive(Thing *t) {
 }
 
 /* The second monster's hurt step (all four entries of D_007501B0): the same flinch as func_00701AC0, with its flinches
-   from D_24A5C8 blended over 10 animation frames; then func_00708430 picks its next move.
+   from D_24A5C8 blended over 10 animation frames; then Enemy_ResetShapesAndDecide picks its next move.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -1884,7 +1888,7 @@ void func_00707F10(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            func_00708430(t);
+            Enemy_ResetShapesAndDecide(t);
         }
         break;
     }

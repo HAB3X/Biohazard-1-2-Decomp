@@ -10,8 +10,11 @@ void sfmps_SetCustomPketLen(SfdPly *hn);
 int sfmps_ReprocessHdr(SfdPly *hn, SfdMpsPrm *prm, SfdRecSys *rec);
 SfdRecSys *sfmps_GetHd(SfdPly *hn);
 
-/* The splitter's part of a jump: restores from the jump record the movie's header, the file's own headers, the first
-   tracks' numbers and the starting times. Out: 0, or an error.
+/* The splitter's part of a jump (step 13 of its table): restores from the jump record the movie's header, the file's
+   own headers, the first tracks' numbers and the starting times. With no jump record, or one not yet marked finished
+   (valid), it does nothing. Out: 0, or an error.
+   Runs from SFD_Seek, which nothing in either game calls.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Seek
@@ -41,11 +44,13 @@ int SFMPS_Seek(SfdPly *hn) {
     return ret;
 }
 
-/* Gives how many files joined end to end the splitter has gone through so far.
+/* Gives how many files joined end to end the splitter has gone through so far (counted by sfmps_Concat).
+   Runs while a movie plays (sfmps_GetHd, sfhds_GetHd).
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games; File 2 also has its own copy in sfd_mps_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_GetConcatCnt
 int SFMPS_GetConcatCnt(void *sfd) {
     SfdPly *hn = sfd;
-    return hn->trn[1].hn.mps->nPics;
+    return hn->trn[1].hn.mps->concatCnt;
 }

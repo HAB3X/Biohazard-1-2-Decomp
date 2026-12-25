@@ -2,7 +2,13 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [rooms](..) > **lights**
 
-**This folder:** Room lighting and fog.
+**This folder:** The room's lighting and fog.
+
+## How it works
+
+- **In the game:** each room's lighting and fog, and the short flashes where something hits or breaks.
+- **How:** a room has four light sets, groups of up to 32 lights that the room's script switches on and off together (script ops such as `Scr_LightOn`; `lights_light_sets.c`). Short-lived lights follow an enemy or flash at a hit.
+- **Data:** each room's lights and fog come from its `.lig` and `.fog` files (from caprado's notes, not checked against our code).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

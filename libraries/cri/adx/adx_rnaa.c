@@ -6,7 +6,7 @@
    Games: Both games. Versions: Japanese. */
 #define AXRNA_SetBitPerSmpl get_PS2RNA_sampling_frequency
 #define AXRNA_SetOutPan get_PS2RNA_volume
-#define AXRNA_SetOutVol get_PS2RNA_channel_pan
+#define AXRNA_SetOutVol PS2RNA_GetOutPan
 #ifdef VERSION_F2   /* File 2's names for these */
 #define get_PS2RNA_sampling_frequency func_0013EDA0
 #define get_PS2RNA_volume func_0013EDA8

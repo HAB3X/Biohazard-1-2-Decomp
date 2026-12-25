@@ -46,8 +46,8 @@ u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
 f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
 s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: declared s32 here so
-   Enemy_PickTarget passes range without sign-extending to 16 bits. */
+/* Code note: declared with a full-size range here so Enemy_PickTarget passes it on as the original does (match:
+   declared s32 here so Enemy_PickTarget passes range without sign-extending to 16 bits). */
 void Enemy_PickBestPlayer();
 void Enemy_PickNpcTarget(Thing *t, s32 range);
 s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
@@ -60,7 +60,9 @@ u16 Enemy_GetAngleFromPlayer(Actor *t, s8 p);
 f32 Angle_Sin16(s32 a);
 f32 Angle_Cos16(s32 a);
 
-/* Keeps a number between -lim and lim: returns v, or the nearer limit when v is outside.
+/* Keeps a number between -lim and lim: returns v, or the nearer limit when v is outside. Enemies' steps use it every
+   frame to limit how far they turn in one frame (S16_ClampAbs(angle to the target, turn speed)).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -79,12 +81,15 @@ s16 S16_ClampAbs(s16 v, s16 lim) {
    In: t, the enemy; p, the player or partner (NPC); range, how wide the enemy's view is (0: it notices nobody); b is
    not read; far, how far it can notice. Out: 1 when noticed; 0 when not.
 
+   When the game runs it: from many enemies' target checks (Npc_MayInteractWith, Enemy_NoticesIfRunHere, the crow's
+   and zombies' choices and others).
    Noticed when it is within "far" and inside the view, and either is not hidden from the enemy, or is within 300 units
    (and still within "far") with status flag 0x20000000 on: then it is noticed hidden or not. What that flag marks is
    not known yet; File 2 tests status flag 0x800 here. It is not the "cannot be noticed" flag that
    Enemy_ScoreTargetInView reads: that one lives in another field, unkBA0. Never noticed: someone out of the game,
    with status flag 8 on (one of the two "dying" flags), or playing animation 0x41 (Char2_IsInMotion41; which animation
    that is is not known yet).
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in targeting_notices_f2.c.
 
@@ -130,6 +135,7 @@ s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
 /* Turns a direction the way an actor faces.
 
    In: t, the actor; v, the direction as if the actor faced straight ahead. Out: out, the same direction in the room.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -155,6 +161,7 @@ s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
 
    Whom it tries, by the enemy's targetChoice: 0 players only; 1 players, then partners (NPCs); 2 partners, then
    players.
+   Name: worked out from what it does.
 
    How the games differ: File 2 adds: 3 other enemies only; 4 players, then enemies, then partners; 5 enemies, then
    partners.
@@ -165,7 +172,7 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
     if (t->scripted == 1) {
         return 0;
     }
-    /* Nobody found yet (0x7F). */
+    /* Nobody found yet (0x7F), as far away as can be (99999904 game units). */
     gBestTargetKind = 0;
     gBestTargetDist = 99999904;
     gBestTargetIndex = 0x7F;
@@ -260,8 +267,11 @@ s32 Enemy_PickTarget(Thing *t, s32 range) {
         in the open, outside the view but within senseRange: interest grows at weight 2
         otherwise: interest fades (Enemy_DecayInterest)
    A target playing animation 0x41, or with its "cannot be noticed" flag on, counts as not in the open. For enemies
-   that ask for it (the byte unkC23, one bit per group), it also notes which target in view has the most and the least
-   health.
+   that ask for it it also notes which target in view has the most and the least health (D_0023BF00 and D_0023BF04 the
+   groups, D_0023BF08 and the next the health). Whether to ask: the byte unkC23 tested with group + 1 (group 0 tests
+   mark 1, group 1 mark 2, File 2's group 2 marks 1 and 2 together). group is the player or partner list (unk5B[1] of
+   the room's record gives the bonus number).
+   Name: worked out from what it does.
 
    How the games differ: the target's "cannot be noticed" flag (in unkBA0, not in the status flags) is 0x20000000 in
    File 1 and 0x800 in File 2.
@@ -317,6 +327,7 @@ void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 sightRange, u32 viewWi
 }
 
 /* Makes an enemy forget everyone: every interest number goes to 0.
+   Name: worked out from what it does.
 
    How the games differ: File 1 keeps 2 groups of 10 numbers, File 2 keeps 3.
 
@@ -338,6 +349,7 @@ void Enemy_ForgetTargets(Thing *t) {
 
    In: t, the actor; to, the point; range, how wide the view is (0x10000 is all round). Out: File 1: 1 inside, 0
    outside.
+   Name: worked out from what it does.
 
    How the games differ: File 2 tells the two sides apart: 1 inside on one side of straight ahead, -1 inside on the
    other, 0 outside.
@@ -386,10 +398,13 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range) {
 
 /* Works out how far an enemy should turn this frame to face a place. It only looks every few frames.
 
-   What the player sees: the enemy turns toward its goal in small corrections; faster when the goal is near.
+   What the player sees: the enemy turns toward its goal in small corrections; faster when the goal is near (the rate
+   comes from Enemy_GetTurnRate, from the distance; kOneTenth is the stored 0.1 it is scaled by). frames: how many
+   frames (30 a second) between looks.
    In: t, the enemy; pos, the place; a, the base for the turn rate; view, how wide "ahead" is; frames, how many frames
    between looks. Out: the turn for this frame; 0 on frames where it does not look. It looks at once when the place is
    outside the view (targetHidden notes that) or when the enemy is against a wall.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2's is step_actor_heading_to_point.
 
@@ -429,7 +444,10 @@ s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a,
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/targeting/targeting_f2.c. */
-/* The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does).
+/* The same as Enemy_Notices, but answers 0 on a machine that does not run this enemy (another player's does). Many
+   enemies' look-around steps call it (the caterpillar's, the Queen Leech's, the G mutant's and others), so only the
+   console that runs an enemy picks its target.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in targeting_f2.c.
 
@@ -443,6 +461,7 @@ s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
 }
 
 /* Returns the direction from a player to an enemy: the direction to the player, turned half a turn.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -450,7 +469,9 @@ s16 Enemy_BearingFromTarget(Thing *t, Thing *target) {
     return (s16)Enemy_GetAngleFromPlayer(&t->actor, (s8)target->kind) ^ -0x8000;
 }
 
-/* Returns a random long wait, 1 to 7 seconds, in frames of game time (at least 1).
+/* Returns a random long wait, 1 to 7 seconds: one of eight from the table D_006F78C0 (in 60ths of a second), divided
+   by gFrameStep (at least 1). The alpha hunter's back-away step uses it (AlphaHunter_BackAwayStep).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -467,6 +488,8 @@ s16 Enemy_GetRandomLongWait(void) {
 /* Tells whether mark number i is on in a set of eight on-off marks. mask holds the eight marks; D_0023AC78 holds 1, 2,
    4, 8 ... 128, the value of each mark on its own, so the test picks out mark i. In: i, 0 to 7; mask. Out: 1 when mark
    i is on, 0 when it is off. (Which enemy code asks, and for what, is not found yet: no C caller.)
+   Name: worked out from what it does (the name's "table row" is the one-number-per-mark list D_0023AC78; "bits" are
+   the marks).
 
    Games: Both games.
    Versions: Japanese. */
@@ -474,10 +497,12 @@ s32 Enemy_TableRowHasBits(u8 i, u8 mask) {
     return (D_0023AC78[i] & mask) != 0;
 }
 
-/* Makes a step of 10 units in a direction on the flat.
+/* Makes a step of 10 game units in a direction on the flat (ang: 0x10000 a full turn). Enemy_GetAngleToPoint uses it
+   to look a little ahead along a heading.
 
    In: ang, the direction; the two middle values are not read. Out: out's sideways and forward parts; its height is left
    alone.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */

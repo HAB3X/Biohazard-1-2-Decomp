@@ -1,0 +1,1 @@
+- The SSL and TLS protocol: setting up a secure link (the handshake), then sending and receiving encrypted data over it.

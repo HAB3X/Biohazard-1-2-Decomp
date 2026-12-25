@@ -34,9 +34,9 @@ void Enemy_WakeHiddenEnemy(void);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_00701FE0(ActorF2 *a);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-void func_00708430(ActorF2 *a);
+void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Char_FindPosePlace(s32 id, ActorF2 *a, void *pos, void *yaw, s32 z);
-u8 func_00702680(ActorF2 *a, f32 range);
+s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
 u8 func_00708B20(ActorF2 *a, f32 range);
 void func_00707740(ActorF2 *a, s32 node, s32 slot);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
@@ -230,7 +230,7 @@ void Enemy_EatNearestItem(ActorF2 *a) {
    shown in full colour and at its small starting size (the scale D_00239D14). Once per growth (unkBC5 notes it) it
    plays its growing sound (sound 5 of the shared monster sound bank 12) and starts a helper task that runs beside it
    (func_0054D2E0, not turned into words yet). 1: at the animation's end it gets its type's full size and its shadow
-   back (func_0065A670 sets its look for that), counts as full (its eaten count past the limit) and goes after the
+   back (Enemy_ChangeShape sets its look for that), counts as full (its eaten count past the limit) and goes after the
    player.
 
    Games: File 2 only.
@@ -261,7 +261,7 @@ void func_00655F50(ActorF2 *a) {
     /* 1: at the animation's end, full size; go after the target */
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            func_0065A670(a, 1);
+            Enemy_ChangeShape(a, 1);
             ((ActorAltF2 *)a)->unkBBB = a->unkBC4 + 1;
             v = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = v;
@@ -351,7 +351,7 @@ void Enemy_ChargeToLimit(ActorF2 *a) {
 
 /* Action 1, step 6 of the same family's other step list (D_00720170): the monster calls up the hidden ones of its
    kind, and they come out. Runs every frame while the step lasts.
-   Pieces: 0 starts its animation 0x1F and wakes them (func_00654000, not turned into words yet,
+   Pieces: 0 starts its animation 0x1F and wakes them (Enemy_PlaceFourOfKind63, not turned into words yet,
    then Enemy_WakeHiddenEnemy). 1 at animation frame 100 blends into animation 1 over 30 animation frames. 2 waits
    until no monster of kind 0x3F (63) is active (Enemy_CountActiveKind3F), then sets a wait of 6 seconds (unkD26 = 360
    / gFrameStep, in sixtieths of a second; what it holds back is not known yet) and goes after the player.
@@ -365,7 +365,7 @@ void Enemy_WakeUp(ActorF2 *a) {
     case 0:
         a->act[2]++; /* on to the next piece */
         Actor_ChangeMotion(a, 0x1F, 0.0f);
-        func_00654000(a);
+        Enemy_PlaceFourOfKind63(a);
         Enemy_WakeHiddenEnemy();
         break;
     /* 1: at animation frame 100, the next animation */
@@ -414,7 +414,7 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
     case 0:
         a->act[2]++; /* on to the next piece */
         a->visible = 0; /* not drawn */
-        func_0065A670(a, 0);
+        Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         size = Enemy_GetScale(a);
         a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -463,7 +463,8 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
 /* Action 5, step 2 of the same family: the monster comes back into the room, walking in from its come-back point.
    Walls do not stop it and nothing can hit it until it is clear of the point. Runs every frame while the step lasts.
    Pieces: 0 shows it with full health and tells the others it is back (message 8), sets its normal look
-   (func_0065A670), clears its set's dead mark and whom it was after, starts walking (animation 2) and notes where it
+   (Enemy_ChangeShape), clears its set's dead mark and whom it was after, starts walking (animation 2) and notes where
+   it
    started. 1: once it has walked more than 200 game units it is back to normal: its hidden step is cleared (message
    0x32 to the others) and it picks its next action.
    Name: worked out from what it does.
@@ -483,7 +484,7 @@ void Enemy_Reappear(ActorF2 *a) {
         a->visible = 1; /* drawn */
         a->hp = a->maxHp;
         Enemy_SendChangedMessage(a, 8);
-        func_0065A670(a, 0);
+        Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         slot = a->set;
         gEnemySets[slot].dead = 0;
@@ -782,7 +783,8 @@ void Enemy_PlayActionMotion(ActorF2 *a) {
 
 /* Step 0 of the same monster's door steps (step list D_0074FFB0): it finds the spot to stand at before going through
    door doorId (Char_FindPosePlace) and picks the next step: 1 when it is already within 40 game units of the spot
-   (func_00702680 checks), else 2 to walk there first; doors numbered 0x10 (16) and up use steps 4 and 5 instead. It
+   (Enemy_IsWayToPointBlockedA checks), else 2 to walk there first; doors numbered 0x10 (16) and up use steps 4 and 5
+   instead. It
    starts its walking animation (5 of its set, blended in over 10 animation frames) unless it is already playing
    animation 0x6E or 0x6F. Piece 0xFF first sets the online event code to send the others (tellOthers, the byte unkC54)
    to 0x47 and runs on into piece 0 (no break). Runs every frame until the spot is found.
@@ -805,7 +807,7 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
             } else {
                 base = 0;
             }
-            if (func_00702680(a, 40.0f) == 0) {
+            if ((u8)Enemy_IsWayToPointBlockedA(a, 40.0f) == 0) {
                 a->act[1] = base + 2;
             } else {
                 a->act[1] = base + 1;
@@ -874,7 +876,8 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
 
 /* Steps 0 to 2 of the step list D_00750150, the second File 2 monster that walks through doors (the one whose
    once-a-frame choice of what to do is Npc_UpdateBrainA): the same as Enemy_PlayActionMotion, with its own
-   animation starter (func_00708360) and its own choice of what to do next (func_00708430, not turned into C yet).
+   animation starter (func_00708360) and its own choice of what to do next (Enemy_ResetShapesAndDecide, not turned into
+   C yet).
    Every piece ends with a break. Runs every frame while the step lasts.
    Name: worked out from what it does.
 
@@ -899,7 +902,7 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
         a->timer1 = left;
         if (left <= 0) {
             if (D_24B2F4 != 0) {
-                func_00708430(a);
+                Enemy_ResetShapesAndDecide(a);
             } else {
                 a->act[2]++; /* on to the next piece */
             }
@@ -907,7 +910,7 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
-            func_00708430(a);
+            Enemy_ResetShapesAndDecide(a);
         }
         break;
     }

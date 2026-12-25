@@ -1,0 +1,3 @@
+- Functions whose place is not settled yet. They will move into the right folder once what they do is clear.
+- Among them: drop shadows (up to 16 a frame), angles between two characters, the scores after a game (points, 10 for each file read, 500 for a clear) and clearing the suspended game (30 KB).
+- Nothing here should be read as final; check the function's own comment.

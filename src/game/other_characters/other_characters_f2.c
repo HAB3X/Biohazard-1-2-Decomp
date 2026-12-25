@@ -283,7 +283,8 @@ static void func_007131A0(ActorF2 *a) {
     a->unkFEF = 0;
 }
 
-/* File 2: a step of the second kind of NPC's scene (func_00713080, still in assembly, runs its steps every frame): it
+/* File 2: a step of the second kind of NPC's scene (Npc_RunPhaseHandler, still in assembly, runs its steps every
+   frame): it
    stands (way 0) and looks for the player it wants within 800 game units (Npc_FindWantedTarget, its setting 4). When
    the one it finds is played by a person (not a computer-run character: byte 0xBB4 is 0), it goes on to its next step.
    Games: File 2 only.
@@ -298,7 +299,8 @@ void func_007131C0(ActorF2 *a) {
     }
 }
 
-/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way
+/* File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it
+   runs (way
    2) to a set first point (2447, 0, 500; D_00750E90), walls not stopping it. Within 20 game units it is hidden, stands,
    and goes on to its next step.
    Games: File 2 only.
@@ -320,7 +322,8 @@ void func_00713260(ActorF2 *a) {
     }
 }
 
-/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it picks the
+/* File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it
+   picks the
    next point of its route. Only the machine that owns the NPC decides. It stands and looks for the player it wants
    within 800 game units; when that player (played by a person) is there, it takes the next point of its route from the
    list D_00750EA8 (route points 1, 2, 4, 5, 6, 7, 8 and 0xA, then 0 for the end): with a point, step 1 (go there); at
@@ -349,7 +352,8 @@ void func_007133F0(ActorF2 *a) {
     }
 }
 
-/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way
+/* File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it
+   runs (way
    2) to the present point of its route (its place from Nav_GetNodePos). Within 40 game units it moves on to the next
    point, goes back to step 0 (wait for the player), and tells the other players.
    Games: File 2 only.
@@ -366,7 +370,8 @@ void func_007134E0(ActorF2 *a) {
     }
 }
 
-/* File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way
+/* File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it
+   runs (way
    2) to its last, set place (8160, 9.2, 9180; D_00750EB8). Within 40 game units it goes on to its next step and tells
    the other players.
    Games: File 2 only.

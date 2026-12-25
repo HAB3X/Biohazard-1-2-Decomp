@@ -46,7 +46,7 @@ void func_005E68C0(ActorD *a);
 void Zombie_RunUnhittablePhase(Thing *t);
 void func_005E6D50(ActorD *a);
 void func_005E7090(ActorD *a);
-void f2_func_005E7280(ActorD *a);
+void Enemy45_StepComeBack();
 void Enemy45_StayDownHidden(ActorF2 *a);
 
 /* Hidden. */

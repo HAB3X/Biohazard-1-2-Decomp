@@ -6,7 +6,7 @@
 
 f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
-u8 func_0057B240(Thing *t, DrawObjFull *o, s32 range);
+u8 Char_GetSideOfRange(Thing *t, DrawObjFull *to, u32 width);
 s32 Char_IsBusyForItem(DrawObjFull *o, u8 what);
 
 #endif

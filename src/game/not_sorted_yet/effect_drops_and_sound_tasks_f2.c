@@ -354,7 +354,7 @@ void Effect_SpawnTintedAtSurface(DrawObjFull *t, f32 *pos) {
 /* Starts an effect as Effect_SpawnWithDelay does, then scales it when scale is not 1 (full size), and tints it when
    a tint is given. The tint is four numbers: three tint numbers and a fourth that, when not
    1, sets the effect's drawn size too. Four File 2 routines not yet turned into C call it (func_00653900,
-   func_0065CA90, func_00709870 and func_00710D60), so what the player sees is not worked out yet.
+   Enemy_SpawnStepDustAtFrame, func_00709870 and func_00710D60), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

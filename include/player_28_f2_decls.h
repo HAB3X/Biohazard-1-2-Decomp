@@ -8,7 +8,7 @@
 /* The step tables of four File 2 dispatchers: three in main's small data, one in game_ptr_tables_f2.c. */
 extern void (*jtbl_249740[2])(Thing *t); /* func_00569C70's steps */
 extern void (*jtbl_2497A0[1])(Thing *t); /* func_0058D130's steps (func_0058D150) */
-extern u32 D_00718700[];                 /* func_0058C570's steps (func_0058C590, func_0058C710, ...) */
+extern u32 D_00718700[];                 /* func_0058C570's steps (func_0058C590, Enemy16_StepWaitForGrab, ...) */
 extern f32 gEnemySpeeds[][3];            /* per speed row (Enemy.speedRow): its three speeds */
 
 void Enemy_SetAction(Thing *t, s32 a, s32 b);
@@ -34,7 +34,7 @@ extern u32 gWeapons[][0x11];
 
 extern void (*jtbl_00717C48[])(Thing *t); /* func_005620F0's steps */
 extern u8 gFrameStep;
-void func_005B0270(Thing *t);
+void Effect_SpawnAboveActor();
 extern void (*jtbl_249724[1])(Thing *t); /* func_00561D50's steps, in main's small data */
 extern void (*jtbl_249798[2])(Thing *t); /* func_0058CFA0's steps, in main's small data */
 void Enemy_ForgetTargets(Thing *t);

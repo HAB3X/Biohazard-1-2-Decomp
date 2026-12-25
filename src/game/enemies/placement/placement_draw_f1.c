@@ -17,9 +17,14 @@ s8 Zone_IsNearCamera(f32 *pos, s8 range);
 
 /* Draws the room's enemies.
 
-   When the game runs it: once a frame, in the drawing part of the frame.
-   Out: nothing; each enemy that is in use, visible and near enough to the camera has its draw function run and is
-   marked "drawn"; the others are marked "not drawn". Nothing is drawn while the camera's switch 2 is on.
+   When the game runs it: once a frame, in the drawing part of the frame (Ingame_RenderFrame).
+   Out: nothing; each enemy that is in use, visible and not right up against the camera has its draw function run and
+   is marked "drawn"; the others are marked "not drawn". Nothing is drawn while the camera's switch 2 is on (a
+   yes/no setting of the room's camera, gWorldState.cameraSwitch).
+   Zone_IsNearCamera answers 1 when the enemy is nearer the camera than its type's draw distance (unkC of its variant
+   picks 20, 80, 180 or 300 game units); only an answer of 0 (not that near) lets it be drawn, so an enemy the camera
+   is inside is not drawn.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -26,7 +26,7 @@ void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec);
 void reset_four_target_bytes_to_ff(ActorF2 *a);
 
 void func_00688410(Thing *t);
-void func_00688440(Thing *t, s32 a);
+void Zombie_PickHeadTurn();
 extern void (*D_0071CDE0[])(Thing *t);
 extern List2 D_0023AE58;
 extern List2 D_0023AE5C;

@@ -6,22 +6,25 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running);
+void sfsee_IsHeadAnalyEnd(SfdRec *record, int *finished);
 
-/* Says whether a jump record can turn times into file positions: the reading has finished and it has a table or a
-   data rate.
+/* Says, through `ready`, whether a jump record can turn times into file places: the reading has finished and it has a
+   table or a data rate (1), or not (0).
+   Runs from the jump functions (SFD_IsSeekAble, SFD_CnvPosToTime, SFD_CnvTimeToPos), which nothing in either game
+   calls.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_IsSeekAble
 void sfsee_IsSeekAble(SfdRec *record, int *ready) {
-    int running;
+    int finished;
     *ready = 0;
     if (record == 0) {
         return;
     }
-    sfsee_IsHeadAnalyEnd(record, &running);
-    if (running != 0) {
-        if (record->delegate != 0 || record->derived > 0) {
+    sfsee_IsHeadAnalyEnd(record, &finished);
+    if (finished != 0) {
+        if (record->posTable != 0 || record->derived > 0) {
             *ready = 1;
         }
     }

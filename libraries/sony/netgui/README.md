@@ -4,6 +4,10 @@
 
 **This folder:** Sony's network settings screens and network configuration library (netcnfif).
 
+## How it works
+
+- Sony's network settings screens, and the network configuration library (netcnfif) under them: setting up the network adapter and connection.
+
 Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

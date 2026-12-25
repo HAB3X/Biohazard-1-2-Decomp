@@ -124,7 +124,7 @@ void func_0058B640(Thing *t) {
         result = func_0058D7B0(t) & 0xFF;
         if (result != 0) {
             if (result == 1) {
-                func_0058D640(t);
+                Enemy16_SetStepTimer(t);
             }
             Enemy_SendChangedMessage(t, 2);
         }
@@ -135,7 +135,7 @@ void func_0058B640(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     t->unkC29 = t->posture;
-    func_0058DAC0(t);
+    Enemy16_StayAtWaterSurface(t);
     D_007186C0[t->act[0]](t);
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement((DrawObjFull *)t);

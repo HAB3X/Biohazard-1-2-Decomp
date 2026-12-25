@@ -1,0 +1,3 @@
+- **In the game:** the crowds of far-off zombies that fill the streets without costing much to draw.
+- **How:** a crowd is made of two kinds of cheap stand-in: flat pictures of zombies that sway from side to side (enemy type 17, "figures") and simple models that walk about (enemy type 37, see `low_detail_zombie.c` one folder up). Each kind has a table of 32.
+- **Data:** where the crowds stand is in `crowd_layout_f1.c` and `crowd_layout_f2.c`; their light is one grey, 0.6 of full red, green and blue (`crowd_light.c`).

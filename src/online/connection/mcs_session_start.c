@@ -8,6 +8,9 @@
    byte and a byte whose low 4 bits are the sender's player number and high 4 bits its kind (0x40 a whole message, 0x50
    a piece of a longer one). Sizes are in bytes, times in seconds.
 
+   Words used here: a packet is one bundle of bytes sent over the network at once; a queue is a waiting line of
+   messages kept in memory; a buffer is a block of memory that holds data on its way out or in.
+
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
    LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r02.c.
 
@@ -58,8 +61,9 @@ void mcsls_r0_wait_start(void) {
     }
 }
 
-/* Marks the session as past its start and moves it to status 5 (the game is running). Name: from Monster Hunter 1's
-   decomp (mh1-xbox).
+/* Marks the session as past its start and moves it to status 5 (the game is running). It runs once, the frame after
+   every player has said they are ready (mcsls_r0_wait_start moves the session to this step). Name: from Monster
+   Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x002310D0
@@ -96,8 +100,9 @@ int mcsls_app_push_is_ready(int n) {
     return 0;
 }
 
-/* Adds a game message (n bytes) to the send queue, behind a 2-byte head with our player number (top 4 bits) and its
-   length; a full queue is error 5 (the session's sync error). Runs each time the game sends something to the others.
+/* Adds a game message (n bytes, at most 4,095) to the send queue, behind a two-byte head that holds our player number
+   and the message's length (kept as player number x 4,096 + length); a full queue is error 5 (the session's sync
+   error). Runs each time the game sends something to the others.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 2 also notes the largest the queue has been, and where (room and scenario), in
@@ -118,6 +123,8 @@ void mcsls_app_push(u8 *data, int n) {
         s32 max = gMcsPeakQueueSize;
         s32 size = CCnNetMsg_CnGetReadSize(&app_send_que);
 
+        /* A new largest queue: keep its size and where it happened (scenario x 1,000 + room; D_003137BB and
+           D_003137BD are the second bytes of the scenario and room numbers). */
         if (max < size) {
             gMcsPeakQueueSize = size;
             gMcsSendPeaks[0] = (gOptionsRoom[0] | (D_003137BD[0] << 8)) + (gOptionsScenario[0]
@@ -171,15 +178,15 @@ int mcsls_app_que_send(void) {
                 h = CCnNetMsg_CnReadU16(&q) & 0xFFFF;
                 n = h & 0xFFF;
                 CCnNetMsg_CnReadSeek(&q, n);
-                if (n + 4 + len < 0xC9) {   /* the command, its own 2-byte head too, stays within 200 bytes */
+                if (n + 4 + len < 0xC9) {   /* 0xC9 is 201: the message and its 2-byte head stay within 200 bytes */
                     len += n + 2;
                     if (((h >> 12) & 0xF) != 0xF) {
                         break;
                     }
                 } else {
                     if (len == 0) {
-                        over = n - 0xC4;    /* 196 data bytes go now; this many are left for later */
-                        len = 0xC6;         /* the message's 2-byte head and those 196 bytes */
+                        over = n - 0xC4;    /* 0xC4 is 196: 196 data bytes go now; this many are left for later */
+                        len = 0xC6;         /* 0xC6 is 198: the message's 2-byte head and those 196 bytes */
                     }
                     break;
                 }
@@ -207,8 +214,8 @@ int mcsls_app_que_send(void) {
     return 0;
 }
 
-/* Says whether any live player has packets waiting in their receive queue. Name: from Monster Hunter 1's decomp
-   (mh1-xbox).
+/* Says whether any live player has packets waiting in their own line of received messages (1 yes, 0 no). Name: from
+   Monster Hunter 1's decomp (mh1-xbox).
    Called every frame of an online game.
    Games: Both games.
    Versions: Japanese. */
@@ -348,7 +355,7 @@ int mcsls_app_que_recv_rot(void) {
                 }
                 break;
             default:
-                /* Any other kind: a sync error. */
+                /* Any other kind (not 0x40, a whole message, or 0x50, a piece): a sync error. */
                 MCSLS_ERR_SYNC();
                 return 0;
             }
@@ -358,9 +365,9 @@ int mcsls_app_que_recv_rot(void) {
     return 1;
 }
 
-/* Takes the next game message from the game's receive queue: *data points at it inside the queue and *tag gets its
-   4-bit tag (the sender's player number). Out: its length in bytes, or 0 when the queue is empty. Name: from Monster
-   Hunter 1's decomp (mh1-xbox).
+/* Takes the next game message from the game's receive queue: *data is set to where the message sits in the queue (it
+   is not copied) and *tag to the sender's player number, read from the message's two-byte head. Out: its length in
+   bytes, or 0 when the queue is empty. Name: from Monster Hunter 1's decomp (mh1-xbox).
    Called each time the game reads a message from the other players (CngRecvMsg).
    Games: Both games.
    Versions: Japanese. */
@@ -380,8 +387,8 @@ int mcsls_app_pull(u8 **data, int *tag) {
     return n;
 }
 
-/* Removes the game messages already read from the receive queue and moves what is left to the front. Name: from Monster
-   Hunter 1's decomp (mh1-xbox).
+/* Removes the game messages already read from the game's line of received messages and moves what is left to the
+   front. Name: from Monster Hunter 1's decomp (mh1-xbox).
    Called after the game reads messages from the other players.
    Games: Both games.
    Versions: Japanese. */
@@ -416,9 +423,10 @@ void mcsls_r0_close(void) {
 
 /* mcsls_send: mcsls_ stands for keeping online players in step.
    Sends what is waiting for the server, as many whole packets as mcsls_send_size_get allows; first a keep-alive packet
-   (kind 0xF0) when nothing has gone out for a second or the server asked whether we are there. Runs every frame of an
-   online game. A failed send is error 2 (code 4; 0x10 when the game has stalled too long). Name: from Monster Hunter
-   1's decomp (mh1-xbox).
+   (kind 0xF0, a tiny message that only says "still here") when nothing has gone out for a second or the server asked
+   whether we are there. Each send adds to the sending budget, a limit on bytes a second so the link is not flooded.
+   Runs every frame of an online game. A failed send is error 2 (code 4; 0x10 when the game has stalled too long). Name:
+   from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 1's budget test is the wrong way round (see the @bug note); File 2's is right.
 
@@ -440,8 +448,7 @@ void mcsls_send(void) {
         CCnNetMsg_CnWriteU8(&tcp_send_buff, ((mcsls_w.me & 0xF) | 0xF0) & 0xFF);
         send_health_ans = 0;
     }
-    /* match: the second test of n repeats the loop's; without it the loop is laid out differently (2 fewer
-       instructions). */
+    /* Code note: the second test of n repeats the loop's own test; the original's machine code has it too. */
     /* Send each packet; count the bytes and add their time to the sending budget. */
     while ((n = mcsls_send_size_get(&tcp_send_buff)) != 0) {
         if (n != 0) {
@@ -485,12 +492,14 @@ void mcsls_send(void) {
      Kinds (high 4 bits of a packet's second byte):
      0xF0  keep-alive: nothing to do
      0x60  from the server: 0x1021 asks whether we are there (answered by the next send)
-     0x90  a sync flag: 4 raises the player's sync level, 0 asks us to send flag 1, others are noted
+     0x90  a start-up point: 4 adds one to the player's count of point 4, 0 asks us to send point 1, others are
+           marked as reached
      0x20  a ping: sent back to its sender as kind 0x30
      0x30  our ping's answer: its time there and back, in thousandths of a second
-     0x40, 0x50  game data (whole or a piece): into the player's receive queue
+     0x40, 0x50  game data (whole or a piece): into the player's own line of received messages
      0x70, 0x80  game data in another form: stored as 0x40 / 0x50 without its extra byte
-   A packet from a player number out of range, or from ourselves, is the session's sync error.
+   A packet from a player number out of range is the session's sync error; so is one that claims to be from ourselves,
+   except kind 0x60 (from the server).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 mcsls_recv (mh1-xbox mcsls_r0_nm.c): the same steps; Outbreak's differences written from the assembly

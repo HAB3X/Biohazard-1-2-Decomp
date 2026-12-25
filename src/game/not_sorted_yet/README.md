@@ -4,6 +4,11 @@
 
 **This folder:** Code whose place nobody has worked out yet.
 
+## How it works
+
+- **In the game:** gameplay code from GAME.BIN whose proper folder nobody has worked out yet: room lights, grabs and break-free steps, sliding room objects, shots, door zones, collision tests and how computer-run characters move.
+- **How to help:** when a file's subject is clear, move it to its folder and run `python3 -I tools/signs.py`. [HELP_WANTED.md](../../../docs/HELP_WANTED.md) says how to take a piece.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -231,6 +236,8 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Char_StepAlwaysOne` | Always answers yes (the entry of a step table that has nothing to check) |
 | `Char_Breathe` | Makes a character breathe: while it is alive and idle, moves its chest bones to the next point of the breathing curve at the breath timer, then advances the ... |
 | `Model_AdjustRootY` | While a character's head bone is higher above its feet than a limit, sets the model root's height offset from how far it is, scaled by the character's size and ... |
+| `Stride_MulF` | Multiplies two numbers, for Char_GetStrideFrame |
+| `Char_GetStrideFrame` | The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's phase from the current one; else Char_MapFrameToMotion's |
 | `Task_HideTakenItem` | Each frame, keeps the item in the owner's hand hidden until the time is up or the owner stops taking it (motion 23), then shows it again and ends the task |
 | `Char_MoveCollSphere` | Moves a character's collision sphere with it, from where it was to where it is now, and pushes the character out of any wall it meets |
 | `register_hit_entry` | Adds a request (a, b) for a character to the queue of 32 that the game empties each frame |
@@ -244,7 +251,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Coll_FindNearestTriHit` | Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind |
 | `Char_StepDirectionalPose` | Evaluates all four directional pose track combinations and blends primary and secondary nodes |
 
-Drafts that do not match the game yet: `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
+Drafts that do not match the game yet: `Npc_WayStand`, `Zone_Trigger`.
 
 ### [collision_proxies_f2.c](collision_proxies_f2.c)
 
@@ -450,7 +457,7 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 | `func_00548D70` | Switches enemy type 34 (not named yet) to a new action, remembers the old one and clears the steps and its two counts |
 | `Enemy_TickWaitAsRoomOwner` | Action 2 of enemy type 51 (not named yet; row 2 of its action table D_007173F0, which Enemy_RunActionTableAndTell runs every frame) |
 | `Item_RunTextTask` | The job that offers the player a fact item to file (job kind 0 of the item jobs, D_00718820), every frame while it lives |
-| `func_00590380` | Finds the character's running job of kind 2 in the item jobs (D_00718820; that kind runs func_0058FD90, kept in D_00718828), marks it (its byte 7 set to 1, ... |
+| `func_00590380` | Finds the character's running job of kind 2 in the item jobs (D_00718820; that kind runs Job_RunClaimSteps, kept in D_00718828), marks it (its byte 7 set to 1, ... |
 | `CollisionProxy_DoNothingForType10` | Does nothing: what zone kind 10 does when a character touches it (row 10 of the zones' touch table D_006D6D00; a zone is an invisible area of the room that ... |
 | `func_005A90B0` | Each frame of the flash light that Light_SpawnFollowFlash makes at a character (an orange glow): runs its flicker and fade (Task_FlickerThenFadeLight) |
 | `OwnerTimer_Task` | A short per-player timer: when a character uses a healing item or takes a hit, func_0068FCB0 starts this task and sets that player's count (D_3134E4, one count ... |
@@ -893,7 +900,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `resolve_resource_byte_id_table16` | Answers which of the room's 3D models sits in place `id` of the room's list of 16 parts that scripts can show, hide or move (kept in the room's loaded data), ... |
 | `Enemy_RunActionTableAndTell` | The every-frame update of enemy type 51 (not named yet; File 2's enemy update table gives it this function): walls do not stop it and it is not put on the floor |
 | `Enemy_StepOrDieByHealth` | Action 1 of enemy type 51 (row 1 of its action table D_007173F0), every frame |
-| `f2_func_005521B0` | Only calls func_005521C0 (what that does is not known yet) |
+| `f2_func_005521B0` | Only calls Shot_CreateAt (what that does is not known yet) |
 | `Char_ShowAtActionStart` | For shots of kinds 0 and 3 to 5, every frame (Shot_Update runs it): on the shot's first frame it turns on its drawn mark, so it shows from then on; later ... |
 | `Effect_FollowHeldItemMuzzleF2` | Shot kind 2 (Shot_Update runs it every frame): an invisible shot that stays on the held weapon's muzzle while the weapon fires (by its use, a spray or a ... |
 | `Char_StartStepCFAndTell` | Reaction 0x1A (Char_StartReaction runs it when that reaction is queued): puts the character into action 1, step 0xCF, where it walks to a spot and turns a ... |
@@ -1149,6 +1156,19 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 | Function | What it does |
 |---|---|
 | `Shot_StepDropBelowFloor` | A thing an enemy throws or drops (shot kind 18; the code that makes it is still in assembly) |
+
+### [shots_lights_and_parts_f2.c](shots_lights_and_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Shot_CreateAt` | Makes a shot of the given kind (0 to 12) for its owner at a place, facing as the matrix does, and plays its sound |
+| `Light_StepTwoFrameFlash` | A flash: for two frames the task's lights get a power and a reach from the table, then both are freed and the task ends |
+| `Effect_StepFallAndFade` | A piece that flies off, falls and spins; after 20 frames it fades out over 10 |
+| `RoomPart_TurnQuarter` | Turns a part of the room a quarter about the upright axis, one way or the other |
+| `Timer_DrawGlyph` | Draws a glyph of the timer at one of its places in the given colour |
+| `Timer_DrawWhiteGlyph` | Draws one of the white glyphs at one of their places |
 
 ### [sliding_model_slide_back.c](sliding_model_slide_back.c)
 

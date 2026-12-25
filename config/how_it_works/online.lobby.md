@@ -1,0 +1,4 @@
+- The online lobby: logging in, choosing an area and a room, chat, friends and mail, the keyboards and the lobby's web pages.
+- Every lobby message has a 12-byte heading (who sent it, query or answer, the command number, the length, a packet number), then its contents; about 90 commands are known (docs/NETWORK.md).
+- Names, chat and passwords are scrambled with a key made from the packet number, not encrypted.
+- The screens run one step a frame (30 a second); each folder below has one part of it.

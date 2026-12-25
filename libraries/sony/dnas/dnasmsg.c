@@ -26,8 +26,10 @@ s32 func_006C35A0(u8 *buf);
 s32 func_006C3688(u8 *buf, void *in);
 s32 func_006C7B20(s32 arg);
 
-/* Builds a 40-byte part of a disc check message from three smaller steps. In: `a`, `b`, values for the middle step;
-   `out`, where to build it. Out: 40.
+/* Builds a 40-byte part of a disc check message with three routines still named by their addresses: the first
+   (func_006C34A0) fetches the 16-byte record the worker reads the kind of check from (see dnas2.c), the second
+   (func_006C5260) works `a` and `b` into it, the third (func_006C2E20) writes from byte 4 on. In: `a`, `b`, values
+   for the second; `out`, where to build it. Out: 40, the bytes built.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
    one of the steps that read Sony's server's answer.
    Games: Both games.
@@ -39,8 +41,9 @@ s32 func_006C5388(void *a, void *b, u8 *out) {
     return 0x28;
 }
 
-/* Runs one of the disc check's sealed routines over the library's working data. In: `arg`, a value for it. Out: 0x90
-   (the size of what it produced) on success, or its error.
+/* Runs one of the disc check's sealed routines over the library's working data. In: `arg`, a value for it. Out: 144
+   (0x90, the size in bytes of what it produced) on success, or its error. The routine (func_0072AB00, not yet
+   decompiled) gets the working data and three places in it: 65,536, 65,840 and 65,792 bytes in (0x10000, 0x10130, 0x10100).
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
    one of the steps that build or read messages for Sony's server.
    Games: Both games.
@@ -52,8 +55,9 @@ s32 func_006C54D8(s32 arg) {
     return r < 0 ? r : 0x90;
 }
 
-/* Writes two parts of a disc check message one after the other. In: `a`, where to write; `b`, a value for the second
-   part. Out: the bytes used.
+/* Writes two parts of a disc check message one after the other, through two routines still named by their addresses
+   (func_006C35A0 writes the first; func_006C3688 writes the second from `b`); each gives the bytes it wrote. In:
+   `a`, where to write; `b`, a value for the second part. Out: the bytes used in all.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
    one of the steps that build or read messages for Sony's server.
    Games: Both games.
@@ -65,8 +69,9 @@ s32 func_006C5530(u8 *a, void *b) {
     return p - a;
 }
 
-/* Stores the length of a disc check message's body in its header, in the byte order the server expects. In: `obj`, the
-   message; `arg`, the length.
+/* Stores the length of a disc check message's body in its header (the tenth 4-byte number), in the byte order the
+   server expects (the order a number's bytes are stored in), turned by a routine still named by its address
+   (func_006C7B20). In: `obj`, the message; `arg`, the length in bytes.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
    one of the steps that build or read messages for Sony's server.
    Games: Both games.

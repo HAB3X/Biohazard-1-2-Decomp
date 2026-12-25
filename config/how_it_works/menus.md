@@ -1,0 +1,4 @@
+- The screens the player sees around the game: the title screen, character select, the inventory, map and files, the Collection menu and the results.
+- Each screen runs one step a frame (30 a second): it reads the menu controls, moves its cursor, and adds its pictures and text to the frame's draw lists.
+- Waits and fades are counted in frames: 10 frames is a third of a second, 20 frames two thirds.
+- A screen's pictures come from texture packs (.tex files) such as select.tex and result.tex (docs/FORMATS.md, Texture packs).

@@ -5,7 +5,7 @@
 #include "common.h"
 
 extern u32 gCharacterCount;
-void func_005BEF00(void);
+void Scenario_LoadCharacterModels(void);
 void Item_ReloadRoom(void);
 void load_cockpit_pictures(void);
 void request_voice_member(s32 slot, s32 n);

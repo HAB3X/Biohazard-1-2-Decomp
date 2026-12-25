@@ -221,7 +221,7 @@ void Item_RunTextTask(Job *task) {
     }
 }
 
-/* Finds the character's running job of kind 2 in the item jobs (D_00718820; that kind runs func_0058FD90, kept in
+/* Finds the character's running job of kind 2 in the item jobs (D_00718820; that kind runs Job_RunClaimSteps, kept in
    D_00718828), marks it (its byte 7 set to 1, which that job reads; what it does there is not known yet) and runs one
    more step of it (func_00590010). Offline every character has its own job list; online the local player's list
    (row 0) is used. Several player steps call it when they finish a move: Char_AlignAction30ToGoal,

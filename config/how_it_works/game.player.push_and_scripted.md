@@ -1,0 +1,2 @@
+- **In the game:** pushing heavy objects, working doors, each character's own special action (such as Jim's lie-down and Yoko's turn-and-tilt), and walks the scripts play.
+- **How:** these are steps of action 1 at doors and pushable objects: getting into place, the moves themselves, and ending them. Steps 0x74 to 0x7E are a special way of moving; some steps play one set animation and then hand on.

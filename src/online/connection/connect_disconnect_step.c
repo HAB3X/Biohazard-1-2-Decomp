@@ -53,13 +53,17 @@ int prot_02(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
    before. Runs each frame while the game leaves the network (the online game's end, a lost connection, the network
    check).
 
+   Words used here: TCP is the set of rules that carries the game's data over a connection; the route is the console's
+   note of where to send data bound for the internet; a layer is one part of the network program (the dial-up part,
+   the cable part, the TCP part).
+
    Step map (*step): 0 check the link; 1 close the lobby's socket (the game's end of a network link); 2 wait,
    then go on; 3 drop the name lookup (DNS) and take the route and the link down; 4 and 5 give back the address DHCP
-   lent (at most 300 frames, 10 seconds); 6 stop the dial-up (PPP) or Ethernet layer; 7 wait for PPP to end, checking
-   once a second (30 frames); 8 clean that layer up; 9 stop TCP; 10 and 20 wait, then done.
+   lent (at most 300 frames, 10 seconds); 6 stop the dial-up (PPP) or cable (Ethernet) part; 7 wait for PPP to end,
+   checking once a second (30 frames); 8 clean that part up; 9 stop TCP; 10 and 20 wait, then done.
 
-   How the connection differs: type 1 is a LAN adaptor (Ethernet), set up with fixed addresses (mode 0), by DHCP (1) or
-   by PPPoE (2, dial-up over Ethernet); types 2 and 3 are a modem or another PPP device.
+   How the connection differs: type 1 is a LAN adaptor (Ethernet cable), set up with fixed addresses (mode 0), by DHCP
+   (1) or by PPPoE (2: the dial-up rules run over the cable); types 2 and 3 are a modem or another PPP device.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -91,7 +95,7 @@ int InetDisconnectAll(s8 *step, s16 *timer) {
         *timer = 0;
         return 0;
     case 2:
-        /* Step 2: wait out the timer; a link in state 2 skips to step 6. */
+        /* Step 2: wait out the timer; a link still connecting (state 2) skips to step 6, which stops it. */
         if (0 < (*timer)--) {
             return 0;
         }

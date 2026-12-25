@@ -171,7 +171,8 @@ void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
 
 /* Resets a monster for its next choice: clears two of its counters (fields unkD6B and unkD6E, not known yet) and its
    knock-down build-up, sets its contact flag (bit 1 of contactFlags; File 2's entrance step clears it while the monster
-   appears and sets it again after), runs func_007020D0 (not decompiled yet), and gives it its kind's shadow, hit shape
+   appears and sets it again after), runs Enemy_ChaseOrPickStepA (not decompiled yet), and gives it its kind's shadow,
+   hit shape
    and body size from three tables of the monster kinds, the size copied to both hit spheres. Runs when the monster's
    wait (func_006FE7E0) ends and from the animation steps of player_9_f2.c and player_28_f2.c. The player sees nothing
    change.
@@ -183,7 +184,7 @@ void func_00701FE0(ActorF2 *a) {
     ((ActorAltF2 *)a)->unkD6E = 0;
     a->unkC4C = 0;
     a->contactFlags |= 1;
-    func_007020D0(a);
+    Enemy_ChaseOrPickStepA(a);
     a->shadowDef = D_00719FB0[a->def];
     a->hitShape = f2_D_0071A060[a->def];
     *(ThingVec4 *)a->unkC8C = *(ThingVec4 *)D_007350E4[0][a->def];

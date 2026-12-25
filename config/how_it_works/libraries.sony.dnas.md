@@ -1,0 +1,2 @@
+- DNAS, Sony's online disc check: proves the disc is real before the game goes online or installs to the hard disk, and unpacks the protected online update.
+- Built into NETDNAS. The game's side is in src/online/disc_check.

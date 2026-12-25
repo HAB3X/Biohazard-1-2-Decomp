@@ -4,6 +4,10 @@
 
 **This folder:** The SSL and TLS protocol: contexts, connections, handshakes.
 
+## How it works
+
+- The SSL and TLS protocol: setting up a secure link (the handshake), then sending and receiving encrypted data over it.
+
 Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

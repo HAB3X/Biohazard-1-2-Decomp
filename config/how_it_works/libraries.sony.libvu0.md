@@ -1,0 +1,1 @@
+- Vector maths on VU0, the console's maths helper: matrices and vectors. src/engine/maths uses the same kind of code.

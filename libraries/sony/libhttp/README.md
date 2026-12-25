@@ -4,6 +4,11 @@
 
 **This folder:** Sony's web pages library (HTTP).
 
+## How it works
+
+- Sony's web pages library (HTTP): opens connections, sends requests and reads answers, over SSL-C for HTTPS.
+- It calls the game back when a connection opens and when a request is sent (src/online/secure_web). Built into NETHTTP.
+
 Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

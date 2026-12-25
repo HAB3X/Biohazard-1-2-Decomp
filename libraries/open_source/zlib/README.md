@@ -4,6 +4,10 @@
 
 **This folder:** zlib: unpacking compressed data, for the lobby's PNG pictures.
 
+## How it works
+
+- zlib unpacks compressed data. The lobby's web browser uses it to unpack PNG pictures (src/online/lobby/web_pages/pictures). Built into NETWK.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

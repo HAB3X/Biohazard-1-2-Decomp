@@ -1,0 +1,2 @@
+- **In the game:** the item screen's actions (use, equip, combine, give, drop) and what happens when items change hands.
+- **How:** `item_actions.c` builds the list of actions an item offers and moves the screen's cursors; picking up the chosen item puts it in a free slot, or combines it with or swaps it for one already carried (`item_actions_take_confirmed.c`). A character can also let go of everything it carries.

@@ -4,6 +4,13 @@
 
 **This folder:** Fetching secure web pages: the game's side of it. The rest of it is in libraries/.
 
+## How it works
+
+- Fetching web pages over HTTPS (secure web) for the login and account pages.
+- A transfer runs as numbered states, one a frame; Sony's libhttp calls back when a connection opens and when a request is sent.
+- A page may arrive as EUC text; it is turned into Shift-JIS, the form the game draws.
+- The servers need very old encryption settings (docs/NETWORK.md); the encryption library is in libraries/rsa.
+
 Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

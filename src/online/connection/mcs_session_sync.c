@@ -18,15 +18,18 @@ int CCnNetMsg_CnWrite();
 
 #ifdef VERSION_F2
 
-/* Answers 1 when every player still in the session has sent sync flag `flag`, else 0. Flag 4 counts differently: 1 when
-   exactly the player count less the session's needed level (sync_need) of the players are in, heard from and at that
-   level or above. Runs while the session waits for the players to join and to start (mcsls_r0_wait_attend,
-   mcsls_r0_wait_start).
+/* Answers 1 when every player still in the session has reached start-up point `flag`, else 0. Each console tells the
+   others as it reaches a numbered point (mcsls_send_command_syncfrag); each point is one on/off mark in that player's
+   notes. Point 4 is counted instead: each player keeps how many times it has sent point 4 (sync_lv). For point 4 the
+   answer is 1 when the players still in, heard from, and with a count of at least sync_need number exactly the player
+   count less sync_need (where sync_need is set is not known yet). Runs while the session waits for the players to join
+   and to start (mcsls_r0_wait_attend, mcsls_r0_wait_start).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 2 also passes the counts to the debug log (compiled out of the game); File 1 does not.
 
-   match: the two counts are read into locals, need first, and read again after the print.
+   Code note: the two counts are copied first, sync_need before the player count, and read again after the print, as
+   in the original.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -38,7 +41,7 @@ int mcsls_check_syncflag(int flag) {
     int num;
     int need;
 
-    /* Flag 4: count the players in, heard from and at the needed level. */
+    /* Point 4: count the players in, heard from and with enough point-4 messages. */
     if ((flag & 0xFF) == 4) {
         cnt = 0;
         need = mcsls_w.sync_need;
@@ -53,7 +56,7 @@ int mcsls_check_syncflag(int flag) {
             ret = 0;
         }
     } else {
-        /* Any other flag: every player still in must have its bit. */
+        /* Any other point: every player still in must have its mark. */
         for (i = 0; i < mcsls_w.num; i++) {
             if (mcsls_w.pl[i].alive != 0 && (mcsls_w.pl[i].sync & (1 << (flag & 0xFF))) == 0) {
                 ret = 0;
@@ -64,9 +67,12 @@ int mcsls_check_syncflag(int flag) {
     return ret;
 }
 #else
-/* Answers 1 when every player still in the session has sent sync flag `flag`, else 0. Flag 4 counts differently: 1 when
-   exactly the player count less the needed level (sync_need) of the players are in, heard from and at that level or
-   above. Runs while the session waits for the players to join and to start (mcsls_r0_wait_attend, mcsls_r0_wait_start).
+/* Answers 1 when every player still in the session has reached start-up point `flag`, else 0. Each console tells the
+   others as it reaches a numbered point (mcsls_send_command_syncfrag); each point is one on/off mark in that player's
+   notes. Point 4 is counted instead: each player keeps how many times it has sent point 4 (sync_lv). For point 4 the
+   answer is 1 when the players still in, heard from, and with a count of at least sync_need number exactly the player
+   count less sync_need (where sync_need is set is not known yet). Runs while the session waits for the players to join
+   and to start (mcsls_r0_wait_attend, mcsls_r0_wait_start).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 2's form also passes the counts to the debug log (compiled out of the game).
@@ -79,7 +85,7 @@ int mcsls_check_syncflag(int flag) {
     int cnt;
     int ret = 1;
 
-    /* Flag 4: count the players in, heard from and at the needed level. */
+    /* Point 4: count the players in, heard from and with enough point-4 messages. */
     if ((flag & 0xFF) == 4) {
         cnt = 0;
         for (i = 0; i < mcsls_w.num; i++) {
@@ -140,9 +146,10 @@ void mcsls_send_command_ping(int id) {
     mcsls_w.pl[mcsls_w.me].ping_id = id;
 }
 
-/* Sends n bytes of game data with its tag to the other players, and also puts a copy in our own player's queue of
-   received data, so this console reads its own data the same way. Each message is its length (n + 2), the tag with our
-   player number, then the data. A message of exactly 40 bytes gets one byte more and 0x30 added to its tag (what that
+/* Sends n bytes of game data to the other players, and also puts a copy in our own player's line of received
+   messages, so this console reads its own data the same way as theirs. Each message is its length (n + 2), one byte
+   holding the tag (the kind of message, in the top four bits) and our player number (the low four bits), then the
+   data. A message of exactly 40 bytes gets one byte more and 0x30 added to its tag (what that
    marks is not known yet). Runs when the session sends its queued game data (mcsls_app_que_send).
    Name: worked out from what it does.
    Games: Both games.
@@ -159,6 +166,7 @@ void mcsls_send_command_app_data(u8 *data, int n, int tag) {
     if (len != 0) {
         CCnNetMsg_CnWrite(&mcs_recv_que[mcsls_w.me], data, len);
     }
+    /* Count the copy as waiting to be read, and count one more message sent (x30: nothing in the code reads it yet). */
     mcsls_w.pl[mcsls_w.me].stock++;
     mcsls_w.x30 = mcsls_w.x30 + 1;
     /* Then the message to send: a 40-byte one is made 41 with its tag marked. */

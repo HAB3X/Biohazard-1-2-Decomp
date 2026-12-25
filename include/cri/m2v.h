@@ -270,7 +270,7 @@ typedef struct M2vObj {
 extern void calcHvSize(Mpeg2Ext *);
 extern void calcNumberOfFrameCentreOffsets(Mpeg2Ext *);
 extern void calcPictureCodingExt(Mpeg2Ext *);
-extern void calcDarSar(Mpeg2Ext *);
+extern void calcQuantMatrix(Mpeg2Ext *);
 extern void resetQuantiserMatrix(Mpeg2Ext *);
 
 

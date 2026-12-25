@@ -4,6 +4,12 @@
 
 **This folder:** Objects in the room, the grid they stand on, and pushing them.
 
+## How it works
+
+- **In the game:** the boxes, cabinets and shelves that players push from square to square or climb.
+- **How:** the room is laid out as a grid of squares; each object covers squares of it, and a push moves it from square to square. `grid_constrain_move_f1.c` stops a player walking through objects; File 2 also tracks who may start a push and who stands on an object.
+- **Data:** in File 2 the room's doors and objects start from a `.sto` file: a version, a count, then a 20-byte record for each with its kind, its number and starting values (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -52,6 +58,14 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 | `Grid_Disable` | Takes room object id out of the room (as objects_f1.c's): not placed, its model slot's pose put back, its model and three areas (the area round it and its two ... |
 | `Grid_ClearPushes` | Clears two bytes of each of the 16 room objects in use: the side a helper pushes from (helperSide) and the helpers' marks (unk28, byte 0x28: one mark for each ... |
 | `Grid_MarkFlag80` | Sets flag 0x80 on room object i when it is in use (only the low 5 bits of i count, the object's number 0 to 31) |
+
+### [grid_get_pos_f2.c](grid_get_pos_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_GetPos` | Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on what it takes up |
 
 ### [grid_load_f2.c](grid_load_f2.c)
 

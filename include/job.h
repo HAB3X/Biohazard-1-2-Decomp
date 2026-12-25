@@ -26,7 +26,10 @@ typedef struct Job {
         } interaction;
     };
     s16 unkC;                        /* 0xC / 0xC */
-    u8 unkE[14];
+    union {
+        u8 unkE[14];
+        s16 round;      /* 0x0E: how many times a job that repeats has done its step */
+    };
     void (*fn)(struct Job *j); /* 0x1C */
     u8 unk20[0x60 - 0x20];
     s32 args[5];        /* 0x60: the script op's (Scr_SetupEvent) */

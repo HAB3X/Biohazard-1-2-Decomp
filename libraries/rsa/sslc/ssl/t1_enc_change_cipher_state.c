@@ -99,11 +99,13 @@ int which;
     EVP_MD *m;
     int exp, n, i, j, k, exp_label_len;
 
+    /* The agreed cipher: export or not, its scrambling method, its checksum method, and the key block. */
     exp = (s->s3->tmp.new_cipher->algorithms & SSL_EXPORT) ? 1 : 0;
     c = s->s3->tmp.new_sym_enc;
     m = s->s3->tmp.new_hash;
     key_block = s->s3->tmp.key_block;
 
+    /* Pick the direction's record, start its record counter again at 0, and pick where its check key goes. */
     if (which & SSL3_CC_READ) {
         rw = (struct ssl_rw_st *)&(s->read_hash_size);
         memset(&(s->s3->read_sequence[0]), 0, 8);
@@ -114,6 +116,8 @@ int which;
         mac_secret = &(s->s3->write_mac_secret[0]);
     }
 
+    /* Make the direction's scrambling record and keyed-fingerprint (HMAC) record (first time) and set them to
+       the new methods. */
     if ((rw->enc_ctx == NULL) && ((rw->enc_ctx = EVP_CIPHER_CTX_new()) == NULL)) {
         goto err;
     }
@@ -130,6 +134,10 @@ int which;
         goto err;
     }
 
+    /* Sizes: `i` check key, `j` scrambling key (the cipher table's length, else the method's own), `k` starting
+       value. The key block holds check keys, scrambling keys, starting values, each the client's then the
+       server's. Client writing (server reading) takes the client's pieces and the "client write key" label, the
+       other way the server's; `n` ends as the bytes needed. */
     p = s->s3->tmp.key_block;
     i = EVP_MD_size(m);
     j = s->s3->tmp.new_cipher->algorithm2 & 0xff;
@@ -162,12 +170,13 @@ int which;
         client_write = 0;
     }
 
+    /* The key block is too short. */
     if (n > s->s3->tmp.key_block_length) {
 #line 257 /* the line number is part of the binary */
         SSLerr(210, 157); /* error note: tls1_change_cipher_state, "internal error" */
         goto err2;
     }
-
+    /* Keep the check key (the debug build prints it). */
     memcpy(mac_secret, ms, i);
 #ifdef TLS_DEBUG
     printf("which = %04X\nmac key=", which);
@@ -179,9 +188,9 @@ int which;
     }
 #endif
     if (exp) {
-        /* In here I set both the read and write key/iv to the
-         * same value since only the correct one will be used :-).
-         */
+        /* Export ciphers: stretch the short key into a full one with the key-stretching sum over the label and both
+         * sides' random bytes. The starting values come from the "IV block" label and the random bytes alone:
+         * the first half for the client's writing, the second for the server's. */
         p = buf;
         memcpy(p, exp_label, exp_label_len);
         p += exp_label_len;
@@ -212,7 +221,7 @@ int which;
             }
         }
     }
-
+    /* Set the scrambler up with the key and starting value, for writing or reading (the debug build prints them). */
     s->session->key_arg_length = 0;
 
     if (!EVP_CipherInit(dd, c, key, iv, (which & SSL3_CC_WRITE))) {
@@ -235,14 +244,14 @@ int which;
     }
     printf("\n");
 #endif
-
+    /* Wipe the working copies and report success. */
     memset(tmp1, 0, sizeof(tmp1));
     memset(tmp2, 0, sizeof(tmp2));
     memset(iv1, 0, sizeof(iv1));
     memset(iv2, 0, sizeof(iv2));
     return (1);
 err:
-
+    /* A record could not be made. */
     SSLerr(210, 33); /* error note: tls1_change_cipher_state, "out of memory" */
 err2:
     return (0);

@@ -1,0 +1,3 @@
+- Sofdec, CRI's movie player: plays the game's .sfd movies (the opening, demos, messages between rooms, game over, the ending).
+- It reads a movie from disc, splits it into its video and sound, and hands the pictures to the MPEG decoder and the sound to ADX.
+- The game asks it each frame for its state (stopped, getting ready, playing, finished, error); see src/engine/movies.

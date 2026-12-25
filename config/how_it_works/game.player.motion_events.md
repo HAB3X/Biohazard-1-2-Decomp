@@ -1,0 +1,2 @@
+- **In the game:** the footsteps, sounds, hits and effects that go with each animation a character plays.
+- **How:** each motion set has lists of events tied to frames of each animation; as the animation passes a frame, its event runs (`motion_events.c`'s file top says how the lists work). File 1 and File 2 keep their own lists for some motion sets.

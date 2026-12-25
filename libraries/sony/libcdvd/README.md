@@ -4,6 +4,11 @@
 
 **This folder:** The disc drive.
 
+## How it works
+
+- The disc drive: reading the disc, finding a file on the disc's layers, checking that the disc is ready, and reading the console's clock.
+- The game's file reading (src/engine/files_and_disc) uses it.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

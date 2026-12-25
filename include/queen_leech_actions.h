@@ -24,8 +24,6 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode);
 void QueenLeech_PickRandomAction(Thing *t);
 void Actor_ClearTrackRestartMarks(Actor *t);
 s32 Enemy_PickTarget(Thing *t, s32 range);
-s32 Enemy_NoticesIfRunHere(
-    f32 range, Enemy *t, DrawObjFull *target, s32 b, s32 c);
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 extern DrawObjFull *gQueenLeechAttacker;
 extern void (*gHitEffects[])(Enemy *, u8);

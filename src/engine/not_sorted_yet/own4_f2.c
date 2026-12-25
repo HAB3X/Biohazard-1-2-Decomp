@@ -307,7 +307,7 @@ s32 decode_motion_file_20_groups();
 /* Loads the motions of the character with this id into the shared motion store (gMotionStores), when the id is in the
    list of allowed ids (D_00247710, ended by -1): that is the name's "if allowed". The file is named after the id and
    its place in the list (pattern D_00247720).
-   Called when a character's files load (func_005BEF00).
+   Called when a character's files load (Scenario_LoadCharacterModels).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */

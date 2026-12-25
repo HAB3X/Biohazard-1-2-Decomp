@@ -31,7 +31,11 @@ void Npc_WayLowerGun(DrawObjFull *o);
 void Npc_WayFireRepeatedly(DrawObjFull *o);
 void Npc_WayTurnToFacing(DrawObjFull *o);
 void Npc_WayTurnThenRun(DrawObjFull *o);
-f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which);
+/* Char_MapFrameToMotion and Char_GetMotionEndFrame are declared as the game's code for Char_GetStrideFrame was built:
+   the motion first as a u16, then an s32 (the definitions in player code take them the other way round). With the
+   definitions' forms Char_GetStrideFrame is 205 instructions against 204. */
+f32 Char_MapFrameToMotion(DrawObjFull *o, u16 id, s32 c);
+f32 Char_GetMotionEndFrame(DrawObjFull *o, u16 id, s32 c);
 void Hit_RollReactionFlag(HitHead *o, void *hit);
 void Hit_ChangeReaction3To9(HitHead *o);
 

@@ -18,6 +18,9 @@ void start_motion_on_unmarked_tracks(Thing *t, s16 motion, u32 blend, f32 start)
    When the game runs it: whenever one of its steps changes animation.
    In: t, the shark; motion, the animation's number; blend, over how many frames to fade into it; unused, never read;
    start, the frame to start at. Out: nothing. The empty loop at the top is the original's and does nothing.
+   start_motion_on_unmarked_tracks (targeting_interest_and_waits.c) starts the animation on each layer whose
+   "start over" mark is not set.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -25,8 +25,9 @@
         1           turn a fixed amount each frame until the count runs out, then go on to the climbing step
         0xA, 0xB    the Licker was resting on a wall or ceiling: leave that pose first
 
-   How the games differ: the climbing step is step 0x11 in File 1 and 0xE in File 2.
+   How the games differ: the climbing step is step 0x11 (17) in File 1 and 0xE (14) in File 2.
 
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for that).
    Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (wall-alignment turn)
@@ -44,7 +45,8 @@ void Licker_TurnToSurface(Thing *t) {
         /* Way 0: feel for the surfaces around it; the answer is the turn to the nearest one. */
         if (v->alignStep == 0) {
             yawDiff = Licker_ProbeSurfaces(t, NULL, NULL);
-        /* Way 1: the turn from its own heading to the direction it noted earlier (refVec). */
+        /* Way 1: the turn from its own heading to the direction it noted earlier (refVec: the out direction of the
+           surface it last bounced off or met). */
         } else if (v->alignStep == 1) {
             Vec3 origin = {0};
 
@@ -102,6 +104,9 @@ void Licker_TurnToSurface(Thing *t) {
         0  work out the push and the drop, start the fall and the falling animation (0x28)
         1  move it each frame; when the fall is over, put it on the floor and go to action 4
 
+   Where it sits: action 3 (hurt), step 5; Licker_TakeHit sends it here when a licker falling off the ceiling or
+   jumping down is hit.
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for that).
    Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (action 3 recoil and fall)
@@ -133,9 +138,10 @@ void Licker_RecoilAndFall(Thing *t) {
             delta.x = 0.0f;
         }
         *(Vec3 *)v->recoilVel = delta;
-        v->recoilTimer = 10; /* it is pushed sideways for 10 frames */
-        /* The drop: its height above the floor it will land on (surfaceOfs), less a small fixed amount (D_00239E80). If
-           that comes to exactly 0, a fixed height (D_00239E14) is used instead. */
+        v->recoilTimer = 10; /* the sideways push count: it moves sideways while the count, cut first, stays above 0 */
+        /* The drop: its height above the floor it will land on (surfaceOfs), less a small fixed amount (the constant
+           D_00239E80, a number stored in the game). If that comes to exactly 0, a tiny fixed height (the constant
+           D_00239E14) is used instead, so the fall's sum never divides by 0. */
         height = t->pos[1] - (D_00239E80 + v->surfaceOfs);
         v->dropHeight = height;
         if (height == 0.0f) {
@@ -146,8 +152,9 @@ void Licker_RecoilAndFall(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        /* Piece 1: gravity pulls the push downwards a little more each frame. For the first 10 frames the Licker moves
-           sideways and down; after that only down. */
+        /* Piece 1: gravity pulls the push downwards a little more each frame. For the first 9 frames (the count of 10
+           is cut before it is tested) the Licker moves sideways, 10 game units a frame, and down; after that only
+           down. */
         v->recoilVel[1] -= v->gravity;
         if (--v->recoilTimer > 0) {
             Vec3_Add(t->pos, t->pos, v->recoilVel);
@@ -173,8 +180,10 @@ void Licker_RecoilAndFall(Thing *t) {
    What the player sees: the Licker's head swings smoothly, never further than about 34 degrees up, down or to the side.
    When the game runs it: once a frame while the Licker looks about (Licker_StepRandomHeadTrack below calls it).
    In: t, the Licker; angles, the three angles wanted for the head. angles is changed on the way.
-   Out: nothing; the head bone (bone 15) is turned, and bone 21 is worked out again from it.
+   Out: nothing; the head bone (bone 15 of its model) is turned, and bone 21 (a bone that hangs from the head) is
+   worked out again from it, so it follows the head.
 
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads for that).
    Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (head-track bone step)
@@ -211,10 +220,10 @@ void Licker_StepHeadTrack(Actor *t, s16 *angles) {
     angles[2] = v->curZ;
     mdl = (Slot1468 *)t->model;
     bones = (FlBone **)mdl->blockTable;
-    /* Add the turn the animation itself gives the head bone. The model keeps it in radians; times 65536 and divided by
-       kTwoPi (two pi) makes the game's whole-number angle, and the 0.5 rounds it. Written this way so it rebuilds
-       the original exactly; the game plays the same. match: the row of casts in front is needed for the compiler to
-       build the original code. */
+    /* Add the turn the animation itself gives the head bone. The model keeps it in radians (a measure of angle: two
+       pi, about 6.28, is a full turn); times 65536 and divided by kTwoPi (two pi) makes the game's whole-number angle,
+       and the 0.5 rounds it. Code note: the row of number-type changes in front (match: the row of casts in front is
+       needed for the compiler to build the original code) keeps the rebuilt code the same. */
     angles[0] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][0] / kTwoPi);
     angles[1] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][1] / kTwoPi);
     angles[2] += (s16)(u16)(s16)(s32)(0.5f + 65536.0f * ((FlBone **)mdl->blockTable)[15]->cur[1][2] / kTwoPi);
@@ -237,6 +246,7 @@ void Licker_StepHeadTrack(Actor *t, s16 *angles) {
         1  swing to the chosen angles; when there, pick a small swing back
         2  swing back; when done, idle again
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_StepRandomHeadTrack(Person *t, s32 cmd) {
@@ -255,8 +265,10 @@ void Licker_StepRandomHeadTrack(Person *t, s32 cmd) {
     }
     switch (v->trackStep) {
     case 0:
-        /* Start a look: a random upward angle (0xFFF to 0x1FFE), and a random sideways angle, on the opposite side from
-           where the head is now (either side if it is in the middle). The swing takes 4 frames. */
+        /* Start a look: a random upward angle (0xFFF to 0x1FFE: about 22 to 45 degrees), and a random sideways angle
+           on the opposite side from where the head is now (0 to 0x3FFE, up to about 90 degrees; from the middle,
+           about 45 degrees either side). Licker_StepHeadTrack holds both to about 34 degrees. The swing takes 4
+           frames. */
         if ((s8)cmd == 1) {
             v->trackStep++;
             v->goalX = (s16)(random_number(1) & 0xFFF) + 0xFFF;

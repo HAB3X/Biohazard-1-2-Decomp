@@ -82,10 +82,13 @@ void ssl_set_cert_masks(c) CERT *c;
     int rsa_tmp_b, rsa_tmp_c, dh_tmp_export;
     unsigned long mask, emask;
 
+    /* Already worked out (or no record): nothing to do. */
     if ((c == NULL) || (c->valid)) {
         return;
     }
 
+    /* Which temporary keys can be had: set, or made on demand by the program's function. Diffie-Hellman ones
+       only with feature 1 (the Diffie-Hellman part) on. */
     rsa_tmp = ((c->rsa_tmp != NULL) || (c->rsa_tmp_cb != NULL)) ? 1 : 0;
     rsa_tmp_b = ((c->rsa_tmp_b != NULL) || (c->rsa_tmp_cb != NULL)) ? 1 : 0;
     rsa_tmp_c = ((c->rsa_tmp_c != NULL) || (c->rsa_tmp_cb != NULL)) ? 1 : 0;
@@ -97,6 +100,8 @@ void ssl_set_cert_masks(c) CERT *c;
         dh_tmp_export = ((c->dh_tmp_b != NULL) || (c->dh_tmp_cb != NULL)) ? 1 : 0;
     }
 
+    /* Which certificates have both the certificate and its private key, and which keys are small enough for
+       export (512 bits or less; SSL-C also allows 1,024 for RSA). */
     cpk = &(c->pkeys[SSL_PKEY_RSA_ENC]);
     rsa_enc = ((cpk->x509 != NULL) && (cpk->privatekey != NULL)) ? 1 : 0;
     rsa_enc_export = (rsa_enc && (SSL_EVP_PKEY_size(cpk->privatekey) * 8 <= 512)) ? 1 : 0;
@@ -112,6 +117,9 @@ void ssl_set_cert_masks(c) CERT *c;
     dh_dsa = ((cpk->x509 != NULL) && (cpk->privatekey != NULL)) ? 1 : 0;
     dh_dsa_export = (dh_dsa && (SSL_EVP_PKEY_size(cpk->privatekey) * 8 <= 512)) ? 1 : 0;
 
+    /* Build the marks: `mask` for full-strength choices, `emask` for export ones. RSA key agreement needs an RSA
+       key to scramble with (or a temporary one and an RSA signing key); each Diffie-Hellman kind needs its own
+       numbers or certificate. */
     mask = 0;
     emask = 0;
 
@@ -144,6 +152,8 @@ void ssl_set_cert_masks(c) CERT *c;
         emask |= SSL_kDHd;
     }
 
+    /* Authentication: RSA with any RSA certificate, DSS with a DSA one, and none (anonymous) only when feature 8
+       is on. */
     if (rsa_enc || rsa_sign) {
         mask |= SSL_aRSA;
         emask |= SSL_aRSA;
@@ -159,6 +169,7 @@ void ssl_set_cert_masks(c) CERT *c;
         emask |= SSL_aNULL;
     }
 
+    /* Keep the marks and note they are worked out. */
     c->mask = mask;
     c->export_mask = emask;
     c->valid = 1;
@@ -181,12 +192,13 @@ int mode;
 {
     int i;
 
-    /* If the session_id_length is 0, we are not supposed to cache it,
-     * and it would be rather hard to do anyway :-) */
+    /* A session with no identity is not to be kept (and could not be looked up). */
     if (s->session->session_id_length == 0) {
         return;
     }
 
+    /* Keep a new session when the settings allow keeping this side's (client or server) sessions, and hand it to
+       the program's "new session" function, which gets its own hold on it (freed again if it does not keep it). */
     if ((s->ctx->session_cache_mode & mode) && (!s->hit) && SSL_CTX_add_session(s->ctx, s->session) &&
         (s->ctx->new_session_cb != NULL)) {
 #line 1823 /* the line number is part of the binary */
@@ -196,7 +208,7 @@ int mode;
         }
     }
 
-    /* auto flush every 255 connections */
+    /* Unless switched off, every 255th good connection of this side clears sessions that are too old. */
     i = s->ctx->session_cache_mode;
     if ((!(i & SSL_SESS_CACHE_NO_AUTO_CLEAR)) && ((i & mode) == mode)) {
         if ((((mode & SSL_SESS_CACHE_CLIENT) ? s->ctx->sess_connect_good : s->ctx->sess_accept_good) & 0xff) == 0xff) {

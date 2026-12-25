@@ -1,0 +1,3 @@
+- Turns letters a player types into Japanese writing (kana into kanji).
+- The typed text is split into clauses; for each, the player picks one of the candidates, and the clause is settled before moving on.
+- The work is done by ACCESS's kana-kanji library (libraries/access/ask_kana_kanji).

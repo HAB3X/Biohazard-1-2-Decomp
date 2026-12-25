@@ -1,0 +1,4 @@
+- The sums the game does on positions and turns: angles, directions (vectors) and turning tables (matrices).
+- A full turn is 65,536 (0x10000) of the game's angle units; the maths library works in radians (a full turn is about 6.28) and the game converts between the two.
+- A matrix holds a 3 by 3 part (how a thing is turned and sized) and a move (where it is). The functions turn it about the x, y (up-down) and z (front-back) lines, in a set order.
+- Many of these run on the PS2's vector unit (VU0) (VU0, the console's maths helper), such as the square root, sine and cosine.

@@ -4,6 +4,14 @@
 
 **This folder:** Playing the movies (CRI Sofdec).
 
+## How it works
+
+- Plays the game's movies: the opening, the title, the demos left running on the title screen, the messages between rooms, game over, continue and the ending.
+- The movies are Sofdec files (.sfd, CRI's movie format) in NETBIO02.DAT. Each frame the decoder gives a new picture, which is copied into graphics memory and drawn as one rectangle.
+- The movie player takes 1.8 to 5 MB of memory, by the movie's kind. The online screens play a small looping movie at 256 by 224 pixels.
+- The decoder's state is 0 stopped, 1 getting ready, 2 playing, 3 finished or 4 error.
+- The names of two sound files played after game over and continue are not in the C yet. The decoder itself is in libraries/cri/sofdec.
+
 Built into SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

@@ -10,13 +10,13 @@
 
    In: s, the text. First it checks the shape: only digits and dots, at most three digits in a row, at most three
    dots; anything else gives 0. Then it reads the four numbers one after the other, skipping to just past each dot;
-   each keeps only its last 8 bits (0 to 255). Out: the four numbers packed into one, the first in the lowest of its
+   a number above 255 wraps round (256 becomes 0). Out: the four numbers packed into one, the first in the lowest of its
    four bytes (a byte holds 0 to 255). A text with fewer parts passes the check: "1.2" gives 1 and 2 with 0 for the
    two missing parts, not 0.
    Name: worked out from what it does (first given by the PAL server project's labels).
 
-   match: the first of the four numbers is kept in a 16-bit variable; a 32-bit one gives the other numbers other
-   registers (the processor's working places).
+   Code note: the first number is kept in a smaller box (0 to 65,535) than the others, as the original's machine code
+   shows.
 
    The game uses it when it looks up a server (an address typed as numbers needs no look-up) and when it fills in
    the network settings screens.

@@ -57,7 +57,7 @@ ActorDStep jtbl_0071CCE0[6] = {
     (ActorDStep)Zombie_RunUnhittablePhase,
     func_005E6D50,
     func_005E7090,
-    f2_func_005E7280,
+    Enemy45_StepComeBack,
     (ActorDStep)Enemy45_StayDownHidden,
 };
 

@@ -8,9 +8,9 @@
 #include "menus_collection_decls.h"
 
 
-/* CollectionFlagsA_IsSetByte: says whether one thing in the Collection (the gallery of unlocked extras) is unlocked,
-   from the first table of on/off marks. In: row, the table's row; n, which mark in the row. Out: 1 when set, 0 when
-   not, as a one-byte number (the list screen wants that size).
+/* Says whether a COLLECTION entry is on sale, from the first table of on/off marks (row: the list, such as pictures or
+   movies; n: the entry's number in it). Out: 1 when set, 0 when not, as a one-byte number (the list screen wants that
+   size). The shop list asks it every frame for each entry it shows, and when the player picks one.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -18,7 +18,9 @@ s8 CollectionFlagsA_IsSetByte(s32 row, s32 n) {
     return CollectionFlagsA_IsSet(row, n);
 }
 
-/* CollectionFlagsB_IsSetByte: the same question for the second table of on/off marks.
+/* Says whether a COLLECTION entry has been obtained, from the second table of on/off marks (row: the list; n: the
+   entry's number). Out: 1 when set, 0 when not, as a one-byte number. The shop list asks it every frame for each entry
+   it shows, and when the player picks one (an obtained entry opens in its viewer).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

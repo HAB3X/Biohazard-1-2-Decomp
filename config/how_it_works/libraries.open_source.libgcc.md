@@ -1,0 +1,1 @@
+- The compiler's own helpers (GNU libgcc): sums the processor cannot do in one instruction, such as 64-bit division and the double-size floating point sums (add, subtract, multiply, divide, compare), done in software.

@@ -24,7 +24,7 @@ void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
-void func_00708430(ActorF2 *a);
+void Enemy_ResetShapesAndDecide(ActorF2 *a);
 void Actor_ClearTrackRestartMarks(Actor *a);
 
 /* The once-a-frame update of File 2's enemy type 63 (not identified yet; its entry in the update list by enemy type,
@@ -180,7 +180,8 @@ void Enemy_TurnToward(ActorF2 *a) {
 
 /* A second File 2 monster family's turn round (entry 1 of the step list D_00750140; not identified yet; its animations
    start through func_00708360). The same pieces as Enemy_TurnAroundAndReturn up to piece 3; then it waits 1 second
-   (60 divided by gFrameStep: 30 frames at 30 a second) and lets func_00708430 (not turned into C yet) choose what it
+   (60 divided by gFrameStep: 30 frames at 30 a second) and lets Enemy_ResetShapesAndDecide (not turned into C yet)
+   choose what it
    does next. Runs every frame while the turn lasts.
    Name: worked out from what it does.
 
@@ -225,7 +226,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left <= 0) {
-            func_00708430(a);
+            Enemy_ResetShapesAndDecide(a);
         }
         break;
     }

@@ -10,7 +10,8 @@
    - the task that swings the door.
 
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese.
+   Includes enemy code matched by zm2283145. */
 
 #include "common.h"
 #include "world_state.h"
@@ -43,6 +44,15 @@ void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
     }
 }
 
+/* Adds by to base. Written this way so it rebuilds the original exactly; the game plays the same. match: a helper,
+   not a plain sum: it gives the original's operand order.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+static inline f32 Offset(f32 base, f32 by) {
+    return base + by;
+}
+
 /* Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on:
    the model is turned, slid or lifted by the curve's value, as the slot's mode says.
    What the player sees: the door (or switch) model jumps to its starting pose.
@@ -50,58 +60,55 @@ void start_door_slide_along_z_task(Character *o, u8 model, u8 set) {
    The curve is a row of D_006ED8D0 (keys: a value at a set frame). Modes: 0 turn about the up line, 1 slide sideways,
    2 lift, 3 slide forward.
    Name: worked out from what it does.
-   Code note: not yet rebuilt exactly (NON_MATCHING): 120 compiled instructions against the original's 192; the
-   original copies the model's place again in every mode.
 
    Games: File 2 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* 120 instructions against 192: the original copies the matrix in every arm */
 void set_door_slot_pose_from_first_key(DoorSlot *t) {
-    Mat44 *saved = &D_00470090.partMtx[t->model];
-    DoorCurveKey *key = D_006ED8D0[t->curve];
-    f32 value;
-    Mat44 rot;
-    f32 vec[3];
-    f32 moved[3];
-    s32 i;
+    Room *matrices = &D_00470090;
+    DoorCurveKey *key;
+    f32 v;
+    f32 rot[16];
+    f32 local[3];
+    f32 out[3];
 
-    for (i = 0; i < 16; i++) {
-        t->pose[i] = saved->m[0][i];
-    }
-    value = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame) +
-            key[0].value;
+    *(Mat44 *)t->pose = matrices->partMtx[t->model];
+    key = D_006ED8D0[t->curve];
+    v = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
+    v += key[0].value;
     switch (t->mode) {
-    case 0: /* turn about the up line by the curve's angle */
-        Mtx_SetAngles(0, flConvertRtoS(value) & 0xFFFF, 0, &rot);
+    case 0:
+        Mtx_SetAngles(0, (u16)flConvertRtoS(v), 0, (Mat44 *)rot);
         flmatInit(t->pose);
-        flmatMul33(t->pose, &rot, saved);
-        t->pose[12] = saved->m[3][0];
-        t->pose[13] = saved->m[3][1];
-        t->pose[14] = saved->m[3][2];
-        t->pose[15] = saved->m[3][3];
-        return;
-    case 1: /* slide sideways (along its own x) by the curve's distance */
-        vec[0] = value;
-        vec[1] = 0.0f;
-        vec[2] = 0.0f;
-        flvecApplyMat33(moved, vec, t->pose);
-        t->pose[12] = saved->m[3][0] + moved[0];
-        t->pose[14] = saved->m[3][2] + moved[2];
-        return;
-    case 2: /* lift by the curve's distance */
-        t->pose[13] = saved->m[3][1] + value;
-        return;
-    case 3: /* slide forward (along its own z) by the curve's distance */
-        vec[0] = 0.0f;
-        vec[1] = 0.0f;
-        vec[2] = value;
-        flvecApplyMat33(moved, vec, t->pose);
-        t->pose[12] = saved->m[3][0] + moved[0];
-        t->pose[14] = saved->m[3][2] + moved[2];
-        return;
+        flmatMul33(t->pose, rot, matrices->partMtx[t->model].m);
+        t->pose[12] = matrices->partMtx[t->model].m[3][0];
+        t->pose[13] = matrices->partMtx[t->model].m[3][1];
+        t->pose[14] = matrices->partMtx[t->model].m[3][2];
+        t->pose[15] = matrices->partMtx[t->model].m[3][3];
+        break;
+    case 1:
+        *(Mat44 *)t->pose = matrices->partMtx[t->model];
+        local[0] = v;
+        local[2] = 0.0f;
+        local[1] = 0.0f;
+        flvecApplyMat33(out, local, t->pose);
+        t->pose[12] = Offset(matrices->partMtx[t->model].m[3][0], out[0]);
+        t->pose[14] = Offset(matrices->partMtx[t->model].m[3][2], out[2]);
+        break;
+    case 2:
+        *(Mat44 *)t->pose = matrices->partMtx[t->model];
+        t->pose[13] = matrices->partMtx[t->model].m[3][1] + v;
+        break;
+    case 3:
+        *(Mat44 *)t->pose = matrices->partMtx[t->model];
+        local[2] = v;
+        local[1] = 0.0f;
+        local[0] = 0.0f;
+        flvecApplyMat33(out, local, t->pose);
+        t->pose[12] = Offset(matrices->partMtx[t->model].m[3][0], out[0]);
+        t->pose[14] = Offset(matrices->partMtx[t->model].m[3][2], out[2]);
+        break;
     }
 }
-#endif
 
 /* Claims the slot of a door model and starts the program its door zone asks for: takes the model and the program set
    from the zone (kinds 0 and 2), picks the program from the set, binds the model's pose and starts the first move.

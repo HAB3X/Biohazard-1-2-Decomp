@@ -80,6 +80,7 @@ SSL_CIPHER **a, **b;
 {
     unsigned long l, r;
 
+    /* Keep only the low 24 bits (the top byte marks the protocol version), then compare. */
     l = (*a)->id;
     r = (*b)->id;
     l &= 0xffffffL;
@@ -91,7 +92,7 @@ SSL_CIPHER **a, **b;
     }
 }
 
-/* return the actual cipher being used */
+/* the text "(NONE)" */
 extern char D_0071F540[];
 
 /* Gives a cipher choice's name, such as "RC4-MD5"; "(NONE)" for no choice.
@@ -144,9 +145,10 @@ int *alg_bits;
             return (0);
         }
 
+        /* Nominal length: the method's key length in bits. DES and 3DES keys spend 1 bit of every byte on a check
+         * (parity), so only 7 of every 8 bits count. The real strength is the table's key bytes when set (export
+         * ciphers), else the same. */
         a = EVP_CIPHER_key_length(enc) * 8;
-        /* SSL-C: for DES/3DES the real bits are 7 of 8 (parity), and the
-         * effective bits come from algorithm2 (key bytes) when set */
         if (c->algorithms & (SSL_DES | SSL_3DES)) {
             a = a * 7 / 8;
         }

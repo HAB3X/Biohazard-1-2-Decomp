@@ -4,6 +4,12 @@
 
 **This folder:** Starting a game, changing rooms, event flags, record points, the results.
 
+## How it works
+
+- **In the game:** a scenario from start to end: starting it, changing rooms, doors, event flags, the record of what you did, the results screen.
+- **How:** the game runs in phases; `room_change/game_task.c` runs the phase in `gGame.state` once a frame. Phase 3 takes players through a door to the next room, 5 and 7 start an online game, 13 is the end of a scenario.
+- **Here:** what happens when someone steps up to a door (`door_zones.c`), and the record of the play: a scenario's scoring events (things you can do once for points) and a log of what happened and when (`records.c`).
+
 Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here
@@ -11,8 +17,8 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [flags_and_messages/](flags_and_messages) | Event flags, and asking for a line of text | 38 |
-| [game_setup/](game_setup) | Starting a game, loading and releasing models, messages | 68 |
-| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 29 |
+| [game_setup/](game_setup) | Starting a game, loading and releasing models, messages | 69 |
+| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 32 |
 | [room_change/](room_change) | Changing rooms, and the results screen | 71 |
 
 ## Files here

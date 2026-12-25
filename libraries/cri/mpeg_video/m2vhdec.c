@@ -6,8 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Works out how many screen-shift values a picture's display extension carries: 1, 2 or 3, by whether the movie is
-   interlaced and whether a field is shown twice.
+/* Works out how many screen-shift values (how far to move the shown picture, used for pan-and-scan) a picture's display
+   extension carries: 1, 2 or 3. A movie is either progressive (each picture stored whole) or interlaced (each picture
+   stored as two halves, the odd and the even lines, called fields); a field can also be marked to be shown twice. The
+   count follows from those. parseEsc calls it when it reads a picture's extension.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcNumberOfFrameCentreOffsets
@@ -21,9 +24,13 @@ void calcNumberOfFrameCentreOffsets(Mpeg2Ext *h) {
     }
 }
 
-/* Would work out the picture's shape values; empty in this build.
+/* Would work out the detail tables (the quantiser matrices: how finely each part of a block of the picture was stored);
+   empty in this build. parseShc and parseEsc call it after a header that can carry those tables.
+   Name: from Monster Hunter's symbol table (CRI's own name), at the same place after calcPictureCodingExt. Digimon
+   World 4's decomp calls this empty function calcDarSar; the function that does work out the shapes is calcDarSar in
+   m2vhdec_scan.c.
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/m2vhdec.c calcDarSar
-void calcDarSar(Mpeg2Ext *h) {
+// src: DW4 src/cri/m2vhdec.c calcDarSar (DW4's name for this empty function; Monster Hunter's table names it calcQuantMatrix)
+void calcQuantMatrix(Mpeg2Ext *h) {
 }

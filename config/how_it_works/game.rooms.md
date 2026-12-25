@@ -1,0 +1,3 @@
+- **In the game:** the rooms themselves: their walls and floors, the objects you push, the lights, doors that move as you pass, the routes enemies walk between rooms, and the room's sounds.
+- **Data:** enemies walk the routes of the scenario's `rSS.rtp` file (points in each room, and routes from room to room; a route whose two rooms are the same is a loop inside the room). They come back at the points of its `rSS.epp` file: through a door, a wall, over an obstacle or out of a vent (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **How:** characters find their way across a room by the room's route nodes (`rooms.c`). Files with two digits use the last two digits of the scenario's number, so scenario 006 loads `r06.rtp`.

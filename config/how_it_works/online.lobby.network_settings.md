@@ -1,0 +1,4 @@
+- Setting up the network connection, and the network front end that leads to the lobby.
+- The front end runs in numbered modes, one task each, one frame at a time; when a task finishes, the next mode starts. Mode 0x27 is "done".
+- Leaving fades out over 20 frames (two thirds of a second) and stops the small background movie.
+- Some marks come from a saved byte of the network settings file, 3,198 bytes in.

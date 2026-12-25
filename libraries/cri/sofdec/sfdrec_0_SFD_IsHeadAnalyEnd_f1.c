@@ -11,18 +11,20 @@
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running);
+void sfsee_IsHeadAnalyEnd(SfdRec *record, int *finished);
 
-/* Says, through `running`, whether the reading of the movie's header and rates has finished. Out: 0. An invalid
-   decoder record is an error.
+/* Says, through `finished`, whether the reading of the movie's header and rates has finished (1) or not (0). Out: 0. An
+   invalid decoder record is reported as CRI's error 0xFF000154.
+   Nothing in File 1 calls it; the game never starts a movie part-way.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_IsHeadAnalyEnd
-int SFD_IsHeadAnalyEnd(SfdPly *hn, int *running)  {
-    *running = 0;
+int SFD_IsHeadAnalyEnd(SfdPly *hn, int *finished)  {
+    *finished = 0;
     if (SFLIB_CheckHn(hn) != 0) {
         return SFLIB_SetErr(0, 0xFF000154);
     }
-    sfsee_IsHeadAnalyEnd(hn->see.rec, running);
+    sfsee_IsHeadAnalyEnd(hn->see.rec, finished);
     return 0;
 }

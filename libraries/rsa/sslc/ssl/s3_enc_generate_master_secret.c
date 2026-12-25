@@ -90,7 +90,10 @@ int len;
     int i, ret = 0;
     unsigned int n;
 
+    /* Three rounds, each adding 16 bytes (48 in all). */
     for (i = 0; i < 3; i++) {
+        /* SHA-1 checksum of the round's label (the donor's "A", "BB", "CCC"), the shared secret and both sides'
+           32 random bytes, */
         if (!EVP_DigestInit(s->md_ctx, s->ctx->sha1)) {
             return (0);
         }
@@ -100,6 +103,7 @@ int len;
         EVP_DigestUpdate(s->md_ctx, &(s->s3->server_random[0]), SSL3_RANDOM_SIZE);
         EVP_DigestFinal(s->md_ctx, buf, &n);
 
+        /* then the MD5 checksum of the shared secret and that, written to the output. */
         if (!EVP_DigestInit(s->md_ctx, s->ctx->md5)) {
             return (0);
         }

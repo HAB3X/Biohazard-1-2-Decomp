@@ -4,6 +4,11 @@
 
 **This folder:** The browser's dialog boxes and its error pages.
 
+## How it works
+
+- The boxes a lobby web page can open: a list of choices, a text box typed with the on-screen keyboard, and the page's menu of three.
+- While no box is open the page itself takes the pad and keys; closing a box gives them back and shows the pointer again.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

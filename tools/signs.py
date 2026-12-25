@@ -6,7 +6,9 @@ of the games it is for (docs/VERSIONS.md), what it is, and what is in it.
     python -I tools/signs.py --check    # changes nothing; lists the signs that are out of date
 
 Run it after moving, adding or renaming files. What the folders are comes from tools/folders.py and, for the parts of the
-game, config/<ELF>/game.parts.tsv. Don't edit the README files by hand, except src/README.md and libraries/README.md.
+game, config/<ELF>/game.parts.tsv. A folder's "How it works" part is kept by hand in config/how_it_works/, one file per
+folder named by its path below src/ (or libraries/...) with dots for slashes: game.enemies.zombie.md. Don't edit the
+README files by hand, except src/README.md and libraries/README.md.
 """
 import os
 import re
@@ -23,6 +25,7 @@ TOPS = (folders.SRC, folders.LIBRARIES)
 CC = re.compile(r"\s*// cc:[^\n]*\n")                        # picks the compiler; has to stay the first line
 SIGN = re.compile(rf"/\* {versions.SIGN} \| [^\n]* \*/\n")
 NAMED = 5                                                    # functions named in a library file's row
+HOW = where.ROOT / "config" / "how_it_works"                 # hand-kept "How it works" parts: game.enemies.zombie.md
 
 
 def part_titles():
@@ -96,6 +99,8 @@ def readme(here, titles, counts):
            "**You are in:** " + " > ".join([link(here, top / "README.md", "start"), *crumbs]), ""]
     if about(here):
         out += [f"**This folder:** {about(here)}.", ""]
+    if (how := HOW / f"{name.replace('/', '.') or 'libraries'}.md").exists():
+        out += ["## How it works", "", how.read_text().strip(), ""]
     programs = sorted({folders.program_of(p) for p in here.rglob("*.c")}, key=list(folders.PROGRAMS).index)
     if programs:
         whose = {folders.built_for(p) for p in here.rglob("*.c")}

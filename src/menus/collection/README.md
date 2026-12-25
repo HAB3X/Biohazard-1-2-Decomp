@@ -4,6 +4,12 @@
 
 **This folder:** The Collection menu, its list screens and unlock flags.
 
+## How it works
+
+- The Collection menu: the lists of things unlocked, the records pages, the player's points, and the option screens that sit beside them (screen adjust, hard disk settings).
+- Each step runs once a frame; many steps wait a set count of frames before going on (10 frames, a third of a second).
+- The records pages have five tabs and a scroll bar; SCREEN ADJUST moves the whole picture 1 dot sideways or 2 lines up or down at a time.
+
 Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -14,8 +20,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `CollectionFlagsA_IsSetByte` | CollectionFlagsA_IsSetByte: says whether one thing in the Collection (the gallery of unlocked extras) is unlocked, from the first table of on/off marks |
-| `CollectionFlagsB_IsSetByte` | CollectionFlagsB_IsSetByte: the same question for the second table of on/off marks |
+| `CollectionFlagsA_IsSetByte` | Says whether a COLLECTION entry is on sale, from the first table of on/off marks (row: the list, such as pictures or movies; n: the entry's number in it) |
+| `CollectionFlagsB_IsSetByte` | Says whether a COLLECTION entry has been obtained, from the second table of on/off marks (row: the list; n: the entry's number) |
 
 ### [collection_f1.c](collection_f1.c)
 
@@ -24,26 +30,26 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `draw_collection_background_and_heading` | Draws the COLLECTION screen's top bar (five pictures) and its heading "COLLECTION". Runs every frame the COLLECTION is open |
-| `return_collection_to_interactive` | Puts the COLLECTION screen back to choosing: screen 2, step 2, sub-step 0 (c is the menu state's bytes) |
-| `draw_collection_reward_points_decimal` | Draws the player's points (m->value) in the COLLECTION screen's corner, one digit picture at a time from the right (digit pictures are font entries 0x15 to ... |
-| `draw_collection_layout_sprites` | Draws n pictures of the COLLECTION screen's layout in one colour: each one a piece of a prize texture (resource 0x2600 on, from its font entry), mirrored when ... |
-| `DemoWork_Release` | Lets go of the demo work (gDemoWork back to none) and stops the three music streams, when a screen closes |
+| `return_collection_to_interactive` | Puts the COLLECTION screen back to the grid, waiting for the player's next choice (screen 2, step 2; c is the screen's state) |
+| `draw_collection_reward_points_decimal` | Draws the player's points (m->value) in the COLLECTION screen's corner, one digit picture at a time from the right, 16 pixels apart (the digit pictures are ... |
+| `draw_collection_layout_sprites` | Draws n pictures of the COLLECTION screen's layout in one colour: each one a piece of a loaded prize picture (the pictures stored from place 0x2600, 9,728, on; ... |
+| `DemoWork_Release` | Lets go of the demo work (gDemoWork back to none) and stops the three sound streams (music, voices and other long sounds) |
 | `Demo_MoveListCursor` | Changes a value by `step` with left (button 4, lower) and right (button 8, higher), staying inside 0 to max - 1 |
 | `run_collection_menu_task` | The COLLECTION screen's job, once a frame: clears last frame's texts and runs the screen while its state is 0 |
 | `Menu_ClearSubScreen` | Closes an options sub-screen and returns to the options list: clears its step, cursor and counters |
-| `step_disc_source_screen` | The options' "HDD SETTINGS" screen (only when the game is installed on the hard disk): the player picks whether the game reads its files from the DVD-ROM or ... |
+| `step_disc_source_screen` | The options' "HDD SETTINGS" screen: the player picks whether the game reads its files from the DVD-ROM or from the hard disk (the options list shows this line ... |
 | `RecordsMenu_Draw` | Draws the records screen's first menu: its frame, the two choices (SINGLE PLAY DATA and NETWORK PLAY DATA) with the chosen one lit, the heading and the help ... |
 | `RecordsPage_Draw` | Draws a records page: its frame with the tab of the page shown lit (five tabs), the scroll bar (drawn in pieces 16 dots long), the kind of play as its title, ... |
 | `clear_collection_menu_context` | Clears the COLLECTION screen's state (gCollectionMenuState) before it opens, so it starts at its first screen |
-| `begin_collection_catalogue_ten_update` | A COLLECTION step: goes to the next step with a wait of 10 frames (a third of a second) |
+| `begin_collection_catalogue_ten_update` | A COLLECTION grid step: goes to the next step with a wait of 10 frames (a third of a second) |
 | `finish_collection_catalogue_delay` | A COLLECTION step: counts the wait down, then goes to the next step |
 | `initialize_collection_purchase_dialogue` | A COLLECTION step: goes to the next step with a wait of 1 frame and the pop-up window's mode cleared |
-| `finish_collection_purchase_delay` | A COLLECTION step: counts the wait down, then goes on to the "Obtain it?" question with No chosen (unk5 1) |
+| `finish_collection_purchase_delay` | A COLLECTION step: counts the wait down, then goes on to the "Obtain it?" question with No chosen |
 | `finish_collection_insufficient_points` | A COLLECTION step: counts the wait down while "Not enough points" shows, then goes back to choosing (step 3) |
 | `finish_collection_purchase_close_delay` | A COLLECTION step: counts the wait down, then goes to the next step at its start |
-| `tick_collection_cursor_blink_countdown` | Counts the COLLECTION screen's timer (m->timer) down by one a frame until it reaches 0 |
+| `tick_collection_cursor_blink_countdown` | Counts the COLLECTION screen's timer (m->timer) down by one a frame until it reaches 0; the grid's cursor blinks by that timer |
 | `animate_collection_modal_open_or_close` | One frame of a COLLECTION pop-up window's cover, with a sound |
-| `MenuText_DrawList` | Draws n pictures of a screen's layout in one colour, from the options and records screens' own texture pieces (gOptionsFonts; textures from the demo work's ... |
+| `MenuText_DrawList` | Draws n pictures of a screen's layout in one colour, from the options and records screens' own picture pieces (gOptionsFonts) |
 | `Options_RunScreen` | Main menu entry 4, the options screen, once a frame |
 | `step_options_menu` | The options list, once a frame: CONTROLLER SETTINGS, SOUND SETTINGS, BRIGHTNESS ADJUST, SCREEN ADJUST, SAVE/LOAD, (HDD SETTINGS,) EXIT. Up and down move; O ... |
 | `step_pad_settings_screen` | The CONTROLLER SETTINGS screen, once a frame: up and down pick a line; on line 0 left and right pick one of the six button layouts (A to F, the picture shows ... |
@@ -62,7 +68,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `format_single_play_scenario_clear` | Writes the single play SCENARIO PLAY DATA page (ScenarioPage of block 1) |
 | `ItemPage` | Writes the records' BATTLE AND TEAMWORK DATA page for one block of the save: healing items used, the share of each kind of weapon (blunt, firearms, bare hands, ... |
 | `format_single_play_battle` | Writes the single play BATTLE AND TEAMWORK DATA page (ItemPage of block 1) |
-| `format_single_play_special_achievement` | Writes the single play SPECIAL DATA page: the scenarios cleared without using a weapon (flags 0xF), and without taking damage (flags 0xF0), then the fastest ... |
+| `format_single_play_special_achievement` | Writes the single play SPECIAL DATA page: the scenarios cleared without using a weapon (marked in the lower four bits of the scenario record's clear marks, ... |
 | `FoundPage` | Writes the records' SP ITEM DATA page for one block of the save: the special items found in each opened scenario (20 each, from item 160), then the ones found ... |
 | `format_single_play_special_item` | Writes the single play SP ITEM DATA page (FoundPage of block 1) |
 | `Records_FormatNetworkPlay` | Writes the network play BASIC DATA page (PlayPage of block 0) |
@@ -70,7 +76,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `format_network_play_battle` | Writes the network play BATTLE AND TEAMWORK DATA page (ItemPage of block 0) |
 | `format_network_play_special_records` | Writes the network play SPECIAL DATA page: as the single play one, but each fastest time and highest score is given twice, for free mode and for scenario mode |
 | `format_network_play_special_item` | Writes the network play SP ITEM DATA page (FoundPage of block 0) |
-| `test_collection_entry_available_bit` | Out: 1 when COLLECTION entry `bit` can be bought by save slot `who` (-1 counts as slot 0), from the save's "on sale" bits (gCollectionOnSaleBits); else 0 |
+| `test_collection_entry_available_bit` | Answers 1 when COLLECTION entry `bit` can be bought by save slot `who` (-1 counts as slot 0), from the save's "on sale" marks (gCollectionOnSaleBits, one ... |
 | `handle_collection_grid_category` | The COLLECTION's grid, one frame of the player's buttons: left and right move one cell, up and down one row of eight (the page shows 16 cells and scrolls by a ... |
 | `run_collection_purchased_soundtrack` | COLLECTION screen 7, the sound player: a window lists the music and voices the player has bought |
 | `apply_purchased_collection_unlocks` | COLLECTION screen 9, leaving: turns what the player bought into the game's unlocks |
@@ -80,9 +86,9 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `draw_collection_animated_modal_frame` | Draws a COLLECTION window's white cover while it opens or closes: it starts as a thin line and grows (or shrinks) in width and height with the cover's ... |
 | `build_single_play_record_page` | Writes single play records page `kind` (0 basic, 1 battle and teamwork, 2 scenario, 3 special, 4 SP items) and sizes the scroll bar: 13 lines fit on screen; ... |
 | `draw_collection_segmented_scrollbar` | Draws a scroll bar's handle as a stack of 8-dot pieces (layout picture 103) at x |
-| `draw_record_page_fraction` | COLLECTION screen 4, drawn: the picture being viewed (its pieces), the arrows, and "page / pages". Runs every frame while the picture viewer is open |
+| `draw_record_page_fraction` | COLLECTION screen 4, drawn: the picture being viewed (its pieces), the arrows, and "page / pages". The name's "page fraction" is that "page / pages" counter |
 | `draw_collection_purchase_yes_no_price` | Draws the COLLECTION's "Obtain it?" window: the entry's description, its price in points, Yes and No with the cursor |
-| `draw_collection_costume_preview` | COLLECTION screen 5, drawn: the window with the costume's picture and its description lines |
+| `draw_collection_costume_preview` | COLLECTION screen 5, drawn: the window with the costume's picture and its description lines, and the warning lines for a costume of the same type |
 | `draw_collection_sound_browser_track_rows` | Draws the sound player's window: up to four lines from the first shown, each with its name and the track chosen, the chosen line glowing red, the scroll bar, ... |
 | `build_network_play_record_page` | Writes network play records page `kind` (0 basic, 1 battle and teamwork, 2 scenario, 3 special, 4 SP items) and sizes the scroll bar: 13 lines fit on screen; ... |
 | `Records_RunScreen` | Main menu entry 3, the records screen (the player's play records from the memory card), one frame at a time |
@@ -91,8 +97,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `draw_collection_catalogue_navigation` | Draws the COLLECTION grid's help line: three button pictures and their three words |
 | `update_collection_catalogue` | COLLECTION screen 2, the grid: runs its step (gGridSteps), draws the screen, and, for an entry on sale or bought, its description, "(obtained)" when bought, ... |
 | `dispatch_collection_state` | The COLLECTION, one frame: counts the cursor's timer down and runs the current screen |
-| `initialize_collection_menu_points` | COLLECTION screen 0: takes the player's points from the save, starts the menu music, the message drawing and the movie, fades in, and waits 30 frames, 1 second ... |
-| `advance_collection_opening_delay` | COLLECTION screen 1: draws the grid while the 30 frames of the fade in run, then goes to the grid (screen 2) |
+| `initialize_collection_menu_points` | COLLECTION screen 0: takes the player's points from the save, clears the marks of the loaded voice archives (clear_voice_archive_slot_bytes), starts the menu ... |
+| `advance_collection_opening_delay` | COLLECTION screen 1: draws the grid while the 30 frames (1 second) of the fade in run, then goes to the grid (screen 2) |
 | `dispatch_collection_purchase_dialogue` | COLLECTION screen 3, "Obtain it?": runs its step (gObtainSteps: wait, open, the question, pay, short of points, close) and draws the grid with the window over ... |
 | `animate_collection_points_deduction` | An "Obtain it?" step: the points count down by m->rate a frame (O skips to the end) to what is left after paying |
 | `handle_collection_purchase_yes_no` | An "Obtain it?" step, the question: left and right move between Yes and No |
@@ -116,48 +122,49 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Collection_Start` | Starts the Collection menu in the task's memory: the shop's work, then its own (gCollectionWork) with the draw buffers, and the list file loaded after them ... |
-| `CollectionChoice_Draw` | The Collection menu's screen: its title and two entries (the one not picked is greyed), the frame and the centred heading, then the four lines about the picked ... |
+| `Collection_Start` | Starts File 2's COLLECTION menu in the task's memory: first the shop's pictures and work area, then the COLLECTION's own (gCollectionWork) with its areas of ... |
+| `CollectionChoice_Draw` | The COLLECTION choice screen: its title and two entries (the one not picked is greyed), the frame and the centred heading, then the four lines about the picked ... |
 | `CollectionChoice_RunTask` | The task of the choice screen (COLLECTION or DATA CONVERT): fades in and waits for a choice |
-| `Collection_RunTask` | The Collection's task: sets the menu's work up, waits until the task is ready before going to the list (Collection_ReturnToList), then runs the screen the mode ... |
-| `Collection_RequestExit` | Asks the task to shut down: clears the effect work, sets the task's step to 4 and loads font 6 |
-| `CollectionPictures_Enter` | Moves the collection menu to mode 2 with the given selection and removes its two draw callbacks |
+| `Collection_RunTask` | The COLLECTION's task: loads the shop's sound bank (func_001DAC90) and sets the menu's work up, waits until the task is ready before going to the list ... |
+| `Collection_RequestExit` | Asks the COLLECTION to shut down: clears the per-frame drawing jobs (clear_frame_callbacks), moves the task on to its leaving step (4) and loads font 6 |
+| `CollectionPictures_Enter` | Moves the COLLECTION to its picture screen (mode 2) with the given entry and takes the list's two drawing jobs off the jobs run each frame |
 | `CollectionPreview_Enter` | Moves the collection menu to mode 3 with the given selection |
-| `Collection_ReturnToList` | Goes back to the list screen (mode 1, nothing picked) and sets the task's step to 2 |
-| `CollectionChoice_DrawText` | The small title and the two plain lines COLLECTION and DATA CONVERT, the picked one lit; CollectionChoice_Draw draws the full choice screen with its sprites |
-| `CollectionPictures_Setup` | Sets up the collection screen's work area: clears its counters and reserves its video memory |
+| `Collection_ReturnToList` | Goes back to the list screen (mode 1, nothing picked) and moves the task back to its screen-running step (2) |
+| `CollectionChoice_DrawText` | Draws the small title above the two choices (D_0056BC60 picks its text) and the two plain lines COLLECTION and DATA CONVERT, the picked one lit; ... |
+| `CollectionPictures_Setup` | Sets up the picture screen's work area: clears its counters and takes about 520 KB (0x82000 bytes) of graphics memory for the picture |
 | `Collection_SwitchScreen` | L1 goes to the previous screen number and R1 to the next one; R1 wraps from 6 to 2, and L1 from 2 goes to the list (1) |
 | `Collection_BuildPictureFileName` | Builds the file name of entry i's picture from its name, or leaves it empty |
-| `Collection_ReadStick` | The left stick as d-pad bits into stick |
-| `LimitHigh` | Keeps \*v from going past max |
+| `Collection_ReadStick` | Turns the left stick into the four direction marks the d-pad (the cross of direction buttons) uses: right 8, left 4, down 2, up 1, kept in ... |
+| `LimitHigh` | Keeps the value at v from going past max |
 | `SetCapped` | Stores x in the value v points at, but never more than max |
-| `SetFloored` | Stores x in \*v, but never less than min |
-| `KeepCovered` | Moves a picture's place \*v so that its size size still reaches edge |
-| `PullBack` | Subtracts by from \*v |
-| `CollectionPicture_ZoomAboutCentre` | Zooms the picture (640 x 402 dots) from shown toward zoom about its middle, keeping it over the screen |
-| `CollectionPictures_Leave` | Hands the picked entry back to the list screen (the shop list shows it again), swaps the draw callbacks back and frees the picture's video memory |
-| `CollectionPictures_Draw` | Draw callback of the picture screen: in its steps 5, 10 and 11 draws the picture, then the frame unless the player hid it |
-| `DrawMenuLines` | The NULL-ended lines from (x, y), 0x16 apart |
-| `CollectionFrame_Draw` | The menu's frame at (x, y): its boxes, the first w by h, then its lines |
-| `CollectionPreview_Draw` | Draw callback of the preview screen (CollectionPreview_Setup registers it): the list behind it, black bars, in step 4 the entry's 3D parts, the arrows and the ... |
-| `CollectionPreview_Setup` | Sets up the collection menu's entry list and registers its draw callback |
+| `SetFloored` | Stores x in the value v points at, but never less than min |
+| `KeepCovered` | Moves a picture's place (the value v points at) so that the picture, size dots long, still reaches edge, and no empty screen shows past it |
+| `PullBack` | Takes by away from the value v points at |
+| `CollectionPicture_ZoomAboutCentre` | Zooms the picture (640 by 402 dots) from shown toward zoom about its middle, keeping it over the screen |
+| `CollectionPictures_Run` | The COLLECTION's picture screen: loads the picked entry's picture and fades it in, then lets the player zoom and scroll it, show or hide the help (triangle, ... |
+| `CollectionPictures_Leave` | Hands the picked entry back to the list screen (the shop list shows it again), puts the list's drawing jobs back on the jobs run each frame and frees the ... |
+| `CollectionPictures_Draw` | The picture screen's drawing job (run each frame while drawing): in its steps 5, 10 and 11 it draws the picture, then the frame unless it is hidden (unk3D 1, ... |
+| `DrawMenuLines` | Draws a list of lines (it ends with an empty place, NULL) from (x, y), 22 pixels (0x16) apart |
+| `CollectionFrame_Draw` | Draws the menu's frame at (x, y): its boxes, the background box w by h, then its help lines |
+| `CollectionPreview_Draw` | The preview screen's drawing job (CollectionPreview_Setup adds it to the jobs run each frame): the list behind it, black bars, in step 4 the entry's 3D parts, ... |
+| `CollectionPreview_Setup` | Sets up the preview screen's list of entries and adds its drawing job to the jobs run each frame |
 | `CollectionPreview_Leave` | CollectionPreview_Leave: closes the preview and goes back to the list it was opened from |
 | `CollectionPreview_LoadItems` | CollectionPreview_LoadItems: notes which 3D models the picked Collection entry is made of |
-| `CollectionPreview_Run` | The Collection's preview screen: shows the picked entry's items, loading them one model at a time, then lets the player turn them, show or hide the help, move ... |
-| `CollectionEntry_DrawText` | Prints the picked entry's text |
-| `Collection_PumpFileRequest` | Moves the queued file request on: opens the file, reads it in the background and copies it when done |
-| `CollectionPicture_PrepareSlot` | Takes slot's loaded picture: its size and pixels, halving the CLUT's alphas to the GS's range |
-| `CollectionPicture_DrawPackets` | Draws the picture's GS packet (two buffers in turn) when there is one |
-| `Collection_RequestFile` | Starts a request for a slot, unless one is already running |
-| `Collection_FileStatus` | Returns the state of a slot's request: 0 loading, 1 loaded and -1 for none or unknown |
+| `CollectionPreview_Run` | The COLLECTION's preview screen: shows the picked entry's items, loading them one model at a time, then lets the player turn them (R2 0x40 one way, L2 0x80 the ... |
+| `CollectionEntry_DrawText` | Prints the picked entry's text: it decodes the hidden (inverted) text first, and draws nothing for an empty one |
+| `Collection_PumpFileRequest` | Moves the waiting file request on: opens the file, reads it while the game goes on, and copies it when done; state 3 cancels it and closes the file |
+| `CollectionPicture_PrepareSlot` | Takes the loaded picture of request place slot: its size and dots, and halves its colour list's see-through values (the graphics chip counts full as 128, the ... |
+| `CollectionPicture_DrawPackets` | Sends the picture's drawing orders to the graphics chip (one of its two lists, in turn) when there are any |
+| `Collection_RequestFile` | Starts a file request for request place slot (one of the places a loaded file is kept), unless one is already running |
+| `Collection_FileStatus` | Returns the state of a request place's file (slot: one of the places a loaded file is kept): 0 loading, 1 loaded and -1 for none or unknown |
 | `Collection_CancelPressed` | Tells whether the cancel button (the one that leaves a Collection screen) was pressed |
-| `Collection_Close` | Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams, resets its pointer and sets the game back to 30 frames a second ... |
-| `Identity` | Hands back v unchanged |
-| `CollectionPicture_AddClutPacket` | The GS packet that sends the picture's 256-colour CLUT. Runs once a picture has loaded |
-| `CollectionPicture_AddPixelsPacket` | The GS packet that sends the picture's pixels (8 bits each) |
-| `CollectionPicture_AddDrawPacket` | Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the screen width, placed from the picture's own x ... |
+| `Collection_Close` | Closes the COLLECTION menu: saves the shop's points, frees its memory, the models and the pictures (from place 0x2600, 9,728, on), stops the music streams, ... |
+| `Identity` | Hands back v unchanged; it changes nothing in the game |
+| `CollectionPicture_AddClutPacket` | Writes the order for the graphics chip that sends the picture's colour list (its CLUT: 256 colours, one byte of each dot picks one) |
+| `CollectionPicture_AddPixelsPacket` | Writes the order for the graphics chip that sends the picture's dots (one byte each, a number into its colour list) |
+| `CollectionPicture_AddDrawPacket` | Writes the picture's drawing order at p: the picture settings and one flat picture (a sprite) of it, scaled to the screen width, placed from the picture's own ... |
 | `CollectionPicture_BuildPackets` | Builds the two lists of orders for the graphics chip (draw packets) that show the loaded picture: its colour table, its pixels and the drawing of it, one list ... |
-| `CollectionPicture_SetTint` | Sets the tint colour of the picture in both of its draw packets |
+| `CollectionPicture_SetTint` | Sets the tint colour of the picture in both of its drawing-order lists |
 
 ### [collection_subtitles_f2.c](collection_subtitles_f2.c)
 
@@ -165,13 +172,13 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Scenario_LoadPicture` | Loads the chosen scenario's subtitle text file (D_0056C040's folder, "dm" and the scenario's number, ".bin") into out; out's first word is 0 when it fails |
+| `Scenario_LoadPicture` | Loads the chosen scenario's subtitle text file (the folder D_0056C040 names, then "dm", the scenario's number and ".bin") into out; with no file it marks out ... |
 | `MovieSubtitles_Start` | MovieSubtitles_Start: gets a movie's subtitles ready before the movie plays |
 | `SubtitlePack_Append` | Appends the source list's subtitle records (24 bytes each) to the joined list and moves each record's time (at byte 2) on by the joined list's base (the sum of ... |
-| `SubtitlePack_ReadHeader` | Reads a subtitle file's header into t: its base (at byte 0x20), then past the blocks of chunk lists to the record count and the records |
-| `MovieSubtitles_RunFrame` | Once a frame while a Collection movie plays: when the movie's frame count reaches the next record's time, it shows that record's lines at the bottom of the ... |
-| `MovieSubtitles_Tick` | Once a frame while a Collection movie plays: counts the movie's frames (two a frame at the half rate, so it counts 60 a second either way), runs the subtitles, ... |
-| `CardMessageBox_Draw` | Draws the card message box: its 15 picture pieces (texture 0xC), then three lines of text at x 100, y 330 (size 20): lines 7 to 9 of the quit question's texts ... |
+| `SubtitlePack_ReadHeader` | Reads a subtitle file's header into t: where its lists start (the place kept at byte 32, 0x20), then it steps past the file's groups of lists to the number of ... |
+| `MovieSubtitles_RunFrame` | Once a frame while a COLLECTION movie plays: when the movie's frame count reaches the next record's time, it shows that record's lines for the record's length, ... |
+| `MovieSubtitles_Tick` | Once a frame while a COLLECTION movie plays: counts the movie's frames (two a frame at the half rate, so it counts 60 a second either way), runs the subtitles, ... |
+| `CardMessageBox_Draw` | Draws the card message box, a box on the title menu that shows lines of the quit question's texts: its 15 picture pieces (from loaded picture 12, 0xC), then ... |
 
 ### [collection_unlocks_f2.c](collection_unlocks_f2.c)
 

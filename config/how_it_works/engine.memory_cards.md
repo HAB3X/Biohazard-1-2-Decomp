@@ -1,0 +1,6 @@
+- Saving to and loading from the PS2 memory card: the game records, the options and a suspended game (a game in progress, saved to carry on later).
+- The work runs as jobs, one step a frame, so the screen keeps moving while the card is busy: check the card, find the save's folder, read, create, write or delete its files.
+- A save holds the game records (16,948 bytes), the options (16 bytes), a suspended game (28,672 bytes) and, in File 1, the online update patch (32 KB).
+- Before writing, the game scrambles the save so it cannot be read or changed by hand: a heading with the mark 0x6756, a key and a check sum of the plain contents.
+- It also writes icon.sys, the file the PS2's own card screen reads for the save's title and icon.
+- The card library itself is in libraries/sony/libmc.

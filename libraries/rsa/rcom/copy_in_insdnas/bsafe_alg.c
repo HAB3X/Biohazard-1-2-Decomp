@@ -1,20 +1,26 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_alg.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_alg.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: RSA's RCOM 1.1.0 crypto library (its BSAFE part), algorithm records: making
+   and destroying them, giving them settings, and checking that a record is real. The DNAS check (Sony's disc and
+   network check, run before File 2 goes online) uses this library to scramble, unscramble and check its data; the
+   player sees only the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published
+   source of Sony's BB Navigator). Words such as algorithm record, descriptor and pointer are explained in
+   libraries/README.md.
+   Built into the game: B_CreateAlgorithmObject, B_ExtendedErrorDestructor and B_ExtendedErrorConstructor. The others
+   are not (each says why).
+   Games: File 2 only.
+   Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_alg.c
-/*
- * Algorithm objects of BSAFE: creating and destroying them, their information and checks.
- */
 #include "rcom/bsafe.h"
 
 /* The tag AlgorithmWrapCheck checks in an algorithm object. */
 extern void *bsafe_alg_bsafeAlgObjTag;
 
 /* Makes an empty algorithm record. Every use of the scrambler library starts here: make a record, give it a
-   descriptor and settings, start it with a key, feed it data, finish. Out: 0, or an error when memory runs out.
+   descriptor and settings, start it with a key, feed it data, finish. In: where to put the new record. Out: 0, or
+   BE_ALLOC when memory runs out. Runs during the DNAS check, each time it sets up a scrambler.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int B_CreateAlgorithmObject(BsafeAlgorithmObj **outObj)
@@ -24,12 +30,17 @@ int B_CreateAlgorithmObject(BsafeAlgorithmObj **outObj)
     if (obj == 0)
         return BE_ALLOC;
     B_AlgorithmConstructor(obj);
+    /* Stamp the record with the library's mark and its own address, which AlgorithmWrapCheck tests later to know the
+       record is real. */
     obj->tag = &bsafe_alg_bsafeAlgObjTag;
     obj->selfCheck = obj;
     return 0;
 }
 
-/* Gives the extra details an algorithm record kept about its last error.
+/* Gives the extra details an algorithm record kept about its last error: a block of bytes (where and how long; for
+   example the name of a packed item that could not be read) and an error number.
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 void B_GetExtendedErrorInfo(BsafeAlgorithmObj *obj, int *errorData, void **errorCode)
@@ -40,7 +51,9 @@ void B_GetExtendedErrorInfo(BsafeAlgorithmObj *obj, int *errorData, void **error
     *errorCode = (void *)obj->extError.errorCode;
 }
 
-/* Frees the extra error details.
+/* Frees the extra error details of an algorithm record (their block of bytes). Runs during the DNAS check, when a
+   record is destroyed.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 void B_ExtendedErrorDestructor(BsafeExtendedError *ee)
@@ -50,7 +63,9 @@ void B_ExtendedErrorDestructor(BsafeExtendedError *ee)
     }
 }
 
-/* Sets the extra error details to "no error".
+/* Sets an algorithm record's extra error details to "no error": no bytes, number 0. Runs during the DNAS check, when
+   a record is made.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 void B_ExtendedErrorConstructor(BsafeExtendedError *ee)
@@ -59,7 +74,10 @@ void B_ExtendedErrorConstructor(BsafeExtendedError *ee)
     ee->errorCode = 0;
 }
 
-/* Frees an algorithm record and sets the caller's pointer to nothing. A record that is not valid is left alone.
+/* Frees an algorithm record and sets the caller's pointer (the value that held the record's place) to nothing. A
+   record that fails AlgorithmWrapCheck is not freed; only the pointer is cleared.
+   Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
@@ -70,14 +88,18 @@ void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
         *pObj = 0;
         return;
     }
+    /* Clear the record's address of itself, so a stale pointer to it fails the check. */
     obj->selfCheck = 0;
     B_AlgorithmDestructor(obj);
     T_free(obj);
     *pObj = 0;
 }
 
-/* Gives an algorithm record its algorithm and settings, named by a descriptor function. Out: 0, or an error for an
-   invalid record or descriptor.
+/* Gives an algorithm record its algorithm and settings. In: the record, a descriptor function (a small function that
+   hands back a descriptor), and the settings. Out: 0, the record check's error, BE_KEY_OPERATION_UNKNOWN when the
+   descriptor function fails (it answers 0 on success), or B_AlgorithmSetInfo's answer.
+   Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *info)
@@ -91,7 +113,10 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
     return B_AlgorithmSetInfo(obj, typeId, info);
 }
 
-/* Gives back an algorithm record's settings in the form a descriptor names. Out: 0, or an error.
+/* Gives back an algorithm record's settings of the kind a descriptor function names. Out: 0, the record check's
+   error, BE_KEY_OPERATION_UNKNOWN when the descriptor function fails, or B_AlgorithmGetInfo's answer.
+   Not built into the game: INSDNAS uses its own copy in rcom_extra_plain_f2.c.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser infoType)
@@ -105,7 +130,10 @@ int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser info
     return B_AlgorithmGetInfo(obj, info, typeId);
 }
 
-/* Checks that a pointer really is an algorithm record, by its mark and its pointer to itself. Out: 0, or an error.
+/* Checks that a pointer really leads to an algorithm record: the record's mark must be the library's, and its
+   address of itself must be its own address (B_CreateAlgorithmObject stamps both). Out: 0, or BE_ALGORITHM_OBJ.
+   Not built into the game: INSDNAS uses its own copy in rcom_extra_r8c_f2.c (this one's bytes differ).
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int AlgorithmWrapCheck(BsafeAlgorithmObj *obj)
@@ -115,8 +143,10 @@ int AlgorithmWrapCheck(BsafeAlgorithmObj *obj)
     return BE_ALGORITHM_OBJ;
 }
 
-/* Checks an optional random-number maker: none at all is allowed; one that is given must be a valid algorithm
-   record. Out: 0, or an error.
+/* Checks an optional random-number maker: none at all is allowed; one that is given must be a real algorithm record.
+   Out: 0, or BE_RANDOM_OBJ.
+   Not built into the game: INSDNAS uses its own copy in rcom_extra_r8c_f2.c (this one's bytes differ).
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int RandomAlgorithmCheck(BsafeAlgorithmObj *randomAlg)

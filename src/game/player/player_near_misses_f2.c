@@ -132,7 +132,8 @@ extern void (*D_00750190[])(ActorF2 *);
 
 /* A monster's moving action (entry 7 of the action list D_00750110; the monster is Thanatos, by the name of the attack
    it starts, Thanatos_PickAttackSecondCopy), once a frame. When a player is near enough to go after
-   (Enemy_PickTarget, within 250 game units), it attacks when func_00704D90 (not turned into C yet; given half a turn,
+   (Enemy_PickTarget, within 250 game units), it attacks when Enemy_NoticeBrainTargetB (not turned into C yet; given
+   half a turn,
    0x8000, and 150 game units) answers yes;
    else it picks one of its other moves (func_007086A0). With no target it runs its current step from its step list
    (D_00750190, which also holds its door steps in player_9_f2.c) and counts its 30-frame timer (Npc_TickLoopTimer, 1
@@ -146,7 +147,7 @@ extern void (*D_00750190[])(ActorF2 *);
 void Enemy_StepAction(ActorF2 *a) {
     a->unkC4A = 0;
     if ((a->act[1] != 3 || a->act[1] != 6) && Enemy_PickTarget(a, 0xFA) != 0) {
-        if (func_00704D90(a, 0x8000, 150.0f) != 0) {
+        if (Enemy_NoticeBrainTargetB(a, 0x8000, 150.0f) != 0) {
             Thanatos_PickAttackSecondCopy(a);
             return;
         }

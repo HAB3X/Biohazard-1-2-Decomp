@@ -32,7 +32,9 @@
 
 
 
-/* Action 1: idle. Runs the current step (0 idle, 1 turn to face the target, 2 wait safe from hits).
+/* Action 1: idle. Runs the current step (0 idle, 1 turn to face the target, 2 wait safe from hits) from its table of
+   idle steps (jtbl_006D64A8). Its update (RegisLicker_Update) runs it every frame it is in action 1.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -42,10 +44,12 @@ void RegisLicker_RunIdleAction(Thing *t) {
 
 /* Idle, step 0: the Regis Licker rests.
 
-   What the player sees: it plays its resting animation. When its wait is over and a character is within 400 units, it
+   What the player sees: it plays its resting animation. When its wait is over, someone holds at least 250 interest (a
+   score that builds while it senses them; 4000 is strong) and that character is within 400 game units all round, it
    starts to turn toward them.
    When the game runs it: once a frame while it is in action 1, step 0.
    In: t, the licker. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -61,6 +65,8 @@ void RegisLicker_IdleStep(Thing *t) {
         if (t->timer1 > 0) {
             t->timer1--;
         } else if (Enemy_PickTarget(t, 0xFA)) {
+            /* Noticed within a view 0x10000 wide (a full turn: all round) and 400 game units; 0xE (14) is passed on
+               (what it is not known yet). */
             if (Npc_MayInteractWith(t, t->target, 0x10000, 0xE, 400.0f)) {
                 RegisLicker_SetAction(t, 1, 1);
             }
@@ -69,8 +75,9 @@ void RegisLicker_IdleStep(Thing *t) {
     }
 }
 
-/* Idle, step 2: the Regis Licker waits out its start delay. Nothing can hit it; when the wait is over it goes to step
-   0.
+/* Idle, step 2: the Regis Licker waits out its start delay. Nothing can hit it; you see it rest in its idle animation.
+   When the wait (timer1) is over it goes to step 0. It runs every frame of the wait.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -91,7 +98,9 @@ void RegisLicker_WaitInvulnerableStep(Thing *t) {
     }
 }
 
-/* Action 2: attacking. Runs the current step.
+/* Action 2: attacking. Runs the current step from its table of attack steps (jtbl_006D64C0). Its update
+   (RegisLicker_Update) runs it every frame it is in action 2.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -105,9 +114,11 @@ void RegisLicker_RunAttackAction(Thing *t) {
    When the game runs it: once a frame while it is in action 2, step 0.
    In: t, the licker. Out: nothing; when the animation ends it goes back to idling.
 
-   The pieces, by the number in act[2]: 0 aims (RegisLicker_AimTongueSlash) and makes the tongue able to hurt (hit
-   record 0x3E); 1 plays a single animation; 2 plays the mix of two animations. In 1 and 2 the tongue's bone is
-   stretched along its length by the amount worked out when aiming.
+   The pieces, by the number in act[2]: 0 aims (RegisLicker_AimTongueSlash), makes the tongue able to hurt and plays
+   its cry (sound 0x3E of its bank); 1 plays a single animation; 2 plays the mix of two animations. In 1 and 2 the
+   tongue's bone (the second of its model's bone list at 0x890) is stretched along its length by the amount worked
+   out when aiming.
+   Name: worked out from what it does.
 
    How the games differ: the stretch is kept at 0xC40 in File 1 and 0xC5C in File 2.
 
@@ -118,8 +129,8 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         RegisLicker_AimTongueSlash(t);
-        t->parts[33] &= 0xFE;
-        Sound_StartFromBank(t, 0x3E, 1);
+        t->parts[33] &= 0xFE; /* the byte at 0x115 (contactFlags): mark 1 off, so its attack may touch someone */
+        Sound_StartFromBank(t, 0x3E, 1); /* its cry: sound 0x3E of its bank */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
@@ -142,7 +153,10 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
     }
 }
 
-/* Action 3: hurt. Notes in the room's record of this enemy that it was hurt (bit 0x10), then runs the current step.
+/* Action 3: hurt. Its update runs it every frame after a hit; you see it flinch. It notes in the room's record of this
+   enemy that it was hurt (mark 0x10 of the record's dead byte), then runs the current step from its table of hurt
+   steps (jtbl_006D64D0).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -151,8 +165,9 @@ void RegisLicker_RunHurtAction(Thing *t) {
     jtbl_006D64D0[t->act[1]](t);
 }
 
-/* Hurt, step 0: the Regis Licker flinches, with one of three animations (0xB to 0xD, picked when the step started);
-   when the animation ends it goes on by its health.
+/* Hurt, step 0: the Regis Licker flinches, with one of three animations (11 to 13, 0xB to 0xD, picked when the step
+   started); when the animation ends it goes on by its health. It runs every frame of the flinch.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -170,7 +185,10 @@ void RegisLicker_Flinch(Thing *t) {
     }
 }
 
-/* Action 4: down. Nothing can hit it and partners ignore it; then the current step runs (dying, or lying dead).
+/* Action 4: down. Its update runs it every frame it is down. Nothing can hit it, players' aim and partners skip it;
+   then the current step runs (dying, or lying dead) from each game's own table of down steps (jtbl_249788 in File 2,
+   jtbl_23A850 in File 1).
+   Name: worked out from what it does.
 
    How the games differ: File 2 also gives it a shadow here, and each game has its own table of steps.
 
@@ -181,7 +199,7 @@ void RegisLicker_RunDownAction(Thing *t) {
     t->castsShadow = 1;
 #endif
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 0x301;
+    t->enemyFlags |= 0x301; /* players' aim skips it (1), partners too (0x200), and 0x100 (not known yet) */
 #ifdef VERSION_F2
     jtbl_249788[t->act[1]](t);
 #else

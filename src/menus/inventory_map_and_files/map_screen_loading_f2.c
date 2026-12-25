@@ -119,7 +119,7 @@ void load_screen_data_packs(void) {
     D_0076A70C[0] = D_0076A718[0];
     D_0076A718[0] = start_files_background();
     D_0076A710[0] = D_0076A718[0];
-    D_0076A718[0] = f2_func_006B5440();
+    D_0076A718[0] = Item_ReservePictureBuffers();
     D_0076A714[0] = D_0076A718[0];
     D_0076A718[0] = func_006B5E40(gMapDefinition);
     /* Point four readers at their pieces, where the piece is there (its length is not 0): piece 0 (also kept at the
@@ -464,13 +464,13 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
    Versions: Japanese. */
 s32 start_screen_data_load(s32 mode) {
     gGame.filesScreenLoaded = 1;
-    /* The two loaders have no names yet: f2_func_006B5440 loads the item messages, func_006B5E40 the map. */
+    /* The two loaders have no names yet: Item_ReservePictureBuffers loads the item messages, func_006B5E40 the map. */
     if (mode == 0) {
         gGame.mapLoaded = 0;
         if (gGame.itemMessagesLoaded == 1) {
             return 0;
         }
-        f2_func_006B5440();
+        Item_ReservePictureBuffers();
         return 1;
     }
     if (mode == 1) {

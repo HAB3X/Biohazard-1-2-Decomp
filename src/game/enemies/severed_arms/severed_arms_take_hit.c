@@ -18,6 +18,7 @@ void Enemy_StartReactionTimerAtStep(Thing *t, s32 step);
    What the player sees: the arms are struck; a held character is freed; the arms flinch and draw back, or die.
    When the game runs it: from SeveredArms_Update, on a frame in which the arms were hit.
    In: t, the arms; unused is not read. Out: 1 always.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -25,8 +26,9 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     DrawObjFull *attacker;
     u8 death;
 
-    /* Who hit them. If the arms had just touched someone (the answer 1: the animation has ended), that touch is off,
-       and a player or partner who hit them is told the grab is broken (answer 6). */
+    /* Who hit them. If the arms had just touched someone (grabAnswer 1: the touch code sets it when their attack has
+       just touched someone), that touch is off, and a player or partner who hit them is told the grab is broken
+       (answer 6). */
     attacker = Enemy_FindAttacker(t);
     t->partner = attacker;
     if (t->grabAnswer == 1) {
@@ -42,7 +44,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     } else {
         t->hitWhere = 0;
     }
-    gHitEffects[t->hitKind](t, 0x3B); /* the effect for this kind of hit (0x3B is this enemy type, 59) */
+    gHitEffects[t->hitKind](t, 0x3B); /* the effect for this kind of hit, on an enemy of type 59 (0x3B) */
     /* Take the damage off their health. "death" is 1 when this hit killed them. */
     if (t->damage > 0) {
         Player_ClearFrameCounterD2C(attacker); /* clear a frame count of the attacker's (unkD2C, not named yet) */

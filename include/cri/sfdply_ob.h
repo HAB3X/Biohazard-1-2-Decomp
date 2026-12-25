@@ -61,7 +61,7 @@ typedef struct SfdRecAudio {
 } SfdRecAudio;
 
 /* The seek record SFD_EntrySeek hands a handle (sfdrec.c): the header and stream analysis of the movie,
- * then the totals the application sets. */
+ * then the totals the application sets. The names learntSize to posTable are worked out from their use. */
 struct SfdRec {                   /* 3524 bytes in Outbreak */
     int state;                    /* 0 */
     int time;                     /* 4 */
@@ -73,12 +73,12 @@ struct SfdRec {                   /* 3524 bytes in Outbreak */
     SfdRecAudio audio;            /* 3324 */
     char pad3348[128];
     int derived;                  /* 3476 */
-    int default_value;            /* 3480 */
-    int default_divisor;          /* 3484 */
-    int default_scale;            /* 3488 */
-    int id3512;                   /* 3492 */
-    int id3516;                   /* 3496 */
-    int delegate;                 /* 3500 */
+    int learntSize;               /* 3480: the size in bytes, learnt by playing the movie to its end */
+    int learntTime;               /* 3484: the length, learnt the same way (-8: not known) */
+    int learntUnit;               /* 3488: its counts a second */
+    int hasVideo;                 /* 3492: 1: the movie has pictures, 0: not, -1: not known yet */
+    int hasAudio;                 /* 3496: 1: the movie has sound, 0: not, -1: not known yet */
+    int posTable;                 /* 3500: a game-supplied table of file places; 0 for none */
     int fsize;                    /* 3504: SFD_SetFileSize */
     int tottime;                  /* 3508: SFD_SetTotTime */
     int tunit;                    /* 3512 */

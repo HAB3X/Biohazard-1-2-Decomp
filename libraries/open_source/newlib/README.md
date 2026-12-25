@@ -4,6 +4,11 @@
 
 **This folder:** The C library (newlib).
 
+## How it works
+
+- newlib, the C library: the standard functions for copying and comparing text and memory, writing numbers as text, and maths.
+- Built into the main program and the disc check (NETDNAS).
+
 Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

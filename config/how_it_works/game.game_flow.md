@@ -1,0 +1,3 @@
+- **In the game:** a scenario from start to end: starting it, changing rooms, doors, event flags, the record of what you did, the results screen.
+- **How:** the game runs in phases; `room_change/game_task.c` runs the phase in `gGame.state` once a frame. Phase 3 takes players through a door to the next room, 5 and 7 start an online game, 13 is the end of a scenario.
+- **Here:** what happens when someone steps up to a door (`door_zones.c`), and the record of the play: a scenario's scoring events (things you can do once for points) and a log of what happened and when (`records.c`).

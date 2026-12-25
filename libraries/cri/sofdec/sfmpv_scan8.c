@@ -4,12 +4,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#ifndef VERSION_F2
-#define SFBUF_GetTermFlg func_00167A40
-#endif
-#define sfmpv_SetFrmPicUsr Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate
-#define sfmpv_SetFrmTime Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate
-#define SFMPVF_AllocFrm Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
@@ -22,7 +16,9 @@ void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src);
 void SFLIB_LockCs(void *guard);
 void SFLIB_UnlockCs(void *guard);
 
-/* Says whether the picture stage's output is marked as finished.
+/* Says whether the picture stage's output is marked as finished (1) or not (0).
+   Runs over and over while a movie plays (sfmpv_ExecServerSub).
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetTermDst
@@ -30,7 +26,9 @@ int sfmpv_GetTermDst(SfdPly *player) {
     return SFBUF_GetTermFlg(player, player->trn[2].bufOut[0]);
 }
 
-/* Says whether the picture stage's input is marked as having had its last data.
+/* Says whether the picture stage's input is marked as having had its last data (1) or not (0).
+   Runs while a movie gets ready and plays (sfmpv_IsTerm, sfmpv_IsVbvEnough, sfmpv_DecodeOneUnit).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_GetTermSrc
@@ -38,8 +36,11 @@ int sfmpv_GetTermSrc(SfdPly *player) {
     return SFBUF_GetTermFlg(player, player->trn[2].bufIn);
 }
 
-/* Turns the picture decoder's answer into the stage's: 0 is fine; two "need more data" answers are fine as long as
-   something was read; anything else is reported as the error code given.
+/* Turns the picture decoder's answer into the stage's: 0 is fine; the two "need more data" answers (0xFFFFFFFE and
+   0xFFFFFFFD, that is -2 and -3) are fine as long as something was read, else reported as they are; anything else is
+   reported as the error code given. Out: 0, or the error.
+   Runs as each picture is decoded or skipped while a movie plays (sfmpv_DecodeFrm and others).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ChkMpvErr
@@ -62,8 +63,10 @@ int sfmpv_ChkMpvErr(SfdPly *player, unsigned int status, int n, int code) {
     }
 }
 
-/* Finds a picture's time from the time stamp that was listed for the place its header lies at; -1 when there is
-   none.
+/* Finds a picture's time from the time stamp that was listed for the place its header lies at (the first picture mark,
+   kind 4, in the data); -1 when there is none.
+   Runs as each picture's details are read while a movie plays (sfmpv_DecodePicAtr).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void sfmpv_ReadPtsQue(SfdPly *player, M2vPicAtr *pic, SfdSjChunk *chunk, int *time, int newGop) {
@@ -87,7 +90,9 @@ void sfmpv_ReadPtsQue(SfdPly *player, M2vPicAtr *pic, SfdSjChunk *chunk, int *ti
     *time = sfmpv_ComplementPts(&player->tim, &mpv->ptscomp, pic, &entry, newGop);
 }
 
-/* Clears the record of the last time stamp, from which the times of pictures without one are worked out.
+/* Clears the record of the last time stamp, from which the times of pictures without one are worked out (-1: none).
+   Runs when the game sets up a movie player (sfmpv_InitInf).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_InitComplementPts
@@ -101,9 +106,12 @@ void sfmpv_InitComplementPts(SfdPtsComp *comp) {
     ent->size = -1;
 }
 
-/* Works out a picture's time. A file does not give every picture a time stamp, so pictures that share one stamp are
-   spaced out from it by their order numbers. Times are counted from the first stamp in the file. Out: the time,
-   never negative.
+/* Works out a picture's time (22,500 units a second). A file does not give every picture a time stamp, so pictures that
+   share one stamp are spaced out from it by their order numbers. Times are counted from the first stamp in the file. A
+   new stamp is told from the last one by its first 4 bytes, its time. An in-between picture (type 3) that brings a new
+   stamp starts the count of pictures after it at 1. Out: the time, never negative.
+   No C code calls it; one function still in assembly in the game calls it.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ComplementPts
@@ -152,8 +160,12 @@ int sfmpv_ComplementPts(SfdTim *timer, SfdPtsComp *comp, M2vPicAtr *pic, SfdItem
     return time;
 }
 
-/* Sorts out which extra data goes with a decoded picture: a stand-alone or forward-guessed picture's is kept aside;
-   an in-between picture gets the data stored with it in the file; other pictures get the data kept aside.
+/* Sorts out which extra data goes with a decoded picture. A stand-alone or forward-guessed picture (types 1 and 2)
+   first has its own data kept aside, in place 1 of the extra-data places. Then, when the next picture in the input is
+   an in-between picture (type 3), this picture takes the data stored with that one; otherwise it takes the data kept
+   aside.
+   Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
+   Name: worked out from what it does, by Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetFrmPicUsr
@@ -174,9 +186,12 @@ void sfmpv_SetFrmPicUsr(SfdPly *player, SfdSlot *slot, void *source) {
     }
 }
 
-/* Stamps a decoded picture with its showing time: its time in its own file, the time in the whole end-to-end run,
-   and the time on the movie's clock. When the console's own movie chip counts the pictures, the time is worked out
-   from that count. The latest decoded time is kept for the "data running short" check.
+/* Stamps a decoded picture with its showing time: its time in its own file, the time in the whole end-to-end run, and
+   the time on the movie's clock. When Sony's picture decoder (the PS2's own picture chip) counts the pictures, the time
+   is worked out from that count: pictures times 1,000 divided by the rate in thousandths of pictures a second gives
+   seconds, in the clock's units. The latest decoded time is kept for the "data running short" check.
+   Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm).
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_SetFrmTime
@@ -201,8 +216,11 @@ void sfmpv_SetFrmTime(SfdPly *player, SfdSlot *slot) {
     }
 }
 
-/* Takes the first picture memory that is free and not held by the game, and marks it as being decoded into. Out: its
-   record, or 0 when there is none.
+/* Takes the first picture memory that is free (state 0) and not held by the game, and marks it as being decoded into
+   (state 1). It holds the library's lock (see libraries/README.md) so the game's side cannot take the same memory
+   meanwhile. Out: its record, or 0 when there is none.
+   Runs as each picture is decoded while a movie plays (sfmpv_DecodeOneUnit).
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPVF_AllocFrm

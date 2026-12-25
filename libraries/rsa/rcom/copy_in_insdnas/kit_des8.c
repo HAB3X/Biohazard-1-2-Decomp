@@ -1,8 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_des8.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_des8.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: RSA's RCOM 1.1.0 crypto library, the key descriptor for an 8-byte DES key
+   with its check bits (DES uses 7 bits of each key byte; the lowest bit of each byte is a check bit, set so the byte
+   has an odd number of one bits; kit_misc.c sets and checks them). The DNAS check (Sony's disc and network check,
+   run before File 2 goes online) uses the library to scramble, unscramble and check its data; the player sees only
+   the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB
+   Navigator). Words such as descriptor and key record are explained in libraries/README.md.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_des8.c
 /* This overlay's C already defines these under their address names. */
@@ -10,17 +15,16 @@
 #define B_KeyGetInfo func_006BCA88
 #define B_MemoryPoolAllocAndCopy func_006BCD80
 
-/*
- * KIT_DES8: the key info type of an 8-byte DES key, checked for parity.
- */
 
 #include "rcom/bsafe_kitype.h"
 #include "rcom/bsafe.h"
 
 extern B_KeyInfoType KIT_DES8;
 
-/* Hands back the descriptor for a key given as an 8-byte DES key. (A key is put into a key record, or read back from
-   it, by naming one of these forms.) Out: 1.
+/* Hands back the key descriptor for a key given as an 8-byte DES key. A key is put into a key record, or read back
+   from it, by naming one of these forms. Out: 1 (key descriptor functions answer 1 when they hand one back).
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KI_DES8(void **info)
@@ -29,7 +33,10 @@ int KI_DES8(void **info)
     return 1;
 }
 
-/* Stores an 8-byte DES key in a key record and sets the check bit of each byte. Out: 0, or an error.
+/* Stores an 8-byte DES key in a key record, after setting the check bit of each byte. The copy is stored twice over:
+   as plain bytes, and as the DES-key form itself. Out: 0, or BE_ALLOC when memory runs out. Runs during the DNAS
+   check, when a DES scrambler gets its key.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_DES8AddInfo(void *ctx, void *header)
@@ -47,7 +54,10 @@ int KIT_DES8AddInfo(void *ctx, void *header)
     return B_InfoCacheAddInfo(ctx, &KIT_DES8, entry);
 }
 
-/* Gives a key record's 8-byte key as a DES key, after checking each byte's check bit. Out: 0, or an error.
+/* Gives a key record's key as a DES key: its 8-byte form, after checking every byte's check bit. Out: 0, or
+   BE_WRONG_KEY_INFO when a check bit is wrong. Runs during the DNAS check, when a DES scrambler starts with a key
+   given in another form.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_DES8MakeInfo(void **out, void *key)
