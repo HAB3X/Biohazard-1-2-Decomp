@@ -44,7 +44,7 @@
 #include "motionm.h"
 #include "game_enemies_alpha_hunter_decls.h"
 #include "game_enemies_alpha_hunter_file_types.h"
-
+#include "alpha_hunter_hop_forward_decls.h"
 
 /* Where an enemy comes back after it died. */
 typedef struct {
@@ -54,7 +54,6 @@ typedef struct {
     s32 pos[3];
 } RelocRecord;
 
-extern f32 D_00239E3C;          /* the pull of gravity on a hop */
 extern AlphaSpeedRow gEnemySpeeds[];
 
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -66,13 +65,9 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 s16 Enemy_RollWaitFrames(u8 row);
-void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 s32 Enemy_PickTarget(Thing *t, s32 range);
 s32 Enemy_TurnBy(Actor *t, s16 diff, s16 step);
 u8 Actor_TurnTowardPoint(Thing *t, f32 *to, s16 step);
-
-f32 Angle_Sin16(s32 angle);
-f32 Angle_Cos16(s32 angle);
 
 /* Answers whether one on/off switch (number bit, 0-31) of a 32-switch word is on. AlphaHunter_WaitForEventFlag uses
    it to test a story flag every frame it waits.
@@ -206,71 +201,6 @@ void AlphaHunter_ChaseTarget(Thing *t) {
         t->timer1 = frames;
         if ((s16)frames <= 0) {
             AlphaHunter_ChangeAction(t, 1, 4); /* to AlphaHunter_ApproachTarget */
-        }
-        break;
-    }
-}
-
-/* Action 1, step 6. A hop: plays the take-off (motion 4), leaves the ground on its frame 18 moving 20 game units a
-   frame along its heading and 32 up, falls (3.2 game units a frame are taken off the rising speed each frame, the
-   word D_00239E3C) until it lands, plays the landing (motion 5) and chooses what to do next. Nothing can hit it from
-   take-off until it lands.
-   Runs every frame it is in action 1 (AlphaHunter_RunMoveAction), step 6.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void AlphaHunter_HopForward(Thing *t) {
-    f32 floorY;
-    u8 kind;
-
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++; /* on to the next piece */
-        AlphaHunter_ChangeMotion(t, 4);
-        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        break;
-    case 1:
-        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if (!(t->layers[0].frame < 18.0f)) {
-            t->act[2]++; /* on to the next piece */
-            t->unkCC = 20.0f * Angle_Sin16(t->rot[1]);
-            t->unkD0 = 32.0f;
-            t->unkD4 = 20.0f * Angle_Cos16(t->rot[1]);
-            t->noFloor = 1; /* it is not put on the floor */
-        }
-        break;
-    case 2:
-        /* In the air: its body turn (a quaternion, four numbers for a turn) comes from the hunters' shared pose,
-           with nothing left over to blend. */
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
-        if (t->unkD0 <= 0.0f) {
-            t->act[2]++; /* on to the next piece */
-        }
-        break;
-    case 3:
-        t->postureQuat = *gHunterPoseSources[0]->pose;
-        t->quat = t->postureQuat;
-        t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        Vec3_Add(t->pos, t->pos, &t->unkCC);
-        t->unkD0 += D_00239E3C;
-        floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
-        if (!(floorY < t->pos[1])) {
-            t->act[2]++; /* on to the next piece */
-            t->pos[1] = floorY;
-            t->noFloor = 0;
-            AlphaHunter_ChangeMotion(t, 5);
-        }
-        break;
-    case 4:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            AlphaHunter_ChooseNextAction(t);
         }
         break;
     }

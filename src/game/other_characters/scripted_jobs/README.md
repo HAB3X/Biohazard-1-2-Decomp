@@ -74,6 +74,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_006F8C00` | File 2: one phase of the scripted character's job, every frame: once its turn or motion has finished (byte 0xFE8 back to 0), it stands (way 0), starts an ... |
 | `func_006F8C80` | File 2: one phase of the scripted character's job, every frame: counts its wait (timer0, frames at 30 a second) down; then sets event flag 0x5D, plays scripted ... |
 | `func_006F8D40` | File 2: one phase of the scripted character's job, every frame: walls do not stop it (move flag 1) |
+| `Npc_WalkFixedRoute` | Until the global flag 0x10 is set, walks the actor along six fixed points, to the nearest one when its way is blocked, and on to action 0xD at the end; with ... |
 | `func_006F91F0` | File 2: one phase of the scripted character's job, every frame |
 | `func_006F92F0` | File 2: one phase of the scripted character's job, every frame: the same wait for player flag 0x84 as func_006F91F0 (it sets the flag past 6300 game units ... |
 | `func_006F93C0` | File 2: one phase of the scripted character's job, every frame: when the character is more than 40 game units from the place it was going to (its goal, kept ... |
@@ -97,7 +98,7 @@ Drafts that do not match the game yet: `func_006F89F0`.
 | Function | What it does |
 |---|---|
 | `func_006F80B0` | File 2: runs every frame for a scripted computer-run character, as File 1's ScriptedNpc_Update does (File 2's code that hands it out by NPC model is still in ... |
-| `func_006F8380` | File 2: state 2 of func_006F80B0, every frame: while the character lives it runs its job's step (func_006F8410, still in assembly: the table of the phases in ... |
+| `func_006F8380` | File 2: state 2 of func_006F80B0, every frame: while the character lives it runs its job's step (Npc_RunRoomStep, still in assembly: the table of the phases in ... |
 | `func_006F8DE0` | File 2: lets the character pass through walls for this frame (move flag 1) |
 | `Npc_LetGoOfPlayerF2` | File 2: stops the character following its player (the player number at byte 0x103E, from 1) once the two are in different rooms: its way goes back to 0 (it ... |
 | `refresh_script_target_cooldown_8` | File 2: answers 1 while the character has a player to follow, else 0 |

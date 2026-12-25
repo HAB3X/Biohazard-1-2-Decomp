@@ -32,7 +32,7 @@ void Map_CopySavedFile(Restore *r) {
     memcpy(gPositionRecords, &base[h[3]], 0x200);
 }
 
-/* Puts the speaker's name for a message into the window's speaker line (its one caller, func_006ABD70, is not in C
+/* Puts the speaker's name for a message into the window's speaker line (its one caller, LoadingText_Show, is not in C
    yet). The name comes from message id (stored scrambled; decode_ff_xor_message_string turns it back into text). When
    this console's player set the event that shows the message, and the text's first line starts with '@', the second
    line is used instead (so the player who set the event sees a different speaker). Otherwise the whole text is used,

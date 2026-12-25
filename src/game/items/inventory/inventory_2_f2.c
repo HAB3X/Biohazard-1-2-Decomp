@@ -12,6 +12,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "npc.h"
 #include "actor_f2.h"
 #include "effect.h"
 #include "job.h"
@@ -27,7 +28,7 @@
 #include "game_items_room_items_decls.h"
 #include "enums/item_id.h"
 
-DrawObjFull *Npc_FindByModel(s32 n);
+Npc *Npc_FindByModel(s32 n);
 
 s8 RoomItem_CountInRoom(u8 room, u16 id);
 s32 ItemSlot_ChangeItem(u8 slot, s32 id);
@@ -138,7 +139,7 @@ void RoomItem_PlaceOnOwner(u8 slot) {
         if (rec->owner < 5) {
             owner = &gPlayers[rec->owner - 1];
         } else {
-            owner = Npc_FindByModel(rec->owner - 5);
+            owner = (DrawObjFull *)Npc_FindByModel(rec->owner - 5);
         }
         if (owner != NULL) {
             *(Vec3 *)rec->pos = *(Vec3 *)owner->pos;
@@ -204,7 +205,7 @@ s8 get_resource_template_signed_byte(u8 i) {
 /* Sets off a placed time bomb (item 0xA1) now: tells the other players' machines (operation 6, "the time bomb goes
    off") and makes it go off (TimeBomb_GoOff); the player sees the bang and the flash.
 
-   When it runs: from File 2's routine for placed items (func_00566E60, not turned into C yet), before the bomb's time
+   When it runs: from File 2's routine for placed items (Items_RunTimers), before the bomb's time
    is up.
    In: slot, the item slot. Out: nothing. Any other item is left alone.
    Name: worked out from what it does (sets a placed time bomb off at once).

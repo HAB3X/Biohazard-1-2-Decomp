@@ -134,7 +134,7 @@ void Enemy_StepGoBackToSpot(ActorF2 *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        func_0070E6D0(o, 1, 2);
+        Enemy44_PickMotion(o, 1, 2);
         o->timer1 = 900 / gFrameStep;
         Enemy_ForgetTargets(o);
         break;
@@ -147,7 +147,7 @@ void Enemy_StepGoBackToSpot(ActorF2 *o) {
         } else if (o->motion == 2 || o->motion == 3) {
             o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, &D_00750850[0].x) - o->rot[1], o->unkBF6);
         }
-        func_0070E890((Thing *)o, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
     }
 }
@@ -261,7 +261,7 @@ void Enemy_SpawnStepDustAtFrame(s32 frame, ActorF2 *o, f32 scale, f32 speed) {
     if (Motion_PassesFrame((DrawObjFull *)o, 0, frame, speed)) {
         Vec3 ofs = D_00720B50;
         Tint tint = D_00720B60;
-        ofs.z *= o->unkBC;
+        ofs.z *= o->scaleZ;
         flvecRotY(&ofs.x, kGpTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
         Effect_StartScaledAndTinted(0x92, (Mat44 *)o->mtx, &ofs.x, 0, 1.4f * scale, tint.v);
     }

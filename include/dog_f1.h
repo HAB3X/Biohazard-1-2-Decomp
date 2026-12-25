@@ -37,7 +37,7 @@ extern EnemySet gEnemySets[];
 
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
-void Dog_ChooseNextAction(Thing *t);
+void Dog_ChooseNextAction();
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
@@ -63,7 +63,7 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 void Dog_BiteHeldTarget(Thing *t);
 void Dog_StepBallisticRecoil(Thing *t);
-void Dog_LieDownAndTwitch(Thing *t);
+void Dog_LieDownAndTwitch();
 void Dog_ChooseTargetAction(Thing *t);
 s32 Dog_TakeHit(Thing *t);
 

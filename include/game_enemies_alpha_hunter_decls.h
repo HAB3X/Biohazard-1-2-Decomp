@@ -27,7 +27,7 @@ void Effect_SpawnCeilingDebris();
 void AlphaHunter_SetStepTimers(Thing *t);
 void AlphaHunter_ChangeMotionNoBlendF2();
 extern f32 kTwoPi;
-void func_005F1A50(ActorD *a, s32 x, s32 y);
+void AlphaHunter_LeanWithFloor();
 extern u8 gEnemySetsStartDelay[];
 extern void (*jtbl_249B48[2])(ActorD *a);
 extern void (*gAlphaHunterMoveSteps[])(Thing *t);  /* the steps of action 1 */
@@ -50,8 +50,8 @@ extern f32 D_00239E3C;
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 
 #ifdef VERSION_F2
-/* File 2's hit check, as AlphaHunter_TakeHit is File 1's (still assembly). */
-s32 func_005EFDC0(Thing *t);
+/* File 2's hit check, as AlphaHunter_TakeHit is File 1's. */
+s32 AlphaHunter_TakeHit(Thing *t);
 #include "actord.h"
 void AlphaHunter_ApplyAimTurns(ActorD *a);
 #endif

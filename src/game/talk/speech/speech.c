@@ -21,77 +21,15 @@
 #include "room_change_decls.h"
 #include "engine_text_decls.h"
 #include "game_talk_speech_types.h"
+#include "speech_types.h"
 #include "game_setup.h"
 #include "hurt_terminal_step.h"
 #include "shared_decls.h"
 #include "game_talk_speech_decls.h"
 #include "enums/actor_type.h"
-
-/* The character's talk entries (Talk_GetEntry: id, then kind); gTalkWork seen from here. */
-typedef struct {
-    s16 id;             /* 0x0: (negative: none) */
-    s8 kind;            /* 0x2 */
-    s8 perPlayer;       /* 0x3: 0 once only, 1 once to each player (Talk_ChooseSpeech), 2 see Talk_CheckEntry */
-    u8 unk4[4];         /* 0x4: (talk) four conditions of 8 bytes from here (TalkCond_Check) */
-    s16 unk8;           /* 0x8 */
-    s16 unkA;           /* 0xA */
-    u16 replies[4];     /* 0xC: (as a reply set) the entries that answer it */
-    u8 unk14[0x24 - 0x14];
-    s8 ops[3];          /* 0x24: how each condition joins the ones before (0 and, 1 or, -1 not at all) */
-    u8 unk27;
-    s8 res[4];          /* 0x28: the conditions' results */
-    s32 saidTo;         /* 0x2C: (perPlayer 1) the players it was said to */
-} TalkEntry;
-
-typedef struct {
-    u8 unk0[0xA8];
-    u16 unkA8;          /* 0xA8: (the speech playing on channel 0) its unk60 */
-    u16 unkAA;          /* 0xAA: (channel 1) */
-    u8 unkAC[0xB4 - 0xAC];
-    DrawObjFull *lastSpeaker; /* 0xB4: the last to talk to us */
-    DrawObjFull *unkB8; /* 0xB8 */
-    u8 unkBC[0xC4 - 0xBC];
-    s32 pickedByKind[8]; /* 0xC4: per kind */
-    s32 unkE4[0x20];    /* 0xE4 */
-    u8 unk164[4];
-    u32 said[0x10];     /* 0x168: a bit per talk entry: said this frame */
-    s32 since[0x200];   /* 0x1A8: per talk entry, frames it has been said for */
-} TalkWork;
-
-/* The speeches being said (16 of 0x98 bytes, D_00718B40), and per channel which are heard
-   (D_00718AC0: [0] the one playing). */
-typedef struct {
-    s16 active;         /* 0x00 */
-    s16 unk2;           /* 0x02 */
-    s16 unk4;           /* 0x04 */
-    s16 unk6;           /* 0x06 */
-    s16 timer;          /* 0x08 */
-    s8 fade;            /* 0x0A: steps left of the fade in/out */
-    s8 wait;            /* 0x0B: frames to the next letter */
-    u8 alpha;           /* 0x0C */
-    s8 unkD;            /* 0x0D: our own player's */
-    s16 shown;          /* 0x0E: bytes of the line shown */
-    s16 len;            /* 0x10: bytes of the line */
-    u8 unk12[2];
-    u8 *text;           /* 0x14 */
-    u8 buf[0x40];       /* 0x18: what's drawn (name, then the line) */
-    s16 unk58;          /* 0x58 */
-    s16 x;              /* 0x5A */
-    DrawObjFull *who;   /* 0x5C */
-    u16 talkEntry;      /* 0x60: the talk entry */
-    s16 chars;          /* 0x62: letters of the line */
-    u8 unk64;
-    s8 unk65;           /* 0x65: letters garbled */
-    s8 at;              /* 0x66: the letter being shown */
-    u8 shownWhole;      /* 0x67: shown whole, not garbled */
-    s8 line;            /* 0x68 */
-    s8 lines;           /* 0x69 */
-    char name[8];       /* 0x6A */
-    s8 garbled[0x20];   /* 0x72 */
-    u8 colour;          /* 0x92: the speaker's colour */
-    u8 unk93[0x98 - 0x93];
-} Speech;
-
+#ifdef VERSION_F2
+#include "speech_f2_names.h"
+#endif
 
 extern Npc *gNpcList;
 extern TalkWork gTalkWork;
@@ -115,9 +53,8 @@ static TalkEntry *Talk_GetEntry(s32 who, s32 i, s32 alt);
 s32 Talk_GetReplyLimit(DrawObjFull *p);
 s32 Talk_ChooseSpeech(DrawObjFull *p);
 s32 Talk_StartSpeech(DrawObjFull *p);
-void Speech_Queue(Speech *s, s32 ch);
-void Speech_Update(Speech *s, s32 ch);
 
+/* NOT USED BY FILE 2: its own is in game/talk/speech/talk_start_and_choose_f2.c. */
 /* Answers 1 when our player p asks for an ad-lib (a spoken line, "talk" command) this frame, and notes which. It
    reads the menu pad (gMenuPad): the button with the value 0x2000 gives the fifth one; a push of the left stick (the
    four values from 0x100000 to 0x800000) one of four by its direction (the stick angle in quarter turns, 0x10000 a
@@ -159,7 +96,7 @@ s32 Talk_CheckInput(DrawObjFull *p) {
     return r;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/talk/speech/talk_update_f2.c. */
 /* Every frame of play (Game_UpdateFrame): runs the ad-libs. First who asks to talk: online our own player from the
    pad; offline every human player, and each computer partner from the call its brain asked for (a number the
    partner keeps at 0x1098, turned into a talk command by the table D_006EF7B0). Then the automatic kind-3 lines,
@@ -375,12 +312,17 @@ void Talk_RunKind3(void) {
    stays while it is within 300 game units. Non-player characters talk to no one in particular. Talk_UpdateChar calls
    it when p asks to talk.
    Name: worked out from what it does.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void Talk_FindListener(DrawObjFull *p) {
+#ifdef VERSION_F2
+    s16 i;
+#endif
     s16 n;
     DrawObjFull *o;
+#ifndef VERSION_F2
     s16 i;
+#endif
     f32 best;
     u16 who;
     u16 pl;
@@ -398,7 +340,7 @@ void Talk_FindListener(DrawObjFull *p) {
             list[n++] = o;
         }
     }
-    best = 100.0f;
+    best = VER(100.0f, 250.0f);
     who = 0xFFFF;
     pl = who;
     for (i = 0; i < n; i++) {
@@ -412,13 +354,13 @@ void Talk_FindListener(DrawObjFull *p) {
         if (q->room != p->room) {
             continue;
         }
-        if (flAbs((s16)(Geom_HeadingTo(p->pos, q->pos) - p->rot[1])) < 24576.0f) {
+        if (VER(flAbs((s16)(Geom_HeadingTo(p->pos, q->pos) - p->rot[1])) < 24576.0f, (q->status & 0x40) == 0)) {
             f32 d = Char_GetDistance(p, q->pos);
 
             if (!(best <= d)) {
                 best = d;
                 if (q->type == ACTOR_TYPE_PLAYER) {
-                    who = q->character;
+                    who = VER(q->character, q->kind);
                     pl = 0xFFFF;
                 } else {
                     who = q->npcModel;
@@ -460,15 +402,14 @@ typedef struct {
     u8 pad[0x10FF];
 } TalkWhoView;
 extern TalkWhoView D_47BD33[];
-TalkEntry *func_00692990(s32 who, s32 i, s32 alt);
-TalkEntry *func_00692990(s32 who, s32 i, s32 alt);
+TalkEntry *Talk_GetEntryF2(s32 who, s32 i, s32 alt);
 #endif
 /* For our own player: the reply limit of the talk entry being answered (the entry whose number D_0071956A holds:
    its number at 0xA); 0x63 (99) for anyone else or when none is being answered. A line whose own limit number is at
    or above this is held back, so a reply can only use lines below a set level. Talk_CheckEntry, Talk_PickReply and
    Talk_ChooseSpeech compare a line's limit with it.
    Name: worked out from what it does.
-   How the games differ: File 2 finds the entry through its own copy (func_00692990) and its own character table.
+   How the games differ: File 2 finds the entry through its own copy (Talk_GetEntryF2) and its own character table.
    Games: Both games.
    Versions: Japanese. */
 s32 Talk_GetReplyLimit(DrawObjFull *p) {
@@ -489,7 +430,7 @@ s32 Talk_GetReplyLimit(DrawObjFull *p) {
         return 0x63;
     }
 #ifdef VERSION_F2
-    e = func_00692990(D_47BD33[me].who, (s16)n - 1, 1);
+    e = Talk_GetEntryF2(D_47BD33[me].who, (s16)n - 1, 1);
 #else
     e = Talk_GetEntry(gPlayers[me].character, (s16)n - 1, 1);
 #endif
@@ -628,7 +569,7 @@ s32 Talk_ChooseSpeech(DrawObjFull *p) {
    the reply is said. Answers 2 when p answers, else 0.
    Talk_AnswerLast calls it.
    Name: worked out from what it does.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     s32 r;
@@ -637,6 +578,9 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     s32 i;
     TalkEntry *e;
     s32 id;
+#ifdef VERSION_F2
+    u8 kind;
+#endif
 
     if (o == NULL) {
         return 0;
@@ -644,7 +588,10 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     if (o->active == 0) {
         return 0;
     }
-    if (o->kind == p->kind) {
+#ifdef VERSION_F2
+    kind = o->kind;
+#endif
+    if (VER(o->kind, kind) == p->kind) {
         return 0;
     }
     match = 0;
@@ -652,7 +599,7 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
         match = 1;
     } else if (p->type == ACTOR_TYPE_PLAYER) {
         if (o->listenerPlayer < 0) {
-            if (o->listener == p->character) {
+            if (VER(o->listener == p->character, gPlayers[o->listener].character == p->character)) {
                 match = 1;
             }
         } else {
@@ -672,13 +619,21 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
         }
         if (p->type == ACTOR_TYPE_PLAYER) {
             if (o->type == ACTOR_TYPE_PLAYER) {
-                f = Talk_GetEntry(o->character, r - 1, 1);
+#ifdef VERSION_F2
+                f = VER(Talk_GetEntry, Talk_GetEntryF2)(kind, r - 1, 1);
+#else
+                f = VER(Talk_GetEntry, Talk_GetEntryF2)(o->character, r - 1, 1);
+#endif
             } else {
-                f = Talk_GetEntry(8, r - 1, 1);
+                f = VER(Talk_GetEntry, Talk_GetEntryF2)(8, r - 1, 1);
             }
         } else {
             if (o->type == ACTOR_TYPE_PLAYER) {
-                f = Talk_GetEntry(o->character, r - 1, 1);
+#ifdef VERSION_F2
+                f = VER(Talk_GetEntry, Talk_GetEntryF2)(kind, r - 1, 1);
+#else
+                f = VER(Talk_GetEntry, Talk_GetEntryF2)(o->character, r - 1, 1);
+#endif
             } else {
                 return 0;
             }
@@ -692,12 +647,16 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
                 continue;
             }
             if (p->type == ACTOR_TYPE_PLAYER) {
-                e = Talk_GetEntry(p->character, id & 0xFFFF, 0);
+#ifdef VERSION_F2
+                e = VER(Talk_GetEntry, Talk_GetEntryF2)(p->kind, id & 0xFFFF, 0);
+#else
+                e = VER(Talk_GetEntry, Talk_GetEntryF2)(p->character, id & 0xFFFF, 0);
+#endif
             } else {
-                e = Talk_GetEntry(8, id & 0xFFFF, 0);
+                e = VER(Talk_GetEntry, Talk_GetEntryF2)(8, id & 0xFFFF, 0);
             }
             if (e != NULL && e->id >= 0 && e->kind == 4 && gTalkWork.pickedByKind[e->kind] == 0) {
-                Talk_CheckEntry(p, e);
+                VER(Talk_CheckEntry, Talk_CheckEntryConditions)(p, e);
             }
         }
         if (gTalkWork.pickedByKind[4] != 0) {
@@ -712,7 +671,7 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
                 o->talkEntry = 0;
             }
         }
-        Talk_ChooseSpeech(p);
+        VER(Talk_ChooseSpeech, Talk_ChooseSpeechF2)(p);
         if (p->talkPicked) {
             p->talkPicked = 2;
         }
@@ -723,8 +682,8 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
 
 /* File 2's Talk_AnswerLast calls its own copy of Talk_Answer. */
 #ifdef VERSION_F2
-s32 func_00694270(DrawObjFull *p, DrawObjFull *o);
-#define TALK_ANSWER func_00694270
+s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o);
+#define TALK_ANSWER Talk_Answer
 #else
 #define TALK_ANSWER Talk_Answer
 #endif
@@ -733,7 +692,7 @@ s32 func_00694270(DrawObjFull *p, DrawObjFull *o);
    players answer our player, non-player characters answer channel 1's speaker, then channel 0's. Talk_UpdateChar
    calls it when p has no reply to give.
    Name: worked out from what it does.
-   How the games differ: File 2 calls its own copy of Talk_Answer (func_00694270).
+   How the games differ: File 2 calls its own copy of Talk_Answer (Talk_Answer).
    Games: Both games.
    Versions: Japanese. */
 s32 Talk_AnswerLast(DrawObjFull *p) {
@@ -756,6 +715,7 @@ s32 Talk_AnswerLast(DrawObjFull *p) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/talk/speech/talk_start_and_choose_f2.c. */
 /* Every frame, for each character and non-player character (from Talk_Update): counts its talk timers down, and when
    it asks to talk picks what to say: a reply (Talk_PickReply), else an answer to whoever spoke to it, else the first
    of its own lines (kinds 0 to 2) that may be said. Our own player must wait out talkWait first (1 second after each
@@ -941,6 +901,7 @@ static inline void Talk_ApplyFlags(u8 *base, s32 kind) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/talk/speech/talk_start_and_choose_f2.c. */
 /* Starts character p's chosen line as a speech you see on screen: only when p is within 800 game units of our player
    and, in another room, within 200 game units in height. Takes its text from the room's speech data (players' or
    non-player characters' part), its colour from the talk command and its name mark (ours or another's, by p's motion

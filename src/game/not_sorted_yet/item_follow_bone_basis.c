@@ -65,7 +65,7 @@ void Item_FollowBoneBasis(DrawObjFull *o, void *fx, s32 bone) {
    are in 60ths of a second, so it moves two of them each frame at 30 frames a second.
    create_class_two_actor_callback starts it; the player sees Jim flip his coin.
    Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, not yet written as C.
+   How the games differ: File 2 has its own copy.
    Games: File 1 only.
    Versions: Japanese. */
 void Task_MoveItemAlongKeyCurves(SwingItemTask *task) {

@@ -49,7 +49,7 @@ s32 ItemSlot_TestFlags(u8 i, s32 mask);
 s8 get_resource_template_signed_byte(u8 item);
 void FlagBank_Set(u32 n);
 void Grid_MarkFlag80(u8 object);
-void ItemSlot_UseUpShots(u8 item, DrawObjFull *o, s16 n);
+s8 ItemSlot_UseUpShots(u8 slot, DrawObjFull *o, s16 shots);
 f32 flvecCalcDistance(const void *lpvec1, const void *lpvec2);
 #endif
 

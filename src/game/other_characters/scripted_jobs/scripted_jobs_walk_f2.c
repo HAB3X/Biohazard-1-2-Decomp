@@ -38,7 +38,7 @@ s32 Npc_GetLifeStatus(Npc *n);
 s32 Npc_StepConversationTurn(Npc *n, void *turn);
 void queue_actor_message_with_zero_payload(u8 slot);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
-void func_006F8410(Npc *n);
+void Npc_RunRoomStep();
 
 /* File 2 tests flag 0x8000000 where File 1 tests 0x80000. */
 #define NPC_MODE2(n, m)                     \
@@ -96,9 +96,9 @@ void func_006F80B0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* File 2: state 2 of func_006F80B0, every frame: while the character lives it runs its job's step (func_006F8410, still
-   in assembly: the table of the phases in scripted_jobs_f2.c) and its turn in a conversation. When it is hurt it goes
-   to state 3; when it dies it sets event flag 0x50, goes to state 4 with no health left, and the other players are
+/* File 2: state 2 of func_006F80B0, every frame: while the character lives it runs its job's step (Npc_RunRoomStep,
+   still in assembly: the table of the phases in scripted_jobs_f2.c) and its turn in a conversation. When it is hurt it
+   goes to state 3; when it dies it sets event flag 0x50, goes to state 4 with no health left, and the other players are
    told.
    Games: File 2 only.
    Versions: Japanese. */
@@ -106,7 +106,7 @@ void func_006F8380(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
-        func_006F8410(n);
+        Npc_RunRoomStep(n);
         Npc_StepConversationTurn(n, (u8 *)n + 0x10C0);
     } else {
         if (life == 1) {

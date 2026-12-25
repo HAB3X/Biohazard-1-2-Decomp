@@ -74,7 +74,7 @@ void Enemy_PlaySoundAtFrame(s32 id, Thing *t, s32 a, s32 b, f32 speed);
     (o)->act[3] = 0
 
 extern u8 *D_00313814[];
-void func_005B1210(f32 a);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
 struct Shot *Shot_CreateAt();
 void Job_SetStepOfOwnJob(DrawObjFull *o, s32 cat, u8 phase);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
@@ -383,11 +383,11 @@ void Enemy_RunActionTableAndTell(Thing *t) {
 }
 
 /* Action 1 of enemy type 51 (row 1 of its action table D_007173F0), every frame. With no health left the enemy cannot
-   be hit. Otherwise it can be hit, runs func_00551560 (its every-frame work; what that does is not known yet) and,
-   when its byte parts[75] is set, Enemy_TakeHitAndMarkDead too. When its health has just run out it goes to action 3
-   with a wait
-   of 45 sixtieths of a second (0x2D divided by gFrameStep: 22 frames at 30 a second) and tells the other players
-   (event 2).
+   be hit. Otherwise it can be hit, runs Enemy_FireAtShotSpots (its every-frame work; what that does is not known yet)
+   and, when its byte parts[75] is set, Enemy_TakeHitAndMarkDead too. When its health has just run out it goes to
+   action 3
+   with a wait of 45 sixtieths of a second (0x2D divided by gFrameStep: 22 frames at 30 a second) and tells
+   the other players (event 2).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -396,7 +396,7 @@ void Enemy_StepOrDieByHealth(Thing *t) {
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     } else {
         t->noHitTimer = 0;
-        func_00551560(t);
+        Enemy_FireAtShotSpots(t);
         if (t->parts[75]) {
             Enemy_TakeHitAndMarkDead(t);
         }
@@ -1259,12 +1259,12 @@ void Actor_ClearContactsAndQueueShape(Thing *t) {
     }
 }
 
-/* Only calls func_005B1210 with 1.0 (by its other use in Task_StartTableEffect, a size or strength; not confirmed).
-   EffectJob_StartListedEffects uses it.
+/* Only calls Effect_SpawnWithFloorMark with 1.0 (by its other use in Task_StartTableEffect, a size or strength; not
+   confirmed). EffectJob_StartListedEffects uses it.
    Games: File 2 only.
    Versions: Japanese. */
-void func_005B14E0(void) {
-    func_005B1210(1.0f);
+void func_005B14E0(Vec3 *pos, s32 turn, s32 sound) {
+    Effect_SpawnWithFloorMark(&pos->x, turn, sound, 1.0f);
 }
 
 /* Makes effect `id` at offset `ofs` from the place and turn `m`, waiting `counter` frames before it shows

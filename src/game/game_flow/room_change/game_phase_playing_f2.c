@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | game > game flow > room change > game_phase_playing_f2.c */
-/* File 2's map check for phase 2 (play), and its scenario-ending test. Its play phase itself (func_005CEED0) is
+/* File 2's map check for phase 2 (play), and its scenario-ending test. Its play phase itself (GamePhase_RunPlay) is
    still in assembly.
    Games: File 2 only.
    Versions: Japanese. */

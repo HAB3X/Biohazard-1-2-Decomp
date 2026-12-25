@@ -12,7 +12,7 @@
 
 
 /* Fills in the three digits of the dial menu (a lock the player turns to a three-digit number), each frame it is
-   open; the dial lock's own code (func_006E65C0, not named yet) calls it. In: t, the menu's notes: timer3 holds
+   open; the dial lock's own code (Job_RunThreeDigitLock) calls it. In: t, the menu's notes: timer3 holds
    which digit is under the cursor (the field's name is older than its use here), and the three digits' values come
    after it. For each digit it sets two pictures in the menu's list of pictures: the frame round it, picture number
    49 (the lit frame) under the cursor and 55 when not; and the digit, the picture of "0" (a number the game keeps)
@@ -47,7 +47,7 @@ void update_three_digit_menu_glyphs(Thing *t) {
     }
 }
 
-/* Fills in the four places of the code lock menu, each frame it is open; the code lock's own code (func_00711470, not
+/* Fills in the four places of the code lock menu, each frame it is open; the code lock's own code (Job_RunSignLock, not
    named yet) calls it. In: m, the menu's notes: the cursor's place and the four values. It works like
    update_three_digit_menu_glyphs (the same frame pictures, its own list of pictures), with two sets of pictures:
    values 0 to 9 count on from one picture number the game keeps, and values from 10 up from a second set, whose

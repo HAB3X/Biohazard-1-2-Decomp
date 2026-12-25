@@ -99,28 +99,19 @@ void Msg_RunSectionMoves(void) {
    hands the move whose time has come to Msg_ApplyActorCommand. Only sets of type 0 to 2 (the kinds of character set;
    what each type is, the code does not show) take moves.
    It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
-   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
-   code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* 7 words: the set's row and type addresses are computed in another order */
 void Msg_RunSetMoves(void) {
     MsgSetMove *m;
     s32 i;
     s32 j;
     u16 t;
-    MsgSetMove **row;
-    s8 *ty;
     u16 now;
-    s32 *id;
 
     for (i = 0; i < gMsgWork.unk16; i++) {
-        row = D_00360E80[i];
-        ty = &gMsgWork.sets[i].type;
-        id = &gMsgWork.sets[i].id;
         for (j = 0; j < 7; j++) {
-            m = row[j];
+            m = D_00360E80[i][j];
             if (m == NULL) {
                 continue;
             }
@@ -131,11 +122,11 @@ void Msg_RunSetMoves(void) {
                 now >>= 1;
             }
             if (t == now) {
-                switch (*ty) {
+                switch (gMsgWork.sets[i].type) {
                 case 0:
                 case 1:
                 case 2:
-                    Msg_ApplyActorCommand((CueActor *)*id, (CueCommand *)m);
+                    Msg_ApplyActorCommand((CueActor *)gMsgWork.sets[i].id, (CueCommand *)m);
                     break;
                 }
                 m++;
@@ -143,55 +134,32 @@ void Msg_RunSetMoves(void) {
                     m = NULL;
                 }
             }
-            row[j] = m;
+            D_00360E80[i][j] = m;
         }
     }
 }
-#endif
 
 /* Runs the moves of a message's things (models it places, 0x11A0 bytes each): for each thing, each of its 7 move
    lists does the move whose time has come. Move 0 places the thing (its angles in degrees, turned into 0x10000 a full
    turn) and shows it (its mark 2); 1 shows or hides it; 2 sets its mark 1 and its word unk117C (neither known yet);
    3 attaches it to another thing or a character set (Msg_AttachActor). You see props move in a cutscene.
    It is one of the jobs Msg_Play runs in turn once a frame while a message (cutscene) plays.
-   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
-   code.
+   match: the things are kept as a plain pointer and each member is reached from it.
    Name: worked out from what it does.
-   How the games differ: File 2 runs its own copy here (func_005C2DA0, not named yet).
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* the field pointers' stack slots and registers (247 vs 248) */
 void Msg_RunActorMoves(void) {
-    MsgThing *things = gMsgWork.things;
-    MsgThing *t;
     MsgThingMove *m;
-    MsgThingMove **pp;
-    u16 tm;
-    u16 now;
+    void *things = gMsgWork.things;
     s32 i;
     s32 j;
-    s32 *px;
-    s32 *py;
-    f32 *pz;
-    s16 *r0;
-    s16 *r1;
-    s16 *r2;
-    void **pl;
-    s32 *pu;
+    u16 tm;
+    u16 now;
+    s32 to;
 
     for (i = 0; i < gMsgWork.unk18; i++) {
-        t = &things[i];
-        px = &t->x;
-        py = &t->y;
-        pz = &t->z;
-        r0 = &t->rot[0];
-        r1 = &t->rot[1];
-        r2 = &t->rot[2];
-        pl = &t->placed;
-        pu = &t->unk117C;
         for (j = 0; j < 7; j++) {
-            pp = &D_00360AE0[i][j];
-            m = *pp;
+            m = D_00360AE0[i][j];
             if (m == NULL) {
                 continue;
             }
@@ -206,34 +174,35 @@ void Msg_RunActorMoves(void) {
                    show or hide. */
                 switch (m->op) {
                 case 0:
-                    t->on = 1;
-                    t->shown = 1;
-                    *px = m->a;
-                    *py = m->b;
-                    *pz = m->z;
-                    *r0 = (u32)(65536.0f * m->ang[0] / 360.0f + 0.5f);
-                    *r1 = (u32)(65536.0f * m->ang[1] / 360.0f + 0.5f);
-                    *r2 = (u32)(65536.0f * m->ang[2] / 360.0f + 0.5f);
-                    *pl = m;
-                    t->flags |= 2;
+                    ((MsgThing *)things)[i].on = 1;
+                    ((MsgThing *)things)[i].shown = 1;
+                    ((MsgThing *)things)[i].x = m->x;
+                    ((MsgThing *)things)[i].y = m->y;
+                    ((MsgThing *)things)[i].z = m->z;
+                    ((MsgThing *)things)[i].rot[0] = (u32)(65536.0f * m->ang[0] / 360.0f + 0.5f);
+                    ((MsgThing *)things)[i].rot[1] = (u32)(65536.0f * m->ang[1] / 360.0f + 0.5f);
+                    ((MsgThing *)things)[i].rot[2] = (u32)(65536.0f * m->ang[2] / 360.0f + 0.5f);
+                    ((MsgThing *)things)[i].placed = m;
+                    ((MsgThing *)things)[i].flags |= 2;
                     break;
                 case 2:
-                    t->flags |= 1;
-                    *pu = m->a;
+                    ((MsgThing *)things)[i].flags |= 1;
+                    ((MsgThing *)things)[i].unk117C = m->a;
                     break;
                 case 3:
+#ifdef VERSION_F1
                     if (m->a != 0) {
                         if (m->b != 0) {
-                            Msg_AttachActor(
-                                    t, (s32)gMsgWork.things + m->who * 0x11A0, m, m->a - 1);
+                            to = (s32)gMsgWork.things + m->who * 0x11A0;
                         } else {
-                            Msg_AttachActor(
-                                    t, gMsgWork.sets[m->who].id, m, m->a - 1);
+                            to = gMsgWork.sets[m->who].id;
                         }
+                        Msg_AttachActor(&((MsgThing *)things)[i], to, m, m->a - 1);
                     }
+#endif
                     break;
                 case 1:
-                    t->shown = m->a;
+                    ((MsgThing *)things)[i].shown = m->a;
                     break;
                 }
                 m++;
@@ -241,11 +210,10 @@ void Msg_RunActorMoves(void) {
                     m = NULL;
                 }
             }
-            *pp = m;
+            D_00360AE0[i][j] = m;
         }
     }
 }
-#endif
 
 /* Starts each effect of a message whose time has come, once: an id with its top mark (0x8000) on starts one of the
    room's effect sets; any other id starts that effect at its place and angle, on a model's bone when the entry's n is

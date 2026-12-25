@@ -225,7 +225,7 @@ ZombieStep gZombieHurtSteps[10] = {
     Zombie_PlayFallBySide,
     (ZombieStep)Zombie_FallAction,
     (ZombieStep)Zombie_FallActionFromStart,
-    func_0067C850,
+    Zombie_FallBySide,
     (ZombieStep)Zombie_ThrownOff,
     Zombie_PlayMotion3FThenEnd,
     Zombie_StartDownMotion,
@@ -235,18 +235,9 @@ ZombieStep gZombieHurtSteps[10] = {
 
 /* Zombie_Downed */
 ZombieStep gZombieDownSteps[13] = {
-    func_0067D020,
-    Zombie_GetUpPoseA,
-    func_0067D4E0,
-    Zombie_GetUpNoBlendF2,
-    Zombie_GetUpPoseB,
-    Zombie_GetUpPoseC,
-    Zombie_GetUpPoseD,
-    (ZombieStep)Zombie_RespawnAtRandomSpot,
-    Zombie_Reappear,
-    Zombie_FadeOutBody,
-    Zombie_RunWaitStepA,
-    Zombie_RunWaitStepB,
+    Zombie_LieDowned,    Zombie_GetUpPoseA,  Zombie_LieThenGetUp, Zombie_GetUpNoBlendF2,
+    Zombie_GetUpPoseB,   Zombie_GetUpPoseC,  Zombie_GetUpPoseD,   (ZombieStep)Zombie_RespawnAtRandomSpot,
+    Zombie_Reappear,     Zombie_FadeOutBody, Zombie_RunWaitStepA, Zombie_RunWaitStepB,
     Zombie_GetUpBlendF2,
 };
 
@@ -295,7 +286,7 @@ ZombieStep gZombieReenterSteps[5] = {
 ZombieStep gZombieGoThroughDoorPieces[14] = {
     Zombie_GoThroughDoorStart,
     Zombie_WalkToDoorSpot,
-    func_00682BC0,
+    Zombie_SubstepTryDoor,
     (ZombieStep)Zombie_OpenDoorWalkStart,
     (ZombieStep)Zombie_LeaveByDoor,
     Zombie_DoorWaitStart,
@@ -353,30 +344,30 @@ ZombieStep gZombieChoosersAfterMove[11] = {
 
 /* Zombie_StartWander */
 ZombieStep gZombieChoosersOnWander[11] = {
-    func_006852F0,
-    func_006852F0,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseFollowRoute,
     Zombie_ChooseChase,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     Zombie_ChooseActionKind6,
     Zombie_ChooseHomeActionF2,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseReachStep,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
 };
 
 /* Enemy_EndAction */
 ZombieStep gZombieChoosersAfterAction[11] = {
-    func_006852F0,
-    func_006852F0,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseFollowRoute,
     (ZombieStep)Zombie_ChooseReactStep,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     Zombie_ChooseActionKind6,
     Zombie_ChooseHomeActionF2,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
     (ZombieStep)Zombie_ChooseReachStep,
-    func_006852F0,
+    Zombie_ChooseWanderStep,
 };

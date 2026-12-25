@@ -23,7 +23,7 @@
 #include "shared_decls.h"
 
 extern s8 D_00755BA0[];
-s32 func_006B4BC0(u8 a, char *s);
+s32 Msg_FindDemoStreamIndex(s32 unused, char *key);
 extern f32 D_00724148[][5];
 extern char D_00751EE0[];
 
@@ -289,7 +289,7 @@ void Msg_LoadAckFlags(void) {
 
     if (is_session_offline() == 0) {
         sprintf(buf, D_00751F90, (*(u8 *)0x361810), (*(u8 *)0x361811));
-        n = func_006B4BC0((*(u8 *)0x36180F), buf);
+        n = Msg_FindDemoStreamIndex((*(u8 *)0x36180F), buf);
         if (n >= 0) {
             gGame.unk3D[1] = D_00755BA0[n];
         }

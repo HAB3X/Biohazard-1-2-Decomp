@@ -1043,7 +1043,7 @@ void Enemy49_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* A room script job (job kind 5 of File 2's job table D_00751090): starts a task (func_00715760, not decompiled yet)
+/* A room script job (job kind 5 of File 2's job table D_00751090): starts a task (ModelTask_MoveByKeysThenFlag)
    on the room model that the job's third number names, and ends on the next frame.
 
    When the game runs it: once a frame while the job runs (two frames in all).
@@ -1063,7 +1063,7 @@ void Job_CreateResourceCallback(Job *j) {
     switch (j->step) {
     case 0:
         j->step++;
-        if ((task = create_callback_task(j, func_00715760)) != NULL) {
+        if ((task = create_callback_task(j, ModelTask_MoveByKeysThenFlag)) != NULL) {
             task[6] = resolve_resource_byte_id_table32(*(u8 *)&args[2]);
         }
         break;

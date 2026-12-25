@@ -14,6 +14,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [actor_motion_by_layout_f2.c](actor_motion_by_layout_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Motion_IsLayoutCompatible` | Whether motion n is made for the smaller skeleton of a character's or an npc's model (or there is none) |
+| `Model_ClearBonePartsForMotion` | Takes the track number from each part of t's model that motion n lists |
+| `Model_RestoreBoneParts` | Gives each part of t's model its track number again |
+| `advance_motion_with_temp_track_ids` | Advances the actor's motion by tick frames on every track |
+| `find_motion` | The id of a motion in a set; bit 0x8000 asks for the first track of a set of whole motions |
+| `Motion_StartWithLayout` | Starts a motion on every track of the actor, blended in over blend frames, and notes where each one loops |
+
 ### [animation_speeds.c](animation_speeds.c)
 
 ### [common.c](common.c)
@@ -91,7 +104,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Actor_CountDownMoveDistance` | Counts down the distance an enemy has left to move, by how far its animation moved it this frame |
-| `Model_RestoreBoneParts` | Gives each bone of an enemy's model back the number of the model part it belongs to, from the table D_006D7330 (36 bones, or 73 when the enemy's form is 1) |
+| `Model_RestoreBoneParts` | Gives each bone of an enemy's model back the number of the model part it belongs to, from the table gBonePartNumbers (36 bones, or 73 when the enemy's form is ... |
 | `Model_ClearBonePartsForMotion` | Clears the part number (EmBone.id, at 0xC6) of each bone of the model that one animation moves, so those bones are no longer tied to their model part ... |
 | `Actor_KeepMotion` | Keeps an enemy playing one animation: starts it (fading over 10 frames from the old one) if another is playing, otherwise moves it on by one frame |
 | `RustedRods_GetOwnerMotionCode` | Returns a code for the animation the Queen Leech is playing, for the rusted rods to copy: 3 for 0xD2, 4 for 0xD3, 2 for 0xD4, 5 for 0xCA, 0 for any other |

@@ -1333,6 +1333,7 @@ s32 Scr_IfDifficulty(u32 *args) {
     return 2;
 }
 
+/* NOT USED BY FILE 2: its own is in game/scripts/scripts_f2.c. */
 /* Room script op 0xF2: sets countdown args[1] of room args[0] (a room countdown holds frames left, 30 a second; such
    as a time limit) to a value picked by the difficulty: args[2] under 100 picks one of 16 values from the game's own
    table of numbers by difficulty, 100 and up one of 16 from the scenario's own table (a list the loaded scenario
@@ -1596,11 +1597,12 @@ s32 script_op_queue_actor_type_control(u32 *args) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/scripts/scripts_f2.c. */
 /* Room script op 0x173: gives Cindy's player args[1] herbs of kind args[0] (green, blue or red: item ids 300 to 302)
    for her herb case. Only when she carries the herb case (item 413) and holds fewer than 3 of that herb; she never
    ends with more than 3. Returns 0 (the script goes on). You see the herbs in Cindy's herb case.
    Name: worked out from what it does.
-   How the games differ: File 2 has its own copy (func_00673FC0).
+   How the games differ: File 2 has its own copy (Scr_GiveCindyExtraItems).
    Games: File 1 only.
    Versions: Japanese. */
 s32 Scr_GiveCindyExtraItems(u32 *args) {

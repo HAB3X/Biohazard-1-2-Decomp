@@ -20,6 +20,9 @@ When the game runs them: each step and piece function here runs every frame the 
 #include "caterpillar_init_f1.h"
 #include "enums/act_tentacle_tip.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "shared_actions_f2_names.h"
+#endif
 
 /* Action 2, step 0: the tentacle tip leaps at its target. It winds up (animation 5), then jumps (animation 6). From
  frame 20 of the jump (two thirds of a second in, at 30 a second), touching a player lets it cling on (action 2,
@@ -431,7 +434,6 @@ void TentacleTip_DropAndEnterRoom(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Choose the point on its target's body that the tentacle tip will cling to: the nearest free one of the ten in
    gTentacleAttachNodes. Points another tip holds on the same player are not free.
 
@@ -442,10 +444,9 @@ void TentacleTip_DropAndEnterRoom(Thing *t) {
    point (attachPlayer and attachNode are set), 0 when not.
    Name: worked out from what it does (first given by a fan's label list).
 
-    How the games differ: only File 1 builds this function from this C. The VERSION_F2 lines below are File 2's two
-   extra checks, but the rest of File 2's copy still differs, so File 2 keeps its own copy in machine code.
 
-   Games: File 1 only.
+
+   Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (attachment node selection)
 s8 TentacleTip_PickAttachNode(Thing *t) {
@@ -510,7 +511,7 @@ s8 TentacleTip_PickAttachNode(Thing *t) {
             TentacleAttachNode *node = &gTentacleAttachNodes[i];
 
             worldPos = node->offset;
-            flvecRotY(&worldPos.x, kTwoPi * (s32)(u16)target->rot[1] / 65536.0f);
+            flvecRotY(&worldPos.x, VER(kTwoPi, D_00239D30) * (s32)(u16)target->rot[1] / 65536.0f);
             Vec3_Add(&worldPos.x, &worldPos.x, ((TentacleModelView *)target->model)->bones[node->bone]->world[3]);
             dist = flvecCalcDistance(t->pos, &worldPos.x);
             if (bestDist > dist) {

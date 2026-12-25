@@ -70,7 +70,7 @@ extern NpcRecord gNpcRecords[];
 s32 Char_FindItemSlot(ActorF2 *a, u16 id, u8 who);
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 void Player_LeaveRoomTemporarily(DrawObjFull *p);
-void func_006634C0(s32 id, s32 a);
+s32 Npc_PlaceModelVariant(s32 id, s32 a);
 
 typedef struct {
     u8 kind; /* 0x00 */
@@ -321,8 +321,8 @@ s32 Scr_FadeInStream(s32 *arg) {
 }
 
 /* Room script op 0x8D: hands person args[0] (200 and up: one of the room's own) and the number args[1] to a function
-   not turned into C yet (func_006634C0), so what happens to the person is not known yet. Returns 0 (the script goes
-   on).
+   not turned into C yet (Npc_PlaceModelVariant), so what happens to the person is not known yet. Returns 0 (the script
+   goes on).
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_0066EF40(u32 *p) {
@@ -331,7 +331,7 @@ s32 func_0066EF40(u32 *p) {
     if (id >= 0xC8) {
         id = gRoomNpcIds[id] + 0xC8;
     }
-    func_006634C0(id, p[1]);
+    Npc_PlaceModelVariant(id, p[1]);
     return 0;
 }
 
@@ -690,7 +690,7 @@ void Thanatos_StepTurnAround(Thing *t) {
 
 /* Thanatos gives up and goes home: it starts action 7 (going home) and, in rooms 4, 80 and 86 (0x50, 0x56), picks its
    first step (0 or 1) from a small table with one entry per Thanatos of the scenario (by his number), then puts him
-   back at his home position and heading. Runs from one of his steps (func_006C0220, not named yet): you see him back
+   back at his home position and heading. Runs from one of his steps (Thanatos_StepGoToSpot): you see him back
    at his post.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -725,7 +725,7 @@ void Thanatos_StartGoHome(ActorF2 *a) {
 
 /* Answers 1 when the enemy's saved point is the same as the point its steps aim at (the point it walks to, or its
    target's place, by step), else 0. One of
-   Thanatos's steps (func_006C0220) asks it before sending him home.
+   Thanatos's steps (Thanatos_StepGoToSpot) asks it before sending him home.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

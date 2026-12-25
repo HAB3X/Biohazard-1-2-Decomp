@@ -13,6 +13,7 @@
 #include "thing.h"
 #include "vu0.h"
 #include "alpha_hunter_door_f2.h"
+#include "alpha_hunter_door_f2_names.h"
 
 /* Puts the hunter a little back from the spot in front of the door, facing it. */
 #define STAND_BEFORE_DOOR()                                                    \
@@ -234,4 +235,184 @@ void AlphaHunter_ComeThroughDoor(Thing *t) {
         }
         return;
     }
+}
+
+/* As AlphaHunter_ComeThroughDoor, for a door that is always one of this room.
+   Runs as entry 0 of the table that AlphaHunter_RunEntryAction reads.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void AlphaHunter_ComeThroughDoorB(Thing *t) {
+    Vec3 back;
+    Vec3 step;
+    u8 door;
+    s32 place;
+    s32 status;
+
+    t->moveFlags = 0xF;
+    t->noHitTimer = 0xFF;
+    t->enemyFlags |= 0x201;
+    t->noFloor = 0;
+    switch (t->act[2]) {
+    case 0:
+        t->visible = 1;
+        AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
+        t->doorPending = 0;
+        t->doorAction = 0;
+        place = door = D_0071A054[t->set].v;
+        Char_StartDoorOrPose(1, place, (DrawObjFull *)t);
+        STAND_BEFORE_DOOR();
+        if (t->doorPending != 0) {
+            switch (t->doorAction) {
+            case 0:
+                return;
+            case 7:
+                t->act[2] = 11;
+                return;
+            case 26:
+            case 41:
+                switch (Switch_GetStatus((u8)door)) {
+                case 1:
+                case 6:
+                    t->act[2] = 11;
+                    return;
+                case 5:
+                    t->act[2] = 3;
+                    return;
+                case 4:
+                    t->act[2] = 5;
+                    return;
+                default:
+                    t->act[2] = 7;
+                    return;
+                }
+                return;
+            case 1:
+            case 3:
+            case 2:
+            case 4:
+            case 5:
+            case 6:
+            case 39:
+            case 40:
+                t->act[2] = 7;
+                return;
+            }
+        }
+        break;
+    case 1:
+        t->act[2]++;
+        t->timer1 = 50;
+        AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 1);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Switch_SetUpFromZone((s32)t, D_0071A054[t->set].v);
+        return;
+    case 2:
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        if (--t->timer1 <= 0) {
+            AlphaHunter_StartIdleOrRoam(t);
+        }
+        return;
+    case 3:
+        t->act[2]++;
+        AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        return;
+    case 4:
+        switch (Switch_GetStatus(D_0071A054[t->set].v)) {
+        case 1:
+        case 6:
+            t->act[2] = 11;
+            break;
+        case 4:
+            t->act[2] = 5;
+            break;
+        case 5:
+            break;
+        }
+        break;
+    case 5:
+        t->act[2]++;
+        t->timer1 = 30;
+        AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        Actor_StartDoorModelProgram(t, t->doorModel);
+        return;
+    case 6:
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        if (--t->timer1 <= 0) {
+            t->act[2] = 11;
+            return;
+        }
+        break;
+    case 7:
+        t->act[2]++;
+        AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        t->contactFlags &= ~1;
+        return;
+    case 8:
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        t->doorPending = 0;
+        t->doorAction = 0;
+        place = door = D_0071A054[t->set].v;
+        Char_StartDoorOrPose(1, place, (DrawObjFull *)t);
+        STAND_BEFORE_DOOR();
+        status = Switch_GetStatus((u8)door);
+        if (status == 1 || status == 6) {
+            t->act[2]++;
+            t->contactFlags |= 1;
+            return;
+        }
+        if (t->doorPending != 0) {
+            switch (t->doorAction) {
+            case 7:
+                t->act[2]++;
+                t->contactFlags |= 1;
+                return;
+            }
+        }
+        break;
+    case 9:
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
+            t->act[2]++;
+            t->timer1 = 30;
+            AlphaHunter_ChangeMotionF2(t, 0);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        }
+        return;
+    case 10:
+        if (--t->timer1 <= 0) {
+            t->act[2] = 11;
+            return;
+        }
+        break;
+    case 11:
+        t->act[2]++;
+        AlphaHunter_ChangeMotionNoBlendF2((DrawObjFull *)t, 0x13);
+        t->contactFlags &= ~1;
+        return;
+    case 12:
+        if (*(f32 *)t->motionTracks <= 56.0f) {
+            step = gHunterDoorStep;
+            flvecRotY(&step, 6.2831855f * (s32)(u16)t->rot[1] / 65536.0f);
+            t->pos[0] += step.x;
+            t->pos[2] += step.z;
+        }
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            t->contactFlags |= 1;
+            AlphaHunter_StartIdleOrRoam(t);
+        }
+        return;
+    }
+}
+
+/* The action in which it comes into the room: runs the step, without a glide.
+   Runs as entry 7 of the table that AlphaHunter_Update reads.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void AlphaHunter_RunEntryAction(Thing *t) {
+    ((ActorF2 *)t)->unkC4A = 0;
+    D_0071CFC0[t->act[1]](t);
 }

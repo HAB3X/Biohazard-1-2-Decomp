@@ -165,7 +165,7 @@ static s32 Npc_ClassifyTarget(Npc *n, DrawObjFull *p) {
     return 2;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/commands/commands_f2.c. */
 /* Finds who or what an NPC looks for and keeps it in found. By the kind of search (findKind) and who it is for
    (findWho, a number the NPC's record sets):
      0  the player numbered findWho, in its room

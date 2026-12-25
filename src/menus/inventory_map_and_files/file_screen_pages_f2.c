@@ -65,7 +65,7 @@ void draw_file_reader_page(void) {
     if (gMenu.step == 3) {
         append_file_icon_sprite(gUiScreen->unk3108);
         enqueue_file_icon_packet();
-        func_006C5F60();
+        FileReader_DrawTextPageF2();
         return;
     }
     if (D_0076A6B8[0] != 0) {

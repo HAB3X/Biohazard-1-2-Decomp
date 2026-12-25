@@ -34,15 +34,6 @@ extern u8 *gMapDefinition;
 extern u8 *D_0023BFC0;
 s32 start_files_background(void);
 
-/* An entry of the item list: its in-use byte, the flag at 0x4D and the pointer at 0x94 to the icon record. */
-typedef struct {
-    u8 used; /* 0x00 */
-    u8 pad01[0x4C];
-    u8 alternate; /* 0x4D */
-    u8 pad4E[0x94 - 0x4E];
-    u8 *icon; /* 0x94 */
-} IconEntry;
-
 extern u8 D_00723FA0[];    /* the page-turn request: 1 on, 2 back (cycle_ui_subpage) */
 void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
@@ -121,7 +112,7 @@ void load_screen_data_packs(void) {
     D_0076A710[0] = D_0076A718[0];
     D_0076A718[0] = Item_ReservePictureBuffers();
     D_0076A714[0] = D_0076A718[0];
-    D_0076A718[0] = func_006B5E40(gMapDefinition);
+    D_0076A718[0] = open_map_view(gMapDefinition);
     /* Point four readers at their pieces, where the piece is there (its length is not 0): piece 0 (also kept at the
        fixed address 0x313874), piece 4, piece 5 (the room's) and piece 6. Which reader is the item messages', the
        documents' and the special items' has not been pinned to each name yet. */
@@ -149,8 +140,6 @@ void load_screen_data_packs(void) {
     }
 }
 
-#ifdef NON_MATCHING /* load_door_records_f2: 2 words off: the game loads the entry's address and size before it stores
-   the buffer; only volatile casts on the two reads gave that order. Tried plain casts and the size as an element */
 /* Copies the pack's door piece into the door area (16 KB, cleared first) when a scenario starts
    (Scenario_LoadAllResources), and turns its first number (a place counted from byte 16) into a place in memory, as
    File 1's load_door_records does for its door%03d.dat file. Nothing happens
@@ -182,7 +171,6 @@ void load_door_records_f2(void) {
     d->end = d->buf + d->size;
     memset(d->end, 0, 0x80);
 }
-#endif
 
 /* Picks the data the loading message reads (what reads it is not known yet), clears the text window's notes (232
    bytes) and sets the window's work area (88 KB past the start of a work area the game keeps). Mode 0: when the
@@ -191,7 +179,7 @@ void load_door_records_f2(void) {
    piece 8 is missing. Does nothing while the menu is in its mode 1 (D_0023BB98, not named yet). File 2's twin of
    load_loading_message. Name: worked
    out from what it does.
-   Runs from func_006ABD70 (not named yet), which the game calls when it changes room and when it shows a message.
+   Runs from LoadingText_Show, which the game calls when it changes room and when it shows a message.
    Games: File 2 only.
    Versions: Japanese. */
 void select_loading_message_pack(s32 mode) {
@@ -369,11 +357,24 @@ s32 setup_image_packet_buffers(s32 unused0, u8 *base, s32 unused2, s32 clutBase)
     return ((s32)q + 0x3F) & ~0x3F;
 }
 
-#ifdef NON_MATCHING   /* setup_file_image_packet_buffers: constants and video mode byte load in another order */
-
+/* The display environment of the GS list (File 2 layout), named by offset. */
+typedef struct GsPacketList {
+    u8 pad00[0xA0];
+    s32 unkA0; /* 0xA0 */
+    u8 *unkA4; /* 0xA4 */
+    u8 *unkA8; /* 0xA8 */
+    u8 *unkAC[2]; /* 0xAC */
+    u32 *unkB4[2]; /* 0xB4 */
+    s32 unkBC; /* 0xBC */
+    u32 *unkC0; /* 0xC0 */
+    s32 unkC4; /* 0xC4 */
+    s32 unkC8; /* 0xC8 */
+    s32 unkCC; /* 0xCC */
+    s32 unkD0; /* 0xD0 */
+} GsPacketList;
 
 extern s32 D_0076A6E8[];
-u32 *append_file_clut_upload_reference(u8*, u32*);
+u32 *append_file_clut_upload_reference();
 
 /* The same for the files page's picture: 128 high, 7 rows of 16 KB, seven colour lists (to clutBase), their
    see-through part halved while the packs load, and the two lists of copy orders. Answers the first free address after
@@ -398,11 +399,13 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     gMapScreen.fileRows = 7;
     gMapScreen.fileStride = 0x4000;
     gMapScreen.fileNclut = 7;
-    gMapScreen.fileClut = (u8 *)(((s32)(gMapScreen.filePixels = (u8 *)D_0076A6E8[0]) +
-                                  gMapScreen.fileStride * gMapScreen.fileRows + 0x3F) & ~0x3F);
+    aligned = D_0076A6E8[0];
+    gMapScreen.filePixels = (u8 *)aligned;
+    aligned = (aligned + gMapScreen.fileStride * gMapScreen.fileRows + 0x3F) & ~0x3F;
+    gMapScreen.fileClut = (u8 *)aligned;
     /* While the packs load (load_screen_data_packs sets this byte, D_0049134C, to 2): halve each colour's see-through
        part, as setup_image_packet_buffers does. */
-    if (*(u8 *)0x49134C == 2) {
+    if (gGame.itemMessagesLoaded == 2) {
         for (alpha = buf->fileClut, alpha += 3, n = 0; n < (s32)(buf->fileNclut << 8); n++, alpha += 4) {
             a = *alpha;
             if (a != 0) {
@@ -440,7 +443,7 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
         *(s64 *)(list + 0x38) = 0x42;
         *(s64 *)(list + 0x40) = 5;
         *(s64 *)(list + 0x48) = 8;
-        *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50));
+        *(s32 *)(slot + 0xB4) = (s32)append_file_clut_upload_reference((u8 *)buf, (u32 *)(list + 0x50), list);
     }
     buf->fileReady = 0;
     buf->fileSide = 0;
@@ -448,7 +451,6 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     buf->fileUsed = end - buf->filePixels;
     return ((u32)end + 0x3F) & ~0x3F;
 }
-#endif
 
 /* start_screen_data_load: makes sure the right data is in memory for the menu page about to open.
 
@@ -464,7 +466,7 @@ u32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
    Versions: Japanese. */
 s32 start_screen_data_load(s32 mode) {
     gGame.filesScreenLoaded = 1;
-    /* The two loaders have no names yet: Item_ReservePictureBuffers loads the item messages, func_006B5E40 the map. */
+    /* The two loaders have no names yet: Item_ReservePictureBuffers loads the item messages, open_map_view the map. */
     if (mode == 0) {
         gGame.mapLoaded = 0;
         if (gGame.itemMessagesLoaded == 1) {
@@ -478,7 +480,7 @@ s32 start_screen_data_load(s32 mode) {
         if (gGame.mapLoaded == 1) {
             return 0;
         }
-        func_006B5E40(gMapDefinition);
+        open_map_view(gMapDefinition);
         return 1;
     }
     return 0;
@@ -491,6 +493,6 @@ s32 start_screen_data_load(s32 mode) {
 void reload_map_if_loaded(void) {
     if (gMapDefinition != NULL) {
         D_0076A718[0] = D_0076A708[0];
-        func_006B5E40(gMapDefinition);
+        open_map_view(gMapDefinition);
     }
 }

@@ -71,7 +71,7 @@ void draw_menu_backdrop(void);
 /* Gets the voice of the message on screen ready to play, as File 1's prepare_message_demo_stream does: it builds the
    message's key from three numbers of the current message (the scenario and scene picked, kept by the message code),
    looks up its sound file and, when there is one, starts reading it on sound channel 0. The player then hears the
-   character speak the shown line. Runs when such a message starts (func_005C1F60, not named yet).
+   character speak the shown line. Runs when such a message starts (Msg_Play).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -268,154 +268,6 @@ u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
     return p;
 }
 
-/* Writes the graphics chip's see-through settings for the menu's background picture: blend (0 to 5) picks how the
-   picture mixes with what is behind it, and mode picks the chip's test settings (which dots are drawn at all). Runs
-   when the menu's background picture is drawn (append_background_sprite).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
-u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
-    /* The packet's header (a DMA tag and a GIF tag: what follows goes to the GS), then for modes 0, 2 and 3 the depth
-       and alpha test setting (register 0x47, TEST); mode 1 leaves the test alone. */
-    switch (mode) {
-    case 0:
-        ((u32 *)p)[0] = 0x10000004;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000004;
-        p[2] = 3 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p[4] = 0x3000F;
-        p[5] = 0x47;
-        p += 6;
-        break;
-    case 1:
-        ((u32 *)p)[0] = 0x10000002;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000002;
-        p[2] = 1 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p += 4;
-        break;
-    case 2:
-        ((u32 *)p)[0] = 0x10000003;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000003;
-        p[2] = 2 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p[4] = 0x3400F;
-        p[5] = 0x47;
-        p += 6;
-        break;
-    case 3:
-        ((u32 *)p)[0] = 0x10000003;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000003;
-        p[2] = 2 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p[4] = 0x3000F;
-        p[5] = 0x47;
-        p += 6;
-        break;
-    }
-    /* The blend setting (how the picture mixes with what is behind it): one of six values. */
-    switch (blend) {
-    case 0:
-        p[0] = 0xA1 | ((u64)0x80 << 32);
-        p++;
-        break;
-    case 1:
-        p[0] = 0x68 | ((u64)0x80 << 32);
-        p++;
-        break;
-    case 2:
-        p[0] = 0x58;
-        p++;
-        break;
-    case 3:
-        p[0] = 0x44;
-        p++;
-        break;
-    case 4:
-        p[0] = 0x54;
-        p++;
-        break;
-    case 5:
-        p[0] = 0x54;
-        p++;
-        break;
-    }
-    p[0] = 0x42;
-    p++;
-    if (mode == 0) {
-        p[0] = 0;
-        p[1] = 8;
-        p += 2;
-    }
-    return p;
-}
-
-/* Writes the graphics chip's picture settings for a picture of width w and height h: where the picture is in the
-   chip's memory (tbp) and where its colour list is (cbp), with an order to forget the old picture first when flush
-   is set. The chip wants each size as a power of two, so it works those out from w and h. Runs when the menu's
-   background picture is drawn (append_background_sprite).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
-u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
-    s32 tw;
-    s32 th;
-    s32 tbw;
-
-    /* The picture's width and height as powers of two (the GS wants them so; at most 1024 wide). */
-    th = 0;
-    tw = 0;
-    if (w > 0x200) {
-        tw = 10;
-    } else {
-        s32 t = w;
-        for (;;) {
-            t = t >> 1;
-            if (t <= 1) {
-                break;
-            }
-            tw++;
-        }
-        tw++;
-    }
-    for (;;) {
-        h = h >> 1;
-        if (h <= 1) {
-            break;
-        }
-        th++;
-    }
-    /* The packet's header, with a texture flush first when asked (so the GS forgets the old one). */
-    if (flush == 1) {
-        p[0] = 3 | ((u64)0x10000000 << 32);
-        p[1] = 0xE;
-        p[2] = 0;
-        p[3] = 0x3F;
-        p += 4;
-    } else {
-        p[0] = 2 | ((u64)0x10000000 << 32);
-        p[1] = 0xE;
-        p += 2;
-    }
-    /* TEX0: where the picture and its palette are in video memory and its size; TEX1: smoothing on or off (filter). */
-    tbw = w / 64;
-    p[0] = ((u64)cbp << 37)
-           | (((u64)(th + 1) << 30) | (((u64)tw << 26) | (((u64)tbp | ((u64)tbw << 14)) | 0x1400000)) | ((u64)4 << 32))
-           | ((u64)0x20000000 << 32);
-    p[1] = 6;
-    p[2] = ((u64)filter << 5) | ((u64)filter << 6);
-    p[3] = 0x14;
-    return p + 4;
-}
-
 /* Returns the start of the loaded scenario screen data: the first of its ten parts (which part is what is not known
    yet). Runs when the results screen opens (ResultsScreen_Init, ResultScreen_Init).
    Name: worked out from what it does.
@@ -508,7 +360,7 @@ void copy_controller_to_menu_input_f2(void) {
    open, otherwise -1. A gameplay check asks it (func_005CDC80, not named yet).
    Games: File 2 only.
    Versions: Japanese. */
-s16 func_006BBCB0(void) {
+s32 func_006BBCB0(void) {
     if (gMapDefinition == NULL) {
         return -1;
     }

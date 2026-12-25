@@ -2,7 +2,7 @@
 /* Zombie (type 1) and, up to func_005EA0C0, enemy type 45.
 
    Type 45 is File 2's own and not identified yet (caprado's File 2 notes call type 0x2D an axeman). It moves like a
-   zombie with its own motions. Its per-frame update is func_005E4B60 (still in assembly), which runs the function of
+   zombie with its own motions. Its per-frame update is Enemy45_Update (still in assembly), which runs the function of
    its action from its action table D_0071CC50 (type_45_steps_f2.c lists every row: 1 moving about, 2 attacking, 3
    hurt, 4 down, 5 hidden, 7 doors, 10 coming back into the room). t->act[0] is the action, t->act[1] its step and
    t->act[2] the piece, where in the step it is. The zombie's own actions are listed at the top of zombie.c; in
@@ -16,10 +16,10 @@
    The "Runs every frame it is in" lines give each function's place in the enemy's tables (docs/GLOSSARY.md,
    "action"; docs/enemies/zombie.md lists the zombie's in words). Steps and pieces are numbered from 0. A motion is
    one of its animations, by number (Enemy45_GoOnWithMotion, still in assembly, starts one for type 45). moveFlags: 1
-   walls
-   do not stop it, 2 it keeps to its floor, 4 nothing can hit it, 8 its motion moves it by the motion's own distance,
-   0x20 it is carried along (by the one it holds). func_005E9800 (still in assembly) is a test type 45 makes while
-   it goes after a target: when it answers non-zero it has taken over and the step stops at once. func_005E8EF0
+   walls do not stop it, 2 it keeps to its floor, 4 nothing can hit it, 8 its motion moves it by the motion's own
+   distance,
+   0x20 it is carried along (by the one it holds). Enemy45_TryAttack (still in assembly) is a test type 45 makes while
+   it goes after a target: when it answers non-zero it has taken over and the step stops at once. Enemy45_ChooseNextStep
    picks what type 45 does about its target.
 
    Games: File 2 only.
@@ -58,7 +58,7 @@ void Enemy_TurnTowardPoint(ActorD *a, f32 *pos, s16 step);
 void Zombie_ResetHeadLook(Actor *a);
 s32 try_probe_turn_to_target(ActorD *a);
 void Zombie_UpdateHeadLook(ActorD *a, s32 x);
-void func_005E8EF0(ActorD *a);
+void Enemy45_ChooseNextStep();
 s32 Enemy_TurnYawLimited(Actor *a, s16 err, s32 step);
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s32 Enemy_SwitchTargetToAttacker();
@@ -190,8 +190,8 @@ void Enemy45_WalkRoute(ActorD *a) {
 }
 
 /* Action 1, step 2 of a type 45 enemy: it stands in motion 0 with its head turned to its target until its timer
-   runs out (1 or 2 seconds), then picks what to do about the target (func_005E8EF0). After the first 30 frames (one
-   second) func_005E9800 may take over at any frame.
+   runs out (1 or 2 seconds), then picks what to do about the target (Enemy45_ChooseNextStep). After the first 30
+   frames (one second) Enemy45_TryAttack may take over at any frame.
    Runs every frame it is in action 1, step 2 (row 1 of D_0071CC50).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -211,14 +211,14 @@ void Enemy45_StandAndWatch(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_UpdateHeadLook(a, 0);
             return;
         }
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         Zombie_UpdateHeadLook(a, 1);
         if (--a->timer1 <= 0) {
-            func_005E8EF0(a);
+            Enemy45_ChooseNextStep(a);
         }
         break;
     }
@@ -227,7 +227,7 @@ void Enemy45_StandAndWatch(ActorD *a) {
 /* Action 1, step 3 of a type 45 enemy: it walks after its target in motion 1, head turned to it. It idles when no
    target is left within 250 units, turns to face a door in its way (try_probe_turn_to_target), and hurries (step 4)
    when the target is still 300 units or more away after 60 frames (2 seconds). After the first 30 frames (one
-   second) func_005E9800 may take over at any frame.
+   second) Enemy45_TryAttack may take over at any frame.
    Runs every frame it is in action 1, step 3 (row 1 of D_0071CC50).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -249,7 +249,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_ResetHeadLook(&a->actor);
             return;
         }
@@ -263,7 +263,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
         }
         if (try_probe_turn_to_target(a) == 0) {
             if (a->timer2 <= 0) {
-                if (!(a->unkBEC < 300.0f)) { /* its distance to the target (unkBEC) is 300 units or more */
+                if (!(a->targetDist < 300.0f)) { /* its distance to the target (unkBEC) is 300 units or more */
                     Enemy45_SetStep(a, 1, 4);
                     return;
                 }
@@ -277,7 +277,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
 
 /* Action 1, step 4 of a type 45 enemy: it hurries after its target in motion 2, head turned to it. It idles when no
    target is left within 250 units, turns to face a door in its way, and slows to walking (step 3) within 100 units
-   of the target. After the first 30 frames (one second) func_005E9800 may take over at any frame. Its timer1 counts
+   of the target. After the first 30 frames (one second) Enemy45_TryAttack may take over at any frame. Its timer1 counts
    down but is never read here.
    Runs every frame it is in action 1, step 4 (row 1 of D_0071CC50).
    Name: worked out from what it does.
@@ -303,7 +303,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_ResetHeadLook(&a->actor);
             return;
         }
@@ -315,7 +315,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
             Enemy45_GoIdle(a);
             return;
         }
-        if (try_probe_turn_to_target(a) == 0 && a->unkBEC <= 100.0f) { /* within 100 units: slow to step 3 */
+        if (try_probe_turn_to_target(a) == 0 && a->targetDist <= 100.0f) { /* within 100 units: slow to step 3 */
             Enemy45_SetStep(a, 1, 3);
         }
         break;
@@ -323,8 +323,9 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
 }
 
 /* Action 1, step 7 of a type 45 enemy (after an attack): it walks after its target in motion 1, head turned to it,
-   for 60 frames (2 seconds), then picks what to do about it (func_005E8EF0). It idles when no target is left within
-   250 units; after the first 30 frames func_005E9800 may take over at any frame.
+   for 60 frames (2 seconds), then picks what to do about it (Enemy45_ChooseNextStep). It idles when no target is left
+   within
+   250 units; after the first 30 frames Enemy45_TryAttack may take over at any frame.
    Runs every frame it is in action 1, step 7 (row 1 of D_0071CC50).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -346,7 +347,7 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
             if (--a->timer0 <= 0) {
                 a->timer0 = 0;
             }
-        } else if (func_005E9800(a) != 0) {
+        } else if (Enemy45_TryAttack(a) != 0) {
             Zombie_ResetHeadLook(&a->actor);
             return;
         }
@@ -359,7 +360,7 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
             return;
         }
         if (--a->timer1 <= 0) {
-            func_005E8EF0(a);
+            Enemy45_ChooseNextStep(a);
         }
         break;
     }
@@ -464,38 +465,29 @@ void turn_to_target_then_play_motion(ActorD *a) {
     }
 }
 
-#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next piece is in v1 (v0 in the original) */
 /* Action 2, step 1 of a type 45 enemy: an attack in motion 5, contact on, turning toward its target between frames 6
    and 16 (at most 0xA00, about 14 degrees, a frame); when it ends, contact off and it walks after the target briefly
    (action 1, step 7).
    Runs every frame it is in action 2, step 1 (row 2 of D_0071CC50).
-   Code note: a draft, not matched yet: 2 of its 74 instructions differ (the original keeps the next piece's number
-   in another register), so the game builds from the original's assembly.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_AttackFirst(ActorD *a) {
-    f32 dist;
-    u8 step = a->act[2];
-    s32 next;
-
-    switch (step) {
+    switch (a->act[2]) {
     case 0:
-        a->act[2] = step + 1;
+        a->act[2]++;
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
         Enemy45_GoOnWithMotion(a, 5, 0);
-        return;
+        break;
     case 1:
-        dist = a->unk1E4;
-        if (!(dist < 6.0f)) {
-            next = step + 1;
-            if (dist <= 16.0f) {
+        if (a->unk1E4 >= 6.0f) {
+            if (a->unk1E4 <= 16.0f) {
                 if (Enemy_TurnYawLimited(&a->actor, a->timer2 - a->rot[1], 0xA00) != 0) {
-                    a->act[2] = a->act[2] + 1;
+                    a->act[2]++;
                 }
             } else {
-                a->act[2] = next;
+                a->act[2]++;
             }
         }
     case 2:
@@ -503,43 +495,33 @@ void Enemy45_AttackFirst(ActorD *a) {
             a->contactFlags |= 1;
             Enemy45_SetStep(a, 1, 7);
         }
-        return;
+        break;
     }
 }
-#endif
 
-#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next piece is in v1 (v0 in the original) */
 /* Action 2, step 4 of a type 45 enemy: an attack in motion 8, contact on, turning toward its target between frames 6
    and 16 (at most 0xA00, about 14 degrees, a frame); when it ends, contact off and it stands and watches (action 1,
    step 2).
    Runs every frame it is in action 2, step 4 (row 2 of D_0071CC50).
-   Code note: a draft, not matched yet: 2 of its 74 instructions differ (the original keeps the next piece's number
-   in another register), so the game builds from the original's assembly.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_AttackSecond(ActorD *a) {
-    f32 dist;
-    u8 step = a->act[2];
-    s32 next;
-
-    switch (step) {
+    switch (a->act[2]) {
     case 0:
-        a->act[2] = step + 1;
+        a->act[2]++;
         a->timer2 = a->unkBF4 + a->rot[1];
         a->contactFlags &= 0xFE;
         Enemy45_GoOnWithMotion(a, 8, 0);
-        return;
+        break;
     case 1:
-        dist = a->unk1E4;
-        if (!(dist < 6.0f)) {
-            next = step + 1;
-            if (dist <= 16.0f) {
+        if (a->unk1E4 >= 6.0f) {
+            if (a->unk1E4 <= 16.0f) {
                 if (Enemy_TurnYawLimited(&a->actor, a->timer2 - a->rot[1], 0xA00) != 0) {
-                    a->act[2] = a->act[2] + 1;
+                    a->act[2]++;
                 }
             } else {
-                a->act[2] = next;
+                a->act[2]++;
             }
         }
     case 2:
@@ -547,10 +529,9 @@ void Enemy45_AttackSecond(ActorD *a) {
             a->contactFlags |= 1;
             Enemy45_SetStep(a, 1, 2);
         }
-        return;
+        break;
     }
 }
-#endif
 
 /* Action 3 of a type 45 enemy, hurt: it sets mark 0x10 of its enemy set's dead byte (while it reacts to a hit) and
    runs its current step (jtbl_0071CCC8): 0 Zombie_TurnAndRecoil, 1 Enemy45_Hurt, 2 Enemy45_HurtSecondSlot.
@@ -585,7 +566,7 @@ void Zombie_TurnAndRecoil(ActorD *a) {
             if (a->hp <= 0) {
                 Enemy45_SetStep(a, 4, 0);
             } else if (Enemy_TakeNoticedTarget(a, 0x1B) != 0) { /* 0x1B: a test flag */
-                func_005E8EF0(a);
+                Enemy45_ChooseNextStep(a);
             } else {
                 Enemy45_GoIdle(a);
             }
@@ -1095,7 +1076,7 @@ void Zombie_UpdateHeadLook(ActorD *a, s32 track) {
     /* look at the target only while asked to, with a target under 2000 units away (unkBEC) and less than 0x6000
        (135 degrees) to either side of its front (unkBF4: the target's heading from its front) */
     if (track != 0) {
-        if (target == NULL || !(a->unkBEC < 2000.0f) || !(a->unkBF4 < 0x6000) || !(a->unkBF4 >= -0x5FFF)) {
+        if (target == NULL || !(a->targetDist < 2000.0f) || !(a->unkBF4 < 0x6000) || !(a->unkBF4 >= -0x5FFF)) {
             a->unkD40 = 0; /* start the head turn afresh */
             ok = 0;
         } else {
@@ -1125,7 +1106,7 @@ void Zombie_UpdateHeadLook(ActorD *a, s32 track) {
     v[0] = a->unkD52;
     v[1] = a->unkD54;
     v[2] = a->unkD56;
-    func_005E9D30(a, v); /* turn the head bones toward those angles (still in assembly) */
+    Zombie_EaseHeadLook(a, v); /* turn the head bones toward those angles (still in assembly) */
 }
 
 /* When a type 45 enemy's target (with status 0x800, not known yet) is within 150 units, it looks 120 units ahead
@@ -1145,7 +1126,7 @@ s32 try_probe_turn_to_target(ActorD *a) {
 
     if (t != NULL) {
         /* a target with status 0x800 (not known yet) within 150 units */
-        if ((t->unkBB8.word & 0x800) && a->unkBEC <= 150.0f) {
+        if ((t->unkBB8.word & 0x800) && a->targetDist <= 150.0f) {
             /* look 120 units ahead, 110 up, toward the target */
             probe[0] = 0.0f;
             probe[1] = 110.0f;
@@ -1162,7 +1143,7 @@ s32 try_probe_turn_to_target(ActorD *a) {
 }
 
 /* Clears a type 45 enemy's countdown kept at 0xD58 (what it times is not known yet).
-   Called by its set-up (func_005E4D50, still in assembly).
+   Called by its set-up (Enemy45_Start, still in assembly).
    Games: File 2 only.
    Versions: Japanese. */
 void func_005EA0B0(ActorF2 *a) {
@@ -1170,7 +1151,7 @@ void func_005EA0B0(ActorF2 *a) {
 }
 
 /* Counts a type 45 enemy's countdown kept at 0xD58 down by 1 a frame, to 0 (what it times is not known yet).
-   Called each frame by its update (func_005E4B60, still in assembly).
+   Called each frame by its update (Enemy45_Update, still in assembly).
    Games: File 2 only.
    Versions: Japanese. */
 void func_005EA0C0(Thing *t) {

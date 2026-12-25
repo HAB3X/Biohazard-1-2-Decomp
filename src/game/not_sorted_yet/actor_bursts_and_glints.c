@@ -46,6 +46,9 @@
 #include "and_scripted_play_motion_f1_decls.h"
 #include "character_steps_and_update_lists_decls.h"
 #include "world_state.h"
+#ifdef VERSION_F2
+#include "actor_bursts_and_glints_f2_names.h"
+#endif
 
 typedef struct {
     s8 active;          /* 0x00 */
@@ -74,7 +77,7 @@ typedef struct {
 void Zone_RunPeriodicEffect(ZoneTask *t);
 #ifdef VERSION_F2
 extern Vec4f D_00719910;
-void func_005AFE00(f32 *pos, s16 *cycle, f32 *tint);
+void Effect_SpawnTintedGlintInTurn();
 #endif
 void Effect_UpdateDelayed(Obj250L *e);
 #ifdef VERSION_F2
@@ -108,8 +111,8 @@ void create_periodic_effect_task(Zone *z) {
    flag of the flag banks.
    Name: worked out from what it does.
    How the games differ: File 2 also stops on a file found (the 0x4000 mark; so its map level numbers use one mark
-   fewer: 0x1FFF at most, against File 1's 0x3FFF) and makes such a zone's sparkle in a tint (func_005AFE00, not
-   turned into C yet).
+   fewer: 0x1FFF at most, against File 1's 0x3FFF) and makes such a zone's sparkle in a tint
+   (Effect_SpawnTintedGlintInTurn).
    Games: Both games.
    Versions: Japanese. */
 void Zone_RunPeriodicEffect(ZoneTask *t) {
@@ -151,7 +154,7 @@ void Zone_RunPeriodicEffect(ZoneTask *t) {
         if (--t->timer < 0) {
 #ifdef VERSION_F2
             if (z->unk52 & 0x4000) {
-                func_005AFE00(t->pos, &t->unkE, tint.v);
+                Effect_SpawnTintedGlintInTurn(t->pos, &t->unkE, tint.v);
             } else
 #endif
             {
@@ -244,7 +247,6 @@ void Effect_Spawn41AtActor(u8 *t) {
 }
 #endif
 
-#ifdef VERSION_F1
 /* Bursts effects from a bone of an enemy (for a zombie, thing kind 1: bone 14 or 20 by its body form; other enemies
    bone 2): effects 0x72 and 0x73 on the bone, effect 0x74 lying flat on the floor 3 game units above its feet, turned
    a random way, which stays 300 frames (10 seconds) and fades, then 8 to 11 pieces of effect 0x75 flying from the
@@ -253,7 +255,7 @@ void Effect_Spawn41AtActor(u8 *t) {
    a burst at the hit and a mark left on the floor for 10 seconds. Which pictures the four effects are has not been
    checked in the game.
    Name: worked out from what it does.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void Effect_SpawnBurst72To75(DrawObjFull *t) {
     f32 at[3] = {0};
@@ -264,11 +266,14 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
     FlBone **bones;
     s32 idx;
     FlBone **bone;
+#ifdef VERSION_F2
+    u8 floorKind;
+#endif
 
     bones = (FlBone **)(FIELD(t, u8 *, 0x34) + 0x820);
     defs = gThingKinds[t->kind].defs;
     if (t->kind == 1) {
-        idx = (defs[t->virusHold3].unk5 != 1) ? 20 : 14;
+        idx = (defs[((Thing *)t)->def].unk5 != 1) ? 20 : 14;
     } else {
         idx = 2;
     }
@@ -281,6 +286,22 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
         e->unk4 = 1;
         Effect_SetTint(e, D_00239CF0, 0.0f, 0.0f);
     }
+#ifdef VERSION_F2
+    *(Vec3 *)at = *(Vec3 *)t->pos;
+    at[1] += 200.0f;
+    at[1] = Coll_GetFloorHeight(at, &floorKind, 0x81);
+    if (floorKind != 0x81 || !(t->pos[1] < at[1])) {
+        flmatInit(m.m[0]);
+        Mtx_SetAngles(0x4000, random_number(1), 0, &m);
+        at[1] = 3.0f + t->pos[1];
+        if ((e = Effect_Spawn(&m, at, -1, 0x74, 0, 0x1A193, Effect_UpdateThenFadeOut)) != NULL) {
+            e->unk4 = 2;
+            e->timer3 = 150;
+            e->unkF0 = D_00239CCC;
+            Effect_SetTint(e, D_00239D7C, 0.0f, 0.0f);
+        }
+    }
+#else
     flmatInit(m.m[0]);
     Mtx_SetAngles(0x4000, random_number(1), 0, &m);
     *(Vec3 *)at = *(Vec3 *)t->pos;
@@ -291,6 +312,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
         e->unkF0 = D_00239CCC;
         Effect_SetTint(e, kPointTwo, 0.0f, 0.0f);
     }
+#endif
     n = (random_number(1) & 3) + 8;
     do {
         if ((e = Effect_AllocForId(0x75)) != NULL) {
@@ -298,7 +320,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
             e->active = 1;
             e->visible = 0; /* not drawn */
             e->update = func_00547F30;
-            e->draw = D_00341EB0;
+            e->draw = VER(D_00341EB0, Actor_DrawByKind);
             e->kind = 0x13;
             *(Vec3 *)e->ofs = *(Vec3 *)(*bone)->world[3];
             e->timer0 = random_number(1) & 3;
@@ -310,7 +332,6 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
     } while (--n != 0 && e != NULL);
     request_spatial_actor_sound_bank12(t, 10, 0);
 }
-#endif
 
 /* Starts effect 0x12 (an effect of kind 0x1A, not drawn itself) that begins at an actor's position and turn and
    follows it, leaving a trail behind it (Effect_UpdateTrailAfterParent). Shot_FlyStraightThenReplace calls it for a

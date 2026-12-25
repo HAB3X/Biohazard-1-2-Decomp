@@ -393,7 +393,7 @@ void GiantSpider_ApplyTiltAndMove(Thing *t) {
 
 /* Starts the motion a spider should show when it is set up as you enter the room: lying dead (0x15) in action 4, step
    2; lying on its back (0x14) in the rest of action 4; otherwise its idle (0).
-   Called by the spider's set-up (func_006ACEC0, still in assembly); you see it already standing or lying.
+   Called by the spider's set-up (GiantSpider_StartF2, still in assembly); you see it already standing or lying.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -69,6 +69,150 @@ static s32 Npc_ClassifyTarget(Npc *n, DrawObjFull *p) {
     return 2;
 }
 
+/* Finds whom the NPC looks for, by its findKind, and keeps it in `found`: the player, character, NPC model or enemy
+   with the number findWho (0 to 3), the nearest (4) or furthest (5) fit player in the room, the nearest NPC (6, 7) or
+   enemy that is not dead (8, 9), or its target (10).
+   Runs when Npc_WaitForCharacterWithin300, refresh_script_target_cooldown_8, func_007131C0 and 1 more call it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Npc_FindWantedTarget(Npc *n) {
+    DrawObjFull *best = NULL;
+    s32 i;
+    DrawObjFull *p;
+    f32 d;
+    f32 bd;
+    s32 r;
+
+    switch (n->findKind) {
+    case 0:
+        for (i = 0, p = gPlayers; i < 8; i++, p++) {
+            if (p->active && p->room == n->room && p->kind == n->findWho) {
+                best = p;
+                break;
+            }
+        }
+        break;
+    case 1: {
+        DrawObjFull *q;
+        s32 j;
+
+        for (j = 0, q = gPlayers; j < 8; j++, q++) {
+            if (q->active && q->room == n->room && q->character == n->findWho) {
+                best = q;
+                break;
+            }
+        }
+        break;
+    }
+    case 2:
+        for (p = (DrawObjFull *)gNpcList; p != NULL; p = p->next) {
+            if (p->active && p->npcModel == n->findWho) {
+                best = p;
+                break;
+            }
+        }
+        break;
+    case 3:
+        for (p = gEnemyList; p != NULL; p = p->next) {
+            if (p->active && p->kind == n->findWho) {
+                best = p;
+                break;
+            }
+        }
+        break;
+    case 4: {
+        DrawObjFull *q;
+        s32 j;
+
+        bd = n->followDistance;
+        for (q = gPlayers, j = 0; j < 8; j++, q++) {
+            if (q->active && q->room == n->room) {
+                r = Npc_ClassifyTarget(n, q);
+                if (r == 0) {
+                    d = Char_GetDistance((DrawObjFull *)n, q->pos);
+                    if (!(bd <= d)) {
+                        bd = d;
+                        best = q;
+                    }
+                } else if (r == 1) {
+                    best = &gPlayers[(u16)n->unkC66];
+                }
+            }
+        }
+        break;
+    }
+    case 5: {
+        DrawObjFull *q;
+        s32 j;
+
+        bd = n->followDistance;
+        for (q = gPlayers, j = 0; j < 8; j++, q++) {
+            if (q->active && q->room == n->room) {
+                d = Char_GetDistance((DrawObjFull *)n, q->pos);
+                if (bd < d) {
+                    bd = d;
+                    best = q;
+                }
+            }
+        }
+        break;
+    }
+    case 8:
+        bd = 10000;
+        for (p = gEnemyList; p != NULL; p = p->next) {
+            if (p->active && !(gEnemySets[p->character].dead & 1)) {
+                d = Char_GetDistance((DrawObjFull *)n, p->pos);
+                if (!(bd <= d)) {
+                    bd = d;
+                    best = p;
+                }
+            }
+        }
+        break;
+    case 9:
+        bd = 0.0f;
+        for (p = gEnemyList; p != NULL; p = p->next) {
+            if (p->active) {
+                d = Char_GetDistance((DrawObjFull *)n, p->pos);
+                if (!(bd <= d)) {
+                    bd = d;
+                    best = p;
+                }
+            }
+        }
+        break;
+    case 6:
+        bd = 10000;
+        for (p = (DrawObjFull *)gNpcList; p != NULL; p = p->next) {
+            if (p->active) {
+                d = Char_GetDistance((DrawObjFull *)n, p->pos);
+                if (!(bd <= d)) {
+                    bd = d;
+                    best = p;
+                }
+            }
+        }
+        break;
+    case 7:
+        bd = 0.0f;
+        for (p = (DrawObjFull *)gNpcList; p != NULL; p = p->next) {
+            if (p->active) {
+                d = Char_GetDistance((DrawObjFull *)n, p->pos);
+                if (!(bd <= d)) {
+                    bd = d;
+                    best = p;
+                }
+            }
+        }
+        break;
+    case 10:
+        best = (DrawObjFull *)n->target;
+        break;
+    }
+    n->found = best;
+}
+
 /* Says whether an NPC lives: 2 dead (status bit 0x40, File 2's dead mark), 1 hurt (status bit 0x400, File 2's
    "being hurt" mark, while in the hurt action, action 3, or later; it also clears unkFCC, a byte of the NPC's not
    named yet), else 0 (alive and well). Name: worked out from what it does.

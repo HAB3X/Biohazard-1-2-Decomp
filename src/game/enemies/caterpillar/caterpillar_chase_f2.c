@@ -100,9 +100,9 @@ static inline f32 measure_goal_distance(Thing *t) {
    When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
 
    Step map (act[2]):
-     first  when a sight test (func_00611900, code not in C yet) finds the target in a 20-degree view within 400 game
+     first  when a sight test (Enemy_GetSideInView) finds the target in a 20-degree view within 400 game
             units, it attacks (Caterpillar_ChooseMoveFromTable2)
-     0xFF   pick the route point toward the goal (none: pick another move, func_0069E9E0, code not in C yet), start
+     0xFF   pick the route point toward the goal (none: pick another move, Caterpillar_ChooseNextF2), start
             the chase motion, turn round if needed, and tell the other players (message 0x3B)
      0      start the chase motion again after a turn, with a one-second timer
      1      chase: stop when interest is under 250, the target is within 100, or the goal is out of its 220-degree
@@ -132,7 +132,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
 
     /* First: an attack when the target is close in front. */
     if (!(u8)Caterpillar_WaitIfNotRoomOwner(t) &&
-        func_00611900((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
+        Enemy_GetSideInView((ActorF2 *)t, (ActorF2 *)gCaterpillarTarget, 0xE38, 0x16, 400.0f) &&
         Caterpillar_ChooseMoveFromTable2((ActorF2 *)t)) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
@@ -143,7 +143,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
            message. */
         t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, D_24B1DC, t->rot[1]);
         if (t->nextNode == 0xFF) {
-            func_0069E9E0((ActorF2 *)t, 0);
+            Caterpillar_ChooseNextF2((ActorF2 *)t, 0);
             return;
         }
         s->framesChasing = 0;
@@ -177,7 +177,7 @@ void Caterpillar_ChaseTarget(Thing *t) {
                 Actor_ClearTrackRestartMarks((Actor *)t);
                 return;
             }
-            func_0069E9E0((ActorF2 *)t, 0);
+            Caterpillar_ChooseNextF2((ActorF2 *)t, 0);
             return;
         }
         break;

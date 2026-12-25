@@ -47,9 +47,9 @@ typedef struct ActorF2 {
     u8 pad0A8[0xAC - 0xA8];
     f32 unkAC; /* 0x0AC */
     u8 pad0B0[0xB4 - 0xB0];
-    f32 unkB4; /* 0x0B4 */
-    f32 unkB8; /* 0x0B8 */
-    f32 unkBC; /* 0x0BC */
+    f32 scaleX; /* 0x0B4: how big it is, 1 for its own size */
+    f32 scaleY; /* 0x0B8 */
+    f32 scaleZ; /* 0x0BC */
     f32 velocity[3]; /* 0x0C0 */
     s32 unkCC; /* 0x0CC */
     f32 unkD0; /* 0x0D0 */
@@ -59,9 +59,14 @@ typedef struct ActorF2 {
     u8 pad0F4[0x115 - 0xF4];
     u8 contactFlags; /* 0x115 */
     u8 touched; /* 0x116 */
-    u8 pad117[0x11C - 0x117];
+    u8 touch1Type; /* 0x117: who touched it: the first one's type and number, 0xFF none */
+    u8 touch1Index; /* 0x118 */
+    u8 touch2Type; /* 0x119: the second one's */
+    u8 touch2Index; /* 0x11A */
+    u8 pad11B;
     s32 unk11C; /* 0x11C */
-    u8 pad120[0x138 - 0x120];
+    u8 pad120[0x12C - 0x120];
+    f32 hitDir[3]; /* 0x12C: where it was hit from */
     s32 damage; /* 0x138 */
     u8 pad13C[0x13E - 0x13C];
     u8 hitMotion; /* 0x13E */
@@ -86,7 +91,9 @@ typedef struct ActorF2 {
     u8 pad176[0x184 - 0x176];
     f32 waterY; /* 0x184: the height of the water it is in */
     u8 inWater; /* 0x188 */
-    u8 pad189[0x198 - 0x189];
+    u8 pad189[0x190 - 0x189];
+    s32 collMask; /* 0x190: what it bumps into */
+    s32 collMask2; /* 0x194 */
     u8 drawn; /* 0x198 */
     u8 weight; /* 0x199 */
     u8 pad19A[0x1A8 - 0x19A];
@@ -124,7 +131,9 @@ typedef struct ActorF2 {
     u8 form; /* 0x549 */
     u8 pad54A[0x54B - 0x54A];
     u8 motionKind; /* 0x54B */
-    u8 pad54C[0x54F - 0x54C];
+    u8 pad54C;
+    u8 unk54D; /* 0x54D */
+    u8 lookBone; /* 0x54E */
     u8 castsShadow; /* 0x54F */
     u8 unk550; /* 0x550 */
     u8 pad551[0xAB8 - 0x551];
@@ -155,7 +164,8 @@ typedef struct ActorF2 {
     u8 unkBB3; /* 0xBB3 */
     u8 unkBB4; /* 0xBB4 */
     s8 unkBB5; /* 0xBB5 */
-    u8 padBB6[0xBB8 - 0xBB6];
+    u8 deathStep; /* 0xBB6: the step of action 4 it died with */
+    u8 padBB7;
     union {
         u32 unkBB8; /* 0xBB8 */
         struct {
@@ -172,11 +182,15 @@ typedef struct ActorF2 {
     u8 unkBC5; /* 0xBC5 */
     u8 unkBC6; /* 0xBC6 */
     u8 unkBC7; /* 0xBC7 */
-    u16 unkBC8; /* 0xBC8 */
-    u8 padBCA[0xBCC - 0xBCA];
+    union {
+        u16 unkBC8; /* 0xBC8 */
+        u8 layerBusy[2]; /* 0xBC8: a motion runs on layer 4, on layer 5 */
+    };
+    u8 unkBCA; /* 0xBCA */
+    u8 padBCB;
     u8 unkBCC; /* 0xBCC */
     u8 unkBCD; /* 0xBCD */
-    u8 padBCE[0xBD2 - 0xBCE];
+    u8 unkBCE[4]; /* 0xBCE: players, by how much it wants them */
     u16 def; /* 0xBD2: its variant: its gThingKinds[kind].defs entry (Enemy.def) */
     f32 chaseRange; /* 0xBD4: Enemy.chaseRange; some types use it as their reach */
     f32 unkBD8; /* 0xBD8 */
@@ -195,7 +209,9 @@ typedef struct ActorF2 {
     u8 unkBFD; /* 0xBFD */
     u8 padBFE[0xC00 - 0xBFE];
     s16 unkC00[4]; /* 0xC00 */
-    u8 padC08[0xC41 - 0xC08];
+    u8 padC08[0xC28 - 0xC08];
+    s16 unkC28; /* 0xC28 */
+    u8 padC2A[0xC41 - 0xC2A];
     u8 unkC41; /* 0xC41 */
     u8 unkC42; /* 0xC42 */
     u8 targetIndex; /* 0xC43 */
@@ -228,7 +244,9 @@ typedef struct ActorF2 {
     u8 unkCA2; /* 0xCA2 */
     u8 unkCA3; /* 0xCA3 */
     u8 unkCA4; /* 0xCA4 */
-    u8 padCA5[0xCA8 - 0xCA5];
+    u8 padCA5;
+    u8 unkCA6; /* 0xCA6 */
+    u8 padCA7;
     s32 unkCA8; /* 0xCA8 */
     u8 padCAC[0xCB0 - 0xCAC];
     u32 enemyFlags; /* 0xCB0 */
@@ -280,12 +298,21 @@ typedef struct ActorF2 {
             u8 unkD20_bytes[4];
             u8 unkD24; /* 0xD24: the low halves of these two bytes choose a step */
             u8 unkD25; /* 0xD25 */
+            s16 unkD26; /* 0xD26 */
+            s16 unkD28; /* 0xD28 */
         };
     };
     s16 unkD2C; /* 0xD2C */
-    u8 padD2E[0xD32 - 0xD2E];
-    u8 unkD32; /* 0xD32 */
-    u8 padD33[0xD36 - 0xD33];
+    u8 padD2E[0xD30 - 0xD2E];
+    union {
+        f32 unkD30; /* 0xD30 */
+        struct {
+            u8 unkD30_bytes[2];
+            u8 unkD32; /* 0xD32 */
+            u8 unkD33;
+        };
+    };
+    u8 padD34[0xD36 - 0xD34];
     s8 unkD36; /* 0xD36 */
     u8 padD37[0xD39 - 0xD37];
     u8 unkD39; /* 0xD39 */
@@ -302,16 +329,23 @@ typedef struct ActorF2 {
     u8 padD52[0xD54 - 0xD52];
     f32 unkD54[3]; /* 0xD54 */
     f32 unkD60; /* 0xD60 */
-    u8 padD64[0xD66 - 0xD64];
+    s16 unkD64; /* 0xD64 */
     s16 unkD66; /* 0xD66 */
-    u8 padD68[0xD69 - 0xD68];
-    s8 unkD69; /* 0xD69 */
+    union {
+        s16 unkD68; /* 0xD68 */
+        struct {
+            u8 unkD68_byte;
+            s8 unkD69; /* 0xD69 */
+        };
+    };
     u8 padD6A[0xD6B - 0xD6A];
     u8 unkD6B; /* 0xD6B */
     u8 padD6C[0xD6D - 0xD6C];
     u8 unkD6D; /* 0xD6D */
     u8 unkD6E; /* 0xD6E */
-    u8 padD6F[0xD76 - 0xD6F];
+    u8 padD6F;
+    s16 unkD70; /* 0xD70 */
+    u8 padD72[0xD76 - 0xD72];
     s16 unkD76; /* 0xD76 */
     s16 unkD78; /* 0xD78 */
     s16 unkD7A; /* 0xD7A */
@@ -325,7 +359,7 @@ typedef struct ActorF2 {
     u8 unkD85; /* 0xD85 */
     s8 unkD86; /* 0xD86 */
     s8 unkD87; /* 0xD87 */
-    u8 padD88[0xD89 - 0xD88];
+    u8 unkD88; /* 0xD88 */
     u8 unkD89; /* 0xD89 */
     u8 padD8A[0xD8B - 0xD8A];
     u8 unkD8B; /* 0xD8B */
@@ -572,7 +606,9 @@ typedef struct {
     u8 room; /* 0x01 */
     u8 unk2; /* 0x02 */
     u8 index; /* 0x03: the record's own position in the table */
-    u8 pad4[0x12];
+    u8 pad4[4];
+    Vec3 at; /* 0x08: where it is as it is pushed */
+    u8 pad14[2];
     s8 unk16; /* 0x16 */
     s8 unk17; /* 0x17 */
     u8 unk18; /* 0x18 */

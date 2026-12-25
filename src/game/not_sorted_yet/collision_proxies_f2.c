@@ -243,8 +243,8 @@ void Zone_StepShutterHitF2(ShutterZone *z) {
 
 /* When a player this machine controls touches the zone (entry 6 of the touch table D_006D6D40), it starts a job (a
    small task the game runs each frame) of kind 9 in place 8 of that player's job list, whose step function is
-   func_0058FA30 (not turned into C yet; the first entry of the job function table D_00718824), and writes the zone's
-   two values into two places in the game's memory (0x3896D0 and 0x3896D4, not named yet). What
+   Job_AskToResetSetCounter (not turned into C yet; the first entry of the job function table D_00718824), and writes
+   the zone's two values into two places in the game's memory (0x3896D0 and 0x3896D4, not named yet). What
    the job does for the player is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.

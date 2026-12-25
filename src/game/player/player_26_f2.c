@@ -86,7 +86,7 @@ extern void (*jtbl_24A5B8[2])(Thing *t);
 extern void (*jtbl_24A578[2])(Thing *t);
 extern void (*jtbl_24A5B0[2])(Thing *t);
 s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
-s32 func_00708B20(Thing *t, f32 range);
+s32 Enemy_IsWayToPointBlockedB(ActorF2 *a, f32 range);
 typedef struct {
     u8 pad[0xB54];
     s32 flags;
@@ -452,7 +452,7 @@ void func_0055D830(DrawObjFull *o) {
 }
 
 /* Runs an enemy's action for the frame: lets its knock-down build-up fade (Enemy_DecayKnockDown), answers a hit that
-   waits (func_00562710 judges it; for answer 1 func_00562600, neither decompiled yet, takes the hit) and tells the
+   waits (Enemy13_TakeHit judges it; for answer 1 func_00562600, neither decompiled yet, takes the hit) and tells the
    others, marks it as one the players' aim skips while it has no health, runs the handler for its action, puts it on
    the list of things that can be hit this frame (Enemy_AddToHittableList), runs its knockbacks (Enemy_RunKnockbacks)
    and passes its news on to the other players' machines. It is row 10 of File 2's table of frame updates by enemy
@@ -471,7 +471,7 @@ void Enemy_Step(Thing *t) {
     t->tellOthers = 0;
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        req = func_00562710(t);
+        req = Enemy13_TakeHit(t);
         if (req != 0) {
             if (req == 1) {
                 func_00562600((ActorF2 *)t);
@@ -1068,7 +1068,7 @@ s32 Char_StartDowned(DrawObjFull *t) {
 }
 
 /* Once a second (every 30 frames), sends our character's state (update kind 2) to the other players' machines when
-   func_00638BB0 (not decompiled yet) says it should. Nothing is sent while a message is on screen. Called by
+   Char_NeedsPeriodicSync says it should. Nothing is sent while a message is on screen. Called by
    Player_Step. The player sees nothing; the others see our character where it really is.
    Name: worked out from what it does.
 
@@ -1078,7 +1078,7 @@ void Char_PeriodicSync(DrawObjFull *t) {
     if (gGame.msgPlaying == 0) {
         if (gGame.timeF % 30 == 0) {
             if (t->kind == gGame.playerNo) {
-                if (func_00638BB0(t) != 0) {
+                if (Char_NeedsPeriodicSync(t) != 0) {
                     Char_SendUpdate(t, 2); /* (online) tell the other players' machines (update kind 2) */
                 }
             }
@@ -1164,7 +1164,7 @@ s32 Char_StartCombineItems(DrawObjFull *o, u8 first, u8 second) {
         o->weaponKind = Char_GetHeldWeaponKind(o);
         return 1;
     }
-    pending = func_005C72C0(o, &first, &second);
+    pending = Item_FindPairAction(o, &first, &second);
     switch (pending) {
     case 0:
     case 0xFF:
@@ -2020,11 +2020,11 @@ void func_00708010(Thing *t) {
 }
 
 /* Tells whether the way is clear 40 game units ahead of the actor, as func_00702650 above, with a second copy of the
-   test (func_00708B20) for another monster. Nothing in the C calls it; its callers are still the original machine
-   code.
+   test (Enemy_IsWayToPointBlockedB) for another monster. Nothing in the C calls it; its callers are still the original
+   machine code.
 
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00708AF0(Thing *t) {
-    return func_00708B20(t, 40.0f) != 0;
+    return Enemy_IsWayToPointBlockedB((ActorF2 *)t, 40.0f) != 0;
 }

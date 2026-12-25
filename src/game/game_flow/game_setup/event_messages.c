@@ -50,7 +50,7 @@ extern u8 *gMsgData;          /* the loaded messages' data */
 extern s32 D_0023BD60;
 extern s32 D_0023BD64;
 extern s32 D_0023BD70;
-void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
+void LoadingText_Show(u8 a, u8 b, s32 c, s32 d);
 void Msg_ShowNext(s16 unused);
 void flMemcpy(void *dst, const void *src, s32 n);
 s32 MsgFile_GetTables(u8 *file, MsgFile *out);
@@ -116,7 +116,7 @@ static s32 Msg_GetSpeaker(s32 kind) {
 
 /* Starts the next event message from the queue, with the ones queued right after it (up to the first of kind 0) so
    they play as one scene. Kind 1 (kind 3 is made 1) opens the message screen (a text box); any other kind starts the
-   in-game drawing and func_006ABD70 (not named yet; it gets the message's two numbers, a and b), which starts the
+   in-game drawing and LoadingText_Show (not named yet; it gets the message's two numbers, a and b), which starts the
    scene in the room. It marks a message as up (gGame.unk39 = 1). Runs when a queued message is due (Msg_BeginNext,
    Msg_PlayQueued) and as a scenario starts (GamePhase_ScenarioIntro); you see a text box or a cutscene.
    Name: worked out from what it does.
@@ -172,7 +172,7 @@ void Msg_ShowNext(s16 unused) {
         clear_text_window();
     } else {
         Ingame_StartDrawing();
-        func_006ABD70(gMsgWork.a, gMsgWork.b, 0, 0);
+        LoadingText_Show(gMsgWork.a, gMsgWork.b, 0, 0);
     }
 }
 

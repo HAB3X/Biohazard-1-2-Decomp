@@ -23,7 +23,6 @@
 extern NpcRecord gNpcRecords[];
 
 void func_00600A70(Npc *n);
-f32 Char_GetDistance(DrawObjFull *o, f32 *p);
 /* match: (kept this way to rebuild the original exactly) a function the original calls without handing it anything is
    declared with no list of what it takes. */
 
@@ -94,60 +93,6 @@ void func_006A09E0(Npc *n) {
    Versions: Japanese. */
 void func_006A0A00(void) {
 }
-#ifdef NON_MATCHING
-
-/* File 2: an armed NPC shoots at an enemy that comes near. Step 0: it takes way 9 (start aiming) and looks for an enemy
-   the way its setting 8 says (Npc_FindWantedTarget). When one is within 300 game units and not marked dead in the
-   room's enemy list, it notes the enemy's place and takes way 0xC (12: fire again and again). Step 1: when that is over
-   (byte 0xFE8 back to 0), it tells the other players and goes back to step 0. func_006A0A90 runs it every frame while
-   the NPC lives.
-   Not finished: a first draft that does not rebuild the original yet (4 instructions differ: two numbers sit in each
-   other's registers), so the game uses the original's code.
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_006A0AB0(Actor *a) {
-    ActorF2 *target;
-
-    switch (a->unkFEE) {
-    case 0:
-        if (a->unkFD3 != 9) {
-            a->act[0] = 2;
-            a->act[1] = 0;
-            a->act[2] = 0;
-            a->act[3] = 0;
-            a->unkFD4 = 0;
-        }
-        a->visible = 1; /* drawn */
-        a->unkFD3 = 9;
-        a->unkFE9 = 8;
-        Npc_FindWantedTarget((Npc *)a);
-        target = a->unk1040;
-        if (target != NULL && !(300.0f <= Char_GetDistance(a,
-                target->pos)) && !(gEnemySetsDead[target->unkBB0 * 0x60] & 1)) {
-            *(Vec3 *)a->unkFFC = *(Vec3 *)target->pos;
-            a->unk1154 = 1;
-            if (a->unkFD3 != 0xC) {
-                a->act[0] = 2;
-                a->act[1] = 0;
-                a->act[2] = 0;
-                a->act[3] = 0;
-                a->unkFD4 = 0;
-            }
-            a->visible = 1; /* drawn */
-            a->unkFD3 = 0xC;
-            a->unkFEE = 1;
-            a->unkFE8 = 1;
-        }
-        break;
-    case 1:
-        if (a->unkFE8 == 0) {
-            Npc_SendActionToOthers((Npc *)a);
-            a->unkFEE = 0;
-        }
-        break;
-    }
-}
-#endif
 
 /* State 6 of the second kind of NPC: it walks to the end of its route and into the next room.
 

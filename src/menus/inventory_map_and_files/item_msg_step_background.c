@@ -74,9 +74,7 @@ void queue_menu_background(s32 onlySpark) {
                 }
             }
             if (onlySpark == 1) {
-                /* Just the spark: func_006AAE20 (a draft not matched yet, files_and_map_f1.c) adds the frame's four
-                   small pictures to the list, among them the one for the virus level and the spark. */
-                func_006AAE20();
+                Menu_DrawVirusPicture();
             } else {
                 /* Drift: move the pattern 2 steps a frame, wrapping round at 2,048 (0x800). */
                 bg->scroll -= 2;
@@ -107,7 +105,7 @@ void queue_menu_background(s32 onlySpark) {
                     switch (D_00723F9E[0]) {
                     case 0:
                         func_006AA210(onlySpark);
-                        func_006AAE20();
+                        Menu_DrawVirusPicture();
                         break;
                     case 1:
                     case 2:

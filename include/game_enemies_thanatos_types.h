@@ -3,6 +3,7 @@
 #define GAME_ENEMIES_THANATOS_TYPES_H
 
 #include "common.h"
+#include "ver.h"
 
 typedef struct {
     u8 pad0[0xC];
@@ -18,9 +19,14 @@ typedef struct {
     Vec3 goal;              /* 0xC44, File 2 0xC60 */
 } GoalView;
 
+/* Its jump: how far it moves each frame (0xD58). */
 typedef struct {
     u8 pad0[VER(0xD58, 0xD74)];
     f32 jump[3];        /* 0xD58 */
+#ifdef VERSION_F2
+    u8 unkD80[0xD88 - 0xD80];
+    u8 routeNode;       /* 0xD88 */
+#endif
 } ThanatosJumpView;
 
 #endif

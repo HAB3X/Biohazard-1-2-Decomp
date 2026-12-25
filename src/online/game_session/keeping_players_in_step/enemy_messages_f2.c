@@ -158,9 +158,9 @@ s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 range) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplyKillCreditMsg4(void *a, u8 *p) {
+ActorF2 *Enemy_ApplyKillCreditMsg4(void *a, u8 *p) {
     Enemy_CountKillForPlayer(a, 1, 0, p[0], 0xFF, 0xFF);
-    return 0;
+    return NULL;
 }
 
 /* Message 14, write: puts the enemy's position and heading in its set and the message, with its interest values (how

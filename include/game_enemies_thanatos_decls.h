@@ -39,7 +39,7 @@ void Enemy_SendScenarioMessageOnce(Thing *t, s32 a);
 void Thanatos_ShowModelParts(Thing *t);
 void Thanatos_TurnHeadToTarget(Thing *t, u8 mode);
 void Thanatos_Hide(Thing *t);
-void Thanatos_UpdateScripted(Thing *t);
+void Thanatos_UpdateScripted();
 extern void *D_00707D70[];
 extern void *D_0023B318[];
 extern Vec4f **D_006F4D2C[];

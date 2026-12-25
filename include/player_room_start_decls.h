@@ -15,12 +15,12 @@ void Char_LinkFace(Person *o);
 void Char_StepCollSphere(DrawObjFull *o);
 void Actor_QueueTagged(Actor *o);
 void Zone_CheckFloorSwitches(DrawObjFull *o);
-void Char_RemapStep(DrawObjFull *o);
+void VER(Char_RemapStep, Char_SwapWadingWalkF2)(DrawObjFull *o);
 void Char_UpdateHeldItem(DrawObjFull *o);
 void Char_UpdateHeadLook(DrawObjFull *p, u8 mode);
 void Char_UpdateFace(DrawObjFull *o);
 #ifdef VERSION_F2
-s32 func_00638990(DrawObjFull *p);
+s32 Player_StepBeingMoved(DrawObjFull *p);
 #endif
 #ifdef VERSION_F2
 s32 Grid_FindOccupantUnder(s8 *area, f32 *pos);

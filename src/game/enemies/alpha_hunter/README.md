@@ -55,7 +55,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `IsBitSet` | Answers whether one on/off switch (number bit, 0-31) of a 32-switch word is on |
 | `AlphaHunter_Roam` | Action 1, step 1 |
 | `AlphaHunter_ChaseTarget` | Action 1, step 3 |
-| `AlphaHunter_HopForward` | Action 1, step 6 |
 | `AlphaHunter_MidRangeAttack` | Action 2, step 1: one of the attacks the alpha hunter picks at 150 game units, at a target holding something (1 time in 4) |
 | `AlphaHunter_AttackUnarmedTarget` | Action 2, step 3: the attack the alpha hunter picks at 150 game units at a target with nothing in its hands |
 | `AlphaHunter_CloseAttack` | Action 2, step 5: the alpha hunter's usual close attack (a target within 100 game units with more than a quarter of its health; also 2 times in 4 at 150 game ... |
@@ -136,6 +135,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `AlphaHunter_ComeThroughDoor` | Action 7 (coming in), step 3, in File 2: the hunter comes into the room by the door of its enemy set |
+| `AlphaHunter_ComeThroughDoorB` | As AlphaHunter_ComeThroughDoor, for a door that is always one of this room |
+| `AlphaHunter_RunEntryAction` | The action in which it comes into the room: runs the step, without a glide |
 
 ### [alpha_hunter_door_and_stagger.c](alpha_hunter_door_and_stagger.c)
 
@@ -155,6 +156,28 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_WaitForEventFlag` | Action 5 (hidden), step 3, in File 2's list of hidden steps (AlphaHunter_RunHiddenActionF2) |
 | `AlphaHunter_RiseAndDropIn` | Action 5 (hidden), step 4: the hunter drops into the room from above |
 
+### [alpha_hunter_hop_forward.c](alpha_hunter_hop_forward.c)
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_HopForward` | Action 1, step 6 |
+
+### [alpha_hunter_knock_back_step_f2.c](alpha_hunter_knock_back_step_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_KnockBackStepF2` | Is thrown on its back or its front, with dust where it comes down, leans with the floor, and then gets up or lies dead |
+
+### [alpha_hunter_lean_f2.c](alpha_hunter_lean_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_LeanWithFloor` | Leans two parts of it with the floor under them, some way each frame, or at once with `snap`; `from` tells which way it lies |
+
 ### [alpha_hunter_motion_f2.c](alpha_hunter_motion_f2.c)
 
 **File 2 only.**
@@ -162,6 +185,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `AlphaHunter_ChangeMotionNoBlendF2` | File 2: starts a new motion for the hunter with no easing: it snaps straight into the new pose instead of blending from the old one; when it is already in that ... |
+| `AlphaHunter_TryStartAttackF2` | Starts an attack on its target when it may: by how far that one is, how much health it has left and which attack still has to wait; a leap from its run when it ... |
 
 ### [alpha_hunter_move_action.c](alpha_hunter_move_action.c)
 

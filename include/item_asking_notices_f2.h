@@ -5,11 +5,7 @@
 #include "common.h"
 #include "game.h"
 #include "player_head_look_f2.h"
-
-typedef struct {
-    u8 v;
-    u8 unk1[0x10FF];
-} PlayerByte;
+#include "row_views_f2.h"
 
 typedef struct {
     u16 v;

@@ -11,9 +11,9 @@
 
 /* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */
 EnemyStep gDogActions[6] = {
-    func_005DAD30,
+    Dog_StartF2,
     Dog_RunMoveActionF2,
-    func_005DBEC0,
+    Dog_RunAttackActionF2,
     (EnemyStep)Dog_RunHurtActionF2,
     (EnemyStep)Dog_RunDownActionF2,
     (EnemyStep)Dog_RunHiddenActionF2,
@@ -25,10 +25,10 @@ EnemyStep gDogMoveSteps[9] = {
     Dog_RoamStepF2,
     Dog_ReactToTargetStep,
     Dog_ChaseStepF2,
-    func_005DB5B0,
+    Dog_StepRunToTarget,
     Dog_MoveStep6,
     Dog_IdleWaitStepF2,
-    func_005DBB40,
+    Dog_StepTurnRound,
     Dog_GlideToSentPose,
 };
 

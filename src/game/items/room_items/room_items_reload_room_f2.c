@@ -29,7 +29,7 @@ extern char D_00751510[];
 extern char D_00751520[];
 extern char D_007514D0[];
 
-void func_00567520(void);
+void ItemActor_UpdateHeldOrRoom();
 
 /* Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items
    (the fixed list offline, a random roll online), reads the scenario's item file, then runs Players_GiveStartItems (not
@@ -106,7 +106,8 @@ void Item_LoadRoomFile(u16 room) {
 
 /* A new item object's first update, once a frame: hides it while its wait counts down by one a frame (frames at 30 a
    second; ItemActor_Create set the wait, in the object's counter named timer2), then shows it and hands it to its
-   normal update (func_00567520, File 2's item-object update; not turned into C yet). Set by ItemActor_Create.
+   normal update (ItemActor_UpdateHeldOrRoom, File 2's item-object update; not turned into C yet). Set by
+   ItemActor_Create.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -119,6 +120,6 @@ void ItemActor_WaitToShow(Obj250L *p) {
     p->timer2 = t;
     if (t == 0) {
         p->visible = 1; /* drawn */
-        p->update = func_00567520;
+        p->update = ItemActor_UpdateHeldOrRoom;
     }
 }

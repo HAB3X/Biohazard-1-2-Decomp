@@ -280,11 +280,11 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
 
 /* Starts effect 0x62 at a point, turned a random way about the up-down line, after life frames (30 a second), and
    scales it unless scale is 1 (full size). Two File 2 routines not yet turned into C call it: func_005B2C80 (which
-   starts a group of effects) and func_006E4390; what the player sees is not worked out yet.
+   starts a group of effects) and Job_SpawnEffectListThenSound; what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Effect_StartTurnedDelayed(f32 *ofs, s16 life, f32 scale) {
+void Effect_StartTurnedDelayed(f32 *ofs, s32 life, f32 scale) {
     Mat44 m;
     Obj250L *fx;
 
@@ -314,7 +314,7 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
     f32 at[3];
     Obj250L *fx;
     s32 kind = req->kind;
-    s16 life;
+    s32 life;
 
     at[0] = req->pos[0];
     at[1] = req->pos[1];
@@ -322,7 +322,7 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
     life = req->life;
     switch (kind) {
     case 0:
-        func_005B2C80(at, life, 1, 1, 1.0f);
+        func_005B2C80(at, 1.0f, life, 1, 1);
         break;
     case 1:
         Effect_Spawn(NULL, at, D_0071F5C1[0], 0x81, 0, 0x1A193,
@@ -345,7 +345,7 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
 
 /* Starts effect 0x62 at a random point near a matrix's place (42 to 57 game units across, 109 to 140 up, turned
    with it), moved 30 game units toward the camera so it shows in front. A File 2 routine not yet turned into C calls
-   it (func_00543A60), so what the player sees is not worked out yet.
+   it (Door_TakeDamage), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -404,8 +404,8 @@ void Effect_StartThreeGroundEffects(DrawObjFull *o, f32 *ofs) {
    at 30 frames a second (one at 60), so the curve plays at the same speed either way. On its first frame it copies
    the slot's place, ties the model to that copy (bind_model_slot_to_pose) and plays sound 155 (0x9B) of sound bank 2;
    when the curve ends it puts the moved place back into the slot, clears its flag and ends. The player sees the room
-   model rise. A File 2 routine not yet turned into C (func_0055B000) starts it, so which room model it lifts is not
-   worked out yet.
+   model rise. A File 2 routine not yet turned into C (Job_RaiseModelWithPrompt) starts it, so which room model it
+   lifts is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

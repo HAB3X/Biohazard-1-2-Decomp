@@ -26,6 +26,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_GrabSwallowJump` | Action 2, step 6: the gamma hunter holds the player it caught with its grab from the water (action 2, step 5) and swallows them, as in step 4 but with the ... |
 | `GammaHunter_StepSwallowPull` | Action 2, step 2: after its lunge from the water caught a player, the gamma hunter drags the player into the water |
 | `GammaHunter_TakeHit` | Works out what a hit does to the gamma hunter: who hit it, from which side, the hit effect and sound, the damage, and which hurt or down step it goes to |
+| `GammaHunter_TakeHitF2` | File 2's gamma hunter takes a hit: as in File 1, with one way out for a knock and a reaction timer by where it was hit and how it lies |
 
 ### [gamma_hunter.c](gamma_hunter.c)
 
@@ -120,9 +121,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GammaHunter_RestartMotion` | Starts again the motion the gamma hunter should be playing for its action and step, and marks every animation layer to start over: in action 4 a lying motion ... |
-| `GammaHunter_UpdateWaterFloor` | Keeps the gamma hunter's height and its water state up to date: finds the floor under it and the water's surface above it, and when it stands in water it ... |
 | `GammaHunter_SideStepTurnStep` | Action 1, step 5: the gamma hunter turns toward a close target that is well to its side, with a side-step motion (9 / 0xA in water, 7 / 8 on land, by the side ... |
 | `GammaHunter_LeapStep` | Action 1, steps 6 and 7 (File 2 has only step 6): the gamma hunter leaps into or out of the water |
+
+### [gamma_hunter_start_and_grab_f2.c](gamma_hunter_start_and_grab_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_StartF2` | Sets up a gamma hunter: its shapes, its marks, and its first step, or its death when its set was dead |
+| `GammaHunter_GrabSwallowFront` | Runs the 5-step standing grab-and-swallow sequence in motions 0x14 to 0x17 |
+| `GammaHunter_GrabSwallowJump` | Runs the 5-step leaping grab-and-swallow sequence in motions 0x19 to 0x1C. Runs as entry 6 of the table that GammaHunter_Attack reads |
 
 ### [gamma_hunter_steps_f1.c](gamma_hunter_steps_f1.c)
 
@@ -133,6 +143,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_Move` | Action 1, moving about: updates how interested the gamma hunter is in each player (sight range, view, a near range in unkBD0 where it senses players outside ... |
 | `GammaHunter_DieStep` | Action 4, step 5: the gamma hunter dies: its health goes to 0 and it plays its death fall (motion 0x30), then lies dead (action 4, step 3) |
 | `GammaHunter_DieInWaterStep` | Action 4, step 8: the gamma hunter dies in the water: as step 5 but with the water death motion (0x33), then lies dead (action 4, step 6) |
+
+### [gamma_hunter_update_f2.c](gamma_hunter_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_UpdateF2` | Updates a gamma hunter for one frame: its target's distance and angle, hits, the water it is in, the step of its action, movement, knockbacks and the message ... |
+
+### [gamma_hunter_water_checks_f2.c](gamma_hunter_water_checks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_TryStepByWater` | Starts an attack or a leap when its target is on the other side of the water's edge from it |
 
 ### [gamma_hunter_water_lunge_f2.c](gamma_hunter_water_lunge_f2.c)
 

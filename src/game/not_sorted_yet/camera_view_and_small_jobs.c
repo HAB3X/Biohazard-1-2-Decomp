@@ -154,7 +154,7 @@ f32 Camera_FovFromZoom(f32 x) {
 
 /* Starts effect 0x5C at pos, turned to yaw (0x10000 a full turn), and a burst of five effects 0x19 the same way.
    Job_SpawnEffectListThenSound (File 1, a room job that starts a list of effects) and a File 2 routine not yet turned
-   into C (func_006E4390) call it; which pictures the player sees has not been checked in the game.
+   into C (Job_SpawnEffectListThenSound) call it; which pictures the player sees has not been checked in the game.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

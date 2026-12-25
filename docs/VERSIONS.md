@@ -181,11 +181,11 @@ Languages the repository records: the Japanese releases are in Japanese (config/
 
 | First line says | Files |
 |---|---|
-| `BOTH GAMES` | 2,949 |
+| `BOTH GAMES` | 3,023 |
 | `FILE 1 JP/US + FILE 2 ONLY` | 1,629 |
 | `FILE 1 JP/US ONLY` | 78 |
-| `FILE 1 ONLY` | 666 |
-| `FILE 2 ONLY` | 1,162 |
+| `FILE 1 ONLY` | 663 |
+| `FILE 2 ONLY` | 1,537 |
 
 ## Code that differs by region
 
@@ -193,8 +193,8 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 
 | Where | Asks | Holds for | Inside |
 |---|---|---|---|
-| include/alpha_hunter_actions.h:55 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
-| include/character.h:234 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
+| include/alpha_hunter_actions.h:54 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `pad550` |
+| include/character.h:235 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Character, 0x10F0);` |
 | include/enemy.h:225 | `#elif defined(VERSION_F1_PAL)` | File 1 PAL | `unk_B1C` |
 | include/enemy.h:514 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkD7E` |
 | include/enemy.h:533 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Enemy, 0xDB0);` |
@@ -203,16 +203,16 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | include/message_cue.h:114 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `palB38` |
 | include/message_cue.h:146 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `padBB6` |
 | include/netwk_ver.h:15 | `#if defined(VERSION_F1_US) \|\| defined(NETFRONT_REGIONAL)` | File 1 US v1.01, File 1 US v2.00, File 2 US, File 2 PAL | `#define NETFRONT_US(n) (n)` |
-| include/npc.h:111 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
+| include/npc.h:122 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `SIZE_CHECK(Npc, 0x1180);` |
 | include/paired_grab_f1.h:73 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `padToPartner` |
 | include/person_fields.h:3 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unk_B1C` |
-| include/person_fields.h:81 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkBE4` |
+| include/person_fields.h:82 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `unkBE4` |
 | include/rusted_rods.h:20 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad44` |
 | include/severed_arms.h:10 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/ver.h:9 | `#elif defined(VERSION_F1_PAL) && defined(PAL_ENEMY_VER)` | File 1 PAL? | `#define VER(f1, f2) ((f1) > 0xB1C && (f1) < 0xD90 ? (f1) + 0` |
 | include/ver.h:19 | `#ifdef VERSION_F1_PAL` | File 1 PAL | `#define ENM(o) ((o) > 0xB1C && (o) < 0xD90 ? (o) + 0x18 : (o` |
 | include/ver.h:40 | `#if defined(VERSION_F1_PAL)` | File 1 PAL | `#define CHR(o) ((o) <= 0xB1C ? (o) : (o) < 0xBE8 ? (o) + 0x1` |
-| src/game/player/player_4.c:1192 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
+| src/game/player/player_4.c:1143 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
 
 ## Functions and tables for some regions only
 

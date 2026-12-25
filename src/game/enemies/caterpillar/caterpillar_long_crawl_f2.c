@@ -125,7 +125,7 @@ void Caterpillar_CrawlFarAlongRoute(Thing *t) {
                 t->node = t->nextNode;
                 t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, D_24B1DC, t->rot[1]);
                 if (t->nextNode == 0xFF) {
-                    func_0069E9E0((ActorF2 *)t, 0);
+                    Caterpillar_ChooseNextF2((ActorF2 *)t, 0);
                     return;
                 }
                 t->tellOthers = 0x44;

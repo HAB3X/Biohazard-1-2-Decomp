@@ -6,7 +6,8 @@
    - set_room_offset_from_camera puts the room at the offset its current camera needs;
    - advance_enemy_set_route sets an enemy set up for its next walk (it sits here because the original compiled it with
      another declaration of the door lookup than the route functions in enemy_set_routes_f2.c);
-   - start_room_scenario_sound is a task that, in four rooms, hands the room's table to func_005AAE20 and ends. */
+   - start_room_scenario_sound is a task that, in four rooms, hands the room's table to Sound_StartEffectTasks and
+     ends. */
 
 #include "common.h"
 #include "enemy_set_routes_wide.h"
@@ -65,22 +66,22 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
     return 1;
 }
 
-/* Task: in rooms 0x19, 0x1D, 0x1F and 0x20 hands that room's table to func_005AAE20, then frees its own task. What the
-   table holds is a weak guess (a table of scenario sounds), so the name is weak.
+/* Task: in rooms 0x19, 0x1D, 0x1F and 0x20 hands that room's table to Sound_StartEffectTasks, then frees its own task.
+   What the table holds is a weak guess (a table of scenario sounds), so the name is weak.
    File 2 only. */
 void start_room_scenario_sound(Thing *t) {
     switch (gOptions.room) {
     case 0x19:
-        func_005AAE20(D_00750EE0);
+        Sound_StartEffectTasks(D_00750EE0);
         break;
     case 0x1D:
-        func_005AAE20(D_00750F10);
+        Sound_StartEffectTasks(D_00750F10);
         break;
     case 0x1F:
-        func_005AAE20(D_00750F30);
+        Sound_StartEffectTasks(D_00750F30);
         break;
     case 0x20:
-        func_005AAE20(D_00750F50);
+        Sound_StartEffectTasks(D_00750F50);
         break;
     }
     Task_Free(t);

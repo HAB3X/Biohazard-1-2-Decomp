@@ -21,9 +21,6 @@
 #include "player_movement.h"
 #include "menus_collection_decls.h"
 
-extern FilesBackground *gFilesBackground;
-
-void bounce_spark_in_box(s32 i);
 
 typedef struct {
     u8 pad0[0x74];
@@ -43,37 +40,6 @@ void Char_PlayVoiceStream(void *p);
 
 /* The records of a table with a 0x3C stride; the first byte tells whether one is in use. */
 extern Slot3C gRoomItems[];
-
-/* match: built at the compiler's level 4; at the file's own level most of its code comes out different. */
-#pragma push
-#pragma optimization_level 4
-/* Keeps spark i of the files screen's background inside its box (x 522 to 580, y 334 to 392 on screen): a spark
-   that reaches an edge is put back on it and turns round on that axis. Runs every frame for each spark while the files
-   screen is up.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void bounce_spark_in_box(s32 i) {
-    FilesBackground *bg = gFilesBackground;
-
-    if (bg->pos[i].x <= 522.0f) {
-        bg->pos[i].x = 522.0f;
-        bg->vel[i].x *= -1.0f;
-    }
-    if (bg->pos[i].y <= 334.0f) {
-        bg->pos[i].y = 334.0f;
-        bg->vel[i].y *= -1.0f;
-    }
-    if (!(bg->pos[i].x < 580.0f)) {
-        bg->pos[i].x = 580.0f;
-        bg->vel[i].x *= -1.0f;
-    }
-    if (!(bg->pos[i].y < 392.0f)) {
-        bg->pos[i].y = 392.0f;
-        bg->vel[i].y *= -1.0f;
-    }
-}
-#pragma pop
 
 /* Stores another player's room and position (in game units) in the map's table of remembered positions, with a wait of
    90 frames, so the map can show where they were. It skips the local player and does nothing with no map loaded.
@@ -349,7 +315,7 @@ void draw_item_screen_item_model(void) {
             flSetRenderState(RS_LIGHT(0), (u32)D_00740B10);
             flSetRenderState(RS_LIGHT(1), (u32)D_00740B78);
             flSetRenderState(RS_LIGHT(2), (u32)D_00740BE0);
-            func_006C6850(buf, sel, sel[0x4D] != 0, 0);
+            ItemScreen_SetUpItemModel(buf, sel, sel[0x4D] != 0, 0);
             RoomItem_DrawF2(buf);
             Camera_SendToRenderer();
         }

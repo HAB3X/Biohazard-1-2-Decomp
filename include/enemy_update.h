@@ -54,14 +54,14 @@ void Coll_PutOnFloor(const f32 *p, f32 *out, s32 want);
 u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
 
 /* from (no definition in the source: not decompiled yet) */
-void Dog_ChooseNextAction(Thing *t);
+void Dog_ChooseNextAction();
 s32 Dog_TakeHit(Thing *t);
 void Dog_PitchToSlope(Thing *t);
 void GMutant_WalkAlongRoute(Thing *t);
 void GMutant_ChaseAlongRoute(Thing *t);
 void Enemy_WriteInterestStepMsg43();
 void Enemy_WriteInterestStepMsg44();
-void func_006ECD30(Thing *t, EnemySet *set);
+void Enemy_WriteHitMsg();
 void Dog_UpdateHeadTrack(Thing *t, s32 a);
 void Enemy_DripBlood(Thing *t, u8 *counter);
 

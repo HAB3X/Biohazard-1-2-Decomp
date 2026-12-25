@@ -77,7 +77,7 @@ extern void (*D_0023B3A0[2])(Thing *t);
 extern Thing *D_0023C028;
 extern void (*D_00709240[])(Thing *t);
 void Enemy_RecoverFromHit(void);
-s32 func_006D3B60(Thing *t);
+void Thanatos_PickActionFromTable();
 extern u8 D_007092B0[][4];
 s8 Actor_FindPlayerBehind(Thing *t);
 
@@ -701,13 +701,13 @@ s32 script_op_set_partner_action(s32 *args) {
 
 /* Action 5 (waiting) of Thanatos while the room script runs it (entry 5 of its action table D_00709210): you see it
    stand and look about. Each frame it looks for a player within 250 game units (Enemy_PickTarget). When it finds one
-   it goes after them (func_006D3B60, not named yet). Otherwise it sets a mark (the value 1 in its part byte 33; what
+   it goes after them (Thanatos_PickActionFromTable). Otherwise it sets a mark (the value 1 in its part byte 33; what
    the mark does is not known yet) and runs the step it is on (func_006D11C0 for steps 0 to 2).
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D1150(Thing *t) {
     if (Enemy_PickTarget(t, 0xFA) != 0) {
-        func_006D3B60(t);
+        Thanatos_PickActionFromTable(t);
         return;
     }
     t->parts[33] |= 1;

@@ -78,13 +78,12 @@ Drafts that do not match the game yet: `Speech_Update`.
 
 | Function | What it does |
 |---|---|
-| `Identity_S32` | Gives back the number it is handed; func_00692990 adds the line's offset through it so the code rebuilds the same |
+| `Identity_S32` | Gives back the number it is handed; Talk_GetEntryF2 adds the line's offset through it so the code rebuilds the same |
 | `Script_LookupRoomTalkByte` | File 2's Room_GetSpeechVariant: which variant of the scene's speech the current room uses |
-| `func_00692990` | File 2's Talk_GetEntry: answers line index of speaker kind (8: the non-player characters') from the speech data, from the second tables when second is set; ... |
 | `Talk_ResetAll` | File 2's Talk_ResetTables: clears all talk state when a session starts (Game_InitSession, Players_SetUpFromBootInfo): the talk work, the speeches, the 32 idle ... |
 | `Talk_ResetKeepTable` | File 2's reset_scene_auxiliary_work_pools: Talk_ResetAll without clearing the talk work |
-| `Talk_PickReactionSound` | Picks a voice sound for a character as a line starts (func_00692E90, File 2's start of a chosen line, not decompiled yet, calls it): 1 |
-| `Talk_AfterLine` | File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (its "line picked" mark at 0xDD0 is set), starts it (func_00692E90, not ... |
+| `Talk_PickReactionSound` | Picks a voice sound for a character as a line starts (Talk_StartSpeech, File 2's start of a chosen line, not decompiled yet, calls it): 1 |
+| `Talk_AfterLine` | File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (its "line picked" mark at 0xDD0 is set), starts it (Talk_StartSpeech); ... |
 | `Talk_ScanIdleEntries` | File 2's Talk_RunKind3, every frame: checks our own character's automatic lines (kind 3, up to 3000 entries) and offers each that may be said now as the idle ... |
 
 ### [speech_2_f2.c](speech_2_f2.c)
@@ -124,5 +123,36 @@ Drafts that do not match the game yet: `SlotTask_TurnSlotMatrix`.
 | `increment_selected_spk_history_counter` | Counts one more use (up to 9999) in the line history of the idle line in the kind-3 pick slot |
 | `remove_text_bank_messages` | Takes the lines of entry n of a text bank (mode as Text_DrawBankAndApplyFlags) off the screen, or (mode 2) the one interaction prompt n |
 | `draw_text_bank_entries` | Puts every line of entry d->n of a text bank (mode 0 or 1) on screen, each d->dy below the last, or (mode 2) the one interaction prompt; answers the entry's ... |
+
+### [talk_choice_conditions_f2.c](talk_choice_conditions_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Talk_CheckEntryConditions` | Joins the six conditions of a line of talk with and / or, and notes the line for its slot when it may be said: not one that is used up or was answered too often |
+
+### [talk_start_and_choose_f2.c](talk_start_and_choose_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Identity_S32` | Returns its argument unchanged |
+| `Talk_ApplyFlags` | Sets and clears the talk bits that go with line `kind`, up to eight of them |
+| `Talk_Silence` | Forgets what the character was about to say |
+| `Talk_GetEntryF2` | The talk entry for speaker `kind` (8: the room's own) and line `index`, from the second table when `second` is set; NULL when there is none |
+| `Talk_StartSpeech` | Starts the speech that the character has picked, when it is near enough to ours to be heard |
+| `Talk_CheckInput` | Reads the right stick: which of four ways to talk our character is to use |
+| `Talk_UpdateChar` | Runs the talk of one character: its timers, whom it talks to, and an answer, or a line of its own that fits |
+| `Talk_ChooseSpeechF2` | Chooses a line of the kinds that were found, the first kind first, and marks it as said |
+
+### [talk_update_f2.c](talk_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Talk_Update` | Once a frame: what our characters say by the buttons and the others by what was sent, then the next line of every character and NPC. Runs when Game_UpdateFrame ... |
 
 Made by `tools/signs.py`.

@@ -23,7 +23,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind);
 extern u8 D_0071DC90[];
 void Player_StartZModelTask(DrawObjFull *o, u8 a, s32 b);
 extern u8 D_0071DD10[];
-u8 func_00559050(DrawObjFull *o, s16 angle);
+u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 angle);
 s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 id);
 extern u8 D_006DC270[];
 extern RoomGridObject gRoomObjects[];

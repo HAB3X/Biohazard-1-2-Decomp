@@ -227,7 +227,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Mtx_RotAnglesZYX` | Turns matrix m by three angles in the game's units (0x10000 a full turn): about the front-back line (z) first, then up-down (y), then left-right (x) |
 | `Mtx_SetAnglesF2` | Sets m's turn (the matrix's table of numbers that holds which way a thing faces) from three angles in the game's units |
 | `Ingame_RenderFrameF2` | Draws one frame of play, every frame during a game: the room first, then the shadows of the players, partners and enemies (only of those more than 0x30 of 0xFF ... |
-| `Actor_DrawByKindF2` | Draws one thing by its type: a player (with its lights: func_0068FD80, a game function not named yet, sets them up and publish_base_lighting_block puts them ... |
+| `Actor_DrawByKindF2` | Draws one thing by its type: a player (with its lights: Char_SetPulseLight, a game function not named yet, sets them up and publish_base_lighting_block puts ... |
 | `RoomItem_DrawF2` | Draws an item lying in the room: each of its bones into place (from the room's object model's poses, D_39B740), then its model |
 | `Effect_DrawCallbackF2` | Render callback that draws the effect it was given (Effect_Draw) |
 

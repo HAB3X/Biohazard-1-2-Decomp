@@ -21,9 +21,13 @@
 #include "game_player_types.h"
 #include "game_setup.h"
 #include "player_4_decls.h"
+#include "switch_message.h"
 #include "enums/character.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "player_4_f2_names.h"
+#endif
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
@@ -70,21 +74,6 @@ typedef struct {
    RoomSwitches_BroadcastChanges and Switch_HoldCounter below. */
 
 typedef struct {
-    u8 room;
-    u8 bit;
-    s16 value;
-} SwitchMove;
-
-typedef struct {
-    u8 type;            /* 0x0 */
-    u8 len;             /* 0x1 */
-    u8 unk2[2];
-    u8 n;               /* 0x4 */
-    u8 unk5[3];
-    SwitchMove e[10];   /* 0x8 */
-} SwitchMsg;
-
-typedef struct {
     u8 unk0[0x30];
     u8 kind;            /* 0x30 */
     u8 unk31[0x44 - 0x31];
@@ -92,46 +81,8 @@ typedef struct {
     s32 bit;            /* 0x48 */
 } SwitchZoneRef;
 
-/* An NPC's message: its header, then what each kind carries (Npc_SendActionToOthers lists the kinds). */
-typedef struct {
-    u16 model;          /* 0x04 */
-    u8 b6;              /* 0x06 */
-    u8 b7;              /* 0x07 */
-    union {
-        struct {
-            s32 state;
-            s32 w;
-            u16 hp;
-        } k0;
-        struct {
-            s32 state;
-            f32 pos[3];
-            s32 w;
-            u16 dir;
-        } k1;
-        struct {
-            s32 state;
-            f32 pos[3];
-            u16 dir;
-            u16 hp;
-            s32 w;
-            s32 b;
-        } k6;
-        struct {
-            f32 pos[3];
-            u16 dir;
-        } k7;
-    } u;
-    u8 unk2C[4];
-} NpcBody;
-
-typedef struct {
-    u8 kind;            /* 0x00 */
-    u8 size;            /* 0x01 */
-    u8 from;            /* 0x02: the sender's player number */
-    u8 unk3;
-    NpcBody b;          /* 0x04 */
-} NpcMsg;               /* 0x30 */
+/* Which net player (+ 1, 0xFF: none) has the room a mark's thing is in: a player's (type 0),
+   a gNpcRecords record's (1) or an enemy set entry's (2). */
 
 typedef struct {
     u8 unk0[0x820];
@@ -759,7 +710,7 @@ void decrement_remote_claim_timers(void) {
 }
 
 #ifdef VERSION_F2
-#define RoomCounter_Decrease func_00543A60
+#define RoomCounter_Decrease Door_TakeDamage
 #endif
 
 /* Once a frame: moves on the room's switches that are being worn down, and online sends the changes to the others in
@@ -1383,7 +1334,7 @@ s16 IdList_IndexOf(s16 id) {
     return -1;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/other_characters/npc_send_action_f2.c. */
 /* Sends news of an NPC (a computer-run survivor) to the other players' machines and copies the same news into its
    record (gNpcRecords), which keeps the NPC's state while it is in another room. It sends only for an NPC our machine
    runs (Room_ActorIsOurs). What each kind carries:
@@ -1580,7 +1531,7 @@ void Npc_SendActionToOthers(Npc *o, u8 kind) {
    Runs when such a message arrives (dispatch_received_gameplay_message, dispatch_single_gameplay_message).
    Name: worked out from what it does.
 
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     u8 kind = msg->kind;
@@ -1592,15 +1543,24 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     ActorRec *t = NULL;
 
     for (i = 0; i < 64; i++) {
-        if (b->model == ((ActorRec *)gNpcRecords)[i].model) {
+        if (VER(b->model == ((ActorRec *)gNpcRecords)[i].model,
+                b->model == ((ActorRec *)gNpcRecords)[i].model && ((ActorRec *)gNpcRecords)[i].unk2[1] == 0)) {
             t = &((ActorRec *)gNpcRecords)[i];
+#ifdef VERSION_F2
+            break;
+#endif
         }
     }
+#ifdef VERSION_F2
+    if (t == NULL) {
+        return;
+    }
+#endif
     n = gNpcList;
     found = NULL;
     if (gGame.msgPlaying == 0) {
         while (n != NULL) {
-            if (n->active && n->npcModel == b->model) {
+            if (VER(n->active && n->npcModel == b->model, n->active && n->npcModel == b->model && i == n->slot)) {
                 found = n;
                 break;
             }
@@ -1609,7 +1569,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     }
     n = found;
     /* a record in state 4 or 7 takes no news */
-    if (t != NULL && t->unk30 != 4 && t->unk30 != 7) {
+    if (VER(t != NULL && t->unk30 != 4 && t->unk30 != 7, t->unk30 != 4 && t->unk30 != 7)) {
         switch (kind) {
         case 0:
             /* its state, health, room and condition: drawn only when it is in its room */
@@ -1633,7 +1593,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->hp = t->unk16;
             n->condition = b->b7;
             if (n->state == 5 && t->unk30 != 5) {
-                n->status &= ~0x01000000;
+                n->status &= ~VER(0x1000000, 0x4000);
             }
             n->phase = t->unk28;
             n->state = t->unk30;
@@ -1666,23 +1626,23 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                     n->pos[1] = t->pos.y;
                     n->pos[2] = t->pos.z;
                     n->rot[1] = t->unk14;
-                } else if (!(n->status & 0x80000)) {
+                } else if (!(n->status & VER(0x80000, 0x8000000))) {
                     if (kind == 5) {
                         n->pos[0] = t->pos.x;
                         n->pos[1] = t->pos.y;
                         n->pos[2] = t->pos.z;
                         n->rot[1] = t->unk14;
                     } else {
-                        Char_StartPush(&n->person, &t->pos, 15);
+                        VER(Char_StartPush, Char_SetPushTo)(&n->person, &t->pos, 15);
                         n->pushEndHeading = t->unk14;
                         n->rot[1] = t->unk14;
                     }
                 }
                 if (n->state == 5 && t->unk30 != 5) {
-                    n->status &= ~0x01000000;
+                    n->status &= ~VER(0x1000000, 0x4000);
                 }
-                n->unk1020 = t->unk24;
-                n->unk101F = t->unk25;
+                VER(n->unk1020, n->unk1022) = t->unk24;
+                VER(n->unk101F, n->unk1021[0]) = t->unk25;
                 if (n->phase != t->unk28) {
                     n->phase = t->unk28;
                     n->state = t->unk30;
@@ -1708,7 +1668,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 break;
             }
             n->state = 5;
-            n->unk1154 = t->unk21;
+            VER(n->unk1154, n->f2_doorTarget) = t->unk21;
             n->room = t->room;
             n->visible = 0; /* not drawn */
             n->scriptStep[0] = 0;
@@ -1716,7 +1676,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->scriptStep[2] = 0;
             n->scriptStep[3] = 0;
             n->way = 0x10;
-            n->status &= ~0x80000;
+            n->status &= ~VER(0x80000, 0x8000000);
             break;
         case 3:
             /* its state and two bytes; it is drawn only when it is in its room */
@@ -1736,7 +1696,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 n->visible = 1; /* drawn */
             }
             if (n->state == 5 && t->unk30 != 5) {
-                n->status &= ~0x01000000;
+                n->status &= ~VER(0x1000000, 0x4000);
                 n->state = t->unk30;
                 n->scriptStep[0] = 0;
                 n->scriptStep[1] = 0;
@@ -1744,8 +1704,8 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 n->scriptStep[3] = 0;
             }
             n->room = t->room;
-            n->unk1020 = t->unk24;
-            n->unk101F = t->unk25;
+            VER(n->unk1020, n->unk1022) = t->unk24;
+            VER(n->unk101F, n->unk1021[0]) = t->unk25;
             break;
         case 4:
             /* it went to another room (no phase): hidden here and set to state 5 */
@@ -1779,7 +1739,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             t->pos.z = b->u.k7.pos[2];
             t->model = b->model;
             if (n != NULL) {
-                Char_StartPush(&n->person, &t->pos, 15);
+                VER(Char_StartPush, Char_SetPushTo)(&n->person, &t->pos, 15);
             }
             t->unk1E = 0;
             break;
@@ -1808,8 +1768,8 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 n->pos[1] = t->pos.y;
                 n->pos[2] = t->pos.z;
                 n->rot[1] = t->unk14;
-            } else if (!(n->status & 0x80000)) {
-                Char_StartPush(&n->person, &t->pos, 15);
+            } else if (!(n->status & VER(0x80000, 0x8000000))) {
+                VER(Char_StartPush, Char_SetPushTo)(&n->person, &t->pos, 15);
                 n->pushEndHeading = t->unk14;
                 n->rot[1] = t->unk14;
             }
@@ -1818,7 +1778,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             n->condition = b->b7;
             n->unk113C = b->u.k6.b;
             if (n->state == 5 && t->unk30 != 5) {
-                n->status &= ~0x01000000;
+                n->status &= ~VER(0x1000000, 0x4000);
             }
             if (n->phase != t->unk28) {
                 n->phase = t->unk28;

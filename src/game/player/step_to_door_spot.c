@@ -91,12 +91,12 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
 #ifdef VERSION_F2
             status = o->status;
             o->status &= ~0x800000;
-            o->unk_C4E = Char_GetTurnSpeed(o); /* unk_C4E (two bytes at 0xC4E): the turn for each frame */
+            o->easeHeading = Char_GetTurnSpeed(o); /* unk_C4E (two bytes at 0xC4E): the turn for each frame */
             o->status = status;
 #else
-            o->unk_C4E = Char_GetTurnSpeed(o);
+            o->easeHeading = Char_GetTurnSpeed(o);
 #endif
-            o->timer3 = o->unk_C4E == 0 ? 0.0f : flAbs(turn_left(o) / o->unk_C4E);
+            o->timer3 = o->easeHeading == 0 ? 0.0f : flAbs(turn_left(o) / o->easeHeading);
             if (((s16)(o->moveHeading - o->rot[1]) < 0 ? -1 : 1) == -1) {
                 switch (how) {
                 case 0:
@@ -112,7 +112,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
                     Char_StartMotion(o, 0x1011, 0.0f, 20.0f);
                     break;
                 }
-                o->unk_C4E = -o->unk_C4E;
+                o->easeHeading = -o->easeHeading;
             } else {
                 switch (how) {
                 case 0:
@@ -137,7 +137,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
             ((Vec3 *)o->moveSum)->y = o->moveStart[1] - o->pos[1];
             ((Vec3 *)o->moveSum)->z = o->moveStart[2] - o->pos[2];
             if (o->timer3 < 7) {
-                o->unk_C4E = o->unk_C4E * ((1.0f + o->timer3) / 6.0f);
+                o->easeHeading = o->easeHeading * ((1.0f + o->timer3) / 6.0f);
                 o->timer3 = 6;
                 ((Vec3 *)o->moveSum)->x /= o->timer3;
                 ((Vec3 *)o->moveSum)->y /= o->timer3;
@@ -191,7 +191,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         }
         o->timer3 = (o->motionTracks[0].endFrame - 12.0f) / speed;
 #endif
-        o->unk_C4E = turn_left(o) / o->timer3;
+        o->easeHeading = turn_left(o) / o->timer3;
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         break;
     /* Piece 0xF1: turn a little and move along a smooth curve (one that starts and ends going the given ways, a kind
@@ -199,7 +199,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
     case 0xF1:
         if (o->timer3 != 0) {
             o->timer3--;
-            o->rot[1] += o->unk_C4E;
+            o->rot[1] += o->easeHeading;
             way.x = o->moveStart[0] - ((Vec3 *)o->moveSum)->x;
             way.y = o->moveStart[1] - ((Vec3 *)o->moveSum)->y;
             way.z = o->moveStart[2] - ((Vec3 *)o->moveSum)->z;
@@ -244,7 +244,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
             ((Vec3 *)o->rootMove)->x = 0.0f;
 ((Vec3 *)o->rootMove)->y = 0.0f;
 ((Vec3 *)o->rootMove)->z = 0.0f;
-            o->rot[1] += o->unk_C4E;
+            o->rot[1] += o->easeHeading;
             o->pos[0] += ((Vec3 *)o->moveSum)->x;
             o->pos[1] += ((Vec3 *)o->moveSum)->y;
             o->pos[2] += ((Vec3 *)o->moveSum)->z;

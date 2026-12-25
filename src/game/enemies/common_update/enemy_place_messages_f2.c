@@ -251,7 +251,7 @@ ActorF2 *Enemy_ApplyTimerStepMsg74(NetRecord *rec, PosMsg *msg) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
+ActorF2 *Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
 
@@ -265,7 +265,7 @@ s32 Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
     if (rec->type == 1 && rec->unk46 == 1) {
         rec->unk39 = 0;
     }
-    return 0;
+    return NULL;
 }
 
 /* Message 87, write: puts the enemy's position and heading in its set and the message, and in the message also its

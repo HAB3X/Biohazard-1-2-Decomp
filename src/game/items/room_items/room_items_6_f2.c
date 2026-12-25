@@ -96,7 +96,7 @@ s32 RoomItems_PlaceRandom(u16 room) {
                         e->flags = 0x800;
                         /* A time bomb's 10-second fuse, in frames at the game's rate. */
                         if (e->itemId == ITEM_TIME_BOMB) {
-                            *(s16 *)e->unk26 = gOptions.halfRate != 0 ? 0x12C : 0x258;
+                            e->unk26 = gOptions.halfRate != 0 ? 0x12C : 0x258;
                         }
                     }
                 }
@@ -152,7 +152,7 @@ s32 RoomItems_PlaceFixed(u16 room) {
             e->count = spot[2];
             e->flags = 0x800;
             if (e->itemId == ITEM_TIME_BOMB) {
-                *(s16 *)e->unk26 = gOptions.halfRate != 0 ? 0x12C : 0x258;
+                e->unk26 = gOptions.halfRate != 0 ? 0x12C : 0x258;
             }
         }
     }

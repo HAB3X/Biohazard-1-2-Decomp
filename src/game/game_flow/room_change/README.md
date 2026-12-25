@@ -21,6 +21,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `GamePhase_PlayMessage` | Phase 4, a message (cutscene) plays in File 1: the screen fades to black, the message plays to its end, then the room loads again and play goes on (phase 2), ... |
 
+### [game_phase_play_message_f2.c](game_phase_play_message_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_PlayMessage` | Phase 4, a message that is played: fades out, collects the characters, runs the message until it ends, then reloads the room and goes back to phase 2 (or ... |
+
 ### [game_phase_playing.c](game_phase_playing.c)
 
 | Function | What it does |
@@ -52,6 +60,14 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `Map_UpdateOpenClose` | Opens or closes the map once a frame while you play offline (not session mode 1, online) and the setting D_0024ADA8 is 0 (File 2 tests it where File 1 tests ... |
 | `Game_IsScenarioEnding` | Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.unkA6), set when our character is out (ScenarioEnd_Countdown) or the ... |
 
+### [game_phase_resume_f2.c](game_phase_resume_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_ResumeSuspendedGame` | Loads the room of the suspended game, puts back what was saved of it, fades in and goes on to phase 2 |
+
 ### [game_phase_scenario_intro_f1.c](game_phase_scenario_intro_f1.c)
 
 **File 1 only.**
@@ -61,6 +77,20 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `GamePhase_ScenarioIntro` | Phase 14, how a scenario begins in File 1: the player sees Outbreak's opening movie (offline only; game bit 0x8000 skips it, whichever button the button map ... |
 | `IsMarkInGame` | Says whether Mark is one of the characters in this game: 1 yes, 0 no (online it reads the four players' roster) |
 | `ScenarioIntro_StartMusic` | Starts the opening tune of the scenario's first scene on stream channel 1 (GamePhase_ScenarioIntro step 6): Outbreak picks by our character from one list when ... |
+
+### [game_phase_scenario_intro_f2.c](game_phase_scenario_intro_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_ScenarioIntro` | Loads the scenario, plays its intro and the messages of its start until they end or everyone skips them, then goes to phase 1 |
+
+### [game_phase_show_results.c](game_phase_show_results.c)
+
+| Function | What it does |
+|---|---|
+| `GamePhase_ShowResults` | Phase 13, the end of a scenario |
 
 ### [game_phases.c](game_phases.c)
 
@@ -123,6 +153,19 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `GameTask_Init` | Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: resets everything for a new game (func_005BA2B0), clears the two ... |
 | `GameTask_Cleanup` | The game task's cleanup function, run when the task ends; it does nothing |
 
+### [result_screen_draw_event_list.c](result_screen_draw_event_list.c)
+
+| Function | What it does |
+|---|---|
+| `ResultScreen_DrawEventList` | Draws a page of the results screen's events list once a frame while you look at it (ResultScreen_RunOnline calls it): the panels, arrows when there are events ... |
+| `ResultScreen_DrawFrame` | Draws the results screen: its background and border, its sprites, two lines of text, and the name of the page |
+
+### [result_screen_draw_stats_page.c](result_screen_draw_stats_page.c)
+
+| Function | What it does |
+|---|---|
+| `ResultScreen_DrawStatsPage` | Draws the results screen's stats page once a frame while you look at it (ResultScreen_RunOnline calls it): the panels, fourteen headings, twelve numbers and ... |
+
 ### [results.c](results.c)
 
 | Function | What it does |
@@ -135,7 +178,6 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GamePhase_ShowResults` | Phase 13, the end of a scenario |
 | `ErrorPicture_Release` | Frees the error picture (the picture filed under 0x4000; which error it shows, the code here does not say) and packs the used memory together |
 | `ResultScreen_LoadPictures` | Loads the results screen's six pictures from result.tex, files them under the numbers 0x2600 to 0x2605 and keeps where each one is |
 | `ResultScreen_Init` | Sets up the online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its working record (1,344 bytes, kept in the memory the room ... |
@@ -143,8 +185,6 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `SaveNotice_ReleasePicture` | Frees resource 0x2600, the picture SaveNotice_Draw shows, and packs memory |
 | `SaveNotice_Draw` | Draws the picture in resource 0x2600 full screen, once a frame while the save screen runs |
 | `GamePhase_ShowResultsOnline` | Phase 13 in online play: the player sees the results screen (players, stats and events pages) until it closes, then the save picture fades in, the memory card ... |
-| `ResultScreen_DrawStatsPage` | Draws the results screen's stats page once a frame while you look at it (ResultScreen_RunOnline calls it): the panels, fourteen headings, twelve numbers and ... |
-| `ResultScreen_DrawEventList` | Draws a page of the results screen's events list once a frame while you look at it (ResultScreen_RunOnline calls it): the panels, arrows when there are events ... |
 
 ### [results_f2.c](results_f2.c)
 

@@ -194,7 +194,7 @@ s32 Player_StartStepCDOnRightReleased(DrawObjFull *o) {
    nothing.
    Name: worked out from what it does.
 
-   Pieces (act[2]): 0 sets up (with func_00558440, not turned into C yet) and runs on into 1; 1 starts the animation;
+   Pieces (act[2]): 0 sets up (with Char_KeepOffWallAhead) and runs on into 1; 1 starts the animation;
    2 plays it.
    Name: the name is an old guess made of code words; it is listed for a rename (to say "the sideways stance").
 
@@ -218,7 +218,7 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        func_00558440(o);
+        Char_KeepOffWallAhead(o);
         /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -243,7 +243,7 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
    direction ends it (the control checks). In: o, the character. Out: nothing.
    Name: worked out from what it does ("roll" is a guess: the code shows a sideways move).
 
-   How the games differ: File 2's probe (func_00559050) can also answer 4, taken as 0.
+   How the games differ: File 2's probe (Char_FindSideOfRoomModel) can also answer 4, taken as 0.
 
    Games: Both games.
    Versions: Japanese. */
@@ -281,7 +281,7 @@ void Char_StepSideRoll(DrawObjFull *o) {
         break;
     case 2:
         /* Piece 2: probe a quarter turn to the side and act on its answer. */
-        side = VER(classify_rotated_side_offset_forward_probe_surface_bits_candidate, func_00559050)(
+        side = VER(classify_rotated_side_offset_forward_probe_surface_bits_candidate, Char_FindSideOfRoomModel)(
             o, o->act[1] == 0xD0 ? 0xC000 : 0x4000);
         switch (side) {
         case 0:
@@ -978,8 +978,8 @@ s32 tick_track_frame(void *model, MotionFrames *track, f32 speed) {
 
    Games: Both games.
    Versions: Japanese. */
-void Char_StartMotionOnTrack(f32 start, DrawObjFull *o, s32 motion, s32 layer, s32 d) {
-    initialize_actor_animation_channel_in_selected_node_bank_candidate(start, o, o->motions[2], motion, layer, d);
+void Char_StartMotionOnTrack(DrawObjFull *o, s32 motion, s32 layer, s32 d, f32 start) {
+    Actor_StartTrackOfBank(start, o, o->motions[2], motion, layer, d);
 }
 
 /* Looks up animation number `id` in the character's own animation set (its third set): File 1 with
@@ -1006,7 +1006,7 @@ void Char_LookUpMotionVariant(DrawObjFull *o, s32 id) {
    Runs once a frame from Game_UpdateFrame. In: nothing. Out: nothing.
    Name: worked out from what it does.
 
-   How the games differ: File 2 also calls func_00566DA0 and func_00566E60 (not turned into C yet), and reads its
+   How the games differ: File 2 also calls func_00566DA0 and Items_RunTimers, and reads its
    flag by its address.
 
    Games: Both games.
@@ -1028,7 +1028,7 @@ void Items_UpdateAll(void) {
     }
 #ifdef VERSION_F2
     func_00566DA0();
-    func_00566E60();
+    Items_RunTimers();
 #endif
     if (D_0023BF44 != 0) {
         Grid_AddAllCollision();
@@ -1206,7 +1206,7 @@ s32 Char_ClassifyByteBCD(DrawObjFull *o) {
     if (o->motionKind != 0x80) {
         return 0;
     }
-    switch (o->unkBCA[3]) {
+    switch (o->aimHeight) {
     case 1:
         return 2;
     case 0:
@@ -1570,7 +1570,7 @@ void clear_room_queue_counts(void) {
    Runs from Player_UpdateVirus when health runs out. In: actor, the character; kind. Out: nothing.
    Name: worked out from what it does.
 
-   How the games differ: File 2 uses func_00633540.
+   How the games differ: File 2 uses Player_CollapseOfVirus.
 
    Games: File 1 only.
    Versions: Japanese. */

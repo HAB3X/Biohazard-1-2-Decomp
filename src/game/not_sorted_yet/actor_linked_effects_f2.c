@@ -47,8 +47,8 @@ extern f32 D_00239CCC;
 Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s32 life);
 
 /* Starts an effect (Effect_SpawnWithDelay, life frames late, frames at 30 a second) and, unless scale is 1 (full
-   size), gives it that size. Two File 2 routines not yet turned into C call it (func_00548B10 and func_0056B5B0), so
-   what the player sees is not worked out yet.
+   size), gives it that size. Two File 2 routines not yet turned into C call it (Enemy_StepLungeOut and func_0056B5B0),
+   so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

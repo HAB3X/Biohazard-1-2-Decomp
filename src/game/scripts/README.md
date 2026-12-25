@@ -35,6 +35,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Actor_FindPlayerBehind` | Finds the first of the four players behind actor t: one t would notice if it faced the other way, within 500 game units and a 0x5550 angle (a third of a turn; ... |
 
+### [motion_step_floor_effects.c](motion_step_floor_effects.c)
+
+| Function | What it does |
+|---|---|
+| `Scr_MotionStepSpawningFloorEffects` | A hit-reaction step of the room script's Thanatos (the third entry of its list of reaction steps) |
+
 ### [room_model_turn.c](room_model_turn.c)
 
 | Function | What it does |
@@ -262,6 +268,8 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 |---|---|
 | `SetAreaFlag` | Turns on mark number `bit` (0 to 15) of a set of 16 on/off marks kept in one number |
 | `Script_ResetThreads` | Resets File 2's room script machine (the part that reads a room's script and runs its ops) before a room's script starts, so nothing from the last room carries ... |
+| `Script_LoadSceneTables` | Copies the lists of a room script into gWorldState: the area each room is in, then for three groups of enemies the type, the kind and the areas, and the models ... |
+| `Script_StartRoomScript` | Starts a room's script: threads 0 and 4 begin at its routines 0 and 4, the sound slots are cleared, the offsets in its head become addresses, and its tables ... |
 | `Scr_NopF2` | Room script op 0x00, and every unused op code: does nothing, as Scr_Nop does in File 1 |
 | `func_0066C950` | Room script op 0x16: starts a camera move (func_00595390, File 2's form of Camera_AskForKind5View: the task behind the camera shakes and scripted camera steps) ... |
 | `func_0066CA50` | Room script op 0x18: the same camera move as op 0x16 (func_0066C950, above), in mode 1 |
@@ -278,6 +286,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Script_SetRoomBit` | Room script op 0x4E: turns on mark args[0] (0 to 15) of the room the player is in: the second of the six words the room-state table keeps for each room ... |
 | `script_op_restart_kind5_zone` | Room script op 0x57: resets and switches on every message spot (a kind 5 zone: a spot the player can check to get a message) with id args[0] |
 | `Script_KillPlayer` | Room script op 0x61: kills our own player (kill_player_actor; the first player offline): you see them fall dead |
+| `Script_SetPlayerRow` | Room script op 0x68: for each player playing character args[0], sets their entry (row) in the world state's player list, which says where they go next: room ... |
 | `Scr_PlaySound` | Room script op 0x73: plays sound args[0] |
 | `Scr_NewModelCallbackTask` | Room script op 0x93: starts a task (a small job the game runs every frame until it ends) that moves one of the room's models along a set path ... |
 | `func_0066FC30` | Room script op 0xA9: starts an effect named by the op's own five numbers (Effect_SpawnFromRequest reads them): args[0] the kind (0 an effect group that lasts ... |
@@ -286,6 +295,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `script_op_condition_use_counter` | Room script op 0xE9, an if on a use counter (gSessionCounters: numbers the scenario's scripts count down, such as how many more times something may be used; ... |
 | `Scr_IfFlagPair` | Room script op 0xED, an if on two on/off flags with the same number args[0] |
 | `f2_func_00671430` | Room script op 0xF1: turns on room switch args[0] of the four kept in the room word D_003938E8 (switches 28 to 31 of its 32; the jobs that slide pairs of doors ... |
+| `Scr_SetCounterByDifficulty` | Room script op 0xF2: sets one of the room counters (D_004776E0: 32-number rows; row args[0], number args[1]) to a value that depends on the difficulty: args[2] ... |
 | `Scr_SetDoorStandPoint` | Room script op 0x106: sets where player args[0] (4 is ours) stands to go through a door, the point args[1], args[2], args[3] (game units), and the way they ... |
 | `Scr_IfTimerRunning` | Room script op 0x123, an if on mark args[0] of the 512 marks that trigger zones turn on and off when someone walks into them (gTimerRunningBits; the names say ... |
 | `Script_StartRandomContactZone` | Room script op 0x131: switches on every message spot (kind 5 zone, see op 0x57) with id args[0] |
@@ -317,8 +327,9 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `func_006DA2B0` | Action 0 (setting up) of Thanatos while the room script runs it, in File 2 (entry 0 of its scripted action table D_0074DA60): it runs every frame in that ... |
 | `func_006DE5A0` | Answers 1 when this game runs the enemy, as Enemy_IsRunHere does, else 0 |
 | `func_006DEF60` | The check for a character's action 1, step 0xE1 (row 225 of the step-check table gActionOneStepChecks, run every frame a character is in that step): it has ... |
+| `Scr_GiveCindyExtraItems` | Script op: gives the character who plays Cindy (character 7) as many of item args[0] (300 to 302) as args[1], up to three in all, if she carries item 0x19D. ... |
 
-Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `Script_RemoveNpc`, `func_00671450`.
+Drafts that do not match the game yet: `Script_RemoveNpc`.
 
 ### [scripts_2.c](scripts_2.c)
 
@@ -442,7 +453,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `func_0066E940` | Room script op 0x6A: as op 0x67 for all four players: each "placed" mark that is not 0 becomes 0xFF (0: waiting to be put on a start point; 1: put there) |
 | `Scr_FadeOutStream` | Room script op 0x75: fades the music (the stream of sound read from the disc, on channel 0) out to silence over args[0] frames (30 a second) |
 | `Scr_FadeInStream` | Room script op 0x76: fades the music (stream channel 0) up to full loudness (127, 0x7F, the top of its scale) over args[0] frames (30 a second) |
-| `func_0066EF40` | Room script op 0x8D: hands person args[0] (200 and up: one of the room's own) and the number args[1] to a function not turned into C yet (func_006634C0), so ... |
+| `func_0066EF40` | Room script op 0x8D: hands person args[0] (200 and up: one of the room's own) and the number args[1] to a function not turned into C yet ... |
 | `func_0066F2A0` | Room script op 0x83: stores args[1] in place args[0] of a table of bytes in the world state, the one that follows the room variants |
 | `Scr_StartEffect` | Room script op 0xA6: starts scene effect set args[0] (Room_StartEffectSet knows two: the moving effects of one room of scenario 1 and the following effects of ... |
 | `Scr_EndEffects` | Room script op 0xA7: ends the visual effects that carry effect flag 0x20000 (which effects carry it is not known yet) |
@@ -512,8 +523,6 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `script_op_set_item_count_capped` | Room script op 0x170: sets how many are left of the carried item args[0] (such as bullets) to args[1], at most the item's full count |
 | `Scr_SetFlagIfHasItem` | Room script op 0x172: sets scene flag args[1] (a flag kept in the world state for this play-through) when our character carries item args[0], and clears it ... |
 | `func_006D1360` | A hit-reaction step of the room script's Thanatos (the first two entries of its list of reaction steps) |
-| `Scr_MotionStepSpawningFloorEffects` | A hit-reaction step of the room script's Thanatos (the third entry of its list of reaction steps) |
-| `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each time it comes down on the next waypoint ... |
 | `func_006D0150` | Sets up the room script's Thanatos as he appears: he targets the first player in play (kept in a shared place the steps read), gets his place and turn (the 4x4 ... |
 
 ### [scripts_12_f2.c](scripts_12_f2.c)
@@ -584,9 +593,9 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `script_op_adjust_actor_matrix` | Room script op 0xB4 (180): turns room model args[0] (a piece of the room, such as a shelf or a gate) by entry args[1] of a fixed table (three angles per entry, ... |
 | `script_op_set_grid_object_pos` | Room script op 0xC4 (196): moves room object args[0] (0 to 15; a thing you can push or stand on) to square args[1], args[2] of the room's floor grid (the ... |
 | `script_op_if_counter_unsigned_compare` | Room script op 0x113, an if: compares script counter args[0] (0 to 7; a number the room's script keeps, such as the players' total points from op 0x116) with ... |
-| `Task_StepModelRiseA` | A room model task (started by a File 2 room job, func_006E07A0): ties the room model to the task's own copy of its place, so the task moves it; plays sound 1, ... |
-| `Task_StepModelRiseB` | As Task_StepModelRiseA, with sound 4 and its own list of keys; started by a File 2 room job (func_006E1080) |
-| `Task_StepModelRiseC` | As Task_StepModelRiseA, with sound 1 and its own list of keys; started by a File 2 room job (func_006E3600) |
+| `Task_StepModelRiseA` | A room model task (started by a File 2 room job, Job_RaiseModelWithCamera): ties the room model to the task's own copy of its place, so the task moves it; ... |
+| `Task_StepModelRiseB` | As Task_StepModelRiseA, with sound 4 and its own list of keys; started by a File 2 room job (Job_SwapRoomModels) |
+| `Task_StepModelRiseC` | As Task_StepModelRiseA, with sound 1 and its own list of keys; started by a File 2 room job (Job_RaiseModelAsEventRuns) |
 
 ### [scripts_18_f2.c](scripts_18_f2.c)
 
@@ -739,6 +748,13 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 | Function | What it does |
 |---|---|
 | `Zone_StartInteractionForCharacter` | Starts what an action zone (a trigger zone of kind 7; this is the kind 7 entry of the zones' table of functions, D_006D6D00) asks of the player who touches it |
+
+### [thanatos_leap_along_route.c](thanatos_leap_along_route.c)
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each time it comes down on the next waypoint ... |
+| `Thanatos_ScriptedJumpAtTarget` | The second Thanatos leaps up out of sight and comes down where its target stands, once, then goes on |
 
 ### [thanatos_scripted_steps.c](thanatos_scripted_steps.c)
 

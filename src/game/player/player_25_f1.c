@@ -39,13 +39,7 @@
 #include "player_25_f1_decls.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
-
-typedef struct {
-    u8 base;
-    u8 stride;
-    u16 pad2;
-    u16 slot[1];
-} MotionSlots;
+#include "motion_slots.h"
 
 s32 Motion_IsLayoutCompatible(Thing *t, s64 slot);
 
@@ -92,9 +86,6 @@ typedef struct {
     u8 pad0[0x194];
     s32 unk194;
 } PlayerFrameView;
-
-s32 Grid_FindUnder(u8 *area, f32 *pos);
-void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
 
 /* The play record: distance moved and frames spent in each condition. */
 
@@ -407,138 +398,6 @@ void initialize_custom_actor(DrawObjFull *o) {
     }
 }
 #endif
-
-/* A player's virus gauge is full: the character dies and is out of play (its gauge set to the maximum). Runs from the
-   item screen, the map and the online messages when that happens.
-   Steps: for another machine's player, it leaves its room, drops its item claims and lets go of any push box or floor
-   grid it held. Then (once: status bit 4, "out of play", stops it running again) it is set down, drops what it holds
-   and starts dying (what others see it doing: 0xA0, "dying"): the dead action at its first step, step 0, when it was
-   free to fall at once (in our room with flag 0x100, or elsewhere in a normal action 1 step), else the dead action's
-   step 8 with status bit 0x1000 (what that bit is for is not known yet). This machine's own player tells the others.
-   What the player sees: the character collapses and dies; that player is out.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void Player_BecomeZombie(DrawObjFull *o) {
-    u8 area;
-
-    if (is_locally_controlled_actor(o) == 0) {
-        announce_player_left_room(o->kind);
-        ItemSlot_ClearReservations(o->kind);
-        if (o->motionKind == 8) {
-            s32 held = o->unkCB0;
-            if (held != 0) {
-                u8 me = gGamePlayerNo[0];
-                u8 *slot = D_00477A80[me];
-                if ((u8)held == *slot) {
-                    *slot = 0;
-                }
-                Grid_ResetRequest(o->unkCB0);
-                o->unkCB0 = 0;
-                o->status &= ~0x04000000;
-            }
-        }
-        if (o->status & 0x4000) {
-            o->status &= ~0x4000;
-            o->unkCB0 = 0;
-            if (o->room == gOptions.room) {
-                if (Grid_FindUnder(&area, o->pos) != 0) {
-                    Grid_DecrementCount(area);
-                }
-            }
-        }
-    }
-    if (!(o->status & 4)) {
-        o->status &= ~0x18;
-        Char_Recover(o, 5);
-        o->status &= ~0x80;
-        o->status |= 0x40000020;
-        o->status |= 4;
-        o->virus = gVirusMax[o->character];
-        if (is_locally_controlled_actor(o) == 0) {
-            Char_DropHeldItems(o, 1);
-        }
-        if (o->room == gOptions.room) {
-            if (o->flags & 0x100) {
-                Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
-                o->act[0] = 4;
-                o->act[1] = 0;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                Char_SaveStart(o); /* remember where it stands as this begins */
-            } else {
-                o->status |= 0x1000;
-                Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
-                o->act[0] = 4;
-                o->act[1] = 8;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                Char_SaveStart(o); /* remember where it stands as this begins */
-                o->status |= 0x1000;
-            }
-        } else {
-            switch (o->act[0]) {
-            case 1:
-                switch (o->act[1]) {
-                case 0:
-                case 1:
-                case 2:
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                case 7:
-                case 8:
-                case 9:
-                case 10:
-                case 11:
-                case 21:
-                    Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
-                    o->act[0] = 4;
-                    o->act[1] = 0;
-                    o->act[2] = 0;
-                    o->act[3] = 0;
-                    Char_SaveStart(o); /* remember where it stands as this begins */
-                    break;
-                default:
-                    o->status |= 0x1000;
-                    Char_DropHeldItems(o, 0); /* drop what it holds */
-                    o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
-                    o->act[0] = 4;
-                    o->act[1] = 8;
-                    o->act[2] = 0;
-                    o->act[3] = 0;
-                    Char_SaveStart(o); /* remember where it stands as this begins */
-                    o->status |= 0x1000;
-                    break;
-                }
-                break;
-            case 4:
-                break;
-            default:
-                o->status |= 0x1000;
-                Char_DropHeldItems(o, 0); /* drop what it holds */
-                o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
-                o->act[0] = 4;
-                o->act[1] = 8;
-                o->act[2] = 0;
-                o->act[3] = 0;
-                Char_SaveStart(o); /* remember where it stands as this begins */
-                o->status |= 0x1000;
-                break;
-            }
-        }
-        if (is_locally_controlled_actor(o) == 1) {
-            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
-            Char_SendOwnUpdate(o, 1);
-            Char_SendOwnUpdate(o, 7);
-        }
-    }
-}
 
 /* A player's once-a-frame update: clears the things that last one frame (item events, used slot, move flags, head turn,
    being hit), gives it a shadow unless the room has none, wipes another machine's player's controls online (they come

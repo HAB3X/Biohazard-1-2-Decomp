@@ -39,13 +39,14 @@ extern Bytes8 gPartnerWeights;
 
 void CharRequest_ClearQueue(void);
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Runs once a frame, after every actor has registered itself: gives each registered actor its hit shape and shadow,
    pushes the actors that overlap apart, keeps the players behind the Queen Leech's wall and empties the registrations.
    Its old name hides what it does: it updates every hit shape (proposed rename: reports/review-14-names-for-lead.tsv).
    File 2 does not build this function from this C: it keeps its own original assembly (the function is on File 2's
    skip list, game.shared_skip.txt), which differs from File 1's.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Actors_UpdatePushing(void) {
     HitShape shape;
     HitEntry *entry;
@@ -55,9 +56,26 @@ void Actors_UpdatePushing(void) {
     memset(gHitPushes, 0, D_0023BD94 * sizeof(HitPush));
     for (i = 0; i < D_0023BD94; i++) {
         o = D_00386650[i].obj;
+#ifdef VERSION_F2
+        switch (o->type) {
+        case ACTOR_TYPE_PLAYER:
+            o->hasTarget = 0;
+            /* fallthrough */
+        case ACTOR_TYPE_NPC:
+            if (o->unkBD0 != 0) {
+                o->weight = 0x50;
+            } else if (o->act[0] == 5) {
+                o->weight = 0x3C;
+            } else {
+                o->weight = Actor_GetPushWeight(o);
+            }
+            break;
+        }
+#else
         if (o->type == ACTOR_TYPE_PLAYER) {
             o->hasTarget = 0;
         }
+#endif
     }
     for (i = 0; i < D_0023BD94; i++) {
         entry = &D_00386650[i];
@@ -211,7 +229,6 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
 }
 #endif
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Pushes registered actors ki and kj apart by `push` (the move that takes ki out of kj), and adds what they moved to
    gHitPushes. The lighter actor (by the weight function below) moves all the way. When the weights are equal, the one
    that has moved this frame moves all the way, or both move half when both have or neither has. Online, each pair is
@@ -219,7 +236,10 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
    unk1E0[1]).
    File 2 does not build this function from this C: it keeps its own original assembly (skip list
    game.shared_skip.txt), which differs from File 1's.
-   File 1 only. */
+   Runs when resolve_body_overlap calls it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
     DrawObjFull *a;
     DrawObjFull *b;
@@ -233,53 +253,51 @@ void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
     b = D_00386650[j].obj;
 
     if (is_session_submode_1_or_2() == 1) {
-        if (!(a->unk1E0[1] < (s16)(gOptionsHalfRate[0] != 0 ? 60 : 120))) {
+        if (a->unk1E0[1] < (s16)(gOptionsHalfRate[0] != 0 ? 60 : 120)) {
+            a->unk1E0[1]++;
+            b->unk1E0[1]++;
+#ifdef VERSION_F2
+        } else if (is_session_offline() == 0) {
+#else
+        } else {
+#endif
             return;
         }
-        a->unk1E0[1]++;
-        b->unk1E0[1]++;
     }
     if ((u8)a->weight < (u8)b->weight) {
         a->pos[0] += push[0];
         a->pos[2] += push[2];
         gHitPushes[i].x += push[0];
         gHitPushes[i].z += push[2];
-        return;
-    }
-    if ((u8)b->weight < (u8)a->weight) {
+    } else if ((u8)b->weight < (u8)a->weight) {
         b->pos[0] -= push[0];
         b->pos[2] -= push[2];
         gHitPushes[j].x -= push[0];
         gHitPushes[j].z -= push[2];
-        return;
-    }
-    movedA = flvecCalcDistance(a->pos, a->prevPos);
-    movedB = flvecCalcDistance(b->pos, b->prevPos);
-    if ((movedA == 0.0f && movedB == 0.0f) || (movedA != 0.0f && movedB != 0.0f)) {
-        Vec3_Scale(half, push, 0.5f);
-        a->pos[0] += half[0];
-        a->pos[2] += half[2];
-        gHitPushes[i].x += half[0];
-        gHitPushes[i].z += half[2];
-        b->pos[0] -= half[0];
-        b->pos[2] -= half[2];
-        gHitPushes[j].x -= half[0];
-        gHitPushes[j].z -= half[2];
-        return;
-    }
-    if (movedA == 0.0f) {
-        b->pos[0] -= push[0];
-        b->pos[2] -= push[2];
-        gHitPushes[j].x -= push[0];
-        gHitPushes[j].z -= push[2];
-        return;
-    }
-    if (movedB == 0.0f) {
-        a->pos[0] += push[0];
-        a->pos[2] += push[2];
-        gHitPushes[i].x += push[0];
-        gHitPushes[i].z += push[2];
-        return;
+    } else {
+        movedA = flvecCalcDistance(a->pos, a->prevPos);
+        movedB = flvecCalcDistance(b->pos, b->prevPos);
+        if ((movedA == 0.0f && movedB == 0.0f) || (movedA != 0.0f && movedB != 0.0f)) {
+            Vec3_Scale(half, push, 0.5f);
+            a->pos[0] += half[0];
+            a->pos[2] += half[2];
+            gHitPushes[i].x += half[0];
+            gHitPushes[i].z += half[2];
+            b->pos[0] -= half[0];
+            b->pos[2] -= half[2];
+            gHitPushes[j].x -= half[0];
+            gHitPushes[j].z -= half[2];
+        } else if (movedA == 0.0f) {
+            b->pos[0] -= push[0];
+            b->pos[2] -= push[2];
+            gHitPushes[j].x -= push[0];
+            gHitPushes[j].z -= push[2];
+        } else if (movedB == 0.0f) {
+            a->pos[0] += push[0];
+            a->pos[2] += push[2];
+            gHitPushes[i].x += push[0];
+            gHitPushes[i].z += push[2];
+        }
     }
 }
 

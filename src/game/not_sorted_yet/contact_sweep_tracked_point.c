@@ -33,6 +33,9 @@
 #include "prompt_jobs_and_helpers_decls.h"
 #include "enums/actor_type.h"
 #include "contact_sweep_tracked_point_decls.h"
+#ifdef VERSION_F2
+#include "contact_sweep_tracked_point_f2_names.h"
+#endif
 
 /* Gives back v unchanged. It exists only so the compiler reads and adds the numbers in the original's order, to
    rebuild the original exactly: see Contact_SweepTrackedPoint's note.
@@ -175,14 +178,13 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
     return ret;
 }
 
-#ifdef VERSION_F1
 /* Tests one hit line of an attack (a line of len game units from a point on the actor's body or a bone) against the
    room grid, the room's triangles and then the characters; for the characters the line counts as a thick bar, its
    margin (in game units) added all round. It answers 1 or 2 as Contact_SweepTrackedPoint does, and counts the hit.
    Attacks_UpdateInProgress calls it every frame for each hit line of an attack in progress; the player sees a swing
    stop at a wall or catch someone near the line.
    Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s32 *k, s32 *done) {
     SegMarginDef *s = d->seg;
@@ -217,10 +219,14 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
         to.y = from.y + to.y * s->len;
         to.z = from.z + to.z * s->len;
     }
-    pull_point_into_positive_xz(&from.x, &to.x);
-    if (h->flags & 0x10) {
+    VER(pull_point_into_positive_xz, func_3441C0)(&from.x, &to.x);
+    if (h->flags & VER(0x10, 0x50)) {
+#ifdef VERSION_F2
+        u16 mask = h->flags & 0x40 ? 0x4000 : 0x4002;
+
+#endif
         if (Grid_ShortenSegment(&from.x, &to.x, h->end, &point.x, 0x2FFFF, 0, &kind) == 1) {
-            if ((kind & 0x4002) && !(h->def->blockMask & 8)) {
+            if (VER((kind & 0x4002) && !(h->def->blockMask & 8), ((u16)kind & mask) && !(h->def->blockMask & 8))) {
                 *k = (((u32)(kind & 0xFFFF0000) >> 16) & 0xF00) >> 8;
                 if (kind & 2) {
                     if (D_4747C1[*k * 0x60] == 0) {
@@ -233,6 +239,11 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
                 to = *(Vec3 *)h->end;
                 h->result = 1;
                 *done = 1;
+#ifdef VERSION_F2
+                if (o != NULL && (kind & 0x4000) && ((s16 (*)[0x20])D_004776E0)[gOptionsRoom[0]][*k] != 0) {
+                    ((u8 *)o)[0x11B] |= 1;
+                }
+#endif
             } else {
                 to = *(Vec3 *)h->end;
                 h->result = 1;
@@ -240,7 +251,8 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
             }
         }
     }
-    if (Grid_FirstTriangleHit(&from.x, &to.x, &hitPoint.x, &normal.x, 0, 0, &kind2) == 1) {
+    if (VER(Grid_FirstTriangleHit(&from.x, &to.x, &hitPoint.x, &normal.x, 0, 0, &kind2) == 1,
+            (h->flags & 0x20) && Grid_FirstTriangleHit(&from.x, &to.x, &hitPoint.x, &normal.x, 0, 0, &kind2) == 1)) {
         to = hitPoint;
         h->result = 2;
         *done = 1;
@@ -262,4 +274,3 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
     }
     return r;
 }
-#endif
