@@ -140,8 +140,9 @@ typedef struct {
         struct {
             u8 unk43a;
             u8 respawn;   /* 0x44: after it dies: 1 it fades out and later comes back at one of the room's respawn
-                             points; 2 (two of File 2's respawn steps) it never comes back;
-                             otherwise it fades away */
+                             points; 2 (two of File 2's respawn steps) it never comes back; 0 the body stays
+                             where it fell and gets up again when its set's timer allows (the dog:
+                             Dog_StartDown, Dog_LieDownAndTwitch) */
         };
         u8 unk43[2];
     };
@@ -241,7 +242,9 @@ typedef struct Enemy {
     u8 unkB94[4];
     u8 set;                          /* 0xB98 / 0xBB0: its row of gEnemySets */
     u8 unkB99;                       /* 0xB99 / 0xBB1: second key of its .epp respawn point (params[9] the first) */
-    u8 always;                       /* 0xB9A / 0xBB2: placed whatever the room's owner; from its set */
+    u8 always;                       /* 0xB9A / 0xBB2: from its set; set, it may walk any route group
+                                        (Enemy_UpdateRouteGoal); at 1 it sends its scenario
+                                        message once online (Enemy_SendScenarioMessageOnce) */
     u8 unkB9B;                       /* 0xB9B / 0xBB3 */
     u8 scripted;                     /* 0xB9C / 0xBB4: 1: it picks no target and tells nobody online */
     s8 routeGroup;                   /* 0xB9D / 0xBB5: which routes it walks */
@@ -257,7 +260,8 @@ typedef struct Enemy {
     s8 unkBA6;                       /* 0xBA6 / 0xBBE */
     u8 unkBA7;                       /* 0xBA7 / 0xBBF */
     u8 unkBA8;                       /* 0xBA8 / 0xBC0 */
-    u8 sceneFlag;                    /* 0xBA9 / 0xBC1: the scene flag it raises */
+    u8 sceneFlag;                    /* 0xBA9 / 0xBC1: its group number, from its set's flag byte: scripts pick
+                                        enemies by it (enemy_zone.c); nothing raises it as a flag */
     u8 unkBAA;                       /* 0xBAA / 0xBC2 */
     u8 unkBAB;
     u8 params[10];                   /* 0xBAC / 0xBC4: from its set (unk2F): each type uses them its own way */

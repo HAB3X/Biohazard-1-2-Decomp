@@ -1,6 +1,9 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_leap_into_room.c */
 /* Thanatos: its entrance, leaping into the room.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -34,6 +37,7 @@
         7     20 frames more; then forget its targets and choose what to do
    Beside them, act[3] counts: 6 frames after the leap starts it sets event flag 0x42, and 30 frames later player flag
    0x50.
+   Name: worked out from what it does.
 
    How the games differ: File 2 leaves player flag 0x50 alone in the three "showdown" scenarios.
 

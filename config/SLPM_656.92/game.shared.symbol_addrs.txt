@@ -1223,7 +1223,7 @@ f2_func_005D6060 = 0x005D6060; // type:func
 Actor_RunCollapse = 0x005D7CB0; // type:func guess
 f2_func_005DA220 = 0x005DA220; // type:func
 // src: BEHAVIOUR step 3 of action 1: plays motion 4, then chooses the next action
-Dog_MoveStep3 = 0x005DB330; // type:func
+Dog_ReactToTargetStep = 0x005DB330; // type:func
 // src: BEHAVIOUR step 6 of action 1: plays motion 0xD and goes on
 Dog_MoveStep6 = 0x005DB990; // type:func
 // src: BEHAVIOUR glides to the pose another machine sent over 20 frames
@@ -1364,7 +1364,8 @@ Coll_CellQuarter = 0x005F2060; // type:func
 Coll_IsOverGrid0 = 0x005F2210; // type:func
 Coll_IsOverGrid1 = 0x005F2360; // type:func
 Coll_GetGrid0Triangles = 0x005F24B0; // type:func
-classify_segment_plane_crossing = 0x005F25F0; // type:func guess
+// src: BEHAVIOUR 1 or 2 when a moving ball goes through a wall plane (which way), and where (rp-C12)
+Coll_SweepCrossesPlane = 0x005F25F0; // type:func
 NormalClipFace = 0x005F2810; // type:func
 Coll_IsPointInTriangle = 0x005F2900; // type:func
 Char_FindFloor = 0x005F2B10; // type:func
@@ -1373,8 +1374,10 @@ find_floor_with_local_scratch = 0x005F2BA0; // type:func
 Coll_PutOnFloor = 0x005F2BE0; // type:func
 Coll_FindFloor = 0x005F2C40; // type:func
 Coll_GetGrid1Triangles = 0x005F2F30; // type:func
-filter_collision_record_by_type_masks = 0x005F3070; // type:func guess
-convert_collision_header_to_type_bit = 0x005F31F0; // type:func guess
+// src: BEHAVIOUR 1 when a wall triangle counts for a test: its kind and flags against the want and skip words, and a door only while shut (rp-C12)
+Coll_TriangleCounts = 0x005F3070; // type:func
+// src: BEHAVIOUR a triangle info word as the wall tests compare it: flags with the kind as one bit (rp-C12)
+Coll_InfoAsWantBits = 0x005F31F0; // type:func
 probe_rotated_offset_against_grid = 0x005F3210; // type:func
 Coll_SweepSphereContacts = 0x005F33D0; // type:func
 // src: BEHAVIOUR tests the moving sphere against one triangle (blind reading round 2)
@@ -3386,7 +3389,7 @@ D_006D8F80 = 0x0071B0D0;
 gPlayersListRows = 0x0071B8C0;
 D_006D9A60 = 0x0071BA30;
 D_006D9A78 = 0x0071BA48;
-D_006DA8A0 = 0x0071C570;
+gDogActions = 0x0071C570;
 D_006DA968 = 0x0071C628;
 gEnemy30MoveSteps = 0x0071CB10;
 gEnemy30HurtSteps = 0x0071CB48;
@@ -4443,21 +4446,21 @@ Enemy60_CountDownStep = 0x006D6A90; // type:func
 // src: BEHAVIOUR function: Hides unidentified enemy type 60 and takes it out of play. (C name func_006CCBE0; table 23B390[2] 23B390[3]; src/both_games/game/enemies/type_60/enemy60.c:111)
 Enemy60_HideStep = 0x006D6CF0; // type:func
 D_0023BF64 = 0x0024B1BC;
-D_0023AD70 = 0x00249D60;
-D_0023AD78 = 0x00249D68;
-D_0023AD90 = 0x00249D70;
-D_0023AD98 = 0x00249D78;
-D_0023ADB0 = 0x00249D80;
-D_0023ADB8 = 0x00249D88;
-D_0023ADC8 = 0x00249D90;
-D_0023ADD0 = 0x00249D98;
-D_0023ADD8 = 0x00249DA0;
-D_0023ADE8 = 0x00249DB0;
-D_0023ADF0 = 0x00249DB8;
-D_0023AE08 = 0x00249DC8;
-D_0023AE10 = 0x00249DD0;
+gZombieRushPieces = 0x00249D60;
+gZombiePausePieces = 0x00249D68;
+gZombieReachForTargetPieces = 0x00249D70;
+gZombieGoToPointPieces = 0x00249D78;
+gZombieGoAroundObstaclePieces = 0x00249D80;
+gZombieReturnHomePieces = 0x00249D88;
+gZombieFollowRoutePieces = 0x00249D90;
+gZombieStandAtPlacementPieces = 0x00249D98;
+gZombieReachChasePieces = 0x00249DA0;
+gZombieLieInWaitPieces = 0x00249DB0;
+gZombieWalkAfterTargetPieces = 0x00249DB8;
+gZombieReachGrabPieces = 0x00249DC8;
+gZombieSwipePieces = 0x00249DD0;
 D_0023AE18 = 0x00249DD8;
-D_0023AE20 = 0x00249DE0;
+gZombieDoorDelayPieces = 0x00249DE0;
 D_0023B020 = 0x0024A018;
 gGiantBeeAttackSteps = 0x0024A028;
 gGiantBeeRespawnedSteps = 0x0024A040;

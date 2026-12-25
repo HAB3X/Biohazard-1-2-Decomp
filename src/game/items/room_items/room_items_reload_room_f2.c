@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > items > room items > room_items_reload_room_f2.c */
-/* Items lying in the room: setting them up, placing and drawing them. */
+/* File 2's item set-up when a scenario starts, and the wait before a new item object shows.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actorm.h"
@@ -28,10 +31,14 @@ extern char D_007514D0[];
 
 void func_00567520(void);
 
-/* Reloads the room's item data: runs the loader RoomItems_PlaceFixed or RoomItems_PlaceRandom for the current room
-   (by is_session_offline), then the item file's, and, when bit 0 of the option byte is set, gives every owned item
-   that can be picked up and has no count a count of one.
-   File 2 only. */
+/* Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items
+   (the fixed list offline, a random roll online), reads the scenario's item file, then lets the room objects start.
+   When option bit gGame.unkC6 bit 0 is set, every item that can be held (flag 1) with flag 0x6000 and no count left
+   gets a count of 1 (not the ampoule shooter).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Item_ReloadRoom(void) {
     u16 room = gOptions.scenario;
     s32 i;
@@ -56,9 +63,15 @@ void Item_ReloadRoom(void) {
     func_00566280();
 }
 
-/* Loads the room's item data file (by the image decoder in mode 0, from the scenario archive otherwise) and hands
-   its three tables (item types, item spots, property rows) to their loaders when present.
-   File 2 only. */
+/* Reads the scenario's item file into the work area (from the AFS archives, or as a loose file in development) and
+   hands its three tables to their loaders: the item types, the item spots and the property rows. A table with no
+   offset or no size is skipped.
+   Runs as the scenario loads, from Item_ReloadRoom.
+   In: room, the scenario's number.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Item_LoadRoomFile(u16 room) {
     char name[64];
     void *buffer = (void *)gOptions.workMemory;
@@ -87,8 +100,12 @@ void Item_LoadRoomFile(u16 room) {
     }
 }
 
-/* Counts a timer down and, when it reaches zero, switches the entry to its next update routine.
-   File 2 only. */
+/* A new item object's first update: hides it for timer2 frames, then shows it and hands it to its normal update
+   (func_00567520). Set by ItemActor_Create.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void ItemActor_WaitToShow(Obj250L *p) {
     s16 t;
 

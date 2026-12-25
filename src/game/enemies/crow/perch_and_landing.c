@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > crow > perch_and_landing.c */
-/* Perching, landing, take-off and recoil steps that both games' crows share. */
+/* Perching, landing, take-off and recoil steps that both games' crows share.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "crow_actions.h"
 #include "perch_and_landing_decls.h"
@@ -16,7 +22,9 @@ void Crow_TakeOffOrChooseNextStepF2(Thing *t);
 
 /* Plays motion 5 or 0x1B once at random before picking the next idle step, or waits out its reaction timer when it
    notices a target.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_IdlePeckOrLook(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -57,9 +65,12 @@ void Crow_IdlePeckOrLook(Thing *t) {
     }
 }
 
-/* Levels the crow's roll and pitch while descending at 4.5 units a frame, switches to landing motion 8 near the floor,
+/* Levels the crow's roll and pitch while descending at 4.5 game units a frame, switches to landing motion 8 near the
+   floor,
    and enters action 1, step 0 once landed.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_DescendAndLand(Thing *t) {
     u8 kind;
     f32 floorY;
@@ -104,7 +115,9 @@ void Crow_DescendAndLand(Thing *t) {
 
 /* Drops to its recorded floor height during motion 0x1A while accelerating upward, then switches to motion 7 and climbs
    into action 1, step 8 once its upward speed reaches 1.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_DropAndTakeOff(Thing *t) {
     CrowWork *crow = (CrowWork *)t;
 
@@ -146,7 +159,9 @@ void Crow_DropAndTakeOff(Thing *t) {
 #ifdef VERSION_F1
 /* Action 1, step 12: flies from route node to route node while banking around walls and holding cruising altitude,
    switching to chase flight at step 8 as soon as a target enters range.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_RoamFlyStep(Thing *t) {
     CrowChaseFlyView *c = (CrowChaseFlyView *)t;
     Thing *target = t->target;
@@ -280,7 +295,9 @@ void Crow_RoamFlyStep(Thing *t) {
 
 /* Slides along glideYaw during the first half of hurt motion 0x12 and reverses direction for the second half, then
    starts motion 7 from frame 20 and enters action 1, step 8.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_RecoilAndFlyOff(Thing *t) {
     CrowWork *crow = (CrowWork *)t;
 
@@ -306,7 +323,8 @@ void Crow_RecoilAndFlyOff(Thing *t) {
 }
 
 /* Dives from motion 0x19, lands on groundY in motions 0x14 and 0x16, and resumes step 8.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 1 dive and land)
 void Crow_DiveAndLand(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
@@ -364,6 +382,7 @@ void Crow_DiveAndLand(Thing *t) {
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper
    keeps the original's operand order. Both games.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
@@ -373,7 +392,9 @@ static inline u32 CrowFlagBit(u32 word, u32 mask) {
 /* Keeps the crow hidden until its enemy set is released and its start delay runs out, then sets its event flag, starts
    motion 7 from frame 20, picks a route node, and enters action 1, step 8. File 2 also keeps it hidden every frame
    it waits for the release.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Crow_WaitReleaseTakeOff(Thing *t) {
     u8 flag;
 

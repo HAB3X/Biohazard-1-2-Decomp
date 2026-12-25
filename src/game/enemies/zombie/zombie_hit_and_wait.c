@@ -1,7 +1,13 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_hit_and_wait.c */
 /* Zombie (type 1): Zombie_ReactToHit, which answers a hit and picks the next reaction (both games), and
    Zombie_SetWait, which sets the wait before the next move (File 1's NON_MATCHING draft; the original assembly
-   still builds). */
+   still builds).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -57,6 +63,7 @@ void Knockback_StartRandomPair(u8 *args, u8 *slots);
 
 /* Reacts to a hit on an enemy that is in a hit-reaction action: reports the hit, takes its damage and picks its next
    reaction from its action and step. Always returns 1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Zombie_ReactToHit(HitEnemy *t) {
@@ -241,7 +248,7 @@ typedef struct {
     u8 pad0[4];
     u8 unk4;                /* 0x04 */
     u8 pad5[3];
-    u8 act[4];              /* 0x08: action, its step and sub-steps */
+    u8 act[4];              /* 0x08: action, its step and pieces */
     s16 unkC;               /* 0x0C: a second countdown */
     s16 timer;              /* 0x0E: frames to wait */
     u8 pad10[0x9A - 0x10];

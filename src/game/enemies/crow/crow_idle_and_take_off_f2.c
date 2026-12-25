@@ -1,9 +1,15 @@
 /* FILE 2 ONLY | game > enemies > crow > crow_idle_and_take_off_f2.c */
 /* The crow's idle and take-off steps for File 2, which File 1 keeps in crow.c. Which step each function runs (act[0] is
- * 1, moving; act[1] is the step):
- *   step 0 Crow_MoveStep0F2, 1 Crow_MoveStep1F2, 2 Crow_MoveStep2F2, 6 Crow_MoveStep6F2, 7 Crow_TakeOffStepF2,
- *   10 Crow_ClimbAwayStepF2.
- * Crow_ApplyVelocityAndPush moves the crow each frame. */
+   1, moving; act[1] is the step):
+     step 0 Crow_MoveStep0F2, 1 Crow_MoveStep1F2, 2 Crow_MoveStep2F2, 6 Crow_MoveStep6F2, 7 Crow_TakeOffStepF2,
+     10 Crow_ClimbAwayStepF2.
+   Crow_ApplyVelocityAndPush moves the crow each frame.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -41,7 +47,9 @@ typedef struct {
 
 /* Action 1, step 0: stands in motion 0 until its timer runs out and then moves on to another step. When it notices
    someone it waits out a reaction time and goes for them if they are still there; a set timer sends it off at once.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep0F2(Thing *t) {
     s16 n;
 
@@ -90,7 +98,9 @@ void Crow_MoveStep0F2(Thing *t) {
 }
 
 /* Action 1, step 1: as step 0, but plays motion 1 once instead of waiting for a timer.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep1F2(Thing *t) {
     s16 n;
 
@@ -134,7 +144,9 @@ void Crow_MoveStep1F2(Thing *t) {
 }
 
 /* Action 1, step 2: as step 1, with motion 2.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep2F2(Thing *t) {
     s16 n;
 
@@ -178,7 +190,9 @@ void Crow_MoveStep2F2(Thing *t) {
 }
 
 /* Action 1, step 6: as step 0, with motion 6.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_MoveStep6F2(Thing *t) {
     s16 n;
 
@@ -227,7 +241,9 @@ void Crow_MoveStep6F2(Thing *t) {
 }
 
 /* Action 1, step 7: the crow takes off. It plays motion 7 up to frame 20 and goes on to step 8.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_TakeOffStepF2(Thing *t) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: stored through an
        integer address, so the later byte stores do not share its register. */
@@ -250,7 +266,9 @@ void Crow_TakeOffStepF2(Thing *t) {
 
 /* Action 1, step 10: climbs away until it is high above its floor value, easing its tilt back, then goes to action
    5, step 3 (hidden).
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_ClimbAwayStepF2(Thing *t) {
     s16 n;
 
@@ -311,7 +329,9 @@ void Crow_ClimbAwayStepF2(Thing *t) {
 
 /* Moves the crow by its velocity turned to its heading plus its push, clears both and copies its new position into
    its matrix.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_ApplyVelocityAndPush(StepView *t) {
     f32 *m = t->mtx;
     f32 turned[3];

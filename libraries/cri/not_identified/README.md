@@ -89,7 +89,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_00172CD0.gcc_g8_f1.c](obj_00172CD0.gcc_g8_f1.c) | File 1 only | `mwPlyGetFrmSync` |
 | [obj_00173C60.gcc.c](obj_00173C60.gcc.c) | Both games | `MWSFLIB_GetLibWorkPtr` |
 | [obj_00174FF0.gcc.c](obj_00174FF0.gcc.c) | Both games | `mwPlyChkSupply`, `MWSFRNA_SetOutVol`, `MWSFRNA_GetOutVol`, `MWSFRNA_SetOutPan` |
-| [obj_00176C80.gcc.c](obj_00176C80.gcc.c) | Both games | `Mwsfd_forward_to_sfd`, `MWSFSFX_Init`, `mwsfsfx_SfxErrCbFn`, `MWSFSFX_Finish` |
+| [obj_00176C80.gcc.c](obj_00176C80.gcc.c) | Both games | `MWSFD_SetElementOutSjd`, `MWSFSFX_Init`, `mwsfsfx_SfxErrCbFn`, `MWSFSFX_Finish` |
 | [obj_00179DA0.gcc.c](obj_00179DA0.gcc.c) | Both games | `SFX_SetSplitField`, `SFX_GetSplitField` |
 | [obj_00188F90.gcc.c](obj_00188F90.gcc.c) | Both games | `sfmpvp_PutVibuf` |
 | [obj_00190AC0.gcc_f1.c](obj_00190AC0.gcc_f1.c) | File 1 only | `SFVOM_Standby`, `SFVOM_Start`, `SFVOM_Stop`, `SFVOM_GetWrite` |
@@ -102,7 +102,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_001493A0.gcc_2.c](obj_001493A0.gcc_2.c) | Both games | `MPSGET_Finish`, `MEM_Copy` |
 | [obj_001493A0.gcc_3.c](obj_001493A0.gcc_3.c) | Both games | `MWSFSEE_StartFnameSub2`, `MPS_GetStartCodeKind` |
 | [obj_001493A0.gcc_4.c](obj_001493A0.gcc_4.c) | Both games | `MWSFSEE_ChkSupply` |
-| [obj_001493A0.gcc_5.c](obj_001493A0.gcc_5.c) | Both games | `movie_return_only_entry_160AE0_candidate` |
+| [obj_001493A0.gcc_5.c](obj_001493A0.gcc_5.c) | Both games | `mwPlyDetachMpa` |
 | [obj_001493C0.gcc.c](obj_001493C0.gcc.c) | Both games | `ADXRNA_SetTransSw` |
 | [obj_001504F0.gcc_f1.c](obj_001504F0.gcc_f1.c) | File 1 only | `SFMEM_Destroy` |
 | [obj_001504F0.gcc_1_f1.c](obj_001504F0.gcc_1_f1.c) | File 1 only | `SFMEM_Standby` |
@@ -118,7 +118,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_00147270.gcc_4.c](obj_00147270.gcc_4.c) | Both games | `CFT_Argb420ToArgb8` |
 | [obj_00147270.gcc_5.c](obj_00147270.gcc_5.c) | Both games | `CFT_Ycc420plnToA3V` |
 | [obj_00147270.gcc_6.c](obj_00147270.gcc_6.c) | Both games | `CFT_Ycc420plnToA256V` |
-| [obj_00147270.gcc_7.c](obj_00147270.gcc_7.c) | Both games | `movie_return_only_entry_160AD8_candidate` |
+| [obj_00147270.gcc_7.c](obj_00147270.gcc_7.c) | Both games | `mwPlyAttachMpa` |
 | [obj_00149650.gcc.c](obj_00149650.gcc.c) | Both games | `func_0012C628`, `ADXRNA_SetStmHdInfo`, `SFA_Init` |
 | [obj_00157780.gcc.c](obj_00157780.gcc.c) | Both games | `dvCiSetOutputDebugLevel`, `SFMEM_Create`, `sfmps_ErrFn` |
 | [obj_00157780.gcc_1.c](obj_00157780.gcc_1.c) | Both games | `sfmps_DestroySub` |

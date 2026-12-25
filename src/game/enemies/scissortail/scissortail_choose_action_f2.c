@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > scissortail > scissortail_choose_action_f2.c */
 /* The scissortail, File 2: choosing its next move from where its target is.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -12,13 +15,13 @@
 
    In: actor, the scissortail. Out: nothing; act[0] and act[1] are set. Without a target, nothing changes.
         the target cannot be attacked (flags 0x8DC8): action 1, step 5 when in reach, step 4 when not
-        on the floor (posture 0): within reach, attack (action 2, step 0); within 700 units, the lunge (action 2,
+        on the floor (posture 0): within reach, attack (action 2, step 0); within 700 game units, the lunge (action 2,
         step 1) if the target is within 60 degrees of straight ahead and at the same height, else step 6 of
         action 1; further away, action 1, step 7
-        on a wall (posture 1): the drop attack (action 2, step 2) when the target is 200 to 500 units away, roughly
+        on a wall (posture 1): the drop attack (action 2, step 2) when the target is 200 to 500 game units away, roughly
         ahead, and the scissortail is 200 to 500 above the floor; otherwise action 1, step 6 or 4 at random
         any other posture: action 1, step 4
-   "Reach" is 180 units past bone 25 of its skeleton.
+   "Reach" is 180 game units past bone 25 of its skeleton.
 
    How the games differ: File 1 tests another flag (0x02000000) and lunges only within 11 degrees of straight ahead.
 

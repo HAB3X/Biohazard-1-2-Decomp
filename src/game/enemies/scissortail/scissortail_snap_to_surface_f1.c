@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > scissortail > scissortail_snap_to_surface_f1.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -24,7 +30,9 @@ void Scissortail_ReactToTarget(Thing *t);
 void Scissortail_StartIdle(Thing *t);
 
 /* Moves it onto the surface found next to it, plays motion 8 for two seconds and then goes for a target or idles.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_SnapToSurfaceAndPlayMotion8(Thing *t) {
     ClingView *v = (ClingView *)t;
 

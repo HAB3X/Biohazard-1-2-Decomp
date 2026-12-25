@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > giant spider > giant_spider_chase_f1.c */
-/* Giant spider (type 7), File 1: standing, chasing and turning to its target. */
+/* Giant spider (type 7), File 1: standing, chasing and turning to its target.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -18,7 +21,10 @@ typedef struct {
 extern ActorSpeed gEnemySpeeds[];
 
 /* Action 1, step 3: stands still until its wait is over, then picks its next action.
-   File 1 only. */
+   Action 1, step 3. Runs every frame of the step; you see the spider stand still.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_StandStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -37,7 +43,10 @@ void GiantSpider_StandStep(Thing *t) {
 
 /* Action 1, step 4: chases its target with its walking motion, turning at most a fixed angle a frame, until the
    wait ends or the target is near enough; a blocked path ahead sends it to action 1, step 6.
-   File 1 only. */
+   Action 1, step 4. Runs every frame of the step; you see the spider come after you. Distances are game units.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_ChaseStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -61,7 +70,10 @@ void GiantSpider_ChaseStep(Thing *t) {
 }
 
 /* Action 1, step 5: turns on the spot toward its target until it nearly faces it or its wait ends.
-   File 1 only. */
+   Action 1, step 5. Runs every frame of the step; you see the spider turn to face you.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_TurnToTargetStep(Thing *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {

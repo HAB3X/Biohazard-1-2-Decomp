@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_obstacle_f2.c */
-/* Zombie (type 1). */
+/* Zombie (type 1).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "thing.h"
 #include "common.h"
@@ -88,8 +94,9 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 s32 Switch_GetStatus(s32 id);
 
 /* File 2 only. */
-/* Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it
+/* Action 1, step 17, piece 0: checks whether the straight way to its destination is blocked; if it is, it
    picks the next point on the way round, then starts walking.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_GoAroundObstacleStart(Thing *t) {
@@ -128,6 +135,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
 }
 
 /* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_StayBesideTarget(Thing *t) {
@@ -144,6 +152,7 @@ void Zombie_StayBesideTarget(Thing *t) {
 }
 
 /* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_StayBesideTargetB(Thing *t) {
@@ -160,6 +169,7 @@ void Zombie_StayBesideTargetB(Thing *t) {
 }
 
 /* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1C.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnGrabSettle(Thing *t) {
@@ -171,6 +181,7 @@ void Zombie_TurnGrabSettle(Thing *t) {
 }
 
 /* Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1A.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackSettle(Thing *t) {
@@ -182,6 +193,7 @@ void Zombie_TurnAttackSettle(Thing *t) {
 }
 
 /* Steps the animation and turns the actor toward its saved facing, moving on when the turn is done.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackFace(Thing *t) {
@@ -192,6 +204,7 @@ void Zombie_TurnAttackFace(Thing *t) {
 }
 
 /* When the animation reaches its end, sets the actor's stop bit and picks its next action for the session mode.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackEnd(Thing *t) {
@@ -202,6 +215,7 @@ void Zombie_TurnAttackEnd(Thing *t) {
 }
 
 /* Steps the animation at 1.5 speed and turns the actor toward its saved facing, moving on when the turn is done.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnToSavedFacingFast(Thing *t) {
@@ -213,6 +227,7 @@ void Zombie_TurnToSavedFacingFast(Thing *t) {
 
 /* When the animation (run at 1.5 speed) reaches its end, sets the actor's stop bit and picks its next action for
    the session mode.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FinishMotionFast(Thing *t) {
@@ -224,6 +239,7 @@ void Zombie_FinishMotionFast(Thing *t) {
 
 /* File 2's Zombie_GetUpNoBlend: gets up in motion 0x14 without blending (its set's timer entry cleared to 0xFF) and
    goes back to idling (action 1, step 0); on a slope the pushes on it fade from frame 90.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_GetUpNoBlendF2(Thing *t) {
@@ -250,6 +266,7 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
 
 /* Flags the actor as relocating and hides it; when its roster row has no owner (0xFF) it looks up the room
    relocation record, restores position, heading and health from it and enters action 0xA with the record's state.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_RespawnAtRoomPoint(Thing *t) {
@@ -277,6 +294,7 @@ void Zombie_RespawnAtRoomPoint(Thing *t) {
 
 /* File 2's Zombie_GetUpBlend: gets up in motion 0x14 with blending (its set's timer entry cleared to 0xFF) and goes
    back to idling (action 1, step 0); on a slope the pushes on it fade from frame 90.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_GetUpBlendF2(Thing *t) {
@@ -302,6 +320,7 @@ void Zombie_GetUpBlendF2(Thing *t) {
 }
 
 /* Holds the interaction pose, republishes the record every 60 frames and moves on when the interaction ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitInDoorway(Thing *t) {

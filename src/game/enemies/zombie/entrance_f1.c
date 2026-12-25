@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > zombie > entrance_f1.c */
-/* Zombie. Two entrance sequences. */
+/* Zombie. Two entrance sequences.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"

@@ -5060,7 +5060,7 @@ utytmr_unit = 0x00215F80;
 D_00211F08 = 0x00215F88;
 S5432 = 0x00215FA0;
 D_00211F30 = 0x00215FB0;
-D_00211F60 = 0x00215FE0;
+pad2_started = 0x00215FE0;
 dat_0048B260 = 0x00215FF0;
 // src: BEHAVIOUR (1 once sceDbcInit has started libdbc; sceDbcEnd clears it)
 dbc_started = 0x00216338;
@@ -5223,11 +5223,11 @@ gIconLightColours2 = 0x0021D040;
 gIconAmbient2 = 0x0021D070;
 gConfig = 0x0021D090;
 D_002176D2 = 0x0021D092;
-D_002176D3 = 0x0021D093;
-D_002176D4 = 0x0021D094;
+gConfigDateNotation = 0x0021D093;
+gConfigLanguage = 0x0021D094;
 D_002176D5 = 0x0021D095;
-D_002176D6 = 0x0021D096;
-D_002176D7 = 0x0021D097;
+gConfigSummerTime = 0x0021D096;
+gConfigTimeNotation = 0x0021D097;
 gRomName = 0x0021D098;
 f2_D_0021D280 = 0x0021D280;
 f2_D_0021D2B0 = 0x0021D2B0;
@@ -9630,9 +9630,12 @@ MWSFD_GetFlowLimit = 0x0015FC18; // type:func
 MWSFD_SetRdSct = 0x0015FC30; // type:func
 MWSFD_SetTrSct = 0x0015FC48; // type:func
 MWSFD_GetSfxHn = 0x0015FCA8; // type:func
-movie_return_only_entry_160AD8_candidate = 0x00160798; // type:func
-movie_return_only_entry_160AE0_candidate = 0x001607A0; // type:func
-Mwsfd_forward_to_sfd = 0x001607A8; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyAttachMpa (by place: the same three-function run, sizes 2, 2, 6)
+mwPlyAttachMpa = 0x00160798; // type:func
+// src: MH1 main_symbol_addrs.txt mwPlyDetachMpa (by place)
+mwPlyDetachMpa = 0x001607A0; // type:func
+// src: MH1 main_symbol_addrs.txt MWSFD_SetElementOutSjd (by place; calls SFD_SetElementOutSj)
+MWSFD_SetElementOutSjd = 0x001607A8; // type:func
 MWSFD_CnvFrmInfToSfx = 0x00160860; // type:func
 MWSFD_SetSfxCnvTbl = 0x00160C18; // type:func
 MWSFD_GetSfxCnvTbl = 0x00160C30; // type:func

@@ -23,7 +23,8 @@
 
    What the player sees: on stairs or a ramp, the zombie's front and back halves tip to lie on the slope.
    In: t, the zombie; reverse, not 0 when it faces down the body the other way. Out: nothing; its two tilt angles (pushA
-   for the front half, pushB for the back) each move up to 200 units a call toward the slope's angle.
+   for the front half, pushB for the back) each move up to 200 game units a call toward the slope's angle.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

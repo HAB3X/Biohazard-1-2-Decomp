@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_get_room_floor_band.c */
-/* Thanatos Tyrant (type 43). Its actions are listed at the top of thanatos_f1.c. */
+/* Thanatos Tyrant (type 43). Its actions are listed at the top of thanatos_f1.c.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,7 +37,9 @@ void Thanatos_ChooseNext(Thing *t);
 
 
 /* Which floor of a two- or three-floor room a point is on, or -1. File 2 also knows scenario 4, laid out as 0x50.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 Thanatos_GetRoomFloorBand(u16 scenario, f32 *pos) {
     switch (scenario) {
 #ifdef VERSION_F2
@@ -68,7 +76,9 @@ s8 Thanatos_GetRoomFloorBand(u16 scenario, f32 *pos) {
 
 /* Takes a hit: damage, the hit effect, death, and the response to the hit. File 2 also starts action 4 on a
    response of 1.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Thanatos_TakeHit(Thing *t) {
     ThanatosHitView *v = (ThanatosHitView *)t;
     s16 angles[3];
@@ -153,7 +163,9 @@ s32 Thanatos_TakeHit(Thing *t) {
 
 /* Opens or enters the target door in motions 0x17, 0x12, and 3 while sliding toward saved.
    File 2 leaves flag 0x51 alone in scenarios 0x15 to 0x17.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_OpenAndCrossDoor(Thing *t) {
     ThanatosDoorLinkView *v = (ThanatosDoorLinkView *)t;
     ThanatosCrossTimerView *ct = (ThanatosCrossTimerView *)t;

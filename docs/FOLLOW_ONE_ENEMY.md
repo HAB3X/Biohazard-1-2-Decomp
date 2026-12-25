@@ -95,6 +95,10 @@ every enemy that is active, visible and in view.
 
 ## Where to go next
 
+- One page per enemy, each with a picture of its actions and a table of every step: the
+  [zombie](enemies/zombie.md), [licker](enemies/licker.md), [hunters](enemies/hunters.md), [dog](enemies/dog.md),
+  [giant bee](enemies/giant_bee.md), [giant caterpillar](enemies/caterpillar.md),
+  [giant spider](enemies/giant_spider.md) and [Thanatos](enemies/thanatos.md).
 - The [list of enemies](../src/game/enemies) shows every one we have found.
 - `python -I tools/map.py` makes a page you can click through: open `build/map.html`.
 - Five of the moth's functions have no C yet, and one has C that does not match yet. [DECOMPILING.md](DECOMPILING.md) shows how

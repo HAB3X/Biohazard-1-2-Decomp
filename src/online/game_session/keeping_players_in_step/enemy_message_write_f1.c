@@ -1,37 +1,50 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | online > game session > keeping players in step > enemy_message_write_f1.c */
-/* Enemies online, File 1: writing a message about one. */
+/* Enemies online, File 1: writing a message about an enemy. The console that runs an enemy writes a message when the
+   enemy changes, so the other consoles can do the same to their copy (they apply it in the appliers of the other files
+   here). Each message kind (0x00 to 0x59) carries what that change needs: the enemy's place and heading (the way it
+   faces), its action numbers (act[0] to act[3]: its current action and steps), timers, health, its target, its interest
+   (how much it cares about each player), or what hit it. The enemy's set (EnemySet) is the record every console keeps
+   for the enemy; the writer copies the same values into it, so an enemy made later starts right. Numbers are packed
+   (squeezed into fewer bits) to keep the message short.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "enemy_net_message_f1.h"
 #include "enums/actor_type.h"
 #include "enums/enemy_type.h"
 
 /* The enemy's place goes to its set.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 #define KEEP_POINT()            \
     set->pos[0] = o->pos[0];    \
     set->pos[1] = o->pos[1];    \
     set->pos[2] = o->pos[2]
 
 /* The enemy's place and heading go to its set.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 #define KEEP_PLACE()            \
     KEEP_POINT();               \
     set->rot[1] = o->rot[1]
 
 /* The enemy's place goes to the message, in whole numbers.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 #define PUT_PLACE()                 \
     gNetMsg.h[2] = (s32)o->pos[0];  \
     gNetMsg.h[3] = (s32)o->pos[1];  \
     gNetMsg.h[4] = (s32)o->pos[2]
 
 /* Adds a number to the packed end of the message, in the given number of bits.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 #define PACK(v, bits) at = append_low_order_integer_bits(v, at, end, bits, &end)
 
 /* Starts the packed part of the message at byte n with the enemy's place, 18 bits for each number.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 #define PACK_PLACE(n)           \
     end = 0;                    \
     at = &gNetMsg.b[n];         \
@@ -39,10 +52,11 @@
     PACK(o->pos[1], 18);        \
     PACK(o->pos[2], 18)
 
-/* Writes the message of a kind (0x00 to 0x59) about an enemy into the outgoing message, after its kind, length and
-   set, and keeps in the enemy's set what the message says of its place, health and target. An enemy a script moves,
-   or one in another room than its set, writes none; done counts the ones written.
-   File 1 only. */
+/* Writes message kind (0x00 to 0x59) about enemy o into the outgoing message, after its kind, length and set number,
+   and keeps in the enemy's set what the message says of its place, health and target. An enemy a script moves, or one
+   in another room than its set, writes none; done counts the ones written.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
     EnemySet *set;
     u8 *at;
@@ -50,6 +64,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
     s8 end;
     s32 knock;
 
+    /* A script moves it, or it is out of its set's room: no message. */
     if (o->scripted == 1) {
         return;
     }
@@ -61,8 +76,11 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
     gNetMsg.b[1] = gEnemyMessageLengths[kind];
     gNetMsg.b[3] = o->set;
     set = &gEnemySets[o->set];
+    /* What each kind carries: */
     switch (kind) {
     case 0:
+        /* 0: posture, actions, timers, heading, place, two rows of interest and the target (the set's follow flag
+           cleared). */
         KEEP_PLACE();
         set->posture = o->posture;
         for (i = 0; i < 4; i++) {
@@ -89,6 +107,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 1:
+        /* 1: as 0, with one row of interest. */
         KEEP_PLACE();
         set->posture = o->posture;
         for (i = 0; i < 4; i++) {
@@ -112,6 +131,8 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 2:
+        /* 2: hurt: health, actions, timers, heading, place and what hit it (who, how hard, where), knocked down or not.
+           */
         KEEP_PLACE();
         set->hp = o->hp;
         for (i = 0; i < 4; i++) {
@@ -139,6 +160,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 6:
+        /* 6: as 0, with the part of the wall it is on. */
         KEEP_PLACE();
         set->posture = o->posture;
         for (i = 0; i < 4; i++) {
@@ -166,6 +188,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 7:
+        /* 7: as 1, with the part of the wall it is on. */
         KEEP_PLACE();
         set->posture = o->posture;
         for (i = 0; i < 4; i++) {
@@ -190,15 +213,18 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 8:
+        /* 8: health only. */
         set->hp = o->hp;
         gNetMsg.h[2] = o->hp;
         break;
     case 9:
+        /* 9: two bytes of its set. */
         set->unk21 = o->unkB9E;
         gNetMsg.b[4] = gEnemySetTimer[o->set];
         gNetMsg.b[5] = o->unkB9E;
         break;
     case 0xA:
+        /* 0xA: posture, health, actions, timers, heading and place. */
         KEEP_PLACE();
         set->posture = o->posture;
         set->hp = o->hp;
@@ -215,6 +241,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         PACK(o->posture, 4);
         break;
     case 0xE:
+        /* 0xE: interest, place, heading, timer, action and the next route node (a point on the paths enemies walk). */
         KEEP_PLACE();
         for (i = 0; i < 4; i++) {
             gNetMsg.h[6 + i] = o->interest[0][i];
@@ -229,6 +256,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x1C] = o->unkD24;
         break;
     case 0x11:
+        /* 0x11: hurt, with the hit's motion: health, place, heading, action, timer and what hit it. */
         KEEP_PLACE();
         set->hp = o->hp;
         PUT_PLACE();
@@ -252,6 +280,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.h[10] = o->knockDown;
         break;
     case 0x12:
+        /* 0x12: place, heading and target. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -261,6 +290,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x11] = o->unkD1C[10];
         break;
     case 0x13:
+        /* 0x13: place, heading, interest, action and target. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -271,9 +301,11 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x17] = o->targetIndex;
         break;
     case 0x14:
+        /* 0x14: its x place only. */
         gNetMsg.h[2] = (s32)o->pos[0];
         break;
     case 0x18:
+        /* 0x18: actions, a row of interest and timers. */
         for (i = 0; i < 4; i++) {
             gNetMsg.b[4 + i] = o->act[i];
             gNetMsg.h[6 + i] = o->interest[0][i];
@@ -283,6 +315,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         }
         break;
     case 0x19:
+        /* 0x19: actions, timers and two rows of interest. */
         for (i = 0; i < 4; i++) {
             gNetMsg.b[4 + i] = o->act[i];
             gNetMsg.h[4 + i] = TIMERS(o)[i]; /* the last two are written over by what is packed */
@@ -300,12 +333,14 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         }
         break;
     case 0x1C:
+        /* 0x1C: action and timer. */
         KEEP_PLACE();
         gNetMsg.b[6] = o->act[1];
         gNetMsg.h[2] = o->timer1;
         gNetMsg.b[7] = o->unk_CE7;
         break;
     case 0x1D:
+        /* 0x1D: hurt: health, place, heading and what hit it. */
         KEEP_PLACE();
         set->hp = o->hp;
         PUT_PLACE();
@@ -319,6 +354,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x16] = o->hitKind;
         break;
     case 0x1E:
+        /* 0x1E: the goal point it walks to and its hidden step. */
         set->pos[0] = o->goalPos[0];
         set->pos[1] = o->goalPos[1];
         set->pos[2] = o->goalPos[2];
@@ -328,6 +364,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         encode_float_xyz(o->goalPos, &gNetMsg.b[4], 0, &end);
         break;
     case 0x1F:
+        /* 0x1F: health, actions, timers, heading, place and posture. */
         KEEP_PLACE();
         set->hp = o->hp;
         set->unk39 = o->unkD7B;
@@ -347,6 +384,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         PACK(o->posture, 4);
         break;
     case 0x20:
+        /* 0x20: as 0x1F. */
         KEEP_PLACE();
         set->hp = o->hp;
         set->unk39 = o->unkD7B;
@@ -365,6 +403,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         PACK(o->posture, 4);
         break;
     case 0x21:
+        /* 0x21: heading, health, actions and timers. */
         set->rot[1] = o->rot[1];
         set->hp = o->hp;
         for (i = 0; i < 4; i++) {
@@ -378,6 +417,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x10] = set->dead;
         break;
     case 0x22:
+        /* 0x22: actions, heading and place. */
         for (i = 0; i < 4; i++) {
             gNetMsg.b[4 + i] = o->act[i];
         }
@@ -386,9 +426,11 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         encode_float_xyz(o->pos, &gNetMsg.b[0xA], 0, &end);
         break;
     case 0x28:
+        /* 0x28: the place and posture, then all of 0x2B (runs on into it). */
         KEEP_PLACE();
         set->posture = o->posture;
     case 0x2B:
+        /* 0x2B: actions, timers, heading, place, posture, a row of interest and the target. */
         for (i = 0; i < 2; i++) {
             gNetMsg.b[4 + i] = o->act[i];
             gNetMsg.h[3 + i] = TIMERS(o)[i];
@@ -409,9 +451,11 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 0x29:
+        /* 0x29: the place and posture, then all of 0x2C (runs on into it). */
         KEEP_PLACE();
         set->posture = o->posture;
     case 0x2C:
+        /* 0x2C: as 0x2B, with two rows of interest. */
         for (i = 0; i < 2; i++) {
             gNetMsg.b[4 + i] = o->act[i];
             gNetMsg.h[3 + i] = TIMERS(o)[i];
@@ -435,8 +479,10 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 0x2A:
+        /* 0x2A: the place, then all of 0x2D (runs on into it). */
         KEEP_PLACE();
     case 0x2D:
+        /* 0x2D: hurt while held or holding (the grab's answer): health, posture, actions, what hit it. */
         set->hp = o->hp;
         set->posture = o->posture;
         for (i = 0; i < 4; i++) {
@@ -466,8 +512,10 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         EnemySet_ClearFollowFlag(set);
         break;
     case 0x2E:
+        /* 0x2E: the place, then all of 0x2F (runs on into it). */
         KEEP_PLACE();
     case 0x2F:
+        /* 0x2F: a grab: actions, timers, heading, the grab's answer, place and target. */
         for (i = 0; i < 2; i++) {
             gNetMsg.b[4 + i] = o->act[i];
             gNetMsg.h[3 + i] = TIMERS(o)[i];
@@ -483,21 +531,25 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         set->target = gNetMsg.b[0x15];
         break;
     case 0x32:
+        /* 0x32: its hidden step. */
         gNetMsg.b[4] = o->index;
         gNetMsg.b[5] = o->unkC2B;
         set->hiddenStep = gNetMsg.b[5];
         break;
     case 0x34:
+        /* 0x34: a byte of its set. */
         gNetMsg.b[4] = o->index;
         gNetMsg.b[5] = gEnemySets[o->set].unk39;
         set->unk39 = gNetMsg.b[5];
         break;
     case 0x35:
+        /* 0x35: its place (packed). */
         KEEP_POINT();
         end = 0;
         encode_float_xyz(o->pos, &gNetMsg.b[4], 0, &end);
         break;
     case 0x37:
+        /* 0x37: the target it found, with action and timers. */
         set->target = o->foundIndex;
         for (i = 0; i < 4; i++) {
             gNetMsg.b[0xA + i] = o->act[i];
@@ -510,10 +562,12 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         }
         break;
     case 0x38:
+        /* 0x38: the next route node. */
         gNetMsg.b[4] = o->nextNode;
         gNetMsg.b[5] = o->node;
         break;
     case 0x3B:
+        /* 0x3B: place, heading, timer, actions, the next route node and interest. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -524,6 +578,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         Enemy_PackInterestRows(o, &gNetMsg.b[0x14]);
         break;
     case 0x3C:
+        /* 0x3C: place, heading, actions and a value of its kind. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -534,6 +589,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         }
         break;
     case 0x3D:
+        /* 0x3D: place, heading, timer and actions. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -542,6 +598,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x11] = o->act[1];
         break;
     case 0x3E:
+        /* 0x3E: hurt: health, place, heading, action, what hit it, knocked down or not. */
         KEEP_PLACE();
         set->hp = o->hp;
         PUT_PLACE();
@@ -558,6 +615,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.h[9] = o->knockDown;
         break;
     case 0x3F:
+        /* 0x3F: hurt: health and what hit it. */
         KEEP_PLACE();
         set->hp = o->hp;
         gNetMsg.h[2] = o->hp;
@@ -570,6 +628,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0xB] = o->hitWhere;
         break;
     case 0x40:
+        /* 0x40: health, place, heading, timer, actions, target and interest. */
         KEEP_PLACE();
         set->hp = o->hp;
         PUT_PLACE();
@@ -584,6 +643,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         Enemy_PackInterestRows(o, &gNetMsg.b[0x12]);
         break;
     case 0x41:
+        /* 0x41: place, heading, timer, action, next route node and a kind's value. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -595,6 +655,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         }
         break;
     case 0x42:
+        /* 0x42: health and whether it is dead. */
         KEEP_PLACE();
         set->hp = o->hp;
         set->dead |= 1;
@@ -602,6 +663,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[4] = *(u8 *)&o->unkCE8;
         break;
     case 0x43:
+        /* 0x43: health, place, heading and action. */
         KEEP_PLACE();
         set->hp = o->hp;
         PUT_PLACE();
@@ -609,11 +671,13 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0xE] = o->act[1];
         break;
     case 0x44:
+        /* 0x44: the next route node. */
         KEEP_PLACE();
         gNetMsg.b[4] = o->nextNode;
         gNetMsg.b[5] = o->node;
         break;
     case 0x45:
+        /* 0x45: hurt: health and what hit it. */
         KEEP_PLACE();
         set->hp = o->hp;
         gNetMsg.h[2] = o->hp;
@@ -625,6 +689,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0xC] = o->hitMotion;
         gNetMsg.b[0xB] = o->hitWhere;
         break;
+    /* 0x46 and 0x59: dying: health -1, the action and what hit it. */
     case 0x46:
     case 0x59:
         KEEP_PLACE();
@@ -640,6 +705,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0xC] = o->hitMotion;
         break;
     case 0x47:
+        /* 0x47: health, action, place, heading and the door it goes through. */
         KEEP_PLACE();
         set->hp = o->hp;
         gNetMsg.b[0xE] = o->act[0];
@@ -649,10 +715,12 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0xF] = *(u8 *)&o->doorId;
         break;
     case 0x48:
+        /* 0x48: two action numbers. */
         gNetMsg.b[4] = o->act[0];
         gNetMsg.b[5] = o->act[1];
         break;
     case 0x4A:
+        /* 0x4A: place, heading, timer and action. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -661,13 +729,16 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0x11] = o->unkCDB[0x17];
         break;
     case 0x50:
+        /* 0x50: its room and the door. */
         gNetMsg.b[4] = o->room;
         /* match: doorId is signed; the game reads it unsigned here */
         gNetMsg.b[5] = *(u8 *)&o->doorId;
         break;
     case 0x51:
+        /* 0x51: nothing. */
         break;
     case 0x57:
+        /* 0x57: place, heading, actions, target and interest. */
         KEEP_PLACE();
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
@@ -679,6 +750,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         Enemy_PackInterestRows(o, &gNetMsg.b[0xE]);
         break;
     case 0x58:
+        /* 0x58: dead or not, and its target (the set's follow flag cleared). */
         gNetMsg.b[5] = set->dead;
         gNetMsg.b[4] = o->targetIndex;
         EnemySet_ClearFollowFlag(set);

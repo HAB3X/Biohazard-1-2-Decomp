@@ -7,13 +7,13 @@
 #: self Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/dog/
 #: review Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/dog/
 value	name	games	confidence	evidence
-0	DOG_ACT_SETUP	f1	good	step_tables_f1.c: entry 0 of the action table D_006DA8A0 is Dog_Setup
-1	DOG_ACT_RUN_MOVE_ACTION	f1	good	step_tables_f1.c: entry 1 of the action table D_006DA8A0 is Dog_RunMoveAction
-1	DOG_ACT_RUN_MOVE_ACTION_F2	f2	good	step_tables_f2.c: entry 1 of the action table D_006DA8A0 is Dog_RunMoveActionF2
-2	DOG_ACT_ATTACK	f1	good	step_tables_f1.c: entry 2 of the action table D_006DA8A0 is Dog_Attack
-3	DOG_ACT_RUN_HURT_ACTION	f1	good	step_tables_f1.c: entry 3 of the action table D_006DA8A0 is Dog_RunHurtAction
-3	DOG_ACT_RUN_HURT_ACTION_F2	f2	good	step_tables_f2.c: entry 3 of the action table D_006DA8A0 is Dog_RunHurtActionF2
-4	DOG_ACT_RUN_DOWN_ACTION	f1	good	step_tables_f1.c: entry 4 of the action table D_006DA8A0 is Dog_RunDownAction
-4	DOG_ACT_RUN_DOWN_ACTION_F2	f2	good	step_tables_f2.c: entry 4 of the action table D_006DA8A0 is Dog_RunDownActionF2
-5	DOG_ACT_RUN_HIDDEN_ACTION	f1	good	step_tables_f1.c: entry 5 of the action table D_006DA8A0 is Dog_RunHiddenAction
-5	DOG_ACT_RUN_HIDDEN_ACTION_F2	f2	good	step_tables_f2.c: entry 5 of the action table D_006DA8A0 is Dog_RunHiddenActionF2
+0	DOG_ACT_SETUP	f1	good	step_tables_f1.c: entry 0 of the action table gDogActions is Dog_Setup
+1	DOG_ACT_RUN_MOVE_ACTION	f1	good	step_tables_f1.c: entry 1 of the action table gDogActions is Dog_RunMoveAction
+1	DOG_ACT_RUN_MOVE_ACTION_F2	f2	good	step_tables_f2.c: entry 1 of the action table gDogActions is Dog_RunMoveActionF2
+2	DOG_ACT_ATTACK	f1	good	step_tables_f1.c: entry 2 of the action table gDogActions is Dog_Attack
+3	DOG_ACT_RUN_HURT_ACTION	f1	good	step_tables_f1.c: entry 3 of the action table gDogActions is Dog_RunHurtAction
+3	DOG_ACT_RUN_HURT_ACTION_F2	f2	good	step_tables_f2.c: entry 3 of the action table gDogActions is Dog_RunHurtActionF2
+4	DOG_ACT_RUN_DOWN_ACTION	f1	good	step_tables_f1.c: entry 4 of the action table gDogActions is Dog_RunDownAction
+4	DOG_ACT_RUN_DOWN_ACTION_F2	f2	good	step_tables_f2.c: entry 4 of the action table gDogActions is Dog_RunDownActionF2
+5	DOG_ACT_RUN_HIDDEN_ACTION	f1	good	step_tables_f1.c: entry 5 of the action table gDogActions is Dog_RunHiddenAction
+5	DOG_ACT_RUN_HIDDEN_ACTION_F2	f2	good	step_tables_f2.c: entry 5 of the action table gDogActions is Dog_RunHiddenActionF2

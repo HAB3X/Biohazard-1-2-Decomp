@@ -1,5 +1,9 @@
 /* FILE 1 ONLY | game > enemies > giant spider > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The giant spider's step tables, File 1. Each frame it runs one function: the first table picks its action by
+   act[0], and that action's table picks the step by act[1]. giant_spider.c's file top says what each step does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "giant_spider_steps.h"
 
 /* Actions. */

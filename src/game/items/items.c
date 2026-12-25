@@ -31,6 +31,8 @@ void ItemSlot_ClearReservations(u8 p);
 
    In: at, 0 to add it at the end of the list, anything else at the front. Out: the item thing; NULL when all 64 are in
    use.
+   Used whenever an item's 3D object is made (and by the room's grid objects).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -66,6 +68,8 @@ ItemObj *ItemActor_Alloc(s32 at) {
 /* Gives an item thing back to the pool and takes it out of the list.
 
    In: o, the item thing. Out: 1 when done; 0 when the pool is already full.
+   Used whenever an item's object goes: picked up, used up or replaced.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -105,6 +109,8 @@ s32 ItemActor_Free(ItemObj *o) {
 }
 
 /* Clears every reservation in the room: no item is being picked up by anyone.
+   Runs when a player starts in a room.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -122,6 +128,8 @@ void ItemSlot_ClearAllReservations(void) {
 /* Reserves item slot i for player "who", who is picking it up.
 
    How the games differ: File 2's is reserve_item_slot_for_player.
+   Runs online when a player's pick-up request is handled (handle_shared_object_request).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -134,6 +142,8 @@ void ItemSlot_Reserve(u8 i, u8 who) {
 }
 
 /* Ends a reservation of item slot i: player "who" lets go of it; 0xFF clears it whoever holds it.
+   Runs when a pick-up, use or swap ends, and when a character dies.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -151,6 +161,8 @@ void ItemSlot_Release(u8 i, u8 who) {
 }
 
 /* Returns 1 when item slot i is reserved by a player other than "who"; 0 when free, reserved by "who", or empty.
+   Used online when a pick-up request comes in, so two players never take the same item.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -167,6 +179,8 @@ s32 ItemSlot_IsReservedByOther(u8 i, u8 who) {
 }
 
 /* Clears every reservation player p holds.
+   Runs when a player becomes a zombie.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

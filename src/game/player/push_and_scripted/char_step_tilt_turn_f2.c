@@ -19,7 +19,8 @@
 
    What the player sees: the character drops to lie flat (its body tilting to the floor), comes round facing the other
    way, and stands up again.
-   When the game runs it: once a frame while the character is in this step.
+   When the game runs it: once a frame while the character is in this step (File 2's step table in
+   game_ptr_tables_f2.c).
    In: o, the character. act[3] not 0 starts the first animation at frame 12. Out: nothing; at the end it stands in the
    normal action. A change of animation ordered from outside ends the step at once, standing.
    How it differs from Char_StepTilt: the half turn in the middle, and the tilt is timed for half the animation at 30
@@ -31,6 +32,7 @@
         3, 4  turn half round and play the middle animation (D_0071E078)
         0xFF  start the getting-up animation (D_0071E080) and the tilt back to upright
         5, 6  play it; then stand
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

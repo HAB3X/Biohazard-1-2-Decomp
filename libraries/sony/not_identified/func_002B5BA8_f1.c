@@ -34,7 +34,7 @@ extern TH Mc2ThreadInfo;
 
 extern int SignalSema(int);
 
-extern int wait_libmc2_shared_work_dispatch_semaphore(void); /* returns WaitSema's result (it tail-calls WaitSema) */
+extern int mc2_WaitForJob(void); /* returns WaitSema's result (it tail-calls WaitSema) */
 
 extern int _sceMcFatGetInfo(int, int);
 
@@ -68,15 +68,17 @@ extern int _sceMcCoreWritePage(int, int, int, int);
 
 extern void Libc_Strcpy(char *, char *);
 
-/* The whole life of the memory card library's worker job. It sleeps until the game asks for a card job, does it,
-   stores the result and goes back to sleep. Doing the slow card work here is what lets the game keep drawing during a
-   save or load. It never returns.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the name of the worker-thread data matters. ee-gcc 2.96's gcse pass numbers the registers it makes
-   in the order of its expression hash table, and a symbol's hash comes from the characters of its name; two hoisted
-   addresses tie in the allocator and the tie goes to the lower number. The original's name is unknown; any name
-   that hashes above bucket 68 of 121 gives the original's registers (Mc2ThreadInfo: 105; the placeholder
-   D_0025BF20: 32, which swaps s2 and s3).
+/* The memory card worker: a separate thread (a job the processor runs beside the game) that does the slow card work.
+   It sleeps until the game asks for a card job, does it, stores the result and sleeps again. That is why the game can
+   keep drawing its "Saving..." screen during a save or load. It never returns.
+   Name: Sony's, from Viewtiful Joe's symbol list.
+   Started by sceMc2Init when the card library starts; every save, load and card check passes through it.
+   The jobs: the asker writes a job record (D_0025BA00: card connection `a`, job number `op`, result `x8`, the job's
+   values `xC` to `x18`, and up to two names), then wakes this worker. Job numbers below are the record's `op`.
+   match: (for programmers) the compiler breaks a tie between two registers by a number worked out from a symbol's
+   name, so the name of the worker's data (Mc2ThreadInfo) decides the match. The original name is not known; any name
+   whose number lands above 68 of 121 rebuilds the game's code (Mc2ThreadInfo: 105; the old D_0025BF20: 32, which swaps
+   two registers). Re-check the match after any rename here.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
@@ -86,11 +88,12 @@ void basic_thread(void)  {
         int op;
 
         /* Step 1. Sleep until a job is asked for. */
-        wait_libmc2_shared_work_dispatch_semaphore();
-        /* Step 2. Do the job by its number (the cases count from job 2). Job 2: look at the card. 3: format. 4: wipe
-           the formatting. 5: read a file. 6: write a file. 7 and 11: create a file or a folder. 8: delete. 9: rename.
-           10: list a folder. 12: change folder. 13: change mode bits. 15: a job on a folder's name. 16, 17: read or
-           write raw pages. 100: nothing. */
+        mc2_WaitForJob();
+        /* Step 2. Do the job by its number. The switch counts from job 2 (case 0 is job 2). Job 2: read the card's
+           details. 3: format. 4: wipe the formatting. 5: read a file. 6: write a file. 7: create a file. 8: delete.
+           9: rename. 10: list a folder. 11: create a folder. 12: change folder. 13: change a file's mode (what may be
+           done with it). 14: look up one file. 15: count a folder's free places. 16, 17: read or write raw card pages
+           (one page at a time). 100: nothing (the asker only wants a "done"). */
         op = D_0025BA00.op - 2;
         switch (op) {
         case 0:
@@ -129,8 +132,9 @@ void basic_thread(void)  {
         case 2:
             D_0025BA00.x8 = _sceMcFatUnFormat(D_0025BA00.a);
             break;
-        /* Job 14, look up one file: find it, turn the inner result codes into 0 for "found" and "not found", and copy
-           its name, dates and size to the asker. */
+        /* Job 14, look up one file. The search's "found" answer (0x81010011) becomes 0, and its "a folder on the way
+           does not exist" answer (0x81019FFF) becomes 0x81010002, "does not exist". The file's name, dates and size
+           are copied to the asker's record whenever it gave one, even when nothing was found. */
         case 12: {
             Ent *e;
             D_0025BA00.x8 = _sceMcFatSearchFile(D_0025BA00.a, D_0025BA00.name, &info, 0, 0);
@@ -158,7 +162,8 @@ void basic_thread(void)  {
         case 98:
             break;
         }
-        /* Step 3. Free the "done" lock, which lets the asker collect the result. */
+        /* Step 3. Signal the "done" semaphore (Mc2ThreadInfo.x8; a counter the system keeps), which wakes the asker
+           waiting for the result. */
         SignalSema(Mc2ThreadInfo.x8);
     }
 }

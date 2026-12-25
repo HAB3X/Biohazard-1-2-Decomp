@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > rooms > objects > grid_load_f2.c */
-/* Loads the room's grid and adds the collision of all its grid objects (File 2). */
+/* GAME.BIN, File 2: loading a room's object grid, and giving its room objects their walls (File 1's copies are in
+   objects.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "item.h"
@@ -9,6 +13,7 @@
 #include "collection_f2.h"
 #include "game_rooms_objects_types.h"
 #include "game_rooms_objects_f2_decls.h"
+/* File 2's room object, as far as this file reads it. */
 typedef struct {
     s8 used;
     u8 room;            /* 0x01 */
@@ -26,8 +31,12 @@ extern RoomExtraSlot gRoomObjects[16];
 extern RoomExtra gRoomGrid;
 void Grid_AddCollision(RoomExtraSlot *s);
 
-/* Loads a room's extra grid definition into the work area and builds its blocked-cell grid.
-   File 2 only. */
+/* Loads the room's object grid from room data d when the room is entered: its corner, size, the squares the room
+   itself blocks, and its eight marked squares. Only when room objects are on (D_24B1AC) and one of the 16 is in this
+   room; then it marks the grid active and builds the grid of taken squares.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Grid_LoadGrid(RoomExtraDef *d) {
     s32 i;
     RoomExtraSlot *s;
@@ -59,8 +68,11 @@ void Grid_LoadGrid(RoomExtraDef *d) {
     }
 }
 
-/* Rebuilds the collision of this room's placed objects.
-   File 2 only. */
+/* Gives every room object of the current room its walls (Grid_AddCollision), after func_005E8600 empties the old
+   object walls.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Grid_AddAllCollision(void) {
     s32 i;
     RoomExtraSlot *s;

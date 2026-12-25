@@ -31,7 +31,7 @@ extern f32 kTwoPi;
 extern u8 D_0023AB10[8];
 extern u8 gFrameStep;
 extern u8 gEnemySetTimer[];
-extern Vec3 D_006DA988;
+extern Vec3 gDogBiteOffset;
 extern void (*gHitEffects[])(Thing *, s32);
 extern EnemySet gEnemySets[];
 

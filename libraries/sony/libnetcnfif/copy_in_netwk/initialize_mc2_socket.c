@@ -7,17 +7,18 @@
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
-typedef struct { int f0; int f4; int pad[7]; int f24; } SC828;
-extern SC828 D_006B9640;
+#include "sdk/libnetcnfif.h"
 extern void* memset(void* s, int c, unsigned int n);
 
-/* Clears the settings library's record of its memory card connection: no connection, no users.
+/* Clears the settings library's record of its memory card connection (include/sdk/libnetcnfif.h): no connection, no
+   users. It runs when the card service starts and when the last user lets go.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC828.c initialize_mc2_socket
 void initialize_mc2_socket(void) {
-    SC828* s = &D_006B9640;
-    memset(s, 0, 0x28);
-    s->f24 = 0;
-    s->f4 = -1;
+    NetcnfifCardLink* s = &netcnfif_card_link;
+    /* Zero all 0x28 (40) bytes of the record, then mark "no users" and "no port of its own" (-1). */
+    memset(s, 0, sizeof(NetcnfifCardLink));
+    s->users = 0;
+    s->port = -1;
 }

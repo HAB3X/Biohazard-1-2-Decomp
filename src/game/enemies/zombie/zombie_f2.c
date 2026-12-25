@@ -1,10 +1,16 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_f2.c */
 /* Zombie (type 1) and, up to func_005EA0C0, enemy type 45.
- *
- * Type 45 is File 2's own and not identified. Its frame is func_005E4B60 (entry 30 of D_00719220, type 45's); it
- * calls the functions of its actions through D_0071CC50. t->act[0] is the action, t->act[1] its step and t->act[2] the
- * sub-step, where in the step it is. The zombie's actions are listed at the top of zombie.c; in File 2 its
- * tables start at gZombieActions. */
+
+   Type 45 is File 2's own and not identified. Its frame is func_005E4B60 (entry 30 of D_00719220, type 45's); it
+   calls the functions of its actions through D_0071CC50. t->act[0] is the action, t->act[1] its step and t->act[2] the
+   piece, where in the step it is. The zombie's actions are listed at the top of zombie.c; in File 2 its
+   tables start at gZombieActions.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -65,6 +71,7 @@ void Enemy_EnterAction(Thing *t, s32 act,
 void Actor_RotateVector(Thing *t, f32 *in, f32 *out, s32 flip);
 
 /* Action 1, moving: keeps track of the players and runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_Move(Thing *t) {
@@ -74,6 +81,7 @@ void Enemy45_Move(Thing *t) {
 
 /* Action 1, step 0: idles in motion 0 until its wait, counted in loops of the motion, runs out. When it notices a
    target it goes for it after a short wait, if the target is still there.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_Idle(ActorD *a) {
@@ -111,6 +119,7 @@ void Enemy45_Idle(ActorD *a) {
 /* Action 1, the walk: walks its route at its speed until its timer runs out (then idles); once it notices a target it
    waits a random time and goes to watch it, else walks on. As the alpha hunter's AlphaHunter_Roam, but it shows
    itself and keeps to its route while it waits.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_WalkRoute(ActorD *a) {
@@ -159,6 +168,7 @@ void Enemy45_WalkRoute(ActorD *a) {
 
 /* Action 1, step 2: stands in motion 0, looking at its target, until its wait runs out; after 30 frames func_005E9800
    may end it sooner.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_StandAndWatch(ActorD *a) {
@@ -192,6 +202,7 @@ void Enemy45_StandAndWatch(ActorD *a) {
 /* Action 1, step 3: goes after its target in motion 1, looking at it. It idles when it has no target left, turns to a
    door in its way, and starts step 4 when the target is still 300 or more away after 60 frames; after 30 frames
    func_005E9800 may end it sooner.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_WalkAfterTarget(ActorD *a) {
@@ -239,6 +250,7 @@ void Enemy45_WalkAfterTarget(ActorD *a) {
 
 /* Action 1, step 4: goes after its target in motion 2, looking at it. It idles when it has no target left, turns to a
    door in its way, and starts step 3 within 100 of the target; after 30 frames func_005E9800 may end it sooner.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_HurryAfterTarget(ActorD *a) {
@@ -282,6 +294,7 @@ void Enemy45_HurryAfterTarget(ActorD *a) {
 
 /* Action 1, step 7: goes after its target in motion 1, looking at it, for 60 frames, and then picks what to do about
    it. It idles when it has no target left; after 30 frames func_005E9800 may end it sooner.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
@@ -322,6 +335,7 @@ void Enemy45_WalkAfterTargetBriefly(ActorD *a) {
 
 /* Action 1, step 8: slides to a saved place over 20 frames (position and heading in equal parts), in motion 1, or 2
    when it is far, then goes back to the saved action, step and timers.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void glide_actor_to_stored_point(ActorD *a) {
@@ -363,6 +377,7 @@ void glide_actor_to_stored_point(ActorD *a) {
 }
 
 /* Action 2, attacking: shows it and runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void dispatch_step_5E5ED0(ActorD *a) {
@@ -372,6 +387,7 @@ void dispatch_step_5E5ED0(ActorD *a) {
 
 /* Action 2, step 0: attacks in motion 0xF, or 6 by its random variant (0xC), turning to its target between frames 6
    and 16; then starts action 1, step 7.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void turn_to_target_then_play_motion(ActorD *a) {
@@ -405,9 +421,10 @@ void turn_to_target_then_play_motion(ActorD *a) {
     }
 }
 
-#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next sub-step is in v1 (v0 in the original) */
+#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next piece is in v1 (v0 in the original) */
 /* Action 2, step 1: attacks in motion 5, turning to its target between frames 6 and 16; then starts action 1, step
    7.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_AttackFirst(ActorD *a) {
@@ -444,9 +461,10 @@ void Enemy45_AttackFirst(ActorD *a) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next sub-step is in v1 (v0 in the original) */
+#ifdef NON_MATCHING   /* 2 of 74 instructions differ: the next piece is in v1 (v0 in the original) */
 /* Action 2, step 4: attacks in motion 8, turning to its target between frames 6 and 16; then starts action 1, step
    2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_AttackSecond(ActorD *a) {
@@ -484,6 +502,7 @@ void Enemy45_AttackSecond(ActorD *a) {
 #endif
 
 /* Action 3, hurt: sets flag 0x10 of its enemy set and runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void dispatch_step_5E6640(ActorD *a) {
@@ -493,6 +512,7 @@ void dispatch_step_5E6640(ActorD *a) {
 
 /* Action 3, step 0: turns to whoever hit it and plays motion 0xA; then it dies (action 4, step 0) when it has no
    health left, goes for a target it can reach, or idles.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAndRecoil(ActorD *a) {
@@ -519,6 +539,7 @@ void Zombie_TurnAndRecoil(ActorD *a) {
 }
 
 /* Action 3, step 2: the same as step 1.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_HurtSecondSlot(Thing *t) {
@@ -526,14 +547,16 @@ void Enemy45_HurtSecondSlot(Thing *t) {
 }
 
 /* Action 4, dying or down: runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void dispatch_step_5E68A0(ActorD *a) {
     jtbl_0071CCE0[a->act[1]](a);
 }
 
-/* Action 4, step 1, sub-step 4: plays its motion until its wait runs out, then starts step 4 when its enemy set's
+/* Action 4, step 1, piece 4: plays its motion until its wait runs out, then starts step 4 when its enemy set's
    respawn byte is 1 (it comes back), else step 5.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_DownedWait(ActorD *a) {
@@ -548,6 +571,7 @@ void Zombie_DownedWait(ActorD *a) {
 }
 
 /* Action 4, step 5: stays hidden.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_StayDownHidden(ActorF2 *a) {
@@ -555,6 +579,7 @@ void Enemy45_StayDownHidden(ActorF2 *a) {
 }
 
 /* Action 5, steps 0 and 1: stays hidden and out of play.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_StayHidden(ActorF2 *a) {
@@ -569,6 +594,7 @@ void Enemy45_StayHidden(ActorF2 *a) {
 /* Action 5, step 2: hidden in motion 0, having taken its enemy set's byte 0x43 as the door to come out of (byte
    0x24), until the set may start (byte 0x2E); then it waits that set's seconds (byte 0x41) and starts action 7, step
    2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitToComeOutOfDoor(ActorD *a) {
@@ -610,6 +636,7 @@ void Zombie_WaitToComeOutOfDoor(ActorD *a) {
 
 /* Action 5, step 3: hidden until its enemy set may start (byte 0x2E) and that set's seconds (byte 0x41) are over;
    then it shows itself in motion 0xD, setting byte 0x54F from frame 400, and idles when that ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WaitThenAppearB(ActorD *a) {
@@ -652,20 +679,23 @@ void Zombie_WaitThenAppearB(ActorD *a) {
 }
 
 /* Action 7, at a door: runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void dispatch_step_5E7790(ActorD *a) {
     jtbl_0071CD10[a->act[1]](a);
 }
 
-/* Action 7, step 0: runs the function of its current sub-step.
+/* Action 7, step 0: runs the function of its current piece.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void dispatch_step_5E77B0(ActorD *a) {
     jtbl_0071CE20[a->act[2]](a);
 }
 
-/* Sub-step 0 of action 4 step 1 and of action 7 step 0: shows it and starts motion 1.
+/* Piece 0 of action 4 step 1 and of action 7 step 0: shows it and starts motion 1.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void advance_substep_and_start_tracks(ActorD *a) {
@@ -676,8 +706,9 @@ void advance_substep_and_start_tracks(ActorD *a) {
     Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
 }
 
-/* Sub-step 0xC of action 4 step 1 and of action 7 step 0: walks to the standing place for the door (0xABC), and goes on
-   to sub-step 9 when its motion ends.
+/* Piece 0xC of action 4 step 1 and of action 7 step 0: walks to the standing place for the door (0xABC), and goes on
+   to piece 9 when its motion ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_WalkToDoor(ActorD *a) {
@@ -692,6 +723,7 @@ void Enemy45_WalkToDoor(ActorD *a) {
 
 /* Action 7, step 3: comes out of a door (its enemy set's byte 0x24): stands where the door puts it and walks in
    motion 1 for 40 frames, then idles.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_ComeOutOfDoor(ActorD *a) {
@@ -721,6 +753,7 @@ void Enemy45_ComeOutOfDoor(ActorD *a) {
 }
 
 /* Action 10, coming back into the room: runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void dispatch_step_5E8AB0(ActorD *a) {
@@ -729,6 +762,7 @@ void dispatch_step_5E8AB0(ActorD *a) {
 
 /* Action 10, step 0: hidden in motion 0, takes its enemy set's byte 0x43 as the door to come out of (byte 0x24),
    heads its route for the nearest node, tells the others and starts action 7, step 2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ReturnThroughDoor(ActorD *a) {
@@ -758,6 +792,7 @@ void Zombie_ReturnThroughDoor(ActorD *a) {
 
 /* Idles: keeps the old action and step and starts action 1 at random step 0 or 1, or sometimes 5 with byte 0xBB2 set.
    One that is not ours to run always takes step 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_GoIdle(ActorD *a) {
@@ -786,6 +821,7 @@ void Enemy45_GoIdle(ActorD *a) {
 
 /* Sets how long the step it is starting waits: at random 60 to 150 frames for action 1 step 1 and 30 or 60 for step
    2; step 6 takes the heading to turn to (0x9A), and action 2 step 0 a random variant, 0 or 1.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_SetStepTimers(ActorD *a) {
@@ -821,6 +857,7 @@ void Enemy45_SetStepTimers(ActorD *a) {
 
 /* Starts action 3 after a hit: step 0 for a hit of kind 0 (byte 0x140), step 1 for kinds 1 and 2. Always returns
    0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Enemy45_StartHurt(Thing *t) {
@@ -841,6 +878,7 @@ s32 Enemy45_StartHurt(Thing *t) {
 
 /* Sends it through door x into another room: moves its set on along its route, takes the point of route node `node`
    there, stores where it comes out, with one of eight offsets at random, and starts action 5, step 1 (hidden).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_MoveThroughDoor(ActorD *a, s8 node, s32 x) {
@@ -858,6 +896,7 @@ void Enemy45_MoveThroughDoor(ActorD *a, s8 node, s32 x) {
 
 #ifdef NON_MATCHING   /* 18 instructions against 19, 16 differ: the original sets the result before it tests the step */
 /* Whether it is in action 3, step 0, after a hit of any kind but 0 (byte 0x140).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Enemy45_IsStrongerHit(ActorD *a) {
@@ -875,6 +914,7 @@ s32 Enemy45_IsStrongerHit(ActorD *a) {
 
 /* 1 when the zombie has no health left and its enemy set's respawn byte is 1: it will fade out and come back at a
    respawn point instead of lying where it fell.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Zombie_IsDeadToRespawnF2(ActorF2 *a) {
@@ -886,6 +926,7 @@ s32 Zombie_IsDeadToRespawnF2(ActorF2 *a) {
 
 /* When the saved action is 1, at step 0 to 5, works out the way and the turn to the saved place, and whether it is
    more than 200 away. Returns 1 when it is more than 100 and less than 500 away.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Zombie_CanApproachSavedSpot(ActorD *a) {
@@ -922,6 +963,7 @@ s32 Zombie_CanApproachSavedSpot(ActorD *a) {
 }
 
 /* Starts action 1, step 8: sliding to the saved place.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy45_StartSlideToSavedPlace(ActorF2 *a) {
@@ -932,6 +974,7 @@ void Enemy45_StartSlideToSavedPlace(ActorF2 *a) {
 
 /* With track set, keeps its head turned to its target while that is within 2000 and less than 0x6000 to either side;
    otherwise turns it back to the front.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_UpdateHeadLook(ActorD *a, s32 track) {
@@ -973,6 +1016,7 @@ void Zombie_UpdateHeadLook(ActorD *a, s32 track) {
 
 /* When its target has status 0x800 and is within 150, looks for a door between them; one in state 2 makes it turn to
    the door (action 1, step 6, its heading in 0x9A). Returns 1 then.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 try_probe_turn_to_target(ActorD *a) {
@@ -1019,6 +1063,7 @@ void func_005EA0C0(Thing *t) {
 }
 
 /* Action 1 of kind 7: runs the function of its current step and sets byte 0xBA5.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_MoveKind7(Thing *t) {
@@ -1038,34 +1083,37 @@ void func_006762D0(void) {
 void func_006762E0(void) {
 }
 
-/* Action 1, step 0xA: runs the function of its current sub-step.
+/* Action 1, step 10: runs the function of its current piece.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_Patrol(Thing *t) {
     gZombiePatrolPieces[t->act[2]](t);
 }
 
-/* Action 1, step 0xF: does nothing in File 2.
+/* Action 1, step 15: does nothing in File 2.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00677170(void) {
 }
 
-/* Action 1, step 0x10: does nothing in File 2.
+/* Action 1, step 16: does nothing in File 2.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00677180(void) {
 }
 
-/* Action 1, step 0x13: runs the function of its current sub-step.
+/* Action 1, step 19: runs the function of its current piece.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ChaseNearHome(Thing *t) {
     gZombieChaseNearHomePieces[t->act[2]](t);
 }
 
-/* Action 2, step 1: holds its target: runs the function of its current sub-step, or picks another action when the
-   target leaves motion 0xB0, being held, during sub-steps 2 to 5.
+/* Action 2, step 1: holds its target: runs the function of its current piece, or picks another action when the
+   target leaves motion 0xB0, being held, during pieces 2 to 5.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_SecondGrab(Thing *t) {
@@ -1083,6 +1131,7 @@ void Zombie_SecondGrab(Thing *t) {
 
 /* Shows contact effect 0 ten units in front of the bone others look at (0x15, or 0xE for the second form), facing
    back at the zombie.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ShowBiteEffect(Thing *t) {
@@ -1115,8 +1164,9 @@ void Zombie_ShowBiteEffect(Thing *t) {
     Effect_StartContactEffect0(pos, euler);
 }
 
-/* Action 2, step 2: runs the function of its current sub-step, or starts action 1, step 0x1C when the target leaves
-   motion 0xB0, being held, during sub-steps 2 to 4.
+/* Action 2, step 2: runs the function of its current piece, or starts action 1, step 28 when the target leaves
+   motion 0xB0, being held, during pieces 2 to 4.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ThirdGrab(Thing *t) {
@@ -1133,12 +1183,13 @@ void Zombie_ThirdGrab(Thing *t) {
 }
 
 /* Action 2, step 4: does nothing in File 2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_NoLungeStep(void) {
 }
 
-/* Action 2, step 7: sets its flags to 0xD, clears flag 0x2000 and runs the function of its current sub-step.
+/* Action 2, step 7: sets its flags to 13, clears flag 0x2000 and runs the function of its current piece.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0067B130(Thing *t) {
@@ -1148,7 +1199,8 @@ void func_0067B130(Thing *t) {
     jtbl_00726B58[t->act[2]](t);
 }
 
-/* Action 2, step 9: runs the function of its current sub-step.
+/* Action 2, step 9: runs the function of its current piece.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttack(Thing *t) {
@@ -1156,6 +1208,7 @@ void Zombie_TurnAttack(Thing *t) {
 }
 
 /* Action 4, down or getting up: runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_Downed(Thing *t) {
@@ -1163,25 +1216,27 @@ void Zombie_Downed(Thing *t) {
 }
 
 /* For steps File 2 does not use: picks what to do next.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_EndActionStep(Thing *t) {
     Enemy_EndAction(t);
 }
 
-/* Action 5, step 0xF: does nothing in File 2.
+/* Action 5, step 15: does nothing in File 2.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0067FE80(void) {
 }
 
-/* Action 5, step 0x10: does nothing in File 2.
+/* Action 5, step 16: does nothing in File 2.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0067FE90(void) {
 }
 
-/* Action 7, step 1: sets its flags to 8 and runs the function of its current sub-step.
+/* Action 7, step 1: sets its flags to 8 and runs the function of its current piece.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_OpenDoor(Thing *t) {
@@ -1189,7 +1244,8 @@ void Zombie_OpenDoor(Thing *t) {
     gZombieOpenDoorPieces[t->act[2]](t);
 }
 
-/* Action 7, step 4: takes it out of play (flags, byte 0x32 at 0xFF) and runs the function of its current sub-step.
+/* Action 7, step 4: takes it out of play (flags, byte 0x32 at 0xFF) and runs the function of its current piece.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ComeInByDoor(Thing *t) {
@@ -1199,7 +1255,8 @@ void Zombie_ComeInByDoor(Thing *t) {
     gZombieComeInByDoorPieces[t->act[2]](t);
 }
 
-/* Action 7, step 5: takes it out of play (flags, byte 0x32 at 0xFF) and runs the function of its current sub-step.
+/* Action 7, step 5: takes it out of play (flags, byte 0x32 at 0xFF) and runs the function of its current piece.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_WalkOutOfDoor(Thing *t) {
@@ -1210,6 +1267,7 @@ void Zombie_WalkOutOfDoor(Thing *t) {
 }
 
 /* Action 10, coming back into the room: runs the function of its current step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ReturnToRoom(Thing *t) {

@@ -63,7 +63,8 @@ void String_CopyInverted();
 /* Loads the menu's two icon pictures (D_0070D9E0 for the item icons, D_0070DA10 for the file icons) into the memory at
    D_00306620 the first time and sets up their image packets, then the files screen background; returns 0 while that
    memory is not ready.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 load_menu_icon_images(void) {
     s32 buf;
 
@@ -89,7 +90,8 @@ s32 load_menu_icon_images(void) {
 }
 
 /* Appends upload packets for an item icon's palettes, one 16 by 16 block each, and returns the next packet.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
     u32 i = 0;
     s32 dbp = *(s32 *)(o + 0x3C);
@@ -102,7 +104,8 @@ u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p) {
 }
 
 /* Appends upload packets for a file's palettes, one 16 by 16 block each, and returns the next packet.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
     u32 i = 0;
     s32 dbp = *(s32 *)(o + 0xC8);
@@ -116,8 +119,11 @@ u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
 
 /* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register
    value.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
+    /* The packet's header (a DMA tag and a GIF tag: what follows goes to the GS), then for modes 0, 2 and 3 the depth
+       and alpha test setting (register 0x47, TEST); mode 1 leaves the test alone. */
     switch (mode) {
     case 0:
         ((u32 *)p)[0] = 0x10000004;
@@ -162,6 +168,7 @@ u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
         p += 6;
         break;
     }
+    /* The blend setting (how the picture mixes with what is behind it): one of six values. */
     switch (blend) {
     case 0:
         p[0] = 0xA1 | ((u64)0x80 << 32);
@@ -200,7 +207,8 @@ u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
 
 /* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
    palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
@@ -250,12 +258,14 @@ u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flu
 }
 
 /* match: only optimisation level 4 gives the original's instructions for this function.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 #pragma push
 #pragma optimization_level 4
 /* Keeps spark i of the files background inside its box, x 522 to 580 and y 334 to 392: a spark that reaches an edge is
    put back on it and turns round on that axis.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void bounce_spark_in_box(s32 i) {
     FilesBackground *bg = gFilesBackground;
 
@@ -288,7 +298,8 @@ void func_006AAB60(void);
 /* Queues the files screen's four background sprites (D_006FFB70) after func_006AAB60, unless D_0048C00E is clear or
    this player's flag 0x1000 is set: the second with the picture for the virus level (D_006FFC10), the third once at
    each of the first tintSteps sparks, the others as they are.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void func_006AAE20(void) {
     FilesBackground *bg = gFilesBackground;
     FileBgSprite *t;
@@ -328,7 +339,8 @@ void func_006AAE20(void) {
 
 /* Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped
    at 0x5C0 bytes.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void MapData_SaveSnapshot(void *buf) {
     void **blocks;
     Restore *r;
@@ -349,7 +361,8 @@ void MapData_SaveSnapshot(void *buf) {
 }
 
 /* Copies three blocks of inventory menu data from a record into their work areas.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void MapData_LoadSnapshot(Restore *r) {
     memcpy(gMapData[0], r->src0, r->len);
     memcpy(D_007209A8[0], r->src1, 0x80);
@@ -397,7 +410,8 @@ void set_window_text_en(TextWindow *window, char *id) {
 
 /* Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on
    cancel and 1 otherwise.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
     if (menu->pressed & 0x20) {
@@ -427,7 +441,8 @@ s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
 
 /* Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0
    on cancel and 1 otherwise.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     gItemModelShown[0] = 1;
     if (menu->pressed & 0x20) {
@@ -564,7 +579,8 @@ s32 run_room_item_take_request(Menu *menu, Choice *c) {
 
 /* Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping
    empty entries) after the selected one, or -1 when there is none.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 find_next_listed_player(u16 buttons) {
     u8 *selp;
     s32 me;
@@ -607,7 +623,8 @@ s32 find_next_listed_player(u16 buttons) {
 /* When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local
    player's byte 0x54F is not 9), and if its first byte is set draws it with the shared render states and packet
    helpers.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 void draw_item_screen_item_model(void) {
     u8 buf[592];
     UiScreen *ui = gUiScreen;

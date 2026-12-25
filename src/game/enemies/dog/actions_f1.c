@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > dog > actions_f1.c */
-/* Pinned bite, ballistic recoil, downed twitching, target action choice, and hit reaction for Cerberus (type 2). */
+/* Cerberus, the zombie dog (enemy type 2), File 1: biting a character it holds, being knocked through the air, lying
+   down and twitching, choosing how to go at its target, taking a hit, and dropping in from above.
+
+   The action and step lists are in dog.c's file top.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "dog_f1.h"
 #include "crow_actions.h"
@@ -9,9 +15,27 @@
 #include "enums/act_dog.h"
 #include "enums/floor_kind.h"
 
-/* Action 2, step 2. Pins its target at a character-scaled offset in motion 0x18, takes 500 damage if shaken off with
-   grabAnswer 5, or releases after 4 bite cycles into motion 0x19 before exiting by slope pitch.
-   File 1 only. */
+/* Action 2, step 2: the dog bites the character it has grabbed.
+
+   What the player sees: the dog hangs on to the character and bites four times, then lets go and drops. A character
+   who shakes it off hurts it badly (500 damage). In: t, the dog. Out: nothing. Without a target it does nothing.
+   Nothing can hit it meanwhile.
+
+   Pieces:
+     0  the target is not held (its motionKind is not 0xB0): choose again. Else start biting (animation 0x18) with
+        4 bites to go, and put the dog in front of the target: 170 game units off (166 for character 1, 178 for
+   character
+        6), scaled by the target's size and turned the way the dog faces
+     1  shaken off (grabAnswer 5): take 500 damage, animation 0x1B, on to piece 3. Let go (grabAnswer 4) or the target
+        no longer held: animation 0x19, on to piece 3. Else count a bite each time the animation comes round; after the
+        fourth, tell the target the bite is over (its grabAnswer 0x63)
+     2  start letting go (animation 0x19)
+     3  when the animation ends: on a slope, tumble off it (action 3, step 5); else go down (Dog_StartDown)
+   In pieces 0 and 1 walls do not stop it.
+   Name: from a community label, not checked against the game.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_BiteHeldTarget(Thing *t) {
     Thing *target = t->target;
     Vec3 ofs;
@@ -30,7 +54,7 @@ void Dog_BiteHeldTarget(Thing *t) {
             Dog_ChangeMotion(t, 0x18, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             t->timer1 = 4;
-            ofs = D_006DA988;
+            ofs = gDogBiteOffset;
             if (target->set == 1) {
                 ofs.z = -166.0f;
             } else if (target->set == 6) {
@@ -74,9 +98,22 @@ void Dog_BiteHeldTarget(Thing *t) {
     }
 }
 
-/* Action 3, step 4. Launches backward away from its attacker in motion 0x22 along a ballistic arc, lands in motion
-   0x23, and transitions to step 5 on slopes or its health-dependent downed state on level ground.
-   File 1 only. */
+/* Action 3, step 4: a hit knocks the dog through the air.
+
+   What the player sees: the dog flies back away from whoever hit it, lands and falls over. In: t, the dog. Out:
+   nothing. With no attacker kept (partner) it does nothing.
+
+   Pieces:
+     0  face the attacker, lift the dog to its body's height and start the flight (animation 0x22). It moves 10 game
+   units a
+        frame away from the attacker; timer1 gets the frames it takes to fall to the floor. Already on the floor: land
+        at once (animation 0x23, piece 2)
+     1  fly: the pull of the floor slows its rise; the flight animation runs to fit the fall. At its end, land (0x23)
+     2  when the landing ends: on a slope, tumble off it (action 3, step 5); else go down (Dog_StartDown)
+   Name: from a community label, not checked against the game.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_StepBallisticRecoil(Thing *t) {
     DogRecoilView *dog = (DogRecoilView *)t;
     Thing *hit = t->partner;
@@ -135,9 +172,24 @@ void Dog_StepBallisticRecoil(Thing *t) {
     }
 }
 
-/* Action 4, step 1. Lies downed in motion 0x2B with periodic motion-0x27 twitches until timer1 expires (living) or the
-   enemy-set respawn timer clears (dead), then enters action 4, step 2.
-   File 1 only. */
+/* Action 4, step 1: the dog lies on the ground (animation 0x2B, from frame 102), twitching now and then (animation
+   0x27).
+
+   What the player sees: a downed dog that jerks every second or two. A living one gets up when its time is up; a dead
+   one stays until its set lets it come back. In: t, the dog. Out: nothing. Nothing can hit it or aim at it meanwhile.
+
+   Pieces:
+     0  turn it to fit the animation it fell with (0x1F, 0x23, 0x25, or 0x19 and 0x1B, which also flip it), lie down
+        and forget its targets. No end to its wait (timer1 below 0): it is dead; start its reaction wait and go to piece
+        2. The first twitch comes in half a second to a second
+     1  (alive) when timer1 runs out, get up (action 4, step 2); when timer3 runs out, twitch (piece 3)
+     2  (dead) when timer3 runs out, twitch (piece 4); when its set's timer reads 0xFF (stopped), get up (step 2)
+     3, 4  the twitch; when it ends, back to lying (piece 1 or 2), next twitch in 1 to 3 seconds
+     5  (a dog set up already down) lie down, as piece 2
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_LieDownAndTwitch(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
@@ -199,8 +251,28 @@ void Dog_LieDownAndTwitch(Thing *t) {
     }
 }
 
-/* Chooses the dog's next chase, circle, or leap-attack step from target status, distance, relative facing, and RNG.
-   File 1 only. */
+/* Chooses how the dog goes at its target, by setting act[0] and act[1] (the caller starts it).
+
+   In: t, the dog. Out: nothing. Without a target it does nothing.
+
+   In order:
+   - target flag 0x02000000 set: watch the target (action 1, step 10 or 11, at random);
+   - the target 300 game units or more away but within reach (500 game units, 30 degrees): leap at it (action 2, step
+   0);
+   - within 200 game units and 60 degrees: attack. A lunge (step 1) when both stand on unmarked floor, the dog is level
+   and
+     the target faces away from it; else a leap (step 0);
+   - otherwise move: rush (step 5) at a target in motionKind 3; further than 800 game units, chase (step 4, 6 times in
+   16)
+     or rush (step 5); further than 500, chase (step 4); nearer, at random turn to it (step 12, 2 times in 8; then
+     leap, or lunge when it faces away within 300 game units; idle, step 0, when they are not both on unmarked floor),
+   or
+     watch it (step 10, 3 in 8; step 11, 3 in 8).
+   Called when the dog picks its next move at a target; distances are game units, angles 0x10000 to a full turn.
+   Name: from a community label, not checked against the game.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_ChooseTargetAction(Thing *t) {
     s16 diff;
     s32 r;
@@ -267,9 +339,25 @@ void Dog_ChooseTargetAction(Thing *t) {
     }
 }
 
-/* Applies incoming hit damage, sound, and enemy-set death state to the dog and selects its recoil, knockdown, or
-   knockback slot response.
-   File 1 only. */
+/* Answers a hit on the dog: finds the attacker, plays the hit effect and sound 6, takes the damage and picks the dog's
+   reaction.
+
+   When the game runs it: from Dog_Update, on a frame the dog was hit. In: t, the dog. Out: 0 no new step (a hit in the
+   bite's first two pieces: the held character is let go and the hit is sent online); 2 knocked about without a new
+   step (Knockback_StartRandomPair); 1 a new step was chosen:
+   - attacking (its bite stops hurting): biting, answer 0 or 2 as above; leaping, knocked through the air (action 3,
+     step 4); lunging, thrown back (step 1);
+   - hurt: thrown back (step 1) when the damage counted, else knocked about (answer 2);
+   - down: falls again (action 4, step 0) when the damage counted and it was lying or getting up; else goes down (step
+     4);
+   - rushing (action 1, step 5): falls over (action 3, step 3);
+   - anything else: a flinch (action 3, step 0) for a light hit, thrown back (step 1) for a strong one. When the dog
+     had just grabbed someone (grabAnswer 1), the attacker is let go (its grabAnswer 6). The set is marked with
+     Enemy_ApplyHitDamage's answer (1 or 2).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Dog_TakeHit(Thing *t) {
     Thing *hit;
     s8 res;
@@ -352,13 +440,26 @@ s32 Dog_TakeHit(Thing *t) {
 
 
 
-/* Action 5, step 3: the dog appears (motion 0x14 from frame 18), raises event flag params[5] if it is clear and takes
-   its size from D_006DA9A0 by params[6]. Then, with motion 0x15, it falls to the floor in at least 14 frames (a jump
-   timer when there is a floor below, else the frame step as its pull), and goes to action 1, step 5 and tells the
-   other machines.
-   File 1 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the flag word is read into a
+/* Action 5, step 3: the dog drops in from above.
+
+   What the player sees: a dog appears (animation 0x14) and drops to the floor (animation 0x15), then rushes at its
+   target. In: t, the dog. Out: nothing.
+
+   Pieces:
+     0  show it and start the animation at frame 18. Its event flag (sixth set parameter) is raised if it is not yet.
+        How far the drop carries it comes from gDogDropInReach by its seventh set parameter (150, 100, 200 or 300,
+     over 400)
+     1  when the animation ends, go on
+     2  start the drop (animation 0x15). Over a floor, timer1 gets the frames it takes to fall; with no floor, the pull
+        is one frame step and timer1 is 14. Never fewer than 14 frames
+     3  fall; the animation runs to fit the fall. At its end it stands on the floor, rushes at its target (action 1,
+        step 5), is no longer hidden, and the other players are told (message 0x32)
+   Each frame walls do not stop it, nothing can hit it and it is not put on the floor.
+
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the flag word is read into a
    local first, and the floor height and the motion speed before the fall.
+   Name: worked out from what it does.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Dog_DropInStep(Thing *t) {
@@ -381,7 +482,7 @@ void Dog_DropInStep(Thing *t) {
             EvFlag_PutAsOurs(t->params[5], 1);
         }
         {
-            DogScaleRow sizes = D_006DA9A0;
+            DogScaleRow sizes = gDogDropInReach;
 
             t->unkC40 = sizes.v[t->params[6] & 3] / 400.0f;
         }

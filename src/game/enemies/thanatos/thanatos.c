@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos.c */
-/* Thanatos Tyrant (type 43). */
+/* Thanatos Tyrant (type 43).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -46,7 +52,9 @@ typedef struct {
 
 /* Counts the frames the actor stays inside one 8 by 8 cell of the room grid: the count restarts at 0 when it is not
    tracked or when it steps into another cell, and the result is kept to 15 bits.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 count_frames_in_same_cell(Thing *t) {
     CellCounterView *c = (CellCounterView *)t;
     s32 x, prevX, z, prevZ;
@@ -69,7 +77,9 @@ s16 count_frames_in_same_cell(Thing *t) {
 }
 
 /* Steps the value at 0x1B4 toward its limit and stops there.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_StepRampValue(Thing *t) {
     RampView *r = (RampView *)t;
 
@@ -92,7 +102,9 @@ void Thanatos_StepRampValue(Thing *t) {
 
 /* Tests whether the first motion layer is inside the strike window of one of four motions (the frame range where
    the blow lands).
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Thanatos_IsInStrikeFrames(Thing *t) {
     switch ((u16)t->layers[0].motion) {
     case 0x12C:
@@ -121,7 +133,9 @@ s32 Thanatos_IsInStrikeFrames(Thing *t) {
 
 /* Sets bit 4 of byte 0x45 of the actor's enemy set, saves its word at 0x11C and runs the handler for its current
    substate.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_Hurt(Thing *t) {
     gEnemySets[t->set].unk45 |= 0x10;
     D_0023BFF0 = t->partner;
@@ -130,7 +144,9 @@ void Thanatos_Hurt(Thing *t) {
 
 /* Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40),
    then plays it and hands over to the next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -162,7 +178,9 @@ void Thanatos_Flinch(Thing *t) {
 
 /* Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40),
    then plays it and hands over to the next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_ReactToHit(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -197,6 +215,7 @@ void Thanatos_ReactToHit(Thing *t) {
    Both games. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the flags are read by
    address; as gEventFlags[3] the address is loaded once and kept, two instructions fewer.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Thanatos_ShowModelParts(Thing *t) {
@@ -218,7 +237,9 @@ void Thanatos_ShowModelParts(Thing *t) {
 }
 
 /* Puts the actor in action 7 or 4 (0xB in File 2) by its definition.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_StartAction4Or7(Thing *t) {
     if (t->def != 0) {
         t->act[0] = 7;
@@ -245,7 +266,8 @@ typedef struct {
 } ThanatosBone1Model;
 
 /* Plays stagger motions 0xC and 0x13, holds motion 0x19 for a difficulty-scaled duration, and recovers in 0x18.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 3 staged stagger and hold)
 void Thanatos_StaggerAndHold(Thing *t) {
     ThanatosStaggerView *v = (ThanatosStaggerView *)t;

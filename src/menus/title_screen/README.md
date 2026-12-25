@@ -87,7 +87,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Shop_BackToState2` | Sends the shop to its state 2, at step 2 |
 | `Collection_SetFlag` | Sets bit n of a row of the second flag table when on is 1, else clears it |
 | `Shop_DrawTitle` | Draws five pictures and the shop's title text, centred at the top |
-| `Collection_UnlockEntry` | Passes the number that belongs to entry n (0 to 10) to the function for its group |
+| `Collection_UnlockEntry` | Unlocks collection entry n (0 to 10): entries 0 to 4 pass a number to the function of their group (func_0054D8C0 or func_0054D8F0), entries 5 to 10 set unlock ... |
 | `Title_RestartAtSub2` | Sends the title screen to sub-state 2 and clears its steps and timers |
 | `Title_DrawPictureB` | Draws two sprites of the picture loaded under key 0xB |
 | `func_0054FAA0` | Runs func_0034E0C0 unless feature 0xE is on |
@@ -103,7 +103,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Lists_StopMusicAndMovie` | Stops stream channel 0 in the way the music's state asks for, then runs Movie_Destroy |
 | `Lists_StopAudioAndFont` | Drops the title menu's work, stops the three stream channels and loads font 6 |
 | `draw_shaded_boxes` | Draws n boxes (the items' places) shaded with four corner colours |
-| `MenuText_DrawList` | File 2's take on File 1's title menu drawing (collection_f1.c MenuText_DrawList): fonts D_0056A160, textures from the demo work's list at 0x20, entry 0x3B left ... |
+| `MenuText_DrawList` | Draws n menu items: a picture item (kind 0) shows part of one of the menu's pictures, tinted color and mirrored when flip is set; any other kind is a plain ... |
 | `draw_collection_layout_spritesF2` | File 2's draw_collection_layout_sprites: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes drawn by draw_filled_rectangle (kind 2), then ... |
 | `Layout_DrawSpritesOwnTex` | draw_collection_layout_spritesF2 with the font's texture ids as given (not from 0x2600) |
 

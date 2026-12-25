@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_walk_to_door.c */
-/* Thanatos Tyrant (type 43): walking to the door to the next room (action 8, step 0). */
+/* Thanatos Tyrant (type 43): walking to the door to the next room (action 8, step 0).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -41,7 +47,9 @@ s16 Enemy_TurnTowardPosF2(Thing *t, void *pos, s32 a, u16 view, s32 b);
 /* Action 8, step 0: walks to the door to the next room, from route point to route point, and starts step 1 when it gets
    there. The first player it notices within 170 becomes its target instead. File 2 calls its own versions of three
    helpers.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Thanatos_WalkToDoorStep(Thing *t) {
     ThanatosDoorLinkView *v = (ThanatosDoorLinkView *)t;
     ThanatosGoalView *g = (ThanatosGoalView *)t;
@@ -53,7 +61,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             return;
         }
         t->tellOthers = 0x47;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: sub-steps 0xFF and 0
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: pieces 0xFF and 0
            share one copy of the block below. */
         goto start;
     case 0:

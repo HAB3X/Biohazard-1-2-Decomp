@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | menus > title screen > own1_f2.c */
-/* DEMO.BIN, File 2 only: steps of its title, collection and shop screens, the unlock flags they test, and the drawing
-   of their menu items. */
+/* DEMO.BIN (File 2's front end program: the title screen, the collection and the shop): small steps of the title,
+   collection and shop screens, the unlock flags they test (what the player has opened up by playing), and the drawing
+   of their menu items. A screen's state is what it is showing; its step is a stage of that.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "collection.h"
@@ -208,7 +211,8 @@ void Title_LeaveSelectScreen(void *w);
 void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 color);
 
 /* Loads font 6, removes two draw callbacks, resets the fades and goes back to the main menu.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_ReturnToMainMenu(void *w) {
     load_font_and_start_text_list(6);
     func_001DAC60();
@@ -219,7 +223,8 @@ void Collection_ReturnToMainMenu(void *w) {
 }
 
 /* Sends the shop to its state 4, at its first step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_GoToState4(ShopWork *w) {
     w->next = 4;
     w->sub = 0;
@@ -227,7 +232,8 @@ void Shop_GoToState4(ShopWork *w) {
 }
 
 /* Sends the shop to its state 5, at its first step.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_GoToState5(ShopWork *w) {
     w->next = 5;
     w->sub = 0;
@@ -235,7 +241,8 @@ void Shop_GoToState5(ShopWork *w) {
 }
 
 /* Sends the shop to its state 2, at step 2.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_BackToState2(ShopWork *w) {
     w->next = 2;
     w->sub = 2;
@@ -243,7 +250,8 @@ void Shop_BackToState2(ShopWork *w) {
 }
 
 /* Sets bit n of a row of the second flag table when on is 1, else clears it.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_SetFlag(s32 row, s32 n, s32 on) {
     if (on == 1) {
         Collection_SetFlagBit(row, n);
@@ -253,7 +261,8 @@ void Collection_SetFlag(s32 row, s32 n, s32 on) {
 }
 
 /* Draws five pictures and the shop's title text, centred at the top.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Shop_DrawTitle(void) {
     draw_collection_layout_spritesF2(D_005658CE, gCollectionFonts, 5, -1);
     set_active_font_draw_order(-2);
@@ -264,8 +273,10 @@ void Shop_DrawTitle(void) {
     func_001B5090(D_00568480[0]);
 }
 
-/* Passes the number that belongs to entry n (0 to 10) to the function for its group.
-   File 2 only. */
+/* Unlocks collection entry n (0 to 10): entries 0 to 4 pass a number to the function of their group (func_0054D8C0 or
+   func_0054D8F0), entries 5 to 10 set unlock flags 6 to 11.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_UnlockEntry(u32 n) {
     switch (n) {
     case 0:
@@ -305,7 +316,8 @@ void Collection_UnlockEntry(u32 n) {
 }
 
 /* Sends the title screen to sub-state 2 and clears its steps and timers.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Title_RestartAtSub2(TitleHead *w) {
     w->sub = 2;
     w->step = 0;
@@ -316,7 +328,8 @@ void Title_RestartAtSub2(TitleHead *w) {
 }
 
 /* Draws two sprites of the picture loaded under key 0xB.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Title_DrawPictureB(void) {
     s32 tex;
 
@@ -337,7 +350,8 @@ void Title_DrawPictureB(void) {
 }
 
 /* Runs func_0034E0C0 unless feature 0xE is on.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0054FAA0(void) {
     if (disabled_feature_query_zero(0xE) == 0) {
         func_0034E0C0();
@@ -345,25 +359,29 @@ void func_0054FAA0(void) {
 }
 
 /* Returns bit n of the second unlock byte.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Title_GetSecondUnlockBit(s32 n) {
     return D_00311D55[0] & (1 << n);
 }
 
 /* Returns bit 0 of the first unlock byte.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Unlocks_TestBit0(void) {
     return D_00311D53[0] & 1;
 }
 
 /* Returns bit 2 of the first unlock byte.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Unlocks_TestBit2(void) {
     return D_00311D53[0] & 4;
 }
 
 /* Removes four draw callbacks, runs three system frames, resets the fades and leaves the select screen.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void SelectScreen_Leave(void *w) {
     unregister_render_callback(draw_scenario_stepF2);
     unregister_render_callback(func_00554870);
@@ -375,19 +393,22 @@ void SelectScreen_Leave(void *w) {
 }
 
 /* Hides the screen's element 0x59.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Select_HideElem89(SelectWork *w) {
     w->elems[89].visible = 0;
 }
 
 /* Shows the screen's element 0x59.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Select_ShowElem89(SelectWork *w) {
     w->elems[89].visible = 1;
 }
 
 /* Hides the choice screen's elements 0x39 to 0x5D and 0x6A (the choice screen's are elements 128 and up).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Choice_HideGroup(SelectWork *w) {
     s32 i;
     UiElem *e = &w->elems[128 + 57];
@@ -399,13 +420,15 @@ void Choice_HideGroup(SelectWork *w) {
 }
 
 /* Hides the choice screen's element 0x54.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Choice_HideElem84(SelectWork *w) {
     w->elems[128 + 84].visible = 0;
 }
 
 /* Clears palette entry 0 and the 0xAD00-byte work area at D_0031381C, and keeps the area's address.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Title_ClearScreenWork(void) {
     u8 *work;
 
@@ -416,7 +439,8 @@ void Title_ClearScreenWork(void) {
 }
 
 /* Stops stream channel 0 in the way the music's state asks for, then runs Movie_Destroy.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lists_StopMusicAndMovie(void) {
     s32 state = gSceneMusicState;
 
@@ -430,7 +454,8 @@ void Lists_StopMusicAndMovie(void) {
 }
 
 /* Drops the title menu's work, stops the three stream channels and loads font 6.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Lists_StopAudioAndFont(void) {
     D_0024B08C = 0;
     stop_three_stream_channels();
@@ -438,7 +463,8 @@ void Lists_StopAudioAndFont(void) {
 }
 
 /* Draws n boxes (the items' places) shaded with four corner colours.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
     Box4 b;
     s32 i;
@@ -464,10 +490,15 @@ void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, 
     }
 }
 
-/* File 2's take on File 1's title menu drawing (collection_f1.c MenuText_DrawList): fonts D_0056A160, textures from
-   the demo work's list at 0x20, entry 0x3B left out, and bilinear filtering (state 0x63) only for pictures
-   drawn at their own width (the id ranges the test names can never all hold).
-   File 2 only. */
+/* Draws n menu items: a picture item (kind 0) shows part of one of the menu's pictures, tinted color and mirrored when
+   flip is set; any other kind is a plain rectangle of color. Item 0x3B is left out. File 2's take on File 1's title
+   menu drawing (collection_f1.c MenuText_DrawList): fonts D_0056A160, textures from the demo work's list at 0x20.
+
+   @bug: the test that should turn smoothing off for pictures drawn at another width (ids below 3 and above 5, and below
+   0x17 and above 0x1D) can never be true, so smoothing (bilinear filtering, state 0x63) is always on.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     s32 tex;
     Box2D b;
@@ -484,6 +515,7 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     flSetRenderState(RS_ALPHA_REF, 0);
     flSetRenderState(RS_ZWRITE, 0);
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+        /* A picture: find its part and texture, then draw it. */
         if (t->kind == 0) {
             f = &D_0056A160[t->id];
             sp = &s;
@@ -498,6 +530,7 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
             if (t->w != f->w && t->id < 3 && t->id > 5 && t->id < 0x17 && t->id > 0x1D) {
                 flSetRenderState(RS_TEX_FILTER, 0);
             } else {
+                /* A plain rectangle. */
                 flSetRenderState(RS_TEX_FILTER, 0x10000);
             }
             flSetRenderState(RS_ZWRITE, 0);
@@ -533,7 +566,8 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
 
 /* File 2's draw_collection_layout_sprites: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes
    drawn by draw_filled_rectangle (kind 2), then bilinear filtering back on.
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     s32 tex;
     Box2D b;
@@ -549,6 +583,7 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
         switch (t->kind) {
         case 0:
+            /* Kind 0: part of a picture. */
             sp = &s;
             f = &font[t->id];
             tex = rescache_lookup_current(f->tex + 0x2600);
@@ -579,6 +614,7 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
             Sprite2D_DrawTexRectScreen(sp);
             break;
         case 1:
+            /* Kind 1: a plain box. */
             set_blend_mode(4, 5);
             flSetRenderState(RS_ZWRITE, 0);
             b.r[0] = t->x;
@@ -589,6 +625,7 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
             Sprite2D_DrawRectScreen(&b);
             break;
         case 2:
+            /* Kind 2: a box drawn by draw_filled_rectangle. */
             set_blend_mode(4, 1);
             flSetRenderState(RS_ZWRITE, 1);
             b.r[0] = t->x;
@@ -604,7 +641,8 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
 }
 
 /* draw_collection_layout_spritesF2 with the font's texture ids as given (not from 0x2600).
-   File 2 only. */
+   Games: File 2 only.
+   Versions: Japanese. */
 void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     s32 tex;
     Box2D b;
@@ -620,6 +658,7 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
         switch (t->kind) {
         case 0:
+            /* Kind 0: part of a picture. */
             sp = &s;
             f = &font[t->id];
             tex = rescache_lookup_current(f->tex);
@@ -650,6 +689,7 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             Sprite2D_DrawTexRectScreen(sp);
             break;
         case 1:
+            /* Kind 1: a plain box. */
             set_blend_mode(4, 5);
             flSetRenderState(RS_ZWRITE, 0);
             b.r[0] = t->x;
@@ -660,6 +700,7 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             Sprite2D_DrawRectScreen(&b);
             break;
         case 2:
+            /* Kind 2: a box drawn by draw_filled_rectangle. */
             set_blend_mode(4, 1);
             flSetRenderState(RS_ZWRITE, 1);
             b.r[0] = t->x;

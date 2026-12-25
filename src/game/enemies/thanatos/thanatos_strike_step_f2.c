@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > thanatos > thanatos_strike_step_f2.c */
 /* Thanatos, File 2: its strikes.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -26,6 +29,7 @@
    is in view again.
 
    The tables of animations and sizes are D_0024A2C8 and D_0024A2D0 here.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > zombie > step_offsets_f1.c */
-/* The positions relative to the victim while reaching, holding and following. */
+/* The positions relative to the victim while reaching, holding and following.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "common.h"
 
 /* MAIN's D_0023AD30 points here. A negative entry suppresses the

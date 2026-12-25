@@ -2,7 +2,13 @@
 /* Zombie (type 1), File 1 only: action 5, where the zombie waits hidden (the hide-then functions,
    Zombie_WaitForRelease),
    reappears (Zombie_Reappear, Zombie_ShrinkAndRelocate), fades out (Zombie_FadeOutBody), or drops in
-   (Zombie_DropOnFlag, Zombie_DropToFloor) once its enemy set releases it. */
+   (Zombie_DropOnFlag, Zombie_DropToFloor) once its enemy set releases it.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -20,6 +26,7 @@
 #include "enums/act_zombie.h"
 
 /* Tells whether event flag id is set.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline s32 EvFlag_IsSet(s32 id) {
@@ -53,6 +60,7 @@ extern Row60 D_0071A073[];
 extern Row60S D_0071A06E[];
 
 /* Moves the zombie five units toward a point on the ground plane, unless it is already close enough.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_StepTowardPoint(Thing *t, f32 *goal, f32 threshold) {
@@ -71,6 +79,7 @@ void Zombie_StepTowardPoint(Thing *t, f32 *goal, f32 threshold) {
 
 /* Chases its goal, turning toward it, then picks the next step of action 1 from whether it has a target and which
    way the slope runs; when its wait ends it picks what to do next.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChaseGoalThenChooseStep(Thing *t) {
@@ -103,6 +112,7 @@ void Zombie_ChaseGoalThenChooseStep(Thing *t) {
 }
 
 /* The zombie shrinks out of sight, reappears at one of four places at full health and starts its first action.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ShrinkAndRelocate(Thing *t) {
@@ -150,8 +160,9 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
     }
 }
 
-/* Action 5, reappearing: waits at the stored place of its enemy set; when the room's owner allows it and its slot
-   is free, it refills its health, shows itself and goes back to walking (action 1, step 0x18).
+/* Action 4, step 8 (gZombieDownSteps), reappearing: waits at the stored place of its enemy set; when the room's owner
+   allows it and its slot is free, it refills its health, shows itself and goes back to walking (action 1, step 24).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_Reappear(Thing *t) {
@@ -188,8 +199,9 @@ void Zombie_Reappear(Thing *t) {
     }
 }
 
-/* Action 5, fading out: starts its lying motion, counts 20 frames, then lowers its colour by 8 a frame until it is
-   gone and hides it.
+/* Action 4, step 9 (gZombieDownSteps), fading out: starts its lying motion, counts 20 frames, then lowers its colour by
+   8 a frame until it is gone and hides it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_FadeOutBody(Thing *t) {
@@ -241,6 +253,7 @@ void Zombie_FadeOutBody(Thing *t) {
 
 /* Action 5, hidden wait: copies the values of its enemy set, stays hidden until the set is ready, waits the set's
    seconds, then saves its state and starts action 7, step 6 (the door).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitThenEnterByDoor(Thing *t) {
@@ -281,6 +294,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
 
 /* The zombie waits hidden at its set's place until the set releases it, then plays the motion of the door it stands
    at, or starts its first action.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitForRelease(Thing *t) {
@@ -349,6 +363,7 @@ void Zombie_WaitForRelease(Thing *t) {
 
 
 /* The zombie holds the first frame of its motion until its enemy set is released, then plays it out and turns round.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HoldUntilReleased(Thing *t) {
@@ -394,7 +409,8 @@ void Zombie_HoldUntilReleased(Thing *t) {
 }
 
 /* Action 5, hidden wait: waits for its enemy set and the set's seconds, then plays two motions in view of the
-   players and goes to action 4, step 0xC.
+   players and goes to action 4, step 12.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitThenFallIn(Thing *t) {
@@ -446,6 +462,7 @@ void Zombie_WaitThenFallIn(Thing *t) {
 
 /* The zombie plays its two leaving motions, waits for its set to release it, sets the event flag its parameters
    name and goes on to its next action.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_SetFlagAndLeave(Thing *t) {
@@ -515,6 +532,7 @@ void Zombie_SetFlagAndLeave(Thing *t) {
 
 /* Action 5, hidden wait: stays hidden until its enemy set is released, shows itself and waits the set's seconds,
    then plays motion 8 for params[5] x 10 frames and ends the action (Enemy_EndAction picks what its kind does next).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_AppearAfterDelay(Thing *t) {
@@ -558,7 +576,8 @@ void Zombie_AppearAfterDelay(Thing *t) {
 }
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready and the set's seconds pass, then plays its
-   walking motion four cycles and goes to action 4, step 0xC.
+   walking motion four cycles and goes to action 4, step 12.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HideThenWalkIn(Thing *t) {
@@ -599,6 +618,7 @@ void Zombie_HideThenWalkIn(Thing *t) {
 
 /* Action 5, hidden wait: keeps it hidden until its enemy set is ready and the set's seconds pass, then shows it and
    picks its first step for its kind.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HideThenShowAndChoose(Thing *t) {
@@ -629,7 +649,8 @@ void Zombie_HideThenShowAndChoose(Thing *t) {
 }
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready and the set's seconds pass, then plays its get-
-   up motion and the one after it and goes to action 4, step 0xC.
+   up motion and the one after it and goes to action 4, step 12.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HideThenGetUp(Thing *t) {
@@ -675,6 +696,7 @@ void Zombie_HideThenGetUp(Thing *t) {
 
 /* The zombie waits hidden for its set's delay, plays four motions in turn, sets the event flag its parameters name
    and goes on to its next action.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_RunMotionChain(Thing *t) {
@@ -751,6 +773,7 @@ void Zombie_RunMotionChain(Thing *t) {
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready, waits the set's seconds, shows it walking for a
    number of tenths of a second its parameters name, then saves its state and picks its first step for its kind.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HideThenWalkForAWhile(Thing *t) {
@@ -797,6 +820,7 @@ void Zombie_HideThenWalkForAWhile(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then walks to the route point its parameters name with one of
    four motions and hides again; a flag already set skips the walk.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WalkToRoutePoint(Thing *t) {
@@ -842,6 +866,7 @@ void Zombie_WalkToRoutePoint(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then appears and waits for an event flag, which starts its
    fall; a flag already set skips all of it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_DropOnFlag(Thing *t) {
@@ -910,6 +935,7 @@ void Zombie_DropOnFlag(Thing *t) {
 
 /* The zombie waits hidden for an event flag and a delay, then drops to the floor and plays its landing motions; a
    flag already set skips all of it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_DropToFloor(Thing *t) {
@@ -993,7 +1019,8 @@ void Zombie_DropToFloor(Thing *t) {
 
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready, waits the set's seconds, then starts its swipe
-   (action 2, step 0xB).
+   (action 2, step 11).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitThenAttackIn(Thing *t) {

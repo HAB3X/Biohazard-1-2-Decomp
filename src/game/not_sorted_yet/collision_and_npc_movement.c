@@ -18,6 +18,7 @@
  * (Char_GetStrideFrame). */
 
 #include "common.h"
+#include "coll_grid.h"
 #include "object.h"
 #include "enemy.h"
 #include "scene.h"
@@ -55,36 +56,11 @@ extern DrawObjFull *gShotFirst;     /* 0x1F0-byte objects in use */
 extern DrawObjFull *gTaskFirst;     /* 0xC0-byte objects in use */
 
 typedef struct {
-    u32 unk0;           /* cell width */
-    u32 unk4;           /* cell depth */
-    u32 ny;             /* 0x08: cells along x */
-    u32 nx;             /* 0x0C: cells along z */
-    u32 unk10;          /* origin x */
-    u32 unk14;          /* origin z */
-    s32 **cells;        /* 0x18 */
-    u8 *list;           /* 0x1C */
-} CollGrid;
-
-typedef struct {
-    CollGrid g[2];
-    s32 unk40[2];
-} CollGrids;
-
-/* A triangle: its kind (low byte), sub-kind and id, three vertices, the plane (normal, d). */
-typedef struct {
-    u32 info;
-    f32 v[3][3];        /* 0x04 */
-    f32 n[3];           /* 0x28 */
-    f32 d;              /* 0x34 */
-} CollTri;
-
-typedef struct {
     f32 x, y, z;
 } Vec3f;
 
-extern CollGrids gCollGrids;
 s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
-s32 filter_collision_record_by_type_masks(CollTri *t, u32 want, u32 skip, s32 open);
+s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open);
 s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
         const f32 *to, f32 *hitOut, f32 *nrmOut, u8 *kindOut);
 
@@ -235,7 +211,7 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
 
     *kind = 0xFF;
     for (; (t = list[i]) != (CollTri *)-1; i++) {
-        if (!filter_collision_record_by_type_masks(t, mask, b, 0)) {
+        if (!Coll_TriangleCounts(t, mask, b, 0)) {
             continue;
         }
         flag = 0;
@@ -252,7 +228,7 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
                 hit[0] = p[0];
                 hit[1] = p[1];
                 hit[2] = p[2];
-                *kind = convert_collision_header_to_type_bit(t->info);
+                *kind = Coll_InfoAsWantBits(t->info);
             }
         } else {
             normal[0] = t->n[0];
@@ -262,7 +238,7 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
             hit[1] = p[1];
             hit[2] = p[2];
             best = flvecCalcDistance(from, hit);
-            *kind = convert_collision_header_to_type_bit(t->info);
+            *kind = Coll_InfoAsWantBits(t->info);
         }
         n++;
     }
@@ -388,8 +364,8 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s32 *cell;
 
     *out = 0;
-    v[0] = (u32)gCollGrids.g[0].unk0;
-    v[2] = (u32)gCollGrids.g[0].unk4;
+    v[0] = (u32)gCollGrids.g[0].cellWidth;
+    v[2] = (u32)gCollGrids.g[0].cellDepth;
     v[1] = 0.0f;
     step = flvecCalcLength(v) / 2.5f;
     x = from[0];
@@ -401,8 +377,8 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s = 0.0f;
     for (;;) {
         Vec3_Scale(p, v, s);
-        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[0].unk10) / (u32)gCollGrids.g[0].unk0;
-        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[0].unk14) / (u32)gCollGrids.g[0].unk4;
+        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[0].originX) / (u32)gCollGrids.g[0].cellWidth;
+        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[0].originZ) / (u32)gCollGrids.g[0].cellDepth;
         if (cx < 0 || cz < 0 || cx >= gCollGrids.g[0].ny || cz >= gCollGrids.g[0].nx) {
             break;
         }
@@ -455,10 +431,10 @@ s32 Coll_CellTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *t
 
     *which = 0xFF;
     for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
-        if (filter_collision_record_by_type_masks(t, kind, a, 0)) {
+        if (Coll_TriangleCounts(t, kind, a, 0)) {
             flag = 0;
             if (Coll_SegmentCrossTriangle(t, from, to, hit, &flag)) {
-                *which = convert_collision_header_to_type_bit(t->info);
+                *which = Coll_InfoAsWantBits(t->info);
                 return 1;
             }
         }
@@ -507,8 +483,8 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s32 *cell;
 
     *out = 0;
-    v[0] = (u32)gCollGrids.g[1].unk0;
-    v[2] = (u32)gCollGrids.g[1].unk4;
+    v[0] = (u32)gCollGrids.g[1].cellWidth;
+    v[2] = (u32)gCollGrids.g[1].cellDepth;
     v[1] = 0.0f;
     step = flvecCalcLength(v) / 2.0f;
     x = from[0];
@@ -520,8 +496,8 @@ s32 Coll_Grid1CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
     s = 0.0f;
     for (;;) {
         Vec3_Scale(p, v, s);
-        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[1].unk10) / (u32)gCollGrids.g[1].unk0;
-        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[1].unk14) / (u32)gCollGrids.g[1].unk4;
+        cx = (u32)((s32)(x + p[0]) - gCollGrids.g[1].originX) / (u32)gCollGrids.g[1].cellWidth;
+        cz = (u32)((s32)(z + p[2]) - gCollGrids.g[1].originZ) / (u32)gCollGrids.g[1].cellDepth;
         if (cx < 0 || cz < 0 || cx >= gCollGrids.g[1].ny || cz >= gCollGrids.g[1].nx) {
             break;
         }
@@ -727,7 +703,7 @@ s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *fro
     back = -1.0f * radius;
     for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
         found = 0;
-        if (!filter_collision_record_by_type_masks(t, mask, b, 0)) {
+        if (!Coll_TriangleCounts(t, mask, b, 0)) {
             continue;
         }
         if (!same) {
@@ -766,7 +742,7 @@ s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *fro
                 hit[0] = p[0];
                 hit[1] = p[1];
                 hit[2] = p[2];
-                *kind = convert_collision_header_to_type_bit(t->info);
+                *kind = Coll_InfoAsWantBits(t->info);
             }
         } else {
             normal[0] = t->n[0];
@@ -776,7 +752,7 @@ s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *fro
             hit[1] = p[1];
             hit[2] = p[2];
             best = flvecCalcDistance(from, hit);
-            *kind = convert_collision_header_to_type_bit(t->info);
+            *kind = Coll_InfoAsWantBits(t->info);
         }
         n++;
     }

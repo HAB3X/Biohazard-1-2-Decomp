@@ -23,7 +23,8 @@ s32 my_close(void) {
     return 0;
 }
 
-/* Stops the job that serves the network settings driver's memory card requests. Out: 0.
+/* Stops the card service, the job that serves the network settings driver's memory card requests
+   (sceNetcnfifCreateMc2Thread starts it). Out: 0.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 delete_netcnf_cb_worker(void) {
@@ -32,7 +33,7 @@ s32 delete_netcnf_cb_worker(void) {
 }
 
 /* Collects the network settings driver's answer to the last request. In: `mode`, 0 to wait for it, 1 to check. Out: 0
-   when the answer is in, 1 when not yet.
+   when the answer is in, 1 when not yet, -1 when no request is out, -101 for any other mode (sce_sync).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceNetcnfifSync(int mode) {
@@ -40,7 +41,7 @@ int sceNetcnfifSync(int mode) {
 }
 
 /* Says whether the network settings driver is still working on the last request. Out: 1 while it is, 0 when the answer
-   is in.
+   is in, -1 when no request is out.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceNetcnfifCheck(void) {

@@ -29,13 +29,15 @@
    The pieces, by the number in act[2]:
         0  start the running animation (8); a dog coming out of animations 0xE or 0xF turns half round first; one
            second before it may choose again
-        1  run. In order: time up, choose the next action; target in sight, within an eighth of a turn and 500 units,
+        1  run. In order: time up, choose the next action; target in sight, within an eighth of a turn and 500 game
+   units,
            choose the next action; target behind and over 300 away, turn (pieces 3 or 4); a wall, turn along it
            (piece 5) or give up when its interest is low; otherwise steer at the target
         3  turn to the side until the target is within a sixteenth of a turn; then run again
         4  the about-turn animation; then face the other way and run again
         5  turn along a wall until its timer runs out; then run again
    Every frame the dog looks at its target (Dog_UpdateHeadTrack).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

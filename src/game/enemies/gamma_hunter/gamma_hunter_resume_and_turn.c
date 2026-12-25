@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > gamma hunter > gamma_hunter_resume_and_turn.c */
-/* Gamma hunter (type 23), both games: restarting the motion it should be playing and the side-step turn. */
+/* Gamma hunter (type 23), both games: restarting the motion it should be playing and the side-step turn.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -30,7 +36,9 @@ void GammaHunter_StartAction(DrawObjFull *o, s32 a, s32 b);
 
 /* Starts again the motion the gamma hunter should be playing for its action and step (a lying-down motion in action
    4, otherwise an idle one, the water one in water) and switches its motion tracks on.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_RestartMotion(DrawObjFull *o) {
     if (o->act[0] == 4) {
         switch (o->act[1]) {
@@ -64,7 +72,9 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
 
 #ifdef VERSION_F2
 /* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
-   File 2 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GammaHunter_UpdateWaterFloor(Thing *t) {
     GammaHunterView *gh = (GammaHunterView *)t;
     Vec3 probe;
@@ -104,7 +114,9 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
 
 /* Action 1, step 5: turns toward its target with a side-step motion (which one depends on water and on the side the
    target is on) until its wait ends or the target is nearly ahead, then returns to the step saved in act[3].
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -142,7 +154,9 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o) {
    springs (motion 0xC) and falls ever faster once the motion has played, landing on its floor, or 135 below the
    water's surface when it swims (motion 0xE; 0xD on land). On land it goes to step 5 when water lies ahead of where
    it landed, deeper than its floor. Then it picks its next action.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_LeapStep(Thing *t) {
     GammaJumpView *v = (GammaJumpView *)t;
     f32 floor;

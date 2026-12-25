@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > zombie > script_patterns_f1.c */
-/* File 1 scripted zombies choose a command stream by scenario and session mode. */
+/* File 1 scripted zombies choose a command stream by scenario and session mode.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "zombie_script_f1.h"
 
 /* Each line is one command, including its arguments. The wait command

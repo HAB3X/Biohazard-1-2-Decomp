@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > enemies > scissortail > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The first table selects an action. The following tables select a step within that action.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "scissortail_steps.h"
 
 /* Actions. */

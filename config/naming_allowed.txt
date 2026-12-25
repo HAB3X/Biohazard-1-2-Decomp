@@ -346,7 +346,6 @@ classify_font_char_span
 classify_item_capacity_or_combine
 classify_member_field
 classify_pending_names
-classify_segment_plane_crossing
 classify_single_item_combine_or_consume
 classify_single_node_reverse_edge_action
 classify_timed_claim_slot_against_local
@@ -508,7 +507,6 @@ consume_room_browse_results
 consume_type19a_quantity
 continue_rowspan_cells
 control_primitive0_stub
-convert_collision_header_to_type_bit
 convert_color_to_half_intensity
 convert_item_3201_to_3200
 convert_raw_curve_set
@@ -912,7 +910,6 @@ fill_player_records_menu
 fill_save_flag_sets
 fill_save_header
 fill_wheel_pictures
-filter_collision_record_by_type_masks
 filter_kind_by_distance
 find_actor_registry_index_matching_kind
 find_admitted_single_cross_room_link

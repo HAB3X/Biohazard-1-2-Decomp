@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > tentacle tip > init_f1.c */
 /* The tentacle tip (enemy type 55), File 1: setting it up when it is placed in a room, and moving it by its animation.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -10,6 +13,7 @@
 /* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
    match: it makes the compiler read pos[1] and pos[2] first in the adds, as the original does (g_mutant_f1.c has the
    same helper).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -24,6 +28,7 @@ static inline f32 TentacleTip_F32Val(f32 v) {
     else moving and idle (action 1, step 0), with full health if it had none.
 
    When the game runs it: once, on its first frame. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -100,6 +105,7 @@ void TentacleTip_Init(Thing *t) {
 
    When the game runs it: once a frame, from TentacleTip_Update, unless the step says not to. In: t, the tentacle tip.
    Out: nothing; pos changes.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

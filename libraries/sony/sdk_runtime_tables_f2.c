@@ -156,7 +156,7 @@ extern unsigned int D_001F6A70[];
 extern unsigned char D_00200000[];
 extern unsigned int D_00211750[];
 extern unsigned int D_00211828[];
-extern unsigned int D_00211F60[];
+extern unsigned int pad2_started[];
 extern unsigned int D_00216010[];
 extern unsigned char D_00220148[];
 extern unsigned char D_00221408[];
@@ -1483,7 +1483,7 @@ unsigned int sfxz_work[140] = { 0 };
 
 unsigned int sud_init_cnt[2] = { 0 };
 
-unsigned int D_00211F60[4] = { 0 };
+unsigned int pad2_started[4] = { 0 };
 
 unsigned int D_00216010[2] = { 0 };
 

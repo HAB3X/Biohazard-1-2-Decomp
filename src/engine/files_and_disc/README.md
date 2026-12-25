@@ -70,21 +70,21 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `check_game_file_sizes` | Notes the size of each of the game's files on the disc and, when the HDD partition mounts, on it: gHddPartitionState becomes 2 when one differs |
-| `count_hdd_partitions_by_size` | Counts the HDD's partitions by size (from 128 MB up to the largest allowed) and how many more of each would fit in the free space |
+| `check_game_file_sizes` | Notes the size of each of the game's files on the disc and, when the game's partition on the HDD can be opened, on it; gHddPartitionState becomes 2 when one ... |
+| `count_hdd_partitions_by_size` | Counts the HDD's partitions by size (from 128 MB up to the largest the disk allows) and how many more of each size would fit in the free space |
 | `get_install_check_result` | Turns the install check's state into a result code: -2 when the HDD is not formatted, -1 when it is unusable or missing, -6 when the game's partition is out of ... |
 | `init_hdd_install_job` | Sets up the HDD install job in job: counts the files and the sectors they need, in whole clusters, plus room for four more clusters |
 | `get_hdd_install_msg_group` | Returns the group of install messages with this number, in the game's language |
-| `run_hdd_check_screen` | The boot task's hard disk screen: notes in the options whether the game can run from the HDD, and shows a message until a button is pressed when the HDD or the ... |
+| `run_hdd_check_screen` | The start-up task's hard disk screen: notes in the options whether the game can run from the HDD, and when the HDD is not formatted or the installed files are ... |
 | `run_hdd_install_step` | Runs the install job's current step; gives the percentage done in out and returns the job's result (-1: no job) |
 | `latch_hdd_install_error` | Records the install error in the job (-5 is kept, any other error becomes -99), then aborts the install |
 | `install_delete_old_partition` | Install step: deletes the partition of an earlier install; -2 (there was none) is no error |
-| `pick_hdd_install_layout` | Install step: counts the HDD's partitions, then picks the first layout in gHddLayoutPartitions whose counts of each size (-1 ends the list) fit them; -3 when ... |
+| `pick_hdd_install_layout` | Install step: counts the HDD's partitions, then picks the first layout in gHddLayoutPartitions whose counts of each size (-1 ends the list) fit them |
 | `install_load_two_disc_files` | Install step: loads hddrc.bin and gcres.bin off the disc into the job's buffer, the second on the next 64 bytes |
 | `install_create_game_partition` | Install step: creates the game's partition from the largest size chosen, adds the others as sub-partitions and writes hddrc.bin into it |
 | `format_and_mount_hdd_partition` | Install step: formats the partition and mounts it, then starts the file copy |
 | `install_write_resource_files` | Install step: makes the directory pfs0:/res and writes into it each file packed in gcres.bin |
-| `copy_disc_files_to_hdd` | Install step: copies the game's files from the disc, one block a call, keeping the percentage done |
+| `copy_disc_files_to_hdd` | Install step: copies the game's files from the disc onto the HDD, one block a call, keeping the share done |
 | `complete_hdd_install` | Install step: done |
 | `abort_hdd_install` | Marks the install as failed, closes the job's two open files, unmounts the partition and deletes it |
 
@@ -121,13 +121,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `load_room_nbd_bundle` | Loads a room's bundle: its textures into the next of the two key ranges, its model, and its object model if it has one |
-| `load_actor_nbd_textures_and_model` | A character's model file (the release: \*.NBD in ROMDATA.AFS): its textures (LZ packed, ids 0x1000 + 8 \* kind, 0x1100 for the high detail), model, motion and ... |
-| `Viewer_LoadCharacterNbd` | The viewer's load of a character's model file: as load_actor_nbd_textures_and_model, but the textures go on from the current texture key, only the textures, ... |
-| `load_nbd_bundle_by_name` | Loads the NBD bundle NAME.NBD (from the room archive with flag 0x10000, else from COMMON\ in ROMDATA.AFS), or with no name the bundle of entry id, then takes ... |
-| `load_nbd_texture_bundle` | The pictures of COMMON\name.NBD as textures from base; ids gets their ids (up to 7, -1 ends) |
-| `load_nbd_model_sections` | A model from COMMON\name.NBD (textures from id): its parts unless flags & 0x7F &lt; 2, its motion when asked (and not flags & 0x80) |
-| `build_model_from_nbd_header` | Sets up the model of an NBD file already in memory (no motion) |
+| `load_room_nbd_bundle` | Loads a room's bundle (R%03d%02d%02d.NBD, from the room's archive): its textures into the next of two texture number ranges (0x1800 or 0x1880, used in turn), ... |
+| `load_actor_nbd_textures_and_model` | Loads a character's bundle from COMMON\\ in ROMDATA.AFS: its textures (numbers 0x1000 + 8 \* slot, or 0x1100 + 8 \* slot for form 1), its model and motion, its ... |
+| `Viewer_LoadCharacterNbd` | The model viewer's load of a character's bundle: as load_actor_nbd_textures_and_model, but the textures go on from the current texture number, only the ... |
+| `load_nbd_bundle_by_name` | Loads the bundle NAME.NBD (from the room's archive when flags has 0x10000, else from COMMON\\ in ROMDATA.AFS), or, with no name, the bundle of texture file id ... |
+| `load_nbd_texture_bundle` | Loads the pictures of COMMON\\name.NBD as textures, each under the number written inside it; ids gets the numbers registered (up to 7, ended by -1) |
+| `load_nbd_model_sections` | Loads a model from COMMON\\name.NBD (its textures from number id): its parts, unless flags & 0x7F is below 2; its motion when motion is asked for and flags has ... |
+| `build_model_from_nbd_header` | Builds the model of a bundle already in memory, without its motion |
 
 ### [overlay_patch.c](overlay_patch.c)
 

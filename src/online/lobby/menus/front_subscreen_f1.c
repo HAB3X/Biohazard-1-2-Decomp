@@ -1,29 +1,41 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 JP/US ONLY | online > lobby > menus > front_subscreen_f1.c */
-/* NETWK.BIN: a step of the front end that runs the sub-screen at unk8D0 (the mail list, func_005A9A20) and leaves it
-   when it asks to go back. */
+/* NETWK.BIN, File 1: the lobby's mailbox, the list of messages other players sent you. Open one to reply to it, block
+   its sender or add the sender to your friends. func_005A9930 runs it as one of the front end's screens;
+   func_005A9A20 holds its steps. Waits are counted in frames.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release (it has no online play). */
 #include "common.h"
 #include "netwk_front.h"
 #include "collection_f2.h"
 #include "member_list_decls.h"
 #include "online_lobby_menus_f1_decls.h"
 
-/* Runs the sub-screen at unk8D0: clears its work and starts it, then steps it; when it returns -2 the front end goes
-   back to step 0 (from mode 4, to sub-step 6).
-   File 1 JP/US only. */
-/* match: this unit's switch indexes with addi, which mwcc 3.0.3-020716 emits and the default 3.0b52 does not. */
+/* The mailbox, as one screen of the File 1 lobby: the list of messages other players sent you, and what you can do with
+   one. Runs every frame while the front end's second screen is 3 (FrontEnd_RunSecondScreen and the room screens call
+   it). Step 0 clears the mailbox's own work (0x20 bytes at unk8D0) and starts it; step 1 runs it each frame until it
+   answers -2 (the player left). The front end then goes back to its first screen; from screen 4 (the room's screen) it
+   goes on at the room's sub-step 6.
+
+   match: this unit's switch indexes with addi, which mwcc 3.0.3-020716 emits and the default 3.0b52 does not.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void func_005A9930(NetFrontWork *w) {
     switch (w->step) {
     case 0:
+        /* Step 0: clear the mailbox's work and start it. */
         w->step = 1;
         memset(w->unk8D0, 0, 0x20);
         func_005A9A20(w, w->unk8D0);
         break;
     case 1:
+        /* Step 1: run the mailbox; on -2 leave it. */
         switch (func_005A9A20(w, w->unk8D0)) {
         case -2:
             w->unk456 = 1;
             w->unk1 = 0;
+            /* In a room (screen 4) go back to the room's sub-step 6; elsewhere back to the first step. */
             if (w->unk0 == 4) {
                 w->step = 0;
                 w->step2 = 6;
@@ -49,14 +61,27 @@ void func_005A9930(NetFrontWork *w) {
     }
 }
 
-/* The mail sub-screen, a step a frame; returns -2 when the player leaves it, else -1. Step 1 is the list of mails,
-   step 3 the opened mail's menu (reply, add the sender to the friends, block the sender), step 5 the reply (the
-   soft keyboard, the question before sending, the sending and its answer), step 6 adding the sender to the block
-   list, step 7 adding the sender to the friends and saving the network file. Steps 2 and 4 wait for a choice to
-   be confirmed.
-   File 1 JP/US only. */
-/* match: MatchEntry_Cancel and MatchEntry_Enter are called with the front work and this screen's work, as
-   member_list.c calls them */
+/* The mailbox's steps, one each frame. You see the list of messages; pick one to open it, then reply, block its sender
+   or add the sender to your friends. In: w, the front end's work; sub, the mailbox's own work (MailSubStep). Out: -2
+   when the player leaves the mailbox, else -1 (still open).
+     Step map (m->step):
+     0  start: build the list screen
+     1  the message list: pick one or leave
+     2  wait 8 frames, then open the picked message's menu
+     3  the opened message's menu (add the sender to the friends, reply, block the sender)
+     4  wait 8 frames, then go to the chosen entry (5, 6 or 7)
+     5  reply: type a message on the soft keyboard (an on-screen keyboard) and send it
+     6  block: add the sender to the block list (messages from them are no longer kept)
+     7  add the sender to the friend list and save it to the memory card
+   Waits are counted in frames. The pad bits: 0x20 confirm, 0x10 cancel (ctrl_bits.h). Sounds (bank 12): 0 the cursor
+   moved, 1 confirm, 2 cancel. Message numbers are the lobby's fixed message boxes
+   (create_predefined_modal_text_callback).
+
+   match: MatchEntry_Cancel and MatchEntry_Enter are called with the front work and this screen's work, as member_list.c
+   calls them
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
     MailSubStep *m = (MailSubStep *)sub;
     NetMailView *v = (NetMailView *)w;
@@ -67,6 +92,8 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
 
     switch (m->step) {
     case 0:
+        /* Step 0: clear the cursors, keep a spare copy of the friend list (it is changed on the copy and saved later),
+           and build the list screen. */
         m->step++;
         m->cur7 = 0;
         m->cur8 = 0;
@@ -78,6 +105,8 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         alloc_message_browser_text_cb(0);
         break;
     case 1:
+        /* Step 1: the message list. With messages, the cursor moves over them; confirm opens the one picked. Picking
+           the place after the last message leaves the mailbox. With no messages, confirm leaves. */
         n = v->count;
         if (n) {
             cursor_nav_byte(&m->pick, (u8)(n - 1), 2);
@@ -90,6 +119,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 m->unkB = 1;
                 m->timer = 8;
                 request_bank12_sound_by_event(1);
+                /* Open the message: copy it out and mark it read. */
                 v->open = v->line[m->pick];
                 v->line[m->pick].unread = 0;
                 break;
@@ -98,12 +128,15 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             request_bank12_sound_by_event(2);
             return -2;
         }
+        /* Cancel leaves the mailbox. */
         if (input_pressed(0x10) != 0) {
             request_bank12_sound_by_event(2);
             return -2;
         }
         break;
     case 2:
+        /* Step 2: after 8 frames, put up the opened message and its three-entry menu (cursor on the second entry,
+           reply). */
         m->timer--;
         if (m->timer < 0) {
             m->step++;
@@ -115,6 +148,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         }
         break;
     case 3:
+        /* Step 3: the opened message's menu. Confirm picks the entry after 8 frames; cancel goes back to the list. */
         Cursor_NavRepeatKeyboard(&m->cur7, 2, 3);
         if (input_confirm_pressed() != 0) {
             m->step++;
@@ -128,11 +162,13 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         }
         break;
     case 4:
+        /* Step 4: after 8 frames go where the entry leads. */
         m->timer--;
         if (m->timer < 0) {
             m->unkB = 0;
             switch (m->cur7) {
             case 1:
+                /* Entry 1: reply. Clear the reply and address it to the sender (their ID and name). */
                 memset(&v->sent, 0, 0x9D);
                 strcpy(v->sent.id, v->open.id);
                 strcpy(v->sent.name, v->open.name);
@@ -140,10 +176,12 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 m->sub1 = 0;
                 break;
             case 2:
+                /* Entry 2: block the sender. */
                 m->step = 6;
                 m->sub1 = 0;
                 break;
             case 0:
+                /* Entry 0: add the sender to the friends. */
                 m->step = 7;
                 m->sub1 = 0;
                 break;
@@ -151,8 +189,12 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         }
         break;
     case 5:
+        /* Step 5: the reply. Its sub-steps (sub1): 0 build the reply menu (send, write, back); 1 the menu; 2 the soft
+           keyboard is open; 3 act on the entry after 8 frames; 9 the question before sending, the sending and its
+           answer. Nothing sets sub-steps 4 to 8, so they do not run from here. */
         switch (m->sub1) {
         case 0:
+            /* Sub-step 0: put up the reply menu with the cursor on its second entry (write). */
             m->sub1++;
             m->cur8 = 1;
             Screen_BuildKindWidgets(1);
@@ -160,6 +202,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             spawn_menu_widgets_from_table(0xF, 1, &m->cur8, 3);
             break;
         case 1:
+            /* Sub-step 1: the reply menu. Confirm picks the entry; cancel moves the cursor to "back" first. */
             Cursor_NavRepeatKeyboard(&m->cur8, 2, 3);
             if (input_pressed(0x20) != 0) {
                 m->sub1 = 3;
@@ -172,6 +215,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 2:
+            /* Sub-step 2: the soft keyboard is open; when the player finishes or closes it, back to the menu. */
             switch ((s8)SoftKeyboard_move(v->sent.text, D_0062DCD0[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
             case 0:
                 break;
@@ -184,6 +228,8 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 3:
+            /* Sub-step 3: after 8 frames act on the entry: 0 send (sub-step 9), 1 write (open the soft keyboard for up
+               to 0x60 letters), 2 back to the list. */
             m->timer--;
             if (m->timer < 0) {
                 m->unkB = 0;
@@ -205,6 +251,8 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 4:
+            /* Sub-steps 4 to 8: wait, then show the server's answer to a send (w->requestResult: 1 the server's own
+               message, 2 message 0x73), then go back to the list. No step here leads to them. */
             m->timer--;
             if (m->timer < 0) {
                 m->sub1++;
@@ -251,6 +299,10 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 9:
+            /* Sub-step 9: send the reply, in its own steps (sub2): 0 ask "send it?" (yes/no); 1 wait 16 frames; 2 the
+               answer; 3 and 4 close the question (8 and 6 frames), then "no" goes back to the reply menu and "yes"
+               shows message 0x5C for 76 frames; 5 send; 6 wait for the answer; 7 or 8 show the answer for 76 frames; 9
+               and 10 close it and go back to the reply menu. */
             switch (m->sub2) {
             case 0:
                 m->sub2++;
@@ -266,6 +318,9 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 }
                 break;
             case 2:
+                /* Answer: left (the pad's left bits 0x40004, the left arrow key 0x50, or Shift+Tab) picks yes; right
+                   (0x80008, the right arrow key 0x4F, or Tab) picks no; confirm takes it; cancel goes back to the reply
+                   menu. The key numbers are USB keyboard codes. */
                 if (input_pressed(0x40004) != 0 || gNetUsbKey[0] == 0x50 ||
                     (gNetUsbKey[0] == 0x2B && (gNetUsbMods[0] & 0x22))) {
                     if (w->unk43C != 0) {
@@ -312,6 +367,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 }
                 break;
             case 5:
+                /* Send the reply to the sender (request 0x1C). */
                 m->timer--;
                 if (m->timer <= 0) {
                     m->sub2++;
@@ -319,6 +375,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 }
                 break;
             case 6:
+                /* Wait for the answer: 1 the server's own message, 2 message 0x73. */
                 switch ((s8)MemberRequest_GetResult(0)) {
                 case 0:
                     break;
@@ -370,6 +427,10 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         }
         break;
     case 6:
+        /* Step 6: block the sender. Its sub-steps: 0 check the block list (30 names); a sender already on it gets
+           message 5 for 316 frames; 1 ask "block them?"; 2 wait 16 frames; 3 the answer; 4 add them (or go back on
+           "no"); 5 and 6 show "added" (0x5E) or "the list is full" (0x63); 7 show the message, then back to the opened
+           message's menu. */
         switch (m->sub1) {
         case 0:
             m->sub1++;
@@ -439,6 +500,8 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 7:
+            /* Sub-step 7: the message stays 316 frames; after the first 136 frames confirm or cancel (0x30) closes
+               it. */
             m->timer--;
             if ((m->timer < 0) || ((m->timer < 0xB4) && (input_pressed(0x30) != 0))) {
                 m->step = 3;
@@ -449,6 +512,10 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         }
         break;
     case 7:
+        /* Step 7: add the sender to the friends. Its sub-steps: 0 check the friend list (50 rows); a sender already on
+           it with the same name gets message 5; 1 ask "add them?"; 2 wait 16 frames; 3 the answer; 4 close the
+           question; 5 write them into the spare copy (a full list gets message 0x16); 6 and 7 save to the memory card;
+           8 show message 0x15 (added); 9 and 10 close the message and go back to the opened message's menu. */
         switch (m->sub1) {
         case 0:
             m->sub1++;
@@ -509,12 +576,17 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 6:
+            /* Sub-step 6: put the spare copy into the block saved to the card, then save. */
             m->sub1++;
             m->sub2 = 0;
             copy_temp_friends_to_cnfile();
             MatchEntry_Reset(w, sub);
             break;
         case 7:
+            /* Sub-step 7: the save, in its own steps (sub2): 0 leave the match entry first (request 0x17; a failure
+               goes back to the menu); 1 save; on success the spare copy becomes the friend list in use, on failure the
+               spare copy is thrown away; 2 and 10 enter the match again (request 0x16); 3 done (show "added"); 11
+               failed (back to the menu). */
             switch (m->sub2) {
             case 0:
                 res = MatchEntry_Cancel(w, sub);
@@ -562,6 +634,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 8:
+            /* Sub-step 8: show message 0x15 for 136 frames. */
             m->sub1++;
             m->timer = 0x88;
             create_predefined_modal_text_callback(0x15);

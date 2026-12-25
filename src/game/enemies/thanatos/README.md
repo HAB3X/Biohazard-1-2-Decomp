@@ -57,7 +57,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_GoToNextRoom` | Action 8, heading for the next room: runs the function of its current step |
 | `Thanatos_ComeIntoRoom` | Action 9, coming into a room: takes it out of play and runs the function of its current step |
 | `Thanatos_PlaceAtRoomEntry` | Puts it where it comes into the room: in rooms 0x51, 0x53, 0x56 and 0x5B at a fixed place and heading, returning 1 in 0x53 and 0x5B while event flag 0x3E or ... |
-| `Thanatos_BurstIntoRoom` | Action 9, step 1: comes into room 0x53 or 0x5B. From frame 26 of the motion it sets the room's event flag (0x3E or 0x6C) and shakes the camera; after the ... |
+| `Thanatos_BurstIntoRoom` | Action 9, step 1: comes into room 0x53 or 91 |
 | `turn_yaw_quarter_in_frame_window` | Between frames 240 and 770 of the motion D_0070950A[0], turns it a quarter turn and clears the turn of bone 1 |
 | `forward_actor_6f18a0_one` | Online, tells the others about this frame's event (unkC36) |
 | `Thanatos_WaitIfNotRoomOwner` | When another player's console runs this enemy, makes it wait (action 5) for a random time and returns 1; else returns 0 |
@@ -155,12 +155,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Thanatos_TurnAndWaitStep` | Action 1, step 1: turns round with motion 7, then waits for a target (action 5) |
-| `func_006C0840` | Starts action 7 (sub-step 0xFF) at the place and heading it has saved (0xD14, 0xD4C) |
+| `func_006C0840` | Starts action 7 (piece 0xFF) at the place and heading it has saved (0xD14, 0xD4C) |
 | `Thanatos_IsRouteSetToSavedPlace` | Whether its route point (goalPos) is the place saved at 0xD14 |
 | `Thanatos_IsRouteSetToDoor` | Whether its route point (goalPos) is where to stand for the door it is heading for (0xABC) |
 | `Thanatos_Wait` | Action 5, waiting: goes for a target as soon as it has one, else runs the function of its current step |
 | `Thanatos_RunTargetAction` | Action 7: runs the function of its current step, or picks another action when it has no target |
-| `Thanatos_JumpInRoomStep` | A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 units a frame, 24 or 20 up, slowed by 4 or 3 a frame) ... |
+| `Thanatos_JumpInRoomStep` | A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 game units a frame, 24 or 20 up, slowed by 4 or 3 a ... |
 | `Thanatos_FindPlayerBehind` | Which of the four players it would notice within 500 behind it (turned half round for the test), or -1 |
 | `test_actor_6f18a0_cached_target_range` | When the saved action is 1, 5 or 6, works out the way and the turn to the saved place, and whether it is more than 200 away |
 

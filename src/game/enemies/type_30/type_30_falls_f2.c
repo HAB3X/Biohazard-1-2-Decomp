@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > type 30 > type_30_falls_f2.c */
 /* Enemy type 30, File 2: two of its dying steps. File 1 has the same code in type_30_held_motions_f1.c.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -17,6 +20,7 @@ void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
    3). Nothing can hit it, and partners ignore it.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -41,6 +45,7 @@ void Enemy30_FallWithEffectsStep(Thing *t) {
    (step 7).
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -11,7 +11,7 @@
 #endif
 
 /* Movement. */
-void Dog_MoveStep3(Thing *t);
+void Dog_ReactToTargetStep(Thing *t);
 void Dog_MoveStep6(Thing *t);
 void Dog_GlideToSentPose(Thing *t);
 
@@ -30,12 +30,12 @@ void Dog_RunDownAction(Thing *t);
 void Dog_RunHiddenAction(Thing *t);
 
 /* Movement. */
-void Dog_MoveStep0(Thing *t);
-void Dog_MoveStep1(Thing *t);
+void Dog_IdleStep(Thing *t);
+void Dog_RoamStep(Thing *t);
 void Dog_MoveStep2(Thing *t);
 void Dog_ChaseStep(Thing *t);
 void Dog_RushTargetStep(Thing *t);
-void Dog_MoveStep7(Thing *t);
+void Dog_ApproachTargetStep(Thing *t);
 void Dog_MoveStep8(Thing *t);
 void Dog_CircleTargetStep(Thing *t);
 void Dog_WatchTargetStep(Thing *t);

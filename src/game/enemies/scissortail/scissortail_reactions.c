@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_reactions.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -43,7 +49,9 @@ void Scissortail_StartIdle(DrawObjFull *o);
 
 /* Plays motion 3 plus its last action byte until its wait ends or the target is more than a quarter turn off its
    heading, then picks a new response to the target.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_WaitFacingTarget(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -84,7 +92,12 @@ void Scissortail_WaitFacingTarget(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_32_f2.c. */
 /* Plays motion 0x20 to its end, then recovers by the health left.
-   File 1 only. */
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in player_32_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RecoilThenRecover(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -101,7 +114,12 @@ void Scissortail_RecoilThenRecover(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* Plays motion 0x21 to its end, then starts action 4, step 0.
-   File 1 only. */
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in player_36_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RecoilThenFall(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -118,7 +136,9 @@ void Scissortail_RecoilThenFall(DrawObjFull *o) {
 
 /* Plays motion 8 for three seconds with full health restored, then picks the next action by whether a target is
    near.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_WakeUp(DrawObjFull *o) {
     BaseView *v = (BaseView *)o;
 
@@ -150,7 +170,9 @@ void Scissortail_WakeUp(DrawObjFull *o) {
 
 /* After a reaction: a dead actor starts action 4, step 2, one in step 1 goes back to action 1, step 0, any other may
    flinch.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_ChooseAfterReaction(DrawObjFull *o) {
     if (o->hp <= 0) {
         Scissortail_SetAction(o, 4, 2);

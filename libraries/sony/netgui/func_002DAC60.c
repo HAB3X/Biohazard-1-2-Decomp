@@ -5,33 +5,36 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/types_5.h"
+#include "sdk/libnetcnfif.h"
 
-/* Old-style, returning int: the original's code treats bzero's result as an int (as an implicit declaration would),
-   though bzero itself returns nothing. Declared void, -1 and 0xFF swap registers (16 words differ). */
+/* match: declared old-style, returning int: the original code treats bzero's result as an int (as an undeclared
+   function would be), though bzero itself returns nothing. Declared void, the compiler orders the -1 and 0xFF
+   stores differently. In plain words: this odd declaration is what makes the copy come out the same as the game's. */
 int bzero();
 
-/* Fills a connection-settings record with its defaults: every text empty and every choice set to "not chosen". The
-   settings screens start a new connection from this. In: `o`, the record.
+/* Fills a connection-settings record with its defaults: every text empty and every choice "not chosen". The settings
+   screens start a new connection from this. In: `o`, the record (include/sdk/libnetcnfif.h's NetcnfData).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-void sceNetcnfifDataInit(s8 *o) {
-    /* Clear the whole record, then set the seven numbered choices to -1 and the one-byte switches to 0xFF, apart from
-       two that start at 0 and 4. */
-    bzero(o, 0x1340);
-    *(s32 *)(o + 0x1300) = -1;
-    *(s32 *)(o + 0x1304) = -1;
-    *(s32 *)(o + 0x1308) = -1;
-    *(s32 *)(o + 0x130C) = -1;
-    *(s32 *)(o + 0x1310) = -1;
-    *(s32 *)(o + 0x1314) = -1;
-    *(s32 *)(o + 0x1318) = -1;
-    *(u8 *)(o + 0x1320) = 0xFF;
-    *(u8 *)(o + 0x1321) = 0xFF;
-    *(u8 *)(o + 0x1322) = 0xFF;
-    *(u8 *)(o + 0x1323) = 0;
-    *(u8 *)(o + 0x1324) = 4;
-    *(u8 *)(o + 0x1325) = 0xFF;
-    *(u8 *)(o + 0x1326) = 0xFF;
-    *(u8 *)(o + 0x1327) = 0xFF;
-    *(u8 *)(o + 0x1328) = 0xFF;
+void sceNetcnfifDataInit(NetcnfData *o) {
+    /* Clear the whole record (0x1340 = 4,928 bytes): every text empty. */
+    bzero(o, sizeof(NetcnfData));
+    /* The seven numbered choices: -1, "not chosen". */
+    o->ifcType = -1;
+    o->mtu = -1;
+    o->ifcIdleTimeout = -1;
+    o->devType = -1;
+    o->phyConfig = -1;
+    o->dialingType = -1;
+    o->devIdleTimeout = -1;
+    /* The one-byte switches: 0xFF, "not chosen", apart from fAuth (0) and auth (4). */
+    o->dhcp = 0xFF;
+    o->dns1Nego = 0xFF;
+    o->dns2Nego = 0xFF;
+    o->fAuth = 0;
+    o->auth = 4;
+    o->pppoe = 0xFF;
+    o->prcNego = 0xFF;
+    o->accNego = 0xFF;
+    o->accmNego = 0xFF;
 }

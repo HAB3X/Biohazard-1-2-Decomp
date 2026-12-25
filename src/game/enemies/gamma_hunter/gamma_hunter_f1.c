@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > gamma hunter > gamma_hunter_f1.c */
-/* Gamma hunter (type 23). */
+/* Gamma hunter (type 23).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -16,7 +22,9 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 /* Action 1, step 2: turns on the spot to one side, with the motion for that side and way of moving, until its wait ends
    (then it idles) or it finds a target.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GammaHunter_TurnInPlaceStep(Thing *t) {
     s16 left;
 

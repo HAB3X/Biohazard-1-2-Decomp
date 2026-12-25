@@ -18,12 +18,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_Navigate` | The page's pad, stick and keys, each frame |
-| `historyForward` | Opens the next page of the history, or shows this one again when there is none |
-| `Browser_GoBack` | Goes back in the history: shows the page again when there is nowhere to go, else opens the page before |
-| `Page_ReloadOrShow` | Asks for the page again when the browser may reload it and no style wait is running; with nothing to ask for, shows the page as it is |
-| `Page_ScrollInput` | Scrolls a page that has the right scroll bar (PAGE_STYLE_VSCROLL): by 20 when the pointer, moved by the left stick or by the directions and arrow keys, is at ... |
-| `Page_DragScroll` | Drags a scroll bar's thumb with the pointer while confirm is held |
+| `Page_Navigate` | Moves the pointer or the focus on a lobby web page |
+| `historyForward` | Opens the next page in the history (after the player went back), or shows this page again when there is none |
+| `Browser_GoBack` | Goes back in the history: opens the page before, or shows this page again when there is nowhere to go |
+| `Page_ReloadOrShow` | Asks the server for the page again, when the page may be reloaded and no style wait is running; with nothing to ask for, shows the page as it is |
+| `Page_ScrollInput` | Scrolls a lobby web page that has the right scroll bar (PAGE_STYLE_VSCROLL) |
+| `Page_DragScroll` | Drags a scroll bar's thumb (the bar's movable block) with the pointer while confirm is held |
 
 ### [choosing_an_item.c](choosing_an_item.c)
 
@@ -87,12 +87,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `reset_pointer_and_dialog` | Puts the pointer at (150, 100), with no drag and no dialog |
-| `Page_PointerScroll` | A click of the pointer on the page's scroll bars (no drop-down list open): an arrow scrolls by 20 and is drawn pressed, the track before or after the thumb ... |
-| `Page_Clamp` | Keeps the scroll position within the page (the view is PAGE_VIEW_W by PAGE_VIEW_H) and the pointer within the screen's margins |
-| `ScrollXY` | Scrolls the page by (dx, dy), closing an open drop-down list |
-| `move_page_by_pad` | A move by the pad (BMOVE_\*): scrolls the page by (dx, dy), or the open drop-down list by dy lines |
-| `Page_Click` | A click of the pointer on the page, below the scroll bars: picks from an open drop-down list, or acts on the object under the pointer (a text box opens the ... |
-| `Form_Reset` | A form's reset button: finds the form the button belongs to and empties every text and password box of it |
+| `reset_pointer_and_dialog` | Puts the pointer at (150, 100) with no drag and no dialog open |
+| `Page_PointerScroll` | A click (confirm) of the pointer on the page's scroll bars, when no drop-down list is open |
+| `Page_Clamp` | Keeps the view inside the page (it cannot scroll past the top, the bottom or the sides) and the pointer inside the screen's margins (x to 630, y to 438) |
+| `ScrollXY` | Scrolls the page by (dx, dy) pixels and closes any open drop-down list |
+| `move_page_by_pad` | A move by the scroll bars' arrows (BMOVE_\*): scrolls the page by (dx, dy) pixels, or an open drop-down list by dy lines |
+| `Page_Click` | A click (confirm or Enter) of the pointer on the page itself, below the scroll bars |
+| `Form_Reset` | A form's reset button: finds the form the button belongs to (the last form start before it) and empties every text and password box of that form |
 
 Made by `tools/signs.py`.

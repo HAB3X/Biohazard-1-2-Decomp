@@ -2835,23 +2835,23 @@ D_005FE168 = 0x005FE168;
 // src: PES6
 D_005FE5F0 = 0x005FE5F0;
 // src: SYPHON
-D_006B8640 = 0x006B8640;
+netcnfif_card_service_stack = 0x006B8640;
 // src: SYPHON
-D_006B9640 = 0x006B9640;
+netcnfif_card_link = 0x006B9640;
 // src: SYPHON
-D_006B9660 = 0x006B9660;
+netcnfif_card_socket = 0x006B9660;
 // src: SYPHON
-D_006B9680 = 0x006B9680;
+netcnfif_card_buffer = 0x006B9680;
 // src: PES6
 D_006B9780 = 0x006B9780;
 // src: PES6
 D_006BA840 = 0x006BA840;
 // src: SYPHON
-D_006BB844 = 0x006BB844;
+gcallback_open = 0x006BB844;
 // src: SYPHON
-D_006BB848 = 0x006BB848;
+gcallback_read = 0x006BB848;
 // src: SYPHON
-D_006BB84C = 0x006BB84C;
+gcallback_close = 0x006BB84C;
 // src: MH1-SYM 0x00262070
 dakuten_ck_ten = 0x00555750; // type:func
 // src: MH1-SYM 0x00262080

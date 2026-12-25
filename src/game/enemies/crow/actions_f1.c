@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > crow > actions_f1.c */
-/* Perching, landing, recoil, and delayed release actions for the File 1 crow (type 5). */
+/* Perching, landing, recoil, and delayed release actions for the File 1 crow (type 5).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "crow.h"
 #include "crow_actions.h"
@@ -8,6 +14,7 @@
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: testing the event flag
    through an inline helper keeps the word load and bit mask in the original order. File 1 only.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
@@ -15,7 +22,8 @@ static inline u32 CrowFlagBit(u32 word, u32 mask) {
 }
 
 /* Applies incoming hit damage, spawns feathers, and routes the crow to hurt, knockdown, or death.
-   File 1 only. */
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: BEHAVIOUR (damage intake and reaction routing)
 s32 Crow_TakeHit(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
@@ -87,7 +95,9 @@ s32 Crow_TakeHit(Thing *t) {
 
 /* Latches onto a player in motionKind 0xB0 near bone 0x15, pecks up to three cycles with feather effects (motions 14
    and 9), releases with grabAnswer 0x63 in motion 15, and flies back to action 1, step 8.
-   File 1 only. */
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_PeckGrabbedPlayer(Thing *t) {
     Thing *target = t->target;
     f32 bonePos[4];
@@ -165,7 +175,9 @@ typedef struct {
 /* Step 7 of the hurt action: plays motion 0x13, and from its frame 16 falls (speed 8 down, gravity kMinusOnePointEight)
    to the floor straight below, or 2000 below its ground when nothing is there (timer1 says which). It lands with
    motions 0x14 and 0x17 and goes to action 4.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Crow_DropToFloorAfterHit(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
     CrowDropView *dv = (CrowDropView *)t;

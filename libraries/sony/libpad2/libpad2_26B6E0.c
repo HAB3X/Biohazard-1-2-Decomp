@@ -8,7 +8,8 @@
 #include "sdk/libpad2_port.h"
 
 
-/* Picks one button's value out of the data scePad2Read returned.
+/* Picks one button's value out of the data scePad2Read returned. A "bit" is one on/off switch in the data; a "byte" is
+   eight of them, a number from 0 to 255.
    In: `dev`, the connection; `data`, the data; `idx`, which button. Out: for a plain button 1 when pressed and 0 when
    not; for a pressure-sensitive button or a stick its value from 0 to 255; -1 when the controller has no such button.
    Games: Both games.

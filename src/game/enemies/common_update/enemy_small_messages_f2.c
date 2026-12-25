@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > common update > enemy_small_messages_f2.c */
 /* File 2's small online messages about an enemy: its health (8), its x position (20), its action and timers (55) and
-   its set's timer (73). */
+   its set's timer (73).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -27,20 +30,29 @@ extern u8 D_0071A008[];
 ActorF2 *Enemy_FindActiveOfSet(EnemySet *set);   /* the set's actor, if it is in the room */
 
 /* Message 8, write: puts the enemy's health in the message; the set keeps it too.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteHealthMsg8(ActorF2 *a, EnemySet *set) {
     set->hp = a->hp;
     D_0071A004[0] = a->hp;
 }
 
 /* Message 20, write: puts the enemy's x position in the message.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WritePlaceXMsg20(ActorF2 *a) {
     D_0071A004[0] = a->pos[0];
 }
 
 /* Message 55, write: puts the enemy's action numbers, two timers and target in the message; the set keeps its health.
-   File 2 only. */
+   Runs online on the machine that runs the enemy, when it changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WriteActionTimersMsg55(ActorF2 *a, EnemySet *set) {
     u16 i;
 
@@ -53,8 +65,12 @@ void Enemy_WriteActionTimersMsg55(ActorF2 *a, EnemySet *set) {
     D_0071A008[0] = a->targetIndex;
 }
 
-/* Message 55, apply: gives a set's enemy the action numbers, timers and target of the message. Returns it or NULL.
-   File 2 only. */
+/* Message 55, apply: gives a set's enemy the action numbers, timers and target of the message. Answers the enemy, or
+   NULL.
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 ActorF2 *Enemy_ApplyActionTimersMsg55(EnemySet *set, ActionMsg *msg) {
     ActorF2 *a = Enemy_FindActiveOfSet(set);
     u16 i;
@@ -72,7 +88,10 @@ ActorF2 *Enemy_ApplyActionTimersMsg55(EnemySet *set, ActionMsg *msg) {
 }
 
 /* Message 73, apply: sets the timer of the set to the value of the message.
-   File 2 only. */
+   Runs online when the message arrives; the enemy on your screen changes to match.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_ApplySetTimerMsg73(EnemySet *set, u8 *msg) {
     gEnemySetTimer[set->index] = *msg;
     return 0;

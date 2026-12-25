@@ -39,7 +39,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_WriteMessage` | Writes the message of a kind (0x00 to 0x59) about an enemy into the outgoing message, after its kind, length and set, and keeps in the enemy's set what the ... |
+| `Enemy_WriteMessage` | Writes message kind (0x00 to 0x59) about enemy o into the outgoing message, after its kind, length and set number, and keeps in the enemy's set what the ... |
 
 ### [enemy_messages.c](enemy_messages.c)
 

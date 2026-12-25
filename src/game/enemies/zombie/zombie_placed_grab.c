@@ -1,7 +1,13 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_placed_grab.c */
 /* Zombie (type 1), both games: the grab of a zombie that is placed beside its target (action 2, step 8:
    Zombie_PlacedGrabHold, Zombie_HoldAtPlace), the hop to its enemy set's place before an attack
-   (Zombie_HopToSetPlaceLoop) and the chase straight at its target (Zombie_ChaseDirectLoop). */
+   (Zombie_HopToSetPlaceLoop) and the chase straight at its target (Zombie_ChaseDirectLoop).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -31,6 +37,7 @@ void Zombie_SetWait();
 void Enemy_SetEventCode(Thing *t, s32 a);
 
 /* Returns bit n of a flag array.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline u32 FlagTest(u32 *flags, s32 n) {
@@ -43,8 +50,9 @@ void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Enemy_SaveOldActionAndEnd(Thing *t);
 s32 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 
-/* Action 1, step 0x13, sub-step 1: steps its motion and turns toward its target; picks what to do next when it
+/* Action 1, step 19, piece 1: steps its motion and turns toward its target; picks what to do next when it
    faces the target close by or has lost its target.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_ChaseDirectLoop(Thing *t) {
@@ -76,8 +84,9 @@ void Zombie_ChaseDirectLoop(Thing *t) {
     }
 }
 
-/* Action 2, step 7, sub-step 1: moves along its offset while its motion plays and, at frame 18, starts the next
+/* Action 2, step 7, piece 1: moves along its offset while its motion plays and, at frame 18, starts the next
    motion at its saved place.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_HopToSetPlaceLoop(Thing *t) {
@@ -102,6 +111,7 @@ void Zombie_HopToSetPlaceLoop(Thing *t) {
 
 /* Action 2, step 8: keeps the zombie at a fixed offset, turned to its heading, from its enemy set's place while its
    entry motion plays, then starts its next motion.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_PlacedGrabHold(Thing *t) {
@@ -127,6 +137,7 @@ void Zombie_PlacedGrabHold(Thing *t) {
 
 /* The zombie stays at its enemy set's place plus a fixed offset until its target has answered, then tells it it is
    done.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_HoldAtPlace(Thing *t) {
@@ -168,6 +179,7 @@ void Zombie_HoldAtPlace(Thing *t) {
 
 /* Plays a motion picked at random until its enemy set may start, waits the set's seconds, then picks what to do
    next.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_IdleUntilSetReleased(Thing *t) {
@@ -202,7 +214,8 @@ void Zombie_IdleUntilSetReleased(Thing *t) {
     }
 }
 
-/* Sets the zombie's speed sideways, 40 units, turned by the direction it faces.
+/* Sets the zombie's speed sideways, 40 game units, turned by the direction it faces.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_SetSideSpeedFromFacing(Thing *t) {
@@ -213,7 +226,8 @@ void Zombie_SetSideSpeedFromFacing(Thing *t) {
 }
 
 /* Turns the zombie to the facing of its door and, when it is there, puts it on the door's spot and goes on to the
-   next sub-step.
+   next piece.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_TurnToDoorFacing(Thing *t) {
@@ -225,8 +239,9 @@ void Zombie_TurnToDoorFacing(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* Picks the next action for kind 6 zombies: it saves its action and goes to action 1, step 0x18 or action 2, step
+/* Picks the next action for kind 6 zombies: it saves its action and goes to action 1, step 24 or action 2, step
    7, by its event flag.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_ChooseActionKind6(Thing *t) {

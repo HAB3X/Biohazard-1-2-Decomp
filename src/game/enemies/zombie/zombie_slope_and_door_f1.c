@@ -1,7 +1,13 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_slope_and_door_f1.c */
 /* Zombie (type 1), File 1 only: the loops that go to a destination on a slope (Zombie_GoSlopePlusLoop,
    Zombie_GoSlopeMinusLoop), the start of going around an obstacle, the lying down action (Zombie_LieDowned) and the
-   starts of coming in by a door. */
+   starts of coming in by a door.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -89,7 +95,8 @@ void Zone_Trigger(f32 r, f32 *pos, Thing *t, s32 kind);
 s32 read_zone_link_endpoint(u8 id, u8 *kind, u8 *room, u8 *bit);
 s32 Char_FindPosePlace(s32 id, Thing *t, Vec3 *pos, s32 *yaw, s32 z);
 
-/* Action 1, step 0xF: steps its motion and turns toward its destination until it faces it.
+/* Action 1, step 15: steps its motion and turns toward its destination until it faces it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GoSlopePlusLoop(Thing *t) {
@@ -108,7 +115,8 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 0x10: steps its motion and turns toward its destination the other way until it faces it.
+/* Action 1, step 16: steps its motion and turns toward its destination the other way until it faces it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GoSlopeMinusLoop(Thing *t) {
@@ -127,8 +135,9 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it
+/* Action 1, step 17, piece 0: checks whether the straight way to its destination is blocked; if it is, it
    picks the next point on the way round, then starts walking.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GoAroundObstacleStart(Thing *t) {
@@ -168,6 +177,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
 
 /* Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner
    allows it) and, at step 3, refills its health and goes back to its saved state.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_LieDowned(Thing *t) {
@@ -255,6 +265,7 @@ void Zombie_LieDowned(Thing *t) {
 
 /* Action 7: places the zombie at its saved place (plus a random sideways offset), then picks its step from the door
    request waiting for it.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ComeInDoorStart(Thing *t) {
@@ -343,7 +354,8 @@ void Zombie_ComeInDoorStart(Thing *t) {
 }
 
 /* Action 7: like Zombie_ComeInDoorStart for a linked door: first resolves where the door leads and, for the first
-   kind of link, tests a zone 60 units ahead of the door pose.
+   kind of link, tests a zone 60 game units ahead of the door pose.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ComeInLinkedDoorStart(Thing *t) {

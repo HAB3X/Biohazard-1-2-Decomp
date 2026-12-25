@@ -1,11 +1,19 @@
 /* FILE 1 ONLY | game > enemies > thanatos > door_f1.c */
-/* Action 9, step 0 room-entry door breakthrough and spawn placement for the File 1 Thanatos Tyrant (type 43). */
+/* Action 9, step 0 room-entry door breakthrough and spawn placement for the File 1 Thanatos Tyrant (type 43).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "thanatos_door.h"
 
 /* Places Thanatos at its room-entry door or spawn spot, waits out the door interaction timer, plays breakthrough motion
    0x12, and resets its room entry state once the animation completes.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_StepDoorBreakthrough(Thing *t) {
     s32 door;
 

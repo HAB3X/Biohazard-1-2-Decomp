@@ -10,6 +10,9 @@
      action 4  dying      step 3 fades it out
      action 5  hidden, or coming back: step 4 waits for an item, 6 waits for a target, 8 brings it back
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -36,6 +39,7 @@ void TentacleTip_PickStepVariant(Thing *t);
 /* Action 1, moving: what the tentacle tip does each frame while it crawls about.
 
    When the game runs it: once a frame while act[0] is 1. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -69,6 +73,10 @@ void TentacleTip_RunMoveAction(Thing *t) {
 /* Action 1, step 3: the tentacle tip stays still (animation 0) until its wait runs out, then chooses what to do about
    its target.
 
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in tentacle_tip_wait_step_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 void TentacleTip_WaitStep(Thing *t) {
@@ -92,6 +100,7 @@ void TentacleTip_WaitStep(Thing *t) {
 /* Action 2, attacking: show the tentacle tip at full size when a step starts, then run the current attack step.
 
    When the game runs it: once a frame while act[0] is 2. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -115,6 +124,7 @@ void TentacleTip_RunAttackAction(Thing *t) {
 /* Action 4, dying: as action 2, but nothing can hit it any more. Runs the current dying step.
 
    When the game runs it: once a frame while act[0] is 4. In: t, the tentacle tip. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -139,6 +149,7 @@ void TentacleTip_RunDyingAction(Thing *t) {
 /* Action 5, hidden or coming back: as action 4, but it does not make itself visible (the step decides that).
 
    When the game runs it: once a frame while act[0] is 5. In: t, the tentacle tip. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -160,10 +171,12 @@ void TentacleTip_RunHiddenAction(Thing *t) {
     D_006D8150[t->act[1]](t); /* run the current hidden step (step_tables files) */
 }
 
-/* Action 5, step 6: the tentacle tip stays hidden until its target comes within 200 units, then comes out (step 7) and
+/* Action 5, step 6: the tentacle tip stays hidden until its target comes within 200 game units, then comes out (step 7)
+   and
    tells the other players' machines.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -193,6 +206,7 @@ void TentacleTip_WaitHiddenForTarget(Thing *t) {
 /* Action 5, last step: the tentacle tip is out of play. It is not drawn and nothing touches it.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -213,6 +227,7 @@ void TentacleTip_Hide(Thing *t) {
    player's body (attachNode) into one number, four bits each.
 
    When the game runs it: as each step starts, from TentacleTip_SetStepTimers. In: t, the tentacle tip. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */
@@ -233,6 +248,10 @@ void TentacleTip_PickStepVariant(Thing *t) {
    takes) so they last as long whatever the frame rate.
 
    When the game runs it: as each step starts. In: t, the tentacle tip. Out: nothing.
+
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in motion_set9_and_room_records_f2.c.
 
    Games: File 1 only.
    Versions: Japanese. */

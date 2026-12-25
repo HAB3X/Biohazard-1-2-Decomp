@@ -10,7 +10,7 @@ typedef struct { int a; int op; int x8; volatile int xC; volatile int x10; int x
 extern int D_00211F90;
 extern RQ D_0025BA00;
 extern int test_libmc2_handle_has_device_record(void);
-extern void signal_shared_libmc2_work_dispatch_semaphore_candidate(void);
+extern void mc2_WakeWorker(void);
 extern unsigned int strlen(const char *);
 extern void Libc_Strcpy__as_strcpy(char *, char *);
 
@@ -36,6 +36,6 @@ int sceMc2GetDirAsync(int a, char *name, int c, int d, int e, int f) {
     D_0025BA00.x18 = f;
     D_0025BA00.x14 = e;
     D_0025BA00.x10 = d;
-    signal_shared_libmc2_work_dispatch_semaphore_candidate();
+    mc2_WakeWorker();
     return 0;
 }

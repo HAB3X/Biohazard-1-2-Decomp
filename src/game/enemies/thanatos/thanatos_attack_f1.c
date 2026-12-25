@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > thanatos > thanatos_attack_f1.c */
-/* Thanatos Tyrant (type 43). */
+/* Thanatos Tyrant (type 43).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -27,7 +33,9 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
 
 /* Plays the actor's current motion, waits out its timer and the end of the animation, then branches on the result of
    Thanatos_CompareFloorWithDoor: starts the follow-up action 8, arms the 0xD50 timer, or hands over.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_WaitStep(Thing *t) {
     V6C0A30 *v = (V6C0A30 *)t;
 
@@ -80,7 +88,9 @@ void Thanatos_WaitStep(Thing *t) {
 }
 
 /* Runs the handler for the actor's sub-action and sets player flag 0x50.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_Attack(Thing *t) {
     D_00707B10[t->act[1]](t);
     PlayerFlag_Put(0x50, 1, 0);
@@ -90,8 +100,10 @@ void Thanatos_Attack(Thing *t) {
    it is out of view, setting its two strike sizes (0xC78, 0xC68) from D_0023B2C8. It stops (Thanatos_ChooseNext) on the
    motion's event bit 0x40. Past the step's frame (D_0023B2A8) it turns after a target that has left its view, as
    Thanatos_TurnAndWatchTarget does.
-   File 2 clears its motion tracks from step 0xFF too, and in step 1 waits until the target is out of view.
-   File 1 only. */
+   File 2 clears its motion tracks from step 255 too, and in step 1 waits until the target is out of view.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Thanatos_StrikeStep(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -154,7 +166,9 @@ void Thanatos_StrikeStep(Thing *t) {
 }
 
 /* Tells whether something blocks the line from the actor to its current target (gThanatosTarget).
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Thanatos_IsPathToTargetBlocked(u8 *o) {
     s32 hit;
 

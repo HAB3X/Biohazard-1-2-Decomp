@@ -1,11 +1,19 @@
 /* BOTH GAMES | game > enemies > gamma hunter > route_walk.c */
-/* Gamma hunter (type 23): walking or swimming along its route. */
+/* Gamma hunter (type 23): walking or swimming along its route.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "gamma_hunter_actions.h"
 
 /* Walks or swims along the gamma hunter's route in motion 4 or 5 until its timer expires, a target comes in range, its
    water flag changes, or it touches a wall when the room has no routes.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_WalkRoute(Thing *t) {
     switch (t->act[2]) {
     case 0:

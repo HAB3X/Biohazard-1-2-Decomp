@@ -10,12 +10,13 @@
 extern s32 sceNetcnfifInit(void);
 extern void sce_delete_callback_thread(s32);
 extern int sceSifCallRpc(void *, int, unsigned int, void *, int, void *, int, void *, void *);
-extern char D_006B9780[];
-extern char buf[];
+#include "sdk/libnetcnfif.h"
+extern char D_006B9780[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
-/* Undoes func_002D9D68: removes the helper job and tells the driver to let go of the work memory. In: `arg0`, the
-   job's number. Out: 0, or the driver's error.
+/* Stops the card service that sceNetcnfifCreateCallbackThread started: removes the job that read memory cards for
+   the driver, then tells the driver the service is gone. In: `arg0`, the job's number. Out: 0, or the driver's error.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifDeleteCallbackThread.c sceNetcnfifDeleteCallbackThread
@@ -24,7 +25,8 @@ s32 sceNetcnfifDeleteCallbackThread(s32 arg0) {
 
     sce_delete_callback_thread(arg0);
     sceNetcnfifInit();
-    temp_v0 = sceSifCallRpc(((void *)D_006B9780), 0xF, 0U, ((void *)buf), 0x1000, ((void *)buf), 0x1000, NULL, NULL);
+    /* Send the request and wait for it (mode 0); 0x1000 (4,096) bytes go each way, from and into the request area. */
+    temp_v0 = sceSifCallRpc(((void *)D_006B9780), NETCNFIF_REQ_STOP_CARD_SERVICE, 0U, ((void *)buf), 0x1000, ((void *)buf), 0x1000, NULL, NULL);
     if (temp_v0 < 0)
         return temp_v0;
     return 0;

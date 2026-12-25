@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > zombie > chase_and_grab_data.c */
-/* Chase motion numbers. Each row has eight choices, with the numbers changing between games. */
+/* Chase motion numbers. Each row has eight choices, with the numbers changing between games.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "zombie_home.h"
 
 s8 gZombieChaseMotions[8 * 8] = {

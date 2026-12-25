@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > gamma hunter > shared_actions.c */
-/* Shared idle, target chase, and knockdown recovery actions for the gamma hunter (type 23). */
+/* Shared idle, target chase, and knockdown recovery actions for the gamma hunter (type 23).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "gamma_hunter.h"
 #include "gamma_hunter_actions.h"
@@ -7,7 +13,9 @@
 
 /* Cycles between the gamma hunter's base idle motion and the alternate motion pair in D_006D62F0 until its loop count
    runs out or it picks a target.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_IdleCycle(Thing *t) {
     GammaMotionPair pair;
 
@@ -48,8 +56,10 @@ void GammaHunter_IdleCycle(Thing *t) {
 }
 
 /* Pursues the gamma hunter's target along route nodes in motion 6 (or 5 in water) until its timer expires, it closes
-   within 120 units, or its water flag changes.
-   Both games. */
+   within 120 game units, or its water flag changes.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_ChaseTarget(Thing *t) {
     if (t->timer2 < 0x7FFF) {
         t->timer2++;
@@ -93,7 +103,9 @@ void GammaHunter_ChaseTarget(Thing *t) {
 
 /* Chooses the knockdown motion by hit side and whether the hunter is in water. Past frame 30 it aligns
    the hunter to the floor. When the motion ends, it enters the down or dead step of action 4.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_FinishFall(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -139,7 +151,8 @@ void GammaHunter_FinishFall(Thing *t) {
 }
 
 /* Glides the gamma hunter over 20 frames to slideEnd/slideHeading while matching land or water motion.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (action 0, network glide)
 void GammaHunter_GlideToSavedSpot(Thing *t) {
     t->moveFlags = 5;
@@ -195,6 +208,7 @@ void GammaHunter_GlideToSavedSpot(Thing *t) {
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: inline return keeps py/pz
    temporaries ordered identically to the retail register allocation. Both games.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline f32 Gamma_F32Val(f32 v) {
@@ -202,7 +216,8 @@ static inline f32 Gamma_F32Val(f32 v) {
 }
 
 /* Scales and rotates rootMove into vel for the active action/step and advances pos.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (root-motion step)
 void GammaHunter_ApplyRootMotion(Thing *t) {
     f32 py;

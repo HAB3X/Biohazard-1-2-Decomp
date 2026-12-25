@@ -7,28 +7,29 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-typedef struct { int x0; int x4; int x8; int xC; char name[0x100]; char name2[0x100]; char name3[0x100]; } McArg;
-extern RpcCd D_006B9780;
-extern McArg buf;
+extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf;
 extern int _f_no_decode;
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, McArg *, int);
+extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
 extern char *Libc_Strcpy__as_strcpy(char *, const char *);
 
 /* Asks the network settings driver to load one saved connection setting. The settings screens call it when the player
-   picks a connection. In: `name`, the settings file; `a1`, the kind; `name2`, the entry's name; `a3`, where the loaded
-   setting goes. Out: the request's result.
+   picks a connection. In: `fname`, the settings file; `type`, the kind; `entry`, the setting's name; `dest`, where
+   the loaded setting goes. Out: the request's result.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C720.c sceNetcnfifLoadEntry
-int sceNetcnfifLoadEntry(const char *name, int a1, const char *name2, int a3) {
-    McArg *p;
+int sceNetcnfifLoadEntry(const char *fname, int type, const char *entry, int dest) {
+    NetcnfifRequest *p;
+    /* Wipe the request area and fill it in. The no-unscramble switch (sceNetcnfifSetFNoDecode) goes with it. */
     sceNetcnfifInit();
     p = &buf;
-    Libc_Strcpy__as_strcpy(p->name, name);
-    p->x8 = a1;
-    Libc_Strcpy__as_strcpy(p->name2, name2);
-    p->xC = a3;
-    p->x4 = _f_no_decode;
-    return sce_call_rpc(&D_006B9780, p, 2);
+    Libc_Strcpy__as_strcpy(p->fname, fname);
+    p->type = type;
+    Libc_Strcpy__as_strcpy(p->name, entry);
+    p->addr = dest;
+    p->noDecode = _f_no_decode;
+    return sce_call_rpc(&D_006B9780, p, NETCNFIF_REQ_LOAD_ENTRY);
 }

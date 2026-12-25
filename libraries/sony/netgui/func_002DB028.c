@@ -11,12 +11,13 @@
 extern int sceSifCallRpc(void *, int, unsigned int, void *, int, void *, int, void *, void *);
 M2C_UNK printf(M2C_UNK *, s32);
 s32 sce_create_sema();
-extern char D_005FE5F0[];
+extern char D_005FE5F0[]; /* "[fatal error] c_sema in netcnfif(type=%d)\n": the lock could not be made */
 extern char sce_cbfunc[];
 
 
-/* Sends one request to the network settings driver without waiting for the answer. In: `arg0`, the connection; `arg1`,
-   the request area; `arg2`, the request's number. Out: 0 when sent, a negative number on failure.
+/* Sends one request to the network settings driver without waiting for the answer; every sceNetcnfif request goes
+   through it. In: `arg0`, the connection (D_006B9780); `arg1`, the request area; `arg2`, the request's number
+   (include/sdk/libnetcnfif.h). Out: 0 when sent, a negative number on failure.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sce_call_rpc.c sce_call_rpc
@@ -29,6 +30,7 @@ s32 sce_call_rpc(void *arg0, void *arg1, s32 arg2) {
         printf(((void *)D_005FE5F0), arg2);
         return temp_v0;
     }
-    /* Step 2. Send the request. */
+    /* Step 2. Send the request without waiting (mode 1): 0x1000 (4,096) bytes go each way, from and into the request
+       area. When the answer is in, sce_cbfunc runs and opens the lock. */
     return sceSifCallRpc(arg0, arg2, 1U, arg1, 0x1000, arg1, 0x1000, sce_cbfunc, (void *) temp_v0);
 }

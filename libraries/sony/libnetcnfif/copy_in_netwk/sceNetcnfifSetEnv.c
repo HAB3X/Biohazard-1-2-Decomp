@@ -6,21 +6,22 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-typedef struct { int x0; int x4; int x8; int xC; char name[0x100]; char name2[0x100]; char name3[0x100]; } McArg;
-extern RpcCd D_006B9780;
-extern McArg buf;
+extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf;
 extern int _f_no_decode;
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, McArg *, int);
+extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver to make the loaded settings the ones the network uses, so the console can go online
-   with them. Out: the request's result.
+   with them. In: `type`, the kind of setting. Out: the request's result.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027CFE8.c sceNetcnfifSetEnv
-int sceNetcnfifSetEnv(int x) {
+int sceNetcnfifSetEnv(int type) {
+    /* Wipe the request area; send the kind and the no-unscramble switch (sceNetcnfifSetFNoDecode). */
     sceNetcnfifInit();
-    buf.x8 = x;
-    buf.x4 = _f_no_decode;
-    return sce_call_rpc(&D_006B9780, &buf, 0x67);
+    buf.type = type;
+    buf.noDecode = _f_no_decode;
+    return sce_call_rpc(&D_006B9780, &buf, NETCNFIF_REQ_SET_ENV);
 }

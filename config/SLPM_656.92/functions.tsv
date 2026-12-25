@@ -1688,7 +1688,7 @@ game	005DAD30	148	func_005DAD30	left	5DF230 5DE700 5DEDF0
 game	005DAF80	48	Dog_RunMoveActionF2	C	6129C0 612150 5B0370
 game	005DB040	74	Dog_SearchIdleStepF2	C	5DECC0 55EFB0 55EB00 5DDF60 612150 5DE040 5DF250
 game	005DB170	110	func_005DB170	left	5DECC0 55EFB0 615370 55EB00 5DDF60 612150 5DE040 6115B0 5DF250
-game	005DB330	34	Dog_MoveStep3	C	5DECC0 55EFB0 55EB00 5DE340
+game	005DB330	34	Dog_ReactToTargetStep	C	5DECC0 55EFB0 55EB00 5DE340
 game	005DB3C0	124	func_005DB3C0	left	5DECC0 55EFB0 6154C0 5DE340 57E130 6115B0 55EB00 5DF250
 game	005DB5B0	247	func_005DB5B0	left	5DECC0 55EFB0 6154C0 55EB00 549A00 5DE340 5DFC00 5DFB90 6115B0 5DF250
 game	005DB990	39	Dog_MoveStep6	C	5DECC0 55EB00 5DE620
@@ -1961,7 +1961,7 @@ game	005F2060	106	Coll_CellQuarter	C
 game	005F2210	81	Coll_IsOverGrid0	C	
 game	005F2360	81	Coll_IsOverGrid1	C	
 game	005F24B0	77	Coll_GetGrid0Triangles	C	
-game	005F25F0	133	classify_segment_plane_crossing	left	
+game	005F25F0	133	Coll_SweepCrossesPlane	left	
 game	005F2810	57	NormalClipFace	C	
 game	005F2900	131	Coll_IsPointInTriangle	C	
 game	005F2B10	18	Char_FindFloor	C	5F2C40
@@ -1970,8 +1970,8 @@ game	005F2BA0	13	find_floor_with_local_scratch	C	5F2C40
 game	005F2BE0	24	Coll_PutOnFloor	C	5F2C40
 game	005F2C40	188	Coll_FindFloor	C	5F2360 5F2F30
 game	005F2F30	77	Coll_GetGrid1Triangles	C	
-game	005F3070	96	filter_collision_record_by_type_masks	left	
-game	005F31F0	7	convert_collision_header_to_type_bit	C	
+game	005F3070	96	Coll_TriangleCounts	left	
+game	005F31F0	7	Coll_InfoAsWantBits	C	
 game	005F3210	88	probe_rotated_offset_against_grid	C	549660
 game	005F3370	24	get_collision_header_two_bits	C	
 game	005F33D0	427	Coll_SweepSphereContacts	left	5F2210 5F2060 5F24B0 5F3070 5F3A80 5F4270
@@ -7611,9 +7611,9 @@ main	001605C8	12	mwPlyGetFsizeByte	C	164240
 main	001605F8	25	mwPlyGetStatRead	C	164268
 main	00160660	25	mwPlySetSpeed	C	15FC80 163410 15F7E0 171F90
 main	001606C8	51	mwPlySetFloatSpeed	C	15FC80 163410 15F7E0 111560 111998 112048 111F90 111F40 171F90
-main	00160798	2	movie_return_only_entry_160AD8_candidate	C	
-main	001607A0	2	movie_return_only_entry_160AE0_candidate	C	
-main	001607A8	6	Mwsfd_forward_to_sfd	C	169CB0
+main	00160798	2	mwPlyAttachMpa	C	
+main	001607A0	2	mwPlyDetachMpa	C	
+main	001607A8	6	MWSFD_SetElementOutSjd	C	169CB0
 main	001607C0	10	MWSFSFX_Init	C	17CAE0 17CC08
 main	001607E8	6	mwsfsfx_SfxErrCbFn	C	163410
 main	00160800	5	MWSFSFX_Finish	C	17CBB0

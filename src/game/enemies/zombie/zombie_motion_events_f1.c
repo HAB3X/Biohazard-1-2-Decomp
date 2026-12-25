@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_motion_events_f1.c */
-/* Zombie. The sounds and shots that go with the frames of its motions. */
+/* Zombie. The sounds and shots that go with the frames of its motions.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,6 +26,7 @@
 
 /* The zombie's frame events: sounds (steps and the like) on frames of its motions; standing in water picks the other
    set. Enemy_RunMotionEvents calls it for ENEMY_ZOMBIE.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_PlayMotionEvents(Thing *t, f32 speed) {

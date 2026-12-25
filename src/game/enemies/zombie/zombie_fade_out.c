@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_fade_out.c */
 /* Zombie (type 1), both games: the fade-out. Zombie_FadeOut lowers the zombie's colour by 8 a frame; at zero it
-   hides the zombie and restores its colour for the next time. */
+   hides the zombie and restores its colour for the next time.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -13,7 +19,8 @@
 void Enemy_ResetColour(Thing *t);
 
 /* Fades the zombie out: lowers its colour by 8 a frame while its motion stands still; at zero it hides the zombie,
-   puts its colour back to opaque white and goes on to the next sub-step.
+   puts its colour back to opaque white and goes on to the next piece.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_FadeOut(Thing *t) {

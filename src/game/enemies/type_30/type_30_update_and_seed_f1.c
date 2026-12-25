@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > type 30 > type_30_update_and_seed_f1.c */
 /* Enemy type 30, File 1: its frame update, and choosing the variant of a new step.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -26,6 +29,7 @@ void Enemy30_SetStepTimers(Thing *t);
    In order: remember where it was, reset this frame's flags, look at its target, let a knock-down wear off, take any
    hit, run its current action, let the animation move it, run any knock-backs, and tell the other players' machines
    what changed. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -71,11 +75,12 @@ void Enemy30_Update(Thing *t) {
 
 /* Choose act[3], the variant of the step that is starting:
     action 1, step 6 (the chase): which side it weaves to first, at random;
-    action 2, step 0 (the leap): how far the target is: 0 under 100 units, 1 under 200, 2 farther;
+    action 2, step 0 (the leap): how far the target is: 0 under 100 game units, 1 under 200, 2 farther;
     action 2, step 1 (the hold): the player it holds and the point on that player, four bits each;
     action 4, steps 3 and 7 (dead): one of eight at random.
 
    When the game runs it: as each step starts, from Enemy30_SetStepTimers. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

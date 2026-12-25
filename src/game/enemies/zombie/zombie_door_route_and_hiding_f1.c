@@ -1,6 +1,9 @@
 /* FILE 1 ONLY | game > enemies > zombie > zombie_door_route_and_hiding_f1.c */
 /* The zombie, File 1: coming out of a door, and going away to come back at its standing place.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -27,6 +30,7 @@
              1 to 6, 0x27, 0x28   climb in: animations 0x57, 0x58, 0x59 (pieces 5 to 7), then walk (piece 2)
              any other   animation 5, over and over, until its wait runs out (piece 1)
         1 to 7  as listed above
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -154,6 +158,7 @@ void Zombie_ComeOutOfDoor(Thing *t) {
            zombie's own start, not a walk through the door)
         1  show it and start the walk that suits the slope
         2  walk for the time the table gZombieWaitTimes gives; change the walk when the slope changes
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

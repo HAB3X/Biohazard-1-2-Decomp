@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > dog > dog_action_dispatchers.c */
-/* Cerberus, the zombie dog (enemy type 2): the functions that run its hurt, down, hidden and attack actions
-   (Dog_RunHurtAction, Dog_RunDownAction, Dog_RunHiddenAction, Dog_Attack) and some of the steps they run. */
+/* Cerberus, the zombie dog (enemy type 2): the switchboards of its hurt, down, hidden and attack actions (each runs
+   the step the dog is in from its table), and some of their steps: waiting hidden, flinching, falling, idling,
+   approaching, turning to its target, running in, and circling.
+
+   The action and step lists are in dog.c's file top.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,9 +21,15 @@
 #include "game_enemies_dog_decls.h"
 
 
-/* Action 3 of the dog, hurt: raises the hurt flag of its set, shows it at full colour on the first step and runs the
-   step from the table.
-   File 1 only. */
+/* Action 3, hurt: runs the hurt step the dog is in (gDogHurtSteps). It marks its enemy set as hurt (bit 0x10 of the
+   set's "dead" byte), and on a step's first frame the dog is drawn at full colour.
+   Runs every frame while the dog is hurt.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, Dog_RunHurtActionF2.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
@@ -27,11 +39,18 @@ void Dog_RunHurtAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DA910[t->act[1]](t);
+    gDogHurtSteps[t->act[1]](t);
 }
 
-/* Action 4 of the dog, down: shows it at full colour on the first step and runs the step from the table.
-   File 1 only. */
+/* Action 4, down: runs the down step the dog is in (gDogDownSteps). On a step's first frame the dog is drawn at full
+   colour.
+   Runs every frame while the dog is down.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, Dog_RunDownActionF2.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_RunDownAction(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
@@ -40,12 +59,19 @@ void Dog_RunDownAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DA930[t->act[1]](t);
+    gDogDownSteps[t->act[1]](t);
 }
 
-/* Action 5 of the dog, hidden: sets its flags, restores its full colour on the first step and runs the step from the
-   table.
-   File 1 only. */
+/* Action 5, hidden: runs the hidden step the dog is in (gDogHiddenSteps). Nothing can hit it, and players' and
+   partners' aim skips it (enemy flags 0x301). On a step's first frame its colour is set back to full, ready for when
+   it shows itself.
+   Runs every frame while the dog is hidden.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, Dog_RunHiddenActionF2.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_RunHiddenAction(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x301;
@@ -55,7 +81,7 @@ void Dog_RunHiddenAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DA950[t->act[1]](t);
+    gDogHiddenSteps[t->act[1]](t);
 }
 s32 get_first_room_owner(s32 room);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -65,9 +91,20 @@ void Dog_StartAction(Thing *t, s32 act, s32 step);
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 void Dog_StartDown(Thing *t);
 
-/* Keeps the dog hidden until its set is released, then, on the machine that owns the room, tells the others and goes
-   to action 5, step 1.
-   File 1 only. */
+/* Action 5, step 0: the dog waits, unseen, for its enemy set to be let loose.
+
+   Pieces:
+     0  hide the dog
+     1  only the machine that runs the room decides: when the set is released, its hidden step is kept as 2 (step 1
+        plus 1), the other players are told (message 0x32) and the dog runs in (action 5, step 1)
+   Each frame walls do not stop it, nothing can hit it, it is not put on the floor and its animation does not move it.
+   Runs every frame of the step; you see nothing until the dog appears.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, Dog_WaitForSignalStepF2.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_WaitForSignalStep(Thing *t) {
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
@@ -90,8 +127,15 @@ void Dog_WaitForSignalStep(Thing *t) {
     }
 }
 
-/* Plays a flinch motion (0x1C plus the variant), then picks the next action by its health.
-   File 1 only. */
+/* Action 3, step 0: the dog flinches from a hit, with one of three flinch animations (0x1C plus the variant
+   Dog_PickStepVariant chose). When it ends, Dog_ChooseAfterHit decides what follows.
+   Runs every frame of the step; you see the dog flinch when you hit it.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, Dog_FlinchF2.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -107,9 +151,15 @@ void Dog_Flinch(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/dog/dog_f2.c. */
-/* Plays the dog's fall motion 0x26 (File 2's copy, in dog_f2.c, plays 0x22), then goes down with Dog_StartDown, which
-   picks the step by its health and its set's flag.
-   File 1 only. */
+/* Action 4, step 0: the dog falls down (animation 0x26 once), then lies there or, dead, fades away (Dog_StartDown).
+   Nothing can hit it or aim at it meanwhile.
+   Runs every frame of the step; you see the dog fall.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 builds its own copy, in dog_f2.c, which plays animation 0x22.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_PlayFallMotion(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
@@ -128,8 +178,13 @@ void Dog_PlayFallMotion(Thing *t) {
 
 extern f32 gEnemySpeeds[][3];
 
-/* Action 2 of the dog, attacking: on the first step shows it at full colour, then runs the step from the table.
-   File 1 only. */
+/* Action 2, attacking: runs the attack step the dog is in (gDogAttackSteps). On a step's first frame the dog is drawn
+   at full colour.
+   Runs every frame while the dog attacks.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_Attack(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
@@ -138,13 +193,26 @@ void Dog_Attack(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    jtbl_006DA900[t->act[1]](t);
+    gDogAttackSteps[t->act[1]](t);
 }
 
-/* Action 1, step 0: idles in the motion the variant gives until its wait ends or a target comes into range; steps 5
-   and 6 play motion 0x10 first.
-   File 1 only. */
-void Dog_MoveStep0(Thing *t) {
+/* Action 1, step 0: the dog idles.
+
+   What the player sees: the dog stands about in one of two idle animations (the variant) until it spots someone. In:
+   t, the dog. Out: nothing.
+
+   Pieces:
+     0  start the idle animation (animation number = the variant, 0 or 1)
+     1  each time the animation ends, count timer1 down; at 0 pick a calm step again (Dog_PickIdleStep). While it
+        plays, a target found within range 250 makes the dog react (Dog_StartReactToTarget)
+     5  (a dog that was roaming) play animation 0x10 first
+     6  when that ends, back to piece 0
+   Each frame its head looks straight ahead.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Dog_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -157,7 +225,7 @@ void Dog_MoveStep0(Thing *t) {
                 Dog_PickIdleStep(t);
             }
         } else if (Enemy_PickTarget(t, 250)) {
-            Dog_StartMoveStep3(t);
+            Dog_StartReactToTarget(t);
         }
         break;
     case 5:
@@ -174,10 +242,16 @@ void Dog_MoveStep0(Thing *t) {
 }
 
 
-/* Action 1, step 7: moves with motion 7, turning toward the target, until the wait ends or the target is more than 500
-   units away.
-   File 1 only. */
-void Dog_MoveStep7(Thing *t) {
+/* Action 1, step 7: the dog moves toward its target with animation 7, turning to it by up to 0x5B a frame (about half
+   a degree). It chooses again when timer1 runs out or the target is more than 500 game units away. Without a target it
+   does
+   nothing.
+   Runs every frame of the step; you see the dog come at you. Distances are game units; angles 0x10000 to a full turn.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Dog_ApproachTargetStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
@@ -199,9 +273,18 @@ void Dog_MoveStep7(Thing *t) {
     }
 }
 
-/* Action 1, step 12: plays motion 0x13, turning toward the target between frames 6 and 30, and from frame 34 moves to
-   the step saved with it.
-   File 1 only. */
+/* Action 1, step 12: the dog turns on the spot to face its target (animation 0x13).
+
+   Pieces:
+     0  start the turn; the turn per frame is the angle to the target spread over 23 frames
+     1  turn between frames 6 and 30 of the animation. From frame 34 go on to the step kept in act[3]: an attack step
+        (action 2) when timer0 is set, else a moving step (action 1)
+   Each frame its head looks straight ahead. Without a target it does nothing.
+   Runs every frame of the step; you see the dog turn to face you.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_TurnToTargetStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
@@ -228,9 +311,22 @@ void Dog_TurnToTargetStep(Thing *t) {
 }
 extern f32 gEnemySpeedsColumn1[][3];
 
-/* Action 5, step 1: plays motion 8 (7 in File 2) for as many seconds as its parameter says, then releases the dog:
-   tells the other machines and picks its next action.
-   Both games. */
+/* Action 5, step 1: the dog runs in.
+
+   What the player sees: the dog appears and runs (animation 8) for as many seconds as its first set parameter says,
+   then joins the fight. In: t, the dog. Out: nothing.
+
+   Pieces:
+     0  show it and start running; timer1 = the seconds as frames
+     1  run until timer1 runs out; then it is no longer hidden (hidden step 0), the other players are told (message
+        0x32) and it chooses its next action
+   Each frame walls do not stop it and nothing can hit it.
+   Name: worked out from what it does.
+
+   How the games differ: File 2's running animation is 7.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Dog_WakeUpStep(Thing *t) {
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     switch (t->act[2]) {
@@ -253,9 +349,17 @@ void Dog_WakeUpStep(Thing *t) {
     }
 }
 
-/* Action 1, step 9: circles the target with motion 6, a quarter turn to the side the variant gives, until the wait
-   ends or the target is more than 800 units away.
-   File 1 only. */
+/* Action 1, step 9: the dog circles its target with animation 6.
+
+   It keeps the target a quarter turn to one side (the side the variant gives) and steers by up to 0x5B a frame (about
+   half a degree). It chooses again when timer1 runs out or the target is more than 800 game units away. Its head looks
+   at
+   the target. Without a target it does nothing.
+   Runs every frame of the step; you see the dog circle round you. Distances are game units.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Dog_CircleTargetStep(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {

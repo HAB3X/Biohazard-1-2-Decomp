@@ -13,6 +13,7 @@
    grabbed.
    When the game runs it: once a frame while the zombie is in this step.
    In: t, the zombie. Out: nothing; on a grab it goes to action 2, step 8.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

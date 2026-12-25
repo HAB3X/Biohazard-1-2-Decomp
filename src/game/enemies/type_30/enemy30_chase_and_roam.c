@@ -2,6 +2,9 @@
 /* Enemy type 30 (probably the small creatures the G mutant lets loose; see type_30_motion_and_target.c): roaming,
    chasing its target in swinging turns, and standing still.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -24,9 +27,10 @@ void switch_motion_with_action_blend(Thing *t, s32 motion);
 void Enemy30_SwingTurn(Thing *t, s16 yaw, s32 limit);
 
 /* Action 1, step 6: the enemy runs at its target (animation 4), weaving from side to side as it goes, until its wait
-   runs out or it is within 150 units. Then it chooses again.
+   runs out or it is within 150 game units. Then it chooses again.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -62,9 +66,10 @@ void Enemy30_ChaseTurn(Thing *t) {
 }
 
 /* Action 1, step 4: the enemy stands (animation 0) until its wait runs out, then chooses again. Coming from getting up
-   (action 4, step 1), it is first moved 17 units to its side so it stands where the getting-up animation left it.
+   (action 4, step 1), it is first moved 17 game units to its side so it stands where the getting-up animation left it.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -98,6 +103,7 @@ void Enemy30_StandAndWait(Thing *t) {
    does something else at random. If it finds a target first, it chooses what to do about it.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: Both games.
    Versions: Japanese. */

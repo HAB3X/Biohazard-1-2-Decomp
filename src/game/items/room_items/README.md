@@ -14,49 +14,49 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Item_CanTake` | Tells whether player or NPC `who` may pick up the item slot: the slot must be in use, the holder must not already carry a flagged copy, and the scene's ... |
+| `Item_CanTake` | Whether character who (0-3 a player, 4 and up a character the computer plays) may pick up the item in slot item |
 
 ### [render_or_enqueue_active_item.c](render_or_enqueue_active_item.c)
 
 | Function | What it does |
 |---|---|
-| `RoomItems_DrawAll` | Draws the item objects (0x250-byte objects, the list from gLastItemObj): queued by camera distance, seen only while their owner is, or lit by a white copy of ... |
+| `RoomItems_DrawAll` | Draws every item model in the room, once a frame (the list from gLastItemObj; the types named Effect here are item objects) |
 
 ### [room_items.c](room_items.c)
 
 | Function | What it does |
 |---|---|
-| `ItemSlot_ClearAll` | Clears the item slots, the item types and their tables, and the picked-up bits |
-| `ItemSlot_New` | A free item slot (not 0), set up for item id at place |
-| `Item_LoadPlacesOnline` | Placements, online: per spot three picks {id, count, weight %} |
-| `Item_LoadPlacesOffline` | Placements, offline: one {id, count} per spot (table 0x10 + difficulty) |
-| `Item_LoadRoomFile` | The room's item file: {types, spots, gItemTypeProps}, each {offset, count} |
-| `Item_LoadTypes` | Item types: {3, n, m, k, offsets of n \* 0x18 (gItemInfo), n \* 4, k \* 4, m \* 2} |
-| `Item_LoadSpots` | Item spots ({3, n, n spots}): each fills the slot placed at its place |
-| `copy_counted_resource_property_rows` | Copies p's {count, count 8-byte entries} to gItemTypeProps |
-| `Item_GiveNpcItems` | Gives each player running an NPC model (below 0x99) the item D_006EF550 lists for it |
-| `ItemActor_New` | A new thing for item id |
-| `ItemActor_RemakeRoom` | The room's item things again (from the slots), and the items lying in this scenario |
-| `ItemSlot_MakeActor` | Makes the thing of the item lying in slot e (again): placed, raised by its type or with its own pose (D_006EF3A0), and its collision |
-| `ItemSlot_GetCorners` | Item e's footprint corners in the room (its shape turned by its heading, at its place) |
-| `ItemSlot_MakeArea` | (Re)makes item e's pick-up area |
-| `find_logical_resource` | The slot of the item at place (> 0) |
-| `ItemPlace_Restore` | The item at place is placed again (flag 1, not 0x200000): its thing made if it hasn't one |
-| `ItemPlace_Take` | The item at place is taken: no longer placed, its thing and its (unk20) gone |
+| `ItemSlot_ClearAll` | Empties every item table as a scenario starts (Scenario_ReloadItemSlots): the item slots, the item rows and combinations, the item-by-id index (0xFF: none), ... |
+| `ItemSlot_New` | Takes a free item slot (slot 0 is never used) and sets it up for item id at place, in room a |
+| `Item_LoadPlacesOnline` | Puts the scenario's items in their places for an online game, by chance |
+| `Item_LoadPlacesOffline` | Puts the scenario's items in their places for an offline game, from the fixed list for this difficulty (file number difficulty + 0x10) |
+| `Item_LoadRoomFile` | Reads the scenario's item file into the work area (from the AFS archives, or as a loose file in development) and hands its three tables to their loaders: the ... |
+| `Item_LoadTypes` | Loads the item file's item rows: header {3, n rows, m combinations, k}, then four offsets: the n rows of 0x18 bytes (gItemInfo), n heights of 4 bytes, k floats ... |
+| `Item_LoadSpots` | Loads the item file's spots: header {3, n}, then n spots of 0x24 bytes |
+| `copy_counted_resource_property_rows` | Loads the item file's item screen display rows ({count, then count rows of 8 bytes}: model size and turns) into gItemTypeProps |
+| `Item_GiveNpcItems` | Gives each computer-played character (NPC models 1 to 0x98) the one item it starts with (D_006EF550: {item, count}; 0xFFFF: none), when it has room |
+| `ItemActor_New` | Makes the 3D object for item id: its model, its update by the item row's kind (D_006D5C30), at the room's centre until placed |
+| `ItemActor_RemakeRoom` | Makes the item objects again after a room loads (Room_FinishLoading): a carried item (flag 0x20000) gets a new object for its holder's hand; a placed item ... |
+| `ItemSlot_MakeActor` | Makes the 3D object of the item lying in slot e (again), and its pick-up area |
+| `ItemSlot_GetCorners` | The four floor corners of item e's pick-up box in the room (x, z, in game units): its shape's corners (D_006EF080) turned by the item's heading and moved to ... |
+| `ItemSlot_MakeArea` | Makes item e's pick-up area again (the zone a character must stand in to pick it up): its shape's box from the floor corners and its top and bottom heights, ... |
+| `find_logical_resource` | The slot of the item at place (1 up), in use or not; NULL when none |
+| `ItemPlace_Restore` | Story script command: the item at place is placed again (flag 1, no longer hidden), and gets its object and pick-up area when it lies in this room unheld and ... |
+| `ItemPlace_Take` | Story script command: the item at place is taken away: no longer placed or hidden, and its object and pick-up area go |
 | `ItemSlot_NewOwned` | Makes a new item that a character is holding (not one lying in a room) |
-| `ItemPlace_Show` | The item at place: shown (lying here: its thing made) |
-| `ItemSlot_PlaceAgain` | The item at place is placed again (flag 1) and, lying in this room, gets its pick-up area |
-| `ItemPlace_IsTaken` | Whether the item at place has been taken |
-| `ItemSlot_Free` | Frees slot i (flag 0x20000000: gone) |
-| `Item_TakeFromHolder` | Item id is taken from whoever holds it (players 0-3, then NPCs) |
-| `ItemPlace_SetGlint` | Flag 0x800 (0x400) of the item at place, and of its thing |
-| `ItemPlace_SetNoGlint` | Sets or clears flag 0x400 (which stops the glint) of the item at place and its thing |
-| `ItemPlace_PutBack` | The item at place is put (back) here: its thing made if it lies in this room |
-| `ItemActor_GetTypeFlags` | The item type flags of mask that item thing o's type has |
-| `ItemActor_UpdateGlint` | An item thing's glint (not for ids 0x12C-0x12E and 0x27A6): when its wait runs out it shines for 4 frames at its point (or off it by unk218 along rot), then ... |
-| `ItemActor_Update` | Each frame of an item thing: a held one shows only while its holder is drawn in our room (and is put away when the holder is gone); a lying one glints (flag ... |
-| `test_zone_who_matches` | Whether character o passes zone test z (0 anyone, 1 player number, 2 character; z->want says whether it must match) |
-| `Item_CanTake` | Whether character who (players 0-3, NPCs 4 on) may take item slot item: not a one-of-a-kind (0x8000000) it has, nor (scenario 0x23) one of the 0x34BC-0x34BE ... |
+| `ItemPlace_Show` | Story script command: the item at place appears (placed, flag 0x200000 set) and gets its object when it lies in this room unheld |
+| `ItemSlot_PlaceAgain` | Story script command: the item at place is placed again (flag 1, no longer hidden) and, lying in this room unheld, gets its pick-up area |
+| `ItemPlace_IsTaken` | Story script test: whether the item at place has been taken (it is in play but no longer lies in a room, or its slot was freed as gone) |
+| `ItemSlot_Free` | Frees item slot i when it is used up or taken out of the game: no longer in use or placed, marked gone (flag 0x20000000) for ItemPlace_IsTaken |
+| `Item_TakeFromHolder` | Story script command: item id is taken away from whoever carries it (players 0-3, then computer-played characters): its object goes, the holder lets go of it ... |
+| `ItemPlace_SetGlint` | Story script command: turns the glint of the item at place on (on 1) or off (on 0), on the slot and on its object (flag 0x800) |
+| `ItemPlace_SetNoGlint` | Story script command: stops (on 1) or allows (on 0) the glint of the item at place, on the slot and on its object (flag 0x400) |
+| `ItemPlace_PutBack` | Story script command: the item at place is put back in the room and appears after a wait of a frames (an object started by Item_StartDelayedUpdate), when it ... |
+| `ItemActor_GetTypeFlags` | Which of the bits in mask item object o's row has (gItemInfo flags); 0 when o or its row is missing |
+| `ItemActor_UpdateGlint` | Makes a lying item glint now and then, so the player can spot it |
+| `ItemActor_Update` | Each item object's update, once a frame (File 1) |
+| `test_zone_who_matches` | Whether character o passes an item spot's who-may-take test: test 0 anyone; 1 the player whose number is val; 2 the character val |
+| `Item_CanTake` | Whether character who (0-3 a player, 4 and up a character the computer plays) may pick up the item in slot item |
 
 ### [room_items_f1.c](room_items_f1.c)
 
@@ -64,9 +64,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RoomItem_DrawLit` | Draws a queued item object with the lighting it needs: a white copy of the first light, or the lights nearest it |
-| `Item_StartDelayedUpdate` | Starts an item thing for model id with a delayed update, its animation frame halved at the game's slow speed |
-| `rebind_room_item_to_id` | Points an item's thing at an item id: its update function and its bone matrices from the room's model |
+| `RoomItem_DrawLit` | Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it |
+| `Item_StartDelayedUpdate` | Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down) |
+| `rebind_room_item_to_id` | Changes the model an item object shows to model id: its update (by the item row's kind, D_006D5C30) and its bones from the room's model list |
 
 Drafts that do not match the game yet: `request_take_item_from_zone`.
 
@@ -76,12 +76,12 @@ Drafts that do not match the game yet: `request_take_item_from_zone`.
 
 | Function | What it does |
 |---|---|
-| `RoomItem_DrawLit` | Draws a queued effect with the lighting it needs: a white copy of the first light, or the lights nearest it |
-| `Item_StartDelayedUpdate` | Makes the thing of an item that starts later: model id, update activate_delayed_item_at_zero, its animation at `frame` (half of it at 30 frames a second), and ... |
-| `ItemActor_Create` | Makes the thing of an item in a room: model id, update ItemActor_WaitToShow, its animation at `frame` (half of it at 30 frames a second), and x for ... |
-| `rebind_room_item_to_id` | Points an item's thing at an item id: its update function, and its model's block set (File 1 finds the model's root and copies its bone matrices instead) |
-| `RoomItems_ClearAll` | Clears the room's item tables for a new scene: the items, the item type and combination tables, the 0x81 default values (0x32 each), and the fact words; then ... |
-| `func_00566D90` | Empty function |
+| `RoomItem_DrawLit` | Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it |
+| `Item_StartDelayedUpdate` | Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down) |
+| `ItemActor_Create` | Starts the object of an item lying in the room for model id, hidden until its wait ends (ItemActor_WaitToShow) |
+| `rebind_room_item_to_id` | Changes the model an item object shows to model id: its update (by the item row's kind, D_006D5C30) and its model's parts (RoomModel_LoadBlockSet) |
+| `RoomItems_ClearAll` | Empties every item table as a scenario starts (Item_ReloadRoom): the 256 item slots (0x3C00 bytes, 60 each), the combinations, the item rows, the item-by-id ... |
+| `func_00566D90` | An empty function: does nothing |
 
 ### [room_items_6_f2.c](room_items_6_f2.c)
 
@@ -89,9 +89,9 @@ Drafts that do not match the game yet: `request_take_item_from_zone`.
 
 | Function | What it does |
 |---|---|
-| `RoomItems_PlaceRandom` | Loads the room's random placement file for a random variant and, for each group of three {id, count, weight}, rolls once and creates the one entry its weight ... |
-| `RoomItems_PlaceFixed` | Loads the room's fixed placement file and creates an item slot for every entry that names an item; stops when the slots run out |
-| `func_00566DA0` | In scene 0xF, counts down each item 0x2CF7 that lies in a room and runs RoomItem_SendRemove on it at 0 while the session is up |
+| `RoomItems_PlaceRandom` | Puts the scenario's items in their places for an online game, by chance |
+| `RoomItems_PlaceFixed` | Puts the scenario's items in their places for an offline game, from the fixed list for this difficulty (file number difficulty + 0x10) |
+| `func_00566DA0` | In Desperate times, counts down item 0x2CF7 wherever it lies in use, by one a call, and has it taken out of the game (RoomItem_SendRemove) when its count ... |
 
 ### [room_items_reload_room_f2.c](room_items_reload_room_f2.c)
 
@@ -99,16 +99,16 @@ Drafts that do not match the game yet: `request_take_item_from_zone`.
 
 | Function | What it does |
 |---|---|
-| `Item_ReloadRoom` | Reloads the room's item data: runs the loader RoomItems_PlaceFixed or RoomItems_PlaceRandom for the current room (by is_session_offline), then the item file's, ... |
-| `Item_LoadRoomFile` | Loads the room's item data file (by the image decoder in mode 0, from the scenario archive otherwise) and hands its three tables (item types, item spots, ... |
-| `ItemActor_WaitToShow` | Counts a timer down and, when it reaches zero, switches the entry to its next update routine |
+| `Item_ReloadRoom` | Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items (the fixed list offline, a random roll ... |
+| `Item_LoadRoomFile` | Reads the scenario's item file into the work area (from the AFS archives, or as a loose file in development) and hands its three tables to their loaders: the ... |
+| `ItemActor_WaitToShow` | A new item object's first update: hides it for timer2 frames, then shows it and hands it to its normal update (func_00567520) |
 
 ### [room_items_reload_slots.c](room_items_reload_slots.c)
 
 | Function | What it does |
 |---|---|
-| `Scenario_ReloadItemSlots` | Clears and reloads the scenario's item slots (offline or online), gives free items their count and gives the NPCs their items |
-| `release_marked_instance` | Takes a marked item object (flag 0x40000000) out of its slot and frees the slot when it is empty and may be freed |
-| `activate_delayed_item_at_zero` | Counts the item's delay down and, at zero, brings the item into play in this room (as an actor, then as an area); an item of another room only has its flag ... |
+| `Scenario_ReloadItemSlots` | Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items (Item_LoadPlacesOffline or ... |
+| `release_marked_instance` | When an item object is marked to go (flag 0x40000000), takes it out of its slot, and frees the slot when the item is used up and may be freed (flag 0x40000) |
+| `activate_delayed_item_at_zero` | An item that appears after a wait: counts its wait (frames, at offset 0x10) down once a frame; at 0, if it lies in this room and nobody holds it, it appears ... |
 
 Made by `tools/signs.py`.

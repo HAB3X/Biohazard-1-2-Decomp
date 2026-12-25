@@ -10,7 +10,7 @@
 #define F_(b, o, T) (*(T*)((char*)(b) + (o)))
 #pragma mpwc_relax on
 
-extern unsigned int D_00211F60[4];
+extern unsigned int pad2_started[4];
 
 #include "sdk/libpad2_port.h"
 
@@ -22,8 +22,9 @@ extern unsigned int D_00211F60[4];
 int scePad2Init(int mode)  {
     char *var_a0;
 
-    /* Mark the library started, and clear its records of all 16 possible controller connections. */
-    (*(int*)D_00211F60) = 1;
+    /* Mark the library started (pad2_started = 1), and clear its records of all 16 possible controller
+       connections. */
+    (*(int*)pad2_started) = 1;
     var_a0 = (char *)pad2_info;
     do {
         ((Pad2Port *)var_a0)->open = 0;

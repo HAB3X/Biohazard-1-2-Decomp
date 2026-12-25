@@ -7,12 +7,14 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 typedef struct { int currentCount; int maxCount; int initCount; int numWaitThreads; unsigned int attr; unsigned int option; } SemaParamD2F8;
 extern int CreateSema(SemaParamD2F8 *);
-/* match: volatile, as sce_sync.c declares it: both functions read the id from memory again after each use. */
+/* match: volatile, as sce_sync.c declares it: both functions read the id from memory again after each use.
+   In plain words: the lock's number is read fresh from memory every time, as in the game. */
 extern volatile int g_sema_callrpc;
 
 
-/* Makes the lock that a request to the network settings driver waits on. Out: the lock's number, or -1 when one exists
-   already or it could not be made.
+/* Makes the lock (a "semaphore": a gate a job waits at) that a request to the network settings driver waits on. It
+   starts shut (count 0) and lets at most one job through (most 1): sce_cbfunc opens it when the answer is in.
+   Out: the lock's number, or -1 when one exists already or it could not be made.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D2F8.c sce_create_sema

@@ -1,7 +1,13 @@
 /* FILE 2 ONLY | game > enemies > crow > crow_second_copies_f2.c */
 /* File 2 keeps a second copy of the crow's steps for another enemy type, built from the same source but calling its
    own copies of the motion, action and vector routines. These are that copy's descend-and-land, dive-and-land and
-   wait-for-release steps; the originals are in perch_and_landing.c. */
+   wait-for-release steps; the originals are in perch_and_landing.c.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "crow_actions.h"
 #include "game_enemies_crow_decls.h"
@@ -15,6 +21,7 @@ void Vec3_Set(Vec3 *v, f32 x, f32 y, f32 z);
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper
    keeps the original's operand order. File 2 only.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline u32 CrowFlagBit(u32 word, u32 mask) {
@@ -22,7 +29,9 @@ static inline u32 CrowFlagBit(u32 word, u32 mask) {
 }
 
 /* The second copy of Crow_DescendAndLand.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_DescendAndLand2(Thing *t) {
     u8 kind;
     f32 floorY;
@@ -66,7 +75,9 @@ void Crow_DescendAndLand2(Thing *t) {
 }
 
 /* The second copy of Crow_DiveAndLand.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_DiveAndLand2(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
     f32 groundY;
@@ -122,7 +133,9 @@ void Crow_DiveAndLand2(Thing *t) {
 }
 
 /* The second copy of Crow_WaitReleaseTakeOff.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Crow_WaitReleaseTakeOff2(Thing *t) {
     u8 flag;
 

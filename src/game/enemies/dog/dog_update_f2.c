@@ -1,6 +1,11 @@
 /* FILE 2 ONLY | game > enemies > dog > dog_update_f2.c */
-/* Cerberus, the zombie dog (enemy type 2), File 2: the dog's update for a frame (Dog_Update), its moving action
-   (Dog_RunMoveActionF2) and the hurt steps File 2 has of its own. */
+/* Cerberus, the zombie dog (enemy type 2), File 2: the dog's update for a frame (Dog_Update), a copy of it for another
+   enemy, its moving action (Dog_RunMoveActionF2), two hurt steps, a choice by distance and its first animation.
+
+   File 2's step lists are in dog_f2.c's file top.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_knock.h"
@@ -35,9 +40,21 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(Thing *t, s32 a);
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 
-/* Runs the dog for one frame: remembers where it was, answers a hit, runs its action, moves it by its motion and tells
-   the other players when its action changed.
-   File 2 only. */
+/* Runs the dog for one frame.
+
+   When the game runs it: every frame, for each dog in the room. In: t, the dog. Out: nothing.
+
+   In order: it keeps where it was and how it was turned; clears this frame's move flags; answers a hit, if one came
+   (Dog_TakeHit; a new step gets its timers, and the other players are told); a dog with no health is skipped by
+   players' and partners' aim; runs its action (gDogActions); moves it by its animation (or not, when the step says
+   so); tilts it to the slope; puts it on the list of things that can be hit; runs its knock-back; and tells the other
+   players when anything changed.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 has its own, in dog_update_f1.c; File 2 clears one more enemy flag (0x2000) each frame.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_Update(Thing *t) {
     Dog *dog = (Dog *)t;
     s32 result;
@@ -68,7 +85,7 @@ void Dog_Update(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     t->unkC29 = t->posture;
-    D_006DA8A0[t->act[0]](t);
+    gDogActions[t->act[0]](t);
     if (t->skipRootMotion == 0) {
         Dog_MoveByMotionStep(t);
     } else {
@@ -80,10 +97,13 @@ void Dog_Update(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0, func_0058D640,
-   D_007186C0): no slope pitch, a call to func_0058DAC0 before its action, and while it lies (posture not 0) it is
-   kept still and cannot be hit.
-   File 2 only. */
+/* Dog_Update's copy for another enemy, not identified yet: its hit answer, timers and action table are its own
+   (func_0058D7B0, func_0058D640, D_007186C0). It runs func_0058DAC0 before its action, is not tilted to the slope, and
+   while it lies down (posture not 0) nothing can hit it or aim at it.
+   Runs every frame for that enemy.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0058B640(Thing *t) {
     Dog *dog = (Dog *)t;
     s32 result;
@@ -128,8 +148,16 @@ void func_0058B640(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* File 2's version of Dog_RunMoveAction: the target is picked in steps 3 to 7.
-   File 2 only. */
+/* Action 1, moving: runs the step the dog is in (gDogMoveSteps). Once a frame it notes which players it can see; in
+   steps 3 to 7 it also picks its target. On a step's first frame it is drawn at full colour with its shadow. In steps
+   0 to 2 it may drip blood.
+   Runs every frame while the dog moves about.
+   Name: worked out from what it does.
+
+   How the games differ: File 1 has its own, Dog_RunMoveAction (targets in steps 4 to 12, blood in 0 to 3).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_RunMoveActionF2(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x11);
     if (t->act[1] >= 3 && t->act[1] <= 7) {
@@ -143,14 +171,20 @@ void Dog_RunMoveActionF2(Thing *t) {
         t->color[3] = 0xFF;
         t->shadowDef = *(void **)0x249CB0;
     }
-    D_0071C590[t->act[1]](t);
+    gDogMoveSteps[t->act[1]](t);
     if (t->act[1] >= 0 && t->act[1] < 3) {
         Enemy_DripBlood(t, &t->unkC37);
     }
 }
 
-/* File 2's version of Dog_RecoilStep: plays motion 0x1B, then picks what follows with Dog_ChooseAfterHitF2.
-   File 2 only. */
+/* Action 3, step 2: the dog recoils from a hit (animation 0x1B once), then Dog_ChooseAfterHitF2 decides what follows.
+   Runs every frame of the step; you see the dog recoil from your shot.
+   Name: worked out from what it does.
+
+   How the games differ: File 1's Dog_RecoilStep plays animation 0x20.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_RecoilStepF2(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -165,8 +199,14 @@ void Dog_RecoilStepF2(Thing *t) {
     }
 }
 
-/* File 2's version of Dog_FallDownStep: plays motion 0x1C, then goes to action 4.
-   File 2 only. */
+/* Action 3, step 3: the dog falls over (animation 0x1C once), then goes down (Dog_StartDown).
+   Runs every frame of the step; you see the dog fall over.
+   Name: worked out from what it does.
+
+   How the games differ: File 1's Dog_FallDownStep plays animation 0x21 and can tumble off a slope.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_FallDownStepF2(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -181,8 +221,14 @@ void Dog_FallDownStepF2(Thing *t) {
     }
 }
 
-/* Picks the next action when the target is within 200 units; from further away it goes to action 1, step 2.
-   File 2 only. */
+/* Chooses what the dog does on finding a target: within 200 game units it chooses as usual (Dog_ChooseNextAction);
+   further
+   off it reacts to the target first (action 1, step 2).
+   Called when the idle dog finds a target. Distances are game units.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_ChooseByDistance(Thing *t) {
     if (t->targetDist < 200.0f) {
         Dog_ChooseNextAction(t);
@@ -198,9 +244,15 @@ void Dog_ChooseByDistance(Thing *t) {
     }
 }
 
-/* Starts the motion of a dog that has just been set up: lying down (from frame 102 of its lying motion) in action 4,
-   else the motion in the action's fourth number.
-   File 2 only. */
+/* Starts the first animation of a dog that has just been set up: a dog that starts down (action 4) lies still (frame
+   102 of animation 0x24); any other starts the animation in act[3].
+   Called once, at set-up.
+   Name: worked out from what it does.
+
+   How the games differ: File 1's copy, in dog_motion_and_actions.c, lies with animation 0x2B.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_StartSetupMotion(Thing *t) {
     if (t->act[0] == DOG_ACT_RUN_DOWN_ACTION_F2) {
         Enemy_StartMotionF2(t, 0x24, 102.0f, 0.0f);

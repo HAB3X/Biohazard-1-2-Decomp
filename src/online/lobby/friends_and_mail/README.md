@@ -176,10 +176,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MsgPage_DrawShifted` | Draws message page id moved down by dy, for the pages listed |
-| `MsgLine_Draw` | Draws a message line |
-| `MessageLine_SetDrawOrder` | Sets the second font's draw order by kind: 0 at -0x22, 1 at -0x12, 2 at -2 |
-| `func_005511B0` | Widget task: a message box's text |
+| `MsgPage_DrawShifted` | Draws message page id moved down by dy pixels, for the pages that are drawn centred (the same list as func_005511B0's); others draw nothing here |
+| `MsgLine_Draw` | Draws a message line at (x, y) pixels |
+| `MsgPage_DrawCentred` | Draws the lines of a message page, each centred across the 640-pixel screen (10 pixels a byte), at its own height |
+| `MsgPage_DrawCentredShifted` | As MsgPage_DrawCentred, moved down by dy pixels, with MessageLine_SetDrawOrder's settings |
+| `MessageLine_SetDrawOrder` | Sets the second font's draw order by a line's kind: 0 at -0x22, 1 at -0x12, 2 at -2 |
+| `func_005511B0` | A widget task: a message box's text |
 
 ### [message_targets_f2.c](message_targets_f2.c)
 
@@ -200,21 +202,22 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlayerList_Leave` | Leaves the screen: writes the changed flags back into the player list, by the player id |
-| `PlayerList_BuildShown` | Builds the shown player list: adds the players the player flagged, then the others that have been seen |
-| `PlayerList_Step` | Steps the player list screen: up and down move the cursor, left or right flags or unflags the chosen player, and cancel leaves the screen (returns 1) |
-| `PlayerList_AddShown` | @bug: the loop never moves its pointers on, so e goes up by one place at most and the list is not fully sorted |
-| `PlayerList_DrawCaptions` | Widget task of the players page: two widgets at the cursor line's height, shown when a player is listed; the first also draws the page's captions, the second ... |
-| `PlayerList_ShowRowMark` | Widget task of a row on the players page: shows the row's mark from the first call on |
-| `PlayerList_Build` | Builds the players page's widgets: its frame, a line and a mark for each of up to 7 players, the two widgets at the cursor line's height and, with players ... |
-| `PlayerList_DrawCursorMark` | Widget task: a blinking mark beside the list's chosen line |
-| `PlayerList_DrawLine` | @bug: with nothing shown, the line's x position takes an unset value |
-| `SeenName` | Stores the player's id (8 bytes) and name (16 bytes) in a seen-names entry, clearing the entry first |
-| `PlayerList_Reset` | Puts the player list screen back to its first step and clears its state |
-| `PlayerList_UiDispatch` | Runs one frame of the player list screen: the step it is on |
-| `FriendPage_Open` | Makes the friends page the plaza screen's page |
+| `PlayerList_Leave` | Closes the player list screen: back to the plaza's first screen, and every flag the player changed goes back into the player list, matched by the player's ID ... |
+| `PlayerList_BuildShown` | Opens the player list screen: makes the shown copy of the list, flagged players first and then the others seen, and builds the page |
+| `PlayerList_Step` | The player list screen, each frame: up and down move the cursor (7 lines shown), left or right flags or unflags the chosen player, and cancel leaves |
+| `PlayerList_AddShown` | Adds a player to the end of the shown list, then moves it above the player before it when that one was seen later |
+| `PlayerList_DrawCaptions` | A widget task of the player list page, used for two widgets at the cursor line's height (shown only when the list has players): channel 0 also draws the page's ... |
+| `PlayerList_ShowRowMark` | A widget task of a row on the player list page: shows the row's mark from the first frame on |
+| `PlayerList_Build` | Builds the player list page's widgets: its frame and title, a mark and a line for each of up to 7 players, the two widgets at the cursor line's height, the ... |
+| `PlayerList_DrawCursorMark` | A widget task: a mark beside the list's chosen line that glows in and out (a sine, 0x400 a frame of a full turn of 0x10000) |
+| `PlayerList_DrawLine` | A widget task: draws one line of the shown player list: its number, the player's ID, name and the flag's caption (lit on the cursor's line) |
+| `SeenName` | Writes a player's ID (8 letters) and name (16 letters) into a player list entry, clearing it first |
+| `PlayerList_MarkSeen` | Records that a player was seen now (D_0062E210, the count the list orders by) |
+| `PlayerList_Reset` | Opens the player list screen (the plaza's second screen 10) at its first step, with its state cleared (0x18 bytes) |
+| `PlayerList_UiDispatch` | Runs one frame of the player list screen: step 0 builds it, step 1 runs it |
+| `FriendPage_Open` | Opens the friends page (the plaza's second screen 9) at its first step |
 | `FriendPage_BuildRows` | Builds the friend list page's rows |
-| `FriendRows_Build` | Builds the widgets of a friend list or recipient list, under header 0 or 1 |
+| `FriendRows_Build` | Builds the widgets of a friend list or a list of message recipients, under header 0 or 1 (kind) |
 
 ### [user_search_f2.c](user_search_f2.c)
 

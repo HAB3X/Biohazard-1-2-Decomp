@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > scissortail > reactions.c */
-/* Knockback, wall-launch, and falling death reactions shared by both games for the scissortail (type 36). */
+/* Knockback, wall-launch, and falling death reactions shared by both games for the scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "scissortail.h"
 
@@ -8,7 +14,9 @@
 #pragma opt_propagation off
 /* Launches off its wall normal in motion 0x22, tilts downward into motion 0x23, and falls vertically onto floorY
    before entering action 4.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_LaunchOffWall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
 
@@ -69,9 +77,11 @@ void Scissortail_LaunchOffWall(Thing *t) {
 }
 #pragma opt_propagation reset
 
-/* Knocked away from t->partner in motion 0x24: steps horizontally at 10 units per frame for 9 frames, then drops
+/* Knocked away from t->partner in motion 0x24: steps horizontally at 10 game units per frame for 9 frames, then drops
    straight to floorY and enters action 4.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_KnockbackAndFall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     Thing *src = t->partner;
@@ -122,9 +132,12 @@ void Scissortail_KnockbackAndFall(Thing *t) {
     }
 }
 
-/* Offsets the scissortail from t->partner along D_006DE710, travels 150 units away over its fall duration in motion
+/* Offsets the scissortail from t->partner along D_006DE710, travels 150 game units away over its fall duration in
+   motion
    0x24, and enters action 4 on landing.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_StepBackAndFall(Thing *t) {
     ScissortailWork *scis = (ScissortailWork *)t;
     Vec3 dir;
@@ -179,7 +192,8 @@ void Scissortail_StepBackAndFall(Thing *t) {
 }
 
 /* Plays surface-turn or flip motions and restores the queued step and alignment quaternion.
-   Both games. */
+   Games: Both games.
+   Versions: Japanese. */
 // src: BEHAVIOUR (surface alignment turn)
 void Scissortail_StepSurfaceTurn(Thing *t) {
     ScissortailWork *sw = (ScissortailWork *)t;

@@ -91,12 +91,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BrowserDlg_DrawMsgBox` | The message box of the network save and of the kept login: it asks (dialog kind 4 or 6 in BDLG_MODE_CHOICE, with the chosen line lit), then shows the result or ... |
-| `BrowserDlg_DrawYesNo` | The yes/no box of the registration: its question (text 0) and the two buttons, Yes and No (texts 1 and 2) |
-| `BrowserDlg_DrawOk` | The one-button box of the registration: its text (3) and the OK button (4) |
-| `BrowserDlg_DrawQuestion` | A yes/no box of the registration that asks text 5 (dialog kind 9) or text 6 (kind 10), with the buttons of texts 1 and 2 |
-| `BrowserDlg_DrawPortalTop` | The leave dialog |
-| `Page_TileImage` | Tiles the page texture in slot texSlot over the object's rectangle, from its top left corner, row by row; the tiles of the last column and row are cut to the ... |
+| `BrowserDlg_DrawMsgBox` | Draws the message box of the network save and of the kept login |
+| `BrowserDlg_DrawYesNo` | Draws the registration's yes/no box: its question (text 0 of string table 7) and the two buttons, Yes and No (texts 1 and 2), 84 by 32 pixels each, with the ... |
+| `BrowserDlg_DrawOk` | Draws the registration's one-button box: its text (text 3 of string table 7) and the OK button (text 4) |
+| `BrowserDlg_DrawQuestion` | Draws a yes/no box of the registration that asks text 5 (dialog kind 9) or text 6 (kind 10) of string table 7, with the buttons of texts 1 and 2 |
+| `BrowserDlg_DrawPortalTop` | Draws the leave dialog |
+| `Page_TileImage` | Tiles a page picture (texture slot texSlot) over a page object's rectangle, from its top left corner, row by row, as the background of a table or cell ... |
 
 ### [draw_list.c](draw_list.c)
 

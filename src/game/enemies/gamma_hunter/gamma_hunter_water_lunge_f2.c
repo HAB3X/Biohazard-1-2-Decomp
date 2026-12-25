@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > gamma hunter > gamma_hunter_water_lunge_f2.c */
 /* The gamma hunter, File 2: lunging out of the water at its target.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -18,13 +21,14 @@
    In: t, the hunter. Out: nothing. Without a target, nothing happens.
 
    The pieces, by the number in act[2]:
-        0  find the edge between it and the target: come up 50 units out from it, 170 below the floor the target
+        0  find the edge between it and the target: come up 50 game units out from it, 170 below the floor the target
            stands on, facing the edge; start the lunge (animation 0x11). With no edge between them, go back to
            action 1, step 3
         1  the lunge: from frame 16, for a few frames, its bite can hurt (and sound 0x4F plays). If it caught someone it
            can take, it grabs (action 2, step 2)
         2  set up the drop back: 16 frames of game time to a point 135 below the water's surface (animation 0x12)
         3  drop back; then action 1, step 3
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy plays sound 0x4E and does not set enemy flag 0x2000 on a grab.
 

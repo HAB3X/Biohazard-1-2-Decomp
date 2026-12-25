@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_dispatch.c */
-/* Scissortail (type 36). */
+/* Scissortail (type 36).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -62,7 +68,9 @@ s32 Grid_ShortenSegment(const f32 *from,
 
 /* Updates the actor's contact, looks for a target in phases 4 to 8, shows it on its first frame, and runs the
    handler for its current phase.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunMoveAction(Thing *t) {
     if (t->unkC37 == 0) {
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x19);
@@ -82,7 +90,9 @@ void Scissortail_RunMoveAction(Thing *t) {
 }
 
 /* Starts motion 7, then picks the actor's base state when the animation ends, or reacts to a target.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_PlayMotion7ThenIdle(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -105,7 +115,9 @@ void Scissortail_PlayMotion7ThenIdle(Thing *t) {
 }
 
 /* On the first step shows the actor at full colour, then runs the handler for its sub-action from jtbl_006DE630.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Scissortail_RunAttackAction(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
@@ -119,7 +131,12 @@ void Scissortail_RunAttackAction(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* While the actor has a target, plays attack motion 0x12 with its contact descriptor, then picks its response.
-   File 1 only. */
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in player_36_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_AttackTarget(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
@@ -140,7 +157,9 @@ void Scissortail_AttackTarget(Thing *t) {
 
 /* Sets bit 0x10 of the actor's set record, on the first step shows it at full colour, then runs the reaction handler
    for its sub-action.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     if (t->act[2] == 0) {
@@ -154,7 +173,9 @@ void Scissortail_RunHurtAction(Thing *t) {
 }
 
 /* Plays a reaction motion (0x1C + act[3]), then picks the next action by health.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -171,7 +192,9 @@ void Scissortail_Flinch(Thing *t) {
 
 /* On the first step shows the actor at full colour and clears its alignment mode (0xBA3), then runs the recovery
    handler for its sub-action.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunDownAction(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1; /* drawn */
@@ -186,7 +209,9 @@ void Scissortail_RunDownAction(Thing *t) {
 
 /* Sets the actor's 0x301 flags, on the first step restores its full colour, then runs the handler for its sub-action
    from jtbl_006DE680.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_RunReturnAction(Thing *t) {
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -202,7 +227,9 @@ void Scissortail_RunReturnAction(Thing *t) {
 
 /* Waits in motion 0x29 until the actor has a target and a surface ahead to attach to, then plays motion 0xA, tells the
    other consoles and moves to action 1, sub-action 2.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_WaitToPounce(Thing *t) {
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
@@ -251,7 +278,9 @@ void Scissortail_WaitToPounce(Thing *t) {
 
 /* Sets the timers an enemy starts its action and step with: actions 1 and 2 by step, action 4 steps 0 and 3 (-1 when
    dead) and action 5 step 6 by the difficulty; then picks the motion variant.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     switch (t->act[0]) {
@@ -309,10 +338,13 @@ void Scissortail_SetStepTimers(Thing *t) {
     Scissortail_PickVariant(t);
 }
 
-/* Puts an actor on the surface under it: traces from its position along its support direction (100 units sideways, 1
+/* Puts an actor on the surface under it: traces from its position along its support direction (100 game units sideways,
+   1
    up or down) and, when the hit surface is solid, moves the actor to the hit plus its support direction and makes
    that its previous position too.
-   Both games. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void snap_actor_to_support(DrawObjFull *o) {
     s32 kind;
     f32 hit[3];
@@ -332,14 +364,18 @@ void snap_actor_to_support(DrawObjFull *o) {
     }
 }
 
-/* Starts action 1, step 0x13 without saving where it starts.
-   File 1 only. */
+/* Starts action 1, step 19 without saving where it starts.
+   Name: from a community label, not checked against the game.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_StartAction1Step13(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x13);
 }
 
 /* Plays the sounds of the 65dcb0 actor's primary motions as their listed frames pass.
-   File 1 only. */
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Scissortail_PlayMotionEvents(Thing *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x65:

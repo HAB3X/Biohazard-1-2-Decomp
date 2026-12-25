@@ -9,7 +9,8 @@
 extern void* memset(void* d, int c, unsigned int n);
 
 /* Clears the two stored readings of a controller connection, and fills their button bytes with 0xFF, the value for
-   "nothing pressed". In: `i`, the connection.
+   "nothing pressed". The second processor copies new readings straight into this memory ("DMA", direct memory
+   access, in the name). In: `i`, the connection.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B7C0.c scePad2InitDmaDBuff
@@ -19,7 +20,7 @@ void scePad2InitDmaDBuff(int i) {
     for (n = 1; n >= 0; n--) {
         r->state = 0;
         r->count = 0;
-        r->b1 = 0;
+        r->b1 = 0; /* byte 1, not known yet */
         r->profileLen = 0;
         r->dataLen = 0;
         r->good = 0;

@@ -2,6 +2,9 @@
 /* The tentacle tip (enemy type 55), File 2: its glide to the place another player's machine sent, and its two deaths.
    File 1's copies are in tentacle_tip_hide_and_glide_f1.c and tentacle_tip_motions.c.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -36,6 +39,7 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
    sent, so it does not jump there. Then it goes back to the step it was in.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Name: from a community label, not checked against the game.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -84,6 +88,7 @@ void TentacleTip_GlideToSentPose(Thing *t) {
    sound 0xC, then fades out (step 3).
 
    When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -108,6 +113,7 @@ void TentacleTip_DieMotionA(Thing *o) {
 /* Action 4, step 1 (File 2): the tentacle tip dies from a weaker hit. As TentacleTip_DieMotionA, with animation 0xB.
 
    When the game runs it: once a frame in that step. In: o, the tentacle tip. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

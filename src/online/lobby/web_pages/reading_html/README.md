@@ -46,14 +46,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `get_tag_in_parameter` | Reads the attribute value at \*cur into buf (size bytes), Shift-JIS pairs whole; leaves \*cur at the quote or delimiter that ends it |
-| `get_tag_in_parameter2` | Reads the attribute value at \*cur into buf (size bytes) upper-cased, for keywords; leaves \*cur at the quote or delimiter that ends it |
-| `get_tag_in_parameter3` | Reads the value of &lt;META CONTENT=...> into buf (size bytes): it ends at `"` or `;`; leaves \*cur at the quote or delimiter that ends it |
-| `get_numeric_parameter5` | A colour: "#RRGGBB" or a colour name (gHtmlColorNames); -1 when unknown |
-| `get_numeric_parameter2` | A number: the decimal digits of str (other characters are skipped) |
-| `Html_ParseLength` | A length: "N" pixels, or "N%" of whole (of the page's 584 when whole is 0) |
-| `Html_ParseFontSize` | &lt;FONT SIZE=...>: "+N" or "-N" counts from 3, held to 7 and to 1; a bare digit is taken as it is (0, 8 and 9 too); anything else keeps the current size |
-| `Html_SkipSpaces` | Skips spaces and tabs at pos, but only while the line is still empty and no text flag (such as PRE) is set |
-| `Html_LookupKeyword` | The value of a keyword: word upper-cased and looked up in table (size bytes of HtmlKeyword), or 0 |
+| `get_tag_in_parameter` | Copies an attribute's value (the text after its '=') into buf, at most size bytes, keeping two-byte Japanese letters (Shift-JIS) whole |
+| `get_tag_in_parameter2` | Copies an attribute's value into buf in capitals, at most size bytes, for keywords (ALIGN=center becomes CENTER) |
+| `get_tag_in_parameter3` | Copies the value of &lt;META CONTENT=...> into buf, at most size bytes: it ends at '"' or ';' (CONTENT="5; URL=..." keeps "5", the wait before the page's timed ... |
+| `get_numeric_parameter5` | Turns a colour attribute into one number, 0xRRGGBB (red, green, blue, 0 to 255 each): "#RRGGBB" in hex, or a colour name from gHtmlColorNames (in any case) |
+| `get_numeric_parameter2` | Turns an attribute's text into a whole number from its digits (other characters are skipped, so "1a2" is 12) |
+| `Html_ParseLength` | Turns a width or height attribute into pixels: "N" is N pixels; "N%" is N per cent of whole (of the page's width, 584 pixels, when whole is 0) |
+| `Html_ParseFontSize` | Turns &lt;FONT SIZE=...> into a text size from 1 to 7: "+N" or "-N" counts from 3 (held to 7 and to 1); a bare digit is taken as it is (0, 8 and 9 too); anything ... |
+| `Html_SkipSpaces` | Skips spaces and tabs at pos, but only at the start of a line and when no text flag (such as PRE, text kept as typed) is set, so a line never starts with blanks |
+| `Html_LookupKeyword` | Finds a keyword's value: puts word in capitals and looks it up in table (size bytes of entries) |
 
 Made by `tools/signs.py`.

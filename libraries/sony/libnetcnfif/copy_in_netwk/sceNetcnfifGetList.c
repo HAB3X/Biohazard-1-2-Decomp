@@ -7,24 +7,26 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-typedef struct { int x0; int x4; int x8; int xC; char name[0x100]; char name2[0x100]; } McArg;
-extern RpcCd D_006B9780;
-extern McArg buf;
+extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf;
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, McArg *, int);
+extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
 extern void Libc_Strcpy__as_strcpy(char *, const char *);
 
-/* Asks for the list of saved connection settings of one kind, to show on the settings screen. In: `name`, the settings
-   file; `a1`, the kind; `a2`, where the list goes; `a3`, how many entries it holds. Out: the request's result.
+/* Asks for the list of saved connection settings of one kind, to show on the settings screen. In: `fname`, the
+   settings file; `type`, the kind; `dest`, where the list goes; `count`, how many entries it holds. Out: the
+   request's result.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C690.c sceNetcnfifGetList
-int sceNetcnfifGetList(const char *name, int a1, int a2, int a3) {
-    McArg *p = &buf;
+int sceNetcnfifGetList(const char *fname, int type, int dest, int count) {
+    NetcnfifRequest *p = &buf;
+    /* Wipe the request area, fill it in and send it. */
     sceNetcnfifInit();
-    Libc_Strcpy__as_strcpy(p->name, name);
-    p->x0 = a3;
-    p->x8 = a1;
-    p->xC = a2;
-    return sce_call_rpc(&D_006B9780, p, 1);
+    Libc_Strcpy__as_strcpy(p->fname, fname);
+    p->data = count;
+    p->type = type;
+    p->addr = dest;
+    return sce_call_rpc(&D_006B9780, p, NETCNFIF_REQ_GET_LIST);
 }

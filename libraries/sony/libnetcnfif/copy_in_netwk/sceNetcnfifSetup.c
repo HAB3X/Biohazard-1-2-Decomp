@@ -7,21 +7,23 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 typedef struct { char pad[0x24]; void* serve; char pad2[0x14]; } Cd27C328;
 extern Cd27C328 D_006B9780;
-extern int ginit;
+#include "sdk/libnetcnfif.h"
+extern int ginit; /* 1 once the library is connected to the driver */
 extern int sceSifBindRpc(Cd27C328* cd, unsigned int id, int mode);
 extern int sceSifCheckStatRpc(Cd27C328* cd);
 
-/* Connects to the network settings driver on the second processor. Only the first call does anything. Out: 0 when
-   connected, -1 when the request link failed.
+/* Connects to the network settings driver on the second processor (the IOP), so requests can be sent to it. Only the
+   first call does anything. Out: 0 when connected, -1 when the request link failed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C328.c sceNetcnfifSetup
 int sceNetcnfifSetup(void) {
     int i;
     if (ginit) return 0;
-    /* Ask to connect and wait for the reply. If the driver is not up yet, pause briefly and ask again. */
+    /* Ask for the driver's service and wait for the reply. `serve` stays empty while the driver is not up yet: then
+       run about 65,536 rounds of four do-nothing instructions ("nop") as a short pause, and ask again. */
     while (1) {
-        if (sceSifBindRpc(&D_006B9780, 0x80001101, 1) < 0) return -1;
+        if (sceSifBindRpc(&D_006B9780, NETCNFIF_SERVICE, 1) < 0) return -1;
         while (sceSifCheckStatRpc(&D_006B9780));
         if (D_006B9780.serve != 0) break;
         i = 0x10000;

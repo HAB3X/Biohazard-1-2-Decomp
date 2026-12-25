@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | game > enemies > thanatos > thanatos_door_breakthrough_f2.c */
 /* Thanatos, File 2: coming into a room through a door.
 
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -21,6 +24,7 @@
         2  play it to its end
 
    Player flag 0x50 is set here, except in scenarios 21 to 23.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

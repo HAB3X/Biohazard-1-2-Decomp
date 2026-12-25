@@ -1,24 +1,34 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libscf > lgaud_326590.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/lgaud/lgaud_326590.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
 typedef struct { char days[12]; } MonthTable;
 
-typedef struct { char pad[5]; unsigned char day; unsigned char month; unsigned char year; } Date;
+/* The console clock's reading (the same layout as libscf_f2.c's sceCdCLOCK): two-digit year, month 1-12, day 1-31. */
+typedef struct {
+    unsigned char stat;   /* 0: the clock's status */
+    unsigned char second; /* 1 */
+    unsigned char minute; /* 2 */
+    unsigned char hour;   /* 3: 0 to 23 */
+    unsigned char pad;    /* 4 */
+    unsigned char day;    /* 5 */
+    unsigned char month;  /* 6 */
+    unsigned char year;   /* 7: 0 to 99 */
+} ScfClock;
 
+/* How many days each month has, January to December (12 bytes; February 28). */
 extern const unsigned int D_002323B8[4];
 
-/* Moves a date on by one day, rolling into the next month and year when needed. In: `d`, the date, changed in place.
+/* Moves a date on by one day, rolling into the next month and year when needed. The clock functions use it when a
+   time change runs past midnight. In: `d`, the date, changed in place.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/lib/lgaud/lgaud_3264D8.c adddate (with `% 4` for the leap-year test, as subdate below)
-void adddate(Date* d)
+// src: SYPHON src/lib/lgaud/lgaud_3264D8.c adddate (its leap-year test written as subdate's, `% 4`)
+void adddate(ScfClock* d)
 {
     /* Take a copy of the days-in-each-month table, and give February 29 days when the two-digit year divides by 4. */
     MonthTable t = (*(MonthTable*)D_002323B8);
@@ -38,12 +48,12 @@ void adddate(Date* d)
     }
 }
 
-/* Moves a date back by one day, rolling into the previous month and year when needed. In: `d`, the date, changed in
-   place.
+/* Moves a date back by one day, rolling into the previous month and year when needed. The clock functions use it
+   when a time change runs back past midnight. In: `d`, the date, changed in place.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subdate
-void subdate(Date* d)  {
+void subdate(ScfClock* d)  {
     /* Take a copy of the days-in-each-month table, and give February 29 days when the two-digit year divides by 4. */
     MonthTable t = (*(MonthTable*)D_002323B8);
     d->day--;
@@ -62,49 +72,22 @@ void subdate(Date* d)  {
     }
 }
 
-typedef struct { unsigned char a, b, min, hour; } T326638;
-
-#define adddate(a0) (adddate((Date *)(a0)))
-
 /* Moves a date and time on by one hour; past midnight the date moves on too. In: `t`, changed in place.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c addhour
-void addhour(T326638* t)  {
+void addhour(ScfClock* t)  {
     if (++t->hour == 24) {
         t->hour = 0;
         adddate(t);
     }
 }
 
-typedef struct { unsigned char a, b, min, hour; } T326668;
-
-#if 0 /* merge_units */
-
-extern void subdate(T326668* t);
-
-#endif /* merge_units */
-#define subdate(a0) (subdate((Date *)(a0))) /* merge_units */
-#undef subdate /* merge_units */
-
-typedef struct { unsigned char a, b, min, d; } T326690;
-
-#if 0 /* merge_units */
-
-extern void addhour(T326690* t);
-
-#endif /* merge_units */
-#define addhour(a0) (addhour((T326638 *)(a0))) /* merge_units */
-#if 0 /* merge_units */
-#endif /* merge_units */
-#undef addhour /* merge_units */
-#undef subhour /* merge_units */
-
 /* Moves a date and time back by one hour; before midnight the date moves back too. In: `t`, changed in place.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subhour
-void subhour(T326668* t)
+void subhour(ScfClock* t)
 {
     if (t->hour == 0) {
         t->hour = 23;

@@ -1,16 +1,18 @@
 /* BOTH GAMES | game > enemies > giant spider > giant_spider.c */
-/* Giant spider (type 7), both games: its steps for idling, turning, attacking, spitting, leaping and dropping, and the
- * surface helpers.
- *
- * It holds on to a surface: t->posture is 0 the floor, 1 a wall, 2 the ceiling. Its actions are 1 moving, 2 attacking,
- * 3 hurt and 4 down or dead. One function runs each action and calls the step in act[1] from a table:
- *   Action 1 (GiantSpider_Move, in giant_spider_f1.c and giant_spider_f2.c): 0 IdleStep, 1 WalkAboutStep,
- *     2 TurnInPlaceStep, 3 StandStep, 4 ChaseStep, 5 TurnToTargetStep, 6 DropToFloor, 7 TurnOntoSurface, 8
- * SlideBackStep.
- *   Action 2 (GiantSpider_Attack): 0 SpitStep, 1 LeapAtTargetStep, 2 SpitSlowStep, 3 BiteStep.
- *   Action 3 (GiantSpider_Hurt): 0 Flinch, 1 JumpOffSurfaceStep, 2 Drop.
- *   Action 4 (GiantSpider_Down): 0 FallDownStep, 1 GetUpStep, 2 DieStep, 3 StaggerStep, 4 GetUpOtherSideStep,
- *     5 DieOtherSideStep. */
+/* The giant spider (enemy type 7): its steps for idling, turning, attacking, spitting, leaping and dropping, and the
+   helpers that keep it on a surface.
+
+   It clings to a surface: its posture is 0 on the floor, 1 on a wall, 2 on the ceiling. Every enemy keeps what it is
+   doing in act[0..3] (docs/GLOSSARY.md, "action"): act[0] its action, act[1] the step, act[2] the piece of the step.
+   The tables (step_tables_f1.c; File 2 numbers them the same):
+     action 1  moving: 0 idle, 1 walk about, 2 turn on the spot, 3 stand, 4 chase, 5 turn to the target, 6 drop to
+               the floor, 7 turn onto another surface, 8 slide back to a sent pose (online)
+     action 2  attacking: 0 spit, 1 leap at the target, 2 spit (slower), 3 bite
+     action 3  hurt: 0 flinch, 1 jump off the surface, 2 drop off it
+     action 4  down: 0 fall over, 1 get up, 2 die, 3 stagger, 4 get up from its back, 5 die on its back
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,7 +38,10 @@ extern Speed12 gEnemySpeedsColumn2[];
 void GiantSpider_RollTurnSide(Thing *t);
 
 /* Plays its idle motion and counts down its wait; when a target appears or the wait ends it picks its next action.
-   Both games. */
+   Action 1, step 0. Runs every frame of the step; you see the spider sit still on its wall, floor or ceiling.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -60,7 +65,10 @@ void GiantSpider_IdleStep(Thing *t) {
 
 /* Plays a turning motion and turns the spider on the spot, to the side its variant says, until the wait ends; then
    it chooses its next action.
-   Both games. */
+   Action 1, step 2. Runs every frame of the step; you see the spider turn on the spot.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_TurnInPlaceStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -88,7 +96,10 @@ void GiantSpider_TurnInPlaceStep(Thing *t) {
 
 /* The spider falls from the surface it clings to to the floor and lands, then chooses what to do next, or goes to
    its death action when it has no health left.
-   Both games. */
+   Action 1, step 6. Runs every frame of the step; you see the spider drop off its wall or ceiling to the floor.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_DropToFloor(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     f32 height;
@@ -140,7 +151,10 @@ void GiantSpider_DropToFloor(Thing *t) {
 
 /* Gets the spider back to the action it was in before a turn onto another surface: restores the saved step and the
    motion for the new surface. File 1 also limits the timer in one scenario.
-   Both games. */
+   Called at the end of a turn onto another surface.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void restore_surface_action(Thing *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->prevAct[0] = t->act[0];
@@ -157,7 +171,10 @@ static inline void restore_surface_action(Thing *t) {
 }
 
 /* Plays the turn onto another surface, then goes back to what the spider was doing, now standing on the new surface.
-   Both games. */
+   Action 1, step 7. Runs every frame of the step; you see the spider climb round onto another surface.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_TurnOntoSurface(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
 
@@ -226,7 +243,11 @@ void GiantSpider_TurnOntoSurface(Thing *t) {
 
 /* Slides the spider back to the position and heading it saved, over 20 frames, while it plays its walking motion;
    then goes back to its saved action.
-   Both games. */
+   Action 1, step 8. Runs every frame of the step, online; you see the spider glide back to where it was. 20 frames at
+   60 a second.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_SlideBackStep(Thing *t) {
 
     t->moveFlags = 5;
@@ -261,13 +282,19 @@ void GiantSpider_SlideBackStep(Thing *t) {
 }
 
 /* Action 2, attacking: runs the attack step the spider is in.
-   Both games. */
+   Runs every frame while the spider attacks.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_Attack(Thing *t) {
     jtbl_006FD110[t->act[1]](t);
 }
 
 /* While it has a target, plays one motion and at frame 16 spits a shot at the target; then chooses its next action.
-   Both games. */
+   Action 2, step 0. Runs every frame of the step; you see the spider spit at you (at animation frame 16).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_SpitStep(Thing *t) {
     Vec3 v;
 
@@ -296,7 +323,10 @@ void GiantSpider_SpitStep(Thing *t) {
 
 /* Leaps at its target: plays the jump motion with a hit zone, falls under its own weight when high above the floor,
    and chooses its next move when it lands.
-   Both games. */
+   Action 2, step 1. Runs every frame of the step; you see the spider leap at you.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_LeapAtTargetStep(Thing *t) {
     f32 floor = t->floorY;
 
@@ -342,7 +372,10 @@ void GiantSpider_LeapAtTargetStep(Thing *t) {
 }
 
 /* While it has a target, plays one motion and at frame 30 spits a shot at the target; then chooses its next action.
-   Both games. */
+   Action 2, step 2. Runs every frame of the step; you see the spider spit at you (at animation frame 30).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_SpitSlowStep(Thing *t) {
     Vec3 v;
 
@@ -371,7 +404,10 @@ void GiantSpider_SpitSlowStep(Thing *t) {
 
 /* Starts the fall of a drop from a surface: it is falling, so no floor holds it, and it turns to face along the
    surface it left. unkC40 is the height it falls.
-   Both games. */
+   Called when a drop starts.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void prepare_drop(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     f32 height;
@@ -388,7 +424,10 @@ static inline void prepare_drop(Thing *t) {
 }
 
 /* The fall of a drop: both start differently, then run the falling motion until the timer ends, then land.
-   Both games. */
+   Runs every frame of a drop.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void tick_drop(Thing *t, s32 landingMotion) {
     SpiderTail *v = (SpiderTail *)t;
 
@@ -405,7 +444,10 @@ static inline void tick_drop(Thing *t, s32 landingMotion) {
 }
 
 /* The end of a drop: when the landing motion ends it goes to action 4, step 1 alive, else step 2.
-   Both games. */
+   Runs every frame at the end of a drop.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void finish_drop(Thing *t) {
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         if (t->hp > 0) {
@@ -417,7 +459,10 @@ static inline void finish_drop(Thing *t) {
 }
 
 /* Jumps off the surface it clings to in an arc, hangs for a moment, then falls.
-   Both games. */
+   Action 3, step 1. Runs every frame of the step; you see the spider jump off its wall or ceiling.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_JumpOffSurfaceStep(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
 
@@ -460,7 +505,10 @@ void GiantSpider_JumpOffSurfaceStep(Thing *t) {
 }
 
 /* Drops from the surface the spider clings to and falls, faster every frame.
-   Both games. */
+   Action 3, step 2. Runs every frame of the step; you see the spider fall off its wall or ceiling.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_Drop(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -486,7 +534,13 @@ void GiantSpider_Drop(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/giant_spider/giant_spider_f2.c. */
 /* Saves its state and starts action 1 at a random step (0 to 2; only 0 or 1 after step 2).
-   File 1 only. */
+   Called when the spider calms down.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in giant_spider_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_StartRandomIdle(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -505,7 +559,10 @@ void GiantSpider_StartRandomIdle(Thing *t) {
 
 /* The giant spider picks its next move from the distance and angle of its target and the surface it clings to:
    chase, bite, lunge, or turn to face it first.
-   Both games. */
+   Called when a step ends and the spider has a target; you see it chase, bite, lunge or turn. Distances are game units.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_ChooseAction(Thing *t) {
     DrawObjFull *target = t->target;
     s32 angle;
@@ -623,7 +680,13 @@ void GiantSpider_ChooseAction(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/enemies/giant_spider/giant_spider_f2.c. */
 /* In action 1, step 2, picks at random which way it turns (0 or 1).
-   File 1 only. */
+   Called when the spider starts to turn on the spot.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in giant_spider_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void GiantSpider_RollTurnSide(Thing *t) {
     if (t->act[0] == GIANT_SPIDER_ACT_MOVE) {
         switch (t->act[1]) {
@@ -638,7 +701,10 @@ void GiantSpider_RollTurnSide(Thing *t) {
 
 /* Clears the spider's timers, arms the wait of the step it starts (a random time for some steps) and rolls its turn
    side.
-   Both games. */
+   Called each time the spider starts a step.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     t->timer0 = 0;
@@ -668,7 +734,10 @@ void GiantSpider_SetStepTimers(Thing *t) {
 /* Puts the spider on the surface it met: turns it to face along it (turned half way round when it hangs on a ceiling
    and the surface runs across its normal), stands it off the surface by its radius and takes the surface's normal as
    its own.
-   Both games. */
+   Called when the spider meets a new surface; you see it stick to it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void turn_onto_surface(Thing *t, Vec3 *hit, Vec3 *normal, Vec3 *origin) {
     SpiderTail *v = (SpiderTail *)t;
     s32 reverse;
@@ -708,7 +777,10 @@ static inline void turn_onto_surface(Thing *t, Vec3 *hit, Vec3 *normal, Vec3 *or
 }
 
 /* The giant spider looks a short way ahead along its path and turns onto a surface it can climb.
-   Both games. */
+   Called while the spider crawls; you see it climb onto a wall ahead.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_TurnOntoWall(Thing *t) {
     s32 kind;
     Vec3 hit;
@@ -737,7 +809,10 @@ void GiantSpider_TurnOntoWall(Thing *t) {
 
 /* Remembers what the spider was doing and starts action 1, step 7 (turning onto another surface) at the given
    sub-step.
-   Both games. */
+   Called when the spider finds a surface to climb onto.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void start_surface_turn(Thing *t, s32 step) {
     SpiderTail *v = (SpiderTail *)t;
 
@@ -750,7 +825,10 @@ static inline void start_surface_turn(Thing *t, s32 step) {
 }
 
 /* The giant spider follows the surface it clings to round a corner, or goes back to the last place that held it.
-   Both games. */
+   Called while the spider crawls; you see it go round corners.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void GiantSpider_FollowSurfaceEdge(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     s32 kind;
@@ -871,7 +949,10 @@ align:
 
 /* The giant spider looks ahead along its path and turns away from the floor or ceiling limit or a surface in its
    way, and returns 1 when it turned.
-   Both games. */
+   Called while the spider crawls; you see it turn back from edges.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 GiantSpider_SteerOffSurface(Thing *t) {
     SpiderTail *v = (SpiderTail *)t;
     s32 kind;
@@ -930,7 +1011,10 @@ s32 GiantSpider_SteerOffSurface(Thing *t) {
 
 /* Returns the heading from the spider to a point: in the world on the floor, otherwise in the frame turned to the
    surface it clings to.
-   Both games. */
+   Called by steps that turn the spider toward something. Angles: 0x10000 is a full turn.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s16 GiantSpider_GetYawToPoint(Thing *t, f32 *target) {
     SpiderTail *v = (SpiderTail *)t;
     Vec3 rel;
@@ -970,7 +1054,10 @@ s16 GiantSpider_GetYawToPoint(Thing *t, f32 *target) {
 #ifdef VERSION_F1
 /* Resolves hit damage on the giant spider, releases an active grab, plays sound 6, updates the enemy-set status, and
    picks the reaction or knockdown.
-   File 1 only. */
+   Runs when the spider is hit; you see it flinch, fall or die.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Spider_TakeHit(Thing *t) {
     DrawObjFull *attacker;
     s8 death;
