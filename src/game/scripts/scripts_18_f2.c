@@ -1,5 +1,9 @@
 /* FILE 2 ONLY | game > scripts > scripts_18_f2.c */
-/* File 2 enemy steps that scripted rooms use, and a job that lifts a room model with a sound. */
+/* GAME.BIN (File 2): a few room script pieces: Thanatos's steps (waiting while another machine runs it, sliding back
+   to its post), an enemy step that notes its target, one per-player script instruction, and a room job that lifts a
+   model.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -18,8 +22,9 @@ extern u8 gFrameStep;
 void Enemy_StartMotionForSet(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Thanatos_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, so that
-   the divisor is read first, as in the original. File 2 only.
+/* Gives back v unchanged. It is there only for the build: see the note below.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, so that
+   the divisor is read first, as in the original.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
@@ -42,9 +47,11 @@ void Task_LiftRoomModelWithSound(void);
 extern u16 gForcedCameraTime[];
 extern u8 gRoomCameraUse[];     /* per camera, 0x198 bytes apart */
 
-/* Returns 1 when the enemy is ours to run (Enemy_IsRunHere); otherwise puts it in action 5 with a random wait from
-   D_24A2F8 (over gFrameStep) and returns 0.
-   File 2 only. */
+/* Asks whether this machine runs the enemy (Enemy_IsRunHere). When another player's machine runs it, the enemy waits
+   instead (action 5) for one of four waits from D_24A2F8 (frames, 30 a second, divided by the frame step) and the
+   answer is 0; else 1. Thanatos's pick steps ask it first (Thanatos_PickAttack, Thanatos_PickCalmAction).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D4B20(ActorF2 *a) {
     if ((u8)Enemy_IsRunHere(a) == 0) {
         a->act[0] = 5;
@@ -58,9 +65,13 @@ s32 func_006D4B20(ActorF2 *a) {
     return 1;
 }
 
-/* The same steps as Enemy_SlideToSavedPos20 with motions 4 and 3; the halfword at 0xBD2 chooses between two motion
-   routines.
-   File 2 only. */
+/* Slides an enemy back to its saved place over 20 frames (two thirds of a second): it moves and turns a twentieth of
+   the way each frame while one of two walk animations plays (4 or 3, by unkCE2), then stands exactly on the saved
+   place and heading and takes up the action and timers it saved. It is step 11 of Thanatos's step table (D_0074C830)
+   and step 7 of D_0074DA60, run every frame while the enemy returns.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepReturnToPost(ActorF2 *a) {
     s16 n;
 
@@ -110,9 +121,11 @@ void Enemy_StepReturnToPost(ActorF2 *a) {
     }
 }
 
-/* When the player record named by the first value is in use and its byte 0xBB4 is set, clears its fields at 0x10C4 and
-   0x10C8 and runs two reset calls. Returns 0.
-   File 2 only. */
+/* A room script instruction in File 2's per-player table (row 0x1A7, used in single play): when the player named by
+   args[0] is in use and its byte 0xBB4 is set, clears its words at 0x10C8 (to 0) and 0x10C4 (to -1) and runs two
+   resets on it (func_7EA9E0, func_7DA650). Answers 0 (go on).
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_006D9760(s32 *id) {
     ActorF2 *a = (ActorF2 *)&gPlayers[*id];
 
@@ -126,9 +139,11 @@ s32 func_006D9760(s32 *id) {
     return 0;
 }
 
-/* Runs the handler for the enemy's current substate with its target in D_24B298 and the target's position in unkC60;
-   Enemy_RecoverFromHit without a target.
-   File 2 only. */
+/* An enemy step (row 6 of D_0074DA60) run every frame: it notes the enemy's target in D_24B298 and the target's
+   position in unkC60, then runs the enemy's sub-step from D_0074DAA0. With no target it recovers instead
+   (Enemy_RecoverFromHit).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006DC4F0(ActorF2 *t) {
     Thing *tg = (Thing *)t->target;
 
@@ -143,8 +158,12 @@ void func_006DC4F0(ActorF2 *t) {
     D_0074DAA0[t->act[1]](t);
 }
 
-/* Job: starts the callback task Task_LiftRoomModelWithSound, resets camera args[2] when it is the one in use, and ends.
-   File 2 only. */
+/* A room job (row 23 of D_0074DE40) that lifts one of the room's models: it starts the lift task
+   (Task_LiftRoomModelWithSound) with the room's sound bank, and when room camera args[2] is the one in use, ends
+   that camera's forced time. It ends the same frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_StartRoomModelLift(Job *j) {
     u8 *task;
     u32 cur;

@@ -154,7 +154,14 @@ extern void fn_800416F0(void *, s32);
 void adxt_trap_entry(void *object);
 
 /* Runs when a looping sound reaches the end of its loop. It sends the decoder back to the loop's start, so the music
-   carries on without a gap. In: `object`, the sound player.
+   carries on without a gap. In: `object`, the sound player. No function calls it by name.
+   The fn_ and lbl_ names below are the donor's; the #define lines at the top of this file give each its Outbreak
+   name: fn_800415AC ADXSJD_GetLpStartPos, fn_80041578 ADXSJD_GetLpStartOfst, fn_80041554 ADXSJD_GetLpEndPos (the
+   loop's start in values, its start in bytes, its end); fn_800416DC ADXSJD_SetTrapNumSmpl, fn_800416D4
+   ADXSJD_SetTrapCnt, fn_800416CC ADXSJD_SetTrapDtLen, fn_800416F0 ADXSJD_SetDecPos (the decoder's stopping point,
+   its counts, and its position); fn_80041410 ADXSJD_RestoreSnapshot (restart from a saved state); fn_800474E4
+   ADXERR_CallErrFunc1 with lbl_80091104 (D_0021D340, the error's text).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_tsvr.c fn_8004DE70 (the same bytes as this function, under the donor's name)

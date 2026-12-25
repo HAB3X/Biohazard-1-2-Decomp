@@ -4,17 +4,21 @@
    number of bytes written (three for every four characters, padding included), or -1 for bad input. RCOM 1.1.0, the
    crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB3090.c.
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese; the USA release also has it. */
 #include "ssl/netdnas_sslc.h"
 
-/* class of each 7-bit character, as in func_006E3330: 0xE0 is white space, (value | 0x13) == 0xF3 is not data */
+/* What each character 0 to 127 is, as in func_006E3330: 0xE0 a space; (value | 0x13) == 0xF3 a mark that is not
+   data. */
 extern unsigned char D_00756058[128];
 
-/* @bug: the first character is read even when n is zero or less. */
-/* Turns a block of base-64 text back into bytes, four characters to three bytes. Out: the number of bytes, or -1 on
-   bad text.
-   likely: EVP_DecodeBlock (high; SSLeay's encode.c function with the same character table)
+/* Turns a block of base-64 text back into bytes, four characters to three bytes, skipping spaces in front and line ends
+   behind. Out: the number of bytes, or -1 on bad text.
+   @bug: it reads the first character even when the text's length is 0 or less. SSL-C's EVP_DecodeBlock: the disc
+   check's list of names it shares with the secure web program (netdnas.lib.txt) gives EVP_DecodeBlock this address.
+   That list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3090.c func_00BB3090

@@ -39,8 +39,9 @@ struct _adx_xpdobj {
 typedef struct _adx_xpdobj ADX_XPDOBJ;
 typedef ADX_XPDOBJ *ADXPD;
 
-/* Gives an idle expanding worker blocks of one-channel data and the area to expand them into. Out: 1 when taken, 0
-   when the worker is busy.
+/* Gives an idle expanding worker blocks of one-channel data and the area to expand them into. Out: 1 when taken, 0 when
+   the worker is busy. No code in File 1 calls it.
+   Name: from Auto Modellista's symbol table (another Capcom game; CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME w9tY9.c ADXPD_EntryMono

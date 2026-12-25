@@ -46,7 +46,10 @@ void *MWSFD_Malloc(MwsfdPly *ply, int size);
 int mwsfcre_ConvBufFmtFromMwsfd(int format);
 
 /* Makes the movie decoder for a new player: takes all the memory it needs, fills in its settings, and creates it.
-   In: `ply`, the player; `cprm`, the settings. Out: the decoder, or 0 after an error report.
+   In: `ply`, the player; `cprm`, the settings. Out: the decoder, or 0 after an error report. A failed creation stores
+   error code -305 (the decoder could not be made); a failed error-function setting stores -303. mwPlyCreateSofdec
+   calls it when the game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CreateSfd
@@ -83,10 +86,11 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     mwsfcre_CalcWorkFrmBuf(cprm, &rfb, &tab);
     mwsfcre_CalcWorkCtrl(cprm, &hnwksiz, &buf700siz);
     fnamesiz = mwsfcre_GetAlignMargin();
-    /* match: the sum grouped as DW4's, which orders the address registers of the size globals the original's way */
-    /* Step 2. Take the areas: data areas, the ring's memory, reference pictures, waiting pictures, the sound
-       player's two areas, the extra-data area, the decoder's working room, and room for a file name. If any is
-       missing, give all back. */
+    /* match: the sum is grouped as Digimon World 4's copy groups it; only so do the bytes match. */
+    /* Step 2. Take the areas: data areas, the ring's memory (each with 64 bytes of room to line it up), reference
+       pictures, waiting pictures, the sound player's two areas, the 2,048-byte extra-data area, the decoder's working
+       room, the 1,792-byte area mwsfcre_CalcWorkCtrl sizes (buf700; its use is not shown here), and room for a file
+       name. If any is missing, give all back. */
     cwk1 = MWSFD_Malloc(ply, sib + (vib + aib + 64));
     cwk2 = MWSFD_Malloc(ply, sjb + 64);
     rfbret = mwsfcre_MallocRfb(ply, cprm, &rfbbuf);
@@ -103,7 +107,8 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
         mwsfcre_AllFree(ply);
         return 0;
     }
-    /* Step 3. Fill in the picture decoder's sizes and the sound player's areas. */
+    /* Step 3. Fill in the picture decoder's sizes and the sound player's areas. "+ 63 & ~63" rounds the ring's start
+       up to the next multiple of 64 bytes. */
     mwsfd_sisjadr = ((unsigned int)cwk2 + 63) & ~63;
     mwsfcre_CalcFrmRes(cprm, &rfbWidth, &rfbHeight, &cwidth, &cheight);
     mwsfd_mpvpara.rfb_width = cwidth;
@@ -117,8 +122,8 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
     mwsfd_mpvpara.ta_adr = 0;
     mwsfd_adxtpara.buf = (char *)adxibuf_p;
     mwsfd_adxtpara.work = (char *)adxwk_p;
-    /* Step 4. Start from the ready-made settings for this kind of movie (with sound, pictures only, or without
-       sound); the ring takes all of its memory but a 2,048-byte spare tail. */
+    /* Step 4. Start from the ready-made settings for this kind of movie: 1, with sound; 2, a bare picture stream;
+       3, pictures without sound. The ring takes all of its memory but a 2,048-byte spare tail. */
     switch (mode) {
     case 1:
         crepara = mwsfd_sfdmps_crepara;

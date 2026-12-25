@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Says whether a movie file reader has failed. Out: 1 when it has.
+/* Says whether a movie file reader has failed (a disc read could not be done). Out: 1 when it has. mwsfd_CheckFsErr
+   asks it on each round while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_IsFsStatErr

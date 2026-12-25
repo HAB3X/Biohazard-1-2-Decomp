@@ -7,10 +7,14 @@
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021B8E8[];
 extern char D_0021B920[];
 
 /* Checks an archive number (0 to 255) and that memory for its table was given. Out: 0, or -3 after an error report.
+   adxf_LoadPtBothNw checks with it before it loads an archive's table.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c adxf_ChkPrmPt

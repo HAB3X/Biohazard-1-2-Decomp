@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > not sorted yet > collapse_and_room_sound_steps_f2.c */
-/* File 2's start of a character with no health left (two identical copies), two room task steps that play a sound,
-   and two small enemy and job steps. */
+/* File 2's step for a character with no health left (two identical copies), the room tasks of End of the Road and
+   Desperate Times that start the room's sounds, an enemy update that nothing can hit, and a job step.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -24,14 +26,16 @@
 
 void request_class0_actor_sound(DrawObjFull *o, s32 a);
 
-/* The action, position and heading the actor saved, as thing.h names them for File 1 (0x18 lower there). */
-
 extern void (*jtbl_007502E0[])(Thing *t);
 void Actor_QueueReaction(Thing *t, s32 code);
 
-/* Starts a character that has no health left: sets its flags, stops its motion, announces that it left the room and
-   plays its death sound for the machine that runs it. Identical to Char_StartCollapseB.
-   File 2 only. */
+/* A character step for a character whose health has run out: on its first frame it sets health to 0, shows the dying
+   state (0xA0) to the other players, tells them a player has left its room, and on the machine that runs the
+   character marks our character out (gGame.ownCharOut) and plays its death sound. It then holds. The code at
+   0x0059D250 runs it every frame. It is the same code as Char_StartCollapseB.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartCollapseA(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -42,6 +46,7 @@ void Char_StartCollapseA(DrawObjFull *o) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
+    /* first frame: no health, tell the others, death sound */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
@@ -65,9 +70,13 @@ void Char_StartCollapseA(DrawObjFull *o) {
     }
 }
 
-/* Starts a character that has no health left: sets its flags, stops its motion, announces that it left the room and
-   plays its death sound for the machine that runs it. Identical to Char_StartCollapseA.
-   File 2 only. */
+/* A character step for a character whose health has run out: on its first frame it sets health to 0, shows the dying
+   state (0xA0) to the other players, tells them a player has left its room, and on the machine that runs the
+   character marks our character out (gGame.ownCharOut) and plays its death sound. It then holds. The code at
+   0x0059D250 runs it every frame. It is the same code as Char_StartCollapseA.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartCollapseB(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -78,6 +87,7 @@ void Char_StartCollapseB(DrawObjFull *o) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
+    /* first frame: no health, tell the others, death sound */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
@@ -101,9 +111,10 @@ void Char_StartCollapseB(DrawObjFull *o) {
     }
 }
 
-/* A task step that plays a scenario sound when the room's variant is 6, then ends the task.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
+/* A room task of End of the Road (row 3 of its scenario task table D_0074ECF0): in room 6 it starts the room's sound
+   tasks (func_005AAE20 with D_0074ED10), then ends.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: a one-case switch gives the
    original's branch over the call (an if compiles to other branches).
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,9 +127,10 @@ void Task_StartRoomSoundA(void *task) {
     Task_Free(task);
 }
 
-/* A task step that plays a scenario sound when the room's variant is 0xE, then ends the task.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the same one-case switch.
+/* A room task of Desperate Times (row 3 of its scenario task table D_0074FDC0): in room 0xE it starts the room's
+   sound tasks (func_005AAE20 with D_0074FF10), then ends.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the same one-case switch.
    Games: File 2 only.
    Versions: Japanese. */
 void Task_StartRoomSoundB(void *task) {
@@ -130,9 +142,12 @@ void Task_StartRoomSoundB(void *task) {
     Task_Free(task);
 }
 
-/* Runs one frame of this enemy: sets its movement and enemy flags, makes it unhittable and runs the handler for its
-   action.
-   File 2 only. */
+/* The every-frame update of two kinds of enemy (rows 12 and 27 of the enemy update table D_006D7110): nothing can
+   hit it, it is not put on the floor, players and partners do not aim at it (enemy flags 0x309), and it runs the
+   function of its action (jtbl_007502E0).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFrameUnhittable(Thing *t) {
     t->moveFlags = 0x17;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -141,8 +156,11 @@ void Enemy_RunFrameUnhittable(Thing *t) {
     jtbl_007502E0[t->act[0]](t);
 }
 
-/* A job step: resets the actor to type 3 and asks the other actor to wait for an interaction (reaction 5).
-   File 2 only. */
+/* A job step (kind 0 of the job table D_00750FA0): it sets the job back to kind 3 at its first step and puts the
+   other character in reaction 5 (waiting for the interaction).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_ResetAndAskOtherToWait(Thing *t, Thing *other) {
     t->unk4 = 1;
     t->unk5 = 0;

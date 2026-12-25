@@ -16,6 +16,8 @@ typedef struct IirFilt {
 } IirFilt;
 
 /* Sets a rebuild worker's last two values, the newest first.
+   adxsje_calc_rsig calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_set_delay

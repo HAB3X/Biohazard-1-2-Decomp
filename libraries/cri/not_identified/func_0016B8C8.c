@@ -80,10 +80,11 @@ extern size_t func_001C80F0__as_strlen(const char *);
 extern int func_001C83D8__as_strncmp(const char *, const char *, size_t);
 extern int isNeedDevName(const char *devname);
 
-/* Asks a device (a place files come from: the disc, or the developer's computer) how many files it holds. In:
-   `devname`, the device's name. Out: the count, 0 when the device is unknown or cannot say. When the name needs a
-   device part (isNeedDevName), the device is asked through its request function (request 4, CVFS_OPT_GET_NUM_FILES);
-   otherwise through its own get_num_files.
+/* Asks a device (a place files come from: the disc, or the developer's computer) how many files it holds. Nothing in
+   the game calls it. In: `devname`, the device's name. Out: the count, 0 when the device is unknown or cannot say. When
+   the name carries a device part (isNeedDevName says so), the device is asked through its general request function
+   (request 4, "how many files"); otherwise through its own file-count function.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016B8C8.c func_0016B8C8 (the same bytes as this function, under the donor's name)
@@ -93,6 +94,10 @@ int cvFsGetNumFiles(const char *devname) {
     unsigned int len;
     int nfile;
     int i;
+    /* Look through the 32 devices for one whose name starts with the name given (only as many letters as the given
+       name has are compared). func_001C80F0__as_strlen and func_001C83D8__as_strncmp are the C library's strlen
+       ("how long is this text") and strncmp ("do these texts start alike"), named after Pro Evolution Soccer 6's
+       addresses for them. */
     nfile = 0;
     len = func_001C80F0__as_strlen(devname);
     for (i = 0; i < 32; i++) {

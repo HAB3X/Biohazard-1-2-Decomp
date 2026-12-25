@@ -9,6 +9,8 @@
 #include "cri/cri_adxt.h"
 
 /* Gives the left-right position the sound's header asks for, for one channel; -128 ("not set") when there is none.
+   No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetDefPan

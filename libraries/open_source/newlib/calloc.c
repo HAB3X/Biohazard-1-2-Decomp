@@ -12,8 +12,9 @@ void *_memalign_r(struct _reent *reent, unsigned int align, unsigned int size);
 
 /* The C library's memalign: gets a block of heap memory (memory handed out as the game asks for it) that starts at a
    multiple of `align` bytes. The heap is locked while _memalign_r does the work. In: `align`; `size`, in bytes.
-   Out: the block, or 0 when there is no room.
-   Games: Both games; File 2 also has a copy in 001915C8_f2.c.
+   Out: the block, or 0 when there is no room. No C function of ours calls it.
+   Name: the C library's, from Monster Hunter's symbol list.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/calloc.c calloc (the same bytes as this function, under the donor's name)
 void *memalign(unsigned int align, unsigned int size) {

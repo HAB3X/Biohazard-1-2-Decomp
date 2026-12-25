@@ -39,15 +39,13 @@ void adxm_WakeupThread(Sint32 tid);
 
 extern char D_0021C138[];
 
-/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. this file's cc line has -fno-optimize-sibling-calls (lead ruling 2026-12-23: a per-function
-   setting). With sibling calls the compiler tail-calls adxm_SuspendThread and lays the loop out differently (62
-   words for 54); its neighbour adxm_goto_mwidle_border tail-calls, so the setting is this function's, not the
-   original file's. A plain call, a cast call with return, a return at the end, -g, -g3 and -freorder-blocks do not
-   help; a dead store after the last call also matches but is a trick. */
-/* Lets one of the library's background jobs run until it reaches its next handover point, then puts it back to sleep.
-   In: `tid`, the job; `priority`, the priority to leave it with. If the job never gets there, an internal error is
-   reported.
+/* Lets one of the library's background jobs run until it reaches its next handover point (the place in its loop where
+   it clears adxm_goto_border_flag, the "get to the border" mark), then puts it back to sleep. In: `tid`, the job;
+   `priority`, the priority to leave it with. It wakes the job at most 200,000,000 times; if the job has still not
+   got there, an internal error is reported.
+   Code note: this file's first line turns one compiler setting off (lead ruling 2026-12-23); only then does the code
+   rebuild the game's exact bytes. The game works the same.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_svr_border

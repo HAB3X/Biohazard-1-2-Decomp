@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitems_find.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c).
    R_EITEMS_compact: moves every item's data into one block owned by the list.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_com.h"
@@ -9,8 +10,10 @@
 #include <string.h>
 #include "rcom/r_eitem.h"
 
-/* Gathers the bytes of every value in a list into one block of memory, freeing the separate copies. Out: 0, or 2
-   when memory runs out.
+/* Gathers the bytes of every value in a list into one block of memory, freeing the separate copies. d2i_RSAPublicKey
+   and d2i_RSAPrivateKey use it after reading a key. Out: 0, or 2 when memory runs out.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitems_find.c R_EITEMS_compact

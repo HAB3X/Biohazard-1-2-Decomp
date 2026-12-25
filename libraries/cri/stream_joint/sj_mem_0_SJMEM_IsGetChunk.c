@@ -33,6 +33,8 @@ Sint32 SJMEM_IsGetChunk(SJMEM sjmem, Sint32 id, Sint32 nbyte, Sint32* rbyte);
 /* Says whether a stretch of a given size could be taken from a line of a fixed-memory pipe right now, without taking
    it. In: `id`, the line; `nbyte`, the size; `rbyte`, where to put how much is there. Out: 1 when the full size is
    there.
+   Name: CRI's, from Monster Hunter's symbol list. Pipe code reaches it through the pipe's table of functions (no code
+   calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_IsGetChunk

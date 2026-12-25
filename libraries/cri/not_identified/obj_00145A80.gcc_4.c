@@ -8,7 +8,10 @@
 
 void *func_00145DA8__as_memcpy(void *dst, const void *src, int n) __asm__("memcpy");
 
-/* Copies `n` bytes from `src` to `dst` (CRI's copy for 32-byte-aligned memory; this one hands the work to memcpy).
+/* Copies `n` bytes from `src` to `dst`. CRI's library has this copy for memory that starts on a multiple of 32 bytes (a
+   "32-byte-aligned" place); in this build it simply hands the work to memcpy, the C library's "copy these bytes"
+   (func_00145DA8__as_memcpy is memcpy, named after Devil May Cry 3's address for it). Runs from MEM_CopySq32.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)

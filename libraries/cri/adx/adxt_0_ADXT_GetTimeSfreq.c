@@ -8,7 +8,9 @@
 #include "cri/adxrna.h"
 
 /* Says how far a sound has played, as a count of sound values and how many of them make a second. While playing, the
-   count comes from the sound output; after the end it is the sound's length; before playing it is 0.
+   count comes from the sound output; after the end it is the sound's length; before playing it is 0. The player's time
+   offset (set by ADXT_SetTimeOfst, in sound values) is added at the end. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTimeSfreq

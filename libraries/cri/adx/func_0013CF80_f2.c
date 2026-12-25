@@ -51,8 +51,11 @@ extern char D_0021F058[];
 
 void LSC_CallErrFunc(const Char8 *format, ...);
 
-/* Gives how many blocks have been read of the entry with a given number in a file queue. Out: the count; 0 with an
-   error report when the queue is missing or has no such entry.
+/* Gives how many 2,048-byte blocks have been read of the entry with a given number in a file queue. `unk38` is the
+   queue's 16 entries; each entry's `unk0` is its number and `unk1C` its count of blocks read. Out: the count; 0 with an
+   error report when the queue is missing or has no such entry. The movie player's file queue (MWSFLSC_GetStmRdSct)
+   calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME DUqSq.c LSC_GetStmRdSct

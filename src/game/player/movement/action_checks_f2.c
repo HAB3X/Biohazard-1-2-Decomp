@@ -23,6 +23,8 @@
 /* Starts walking when forward is held: the walking step (entry 3) of step set `set`. Returns 1 when it started. Name:
    worked out from what it does.
 
+   When it runs: from the control checks of the standing, stopping and turning steps (Char_CheckStandActions and
+   others).
    How the games differ: File 1's copy (action_checks.c) is the same.
 
    Games: File 2 only.
@@ -60,6 +62,7 @@ s32 Char_CheckRun(DrawObjFull *o, u8 set) {
    entry 5 instead, a turn (what the bit is for is not known yet). Returns 1 when it started. Name: worked out from
    what it does.
 
+   When it runs: from the control checks of the standing, stopping, turning and walking steps.
    How the games differ: File 1 tests bit 0x80, in any step set.
 
    Games: File 2 only.
@@ -81,6 +84,7 @@ s32 Char_CheckBackAway(DrawObjFull *o, u8 set) {
 
 /* Starts a turn on the spot when a turn button is pressed: entry 1 of step set `set` for right (8), entry 2 for left
    (4). Returns 1 when one was pressed. Name: worked out from what it does.
+   When it runs: from the control checks of the turning steps (Char_ChooseActionTurningOnSpot and others).
 
    Games: File 2 only.
    Versions: Japanese. */

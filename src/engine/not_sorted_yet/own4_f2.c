@@ -79,6 +79,7 @@ void load_cockpit_pictures(void) {
 }
 
 /* Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA.
+   Runs when the front end's transition screen is set up (init_transition_frontend).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -111,6 +112,7 @@ void load_init_tex_pictures(void) {
 }
 
 /* The same bundle read for the ids 1 up: each picture's cache entry is stored in the array given.
+   Nothing in the C or the asm calls it by name.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -204,9 +206,10 @@ void update_flagged_player_objects(void) {
 s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
 
 /* Keeps a bank 2 sound on its source: starts it at the source's position (or with none, and stops following), then
-   every 5 frames sets its volume and pan again from where the source is.
+   every 5 frames (6 times a second) sets its volume and pan again from where the source is.
    match: pos is f32[3] (8-aligned in the frame), the countdown is re-extended from a local (s16)t, and `default:`
    shares case 2's return.
+   Runs every frame while that sound plays; the player hears it move with its source.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -251,6 +254,7 @@ extern s16 D_47C272[];
 
 /* Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the
    player's first counter is under 40 percent of the second. flag picks the variant of each pair.
+   Called when the game changes room or waits to leave it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -286,6 +290,7 @@ s32 decode_motion_file_20_groups();
 
 /* Loads the motion table of the character with this id (one of the ids listed in D_00247710, ended by -1) into
    the roster grid, from the file named after the id and its place in the list.
+   Called when a character's files load (func_005BEF00).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
@@ -311,6 +316,7 @@ s32 utf82unicode(u8 **str);
 
 /* Counts the cells a text takes on screen: a two-byte (Japanese) letter counts 2, a line break none, the two
    three-letter tags <p> and <c> (the strings at D_00231CB8 and D_00231CC0) none; any other byte counts 1.
+   Called when a text's width on screen is measured.
    Name: worked out from what it does.
 
    match: the tag copy reads through an integer address, so it is not shared with the test above it.
@@ -612,6 +618,7 @@ void set_current_asset_registry_key(s32 key);
 
 /* Loads the pictures of the third picture bundle under the ids 0x4200 up and stores each one's cache entry in the
    array given.
+   Called when the select screen's pictures load.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

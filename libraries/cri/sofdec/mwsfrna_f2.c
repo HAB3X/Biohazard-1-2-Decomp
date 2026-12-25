@@ -7,7 +7,9 @@
 #include "cri/sfd_ob.h" /* Outbreak's layout */
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 
-/* Gives the left-right position of one channel of a movie's sound.
+/* Gives the left-right position of one channel of a movie's sound, as the sound player counts it: -15 full left, 0
+   the middle, 15 full right. mwSfdGetOutPan calls it; no code in File 2 calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfrna.c MWSFRNA_GetOutPan

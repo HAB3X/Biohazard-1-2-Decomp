@@ -1,119 +1,93 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > libkernl_00310048.c */
-/* From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libkernl_00310048.c.
-   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
-   Everything else of the file is a declaration here. Its data stays in the game's data.
+/* Sony's stopwatch service (libkernl's timer part), second half: setting a stopwatch's alarm, and turning clock
+   ticks (147,456,000 a second) into seconds and back. The first half, and the records, are timer.c's.
+   From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder):
+   src/sdk/libkernl_00310048.c (named by its address in that game). The functions below compile to the same bytes as
+   Outbreak's, under Sony's names.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-// cc: ee-gcc2.9-991111 -O2 -G0
-/* From Kingdom Hearts II's decomp (sh1ftmaker/kh2, MIT; its licence is in the LICENSE of this library's folder): src/sdk/libkernl_00310048.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data. */
-
-
-extern void func_0030fc28_c(void *) asm("UnlinkAlarm");
-
-extern void func_0030fba0_c(void *) asm("InsertAlarm");
+#include "sdk/libkernl/timer_counter.h"
 
 extern unsigned long __udivdi3(unsigned long a, unsigned long b);
 
-typedef struct Blk_w1260 { struct Blk_w1260 *next; int x4; volatile unsigned int id; int flags; } Blk_w1260;
-
-typedef struct { int x0, x4, x8, xc; int count; Blk_w1260 *free; int x18; unsigned int cur; } Mgr_w1260;
-
-extern Mgr_w1260 D_00367118_a asm("g_Timer");
-
-extern struct S7118 { int a, b, c, d, e; };
-
-extern struct S7118 D_00367118_b asm("g_Timer");
-
-typedef struct { char pad[0x1c]; int x1c; } G_c;
-
-extern G_c D_00367118_c asm("g_Timer");
-
-typedef struct { int x0, x4; unsigned int id; unsigned int flags; long start; long total; } Ctr;
-
-typedef struct { int x0, x4, x8, xc; int count; Ctr *free; int x18; volatile unsigned int cur; } Mgr;
-
-extern Mgr D_00367118_d asm("g_Timer");
-
-extern struct AL { int pad0[2]; int id; unsigned int flags; int pad1[4]; long long time; void (*handler)(); void *gp; void *arg; };
-
-extern int func_0030fa10_i(int) asm("SetNextComp");
-
-extern int func_0030ff08_i(void) asm("iGetTimerSystemTime");
-
-extern struct KS { int pad[7]; volatile int cur; /* the timer handler running now: the timer interrupt sets it */ };
-
-extern struct KS D_00367118_f asm("g_Timer");
-
-/* Sets, changes or clears the alarm on one of the stopwatch service's stopwatches. Its body is the worker behind
-   SetTimerHandler (see timer.c); this copy belongs to another program on the disc.
-   In: `id`, the stopwatch's ticket; `time`, the reading at which to ring; `handler`, the function to call (0 clears
-   the alarm); `arg`, a value handed to it.
-   Out: 0. 0x80008002 for a ticket that is not current. 0x80000010 when that stopwatch's alarm is ringing right now.
+/* Sets, changes or clears the alarm on one of the stopwatch service's stopwatches: when the stopwatch reaches the set
+   reading, the service calls `handler`. SetTimerHandler (timer.c) calls it with interruptions held off;
+   iSetTimerAlarm calls it to make time limits.
+   In: `id`, the stopwatch's ticket; `schedule`, the reading in ticks (147,456,000 a second) at which to ring;
+   `handler`, the function to call (0 clears the alarm); `arg`, a value handed to it.
+   Out: KE_OK (0); KE_ILLEGAL_ID for a ticket that is not current; KE_BUSY when that stopwatch's alarm is running
+   right now.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c iSetTimerHandler
-int iSetTimerHandler(int id, long long time, void (*handler)(), void *arg)  {
-    /* Find the stopwatch's record from the ticket. */
-    struct AL *p = (struct AL *)(((unsigned int)id >> 10) << 6);
-    /* Step 1. Check the ticket. */
-    if (id < 0 || (id & 0x3ff) != p->id)
-        return 0x80008002;
-    /* Step 2. Refuse while its own alarm is ringing. */
-    if (D_00367118_f.cur == id)
-        return 0x80000010;
+int iSetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg)  {
+    /* Find the stopwatch's record from the ticket (see COUNTER_OF). */
+    Counter *p = COUNTER_OF(id);
+    /* Step 1. Check the ticket: its low 10 bits must match the stopwatch's key. */
+    if (id < 0 || (id & TIMER_ID_KEY_MASK) != p->key)
+        return KE_ILLEGAL_ID;
+    /* Step 2. Refuse while its own alarm is running. */
+    if (g_Timer.current == id)
+        return KE_BUSY;
     /* Step 3. If it already has an alarm waiting, take that out of the waiting list. */
-    if (p->flags & 2)
-        func_0030fc28_c(p);
+    if (p->flags & COUNTER_HANDLER)
+        UnlinkAlarm(p);
     /* Step 4. Store the new function. None: the stopwatch has no alarm now. Otherwise store the time, the caller's
-       data base register and the value, and if the stopwatch is running put the alarm in the waiting list. */
+       gp register (so the alarm function can reach its own small data) and the value, and if the stopwatch is
+       running put the alarm in the waiting list. */
     p->handler = handler;
     if (handler == 0) {
-        p->flags &= ~2U;
+        p->flags &= ~(unsigned int)COUNTER_HANDLER;
     } else {
-        p->time = time;
-        p->flags |= 2;
+        p->schedule = schedule;
+        p->flags |= COUNTER_HANDLER;
         asm volatile("sw $gp,%0" : "=m"(p->gp) : : "memory");
         p->arg = arg;
-        if (p->flags & 1)
-            func_0030fba0_c(p);
+        if (p->flags & COUNTER_RUNNING)
+            InsertAlarm(p);
     }
     /* Step 5. Reset the chip's wake-up time for whichever alarm is now first. */
-    func_0030fa10_i(func_0030ff08_i());
-    return 0;
+    SetNextComp(iGetTimerSystemTime());
+    return KE_OK;
 }
 
 /* Turns a time in ticks into seconds and millionths of a second (147,456,000 ticks are one second). In: `clock`, the
-   ticks; `sec`, `usec`, where to put the two parts (either may be left out).
+   ticks; `sec`, `usec`, where to put the two parts (either may be left out). The web library's time-limit alarms
+   (http_threads.c) call it to report how long they waited.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c TimerBusClock2USec
 void TimerBusClock2USec(unsigned long clock, int *sec, int *usec)  {
-    int s = __udivdi3(clock, 147456000);
+    /* The whole seconds, then the ticks left over times a million over the ticks in a second. __udivdi3 is the
+       compiler's helper for a 64-bit division. */
+    int s = __udivdi3(clock, BUS_CLOCK);
     if (sec)
         *sec = s;
     if (usec)
-        *usec = __udivdi3((clock - (unsigned long)(unsigned int)s * 147456000) * 1000000, 147456000);
+        *usec = __udivdi3((clock - (unsigned long)(unsigned int)s * BUS_CLOCK) * 1000000, BUS_CLOCK);
 }
 
 /* Turns seconds and millionths of a second into ticks (147,456,000 ticks are one second). In: `s`, seconds; `u`,
-   millionths. Out: the ticks.
+   millionths. Out: the ticks. The web library calls it to turn its time limits into ticks when it connects, sends and
+   receives (http_connect.c, http_transfer.c, http_gettime.c).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c TimerUSec2BusClock
 unsigned long TimerUSec2BusClock(unsigned int s, unsigned int u)  {
-    unsigned long x = (unsigned long)s * 147456000;
-    return x + __udivdi3((unsigned long)u * 147456000, 1000000);
+    unsigned long x = (unsigned long)s * BUS_CLOCK;
+    return x + __udivdi3((unsigned long)u * BUS_CLOCK, 1000000);
 }
 
 extern float __floatdisf(long);
 
 /* Turns a length of time in ticks into a rate: how many times a second something that long would happen. In: `x`, the
-   ticks. Out: times a second.
+   ticks. Out: times a second. Nothing in the game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: KH2 src/sdk/libkernl_00310048.c TimerBusClock2Freq
@@ -121,8 +95,9 @@ float TimerBusClock2Freq(unsigned long x)  {
     float d;
     float n = 147456000.0f;
     float r;
-    /* Turn the ticks into a decimal number. A count too big for the signed conversion is halved first and doubled
-       after. */
+    /* Turn the ticks into a decimal number with __floatdisf (the compiler's helper that turns a whole number into a
+       float). It reads the number as signed, so a count with its top bit set is halved first and doubled after; the
+       halved count keeps its last bit, so the rounding comes out as for the full number. */
     if ((long)x >= 0)
         d = __floatdisf(x);
     else {
@@ -133,35 +108,3 @@ float TimerBusClock2Freq(unsigned long x)  {
     r = n / d;
     return r;
 }
-
-typedef struct E { struct E *next; int a, b, c; } E;
-
-extern E *D_01e3b300_e asm("D_01e3b300");
-
-extern int D_01e3b300_i asm("D_01e3b300");
-
-typedef struct Alarm { struct Alarm *next; volatile int id; void *handler; void *arg; } Alarm;
-
-extern Alarm *D_01e3b300_a asm("D_01e3b300");
-
-extern struct MC { struct MC *next; volatile int id; int a; int b; };
-
-extern struct MC *D_01e3b300_m asm("D_01e3b300");
-
-typedef struct Sem_w8025 { struct Sem_w8025 *next; volatile int id; } Sem_w8025;
-
-extern Sem_w8025 *D_01e3b300_s asm("D_01e3b300");
-
-extern int D_00367138_i asm("D_00367138");
-
-extern int D_0036713c_i asm("D_0036713c");
-
-extern char D_01e3b308_c[] asm("D_01e3b308");
-
-extern struct E1324 { int a; int b; int gp; int pad; };
-
-extern struct E1324 *D_00367138;
-
-extern unsigned int D_0036713c;
-
-extern struct E1324 D_01e3b308[];

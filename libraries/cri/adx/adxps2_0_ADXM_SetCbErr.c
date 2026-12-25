@@ -7,6 +7,8 @@
 #include "cri/adx_ps2.h"
 
 /* Stores the function the round-and-lock part reports errors to.
+   The game calls it at start-up (set_up_files_and_sound); the movie library calls it too (mwPlyEntryErrFn).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetCbErr

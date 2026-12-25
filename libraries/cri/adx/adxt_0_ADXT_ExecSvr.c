@@ -7,6 +7,8 @@
 #include "cri/cri_adxt.h"
 
 /* Does one round of work for the whole sound library.
+   No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_ExecSvr

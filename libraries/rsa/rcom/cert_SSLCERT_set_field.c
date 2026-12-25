@@ -76,7 +76,10 @@ typedef struct SSLCERT_METHOD_TABLE {
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
 /* Installs one certificate reader function in its numbered place in the table (places 1 to 59). The table lets a
-   game leave out the readers it does not need. Out: 1, or 0 for a number with no place.
+   game leave out the readers it does not need. Out: 1, or 0 for a number with no place (0, 20 and 56 to 58 have
+   none, nor any number above 59).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. SSLCERT_normal_setup calls it
+   for each reader, when the online code sets up its certificate readers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_set_field

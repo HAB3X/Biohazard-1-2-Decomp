@@ -11,7 +11,9 @@ extern MpsWork *mps_work;
 void mpslib_InitErr(MpsErr *err);
 
 /* Lays out the stream splitters' work memory: clears it, sets up the shared error record, and marks every splitter as
-   free. In: `nhn`, how many; `work`. Out: 0.
+   free. Runs once at start-up, from MPS_Init, when the game gets its movie player ready. In: `nhn`, how many
+   splitters (one for each movie that can play at once); `work`, the memory. Out: 0.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitLibWork
@@ -20,7 +22,9 @@ int mpslib_InitLibWork(int nhn, MpsWork *work) {
     int i;
 
     mps_work = work;
-    UTY_MemsetDword(work, 0, nhn * 48 + 4); /* 192 bytes a handle */
+    /* Clear it, counted in four-byte words: 48 words (192 bytes) for each splitter record, and 4 words (16 bytes)
+       for the shared error record and the count in front of them. */
+    UTY_MemsetDword(work, 0, nhn * 48 + 4);
     mpslib_InitErr(&mps_work->err);
     mps_work->nhn = nhn;
     hn = mps_work->hn;

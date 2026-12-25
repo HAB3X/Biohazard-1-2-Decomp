@@ -11,7 +11,9 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 #include "cri/mwply_ob.h" /* Outbreak's layout of the player handle */
 
-/* Gives the movie library's last error code.
+/* Gives the movie library's last error code (the codes are listed at MWSFLIB_SetErrCode). No code in File 1 calls
+   it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfd.c MWSFD_GetErrCode

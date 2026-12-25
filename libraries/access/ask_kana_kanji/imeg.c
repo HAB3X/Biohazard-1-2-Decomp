@@ -19,6 +19,7 @@ void flush_pages();
 /* Writes the changed parts of the dictionary back (what the engine learned) and closes it, when the typing screen
    closes (api_dicclose). Out: 3 when done, -3 when none is open, -2 when the dictionary would not close. Nothing on
    screen shows these answers.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00240380

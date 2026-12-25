@@ -15,7 +15,9 @@ void sfadxt_SetAdxtHd(SfdPly *h);
 void sfadxt_SetSvrFreq(SfdPly *h);
 
 /* Does one round of work for a movie's sound: moves data on to the sound decoder, updates the "ready" and "ended"
-   marks, and picks up values from the sound's header. Out: 0, or an error.
+   marks, and picks up values from the sound's header. Runs while a movie plays, each time the movie player does a round
+   of its work (SFADXT_ExecServer). Out: 0, or an error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_ExecServerSub

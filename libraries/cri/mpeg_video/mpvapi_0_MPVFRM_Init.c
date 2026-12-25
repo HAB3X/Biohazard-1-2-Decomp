@@ -5,7 +5,8 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Would start the picture-decoding part; there is nothing to start.
+/* Would start the picture-decoding part; there is nothing to start. Nothing in the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPVFRM_Init

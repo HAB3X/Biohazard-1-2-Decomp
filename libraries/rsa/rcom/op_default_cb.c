@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_default_cb.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_default_cb.c). OP_default_callback: the callback
    OP_decode and OP_encode install, which moves values between the current BER item and an R_EITEMS list.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -10,9 +11,15 @@
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
 
-/* The function OP_decode and OP_encode install for the "call" step. It moves values between the script and the
-   caller's list of named values: checking one exists, copying one in, or adding one from the present item. Out: 0,
-   or an error.
+/* The function OP_decode and OP_encode install for the "call" step. It moves values between the script and the caller's
+   list of named values. By request number: under 32, copy a named value into the present item with that kind; 65, the
+   same keeping the value's own kind; 68, give a value's length; 66, add the present item as a named value; 67, add a
+   plain number as a named value; 64, say whether a value exists. (A script is a list of steps the library's packer runs
+   to write or read keys and certificates in their standard packed form. Registers are the script runner's numbered
+   slots for values; the present item is the packed value the script is at.) Out: 0; 1 when the named value is missing;
+   2 for an unknown request.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_default_cb.c OP_default_callback

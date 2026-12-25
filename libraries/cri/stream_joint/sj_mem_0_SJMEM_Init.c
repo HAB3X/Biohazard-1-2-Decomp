@@ -32,6 +32,8 @@ extern Sint32 sjmem_init_cnt;
 SJMEM_OBJ sjmem_obj[SJMEM_MAX_OBJ] = {0};
 
 /* Starts the fixed-memory pipes. The first caller clears all the records; later callers are only counted.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound library (ADXT_Init) or the movie library
+   (mwPlyInitSfdFx) starts.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Init

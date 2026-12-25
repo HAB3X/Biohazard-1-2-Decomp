@@ -7,7 +7,9 @@
 
 extern int skg_init_count;
 
-/* Counts one user of the key part out. Out: 0.
+/* Counts one user of the key part (the part that makes keys for scrambled sound) out. Out: 0. The unpacker's shut-down
+   (ADXB_Finish) calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_Finish

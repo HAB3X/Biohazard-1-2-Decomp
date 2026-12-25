@@ -9,10 +9,11 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Registers a function the decoder calls as it decodes each picture (decoder setting 36).
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. retail reads ply->sfd before the NULL test (load in the branch delay slot); testing first and
-   loading inside the branch does not match.
+/* Stores a function for the decoder to call as it decodes each picture (decoder setting 36). It reads the player's
+   decoder before it checks that there is a player at all (`ply` not 0), as the game's own code does. No code in File 1
+   calls it.
+   match: only this order (read first, then check) rebuilds the game's exact machine code.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyEntryDecExecCb

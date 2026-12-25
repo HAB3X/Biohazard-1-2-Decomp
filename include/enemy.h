@@ -93,7 +93,7 @@ typedef struct {
     u8 obj;             /* 0x01: its enemy now (0xFF: none) */
     u8 type;            /* 0x02: the enemy type */
     u8 variant;         /* 0x03: which of the type's variants (ThingKind.defs) */
-    u8 flag;            /* 0x04: the scene flag it needs */
+    u8 flag;            /* 0x04: its group: scripts pick enemies by it (copied to Enemy.group) */
     u8 unk5;
     u8 unk6;
     union { u8 target; u8 unk7; };  /* 0x07: who it goes for: & 0xF the number, 0x80 an NPC */
@@ -260,8 +260,9 @@ typedef struct Enemy {
     s8 unkBA6;                       /* 0xBA6 / 0xBBE */
     u8 unkBA7;                       /* 0xBA7 / 0xBBF */
     u8 unkBA8;                       /* 0xBA8 / 0xBC0 */
-    u8 sceneFlag;                    /* 0xBA9 / 0xBC1: its group number, from its set's flag byte: scripts pick
-                                        enemies by it (enemy_zone.c); nothing raises it as a flag */
+    u8 group;                        /* 0xBA9 / 0xBC1: its group, from its set's flag byte: scripts pick enemies
+                                        by it (enemy_zone.c); nothing raises it as a flag. Name: worked out from
+                                        what it does (was sceneFlag) */
     u8 unkBAA;                       /* 0xBAA / 0xBC2 */
     u8 unkBAB;
     u8 params[10];                   /* 0xBAC / 0xBC4: from its set (unk2F): each type uses them its own way */
@@ -531,7 +532,7 @@ typedef struct Enemy {
 SIZE_CHECK(EnemySet, 0x60);
 #ifdef VERSION_F1_PAL
 SIZE_CHECK(Enemy, 0xDB0);
-OFFSET_CHECK(Enemy, sceneFlag, 0xBC1);
+OFFSET_CHECK(Enemy, group, 0xBC1);
 #else
 SIZE_CHECK(Enemy, VER(0xD90, 0xDB0));
 #endif

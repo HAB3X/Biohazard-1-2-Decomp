@@ -18,6 +18,7 @@ extern char D_0021F6E8[]; /* "SJRBF Error" */
    one part to the next, such as from the disc reader to the sound decoder; a ring pipe keeps its data in memory used
    in a circle. When a ring pipe goes wrong, this reports "SJRBF Error" through the pipe library's error path
    (SJERR_CallErr), whatever the error number `ecode` is. In: `obj`, the pipe; `ecode`, the error number.
+   Name: CRI's, from Monster Hunter's symbol list. A ring pipe calls it on an error; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Error (the same bytes as this function, under the donor's name)

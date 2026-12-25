@@ -17,6 +17,7 @@ struct SjxObj {
 
 /* Starts a pipe link afresh: stretches sent from now on carry the next sequence number, so older ones still on their
    way can be told apart.
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Reset

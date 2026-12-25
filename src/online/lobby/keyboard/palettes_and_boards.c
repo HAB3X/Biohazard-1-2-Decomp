@@ -36,6 +36,7 @@ void kbd_reibun_input_sub() {
 /* sk_zen_han_check: sk_ stands for soft keyboard, zen for full-width, han for half-width.
    The full-width or half-width twin of a board, or -1 when it has none or the input mode bars it. Name: from Monster
    Hunter 1's symbol table (the same functions in the same order).
+   Called when the player switches boards on the on-screen keyboard.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 static s8 sk_zen_han_check(u8 board) {
@@ -162,12 +163,16 @@ barred:
     return 1;
 }
 
-/* match: an old-style definition, as Capcom's callers pass it different kinds of value. */
 /* A palette key's switch: for a palette (KBD_MODE_*, 0 to 5) it makes the switch through palette_ng_sub, writing
    *palette and *board. For a board switch it only says whether it may be made: the width switch (KBD_SWITCH_TO_HALF,
    _TO_FULL) or big and small (KBD_SWITCH_SHIFT, _UNSHIFT), each when the board (*board, or the board shown) has that
    twin. 0: made or allowed; 1: refused.
- * File 1 JP/US + File 2 only. */
+   Called when the player switches palettes or boards on the on-screen keyboard, and every frame it is drawn (to grey
+   out the switch keys that are refused).
+   match: an old-style definition, as Capcom's callers pass it different kinds of value.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 int palette_ng_sub2(p, palette, board)
 int p;
 u8 *palette;
@@ -416,6 +421,7 @@ void sk_pltchange(s32 back) {
    The twin of a board in big and small (daisyo, Capcom's word for big and small): small or big kana, or small letters
    or capitals (KBD_SET_SHIFTED); -1 when it has none or the input mode bars it. Name: from Monster Hunter 1's symbol
    table (the same functions in the same order).
+   Called when the player switches boards on the on-screen keyboard.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s8 sk_daisyo_check(u8 board) {
@@ -488,6 +494,7 @@ void sk_board_ptr_replace(void) {
 /* Going to the free-key palette: enters the letters typed, then asks Softkey_free_0 for the free keys. In Outbreak
    that is an empty stub that returns 0, so no free keys are made and freeKeysFailed is never set. Name: from Monster
    Hunter 1's symbol table (the same functions in the same order).
+   Called when the player goes to the free-key palette.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void kbd_free_set(void) {
@@ -546,7 +553,7 @@ s32 softkbd_stub_check_zero(KbdKey *key);
    In: key, one key of the board that is showing. The keyboard has several boards of keys (Capcom's code calls
    them "palettes": letters, hiragana, katakana, symbols...) and keys that switch between them.
    Out: 1 when the key is refused (drawn greyed out), 0 when it can be pressed.
- Name: worked out from what it does.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 SoftKeyboard_IsKeyRefused(KbdKey *key) {

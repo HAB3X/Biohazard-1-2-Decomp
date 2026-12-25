@@ -88,8 +88,12 @@ typedef SF_TIM_OBJ *SFTIM;
 extern Sint32 sftim_a_sample;
 extern Sint32 sftim_as_pts;
 
-/* Works out at which sound value the movie's sound should start, from the sound's time stamp (counted in 22,500ths
-   of a second) and the sampling rate. Out: the sound value's number; -1 when no time stamp has been seen.
+/* Works out at which sound value the movie's sound should start. (A sound value, or sample, is one measurement of the
+   sound wave; the sampling rate is how many there are each second, such as 48,000.) It takes the sound's time stamp,
+   counted in 22,500ths of a second, times the sampling rate, divided by 22,500. Out: the sound value's number; -1 when
+   no time stamp has been seen yet. sfadxt_AdjustSync calls it when a movie's sound starts, to line the sound up with
+   the pictures.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME dTob1.c SFTIM_GetAudioStartSample
@@ -100,6 +104,7 @@ Sint32 SFTIM_GetAudioStartSample(SFTIM sftim, Sint32 sample_frequency) {
         return -1;
     }
     audio_start_sample = UTY_MulDiv(sftim->audio_sample_presentation_timestamp, sample_frequency, 22500);
+    /* Keep the time stamp and the answer in two shared values; nothing in either game reads them back. */
     sftim_as_pts = sftim->audio_sample_presentation_timestamp;
     sftim_a_sample = audio_start_sample;
     return audio_start_sample;

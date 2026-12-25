@@ -15,7 +15,9 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 MWSFD_GetFrmSync(MWPLY mwply);
 
-/* Gives a movie player's setting for what its pictures keep time with. 0 with an error report for an invalid player.
+/* Gives a movie player's "hand out late pictures too" switch: 1, a picture that is late is still handed to the game;
+   0, it is dropped. 0 with an error report for an invalid player. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME QxXsS.c mwPlyGetAdxtHn (the same bytes as this function, under the donor's name)

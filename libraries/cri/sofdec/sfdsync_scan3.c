@@ -8,8 +8,11 @@
 #define sfd_Unlock SFLIB_UnlockCs
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Notes the length in sound values, and the sampling rate, of a file's sound for the picture side of the clock, in a
-   list of 32. Out: 1, or 0 when the list is full.
+/* Notes the length, in sound values, of a file's sound and its sampling rate (sound values a second), for the picture
+   side of the clock, in a list of 32. It holds the library's lock (see libraries/README.md) so the reader on the other
+   side never sees a half-written entry. Out: 1, or 0 when the list is full.
+   Runs while a movie plays, each time the sound decoder reads a sound header (sfadxt_HeadDecCallBack).
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsync.c SFCON_WriteTotSmplQue

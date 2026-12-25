@@ -12,8 +12,10 @@ extern char ntmp0_4d_ntmp2_4d_sum_4d[];
 extern char niop0_4d_niop2_4d_sum_4d[];
 extern char stat_4d_ttl_4d[];
 
-/* Prints, for developers, how much of channel 0's sound is waiting and how much room is left, on this side and on
-   the second processor's side.
+/* Prints three lines for developers on the debug console (a screen no player sees): how much of channel 0's sound is
+   waiting and how much room is left on this processor's side; the same for the sound chip's side (the second processor,
+   which plays the sound); and the player's state with the grand total. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_disp_rna_stat

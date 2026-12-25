@@ -41,7 +41,9 @@ LSC lsc_Alloc()  {
 
 extern char D_0021EFE8[];
 
-/* Pauses a file queue (1) or lets it carry on (0). A missing queue is reported as an error.
+/* Pauses a file queue (1) or lets it carry on (0): `unk4` is the queue's pause switch. A missing queue is reported as
+   an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_Pause
@@ -58,7 +60,9 @@ void LSC_Pause(LSC lsc, Sint32 sw)  {
     }
 }
 
-/* Does one round of work for every file queue in use.
+/* Does one pass of work for every file queue in use (up to 16): each reads more of its files when its pipe runs low.
+   The sound library's main background job (adxt_exec_main_thrd) runs it each time that job runs.
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Games: Both games; File 2 also has its own copy in func_0013CD00_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_ExecServer
@@ -110,8 +114,10 @@ extern char D_0021EFE8[];
 
 extern char D_0021F038[];
 
-/* Gives the number of the entry at a given place in a queue, counted from the one being read. -1 with an error
-   report when the queue is missing or the place is outside it.
+/* Gives the number of the entry at a given place in a queue, counted from the one being read (`unk20`, the entry being
+   read now). The entries sit in a ring of 16: after entry 15 comes entry 0 again. -1 with an error report when the
+   queue is missing or the place is outside it. The movie player's file queue (MWSFLSC_GetStmId) calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc.c LSC_GetStmId

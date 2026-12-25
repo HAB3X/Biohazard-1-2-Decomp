@@ -101,13 +101,14 @@
    @bug (in the original game): in the steps that go on without a carried one (PAIR_USE, PAIR_DOOR), the carried one's
    action is read all the same, from a "nowhere" pointer, so it reads memory address 8. On the PS2 that does no harm.
 
+   It is the control check of action 1, steps 0x98 to 0xA2, 0xB5 and 0xDD, in both games' tables (D_006DDB30,
+   D_0071ED30).
+   Name: worked out from what it does.
+   Code note (match): the "switch" blocks with one case stand for plain "if" tests. Written as ifs the compiler does
+   not build the original code; the first of them also changes how the compiler lays out what follows.
+
    How the games differ: where the games differ is marked below.
 
-   Games: Both games.
-   Versions: Japanese. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the "switch" blocks with one
-   case stand for plain "if" tests. Written as ifs the compiler does not build the original code; the first of them
-   also changes how the compiler lays out what follows.
    Games: Both games.
    Versions: Japanese. */
 s32 Char_SteerPair(DrawObjFull *o) {

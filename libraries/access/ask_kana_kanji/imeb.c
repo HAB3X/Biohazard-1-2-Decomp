@@ -27,9 +27,11 @@ int meantosjis();
 KH *take_kouho();
 int disp_select(void);
 
-/* Builds the display codes (the 16-bit numbers the typing screen draws from, see setmean) for a clause (one unit of
-   the sentence) shown as its first candidate, the engine's best guess. In: `pos`, `len`, where the clause starts and
+/* Builds the display codes (the numbers from 0 to 0xFFFF that the typing screen draws from, see setmean) for a clause
+   (one unit of the sentence) shown as its first candidate, the engine's best guess. It runs each time the converted
+   line is redrawn (disp_select, select_subtostr). In: `pos`, `len`, where the clause starts and
    its length; `buf`, where to write. Out: how many codes were written.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023E7D0
@@ -42,7 +44,10 @@ u16 *buf; {
 
 /* Keeps only one candidate for the clause at `pos` and gives the others' memory back, once the player has confirmed
    it. In: `pos`, where the clause starts; `flag`, 1 to keep the candidate the player picked from the list (used only
-   while the list is open: sel_job 1, or a conversion going on), otherwise the first one stays.
+   while the list is open: sel_job, the engine's list-open mark, is 1, or a conversion is going on), otherwise the
+   first one stays. It runs when the player picks a word or moves to another clause (api_select, api_nextbunsetu,
+   api_backbunsetu).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 (mh1-xbox src/main/ime/ime_nm.c)
@@ -53,8 +58,8 @@ void unify_khmem(int pos, int flag) {
     KH *top;
 
     /* The clause's candidate list, hchar[pos].kh (28 bytes a record).
-       match: a note for programmers: written this way for the game's code (&hchar[pos].kh adds the parts in another
-       order). */
+       Code note: the place is worked out by hand only so the code rebuilds the game's exact bytes; the game works the
+       same. */
     pk = (KH **)((u8 *)&hchar[0].kh + pos * 28);
     k = *pk;
     if (k != 0) {
@@ -78,6 +83,7 @@ void unify_khmem(int pos, int flag) {
 
 /* Gives the whole conversion as it now stands as ordinary text (in the game's Shift-JIS code), for the game to show
    or keep. Out: the text, in outbuf (the engine's one place for text it hands out; the next call writes over it).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023E8E0

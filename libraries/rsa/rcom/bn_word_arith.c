@@ -67,6 +67,8 @@
 #include "nethttp/sslc-2.1.0/crypto/bn/bn_lcl.h"
 
 /* Divides a big number by one 64-bit number, in place. Out: the remainder.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The security code uses it when
+   it turns a big number into decimal text.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_word_arith.c BN_div_word

@@ -8,10 +8,12 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
-/* Marks every value of a stream-splitter header record as not read yet (-1), before a movie's headers are read. The
-   code takes the record as DW4's system-header type (MpsSysHd: data-rate and stream limits and four yes-or-no
-   marks); MH1's symbol list names this place mpslib_InitPket (the packet-header reset), and DW4's function with the
-   same bytes is mpslib_InitSys. In: `sysHd`, the record.
+/* Marks every value of a splitter's packet header record (the header in front of each small packet of a movie) as
+   not read yet (-1). Runs each time a splitter record is set up for a movie (mpslib_InitHn runs it on the record's
+   packet header). The code writes the eight values through the system-header layout (MpsSysHd), because it came from
+   Digimon World 4's decomp, whose function with these same bytes is mpslib_InitSys; either way it is eight four-byte
+   values set to -1. In: `sysHd`, the record.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mps.c mpslib_InitSys (the same bytes as this function, under the donor's name)

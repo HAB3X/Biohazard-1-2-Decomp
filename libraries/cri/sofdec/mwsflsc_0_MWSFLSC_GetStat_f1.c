@@ -9,7 +9,8 @@
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
-/* Gives the state of a player's file queue.
+/* Gives the state of a player's file queue: 0 stopped, 1 waiting, 2 reading, 3 failed. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c MWSFLSC_GetStat

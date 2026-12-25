@@ -23,6 +23,9 @@ typedef struct {
 typedef SJMEM_OBJ* SJMEM;
 
 /* Sets the function a fixed-memory pipe calls on an error, and a value handed to it.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. Pipe code reaches it through the pipe's table of functions
+   (no code calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory
+   pipe.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_EntryErrFunc

@@ -40,6 +40,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
    The pieces, by the number in act[2]: 0 turn and start the animation; 1 play it; 2 mark the character dead.
 
    This copy reads the table D_00718EE0.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -118,6 +119,8 @@ void Char_DieFromAttackA(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_00718F50).
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -196,6 +199,8 @@ void Char_DieFromAttackB(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_00718FD0).
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -274,6 +279,8 @@ void Char_DieFromAttackC(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_00719020).
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -352,6 +359,8 @@ void Char_DieFromAttackD(DrawObjFull *o) {
 
 /* A character is killed by an attack: the same as Char_DieFromAttackA, with this copy's table of death animations
    (D_007190C0).
+   When it runs: as Char_DieFromAttackA, from its own place in File 2's step tables.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

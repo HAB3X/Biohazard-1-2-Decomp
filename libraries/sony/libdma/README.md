@@ -10,6 +10,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | File | Game | Functions |
 |---|---|---|
+| [func_0019A518.c](func_0019A518.c) | Both games | `WatchDma` |
 | [func_0019A628.c](func_0019A628.c) | Both games | `sceDmaReset` |
 | [func_0019A628_f2.c](func_0019A628_f2.c) | File 2 only | `sceDmaReset` |
 | [func_0019A708.c](func_0019A708.c) | Both games | `sceDmaPutEnv` |

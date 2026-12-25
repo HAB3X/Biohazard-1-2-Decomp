@@ -11,7 +11,8 @@ typedef char Char8;
 Sint32 dvci_charicmp(s8, s8);
 
 /* Says whether two file names count as the same (capitals and slash direction aside). Out: 0 when the same, -1 when
-   not.
+   not. get_fp_from_fname calls it to find a file in the table of disc files.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME qYgNt.c dvci_stricmp

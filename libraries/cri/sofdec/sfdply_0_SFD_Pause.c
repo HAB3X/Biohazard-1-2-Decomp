@@ -8,8 +8,12 @@
 
 int SFPL2_Pause(SfdPly *h, unsigned int mode);
 
-/* Pauses a movie or lets it carry on. Asking for a pause when already paused moves the movie on by one picture. In:
-   the decoder; 1 to pause, 0 to carry on. Out: 0, or an error. An invalid decoder record is an error.
+/* Pauses a movie (`sw` 1) or lets it carry on (`sw` 0). Asking for a pause when already paused moves the movie on by
+   one picture (mode 2: a step; mode 1 is a fresh pause, mode 0 carry on). Carrying on when not paused does nothing. The
+   decoder is marked as having work to do. Out: 0, or an error from the stages; error 0xFF000142 (part 0x00, the movie
+   decoder) for a decoder record that is not real or not in use, recorded and given back. mwSfdPause calls it when the
+   game pauses or carries on a movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_Pause

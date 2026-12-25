@@ -197,6 +197,7 @@ s32 UserSearch_StepMenu(NetF2Work *w, NetF2Dialog *d) {
 
 /* Answers 1 when the chosen result was found in a plaza (kind 3) other than the one the player is in (another class,
    area or floor), so the player can join them there; else 0. UserSearch_StepMenu asks it.
+   Called every frame of the user search's menu.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

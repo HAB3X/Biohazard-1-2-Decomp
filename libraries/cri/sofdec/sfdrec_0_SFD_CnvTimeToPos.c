@@ -9,8 +9,11 @@
 void sfsee_IsSeekAble(SfdRec *record, int *ready);
 void sfsee_CnvTimeToPos(SfdRec *record, int scale, int divisor, int *out);
 
-/* Gives the position in the movie file that belongs to a playing time; 0 until the jump record is ready. Out: 0. An
-   invalid decoder record is an error.
+/* Gives the place in the movie file, counted in bytes from its start, that belongs to a playing time. The time is given
+   as `scale` counts of which `divisor` make a second (so 1,500 and 1,000 is a second and a half). 0 until the jump
+   record is ready. Out: 0. An invalid decoder record is reported as CRI's error 0xFF000156.
+   Nothing in either game calls it; neither game starts a movie part-way.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_CnvTimeToPos

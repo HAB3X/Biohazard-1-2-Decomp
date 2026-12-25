@@ -8,7 +8,8 @@
 
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
-extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(int, int, int);
 
@@ -23,6 +24,6 @@ int sceNetcnfifGetAddr(void) {
     int tmp2;
 
     sceNetcnfifInit();
-    tmp2 = sce_call_rpc((int)netcnfif_driver, (int)&buf, NETCNFIF_REQ_GET_ADDR);
+    tmp2 = sce_call_rpc((int)&netcnfif_driver, (int)&buf, NETCNFIF_REQ_GET_ADDR);
     return tmp2;
 }

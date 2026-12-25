@@ -89,16 +89,18 @@ void *memset(void *, int, u32);
    held pages, the short-term word list (the words the player picked lately), the typed text and every work area. The
    lobby runs it before the typing screens open (front-end set-up, the web browser's start, the preferences screen).
    No dictionary is open afterwards (func_mode FUNC_CLOSED).
-   match: a note for programmers on spelling that only rebuilds the game's code this way. Two words with no name of
-   their own (the one after entry2code, and the 16-bit one after roman_japan) are set through the name before them:
-   only a write that reaches past a name's size keeps the game's order of the stores. docs/KNOWN_FORMS.md has the
-   forms that were tried.
+   Code note: two values with no name of their own (the ones just after entry2code and roman_japan in memory) are set
+   by reaching past the name before them; only that way are the values set in the game's order, so the code rebuilds
+   the game's exact bytes. docs/KNOWN_FORMS.md has the forms that were tried.
+   Name: worked out from what it does (MH1's symbol list has no function like it; the engine's own start-up is
+   init_univmem and the like).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void reset_typing_engine(void) {
     s32 i;
 
-    /* The engine's settings and counters. Names are MH1's; a D_ word has no name in MH1's list either. */
+    /* The engine's settings and counters. Names are MH1's. Each D_ word is an engine value whose name and use are not
+       known yet (MH1's list has no name for it either); each is set to 0. */
     dic_fd = -1;
     lock_mode = 1;
     dic_rw = 0x8002;

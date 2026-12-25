@@ -12,7 +12,9 @@ typedef struct AdxEnc {
 } AdxEnc;
 
 /* Gives a sound packer's position, as set earlier.
-   likely: ADXSJE_GetEncPos (medium; reads what ADXSJE_SetEncPos, the next function, writes)
+   likely: ADXSJE_GetEncPos (medium: a fair guess, not proven; it reads what ADXSJE_SetEncPos,
+   the next function, writes)
+   No function in File 2 calls it by name, so the game never runs it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC (the same bytes as this function, under the donor's name)

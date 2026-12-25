@@ -58,8 +58,11 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the longest playing length of the pictures from a movie file's header. In: the header reader's record; where
-   to put the answer. Out: 1 when read; 0 when the header is not a version this library reads.
+/* Reads the longest playing length of the movie's pictures from a movie file's header, as the header states it (its
+   unit is not known yet). Runs as a movie starts, when the movie decoder reads the movie file's header
+   (SFHDS_ProcessHdr). In: the header reader's record; where to put the answer. Out: 1 when read; 0 when the header is
+   not a version this library reads.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME BRuLH.c SFH_AnlyMaxPlyLenVid

@@ -44,6 +44,9 @@ void ADX_SetDecodeSteAsMonoSw(int sw);
 /* Stops a sound player and frees it with everything it made: its sound output, decoder, file reader, file queue,
    pipes and loudness meter. The game calls it when it no longer needs a sound player. A missing player is reported
    as an error.
+   ADXT_DestroyAll and the movie code (sfadxt_DestroySub) free players with it, and ADXT_Create uses it to undo a
+   half-made player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Destroy
@@ -114,6 +117,8 @@ void ADXT_Destroy(AdxtObj *adxt) {
 }
 
 /* Sets how many rounds a second a sound player takes itself to be run at. A missing player is reported as an error.
+   The game calls it when it sets up its three sound streams (init_audio_streams); the movie code calls it too.
+   Name: from the game's own text ("ADXT_SetSvrFreq: parameter error").
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetSvrFreq
@@ -127,6 +132,8 @@ void ADXT_SetSvrFreq(AdxtObj *adxt, int freq) {
 
 /* Switches mono for all sound on or off (`flag`): when on, two-channel sounds are mixed down to one as they are
    unpacked.
+   The game calls it to switch its sound between mono and stereo (forward_stream_parameter_and_return_zero).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void ADXT_SetOutputMono(int flag) {
@@ -134,7 +141,10 @@ void ADXT_SetOutputMono(int flag) {
 }
 
 /* Sets the key text for a sound player's scrambled sound. A missing player is reported as an error.
-   Games: Both games; File 1 also has its own copy in adxt_0_ADXT_SetKeyString_f1.c.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 1 also has its own copy in adxt_0_ADXT_SetKeyString_f1.c.
+   Games: Both games.
    Versions: Japanese. */
 void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
     if (adxt == 0) {
@@ -147,6 +157,9 @@ void ADXT_SetKeyString(AdxtObj *adxt, char *str) {
 /* Starts playing one sound from an AFS archive. This is how the game starts a piece of music or a voice line by
    number. In: `adxt`, the sound player; `ptid`, the archive; `flid`, the sound's number in it. The file itself starts
    being read at the sound player's next round, once whatever was playing has stopped.
+   The game starts its music and voices this way (start_ADXT_archive_member, start_named_AFS_member and others in
+   options.c).
+   Name: from the game's own text ("ADXT_StartAfs: parameter error").
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartAfs
@@ -173,9 +186,8 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
         adxt->ercode = ADXT_ERR_SHRTBUF;
         adxt->stat = ADXT_STAT_ERROR;
     } else {
-        /* Step 3. Note the file and stretch, and mark the sound player as "reading the header" with a request to
-           start the
-           reader. */
+        /* Step 3. Note the file and the stretch of it to read, and mark the sound player as "reading the header",
+           with a request to start the file reader. */
         adxt->fname = adxt->fnbuf;
         adxt->dir = dir;
         adxt->ofst = ofst;
@@ -189,6 +201,8 @@ void ADXT_StartAfs(AdxtObj *adxt, int ptid, int flid) {
 
 /* Starts playing a sound file by name. In: `adxt`, the sound player; `fname`. The file itself starts being read at the
    player's next round, once whatever was playing has stopped.
+   No code in either game calls it.
+   Name: from the game's own text ("ADXT_StartFname: parameter error").
    Games: Both games.
    Versions: Japanese. */
 void ADXT_StartFname(AdxtObj *adxt, char *fname) {
@@ -208,15 +222,20 @@ void ADXT_StartFname(AdxtObj *adxt, char *fname) {
     adxt->lnkflg = 0;
 }
 
-/* Starts playing a sound that is held whole in memory, when its size is not known.
+/* Starts playing a sound that is held whole in memory, when its size is not known: it passes 0x40000000 bytes
+   (1 GB, more than any sound) on to ADXT_StartMem2 as the size.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void ADXT_StartMem(AdxtObj *adxt, char *data) {
     ADXT_StartMem2(adxt, data, 0x40000000);
 }
 
-/* Starts playing a sound that is held whole in memory. Short sound effects are played this way. In: `adxt`, the
-   player; `data`, `size`, the sound. A fixed-memory pipe is made over the sound and the decoder started on it.
+/* Starts playing a sound that is held whole in memory. In: `adxt`, the player; `data`, `size`, the sound (`size` in
+   bytes). A fixed-memory pipe is made over the sound and the decoder started on it. No code in either game plays
+   sound this way: only ADXT_StartMem calls it, and nothing calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartMem2
@@ -243,7 +262,10 @@ void ADXT_StartMem2(AdxtObj *adxt, char *data, int size) {
 
 /* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of
    where each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number.
-   Games: Both games; File 2 also has its own copy in adxt_3_f2.c.
+   No code in either game calls it.
+   Name: from the game's own text ("ADXT_StartMemIdx: parameter error").
+   How the games differ: File 2 also has its own copy in adxt_3_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     SfdSj *sj;
@@ -257,7 +279,9 @@ void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
         return;
     }
     ADXCRS_Lock();
-    /* match: acx->ent[no].ofst takes other registers. */
+    /* Make a fixed-memory pipe over the sound: the bundle's table gives where it starts; its size is not known, so
+       0x40000000 bytes (1 GB) is given. match: written (acx->ent + no)->ofst, as the plainer acx->ent[no].ofst does
+       not rebuild the original bytes. */
     sj = SJMEM_Create((char *)acx + ACX_WORD((acx->ent + no)->ofst), 0x40000000);
     if (sj == 0) {
         ADXCRS_Unlock();
@@ -270,9 +294,11 @@ void ADXT_StartMemIdx(AdxtObj *adxt, AcxHeader *acx, int no) {
     ADXCRS_Unlock();
 }
 
-/* Makes a sound player: everything needed to play one stream of music or one voice. The game makes a handful of
-   these at start-up and reuses them. In: `maxnch`, the most channels (2 for stereo); `work`, `worksize`, memory for
-   its areas. Out: the sound player, or 0 when no record is free or a part could not be made.
+/* Makes a sound player: everything needed to play one stream of music or one voice. The game makes its three sound
+   streams' players with it at start-up and when a game starts (init_audio_streams), and the movie code makes its own
+   (sfadxt_CreateEx). In: `maxnch`, the most channels (2 for stereo); `work`, `worksize`, memory for its areas
+   (`worksize` in bytes). Out: the sound player, or 0 when no record is free or a part could not be made.
+   Name: from the game's own text ("ADXT_Create: parameter error").
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Create
@@ -287,6 +313,8 @@ AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     buf = (char *)(((int)work + 63) & ~63);
     rest = worksize - (buf - work);
     if (maxnch < 0 || work == 0 || worksize < 0) {
+        /* Report "E02080804 ADXT_Create: parameter error" (D_0021CB28 is the place in the program's data where that
+           message sits; it has no name yet). */
         ADXERR_CallErrFunc1(D_0021CB28);
         return 0;
     }
@@ -301,8 +329,10 @@ AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     }
     adxt = &adxt_obj[id];
     memset(adxt, 0, sizeof(AdxtObj));
-    /* Step 3. Divide the work memory: an area of unpacked sound for each channel, then the area for packed data from
-       the disc, then room for a file name. */
+    /* Step 3. Divide the work memory. First an area of unpacked sound for each channel: 0x40C0 bytes (16,576), which
+       is 0x2060 (8,288) sound values of 2 bytes, of them a ring of 0x2000 (8,192) values and spare room after it.
+       Then the area for packed data from the disc: what is left, less 0x124 bytes (292), cut down to whole 2,048-byte
+       disc blocks, with 0x24 bytes (36) of spare room after it. The 256 bytes after that hold the file name. */
     adxt->maxnch = maxnch;
     adxt->ibuf = buf + maxnch * 0x40C0;
     adxt->obuf = buf;
@@ -313,7 +343,8 @@ AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     adxt->fnbuf = adxt->ibuf + (adxt->ibufbsize + adxt->ibufxsize);
     adxt->sji = 0;
     /* Step 4. Make the parts in order: the input pipe, the file reader that fills it, an output pipe for each
-       channel, the decoder between them, the sound output, and the file queue. Any failure undoes everything. */
+       channel, the decoder between them, the sound output, and the file queue. Any failure jumps (goto) to `fail`
+       below, which frees everything made so far. */
     adxt->sjf = SJRBF_Create(adxt->ibuf, adxt->ibufbsize, adxt->ibufxsize);
     if (adxt->sjf == 0) {
         goto fail;
@@ -339,7 +370,7 @@ AdxtObj *ADXT_Create(int maxnch, char *work, int worksize) {
     }
     adxt->lsc = LSC_Create(adxt->sjf);
     if (adxt->lsc == 0) {
-fail: /* match: with this part at the end of the function the code differs */
+fail: /* match: the clean-up sits here, inside the last check; at the function's end it does not rebuild the bytes */
         ADXT_Destroy(adxt);
         return 0;
     }

@@ -24,7 +24,9 @@ int ADXSTM_Start(void *stm);
 int sfmps_ExecServerSub(SfdHandle *handle);
 int SFLIB_SetErr(SfdHandle *handle, int code);
 
-/* Starts a movie's file reader. Out: 0.
+/* Starts a movie's file reader (ADXSTM_Start: the ADX library's disc reader). Out: always 0. This is File 2's copy of
+   MWSTM_Start (File 1's, in mwstm_0_MWSTM_Start_f1.c, has the same code); it sits in this file only because the file
+   was cut by address. No code in File 2 names it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684 (the same bytes as this function, under the donor's name)
@@ -33,7 +35,9 @@ int func_001641B0(void *stm) {
     return 0;
 }
 
-/* Does one round of work for the splitter stage.
+/* The splitter stage's round (its share of the decoder's regular work): splits what it can (sfmps_ExecServerSub). Out:
+   what that gives back. The decoder calls it through the stage's table of steps on each round while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26664 (the same bytes as this function, under the donor's name)
@@ -41,7 +45,9 @@ int SFMPS_ExecServer(SfdHandle *handle) {
     return sfmps_ExecServerSub(handle);
 }
 
-/* The picture-output stage has nothing to wait for before it is ready: always 1.
+/* Says whether the picture-output stage is ready. It has nothing to wait for, so the answer is always 1 (ready).
+   sfvom_ChkPrepFlg asks it while a movie gets ready.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25740 (the same bytes as this function, under the donor's name)
@@ -49,7 +55,10 @@ int sfvom_IsPrepEnd(SfdHandle *handle) {
     return 1;
 }
 
-/* The splitter has no output of its own to read from; it reports an error.
+/* The splitter's "where can I read?" step. The splitter hands its data straight to its outputs, so nothing reads from
+   it through this call; asking is a mistake: it records error 0xFF000D0B (part 0x00, the movie decoder; check 0x0D0B,
+   one of the splitter's) and gives that code back. The decoder can call it through the stage's table of steps.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25034 (the same bytes as this function, under the donor's name)
@@ -57,7 +66,10 @@ int SFMPS_GetRead(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
-/* The splitter's input cannot be written through it; it reports an error.
+/* The splitter's "where can I write?" step. The splitter takes its input from the ring area in front of it, not through
+   this call; asking is a mistake: it records error 0xFF000D0B and gives that code back. The decoder can call it through
+   the stage's table of steps.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_2500C (the same bytes as this function, under the donor's name)
@@ -65,7 +77,9 @@ int SFMPS_GetWrite(SfdHandle *handle, void *transfer) {
     return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
-/* Gives how many files joined end to end the splitter has gone through so far.
+/* Gives how many movie files joined end to end (one movie set to follow straight on from the last) the splitter has
+   gone through so far. sfhds_GetHd and sfmps_GetHd ask it when they look for the right file's header.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_24E94 (the same bytes as this function, under the donor's name)

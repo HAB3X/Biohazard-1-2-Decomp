@@ -61,10 +61,12 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads how far apart the reference pictures are in one picture track ("M" of its picture groups); -1 when the
-   header's value is 64 or more, which stands for "not fixed". In: the header reader's record; the track's number;
-   where to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no such
-   details.
+/* Reads how far apart the reference pictures are in one picture track ("M" of its picture groups); -1 when the header's
+   value is 64 or more, which stands for "not fixed". Reference pictures are the ones stored whole or built from one
+   earlier picture; the pictures between them are built from the two either side. Runs as a movie starts, when the movie
+   decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where
+   to put the answer. Out: 1 when read; 0 when the header has no such track or the track carries no such details.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME wWd1r.c SFH_AnlyFtrGopM

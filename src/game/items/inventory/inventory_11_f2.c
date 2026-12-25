@@ -23,6 +23,7 @@ void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot);
 
 /* A combination kind of File 2's: the two items swap counts, always.
 
+   When it runs: when File 2's player combines two items (Item_Combine, ItemSlot_MovePairQuantity).
    Out: always 1.
 
    Games: File 2 only.
@@ -38,6 +39,7 @@ s32 func_00587A50(ItemSlot *a, ItemSlot *b) {
 /* Spends one of a placed item 0x2B01 (not named yet); with none left, it is taken out of the game and the other
    players' machines are told (RoomItem_SendRemove).
 
+   When it runs: when an enemy eats the item nearest to it (Enemy_EatNearestItem, player_9_f2.c).
    In: i, the item slot. Out: nothing. Any other item is left alone.
 
    Games: File 2 only.
@@ -59,7 +61,9 @@ void func_0058A460(u16 i) {
 
 /* Takes a placed item out of the game (RoomItem_RemoveSingleUse) and tells the other players' machines (operation 4).
 
+   When it runs: from func_0058A460 and from room_items_6_f2.c.
    In: i, the item slot; item and slot, not read. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

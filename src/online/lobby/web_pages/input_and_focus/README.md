@@ -90,7 +90,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `reset_pointer_and_dialog` | Puts the pointer at (150, 100) with no drag and no dialog open |
 | `Page_PointerScroll` | A click (confirm) of the pointer on the page's scroll bars, when no drop-down list is open |
 | `Page_Clamp` | Keeps the view inside the page (it cannot scroll past the top, the bottom or the sides) and the pointer inside the screen's margins (x to 630, y to 438) |
-| `ScrollXY` | Scrolls the page by (dx, dy) pixels and closes any open drop-down list |
+| `ScrollXY` | Scrolls the page by (dx, dy) screen dots and closes any open drop-down list |
 | `move_page_by_pad` | A move by the scroll bars' arrows (BMOVE_\*): scrolls the page by (dx, dy) pixels, or an open drop-down list by dy lines |
 | `Page_Click` | A click (confirm or Enter) of the pointer on the page itself, below the scroll bars |
 | `Form_Reset` | A form's reset button: finds the form the button belongs to (the last form start before it) and empties every text and password box of that form |

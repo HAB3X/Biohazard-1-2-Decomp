@@ -9,8 +9,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mps.h"
 
-/* Sets how wide the length field of packet headers is taken to be for a stream splitter (see mpsdec_DecPketHd). A
-   record that is not a valid splitter is reported as error 0xFF020302.
+/* Sets how many bytes each packet uses to state its length, for a stream splitter: 2 (the start value) or 4 (see
+   mpsdec_DecPketHd). Nothing in the game calls it. A record that is not a valid splitter is reported as error
+   0xFF020302.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpsdmx.c MPS_SetPketLenField

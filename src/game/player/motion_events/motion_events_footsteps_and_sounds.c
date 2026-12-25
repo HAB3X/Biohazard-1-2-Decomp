@@ -4,7 +4,8 @@
    0's for MotEvent_Footstep0): a footstep, a sound, a door sound, an attack event, an effect, a change of the weapon's
    animation set. Near the end are three small lists of their own.
 
-   Frames: animation frames; the game runs at 60 game frames a second, 30 with gOptions.halfRate.
+   Frames: animation frames; the game itself runs at 30 frames a second (gOptions.halfRate; 60 only in File 2's
+   COLLECTION).
 
    Games: Both games.
    Versions: Japanese. */
@@ -113,7 +114,7 @@ void request_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 unused, s32 
 }
 
 /* An event for the item in hand: when the character holds one, it starts a task that keeps the item in the hand
-   (Task_KeepItemInHand) and sets that task's timer to 64 frames (32 at 30 frames a second).
+   (Task_KeepItemInHand) and sets that task's timer to 32 frames (about 1 second at 30 a second; 64 in sixtieths).
    In: frame; o, the character; speed. Out: nothing.
    Name: worked out from what it does.
 
@@ -125,7 +126,7 @@ void MotEvent_SetHeldWeaponEffectTimer(s32 frame, DrawObjFull *o, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame,
             speed) && o->handItem != 0 && (p = create_callback_task(o,
             Task_KeepItemInHand)) != NULL) {
-        p[6] = gOptions.halfRate ? 0x20 : 0x40; /* the task's timer: 64 frames (32 at 30 a second) */
+        p[6] = gOptions.halfRate ? 0x20 : 0x40; /* the task's timer: 32 frames at 30 a second (64 sixtieths) */
     }
 }
 

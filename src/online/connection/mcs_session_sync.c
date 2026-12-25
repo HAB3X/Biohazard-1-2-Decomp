@@ -1,7 +1,15 @@
 /* BOTH GAMES | online > connection > mcs_session_sync.c */
-/* mcs session: checking and sending sync flags and pings.
-   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t02.c. */
+/* The online game session (MCS, the code that keeps the players' consoles in step during a game): checking and sending
+   sync flags (marks a console sends when it reaches a point all consoles must reach together, such as joining or the
+   start), pings (a message that measures how long the link takes) and game data. Each message the session sends starts
+   with its length or command number, then a tag byte: the kind in its top half and the sender's player number in its
+   bottom half. Messages go out through tcp_send_buff.
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t02.c.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
 #include "mcs_session_sync_decls.h"
@@ -10,11 +18,18 @@ int CCnNetMsg_CnWrite();
 
 #ifdef VERSION_F2
 
-/* Returns 1 when every live player has sent sync flag `flag`. For flag 4 the session's needed sync level n counts
-   instead: 1 when exactly the player count less n of the players are alive, heard from and at level n or above.
-   The counts are also passed to the log, which is compiled out.
+/* Answers 1 when every player still in the session has sent sync flag `flag`, else 0. Flag 4 counts differently: 1 when
+   exactly the player count less the session's needed level (sync_need) of the players are in, heard from and at that
+   level or above. Runs while the session waits for the players to join and to start (mcsls_r0_wait_attend,
+   mcsls_r0_wait_start).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   How the games differ: File 2 also passes the counts to the debug log (compiled out of the game); File 1 does not.
+
    match: the two counts are read into locals, need first, and read again after the print.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 // src: MH1 0x00232680
 int mcsls_check_syncflag(int flag) {
     int i;
@@ -23,6 +38,7 @@ int mcsls_check_syncflag(int flag) {
     int num;
     int need;
 
+    /* Flag 4: count the players in, heard from and at the needed level. */
     if ((flag & 0xFF) == 4) {
         cnt = 0;
         need = mcsls_w.sync_need;
@@ -37,6 +53,7 @@ int mcsls_check_syncflag(int flag) {
             ret = 0;
         }
     } else {
+        /* Any other flag: every player still in must have its bit. */
         for (i = 0; i < mcsls_w.num; i++) {
             if (mcsls_w.pl[i].alive != 0 && (mcsls_w.pl[i].sync & (1 << (flag & 0xFF))) == 0) {
                 ret = 0;
@@ -47,15 +64,22 @@ int mcsls_check_syncflag(int flag) {
     return ret;
 }
 #else
-/* Returns 1 when every live player has sent sync flag `flag`; for flag 4, when all players but sync_need of them are
-   live, at sync level sync_need and heard from.
-   File 1 only. */
+/* Answers 1 when every player still in the session has sent sync flag `flag`, else 0. Flag 4 counts differently: 1 when
+   exactly the player count less the needed level (sync_need) of the players are in, heard from and at that level or
+   above. Runs while the session waits for the players to join and to start (mcsls_r0_wait_attend, mcsls_r0_wait_start).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   How the games differ: File 2's form also passes the counts to the debug log (compiled out of the game).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 // src: MH1 0x00232680
 int mcsls_check_syncflag(int flag) {
     int i;
     int cnt;
     int ret = 1;
 
+    /* Flag 4: count the players in, heard from and at the needed level. */
     if ((flag & 0xFF) == 4) {
         cnt = 0;
         for (i = 0; i < mcsls_w.num; i++) {
@@ -78,8 +102,12 @@ int mcsls_check_syncflag(int flag) {
 }
 #endif
 
-/* Sends the session command that tells the other players this player reached a sync point.
-   Both games. */
+/* Tells the other players this console has reached sync point `flag` (command 3, tag 0x90 and our player number) and
+   marks the flag as sent for our own player; flag 0 also marks flag 1. Runs while the session waits for the players to
+   join and to start.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00232780
 void mcsls_send_command_syncfrag(int flag) {
     int k;
@@ -94,9 +122,12 @@ void mcsls_send_command_syncfrag(int flag) {
     }
 }
 
-/* mcsls_send_command_ping: keeping online players in step, send command ping.
-   Sends the session ping command with an id and the current network time.
-   Both games. */
+/* mcsls_send_command_ping: mcsls_ stands for keeping online players in step.
+   Sends a ping (command 7, tag 0x20 and our player number) with its number id and the session's clock (mcsls_w.time),
+   and keeps id to match the answer. Runs while the session measures the link (mcsls_r0_pingpong).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00232850
 void mcsls_send_command_ping(int id) {
     CCnNetMsg_CnWriteU8(&tcp_send_buff, 7);
@@ -106,14 +137,19 @@ void mcsls_send_command_ping(int id) {
     mcsls_w.pl[mcsls_w.me].ping_id = id;
 }
 
-/* Queues an app data packet (length, tag with our player number, data) for ourselves and sends it to the others;
-   a 40-byte packet is padded by one byte and its tag marked as padded.
-   Both games. */
+/* Sends n bytes of game data with its tag to the other players, and also puts a copy in our own player's queue of
+   received data, so this console reads its own data the same way. Each message is its length (n + 2), the tag with our
+   player number, then the data. A message of exactly 40 bytes gets one byte more and 0x30 added to its tag (what that
+   marks is not known yet). Runs when the session sends its queued game data (mcsls_app_que_send).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00232900
 void mcsls_send_command_app_data(u8 *data, int n, int tag) {
     int len = n;
     int t = tag;
 
+    /* Our own copy first, in our player's received queue. */
     mcsls_w.pl[mcsls_w.me].sent++;
     CCnNetMsg_CnWriteU8(&mcs_recv_que[mcsls_w.me], (len + 2) & 0xFF);
     CCnNetMsg_CnWriteU8(&mcs_recv_que[mcsls_w.me], (u8)((u8)t | (mcsls_w.me & 0xF)));
@@ -122,6 +158,7 @@ void mcsls_send_command_app_data(u8 *data, int n, int tag) {
     }
     mcsls_w.pl[mcsls_w.me].stock++;
     mcsls_w.x30 = mcsls_w.x30 + 1;
+    /* Then the message to send: a 40-byte one is made 41 with its tag marked. */
     if (len + 2 == 0x28) {
         len++;
         t = (t + 0x30) & 0xFF;

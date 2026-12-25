@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Makes the file reader that fetches a movie from the disc into a pipe.
+/* Makes the file reader (MWSTM, CRI's movie file reader, built on the ADX library's disc reader) that fetches a movie
+   from the disc into a pipe (CRI's holder for data passing from one part to the next). Out: the reader's record, 0 when
+   none can be made. mwPlyCreateSofdec calls it when the game makes its movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Create

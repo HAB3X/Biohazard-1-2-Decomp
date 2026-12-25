@@ -5,7 +5,10 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Does nothing but count down twice from 63: a tiny pause.
+/* The start-up of the MPEG-2 decoder's header reader. Its only code is a loop with no work in it (counting down from 63
+   in steps of 32, so it runs twice), which does nothing but take a moment; why CRI left it there is not known. Runs
+   once at start-up, from m2v_Init.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00164B80.gcc_o1.c func_00164C88 (the same bytes as this function, under the donor's name)

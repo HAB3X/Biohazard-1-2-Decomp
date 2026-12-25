@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > not sorted yet > scripted_motion_steps_d7_d8_f2.c */
-/* File 2's scripted motion steps 0xD7 and 0xD8 of action 1: each plays one scripted motion of the character (motion
-   class 0x25). Step 0xD9 is in effect_starters_and_model_slot_raise_f2.c. */
+/* File 2's character steps 0xD7 and 0xD8 of action 1: each plays one scripted motion (others see state 0x25). Step
+   0xD9 is in effect_starters_and_model_slot_raise_f2.c.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -23,9 +25,12 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* Step 0xD7 of action 1: plays one scripted motion of the character (motion class 0x25), frozen in place without a
-   shadow, and keeps the animation going.
-   File 2 only. */
+/* Plays one scripted motion of a character (the motion D_00717390 names, blended in over 10 frames, a third of a
+   second) with no shadow, then keeps it playing; others see state 0x25. It is action 1 step 0xD7 (row 215 of the
+   character step table jtbl_006DED10), run every frame while the character is in that step.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StepScriptedMotionD7(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -57,9 +62,11 @@ void Char_StepScriptedMotionD7(DrawObjFull *o) {
     }
 }
 
-/* Step 0xD8 of action 1: plays the next scripted motion of the character (motion class 0x25) and keeps the
-   animation going.
-   File 2 only. */
+/* The same with the motion D_00717398 names. It is action 1 step 0xD8 (row 216 of the character step table
+   jtbl_006DED10), run every frame while the character is in that step.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StepScriptedMotionD8(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */

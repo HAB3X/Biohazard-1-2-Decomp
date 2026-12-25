@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > sliding_model_slide_back.c */
-/* The sliding model's slide back (File 1): it waits, then slides back along x with a growing speed, and its matrix
-   is copied from the room moved by dx. Its speed step is in sliding_model_speed_and_stop.c. */
+/* File 1's sliding room model sliding back: it waits, then slides back along x faster and faster, and its matrix is
+   the room's moved by dx. Its speed step is in sliding_model_speed_and_stop.c.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -29,8 +31,11 @@ void integrate_slider_velocity(void *t);
 void Slider_MoveAlongX(SlidingModel *o);
 
 /* Lets the sliding model go on until its wait is over, then sends it back along x with a growing speed (from -1, at
-   most -9) for 180 frames.
-   File 1 only. */
+   most -9) for 180 frames. 180 frames is 6 seconds at 30 a second; speeds are in game units a frame. It is step 1 of
+   the sliding model's step table D_006D5FF0, run every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Slider_StartBackAlongX(DrawObjFull *o) {
     s16 timer = o->timer0 - 1;
 
@@ -49,8 +54,11 @@ void Slider_StartBackAlongX(DrawObjFull *o) {
 }
 
 /* Copies the sliding model's matrix from the room, moved along x by dx, and gives dx to the thing linked to it when
-   that one is shown.
-   File 1 only. */
+   that one is shown. The sliding model's steps call it every frame (Slider_StartBackAlongX, Slider_StepMove,
+   slide_door_to_stop and advance_positive_x_return_and_snap).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Slider_MoveAlongX(SlidingModel *o) {
     flmatCopy(&o->bound->matrix, &D_00470090.partMtx[o->index]);
     o->bound->matrix.m[3][0] += o->dx;

@@ -20,13 +20,15 @@ typedef struct {
     char buffer[0x20];
 } SfhToolInfo;
 
-/* Copies the text naming the tool that made the movie out of its header, with an ending zero byte added. Out: 1 when
-   copied; 0 when there is no valid header.
+/* Copies the text naming the tool that made the movie out of its header, with an ending zero byte added. Runs from
+   SFH_AnlyHdrToolVer, as a movie starts. Out: 1 when copied; 0 when there is no valid header.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME 2M24x.c SFH_AnlyHdrToolInf
 Bool SFH_AnlyHdrToolInf(SfhObj* sfh, SfhToolInfo* tool_inf) {
     Bool is_ok;
+    /* The values this reads start 96 bytes into the movie file's header (0x60). */
     SfhToolInfo* data = sfh->header_data + 0x60;
     is_ok = isEffectiveObj(sfh);
     if (is_ok) {

@@ -67,6 +67,8 @@ struct AdxEnc {
 }; /* size 0x2F0 */
 
 /* Takes the extra information (volume, positions, identity) out of a packer's header settings.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ClearAinf

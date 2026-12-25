@@ -14,8 +14,9 @@ u8 *next_wd(u8 *p, u8 *end);
    dictionary entry, without repeats and at most 32, noting the highest "recently used" value. dic_getsyn and
    dic_snssyn run it after a look-up. In: `p`, the entry; `list`, the list; `count`, how many it holds already;
    `longest`, the highest "recently used" value so far, updated. Out: the new count.
-   match: a note for programmers on spelling that only rebuilds the game's code this way: `p` walks the words while a
-   second name, `record`, keeps the entry's start.
+   Code note: `p` moves along the words while a second name, `record`, keeps the entry's start, only so the code
+   rebuilds the game's exact bytes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
@@ -40,7 +41,7 @@ s32 set_synref(u8 *p, SYN *list, s32 count, s32 *longest) {
         } else {
             list->form = 0;
         }
-        list->x02 = 0;
+        list->x02 = 0; /* its use is not known yet */
         if (exist_synref(base, list) == 0) {
             list++;
             if (++count >= 0x20) {

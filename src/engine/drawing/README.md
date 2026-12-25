@@ -64,7 +64,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `FullFade_IsRunning` | Whether the full-screen fade is in its running state (1) |
 | `Brightness_DrawTint` | Applies the brightness option (gOptions.brightness, 0x80 the middle) by laying one see-through rectangle over the whole 640 by 448 screen: above 0x80 it adds ... |
 | `Fade_DrawFullAndArea` | The frame's screen effects: the full-screen fade (outside the game only), then the area fade over its rectangle |
-| `AreaFade_Start` | Starts area fade `id` (1-based, an index into gFadeAreas): the colour's alpha goes from the area's `from` to its `to` over its `frames`, in the colour ... |
+| `AreaFade_Start` | Starts area fade `id` (1-based, an index into gFadeAreas): the colour's alpha goes from the area's `from` to its `to` over its `frames` (30 a second), in the ... |
 | `Fade_ResetAll` | Resets both fades: the area fade goes idle with no target, then clear_fullscreen_fade empties the full-screen fade (gFullscreenFade) |
 | `Letterbox_Update` | Task: each frame moves the black letterbox bars' alpha up (mode 1) or down (mode 2) over their set duration |
 | `SetRect` | Sets rectangle r's corners: (x0, y0) top left and (x1, y1) bottom right, in screen dots (pixels) |
@@ -80,7 +80,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Backdrop_Init` | Clears the backdrop and sets it up as a 640x480 rectangle of this colour with no colour key |
 | `Backdrop_DrawBarsAndFade` | Draws, unless the feature is off: the backdrop rectangle (when the game is running, the byte at 0x48BF88 is set and its colour is not transparent), the ... |
 | `LevelFade_Draw` | Draws the level fade's cover over the screen in its colour, with the level as the alpha, when it has a wait set and the level is not zero |
-| `FullFade_Start` | Starts the full-screen fade over `frames` steps in `color`. toColour == 0: the cover starts fully opaque and fades away, so the picture appears; otherwise the ... |
+| `FullFade_Start` | Starts the full-screen fade over `frames` steps (one a frame, 30 a second) in `color`. toColour == 0: the cover starts fully opaque and fades away, so the ... |
 
 ### [flps2_screen_coords.c](flps2_screen_coords.c)
 

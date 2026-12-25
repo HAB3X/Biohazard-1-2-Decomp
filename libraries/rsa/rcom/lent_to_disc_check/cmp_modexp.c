@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_modexp.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_modexp.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -17,14 +18,12 @@
 #include "rcom/checksurrender.h"
 
 
-/* The windowed modular exponentiation: checks base < mod, shortcuts the small exponents, computes
- * the Montgomery coefficient and the window table, then CMP_ModExpPrecomp1; the table is wiped and
- * freed. */
-
-/* The power sum RSA is built on: `out` becomes `base` to the power `e`, remainder taken by `mod`. Small powers take
-   a shortcut; otherwise the Montgomery speed-up is prepared, the power is cut into groups of bits (windows), and the
-   work is handed on. The table of groups is wiped and freed. Out: 0, or an error (also when the base is not smaller
-   than the modulus).
+/* The power sum RSA is built on: `out` becomes `base` to the power `e`, remainder taken by `mod` (the modulus). Powers
+   0 and 1 take a shortcut; otherwise the Montgomery speed-up is prepared (Montgomery form is a way of writing numbers
+   for one fixed modulus (the number remainders are taken by) that lets the library multiply and take remainders without
+   slow division.), the power is cut into groups of bits (windows), and the work is handed on. The table of groups is
+   wiped and freed. Out: 0; 0x108 (too large) when the base is not smaller than the modulus; or another error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
@@ -67,8 +66,9 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
     return rc;
 }
 
-/* First half of the power sum: builds the table of odd powers of the base (base, base cubed, base to the fifth, and
-   so on) that the windows will multiply by. Out: 0, or an error.
+/* First half of the power sum: builds the table of odd powers of the base (base, base cubed, base to the fifth, and so
+   on) that the windows will multiply by. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen,
@@ -125,8 +125,11 @@ int CMP_ModExpPrecomp1(CMPInt *base, unsigned long *table, int tableLen,
     return rc;
 }
 
-/* Second half of the power sum: walks the windows of the power from the top, squaring once for each bit and
-   multiplying by a table entry at each window, then takes the result out of Montgomery form. Out: 0, or an error.
+/* Second half of the power sum: walks the windows of the power from the top, squaring once for each bit and multiplying
+   by a table entry at each window, then takes the result out of Montgomery form. Montgomery form is a way of writing
+   numbers for one fixed modulus (the number remainders are taken by) that lets the library multiply and take remainders
+   without slow division. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned long *table,
@@ -205,8 +208,11 @@ int CMP_ModExpPrecomp2(CMPInt *tbl, int count, unsigned long *table,
     return rc;
 }
 
-/* The fast power sum for a private key with its two secret primes: does the sum for each prime and joins the
-   answers, about four times quicker than the plain way. Out: 0, or an error.
+/* The fast power sum for a private key with its two secret primes: hands both primes and their powers to
+   CMP_ModExpMultiPrimeCRT, which does the sum for each prime and joins the answers. Its parameter names are the wrong
+   way round: the first, named out, is the number to raise, and the last, named base, gets the answer
+   (CMP_ModExpMultiPrimeCRT calls them base and out). Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
@@ -222,8 +228,9 @@ int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
     return CMP_ModExpMultiPrimeCRT(out, 2, primes, exps, coeff, base, ctx);
 }
 
-/* The fast power sum for a private key with two or more secret primes: one smaller power sum for each prime, then
-   the answers are joined step by step. Out: 0, or an error.
+/* The fast power sum for a private key with two or more secret primes: one smaller power sum for each prime, then the
+   answers are joined step by step. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
@@ -323,7 +330,8 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
     return rc;
 }
 
-/* The shortcut for the smallest powers: 0 gives 1, 1 gives the base, 2 a square, 3 a cube.
+/* The shortcut for the smallest powers: 0 gives 1, 1 gives the base, 3 a cube, any other a square. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModExpSpecialExponent(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out,
@@ -341,6 +349,7 @@ int CMP_ModExpSpecialExponent(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out,
 
 /* Works out a big number cubed, remainder taken by the modulus, with a "may I carry on" check between the two
    multiplications. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ModCube(CMPInt *base, CMPInt *mod, CMPInt *out, void *ctx)
@@ -367,8 +376,10 @@ int CMP_ModCube(CMPInt *base, CMPInt *mod, CMPInt *out, void *ctx)
     return rc;
 }
 
-/* Cuts a power into windows from the top: for each, how many bits it used and its value. Out: 0 with a freshly taken
-   table; 0x104 when a table was already given; 0x100 when memory runs out.
+/* Cuts a power into windows (groups of up to 6 bits, see CMP_ModExp) from the top: for each, how many bits it used and
+   its value. Out: 0 with a freshly taken table; 0x104 (bad input) when a table was already given; 0x100 (out of
+   memory).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
@@ -422,6 +433,7 @@ int CMP_ComputeWindowTable(CMPInt *e, int *wbits, unsigned int **table,
 }
 
 /* Chooses the window size (2 to 6 bits) for a power of a given length; longer powers take wider windows.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_GetWindowSize(int bits)
@@ -437,8 +449,10 @@ int CMP_GetWindowSize(int bits)
     return 2;
 }
 
-/* Takes one window from a power: skips zero bits, takes up to the window size from the first set bit, and drops
-   trailing zeros so the window's value is odd. Out: 0.
+/* Takes one window from a power: skips 0 bits down to the first 1 bit, takes up to the window size from there, and
+   drops 0 bits from the low end so the window's value is odd. This routine treats a piece as 32 bits: it steps 32 bits
+   at a time and tests bit 31. Out: 0.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_GetBitsAtIndex(CMPInt *x, int bitIndex, int maxBits, int *outUsed,

@@ -16,6 +16,6 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [not_identified/](not_identified) | CRI code whose part of CRI's libraries nobody has worked out | 181 |
 | [sofdec/](sofdec) | CRI Sofdec: the movie player | 1,508 |
 | [stream_joint/](stream_joint) | CRI's stream joints: the buffers that pass data between its parts | 88 |
-| [system/](system) | CRI's shared helpers | 143 |
+| [system/](system) | CRI's shared helpers | 142 |
 
 Made by `tools/signs.py`.

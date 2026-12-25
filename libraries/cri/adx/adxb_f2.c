@@ -14,7 +14,10 @@
 extern AdxbObj adxb_obj[16];
 
 /* Starts the unpackers: the expanding workers, the key maker, and all 16 unpacker records cleared.
-   The source tag below names a different function: the donor's function whose code is the same as this one's.
+   The source tag below names ADXB_Finish, whose code has the same shape: the two differ only in which parts they
+   call (the Init parts here, the Finish parts there).
+   ADXSJD_Init calls it when the sound library starts (ADXT_Init, at start-up).
+   Name: from Digimon World 4's decomp (CRI's own name); File 2's symbol list still keeps a placeholder for it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Finish (the same bytes as this function, under the donor's name)

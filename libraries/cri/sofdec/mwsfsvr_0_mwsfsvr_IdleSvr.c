@@ -9,8 +9,11 @@
 int MWSFSVR_GetDecSvrFromIprm(void);
 int MWSFSVR_DecodeServer(void *obj);
 
-/* The movie library's idle-time round: runs the decoding there, when the library has its own background jobs and the
-   game did not choose to decode on the main round.
+/* The movie library's spare-time function (run by CRI's job runner on a low-priority thread whenever the game has
+   nothing else to do). It does the decoding when the sound manager has its own threads set up and the game did not
+   choose to decode on the main loop instead. Out: what the decoding round gives (1 when more is waiting), else 0.
+   mwsflib_SetSvrFunc hands it to the job runner when the movie library starts.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_IdleThrdProc

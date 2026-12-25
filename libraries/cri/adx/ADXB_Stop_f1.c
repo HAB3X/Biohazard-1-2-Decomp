@@ -75,7 +75,8 @@ typedef ADX_BASIC *ADXB;
 
 void ADXPD_Stop(ADXPD xpd);
 
-/* Stops a sound unpacker and the worker that expands its data.
+/* Stops a sound unpacker and the worker that expands its data. ADXSJD_Stop runs it when a sound player stops.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME TeW2R.c ADXB_Stop

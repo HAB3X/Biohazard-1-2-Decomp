@@ -47,8 +47,10 @@ Sint32 dvCiCdSearchFile(sceCdlFILE* fp, const Char8* fname);
 
 void dvCiExecServer();
 
-/* Says whether a file is on the game disc. The table of disc files is asked first; if it does not know, the disc
-   itself is searched. In: `fname`. Out: 1 when the file exists, 0 when not or no name is given.
+/* Says whether a file is on the game disc. The table of disc files is asked first; if it does not know, the disc itself
+   is searched. In: `fname`. Out: 1 when the file exists, 0 when not or no name is given. The file layer reaches it
+   through the disc device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiIsExistFile
@@ -65,6 +67,8 @@ Sint32 dvCiIsExistFile(const Char8* fname)  {
     if (fp.size == 0) {
         dvci_conv_fname(fname, dvg_ci_fname);
 
+        /* Marks 0x8100 and 0x8101 in the disc reader's history (a list of recent steps kept for developers) go
+           before and after the wait for the drive. */
         SRD_SetHistory(0x8100);
         sceCdSync(0);
         SRD_SetHistory(0x8101);
@@ -86,7 +90,9 @@ extern char D_0021E738[];
 extern char D_0021E760[];
 
 /* Gives the size of a file on the game disc, from the table of disc files or, failing that, from a search of the disc.
-   In: `fname`. Out: the size in bytes; 0 when the file is not found (reported as an error).
+   In: `fname`. Out: the size in bytes; 0 when the file is not found (reported as an error). The file layer reaches it
+   through the disc device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiGetFileSize
@@ -145,7 +151,10 @@ void dvci_free(DVG_CI dvg_ci)  {
     memset(dvg_ci, 0, sizeof(DVG_CI_OBJ));
 }
 
-/* Closes a file on the game disc: stops a read still going on, and frees the record.
+/* Closes a file on the game disc: stops a read still going on (a state of 2 or more is "being read" or "read failed"),
+   and frees the record. The file layer reaches it through the disc device's table of functions when the game closes a
+   disc file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiClose
@@ -164,7 +173,8 @@ extern char D_0021E868[];
 
 /* Moves a disc file's read position, counted in 2,048-byte blocks. In: `handl`, the file; `offset`; `whence`, what the
    offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new position, kept within the file; 0
-   without a record (reported).
+   without a record (reported). The file layer reaches it through the disc device's table of functions.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy in func_001398F0_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiSeek
@@ -189,7 +199,9 @@ Sint32 dvCiSeek(DVG_CI handl, Sint32 offset, Sint32 whence)  {
 
 extern char D_0021E868[];
 
-/* Gives a disc file's read position in blocks; 0 without a record (reported).
+/* Gives a disc file's read position, counted in 2,048-byte blocks from the file's start; 0 without a record (reported).
+   The file layer reaches it through the disc device's table of functions.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy in func_00139988_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiTell
@@ -210,7 +222,9 @@ extern char D_0021E8A0[];
 
 /* Starts reading blocks from a file on the game disc. This is where CRI's sound and movie data actually leaves the
    disc. In: `handl`, the file; `nsct`, how many blocks; `buf`, where to put them. Out: how many blocks will be read
-   (fewer at the end of the file); 0 when nothing was started.
+   (fewer at the end of the file); 0 when nothing was started. The file layer reaches it through the disc device's table
+   of functions each time the sound or movie player's file reader asks for more data.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiReqRd
@@ -255,8 +269,9 @@ Sint32 dvCiReqRd(DVG_CI handl, Sint32 nsct, void* buf)  {
     handl->buf = buf;
     handl->reqsct = MIN(nsct, handl->nsct - handl->pos);
 
-    /* Step 4. Throw away the processor's stale fast copy of the memory (the cache) for the reqsct blocks of 2,048
-       bytes each (<< 11 is times 2,048), then hand the request to the disc reader. */
+    /* Step 4. The main processor keeps a quick copy of recently used memory (its cache). The disc writes straight
+       into memory, so the old copy of the place it writes to is thrown away first: `reqsct` blocks of 2,048 bytes
+       (<< 11 is times 2,048). Then hand the request to the disc reader. */
     InvalidDCache(buf, buf + (handl->reqsct << 11) - 1);
 
     if (SRD_ReqRdDvd(handl->srd, handl->file.lsn + handl->pos, handl->reqsct, handl->buf, &handl->cdrmode) == 0) {
@@ -289,7 +304,9 @@ extern char D_0021E868[];
 extern char D_0021E8C8[];
 
 /* Stops the read in progress on a disc file and waits until it has really stopped. In: `handl`, the file. It gives up
-   waiting with a message after a count the library takes to be ten seconds. The file is idle afterwards.
+   waiting with a message after a count the library takes to be ten seconds. The file is idle afterwards. dvCiClose
+   calls it when a file is closed in the middle of a read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvCiStopTr
@@ -338,8 +355,9 @@ Sint32 dvCiGetStat(DVG_CI handl);
 
 extern char D_0021E738[];
 
-/* Gives the size of a file on the game disc, from the table of disc files or a search of the disc. Out: the size, 0
-   when not found.
+/* Gives the size in bytes of a file on the game disc, from the table of disc files or a search of the disc. Out: the
+   size, 0 when not found. The disc device's size questions (dvCiGetDvdLayer, dvci_filesize_lower) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dvci.c dvci_getfilesize32

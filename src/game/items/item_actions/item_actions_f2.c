@@ -114,6 +114,7 @@ s32 func_005C8220(ActorD *a, u8 *p) {
 }
 
 /* An empty function (it reads the character's type and does nothing with it).
+   When it runs: once a frame for each character, from File 2's Player_Step.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -164,6 +165,7 @@ s32 Item_RemoveFromRoomForActor(ActorD *a, u8 mode, s32 slot) {
    In: mode 0: only on player a's own machine; mode 1: only on the others.
    Out: Item_RemoveFromBankList's answer (1 when the id was there); -1 when a is not a player or this machine skips it.
    Except in mode 1, a notes the change (event 0x4000) for the others.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

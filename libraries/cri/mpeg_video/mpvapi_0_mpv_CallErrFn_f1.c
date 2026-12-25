@@ -11,9 +11,11 @@
 /* Reports a fault of the movie decoder: stores its error number in the decoder's error record (the place that keeps
    the last fault) and, when the number is not 0, runs the error function the game set there, if any. In this game
    faults only show on the debug console, a developer's screen. In: `err`, the error record; `code`, the error number
-   (see "error code" in libraries/README.md). Out: the error function's answer;
-   0 when the number is 0 or no function is set.
-   match: a note for programmers: `code` also holds the function while it is tested, as the game's code needs.
+   (see "error code" in libraries/README.md). Runs whenever the picture decoder records a fault (MPVERR_SetCode),
+   while a movie plays. Out: the error function's answer; 0 when the number is 0 or no function is set. The same box,
+   `code`, holds the function while it is tested: that is how the original was written, and writing it any other way
+   changes the game's code.
+   Name: from Digimon World 4's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_CallErrFn

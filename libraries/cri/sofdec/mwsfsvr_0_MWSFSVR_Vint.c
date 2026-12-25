@@ -7,7 +7,10 @@
 
 void mwSfdVsync(void);
 
-/* The movie library's function for the screen-refresh signal: runs mwSfdVsync. Out: 0.
+/* The movie library's function for the screen-refresh signal (60 times a second): runs mwSfdVsync, which counts the
+   refresh and ticks the decoder's clock. Out: always 0, the value CRI's job runner expects from a function that has
+   nothing more to do. No C or machine code in either game names it, so it is never handed to the job runner.
+   Name: from Auto Modellista's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_Vint

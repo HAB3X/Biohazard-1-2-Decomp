@@ -11,7 +11,9 @@
 
 extern char D_002214C8[];
 
-/* Sets how fast a movie plays. An invalid player is reported as an error.
+/* Sets how fast a movie plays, in thousandths: 1,000 is normal speed, 500 half speed. An invalid player is reported as
+   an error. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetSpeed

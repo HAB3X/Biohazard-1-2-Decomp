@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > stand_player_job_f1.c */
-/* GAME.BIN, File 1: event jobs that hold a player in place for a moment. */
+/* File 1's room job that holds our player at a spot for a moment, then sets a flag.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -28,8 +30,12 @@ typedef struct {
 void Job_Clear(Job *job);
 
 /* Event job: stands this machine's player at a table point (the job's third argument) with reaction 22, waits (half
-   as long in room 19), then sets the event flag named by the second argument and ends.
-   File 1 only. */
+   as long in room 19), then sets the event flag named by the second argument and ends. The wait is 60 frames (2
+   seconds at 30 a second), or 30 in room 0x13. It is row 2 of D_006D65A0, the job table of Below Freezing Point
+   (scenario 35); it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_StandPlayerThenSetFlag(Job *job) {
     PoseJob *wait = (PoseJob *)job;
     DrawObjFull *o;

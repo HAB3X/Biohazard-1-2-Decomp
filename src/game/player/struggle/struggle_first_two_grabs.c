@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > player > struggle > struggle_first_two_grabs.c */
-/* A character held by an enemy (action 5, the "struggle"): File 2's list of struggle steps, and the step for the first
-   two kinds of grab.
+/* A character held by an enemy (action 5, the "struggle"): File 2's runner of the held steps' control checks, and the
+   check of held steps 1 and 2 (step 1 is the zombie's hold), which both games use. Frames: 30 a second.
 
    Games: Both games.
    Versions: Japanese. */
@@ -22,15 +22,19 @@
 
 
 #ifdef VERSION_F2
-/* Runs a held character's struggle (action 5) for one frame, by its step.
-
-   What the player sees: the character struggles in the enemy's grip; which struggle depends on the enemy that holds it.
+/* File 2's control check for action 5 (being held): runs the check of the held step. The character struggles in the
+   enemy's grip; which struggle depends on the enemy that holds it.
    When the game runs it: once a frame while the character is in action 5.
    In: o, the character. Out: what the step's function returns; or, when an animation change was ordered from outside,
    that order's number (flag 4 is set so the step starts afresh).
 
    The steps (o->act[1]): 1 and 2 are Struggle_StepGrab1And2 below; the others have their own functions, most still
-   under address names. Steps 3, 9, 10, 12 and any number not listed share func_00567830.
+   under address names (struggle_f2.c, struggle_mash_steps.c). Steps 3, 9, 10, 12 and any number not listed share
+   the empty func_00567830.
+   Name: worked out from what it does.
+
+   How the games differ: File 1's is Player_StepStruggle (struggle.c). File 2's also runs func_00631CE0 every frame,
+   and has a step 22 check but none for steps 16 and 21 (those take func_00567830).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -98,27 +102,29 @@ s32 Struggle_RunStepF2(DrawObjFull *o) {
 }
 #endif
 
-/* Struggle steps 1 and 2: the character is held by the first or second kind of grab.
+/* Action 5, steps 1 and 2's control check (Player_StepStruggle in File 1, Struggle_RunStepF2 in File 2; step 1 is the
+   zombie's hold, held_by_zombie.c; which enemy holds in step 2 is not worked out here): the character strains against
+   the enemy, and pressing buttons fast wears the hold down. It breaks free,
+   is hurt, or at its last health is killed. Runs once a frame while the character is held in step 1 or 2; the
+   animation moves the pieces (o->act[2]) on, and this check only makes the jumps. Each jump is sent to the other
+   players' machines.
+   In: o, the character. Out: 1 when the hold ended and normal moving started this frame, else 0.
+   Name: worked out from what it does.
 
-   What the player sees: the character strains against the enemy; pressing buttons fast wears the hold down. It breaks
-   free, is hurt, or, at the last health point, is killed.
-   When the game runs it: once a frame while the character is in action 5, step 1 or 2 (the pieces themselves are moved
-   on by the animation code; this function only decides the jumps).
-   In: o, the character. Out: 1 when the struggle ended and the normal action was started this frame; 0 otherwise.
-
-   By the piece (o->act[2]):
-        0          set how many presses the hold takes, from the table D_006E7840 (by grab and by character); note
-                   whether the character is at its last health point (flag 0x200)
-        2          count the presses
-        3          hit flag 1 set: jump to piece 0xA
-        3 to 6     count the presses; when none are left: grab 1 jumps to piece 0x14 (if the count's top bit is set)
-                   or, in pieces 5 and 6 with more than 1 health, to 0xA; grab 2 jumps to 0xA from piece 5
-        0x1E       set the count again
-        0x1F to 0x22  count the presses; from 0x21, when none are left (and not at the last health point): jump to 0x25
-        if the count's top bit is set, else to 0x23 if it has health 0x34       the character dies: health 0 0xB, 0x15,
-        0x24, 0x26  the recovery pieces: once the animation's two end marks are both set, one second safe from hits (30
-        frames at 30 a second, 60 at 60), and back to the normal action
-   Each jump is sent to the other players.
+   Pieces:
+   - 0: loads the button-mash count for this grab and character (D_006E7840, row 1 or 2) and notes (flag 0x200) whether
+     the character has only 1 health left.
+   - 2: lowers the count as the player mashes (Player_ReduceMashCount).
+   - 3: when hit flag 1 is on, jumps to piece 0xA; else runs on into the count below.
+   - 3 to 6: lower the count. When it is used up: in grab 1, to piece 0x14 when the count's top bit (0x80) is on, else
+     from piece 5 or 6 to piece 0xA with more than 1 health; in grab 2, from piece 5 to piece 0xA.
+   - 0x1E: loads the count again (a second round of the hold).
+   - 0x1F and 0x20: lower the count.
+   - 0x21 and 0x22: unless flag 0x200 is on, once the count is used up: to piece 0x25 when its top bit is on, else to
+     piece 0x23 while it has any health.
+   - 0x34: the character dies (health 0).
+   - 0xB, 0x15, 0x24, 0x26: the recovery pieces. Once the animation passes its two end marks (unkCE2 0x80 and 0x40),
+     the character cannot be hit for 1 second (30 frames at 30 a second) and moves normally again (action 1, step 0).
 
    Games: Both games.
    Versions: Japanese. */

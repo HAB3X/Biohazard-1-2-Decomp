@@ -5,12 +5,11 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
-/*
- * SSLCERT_OID_to_string.
- */
-
-/* Turns the 3-byte packed label of a name part into its usual name, long ("commonName") or short ("CN"). Out: the
-   name, or 0 for a label it does not know.
+/* Turns the 3-byte packed label of a name part into its usual name, long ("commonName") or short ("CN"). The label
+   must start 0x55, 4 (the standard "2.5.4" family of name parts); the third byte picks the part. Out: the name, or 0
+   for a label it does not know.
+   Name: RCOM's own name, from its published source (cert_oid.c of RCOM 1.1.0). The online security code uses it to
+   name the parts of a certificate's names.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert_oid.c SSLCERT_OID_to_string

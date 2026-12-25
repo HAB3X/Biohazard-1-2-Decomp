@@ -1,5 +1,11 @@
 /* FILE 1 ONLY | game > player > player_f1.c */
-/* Player. */
+/* File 1's own pieces of the player and NPC code that have no better home yet: combining two items on the item
+   screen, the sounds of one enemy type's animations, the online claim on a room's switch or spot, two effect
+   updates, taking an NPC out of the room's list, the updates of NPC models 0x64 and 0x6A, and the step that uses the
+   item in hand at a door spot. Frames: 30 a second.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -73,19 +79,28 @@ typedef struct {
 f32 Char_GetDistance(void *a, void *b);
 void Npc_NextPhase(Npc *n);
 
-/* Combines two held items: a recipe that applies at once is done on the spot, anything else starts the combine action
-   on the actor. Returns 1 when nothing further is waiting, 0 when the action started.
-   File 1 only. */
+/* Combines two carried items after the player picks them on the item screen (the partner AI uses it too). Combine
+   kinds 7, 8, 0x16 and 0x17 happen at once, with no animation (Item_Combine; the second item goes when it is used
+   up). Otherwise, when Item_FindPairAction finds a loading action, the character starts it: action 1, step 0x40
+   (Char_StepCombineItems), with the way to load in act[3].
+   In: o, the character; first and second, the two item slots. Out: 1 when it is over (nothing to do, or done at
+   once), 0 when the loading action started.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
     s32 kind;
     u8 pending;
 
+    /* Either item gone: nothing to do. */
     if (gRoomItems[first].active == 0) {
         return 1;
     }
     if (gRoomItems[second].active == 0) {
         return 1;
     }
+    /* The combinations that happen at once, with no animation. */
     kind = Item_GetCombineKind(first, second) & 0xFF;
     switch (kind) {
     case 7:
@@ -100,6 +115,7 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
         o->weaponKind = Char_GetHeldWeaponKind(o);
         return 1;
     }
+    /* A loading action? (0: none, 0xFF: not now) */
     pending = Item_FindPairAction(o, &first, &second);
     switch (pending) {
     case 0:
@@ -107,6 +123,7 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
         return 1;
     }
 
+    /* Start the loading step (action 1, step 0x40), with the two items and the way to load. */
     o->motionKind = 0x1C; /* what others see it doing: number 0x1C (not named yet) */
     o->act[0] = 1;
     o->act[1] = 0x40;
@@ -119,13 +136,20 @@ s32 combine_items(DrawObjFull *o, u8 first, u8 second) {
     return 0;
 }
 
-/* (empty)
-   File 1 only. */
+/* Does nothing: the empty entry of File 1's character step table (action_tables_f1.c).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Noop_Void(void) {
 }
 
-/* Calls Char_StepFaceMotions.
-   File 1 only. */
+/* Runs Char_StepFaceMotions (by its name, the characters' face animations). Runs once a frame in File 1's phase 4,
+   while a message plays (game_phase_play_message_f1.c), with the other updates that keep the room moving.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Face_UpdateMotion(void) {
     Char_StepFaceMotions();
 }
@@ -133,6 +157,7 @@ void Face_UpdateMotion(void) {
 /* The animation events of enemy type 18 (not identified yet): the sounds tied to frames of its main animations.
    Enemy_RunMotionEvents runs it once a frame for each such enemy.
    In: t, the enemy; speed, how fast its animation plays. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -266,13 +291,22 @@ void Enemy18_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Claims or releases a player's timed slot and, in a running session, sends the new state to the other players.
-   File 1 only. */
+/* Takes or lets go of a claim: a room thing (such as a switch or a spot to stand on) that only one player may use at a
+   time. The room's interaction jobs and scripts call it when a player starts or stops using such a thing.
+   In: slot, the claim (0 to 7); set, 1 to take and 0 to let go; time, the claim's time count; owner, the player.
+   Online (session sub-mode 1 or 2, not offline) it only notes the time and count and sends the change to the others
+   (message kind 2, 8 bytes); the holder is set when the answer comes back. Offline it sets the holder at once
+   (0xFF: none), unless another player holds it, which clears the time instead.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Claim_TakeOrRelease(s32 slot, s32 set, s16 time, u8 owner) {
     ClaimMsg msg;
     u8 *claimed;
     u8 held;
 
+    /* Online: note the time (and, when taking it, one more try), then send the change to the others. */
     if (is_session_submode_1_or_2() == 1 && is_session_offline() == 0) {
         if (set != 0) {
             held = gClaimHolders[slot];
@@ -293,6 +327,7 @@ void Claim_TakeOrRelease(s32 slot, s32 set, s16 time, u8 owner) {
         Session_SendMessage(5, &msg, 1, 4);
         return;
     }
+    /* Offline: take it unless someone else holds it, or let it go. */
     if (set != 0) {
         claimed = &gClaimHolders[slot];
         held = *claimed;
@@ -306,9 +341,14 @@ void Claim_TakeOrRelease(s32 slot, s32 set, s16 time, u8 owner) {
     gClaimHolders[slot] = 0xFF;
 }
 
-/* Tick of an effect that follows a matrix and carries parts: copies the followed matrix, applies the offset, restarts
-   when asked and evaluates the parts' scalar tracks until its lifetime (counted down by two) runs out.
-   File 1 only. */
+/* The once-a-frame update of an effect that rides on something (it copies the followed thing's matrix, its place and
+   turn, then adds its own offset and, with bit 8, its own turn). Each frame it works out its parts' animated values;
+   its life (timer1) counts down by 2 a frame, so it is in sixtieths of a second at 30 frames a second. When it runs
+   out the effect starts again (bit 2), stays (bit 4), or is freed.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void tick_follow_effect(Obj250L *e) {
     Mat44 m;
     PartTable *pt;
@@ -351,10 +391,13 @@ void tick_follow_effect(Obj250L *e) {
     }
 }
 
-/* Tick of an effect that faces the camera: its offset is turned by a basis built from the camera's view direction and
-   up vector and placed at the camera, and its parts' scalar tracks are evaluated until its lifetime (counted down by
-   two) runs out. A twin of tick_follow_effect.
-   File 1 only. */
+/* The once-a-frame update of an effect that always faces the camera (as tick_follow_effect, but placed at the camera
+   and turned to look the way the camera looks). Its life counts down by 2 a frame (sixtieths of a second); when it
+   runs out the effect stays (bit 4) or is freed.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_TickFacingCamera(Obj250L *e) {
     Mat44 m;
     Vec3 dir;
@@ -399,18 +442,23 @@ void Effect_TickFacingCamera(Obj250L *e) {
     }
 }
 
-/* Takes one thing out of the room's thing list, queues it in D_00386BA0 (up to 10) and clears its 0x1170 bytes,
-   keeping its kind. Returns 0 when the queue is full.
-   File 1 only. */
+/* Takes an NPC out of the room's NPC list (gNpcList; D_0023BE00 is its last entry), notes it in D_00386BA0 (up to 10)
+   and clears its 0x1170 bytes, keeping only its kind. func_00652820 runs it when an NPC is swapped for an enemy that
+   copies its pose. Out: 1 when done, 0 when the note list is full.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 func_006511E0(Thing *t) {
     u8 kind;
 
+    /* The note list holds 10. */
     if (D_0023BDFC == 0xA) {
         return 0;
     }
     kind = t->kind;
     D_00386BA0[D_0023BDFC] = t;
     D_0023BDFC++;
+    /* Unlink it: as the first entry, the last, or one in the middle; then clear it. */
     if (gNpcList == t) {
         if (t->next == NULL) {
             D_0023BE00 = NULL;
@@ -442,9 +490,13 @@ s32 func_006511E0(Thing *t) {
     }
 }
 
-/* Marks the actor's record (gNpcRecords) with flags 9, clears the action bytes and the held state, and selects the
-   script start from the byte-0x1040 word: 0x28 for 9, 0x14 for 6, 0 otherwise.
-   File 1 only. */
+/* Command state 0 of NPC models 0x64 and 0x6A (Npc64_Update): sets the NPC up once. It marks its record in
+   gNpcRecords (bits 9), clears its script and action steps, shows it, and picks the script phase it starts in from
+   byte 0x1040: 0x14 for 6, 0x28 for 9, else 0. Then command state 1.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_InitCommandStep1(Npc *n) {
     Actor78F *a;
 
@@ -486,45 +538,69 @@ void Npc_InitCommandStep1(Npc *n) {
     }
 }
 
-/* Sets the NPC's command state to 2, shows it and steps its conversation turn (Npc_StepConversationTurn).
-   File 1 only. */
+/* Command state 1 of NPC models 0x64 and 0x6A: moves on to state 2, shows the NPC and runs its conversation turn.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_EnterCommandStep2(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* Calls Npc_StepRestoreSavedPose with its arguments.
-   File 1 only. */
+/* Command state 5 of NPC models 0x64 and 0x6A: runs Npc_StepRestoreSavedPose, which puts back the NPC's saved pose.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_StepRestorePoseCmd(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* Calls Npc_WalkRouteToNextRoom with its arguments.
-   File 1 only. */
+/* Command state 6 of NPC models 0x64 and 0x6A: runs Npc_WalkRouteToNextRoom, the NPC walking its route to the next
+   room.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc64_WalkToNextRoom(Npc *n) {
     Npc_WalkRouteToNextRoom(n);
 }
 
-/* Calls Npc_WaitForLifeToSettle with its arguments.
-   File 1 only. */
+/* Command state 3 of NPC models 0x64 and 0x6A: runs Npc_WaitForLifeToSettle, the NPC waiting until its health
+   state settles.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc64_WaitForLife(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
 
-/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
-   File 1 only. */
+/* Command state 7 of NPC models 0x64 and 0x6A: runs the NPC's conversation turn (its record at byte 0x10A4).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc64_ConversationTurn(Npc *n) {
     Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* (empty)
-   File 1 only. */
+/* Command state 4 of NPC models 0x64 and 0x6A (dead, by the name): does nothing.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_DeadNoop(Npc *n) {
 }
 
-/* Moves an NPC's script on one phase and clears its sub-phase state.
-   File 1 only. */
+/* Moves an NPC's room script on to its next phase and clears the phase's own steps. The script steps of the NPCs
+   (such as select_motion_nine below) call it when a phase is over.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_NextPhase(Npc *n) {
     n->scriptStep[0] = 0;
     n->phase++;
@@ -532,9 +608,13 @@ void Npc_NextPhase(Npc *n) {
     n->scriptStep[3] = 0;
 }
 
-/* Puts the actor in action 2, mode 9 and, when its partner is within 300 units, tells the others and moves the
-   script on.
-   File 1 only. */
+/* A script phase of NPC model 0x64's room script (phases 0, 3, 6, 9 and 12 of dispatch_class64_script_phases): the
+   NPC switches to its way of moving 9 (action 2) and looks for a character (search kind 8). When the one it finds
+   is under 300 game units away, it tells the other players' machines and moves on to the next phase.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void select_motion_nine(Npc *n) {
     DrawObjFull *p;
 
@@ -562,9 +642,13 @@ void select_motion_nine(Npc *n) {
     }
 }
 
-/* Walks to one of five fixed script positions chosen by idx; when within 100 units, publishes the
-   transition message and advances the class 64 script phase.
-   File 1 only. */
+/* A script phase of NPC model 0x64's room script (phases 1, 4, 7, 10 and 13): the NPC walks (way 7) to spot idx
+   (0 to 4) of the five in D_006FB800. Under 100 game units from it, it tells the other players' machines and moves
+   on to the next phase.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void steer_motion_seven(Npc *n, s32 idx) {
     Pos5 p = D_006FB800;
     GoalView *g = (GoalView *)n;
@@ -594,9 +678,12 @@ void steer_motion_seven(Npc *n, s32 idx) {
     }
 }
 
-/* Walks to the fixed script position (D_006FB840); within 100 units it publishes the transition message and advances
-   the class 64 script phase.
-   File 1 only. */
+/* Phase 20 of NPC model 0x64's room script: the NPC walks (way 2) to the spot in D_006FB840. Under 100 game units
+   from it, it tells the other players' machines and moves on to the next phase.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void steer_motion_two(Npc *n) {
     Vec3 p = D_006FB840;
     GoalView *g = (GoalView *)n;
@@ -624,18 +711,29 @@ void steer_motion_two(Npc *n) {
     }
 }
 
-/* Returns 0.
-   File 1 only. */
+/* Answers 0 at once: an entry of File 1's pointer tables (game_ptr_tables_f1.c) that has nothing to do.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Always_Zero(void) {
     return 0;
 }
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* The last entry of the player's scripted action table: walks to the door spot (standPos, standHeading), plays motion
-   D_0023B3E8 with the top flag of the item in hand's object set, then clears the flag and stands (motion 0x2050,
-   action 1). A motion change from outside also sends it back to standing.
-   File 1 only. */
+/* A step of File 1's character step table (game_extra_tables_f1.c): the character steps to a door spot, then plays
+   the animation D_0023B3E8 with the item in hand hidden, shows the item again and stands. Runs once a frame while
+   the step lasts; nothing can hit the character meanwhile. A change of animation from outside sends it back to
+   standing at once.
+   Pieces (act[2]): 0 start the step to the spot (standPos, facing standHeading); any piece number other than 0 to 3
+   (the stepping keeps its own): keep stepping until there (Char_StepToDoorSpot), then piece 1; 1 the animation, item
+   hidden; 2 wait for it to end; 3 show the item, stand again (animation 0x2050 blended in over 20 animation frames,
+   action 1).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_UseHandItemAtDoorSpot(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */

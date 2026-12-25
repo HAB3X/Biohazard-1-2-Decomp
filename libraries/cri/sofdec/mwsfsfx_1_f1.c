@@ -19,8 +19,12 @@ extern char D_00221BE8[];
 
 extern char D_00221C18[];
 
-/* Builds the table that turns a depth movie's values into 16-bit screen depth, from one decoded picture. An invalid
-   player, or a picture record with no picture in it, is reported as an error.
+/* Builds the table that turns a depth movie's values into 4-byte depth values for the screen's depth memory, from one
+   decoded picture. (A depth movie stores how far away each point is, so drawn objects can pass in front of or behind
+   it.) The define line at the top of the file turns the donor's SFX_MakeTblZ16 call into SFX_MakeTblZ32, so this
+   builds the 4-byte table. An invalid player, or a picture record with no picture in it, is reported as an error. No
+   code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_MakeTblZ16 (the same bytes as this function, under the donor's name)

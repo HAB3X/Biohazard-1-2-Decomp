@@ -108,10 +108,12 @@ static const unsigned char __clz_tab[256] = {
     } while (0)
 
 /* Divides one 8-byte whole number with no sign by another and also gives the remainder. The processor's own divide
-   handles 4 bytes, so the work is done in 4-byte halves, as in long division on paper. This is the compiler's standard
-   routine. In: `n`, the number; `d`,
-   what to divide by; `rp`, where to put the remainder (0 to skip it). Out: the answer of the division. __umoddi3
-   calls it.
+   handles 4 bytes, so the work is done in 4-byte halves, as in long division on paper. In: `n`, the number; `d`, what
+   to divide by; `rp`, where to put the remainder (0 to skip it). Out: the answer. __umoddi3 below calls it; the game
+   never calls it by name.
+   Words: a bit is one binary digit (a 4-byte half holds 32). Shifting moves every digit up some places, as
+   multiplying by 2 once per place. The processor's divide step needs the divisor's top digit to be 1, so both numbers
+   are shifted up by the same amount first and the remainder is shifted back down at the end.
    Name: libgcc's own name, as Shadow Tower Abyss's decomp has it.
    Games: Both games.
    Versions: Japanese. */
@@ -137,13 +139,9 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
         /* A1. The answer fits in 32 bits too: shift both so the divisor's top bit is set (the divide step needs that),
            then one divide step. */
         if (d0 > n1) {
-            /* the answer is one 4-byte half */
-
             count_leading_zeros(bm, d0);
 
             if (bm != 0) {
-                /* shift both so the divisor's top bit is 1, which the divide step needs */
-
                 d0 = d0 << bm;
                 n1 = (n1 << bm) | (n0 >> (SI_TYPE_SIZE - bm));
                 n0 = n0 << bm;
@@ -151,12 +149,8 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
 
             udiv_qrnnd(q0, n0, n1, n0, d0);
             q1 = 0;
-
-            /* the remainder: n0 shifted back down */
         /* A2. The answer needs both halves: two divide steps, high half first. */
         } else {
-            /* the answer needs both 4-byte halves */
-
             if (d0 == 0)
                 d0 = 1 / d0; /* divide by zero on purpose, as libgcc does, so dividing by 0 acts as it does for 4-byte numbers */
 
@@ -184,8 +178,6 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
             /* the high half is now smaller than the divisor, so the next divide step fits */
 
             udiv_qrnnd(q0, n0, n1, n0, d0);
-
-            /* the remainder: n0 shifted back down */
         }
 
         /* The remainder is shifted back down. */
@@ -198,8 +190,6 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
     } else {
         /* B1. It is bigger than the number: the answer is 0 and the remainder is the number itself. */
         if (d1 > n1) {
-            /* the answer is 0 */
-
             q0 = 0;
             q1 = 0;
 
@@ -212,8 +202,6 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
         /* B2. Otherwise the answer fits in 32 bits. With no shift needed it is 0 or 1. Otherwise: shift, one divide
            step by the divisor's high half, then correct the guess by one if it was too big. */
         } else {
-            /* the answer is one 4-byte half */
-
             count_leading_zeros(bm, d1);
             if (bm == 0) {
                 /* no shift needed: both top bits are 1, so the answer is 0 or 1. Handled apart for the same reason as above */
@@ -272,7 +260,8 @@ static __inline__ UDItype __udivmoddi4(UDItype n, UDItype d, UDItype *rp) {
 }
 
 /* Gives the remainder when one 8-byte whole number with no sign is divided by another. The compiler calls it wherever
-   the game's C takes the remainder (the % sign) of two such numbers.
+   C code takes the remainder (the % sign) of two such numbers; the game never calls it by name. (The compiler is the
+   program that turns our C into machine code.)
    Name: libgcc's own name, as Shadow Tower Abyss's decomp has it.
    Games: Both games.
    Versions: Japanese. */

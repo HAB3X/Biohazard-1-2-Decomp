@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Gives the size in bytes of the file a movie file reader reads.
+/* Gives the size in bytes of the file a movie file reader reads. mwPlyGetFsizeByte passes it on to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_GetFsizeByte

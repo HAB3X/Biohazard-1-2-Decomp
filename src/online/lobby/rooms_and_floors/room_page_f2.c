@@ -78,6 +78,7 @@ void PlazaMenu_Run(NetF2Work *w) {
 
 /* The answer callback of the plaza's request for its players (cnLBS_Read_PlazaJoinUser, plaza_select_f2.c): it does
    nothing with the answer. Name: worked out from what it does.
+   Runs when the server answers that request.
    Games: File 2 only.
    Versions: Japanese. */
 void unused_screen_check(void) {
@@ -88,6 +89,7 @@ void unused_screen_check(void) {
 
 /* Takes the server's answer to entering the plaza and lobby levels (request 8): goes on to the next sub-step, with
    unk98F 1 on success, 2 on failure. Name: worked out from what it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void Levels_TakeEnterAnswer(NetResult res) {
@@ -124,6 +126,7 @@ void PlazaMenu_StepEnterFirstLobby(NetFrontWork *w) {
 
 /* Takes the server's answer to entering a lobby (request 5): success opens its room list; failure goes back to the
    menu's start and closes modal box 0x4C. Name: worked out from what it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaMenu_TakeLobbyEntryAnswer(NetResult res) {
@@ -174,6 +177,7 @@ void Panel_Setup(NetWidget *w) {
 
    match: goes on, or shows the failure.
 
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void Match_TakeEntryAnswer(NetResult res) {
@@ -266,6 +270,7 @@ void RoomPage_StepAskMembers(NetF2Work *w) {
 /* Takes the server's list of the four slots' players: clears the member list (0xEA0 bytes), then for each slot reads
    the member and copies their name into the slot's row (0x820 bytes a row); a row with a name is marked in use. The
    answer to RoomPage_StepAskMembers's request. Name: worked out from what it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void RoomSlots_TakePlayers(NetResult res) {
@@ -379,6 +384,7 @@ void RoomIcon_SetLabel(NetWidget *w) {
 }
 
 /* Makes the member page the screen's page, from its first step. Name: worked out from what it does.
+   Runs when the player picks the member page on the pop-up menu.
    Games: File 2 only.
    Versions: Japanese. */
 void MemberPage_Open(NetF2Work *work) {

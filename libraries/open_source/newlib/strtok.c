@@ -22,9 +22,12 @@
 /* Splits a text into pieces at any of the given separator characters, one piece for each call (the C library's
    strtok). In: `s`, the text on the first call and 0 on later calls; `delim`, the separators. Out: the next piece, or
    0 when there are no more.
+   Name: the C library's own name, as ICO's decomp has it. The start-up code uses it to read the build's date stamp
+   (Build_MakeStamp, gameinit.c).
    Games: Both games; File 2 also has its own copy in libc_11_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libc/string/strtok.c strtok
 int strtok(int s, int sep) {
+    /* The C library's working record keeps, 0x5C bytes in, where the last cut ended. */
     return strtok_r(s, sep, (int)_impure_ptr + 0x5C);
 }

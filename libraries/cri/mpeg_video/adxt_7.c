@@ -10,7 +10,9 @@
 extern void (*m2vapi_GetPicAtr)(M2vObj *hn, M2vPicAtr *picatr);
 
 /* Copies out the details of the current movie picture: size, frame rate, kind and so on. It only passes the call on to
-   the MPEG-2 decoder, when the game has set it up; otherwise it does nothing.
+   the MPEG-2 decoder, when the game has set it up; otherwise it does nothing. The picture decoder asks it when it reads
+   a movie's details (mpv_GetLowerInf).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)

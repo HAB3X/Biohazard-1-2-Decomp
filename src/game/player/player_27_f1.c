@@ -1,5 +1,10 @@
 /* FILE 1 ONLY | game > player > player_27_f1.c */
-/* Player. */
+/* File 1: two copies of the load-from-hand frame of the reload step, the head turn's last part, a character's matrix
+   from its pushes, the online message-skip notice, room script op 0x82's work, NPC model 0x64's script phases, and
+   reaction 0x22. Distances are in game units; frames are 30 a second.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -21,25 +26,20 @@
 #include "player_27_f1_decls.h"
 #include "ctrl_bits.h"
 
+/* A character's two pending pushes, as build_actor_matrix_from_deltas reads them. */
 typedef struct {
     u8 padD8[0xD8];
     f32 local[3];
     f32 world[3];
 } DeltaView;
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+/* A character's flags word, as Char_UpdateHeadAim reads it. */
 typedef struct {
     u8 pad[0xB3C];
     s32 flags;
 } FlagView;
 s32 Msg_TestLocalAck(u8 slot);
-/* The motion fields of an actor using an item: the event frame and the track flags. */
-
-/* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
-   the motion has played out and the stack is used up or the local player lets go. */
 void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct);
-
-/* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
-   the motion has played out and the stack is used up or the local player lets go. */
 void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct);
 
 void Char_SaveStart(Thing *t);
@@ -50,10 +50,15 @@ void start_random_motion_c_variant(Thing *t, s32 index);
 void steer_motion_two(Thing *t);
 void Char_SendUpdate(Thing *t, s32 kind);
 
-/* Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the
-   actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
-   the button.
-   File 1 only. */
+/* One frame of loading a gun from the hand in Char_StepReload (style 0x38, piece 0x55), the second of two copies. When
+   the animation passes its event frame, the item is used (one round goes in; Char_UseItem's answer 3 marks the use as
+   done). The animation then moves on. Once the animation's end mark (trackFlags 0x40) is set, the step goes on to piece
+   nextAct when the gun is full, the use is done, or this machine's player has let go of the use-item button.
+   In: o, the character; it, the gun's slot; nextAct, the next piece. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
@@ -79,10 +84,11 @@ void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     }
 }
 
-/* Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the
-   actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
-   the button.
-   File 1 only. */
+/* The same as advance_item_use_motion_b, the third copy, for piece 0x8D of Char_StepReload (style 0x38).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
@@ -108,10 +114,16 @@ void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, u8 nextAct) {
     }
 }
 
-/* Finishes a head-look request: when the flag at 0xB3C bit 2 is set it clears it and re-runs Char_UpdateHeadLook
-   (mode 0 while 0xB48 is 2, else mode 4 and the frame counter reset to -1); with no frames left it stores the head
-   angles from the 0x34 target's two floats.
-   File 1 only. */
+/* Finishes a character's head turn for this frame, after all players move (Players_FinishFaces). When a new look was
+   asked for (flag 4 of the character's flags), it clears it and starts the look again (Char_UpdateHeadLook: mode 0
+   while it looks at kind 2; else, with no look frames left, mode 4 with a fresh count). While look frames are left it
+   goes on with mode 4. With none left it stores the head's two angles from the model's head bone (radians turned into
+   0x10000 a full turn).
+   Name: worked out from what it does.
+   How the games differ: File 2's is in player_26_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_UpdateHeadAim(DrawObjFull *o) {
     FlagView *v = (FlagView *)o;
     s32 flags = v->flags;
@@ -147,9 +159,12 @@ void Char_UpdateHeadAim(DrawObjFull *o) {
     o->headAngle[1] = 0.5f + 65536.0f * FIELD(FIELD(m, u8 *, 0x874), f32, 0x114) / kTwoPi;
 }
 
-/* Rebuilds the actor matrix from its rotation (times the quaternion at 0xD18 when 0xBA3 is set), moves the position
-   by the local delta (rotated) plus the world delta, clears both deltas and writes the position into the matrix.
-   File 1 only. */
+/* Builds a character's matrix (its place-and-turn table) for this frame: from its three angles, times its tilt (the
+   quaternion at 0xD18) when posture is set; moves it by the local push (turned by the matrix) and the world push,
+   clears both pushes, and writes the new position into the matrix. Runs at the end of align_actor_up_and_build_matrix.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void build_actor_matrix_from_deltas(Thing *t) {
     f32 w[3];
     f32 q[16];
@@ -177,9 +192,15 @@ void build_actor_matrix_from_deltas(Thing *t) {
     m[14] = t->pos[2];
 }
 
-/* Sends the scene acknowledgement tuple (kind 0x10 and five halfwords) when the session sub-mode is 1 or 2 and the
-   local slot has not acknowledged, then applies the acknowledgement locally.
-   File 1 only. */
+/* Online: tells the other players' machines that this player asked to skip the message on screen (pressed START, in
+   Msg_CheckSkipRequest), with message kind 0x10 and the five numbers that name the message. It sends only in session
+   modes 1 and 2 and only if this player has not already asked. Then it marks this player's skip here
+   (Msg_MarkPlayerAcknowledged).
+   Name: worked out from what it does (the name says item; a later rename can say message).
+   How the games differ: File 2's is in player_39_f2.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Item_SendAck(u16 *ack) {
     u8 m[16];
 
@@ -196,10 +217,13 @@ void Item_SendAck(u16 *ack) {
     Msg_MarkPlayerAcknowledged(gGamePlayerNo[0], ack);
 }
 
-/* Finds the active entry of the first list (gNpcList) whose character byte is who. If its id (0x1E2) is the current
-   one in gOptionsRoom, finds the active entry of the second list with that id, copies the pose across, hides the first
-   one and restarts it in action 7. Returns 0 when it did that, 1 otherwise.
-   File 1 only. */
+/* Room script op 0x82's work (scripts.c): finds the shown NPC whose set number is who; when its room id is the room in
+   gOptionsRoom, finds the shown enemy with the same room id, copies the enemy's pose to the NPC
+   (Enemy_CopyPoseAndAdvanceStep), runs func_006511E0 on it, hides the NPC and puts it into action 7. Out: 0 when it did
+   that, 1 when either was not found or the room does not match.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 func_00652820(s32 who) {
     Thing *a;
     Thing *b;
@@ -236,9 +260,15 @@ s32 func_00652820(s32 who) {
     return 0;
 }
 
-/* In room 0x64, runs the handler for the NPC's script phase (0x1150): phases 0 to 13 repeat a wait, a walk and a
-   random motion for points 0 to 4, and 14, 20 and 21 have their own. Elsewhere it only runs the motion 8 wait.
-   File 1 only. */
+/* NPC model 0x64's script phases (its state 2, Npc64_UpdateNormal), once a frame while it lives. In room 0x64, by its
+   phase (0x1150): phases 0 to 13 repeat, for points 0 to 4, a wait (select_motion_nine), a walk (steer_motion_seven)
+   and a random motion; phase 14 waits for a character within 300 game units; 20 and 21 make it unhurtable (status
+   0x400000) and walk or turn to fixed spots. In any other room it cannot be hit and only waits
+   (Npc_StepMotionEightIdle).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void dispatch_class64_script_phases(Thing *t) {
     u32 phase;
 
@@ -284,8 +314,12 @@ void dispatch_class64_script_phases(Thing *t) {
     }
 }
 
-/* Puts the actor in action 1, substate 0xE1, saves its start state and publishes the change.
-   File 1 only. */
+/* Reaction 0x22 (File 1's reaction table): puts the character into action 1, step 0xE1 (using the item in hand at the
+   door spot), remembers where it starts and tells the other players' machines (update kind 3).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void enter_actor_action_one_step_e1(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0xE1;

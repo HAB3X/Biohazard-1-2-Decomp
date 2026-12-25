@@ -31,6 +31,7 @@ int setkbuflen();
 /* Removes a word from the user dictionary, when the game asks (api_touroku, request 31). In: `w`, the word and its
    reading. Out: 3 when removed; 0 when it is not there; -3 when no dictionary is open; -6 when it was opened
    read-only (open mode 0x8000: it can be read but not changed).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00241A80
@@ -61,7 +62,7 @@ int dic_delete(WD *w) {
         klen = e[2];
         c = ask_strncmp(e + 3, buf, klen);
         if (c == 0) {
-            if ((s16)klen == w->len) {   /* match: the cast is needed for the game's code */
+            if ((s16)klen == w->len) {   /* Code note: the length is converted only to rebuild the game's exact bytes */
                 none = 0;
                 break;
             }
@@ -93,8 +94,9 @@ int dic_delete(WD *w) {
 
 /* Takes one word out of a dictionary entry. In: `p`, the entry; `w`, the word. Out: how many bytes the word took; 0
    when it is not in the entry; -1 when it is the entry's only word (the caller then removes the entry).
-   match: a note for programmers on spelling that only rebuilds the game's code this way: the parameter `p` walks the
-   words and `ent` keeps the entry's start.
+   dic_delete runs it when a word is removed from the user dictionary.
+   Code note: `p` moves along the words while `ent` keeps the entry's start, only to rebuild the game's exact bytes.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int delwd(u8 *p, WD *w) {
@@ -118,7 +120,8 @@ int delwd(u8 *p, WD *w) {
     p = ent + ent[2] + 3;
     /* Step 2. Walk the entry's words for one with the same grammar class (part of speech) and the same characters.
        Each word is its class, its "recently used" value, a form byte when the next byte is below 0xC, then its text.
-       (The comma test is the original's form.) */
+       (The loop's test also notes where the word starts; that is written in one line only to rebuild the game's
+       exact bytes.) */
     while ((start = p, p < end)) {
         p += 2;
         if (*p < 0xC) {

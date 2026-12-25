@@ -9,7 +9,8 @@
 
 extern M2vLibWork m2vlib_libwork;
 
-/* Marks every MPEG-2 decoder as free.
+/* Marks every MPEG-2 decoder as free. m2v_Init calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_InitObjTbl
@@ -24,7 +25,8 @@ void m2vlib_InitObjTbl(void) {
     }
 }
 
-/* Finds an MPEG-2 decoder that is not in use. Out: the reader, or 0.
+/* Finds an MPEG-2 decoder record that is not in use. Out: the decoder, or 0. M2V_Create calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy in m2vlib_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SearchFreeHn
@@ -40,7 +42,9 @@ M2vObj *m2vlib_SearchFreeHn(void) {
     return 0;
 }
 
-/* Sets one numbered setting in every MPEG-2 decoder in use. In: `no`, which setting; `fn`.
+/* Sets one numbered hook in every MPEG-2 decoder in use (a hook is a function the decoder runs at a set moment; see
+   m2v_SetCond). In: `no`, which hook (0 to 15); `fn`, the function. m2v_SetCond calls it when no decoder is given.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SetCondAll

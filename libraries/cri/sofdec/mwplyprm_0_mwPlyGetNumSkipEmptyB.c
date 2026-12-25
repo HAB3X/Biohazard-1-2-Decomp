@@ -10,8 +10,12 @@
 void MWSFD_GetPlyInf(MwsfdPly *ply, SfdPlyInf *inf);
 extern char D_002213F8[];
 
-/* Gives how many empty in-between pictures were skipped. 0 with an error report for an invalid player.
-   Games: Both games; File 2 also has its own copy in mwplyprm_f2.c.
+/* Gives how many empty in-between pictures were skipped (a movie keeps some pictures as small changes from their
+   neighbours, "B pictures"; an empty one changes nothing). 0 with an error report for an invalid player.
+   mwPlyGetPlyInf calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwplyprm_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumSkipEmptyB
 int mwPlyGetNumSkipEmptyB(MwsfdPly *ply) {

@@ -11,6 +11,7 @@ extern char *volatile sud_version_ptr;
 char *sud_GetVersionStr(void);
 
 /* Starts the movie library's user-data part: notes its version text. Only the first call does anything.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the picture converter starts (SFXSUD_Init).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_Init

@@ -103,6 +103,8 @@ extern IirFilt adxsje_iirflt_obj[16];
 int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned short *k1, unsigned short *k2);
 
 /* Clears all 16 rebuild workers.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_init
@@ -111,6 +113,8 @@ void iirflt_init(void) {
 }
 
 /* Frees a rebuild worker by clearing it.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_destroy
@@ -122,6 +126,8 @@ void iirflt_destroy(IirFilt *entry) {
 }
 
 /* Sets the key a packer scrambles its sound with, made from a text.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetExtString

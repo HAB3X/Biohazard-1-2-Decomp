@@ -61,6 +61,7 @@ s32 copy_sound_source_position(void *obj, f32 *pos);
 
 /* Answers 1 when byte 6 of the thing's definition is set (its use is not known yet), else 0. The code that puts a
    room's enemies in place (Placement_CreateRoomEnemies) asks it.
+   Runs when a room's enemies are put in place.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -70,6 +71,7 @@ s32 test_thing_def_flag_nonzero(Thing *t) {
 
 /* Answers the variant byte of the thing's definition (which look or kind of that enemy it is). The code that puts a
    room's enemies in place (Placement_CreateRoomEnemies) reads it.
+   Runs when a room's enemies are put in place.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -157,6 +159,7 @@ void clear_one_room_sound_work_record(void *p) {
 /* As the player leaves a room (a room change, a message scene, the game's end): each of the room's sounds that is going
    and does not loop gets its ending played, from where it is; then all four are forgotten, so the next room starts
    silent.
+   Runs when the player leaves a room, a message scene starts or the game ends.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

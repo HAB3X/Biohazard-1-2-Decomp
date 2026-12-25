@@ -38,6 +38,7 @@ Sint32 adxm_SuspendThread(Sint32 tid);
 
 /* Gives the sound library's lock back. When the last of the counted takes lets go, the guard job is put back
    to sleep and the caller returns to its own priority. The count is never left below 0.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_unlock

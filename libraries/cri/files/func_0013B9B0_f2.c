@@ -22,10 +22,12 @@ Sint32 htci_getnumtr_upper(HTS_CI handl);
 #define CVFS_OPT_FILE_SIZE_EX64_LOW 205
 #define CVFS_OPT_FSYS64_INFO 299          /* "can you give sizes over 4 GB?" */
 
-/* Answers the file system's extra questions to the "host" file device (the one that reads from a developer's
-   computer in place of the disc). Sizes over 4 GB need a 64-bit number, too big for one answer, so the file system
-   asks for each half. In: `handl`, the file record; `code`, the question (the list above). Out: the answer, 0 for any
-   other question. File 1's copy is in htci.c.
+/* Answers the file layer's extra questions to the "host" file device (the one that reads from a developer's computer in
+   place of the disc). The questions are the CVFS_OPT_ numbers defined just above this function. Sizes over 4 gigabytes
+   do not fit in one answer, so the file layer asks for the upper and lower parts in turn. In: `handl`, the file record;
+   `code`, the question. Out: the answer, 0 for any other question. File 1's copy is in htci.c. The file layer reaches
+   it through the host device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME W1ey5.c dvCiOptFn1 (the same bytes as this function, under the donor's name)

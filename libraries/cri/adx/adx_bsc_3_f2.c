@@ -12,6 +12,7 @@ typedef struct Ps2Rna {
 } Ps2Rna;
 
 /* Gives a sound output's volume.
+   No function in File 2 calls it by name, so the game never runs it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC (the same bytes as this function, under the donor's name)

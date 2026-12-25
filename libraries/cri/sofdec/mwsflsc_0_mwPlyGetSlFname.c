@@ -13,7 +13,8 @@ extern char D_00221FE0[];
 extern char D_00222010[];
 
 /* Gives the name of the file at a given place in a player's queue; 0 when there is none. An invalid player or a
-   negative place is reported.
+   negative place is reported. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyGetSlFname

@@ -39,6 +39,8 @@ IirFilt *iirflt_create(void);
 /* Makes a guess-and-difference worker for blocks of `nsmpl` sound values, with a rebuild worker of its own. (It
    works out, for each sound value, how far it is from the guess; those differences are what ADX stores.) Out: the
    worker, or 0 when none is free.
+   ADXSJE_Create and ADXSJE_SetBlkSmpl call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_create

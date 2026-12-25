@@ -24,7 +24,8 @@ int ignore_syn();
 int setu_point();
 
 /* Takes one block (a small piece of memory) from the engine's own pool for a clause record (BS). Out: the block, or 0
-   when the pool is full.
+   when the pool is full. It runs each time the player converts and the engine builds clauses.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247B10
@@ -39,7 +40,8 @@ BS *alloc_bsmem(void) {
 }
 
 /* Takes one block (a small piece of memory) from the engine's own pool for a candidate record (KH). Out: the block, or
-   0 when the pool is full.
+   0 when the pool is full. It runs each time the engine makes the kanji choices for a clause.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247B70
@@ -55,6 +57,7 @@ KH *alloc_khmem(void) {
 
 /* Gives the memory of a list of ending chains (PWM: particles and verb endings that can follow a word, made by
    pword_list) back to the engine's pool, once its clauses are built.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247BD0
@@ -71,6 +74,7 @@ void free_pwmemlist(PWM *p) {
 /* Gives the memory of a list of words found at one typed kana back to the engine's pool, and gives back their entry
    numbers (dic_freeentid), so the dictionary can forget where it found them. Neighbouring words from the same entry
    share one number, which is given back once.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247C10
@@ -94,6 +98,7 @@ void free_chmemlist(CH *c) {
 
 /* Gives the memory of a list of clause records back to the engine's pool, when the text they were built for changes or
    is cleared.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247CB0
@@ -108,6 +113,7 @@ void free_bsmemlist(BS *b) {
 }
 
 /* Gives the memory of a list of candidate records back to the engine's pool, when the candidates are thrown away.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247CF0
@@ -125,6 +131,7 @@ void free_khmemlist(KH *k) {
    the text ends; `len`, a length, so only clauses of this length are scored afresh, or -1 to score them all (the
    choice in step 2 is still made among all the clauses there, by score). Out: the chosen clause's length; -1 when
    there is no clause or more typing is needed to decide.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247D70
@@ -163,6 +170,7 @@ int bs_prefer(int pos, int end, int len) {
    Added to that are the clause's carried-over score (BS.carried: points from how well it follows the clause chosen
    before it) and the grammar score of the pair (setu_point). In the code 0x10 is 16, 0x11 is 17 and 0x32 is 50. In:
    `pos`, where the clause starts; `b`, the clause; `next`, the follower or 0. Out: the score.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247EA0
@@ -188,6 +196,7 @@ int calc_point(int pos, BS *b, BS *next) {
 /* Gives a clause its score: the best it reaches with any of the clauses that can follow it. In: `b`, the clause;
    `pos`, where it starts; `end`, where the text ends. Out: 0; -1 when the followers are not known yet and more typing
    is needed.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int bs_point(BS *b, int pos, int end) {
@@ -197,7 +206,8 @@ int bs_point(BS *b, int pos, int end) {
     s32 p;
     s32 len;
 
-    /* A clause whose word is converted text or a symbol (ignore_syn: CLS_KANJI or CLS_SYMBOL) scores 0. */
+    /* A clause whose word is converted text or a symbol scores 0 (ignore_syn checks for the kinds CLS_KANJI, converted
+       text ending in a kanji, and CLS_SYMBOL, a symbol). */
     if (ignore_syn(b) != 0) {
         b->score = 0;
         return 0;

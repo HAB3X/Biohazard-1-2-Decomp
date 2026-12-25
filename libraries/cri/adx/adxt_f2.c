@@ -23,8 +23,9 @@ extern char E02080828_ADXT_SetLpFlg_parameter_error[];
 extern char E02080818_ADXT_GetDecNumSmpl_parameter_error[];
 extern char E02080860_ADXT_SetKeyString_parameter_error[];
 
-/* Gives the length of the sound's header; 0 before it has been read; -1 with an error report when no player is
-   given.
+/* Gives the length in bytes of the sound's header (the short description at the front of a sound file); 0 before it has
+   been read; -1 with an error report when no player is given. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetHdrLen
@@ -39,8 +40,10 @@ int ADXT_GetHdrLen(AdxtObj *adxt) {
     return 0;
 }
 
-/* Gives how many bits each sound value has in the packed sound; 0 before the header has been read; -1 with an error
-   report when no player is given.
+/* Gives how many bits (the 0s and 1s a number is stored as) each sound value takes in the packed sound file; 0 before
+   the header (the short description at the front of a sound file) has been read; -1 with an error report when no player
+   is given. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetFmtBps

@@ -42,9 +42,11 @@ SFD_VIDEO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 Sint32 getPicRate(Sint32 pic_rate_type);
 
-/* Reads the number of pictures a second of one picture track from a movie file's header. In: the header reader's
-   record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it
-   is not a picture track.
+/* Reads the picture rate of one picture track from a movie file's header: the header holds a code, and getPicRate turns
+   it into pictures a second times 1,000 (29,970 for the TV's 29.97 pictures a second). Runs as a movie starts, when the
+   movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the track's number;
+   where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a picture track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME NXrCB.c SFH_AnlyElemPicRate

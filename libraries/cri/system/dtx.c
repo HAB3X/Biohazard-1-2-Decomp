@@ -84,9 +84,9 @@ void dtx_def_rcvcbf(void *obj, void *buf, int size) {
 }
 
 /* Stands in as a message link's "fill in a message" function until the game sets one: it fills the block with the
-   test byte 0xAA, then writes a greeting with a running number at its start (the text's name in the symbol list is
-   Hello_from_EE_d).
+   test byte 0xAA, then writes the greeting "Hello from EE (n)" at its start, n being a running count.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   A message link uses it until the game sets its own; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c dtx_def_sndcbf
@@ -101,6 +101,7 @@ void dtx_def_sndcbf(void *obj, void *buf, int size) {
 
 /* Takes the game's "arrived" and "fill in" functions out of a message link, so no more messages reach the game.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/dtx.c DTX_Close

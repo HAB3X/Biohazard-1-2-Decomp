@@ -7,7 +7,10 @@
 
 void SVM_ExecSvrVsync(void);
 
-/* Runs the library's screen-refresh round once.
+/* Runs once the functions the ADX sound manager handed CRI's job runner (SVM) for after each screen refresh. CRI's job
+   runner keeps lists of functions to run at set times (after each screen refresh, 60 times a second; for the file
+   readers; on the main loop's turn); this runs the screen-refresh list. It is File 2's copy of ADXM_ExecSvrVsync (File
+   1's has the same code at the matching place). No code in File 2 names it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_ply.c fn_12_2CD6C (the same bytes as this function, under the donor's name)

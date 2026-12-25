@@ -33,6 +33,8 @@
 
 /* Works out the natural logarithm of a double-precision number. newlib's routine behind log. In: `x`. Out: the
    logarithm; minus infinity for 0; "not a number" for a negative number.
+   Name: newlib's own name. The C library's log hands its work to it (the CRI movie player's sound speed setting uses
+   log).
    Games: Both games.
    Versions: Japanese. */
 double __ieee754_log(double x)

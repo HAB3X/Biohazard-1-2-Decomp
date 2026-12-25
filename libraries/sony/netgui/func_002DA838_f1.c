@@ -12,7 +12,8 @@ extern s32 sceNetcnfifInit(void);
 extern s32 sce_call_rpc(void *, void *, s32);
 
 extern s32 _f_no_decode[]; /* 1: read settings files as they are (sceNetcnfifSetFNoDecode) */
-extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 
@@ -32,5 +33,5 @@ s32 sceNetcnfifCheckSpecialProvider(char *fname, s32 type, char *name) {
     entry->type = type;
     func_001C7F58__as_strcpy(entry->name, name);
     buf.noDecode = _f_no_decode[0];
-    return sce_call_rpc(netcnfif_driver, &buf, NETCNFIF_REQ_CHECK_SPECIAL_PROVIDER);
+    return sce_call_rpc(&netcnfif_driver, &buf, NETCNFIF_REQ_CHECK_SPECIAL_PROVIDER);
 }

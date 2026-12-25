@@ -10,6 +10,8 @@
 #define adxkey_err_obj D_001FED50
 
 /* Does nothing. Out: 0.
+   No code in File 2 calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_NopFunc (the same bytes as File 1's)
@@ -21,6 +23,8 @@ extern void (*adxkey_err_func)(void *obj, const char *msg);
 extern void *adxkey_err_obj;
 
 /* Stores the function the key part reports errors to, and a value handed to it. Out: 0.
+   No code in File 2 calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc

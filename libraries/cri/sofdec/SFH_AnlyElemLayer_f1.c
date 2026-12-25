@@ -54,9 +54,12 @@ typedef struct {
 
 typedef SfhObj *Sfh;
 
-/* Reads the layer number of one sound track from a movie file's header. In: the header reader's record; the track's
-   number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a sound track,
-   or its packing is not kind 1, the only kind that has layers.
+/* Reads the MPEG layer of one sound track from a movie file's header (MPEG sound comes in three layers, 1 to 3, each a
+   different way of packing the sound). Runs as a movie starts, when the movie decoder reads the movie file's header
+   (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
+   when the header has no such track or it is not a sound track, or its packing is not kind 1 (MPEG sound), the only
+   kind that has layers.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME uDhpv.c SFH_AnlyElemLayer

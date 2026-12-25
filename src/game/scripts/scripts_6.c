@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > scripts > scripts_6.c */
-/* Steps of scripted enemies: following a route, a set flag, a hit reaction and motion starts from a table. */
+/* GAME.BIN: a room script if that tests a flag bank, and steps of the room script's Thanatos: walking its route,
+   reacting to hits and starting its motions.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -51,10 +54,13 @@ void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend)
 void Enemy_RecoverFromHit(Thing *t);
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
-/* script_op_condition_flag_bank: room script command, condition flag bank.
-   Script condition: tests one bit of flag bank 0 to 2 and skips the false branch when it is set (or clear, with
-   the third word set).
-   Both games. */
+/* A room script if: tests flag args[1] of flag bank args[0] (0 to 2, gWorldState.flagBanks). With args[2] set the
+   block runs when the flag is set; with it 0, when the flag is clear. Otherwise it skips to the block's end and
+   answers 2 (an if failed and jumped); a bank of 3 or more answers 0 (go on). It sits at row 0x1AC of the per-player
+   table (gScriptOpHandlersPerPlayer, single play).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 script_op_condition_flag_bank(u32 *args) {
     u32 n = args[1];
     u32 bank = args[0];
@@ -81,9 +87,14 @@ s32 script_op_condition_flag_bank(u32 *args) {
     return 0;
 }
 
-/* Moves the actor to the next waypoint of its route, or to its target when it has none, and wraps the step counter
-   after 16.
-   Both games. */
+/* Puts the room script's Thanatos on the next place of its route: step 0 is its target's place; steps 1 to 16 take
+   the waypoints listed in D_00709290 in turn, then it starts over at 1. A route entry that is not a waypoint uses
+   the target's place. The scripted leap steps call it as Thanatos lands (Thanatos_ScriptedLeapAlongRoute,
+   Scr_MotionStepSpawningFloorEffects).
+   @bug: || takes unused waypoints, and for -1 reads the flag before the first waypoint; && would skip both.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_StepToWaypoint(Thing *t) {
     RouteView *v = (RouteView *)t;
     s8 wp;
@@ -111,20 +122,27 @@ void Enemy_StepToWaypoint(Thing *t) {
     }
 }
 
-/* Sets bit 4 of byte 0x45 of the actor's enemy set, saves its word at 0x11C and runs the handler for its current
-   substate.
-   Both games. */
+/* Action 3 of Thanatos's scripted actions (the room script's Thanatos, Thanatos_UpdateScripted): marks the enemy's
+   set (bit 0x10 of gEnemySets[].dead), notes its word at 0x11C in D_0023C024, and runs its sub-step from
+   jtbl_00709270. Runs every frame while Thanatos is in action 3.
+   Games: Both games.
+   Versions: Japanese. */
 void func_006D3320(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     D_0023C024 = FIELD(t, s32, 0x11C);
     jtbl_00709270[t->act[1]](t);
 }
 
-/* Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40),
-   then plays it and hands over to the next action.
-   Both games. */
+/* Each sub-step of jtbl_00709270 (Thanatos's scripted actions (the room script's Thanatos,
+   Thanatos_UpdateScripted)): reacts to a hit with the motion for where the hit came from (D_0023B3C0, or D_0023B3C8
+   turning it half round when its motion D_00709540 is past frame 40), plays it, then recovers
+   (Enemy_RecoverFromHit). Runs every frame while it reacts.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_StepHitReaction(Thing *t) {
     switch (t->act[2]) {
+    /* start: pick the reaction (runs on into 0xFF) */
     case 0:
         Enemy_RunHitReaction(t, t->kind);
     case 0xFF:
@@ -140,6 +158,7 @@ void Enemy_StepHitReaction(Thing *t) {
         }
         t->act[2] = 1;
         break;
+    /* play the reaction to its end, then recover */
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             if (t->enemyFlags & 0x20) {
@@ -151,8 +170,11 @@ void Enemy_StepHitReaction(Thing *t) {
     }
 }
 
-/* Starts the motion a table row names on every animation track of the actor that has no active bank.
-   Both games. */
+/* Starts motion row motion of D_00709500 on every animation layer of the enemy that has no bank of its own playing,
+   from frame start, blended in over blend frames. Enemy_StartMotionForSet calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Enemy_StartMotionsFromTable(Thing *t, s32 motion, u32 blend, f32 start) {
     s16 i;
     s16 *id = &D_00709500[(s16)motion].motion;

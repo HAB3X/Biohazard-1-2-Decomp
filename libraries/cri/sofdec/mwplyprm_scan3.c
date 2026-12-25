@@ -12,7 +12,9 @@
 #define MWSFD_SYNC_VSYNC 1
 #define MWSFD_SYNC_AUDIO 2
 
-/* Gives the picture converter that turns a movie player's decoded pictures into screen colours.
+/* Gives the picture converter that turns a movie player's decoded pictures into screen colours. No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetSfxHn
@@ -22,8 +24,10 @@ void *MWSFD_GetSfxHn(MwsfdPly *ply) {
 
 extern char D_002211C0[];
 
-/* Sets what a movie's pictures keep time with: nothing, the screen refresh, or the sound. A movie without sound
-   takes the screen refresh in place of the sound. An invalid player is reported as an error.
+/* Sets what a movie's pictures keep time with: 0 nothing, 1 the screen refresh (60 TV pictures a second), 2 the sound.
+   A movie without sound takes the screen refresh in place of the sound. Any other mode is ignored and changes
+   nothing. An invalid player is reported as an error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetSyncMode
@@ -44,6 +48,7 @@ void mwPlySetSyncMode(MwsfdPly *ply, int mode) {
         return;
     }
     if (mode == MWSFD_SYNC_AUDIO) {
+        /* Kind 1 is a movie with sound. */
         if (ply->cre.type == 1) {
             SFD_SetCond(sfd, SFD_COND_SYNC_MODE, 2);
             return;

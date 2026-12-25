@@ -32,14 +32,6 @@
 #include "crow_actions.h"
 #include "game_rooms_objects_decls.h"
 
-/* A kind of room object (gRoomObjTypes): its shape, and what areas it gets. */
-typedef struct {
-    s8 shape;
-    s8 unk1;            /* 0x1: (> 0) it has side areas (Grid_GetSideAreaQuads) */
-    s8 unk2;            /* 0x2: (> 0) it has an area of its own and can be pushed: how long a push must last */
-    u8 unk3[5];
-} PlaceKind;
-
 /* A point, copied as one piece. */
 typedef struct {
     f32 v[3];
@@ -55,7 +47,6 @@ typedef struct {
     s8 v[8][3];
 } SlotTris;
 
-extern PlaceKind gRoomObjTypes[];
 extern PlaceShape D_006EF480[];
 extern u32 D_00711080[4][96][3];   /* per floor: the grid's taken cells, 96 x 96 bits */
 extern s8 D_0023AE60[4];        /* the floors */
@@ -233,14 +224,14 @@ void Grid_MakeAreas(RoomExtraSlot *s) {
     /* the areas reach from the object's base to its top */
     y = s->obj->pos[1];
     top = y + D_006EF480[shape].height * 50 - 1;
-    if (gRoomObjTypes[s->kind].unk2 > 0 && (s->sides & 0xF)) {
+    if (gRoomObjTypes[s->kind].fewestPushers > 0 && (s->sides & 0xF)) {
         Grid_GetFootprintCorners(s, c);
         if (s->area != 0) {
             Zone_Free(s->area);
         }
         s->area = create_active_type81_proxy(s->obj, c, y, top);
     }
-    if (gRoomObjTypes[s->kind].unk1 > 0) {
+    if (gRoomObjTypes[s->kind].mostStanding > 0) {
         Grid_GetSideAreaQuads(s, c, b);
         if (s->sideAreaA != 0) {
             Zone_Free(s->sideAreaA);
@@ -302,7 +293,7 @@ void Grid_AddCollision(RoomExtraSlot *s) {
         z1 = gRoomGrid.pos[2] + 50.0f * (s->y + r[3]);
     }
     /* the box's corners */
-    if (gRoomObjTypes[s->kind].unk1 <= 0 && y1 - y0 < 300.0f) {
+    if (gRoomObjTypes[s->kind].mostStanding <= 0 && y1 - y0 < 300.0f) {
         y1 = 300.0f + y0;
     }
     box[0][0] = box[1][0] = box[2][0] = box[3][0] = x0;
@@ -370,7 +361,7 @@ void Grid_BuildBlockedGrid(void) {
         memset(grid, 0xFF, sizeof(D_00711080[k]));
         for (o = gRoomObjects, i = 0; i < 32; i++, o++) {
             if (o->used == 0 || !(o->flags & 1) || o->room != gOptions.room ||
-                gRoomObjTypes[o->kind].unk1 <= 0 || o->d != D_0023AE60[k]) {
+                gRoomObjTypes[o->kind].mostStanding <= 0 || o->d != D_0023AE60[k]) {
                 continue;
             }
             if (o->flags & 4) {
@@ -572,13 +563,13 @@ void Grid_UpdateActor(ItemObj *o) {
     } else {
         o->modelLoaded = 1;
     }
-    if (gRoomObjTypes[s->kind].unk2 > 0) {
+    if (gRoomObjTypes[s->kind].fewestPushers > 0) {
         if (s->flags & 2) {
             if (s->area != 0) {
                 Grid_GetFootprintCorners(s, (s32 (*)[2])s->area);
                 *(SlotVec3 *)s->pos = *(SlotVec3 *)o->pos;
             }
-        } else if (s->push >= gRoomObjTypes[s->kind].unk2) { /* pushed long enough: move one square */
+        } else if (s->push >= gRoomObjTypes[s->kind].fewestPushers) { /* pushed long enough: move one square */
             if (s->move != 0) {
                 switch (s->move) {
                 case 1:
@@ -827,7 +818,7 @@ static s32 Grid_IsPushAllowed(s32 id, s32 dir) {
     if (s->standing > 0) {
         return 0;
     }
-    if (gRoomObjTypes[s->kind].unk2 <= 0) {
+    if (gRoomObjTypes[s->kind].fewestPushers <= 0) {
         return 0;
     }
     Grid_RebuildOccupancy();

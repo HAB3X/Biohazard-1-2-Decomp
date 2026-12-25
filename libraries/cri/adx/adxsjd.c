@@ -18,7 +18,10 @@
 
 void adxsjd_clear(AdxSjdObj *sjd);
 
-/* Tells a sound decoder's AHX and AC-3 parts that no more data is coming.
+/* Tells a sound decoder's AHX and AC-3 parts (the unpackers for those two other packing kinds, see the file top) that
+   no more data is coming, so they unpack what they hold and finish. The sound player (ADXT) calls it when the last of a
+   sound file has been read (ADXT_TermSupply, ADXT_ExecRdCompChk).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_TermSupply
@@ -27,7 +30,10 @@ void ADXSJD_TermSupply(AdxSjdObj *sjd) {
     ADXB_Ac3TermSupply(sjd->adxb);
 }
 
-/* Starts a sound decoder: its counts are cleared and the next thing it does is read the sound's header.
+/* Starts a sound decoder: its running totals (bytes and sound values unpacked so far) go back to 0, and the next thing
+   it does is read the sound's header (the short description at the front of the file). The sound player calls it when a
+   sound starts, and again when a sound that does not loop is played on (adxt_start_sj, adxt_nlp_trap_entry).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Start
@@ -36,7 +42,10 @@ void ADXSJD_Start(AdxSjdObj *sjd) {
     sjd->stat = ADXSJD_STAT_DECHDR;
 }
 
-/* Stops a sound decoder and its unpacker.
+/* Stops a sound decoder. It stops the unpacker (ADXB, the part that does the actual unpacking) first, then marks the
+   decoder (ADXSJD, the part that feeds it data and collects its sound) stopped. The sound player calls it when a sound
+   is stopped or played again from the start (ADXT_Stop, ADXT_StopWithoutLsc, adxt_RcvrReplay, adxt_nlp_trap_entry).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Stop
@@ -45,9 +54,12 @@ void ADXSJD_Stop(AdxSjdObj *sjd) {
     sjd->stat = ADXSJD_STAT_STOP;
 }
 
-/* Answers the unpacker's question "where does the next sound go": takes a stretch of free room from each channel's
-   output pipe, and gives its place in the sound memory, how much room there is (up to a set limit), and how many
-   sound values are left before the "reached this point" mark.
+/* Answers the unpacker's question "where does the next sound go". It takes a stretch of free room from each channel's
+   output pipe and gives: in `offset`, where that room starts in the output memory, counted in sound values from its
+   start; in `room`, how many sound values fit there (no more than the decoder's limit); in `until_trap`, how many sound
+   values are left before the "reached this point" mark. Out: the unpacker's own memory for unpacked sound. The decoder
+   hands this function to the unpacker when it is made (adxsjd_scan.c), and the unpacker calls it before each block.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_get_wr
@@ -75,7 +87,10 @@ short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap) {
     return ADXB_GetPcmBuf(sjd->adxb);
 }
 
-/* Gets the next stretch of packed sound ready for the unpacker. In: `sjd`, the decoder.
+/* Gets the next stretch of packed sound ready for the unpacker, or marks the decoder finished. In: `sjd`, the decoder.
+   It runs as the first half of each round of unpacking (adxsjd_decode_exec), which the sound player's server
+   (ADXT_ExecServer) runs over and over while a sound plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_start
@@ -159,7 +174,10 @@ void adxsjd_decexec_start(AdxSjdObj *sjd) {
     ADXB_Start(adxb);
 }
 
-/* Collects what the unpacker produced in a round. In: `sjd`, the decoder.
+/* Collects what the unpacker produced in a round (a round: one pass of adxsjd_decode_exec): the used input goes back to
+   the input pipe as free room, and the new sound goes down each channel's output pipe. In: `sjd`, the decoder. It runs
+   as the second half of each round of ADX unpacking.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_end
@@ -206,7 +224,10 @@ void adxsjd_decexec_end(AdxSjdObj *sjd) {
     ADXB_Reset(adxb);
 }
 
-/* Adds to a decoder's running totals what an AHX or AC-3 part did in a round. Those parts move the data themselves.
+/* Adds to a decoder's running totals what an AHX or AC-3 part (the unpackers for those packing kinds) did in a round.
+   Those parts move the data through the pipes themselves, so only the counts are left to do here. It runs in place of
+   adxsjd_decexec_end for AHX and AC-3 sounds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c adxsjd_decexec_extra
@@ -225,15 +246,20 @@ void adxsjd_decexec_extra(AdxSjdObj *sjd) {
     sjd->decpos += remaining;
 }
 
-/* Gives how many bytes of packed data a sound decoder has unpacked so far.
-   Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
+/* Gives how many bytes of packed data a sound decoder has unpacked so far (sound files are stored packed, about a
+   quarter of their full size). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adx_bsc_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecDtLen
 int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
     return sjd->total_decdtlen;
 }
 
-/* Gives how many sound values a decoder has unpacked so far.
+/* Gives how many sound values (samples, see the file top) a decoder has unpacked so far. The sound player asks it to
+   report how far a sound has got and to check that the sound still moves on (ADXT_GetDecNumSmpl, ADXT_ExecErrChk).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecNumSmpl
@@ -241,7 +267,9 @@ int ADXSJD_GetDecNumSmpl(AdxSjdObj *sjd) {
     return sjd->total_decsmpl;
 }
 
-/* Sets the sound value a decoder is taken to be at.
+/* Sets the decoder's place in the sound, in sound values from the sound's start. The sound player sets it back to the
+   loop's start each time a loop plays again (adxt_trap_entry_lps), so the decoder knows where it is.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetDecPos
@@ -249,15 +277,21 @@ void ADXSJD_SetDecPos(AdxSjdObj *sjd, int value) {
     sjd->decpos = value;
 }
 
-/* Gives a sound decoder's current position in the sound. It can be set, and it moves on as sound is unpacked.
-   Games: Both games; File 2 also has its own copy in adx_bsc_f2.c.
+/* Gives the decoder's place in the sound, in sound values from the sound's start. It moves on as sound is unpacked and
+   goes back when a loop restarts. No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
+   How the games differ: File 2 also has its own copy in adx_bsc_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDecPos
 int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
     return sjd->decpos;
 }
 
-/* Sets the key text used for scrambled sounds that have none of their own.
+/* Sets the key text used for every scrambled sound whose decoder has no key text of its own. Sound files can be stored
+   scrambled so they cannot be copied out of the disc and played; the key text unscrambles them. The sound player passes
+   it on from ADXT_SetDefKeyString.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetDefExtString
@@ -265,8 +299,10 @@ void ADXSJD_SetDefExtString(const char *text) {
     ADXB_SetDefExtString(text);
 }
 
-/* Sets one decoder's key text for scrambled sound. The source tag below names a different function: the donor's
-   function whose code is the same as this one's.
+/* Sets one decoder's own key text for scrambled sound (see ADXSJD_SetDefExtString). The sound player passes it on from
+   ADXT_SetKeyString. The source tag below names a different function: the donor's function whose code is the same as
+   this one's.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_ResetDefFmt (the same bytes as this function, under the donor's name)
@@ -274,8 +310,10 @@ void ADXSJD_SetExtString(AdxSjdObj *sjd, const char *text) {
     ADXB_SetExtString(sjd->adxb, text);
 }
 
-/* Stores the game's function that is shown each stretch of unpacked sound before it goes to the output. A game can
-   use it to watch or change the sound.
+/* Stores (registers) the game's "filter" function: the decoder shows it each stretch of unpacked sound before it goes
+   to the output, so it can watch or change the sound; `context` is a value of the game's own that the decoder hands
+   back with each call. The sound player passes it on from ADXT_EntryFltFunc.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryFltFunc
@@ -284,7 +322,10 @@ void ADXSJD_EntryFltFunc(AdxSjdObj *sjd, void (*func)(void *context, int ch, cha
     sjd->dfltobj = context;
 }
 
-/* Stores the function a decoder calls when it reaches a set point in the sound. The sound player uses it to loop.
+/* Stores the function a decoder calls when it reaches the "reached this point" mark in the sound, and `context`, a
+   value handed back with each call. The sound player uses it to make loops: at the loop's end it jumps back to the
+   loop's start (adxt_stat_decinfo, adxt_trap_entry_lps).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_EntryTrapFunc
@@ -293,7 +334,9 @@ void ADXSJD_EntryTrapFunc(AdxSjdObj *sjd, void (*func)(void *context), void *con
     sjd->dtrpobj = context;
 }
 
-/* Sets after how many sound values the "reached this point" function is called; a negative number for never.
+/* Sets after how many sound values the "reached this point" function is called; a negative number for never. The sound
+   player sets it to the loop's end, or to the sound's end, when a sound starts or loops.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetTrapNumSmpl
@@ -301,7 +344,9 @@ void ADXSJD_SetTrapNumSmpl(AdxSjdObj *sjd, int value) {
     sjd->dtrpsmpl = value;
 }
 
-/* Gives after how many sound values the "reached this point" function is called.
+/* Gives after how many sound values the "reached this point" function is called (negative: never). No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetTrapNumSmpl
@@ -309,7 +354,9 @@ int ADXSJD_GetTrapNumSmpl(AdxSjdObj *sjd) {
     return sjd->dtrpsmpl;
 }
 
-/* Sets the count of sound values towards the "reached this point" mark.
+/* Sets the count of sound values unpacked towards the "reached this point" mark. The sound player sets it when a sound
+   starts or a loop restarts, so the count starts again from the loop's start.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_SetTrapCnt
@@ -317,7 +364,8 @@ void ADXSJD_SetTrapCnt(AdxSjdObj *sjd, int value) {
     sjd->dtrpcnt = value;
 }
 
-/* Gives the count of sound values towards the "reached this point" mark.
+/* Gives the count of sound values unpacked towards the "reached this point" mark. No code in either game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetTrapCnt
@@ -325,8 +373,10 @@ int ADXSJD_GetTrapCnt(AdxSjdObj *sjd) {
     return sjd->dtrpcnt;
 }
 
-/* Gives the cutoff frequency in the sound's header: the number the unpacker works its sound prediction out from
-   (ADX stores each value as a small change from a guess made from the two values before).
+/* Gives the sound's "cutoff frequency" from its header: the number the unpacker works its guesses
+   out from. ADX stores each sound value as a small change from a guess made from the two values before, which is how it
+   packs the sound small. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetCof
@@ -334,7 +384,9 @@ int ADXSJD_GetCof(AdxSjdObj *sjd) {
     return ADXB_GetCof(sjd->adxb);
 }
 
-/* Gives how many loops the sound's header lists.
+/* Gives how many loops (stretches that play again and again, as music does) the sound's header lists. The sound player
+   asks when it reads a sound's header (adxt_stat_decinfo), to know whether to set up a loop.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetNumLoop
@@ -342,7 +394,9 @@ int ADXSJD_GetNumLoop(AdxSjdObj *sjd) {
     return ADXB_GetNumLoop(sjd->adxb);
 }
 
-/* Gives how many silent sound values were put in front of the sound so its loop starts on a block boundary.
+/* Gives how many silent sound values were put in front of the sound when it was packed, so that its loop starts at the
+   start of a block (ADX packs sound in blocks of a fixed count of values). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpInsNsmpl
@@ -350,7 +404,9 @@ int ADXSJD_GetLpInsNsmpl(AdxSjdObj *sjd) {
     return ADXB_GetLpInsNsmpl(sjd->adxb);
 }
 
-/* Gives the sound value the loop starts at.
+/* Gives where the loop starts, in sound values from the sound's start. The sound player asks when it sets up a loop and
+   each time it loops.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpStartPos
@@ -358,7 +414,10 @@ int ADXSJD_GetLpStartPos(AdxSjdObj *sjd) {
     return ADXB_GetLpStartPos(sjd->adxb);
 }
 
-/* Gives where the loop starts, in bytes; 0 without a decoder.
+/* Gives where the loop starts, in bytes from the start of the sound file; 0 when there is no decoder (never a real
+   answer: the header fills the file's first bytes). The sound player asks so it can read the file again from there
+   when the sound loops.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpStartOfst
@@ -369,7 +428,9 @@ int ADXSJD_GetLpStartOfst(AdxSjdObj *sjd) {
     return ADXB_GetLpStartOfst(sjd->adxb);
 }
 
-/* Gives the sound value the loop ends at.
+/* Gives where the loop ends, in sound values from the sound's start. The sound player asks when it sets up a loop and
+   each time it loops.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpEndPos
@@ -377,7 +438,8 @@ int ADXSJD_GetLpEndPos(AdxSjdObj *sjd) {
     return ADXB_GetLpEndPos(sjd->adxb);
 }
 
-/* Gives where the loop ends, in bytes.
+/* Gives where the loop ends, in bytes from the start of the sound file. The sound player asks when it sets up a loop.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetLpEndOfst
@@ -385,7 +447,9 @@ int ADXSJD_GetLpEndOfst(AdxSjdObj *sjd) {
     return ADXB_GetLpEndOfst(sjd->adxb);
 }
 
-/* Gives the length of the header's extra information block (identity, volume, positions); 0 when there is none.
+/* Gives the length in bytes of the extra block of facts some sound headers carry (an identity text, a volume, a
+   left-right position for each channel); 0 when there is none. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetAinfLen
@@ -393,7 +457,10 @@ int ADXSJD_GetAinfLen(AdxSjdObj *sjd) {
     return ADXB_GetAinfLen(sjd->adxb);
 }
 
-/* Gives the volume the sound's header asks for; 0 when the header has none or has not been read yet.
+/* Gives the volume the sound's header asks for, in tenths of a decibel (0 is full volume, negative is quieter), added
+   to the player's own volume; 0 when the header has none or has not been read yet. The sound player uses it when it
+   sets a sound's volume (ADXT_SetOutVol, ADXT_GetDefOutVol).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDefOutVol
@@ -404,8 +471,10 @@ short ADXSJD_GetDefOutVol(AdxSjdObj *sjd) {
     return 0;
 }
 
-/* Gives the left-right position the sound's header asks for, for one channel; -128 ("not set") when the header has
-   none or has not been read yet.
+/* Gives the left-right position the sound's header asks for one channel (one track, such as left or right), from -15
+   (left) to 15 (right), as in ADXT_SetOutPan; -128 ("not set") when the header has none or has not been read yet. The
+   sound player uses it when it places a sound left or right (ADXT_SetOutPan).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDefPan
@@ -418,7 +487,9 @@ short ADXSJD_GetDefPan(AdxSjdObj *sjd, int ch) {
     return -128;
 }
 
-/* Gives the identity text in the sound's header; 0 when the header has none or has not been read yet.
+/* Gives the identity text in the sound's header, a name the sound's maker put in to tell sound files apart; 0 when the
+   header has none or has not been read yet. The sound player passes it on from ADXT_GetDataId.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetDataId
@@ -429,7 +500,9 @@ char *ADXSJD_GetDataId(AdxSjdObj *sjd) {
     return 0;
 }
 
-/* Gives the length of the sound's header in bytes.
+/* Gives the length of the sound's header (the short description at the front of the sound file), in bytes. The sound
+   player passes it on from ADXT_GetHdrLen.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetHdrLen
@@ -437,8 +510,11 @@ int ADXSJD_GetHdrLen(AdxSjdObj *sjd) {
     return sjd->hdrlen;
 }
 
-/* Gives how many bits each sound value has in the packed data a decoder reads.
-   Games: Both games; File 2 also has its own copy in adx_sjd_f2.c.
+/* Gives how many bits (the smallest units of data: 8 make a byte) each packed sound value takes in the file. The sound
+   player passes it on from ADXT_GetFmtBps.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adx_sjd_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetFmtBps
 int ADXSJD_GetFmtBps(AdxSjdObj *sjd) {

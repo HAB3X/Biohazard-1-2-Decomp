@@ -66,6 +66,8 @@ struct AdxEnc {
 }; /* size 0x2F0 */
 
 /* Sets the pipe one channel's plain sound comes from. In: `ch`, 0 or 1.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetInSj

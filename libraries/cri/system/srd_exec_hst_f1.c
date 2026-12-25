@@ -42,7 +42,9 @@ void srd_wait_hst(SRD srd);
 Sint64 SRD_SceLseek(Sint32 fd, Sint64 offset, Sint32 whence);
 
 /* Does one round of work on a read from a file on the developer's computer. File 1's copy; the same steps as File 2's,
-   written with switch statements. In: `srd`, the request record.
+   written as one list of numbered steps to pick from. In: `srd`, the request record.
+   Name: CRI's, from Monster Hunter's symbol list. The file reader's regular work calls it (SRD_ExecServer) while a read
+   from the developer's computer is going on.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME gP4sD.c srd_exec_hst

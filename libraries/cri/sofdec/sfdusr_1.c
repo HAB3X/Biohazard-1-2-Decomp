@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Would start the data-area part of the library; nothing to do.
+/* Would start the data-area part of the movie library; nothing to do.
+   No C code calls it; one function still in assembly in the game calls it.
+   Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp has the same empty bytes as sfaoap_InitInf).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c sfaoap_InitInf (the same bytes as this function, under the donor's name)

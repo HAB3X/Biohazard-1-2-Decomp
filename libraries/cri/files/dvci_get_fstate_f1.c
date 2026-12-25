@@ -36,6 +36,8 @@ void get_fp_from_fname(sceCdlFILE*, s8*, Sint32, Sint32);
 
 /* Looks a file up in the table of disc files. In: `fname`; `fp`, where to put its position and size (both 0 when the
    table does not have it). Out: 1 for the special name "DVD-ROM", which stands for the whole disc; otherwise 0.
+   dvCiOpen, dvCiIsExistFile, dvCiGetFileSize and the other disc functions ask it first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME Z4ZvM.c dvci_get_fstate

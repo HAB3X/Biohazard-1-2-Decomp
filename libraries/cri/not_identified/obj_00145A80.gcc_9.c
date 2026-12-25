@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Sets the movie player's colour conversion setting (CCIR: the TV colour range) through the Sofdec core
-   (SFX_SetCcirFx). In: `value`, the setting.
+/* Sets the movie player's colour conversion setting (CCIR: the TV standard for the range of brightness and colour
+   values) through the picture converter (SFX_SetCcirFx). What each value of the setting does is not known yet. Nothing
+   in the game calls it. In: `value`, the setting.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00145A80.gcc.c func_00145E38 (the same bytes as this function, under the donor's name)

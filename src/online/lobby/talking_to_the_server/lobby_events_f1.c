@@ -66,6 +66,7 @@ unsigned int strlen(const char *);
 /* Draws the windows for choosing and confirming the player's ID and handle name: their rows of text ("ID:", "HN:",
    and 未登録, "not registered", for an empty one), then the status line.
    The status line's style and text are in the table's next entry. Name: worked out from what it does.
+   Runs every frame while those windows are up.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void draw_id_and_handle_windows(LobbyLayoutWork *w) {
@@ -180,6 +181,7 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
 /* A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8)
    and puts the new one first. D_008B5440 holds up to 30 senders whose messages are not kept; the player adds a
    message's sender to it after a yes/no question (add_name_to_first_free_slot), so it works as a block list.
+   Runs when that message arrives, any time after the login (LobbyLogin_RunStep set it up).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_0054DA20(NetResult res) {
@@ -218,6 +220,7 @@ typedef struct {
 
 /* A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at
    0xD8588 of the data gScreenWorkMem points to, closing the gap.
+   Runs when that message arrives, any time after the login; the player sees the member go from the list.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -272,8 +275,9 @@ void RoomMember_Leave(NetResult res) {
 
 void set_text_cell_20(f32, f32);
 
-/* Gives y moved by d (the callers pass -20: a text line drawn 20 pixels above its place in the table). A helper of
+/* Gives y moved by d (the callers pass -20: a text line drawn 20 dots above its place in the table). A helper of
    draw_message_box_text. Name: worked out from what it does.
+   Called every frame by the message box drawing.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static inline f32 Raised(f32 y, f32 d) {
@@ -353,6 +357,7 @@ void draw_message_box_text(s64 modal) {
    (D_005DD390, by the box's number) and then what that box adds: the sender's id and handle with a closing word, a
    blinking line, the chosen profile's name inside a sentence, or a room's name and password. It ends when the box's
    channel is closed (the answer then counts as given), and step 2 frees the widget.
+   Runs every frame while a message box is up.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_005511B0(NetWidget *w) {

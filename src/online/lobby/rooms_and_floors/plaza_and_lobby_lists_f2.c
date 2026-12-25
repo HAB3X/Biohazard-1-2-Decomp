@@ -38,6 +38,7 @@ void QuickEntry_PickRoom(NetF2Work *w);
 void Room_StepMakeAndEnter(NetF2Work *w);
 
 /* Goes to the plaza list's "enter the chosen plaza" step with plaza cls chosen, and closes the on-screen keyboard.
+   Runs when the player comes back to the plaza list after a game (complete_handoff_exit).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -79,6 +80,7 @@ void PlazaList_Step(NetF2Work *w) {
 }
 
 /* The plaza list's first step: empties the plaza, lobby and room lists and asks the server for the plazas (up to 15).
+   Runs every frame of that step, when the plaza list opens.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -133,6 +135,7 @@ void PlazaList_StepRequest(NetFrontWork *w) {
 /* Takes the server's answer with the plazas: numbers each plaza from 1 and reads its status, player count, name and
    explanation into gPlazaInfo, then moves the screen's step on. When the server refuses, it keeps the server's message
    to show (Step3 1). Answer 2 (not done yet) is ignored. Name: worked out from what it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaList_TakeAnswer(NetResult res) {
@@ -164,6 +167,7 @@ void PlazaList_TakeAnswer(NetResult res) {
 
 /* Takes the server's answer to entering a plaza: goes on to the lobby list (init_dir3_room_frontend), or, when refused,
    keeps the server's message and goes to step 6 to show it. Name: worked out from what it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaList_TakeEntryAnswer(NetResult res) {
@@ -185,6 +189,7 @@ void PlazaList_TakeEntryAnswer(NetResult res) {
    explanation into gLobbyRecords, then moves the screen's step on. When the server refuses, it keeps the server's
    message. LobbyList_TakeAnswer is the same but reads the names instead of the explanations. Name: worked out from what
    it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void LobbyList_TakeAnswerTexts(NetResult res) {
@@ -215,6 +220,7 @@ void LobbyList_TakeAnswerTexts(NetResult res) {
 
 /* Goes to the personal data screen (front end screen 7, where you edit your own details), at its first step. Name:
    worked out from what it does.
+   Runs when the player picks personal data on the plaza menu.
    Games: File 2 only.
    Versions: Japanese. */
 void PersonalData_Open(NetF2Work *work) {
@@ -227,7 +233,8 @@ void PersonalData_Open(NetF2Work *work) {
 }
 
 /* Goes back to the plaza screen (front end screen 2) with the cursor on the plaza you were in (D_0062EE36), fading in
-   over 10 frames with lobby music 3. Name: worked out from what it does.
+   over 10 frames (a third of a second) with lobby music 3. Name: worked out from what it does.
+   Runs when the player leaves the personal data screen.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaScreen_Open(void) {
@@ -253,6 +260,7 @@ void PlazaExplain_Draw(NetWidget *w) {
 
 /* Puts the plaza screen (front end screen 2) back to its first step: resets the background and empties the lobby list
    and the cursor's choices. Name: worked out from what it does.
+   Runs when the player follows another user to their plaza (Lobby_LeaveForChosen).
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaList_Restart(void) {
@@ -272,6 +280,7 @@ void PlazaList_Restart(void) {
 /* Takes the server's answer with the lobbies: numbers each lobby from 1 and reads its status, player count and name
    into gLobbyRecords, then moves the screen's step on. When the server refuses, it keeps the server's message. Name:
    worked out from what it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void LobbyList_TakeAnswer(NetResult res) {
@@ -376,6 +385,7 @@ void PlazaMenu_StepChoose(NetF2Work *w) {
 
 /* Counts a short wait down (d->timer, in frames), then leaves for the list the user you are joining needs: the plaza
    list, or the room list of that user's lobby. Name: worked out from what it does.
+   Runs every frame of that wait, while the player follows another user.
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_LeaveForChosen(NetF2Work *w, NetF2Dialog *d) {
@@ -396,6 +406,7 @@ void Lobby_LeaveForChosen(NetF2Work *w, NetF2Dialog *d) {
 /* Enters the plaza of the user you are joining (and their lobby, when they are in one) by asking the server; with no
    plaza known it goes back to the front end's menu (mode 11). Lobby_TakeEnterAnswer takes the answer. Name: worked out
    from what it does.
+   Runs while the player follows another user (JoinFound_StepCheckEntry).
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_EnterChosenClass(NetF2Work *w) {
@@ -417,6 +428,7 @@ void Lobby_EnterChosenClass(NetF2Work *w) {
 /* Takes the server's answer to entering the joined user's plaza and lobby: on success it keeps the three levels entered
    (D_0062EE34 becomes 2); when refused it keeps the server's message (D_0062EE34 becomes 1). Name: worked out from what
    it does.
+   Runs when the server answers.
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_TakeEnterAnswer(NetResult res) {
@@ -436,6 +448,7 @@ void Lobby_TakeEnterAnswer(NetResult res) {
 
 /* Goes to the lobby list screen (front end screen 0xE) at its first step, resets the background and builds the
    character choices. Name: worked out from what it does.
+   Runs when the player picks the lobby list on the plaza menu.
    Games: File 2 only.
    Versions: Japanese. */
 void LobbyListScreen_Open(NetF2Work *w) {
@@ -452,7 +465,9 @@ void LobbyListScreen_Open(NetF2Work *w) {
 }
 
 /* Asks the server to enter the lobby you picked, then waits for the answer (LobbyEnter_TakeAnswerF2). It also starts a
-   limit of 0x708 frames (1,800) for the room search that follows (room_steps_f2.c). Name: worked out from what it does.
+   limit of 0x708 frames (1,800 frames: 1 minute) for the room search that follows (room_steps_f2.c). Name: worked out
+   from what it does.
+   Runs every frame of that step, when the game looks for a room for the player by itself.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_StepEnterPickedLobby(NetF2Work *w) {
@@ -499,6 +514,7 @@ void RoomEntry_Run(NetF2Work *w) {
 
 /* Asks the server for the lobby's thirty rooms and waits for them (PlazaList_OnResult takes the answer). Name: worked
    out from what it does.
+   Runs every frame while the room list is fetched (RoomEntry_Run).
    Games: File 2 only.
    Versions: Japanese. */
 void RoomList_Open(NetF2Work *w) {

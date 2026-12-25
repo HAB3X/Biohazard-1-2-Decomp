@@ -93,25 +93,29 @@ extern char D_0021F3C8[];
 
 /* Starts the sound output part of the library: the part that carries unpacked sound across to the second processor,
    which plays it. File 2's copy. If memory on the second processor cannot be had, or the message link to
-   it cannot be made, it prints a message and halts.
+   it cannot be made, it prints a message and halts. ADXRNA_Init runs it once, when the game starts the sound library
+   (ADXT_Init) at start-up.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME RKO0v.c PS2RNA_Init
 void PS2RNA_Init()  {
     ADXDTX_UNK unk;
 
-    *ps2rna_build; /* a read of the build text, kept by its volatile pointer */
+    *ps2rna_build; /* reads the library's version text once, which keeps that text in the program */
 
     /* Everything below runs only for the first caller. */
     if (ps2rna_init_cnt == 0) {
-        /* Step 1. Start the layers underneath: remote pipes, pipe links and message links, and the sound hardware on
-           the second processor. */
+        /* Step 1. Start the layers underneath (pipes are CRI's holders for data on its way; these three kinds carry
+           data between the two processors and send messages across), and the sound hardware on the second
+           processor. */
         SJRMT_Init();
         SJX_Init();
         DTX_Init();
         PS2RNA_InitIopSnd();
         ps2rna_init_psj();
-        /* Step 2. Clear this side's work memory and line it up on a 64-byte boundary. */
+        /* Step 2. Clear this side's work memory and move its start up to the next place in memory that is a whole
+           number of 64 bytes from 0 (the hardware that copies data across needs that). */
         memset(ps2rna_ee_work, 0, sizeof(ps2rna_ee_work));
         ps2rna_wklen = 0x880;
         ps2rna_eewk = (Sint32) (ps2rna_ee_work + 0x40) & ~0x3F;
@@ -154,6 +158,8 @@ void PS2RNA_Init()  {
         }
 
         /* Step 6. Tell the second processor how many voices there are and where their memory is. */
+        /* unk0, unk4, unk8: the voice count, the memory's place and its size (File 1's copy names them max_voice,
+           wk, wksize). */
         unk.unk0 = ps2rna_psm_max_voice;
         ps2rna_psm_wk = unk.unk4 = (Sint32) (ps2rna_psm_wk0 + 0x3F) & ~0x3F;
         unk.unk8 = ps2rna_psm_wksize;

@@ -168,6 +168,7 @@ s16 CpInetTcpTerminate(void) {
    Sends len bytes of data on AVE connection sock. The lobby's messages and the sockets send through it. Answers a
    negative AVE error, or the count sent (AVE's 0 is taken as all len bytes sent). Name: from the game's symbols
    (Monster Hunter 1's symbol table).
+   Runs each time the game sends to the lobby server.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00307C10
@@ -371,6 +372,7 @@ s32 CpInetNdgIfDown(s32 unused0) {
    Adds a route to dest through gateway (the connection steps pass 0, every address, and the gateway the router gave)
    and marks the route set. Answers AVE's result, or -1 on an error (the flag then stays as it was). Name: from the
    game's symbols (Monster Hunter 1's symbol table).
+   Called while the network connection is set up (prot_01).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003088B0
@@ -452,6 +454,7 @@ s32 CpInetDevChanged(s32 *out) {
 /* Forgets the kept device change and reads AVE's device record (Ave_DgGetDeviceInfo): the device's id goes in
    *deviceId; the other two words are not kept. query is passed to AVE (the connection steps pass 0). Answers AVE's
    result (above 0 when a record was read). Name: from the game's symbols (Monster Hunter 1's symbol table).
+   Called while the game checks the network device.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00308B30
@@ -467,6 +470,7 @@ s32 CpInetDevGetStatus(s32 query, s32 *deviceId) {
 
 /* Takes the socket layer's lock (a semaphore: only one job at a time may hold it), waiting if another job has it. Name:
    from the game's symbols (Monster Hunter 1's symbol table).
+   Called before each socket and name lookup job.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00308BA0
@@ -477,6 +481,7 @@ void wait_http_static_sema(void) {
 
 /* Gives the socket layer's lock back so a waiting job can take it. Name: from the game's symbols (Monster Hunter 1's
    symbol table).
+   Called after each socket and name lookup job.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00308BB0
@@ -498,6 +503,7 @@ s32 CpInetInterfaceGetStatus(void) {
    Answers the connection's kept problem code (0 when there is none); the screens that watch the connection read it to
    show "connection lost". CpInetInterfaceGetStatus gives the status instead. Name: from the game's symbols (Monster
    Hunter 1's symbol table).
+   Called every frame by the screens that watch the connection.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002354B0

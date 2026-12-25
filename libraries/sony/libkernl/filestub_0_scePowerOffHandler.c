@@ -33,6 +33,7 @@ void _sceFsSigSema(void);
 
 /* Sets the function to run when the player presses the console's power button, so the game can finish saving or close
    files first. In: `func`, the function; `data`, a value handed to it. Out: the function that was set before.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c scePowerOffHandler
@@ -45,8 +46,8 @@ scePowerOffFunc scePowerOffHandler(scePowerOffFunc func, void *data)  {
     if (_fs_init == 0) {
         sceFsInit();
     }
-    /* Step 2. With interruptions off, swap in the new function and value, and save the caller's data base register for
-       the call. */
+    /* Step 2. With interruptions off, swap in the new function and value, and save the caller's gp register (the base
+       its code uses to find its small data) for the call. */
     enabled = DIntr();
     old = _sif_FsPoff_Data.func;
     poff->data = data;

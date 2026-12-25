@@ -23,6 +23,7 @@ extern int fflush(FILE_X* fp);
 /* Gives the current read/write position in a file (the C library's ftell). In: `fp`. Out: the position in bytes from
    the start, or -1 on failure.
    Name: worked out from what it does (the C library's name for it is ftell).
+   The online code's security library (SSL) asks for the position with it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_1246D8.c Libc_Ftell

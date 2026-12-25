@@ -16,6 +16,7 @@ void supplement_crt0(void);
 void InitSystemCallTableAddress(void);
 
 /* Gets the console's services ready before any of the game's own code runs. The start-up code calls it once.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/initsys.c _InitSys
@@ -29,7 +30,7 @@ void _InitSys(void)  {
     /* The stopwatch service, at its slowest tick, and the master clock. */
     InitTimer(TIMER_CLOCK_BUSCLK_256);
     StartTimerSystemTime();
-    /* The helper job for signal handlers. */
+    /* The helper job for interruption handlers (code the processor runs when hardware signals it). */
     InitThread();
     /* Repairs to "run another program", on consoles that need them; the memory-map functions; and the list of things
        to tell when the second processor restarts. */

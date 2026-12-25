@@ -176,8 +176,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `run_splash_screen` | Intro part 0: the logo splash |
 | `Title_RestartAtSub1` | Sends File 1's intro to part 1 (the attract movies) and clears the step and the counters |
 | `enter_main_menu_state` | Goes to the main menu (state 1) from the intro, clearing the step, the counters and the START note |
-| `draw_press_start` | Draws "PRESS START", fading in and out: its see-through level follows a sine wave, one swing every 43 frames |
-| `stop_movie_and_set_wait` | Stops the movie and sets how long to wait for it to close: 10 frames, or 1 when movies are switched off |
+| `draw_press_start` | Draws "PRESS START", fading in and out: its see-through level follows a sine wave, one swing every 43 frames (about 1.4 seconds) |
+| `stop_movie_and_set_wait` | Stops the movie and sets how long to wait for it to close: 10 frames (a third of a second), or 1 when movies are switched off |
 | `start_opening_movie_if_enabled` | Starts the opening movie (Movie_PlayTitle), unless movies are switched off (feature 0xE) |
 | `Render_EmptyCallback` | A drawing job that draws nothing; the opening movie's part takes it off the list when it ends |
 | `Title_CheckButtonCode` | Watches the buttons for File 2's secret code on the title screen |
@@ -212,7 +212,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `show_scenario_wheel` | Back from the event list to the scenario wheel: puts the wheel back, shows its pictures and hides the list's |
 | `show_scenario_item_list` | Shows the chosen scenario's event list in place of the wheel: hides the wheel's pictures, shows the list's and the scenario's own heading (83 to 87), sizes the ... |
 | `step_scenario_wheel_turn` | One frame of a turn of the scenario wheel: each picture still moving slides on, grows or shrinks toward its new place, stands on the same floor line (y 0x110), ... |
-| `ScenarioWheel_FadeArrow` | Makes a wheel arrow pulse: it fades in, stays for 16 frames, fades out, and starts again |
+| `ScenarioWheel_FadeArrow` | Makes a wheel arrow pulse: it fades in, stays for 16 frames (about half a second), fades out, and starts again |
 | `draw_scenario_step` | Draws the scenario step: the scenario pictures around the one in front (the picture of a scenario that is not opened yet animates), the screen's other ... |
 | `Sprite2D_DrawTexRectAtDepth` | Draws a textured rectangle at depth z, so that pictures on the select screen can sit in front of or behind each other |
 | `Title_DrawColourGrid` | Draws the brightness chart of the options' BRIGHTNESS ADJUST screen (step_brightness_screen): 8 rows of 7 colour boxes (gColourGridColours, each row darker ... |
@@ -224,7 +224,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `show_character_item_list` | Shows the event list on the character step: its pictures, the chosen scenario's heading (77 to 81), the scroll bar sized for it, and the list from the top |
 | `CharScreen_PlacePictures` | Sets up picture n of the character step when the step opens: whether it shows at first, and where |
 | `place_character_portraits` | Puts the characters' portraits on the wheel, the one under the cursor in the middle (two places in from the left), and notes each place |
-| `CharWheel_FadeArrow` | Makes a character wheel arrow pulse: it fades in, stays for 16 frames, fades out, and starts again |
+| `CharWheel_FadeArrow` | Makes a character wheel arrow pulse: it fades in, stays for 16 frames (about half a second), fades out, and starts again |
 | `step_character_wheel_turn` | One frame of a turn of the character wheel: each portrait slides along a sine curve toward its new place |
 | `run_character_step` | Select step 9 (File 1): the player chooses a character on the wheel, and a costume (or which extra character) with up and down |
 | `reset_character_wheel` | Sets the character wheel at rest with the first character in front: the cursor and the costume back to 0, each portrait's place on the wheel, and its place on ... |
@@ -235,7 +235,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `run_difficulty_step` | Select step 11 (File 1): the player chooses the difficulty: EASY and NORMAL at first, HARD and VERY HARD once unlocked (bits 4 and 8 of ... |
 | `SelectOpen` | Moves n of the select screen's boxes on by one frame: a box opening (anim 1) grows by a fifth, a box closing (anim 2) shrinks by a fifth, each between 0 and 1 |
 | `draw_partner_step` | Draws the partner step: the player's character, the boxes (opening and closing, a fifth a frame), and while the player chooses, the cursor on Yes or No with ... |
-| `draw_difficulty_step` |  |
+| `draw_difficulty_step` | Draws the difficulty step: the player's character, the heading boxes, the four row boxes (each as wide as it is open), and while the player chooses, the cursor ... |
 | `start_chosen_game` | The title is done: leaves for what the player chose |
 | `Title_ApplyDemoOptions` | Puts the options the options screen kept (16 bytes of its work) back into the game's saved options and applies them |
 | `request_launch_of_entry_one` | Main menu entry 1, the network game: sets the launch flag at once, so the title leaves for the network screens at the end of this frame |

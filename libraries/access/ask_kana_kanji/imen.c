@@ -24,8 +24,9 @@ int setu_end();
 /* Makes the clauses (units of the sentence) one word can start: the word with each chain of endings (particles and
    verb endings, see pword_list) that can follow it, and the word alone when it may end a clause. bs_check runs it for
    each word found at a typed kana. In: `pos`, where the word starts; `end`, where the typed text ends; `ch`, the word.
-   Out: the list of clauses; 0 for none; (BS *)-1, a mark that is not a real list, when more typing is needed to
-   decide.
+   Out: the list of clauses; 0 for none; -1 (a mark, not a real list) when more typing is needed to decide. It runs
+   each time the player converts.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245340
@@ -96,8 +97,9 @@ BS *make_bsmem(int pos, int end, CH *ch) {
     return first;
 }
 
-/* Keeps only the clauses of one length at a typed kana and gives the others' memory back, once henkan has chosen that
-   length. In: `pos`, the kana's place; `len`, the chosen length.
+/* Keeps only the clauses of one length at a typed kana and gives the others' memory back, once henkan (the conversion
+   of typed kana into kanji) has chosen that length. In: `pos`, the kana's place; `len`, the chosen length.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002455C0
@@ -121,6 +123,7 @@ void unify_bsmem(int pos, int len) {
 /* Remembers the length the engine first gave a clause (HCHAR.first_len), the first time it is asked and only once the
    clause is final (HCHAR.settled), so that a later change of length by the player can be learned (wd_learn). In:
    `pos`, where the clause starts.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002456C0

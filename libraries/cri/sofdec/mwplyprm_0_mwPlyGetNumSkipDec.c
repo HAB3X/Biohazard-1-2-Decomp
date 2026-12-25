@@ -10,7 +10,8 @@
 extern char D_00220FE8[];
 
 /* Gives how many pictures were left undecoded for lack of time, not counting empty in-between pictures. 0 with an
-   error report for an invalid player.
+   error report for an invalid player. mwPlyGetNumDropFrm and mwPlyGetPlyInf call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumSkipDec

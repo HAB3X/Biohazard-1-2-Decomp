@@ -11,6 +11,10 @@
 /* Checks that a packed item is of the wanted kind. (Certificates and keys travel in a standard packing called BER or
    DER: a tree of items, each with a kind number, a length and contents.) Out: 0 when it is; 7 when the kind number
    differs, the item is not of the universal class, or it is a container when it should not be (or the reverse).
+   The numbers: flags 0xc0 are the class bits (0: universal, the standard kinds); flag 0x20 marks a container; kinds
+   16 (a sequence) and 17 (a set) are the containers.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_ITEM_get_long calls it,
+   while the online security code reads certificates and keys as the game connects online.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_cmp_tag.c BER_ITEM_cmp_tag

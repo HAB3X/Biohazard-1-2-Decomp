@@ -14,6 +14,8 @@ unsigned long _strtoul_r(struct _reent *rptr, const char *nptr, char **endptr, i
 /* Reads a whole number with no minus sign written as text in a given base (the C library's strtoul). It hands the
    work to _strtoul_r. In: `s`, the text; `ptr`, where to put the place the number ended; `base`, 2 to 36, or 0 to
    tell from the text (a leading 0x is base 16, a leading 0 base 8). Out: the number.
+   Name: the C library's own name, the symbol it is linked under (Digimon World 4's decomp has the same bytes as
+   strtol). Who calls it: no C in the tree yet; parts of the game still in assembly may.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/strtol.c strtol (the same bytes as this function, under the donor's name)

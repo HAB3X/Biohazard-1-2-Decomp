@@ -41,6 +41,7 @@ void Log_EventRecordWithValues();
    slot is empty or used up: then flag 0x40 goes on); 1 one was used; 2 the last one was used and the item is gone
    (only items with flag 0x40000 go); 3 the cost check answered 3.
    The cost check answers 1 when one should come off the count.
+   Name: worked out from what it does (the same name as File 1's copy).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -89,6 +90,7 @@ s8 Item_UseOne(s32 slot, s32 mode) {
    In: slot, the item slot; o, the character it is used on (it remembers the item's number). Out: 0 nothing happened;
    1 one was used; 2 the item is gone; 3 the effect answered 3.
    When anything happened, the player at this machine starts the scenario's event for the item.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -153,6 +155,7 @@ s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
    the item's amount in D_007183E8; three quarters of that when the rule switch gRuleBits 8 is on), set one of three
    marks, cure status bit 1 or 2, then Char_Heal for the mix cured and record the use.
 
+   Name: worked out from what it does.
    How the games differ: File 2 has no Daylight case, heals players' characters only, can heal less under a rule, and
    shows the reaction.
 
@@ -270,6 +273,7 @@ s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o) {
 
    In: slot, the item slot; who, the character. Out: nonzero when it can be used; 0 when not, or when the slot is empty,
    used up or not carried.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -356,6 +360,7 @@ void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
    8 status bit 2 cured); p, the character it was used on. Out: nothing.
    Only the holder's own machine records. Used on someone else: event 0x1F with that character and model. Otherwise
    event 4 (status bit 2 cured), 3 (status bit 1 cured), 2 (an anti-virus), or 1 (healing).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

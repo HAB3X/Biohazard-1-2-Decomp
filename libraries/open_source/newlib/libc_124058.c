@@ -49,7 +49,15 @@ extern fpos_t Newlib_Sseek(void *, fpos_t, int);
    read into memory, only the pointers move and nothing is read from the disc. In: `fp`, the file; `offset`; `whence`,
    what the offset counts from: 0 the start, 1 the present position, 2 the end. Out: 0, or -1 on failure.
    Step map: 1 checks; 2 turn "from here" into "from the start"; 3 can the quick way be used; 4 where is the target; 5
-   is it inside the read-ahead; 6 otherwise seek to a block boundary and read on; 7 the plain way.
+   is it inside the read-ahead; 6 otherwise move to the start of the 1,024-byte block that holds it and read on; 7
+   the plain way.
+   The file record's marks (newlib's names): 0x4 reading, 0x8 writing, 0x10 both, 0x2 no holding memory, 0x20 end of
+   file reached, 0x100 always add at the end, 0x400 the quick way checked and allowed, 0x800 the quick way not
+   allowed, 0x1000 the position is known, 0x2000 the holding memory was changed by the program. In a file's details,
+   0170000 picks out the kind of file and 0100000 is an ordinary file. Error 29: the file cannot move; 22: bad value.
+   "Read-ahead": the part of the file already read into memory.
+   Name: from Syphon Filter's decomp; the C library's name is fseek. The online code's security library (SSL) moves
+   within its files with it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_124058.c Libc_Fseek

@@ -16,7 +16,9 @@ void MWSFSVM_Error(const char *msg);
 void *mwPlyGetSfdHn(MWPLY mwply);
 void SFD_SetSpeed(void *sfd, Sint32 speed);
 
-/* Sets how fast a movie plays. An invalid player is reported as an error.
+/* Sets how fast a movie plays, in thousandths: 1,000 is normal speed, 500 half speed. An invalid player is reported as
+   an error. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 8x5mt.c mwPlyFxSetOutZoffset (the same bytes as this function, under the donor's name)

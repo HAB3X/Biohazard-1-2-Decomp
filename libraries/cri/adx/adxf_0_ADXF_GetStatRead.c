@@ -31,6 +31,8 @@ struct AdxfHandle {
 };
 
 /* Says whether an open file's disc reader has a read going on right now; 0 without a file or reader.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetStatRead

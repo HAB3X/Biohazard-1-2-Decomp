@@ -7,7 +7,8 @@
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
-/* Gives how many files a player's queue holds.
+/* Gives how many files a player's queue holds. mwPlyGetSlFname calls it; no code in either game calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyGetNumSlFiles

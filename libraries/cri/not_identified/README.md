@@ -125,7 +125,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [obj_00190910.gcc_1.c](obj_00190910.gcc_1.c) | Both games | `SFUO_AddWrite` |
 | [obj_00190910.gcc_2.c](obj_00190910.gcc_2.c) | Both games | `SFUO_GetRead` |
 | [obj_00190910.gcc_3.c](obj_00190910.gcc_3.c) | Both games | `SFUO_AddRead` |
-| [obj_00193240.gcc.c](obj_00193240.gcc.c) | Both games | `SFX_SetOutZoffset`, `SFXSET_SetTblPtn`, `AHXSJD_GetTrapDtLen` |
+| [obj_00193240.gcc.c](obj_00193240.gcc.c) | Both games | `SFX_SetOutZoffset`, `SFXSET_SetTblPtn`, `SFXSET_GetTblPtn` |
 | [obj_00193510.gcc.c](obj_00193510.gcc.c) | Both games | `SFXSUD_Finish` |
 | [run6_lib_sfxcnv_f2.c](run6_lib_sfxcnv_f2.c) | File 2 only | `sfxcnv_MakeTable` |
 | [sfadx_f2.c](sfadx_f2.c) | File 2 only | `sfadxt_RingAddRead` |

@@ -26,7 +26,10 @@ typedef struct {
 
 Sint32 SFBUF_RingGetWrite(SFPLY sfd, Sint32 buf_index, SfdBufRingSub* ring_sub);
 
-/* Says how many bytes can be written to one of a movie decoder's ring areas: its two free pieces added up.
+/* Says how many bytes can be written to one of a movie decoder's ring areas. (A ring area is memory used round and
+   round: after its end, writing goes on from its start again. So the free room can be in two pieces, one up to the
+   end and one back at the start; this adds them up.) No code in File 2 calls it.
+   Name: worked out from what it does (the game's own symbol is still func_00167A08).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME yBF2f.c SFBUF_RingGetDataSiz (the same bytes as this function, under the donor's name)

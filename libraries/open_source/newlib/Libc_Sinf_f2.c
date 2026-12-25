@@ -17,8 +17,10 @@ extern float __kernel_cosf(float x, float y);
 
 extern int __ieee754_rem_pio2f(float x, float* y);
 
-/* Works out the sine of an angle in radians (the C library's sinf). The game uses it wherever something turns or
-   swings. In: `x`. Out: the sine.
+/* Works out the sine of an angle in radians (the C library's sinf). The online lobby's web browser uses it with cosf
+   to move its pointer the way you tilt the analog stick. In: `x`. Out: the sine.
+   Name: the C library's own name, the symbol it is linked under; Syphon Filter's decomp has the same bytes as
+   Libc_Sinf.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Sinf (the same bytes as this function, under the donor's name)
@@ -47,6 +49,8 @@ double __ieee754_sqrt(double x);
 
 /* The C library's log: the natural logarithm of `x` (the power e must be raised to, to make `x`). It hands the work
    to __ieee754_log (e_log.c).
+   Name: the C library's own name, the symbol it is linked under (Syphon Filter's decomp has the same bytes under
+   another name, Math_Acos). The CRI movie player's sound speed setting (SFADXT_SetSpeed) uses it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_4.c Math_Acos (the same bytes as this function, under the donor's name)
@@ -55,6 +59,9 @@ double log(double x)  {
 }
 
 /* The C library's sqrt: the square root of `x`. It hands the work to __ieee754_sqrt (e_sqrt.c).
+   Name: the C library's own name, the symbol it is linked under (Syphon Filter's decomp has the same bytes under
+   another name, Libc_Asinf). The pad code uses it to find how far an analog stick is pushed
+   (compute_stick_angle_and_magnitude).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_4.c Libc_Asinf (the same bytes as this function, under the donor's name)

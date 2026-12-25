@@ -13,7 +13,8 @@ const char E02120502_mwsfcre_AttachPicUsrBuf_usrdatbuf_is_short[] =
     "E02120502: mwsfcre_AttachPicUsrBuf(): usrdatbuf is short.";
 
 /* Gives a player an area of its own for the extra data stored with pictures: the first `unit` bytes as working room,
-   the rest as storage in units of that size.
+   the rest as storage in units of that size. mwsfcre_CreateSfd calls it when the game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void mwsfcre_SetupInnerPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
@@ -30,8 +31,10 @@ void mwsfcre_SetupInnerPicUsrBuf(MwsfdPly *ply, char *buf, int size, int unit) {
 }
 
 /* Hands a player's extra-data area to the movie decoder. The area must hold one unit for every picture that can be
-   waiting plus four; a missing or short area is reported. Nothing is handed over when extra-data reading is switched
-   off.
+   waiting to be shown, plus 4 more (CRI's own allowance; the code does not show what the 4 are for). A missing or
+   short area is reported. Nothing is handed over when extra-data reading is switched off. It runs when the game makes
+   a movie player and each time a movie starts (through MWSFCRE_ResetSfdHn).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_AttachPicUsrBuf

@@ -3727,9 +3727,9 @@ seed_actor_cdd_and_edge_timer = 0x005F5D20; // type:func guess
 // src: BEHAVIOUR ticks 0xCDD struggle counter and routes edge buttons to 0x82 or 0x83
 Char_StepCddEdgeAction = 0x005F5D70; // type:func
 // src: COMMUNITY unverified community label (high)
-Npc_StartStep81OnLeftReleased = 0x005F5F40; // type:func
+Npc_StartStep81OnRightReleased = 0x005F5F40; // type:func
 // src: COMMUNITY unverified community label (high)
-Npc_StartStep81OnRightReleased = 0x005F5F90; // type:func
+Npc_StartStep81OnLeftReleased = 0x005F5F90; // type:func
 // src: COMMUNITY unverified community label (high)
 Npc_StartStep8AWithoutUp = 0x005F5FF0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3752,20 +3752,20 @@ check_player_zones_and_idle_005F7D20 = 0x005F7D20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 check_player_zones_and_idle_005F7E80 = 0x005F7E80; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-check_player_zones_and_idle_005F7EC0 = 0x005F7EC0; // type:func
+Kevin_CheckSpecialAction = 0x005F7EC0; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
-exit_phases_4_5_by_virus_gauge = 0x005F7FF0; // type:func
+Jim_CheckSpecialAction = 0x005F7FF0; // type:func
 // src: COMMUNITY unverified community label (high)
 step_held_release_to_five_or_action_2f = 0x005F8110; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-check_player_zones_and_idle_005F81F0 = 0x005F81F0; // type:func
+David_CheckSpecialAction = 0x005F81F0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-check_player_zones_and_idle_005F8230 = 0x005F8230; // type:func
+Alyssa_CheckSpecialAction = 0x005F8230; // type:func
 // src: COMMUNITY unverified community label (high)
-end_step_four_when_input_bit_10_clear = 0x005F8270; // type:func
+Yoko_CheckSpecialAction = 0x005F8270; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-check_player_zones_and_idle_005F82E0 = 0x005F82E0; // type:func
+Cindy_CheckSpecialAction = 0x005F82E0; // type:func
 // src: COMMUNITY unverified community label (high)
 align_actor_then_play_descriptor2d3 = 0x005F8320; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -3780,7 +3780,7 @@ snap_saved_target_and_loop_descriptor2d4 = 0x005F8C40; // type:func guess
 // src: COMMUNITY unverified community label (high)
 delay_resource_release = 0x005F8DA0; // type:func guess
 // src: COMMUNITY unverified community label (high)
-align_states71_72 = 0x005F9020; // type:func guess
+Char_GoToDoorAndStartModel = 0x005F9020; // type:func guess
 // src: COMMUNITY unverified community label (high)
 Char_PlayAction2DMotion = 0x005F92C0; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -3793,7 +3793,7 @@ steer_states7a_7b_7c = 0x005F96A0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 play_descriptor2e3_turn_half_circle = 0x005F9A80; // type:func guess
 // src: COMMUNITY unverified community label (high)
-align_then_play_descriptor399 = 0x005F9BE0; // type:func guess
+Char_GoToSpotThenPlayMotion = 0x005F9BE0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 play_descriptors39c_39e_clear_mask2 = 0x005F9D60; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -3803,7 +3803,7 @@ play_side_motion_and_classify_collision = 0x005FA070; // type:func guess
 // src: BEHAVIOUR walks to the door spot, plays the entry motion for the door type while sliding onto the spot, then step 0x89
 Char_WalkToSpotThenPlayDoorEntry = 0x005FA230; // type:func
 // src: COMMUNITY unverified community label (high)
-finish_interaction_then_loop_ab9_pair = 0x005FA590; // type:func guess
+Char_EndInteractionAndWait = 0x005FA590; // type:func guess
 // src: COMMUNITY unverified community label (high)
 clear_interaction_flags_play_ab9_pair = 0x005FA710; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -3813,7 +3813,7 @@ play_ab9_pair_descriptor_plus_four = 0x005FAA20; // type:func guess
 // src: COMMUNITY unverified community label (high)
 align_states8e_8f = 0x005FAD10; // type:func guess
 // src: COMMUNITY unverified community label (high)
-complete_interaction_and_wait_timed = 0x005FAF20; // type:func guess
+Char_EndInteractionAndHold = 0x005FAF20; // type:func guess
 // src: COMMUNITY unverified community label (high)
 play_visual33_exit_descriptors = 0x005FB100; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -3829,13 +3829,13 @@ restore_pair_partner_class_then_play_descriptorbc_and_return_candidate = 0x005FC
 // src: COMMUNITY unverified community label (high)
 Char_HoldAtGrid = 0x005FD010; // type:func guess
 // src: COMMUNITY unverified community label (high)
-Char_PlayMotionAtGrid = 0x005FD210; // type:func guess
+Char_PlayAtPushBox = 0x005FD210; // type:func guess
 // src: COMMUNITY unverified community label (high)
-Char_PushGridWithSound = 0x005FD460; // type:func guess
+Char_PushBoxWithSound = 0x005FD460; // type:func guess
 // src: COMMUNITY unverified community label (high)
-Char_SendGridRequest4AndPlay = 0x005FD740; // type:func guess
+Char_SendPushRequestAndStand = 0x005FD740; // type:func guess
 // src: COMMUNITY unverified community label (high)
-Char_EndGridPush = 0x005FE0F0; // type:func guess
+Char_EndPush = 0x005FE0F0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 Char_GoToDoorAndTurnAround = 0x005FE350; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -7316,7 +7316,7 @@ Licker_FadeOutStep = 0x005EF410; // type:func
 Licker_HideStep = 0x005EFCA0; // type:func
 // src: BEHAVIOUR Keeps the licker on its surface: looks 50 units out from it and 100 into it and moves the licker onto the point hit, when that is a floor, wall or ceiling that it may hold on to.
 Licker_SnapToSurface = 0x005F22D0; // type:func
-steer_actor_yaw = 0x005F7F00; // type:func guess
+Mark_CheckSpecialAction = 0x005F7F00; // type:func guess
 play_descriptor_2d6_with_task = 0x005F8AB0; // type:func guess
 Char_SteerWhileTurningInPlace = 0x005F93B0; // type:func guess
 play_descriptor_2dd_then_step_74 = 0x005F9800; // type:func guess

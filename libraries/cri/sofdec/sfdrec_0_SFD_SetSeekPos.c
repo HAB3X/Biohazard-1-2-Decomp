@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Stores in the jump record the file position the next data will begin at. An invalid decoder record is an error.
+/* Stores in the jump record the place in the file, in bytes from its start, that the next data will begin at. An
+   invalid decoder record is reported as CRI's error 0xFF00015C.
+   Nothing in either game calls it; neither game starts a movie part-way.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_SetSeekPos

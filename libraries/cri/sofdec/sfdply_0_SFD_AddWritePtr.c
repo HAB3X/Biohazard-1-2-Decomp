@@ -6,8 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Tells the decoder how many bytes of movie data were written at the place SFD_GetWritePtr gave. Out: 0, or an
-   error. An invalid decoder record is an error.
+/* Tells the decoder how many bytes of movie data (`a`) were written at the place SFD_GetWritePtr gave, through step 10
+   ("I have written this much") of stage 0, the decoder's input. Out: 0, or an error; error 0xFF000135 (part 0x00, the
+   movie decoder) for a decoder record that is not real or not in use, recorded and given back. mwPlySfdAddWritePtr
+   calls it each time new movie data has been copied in from the disc, and sfply_ResetHn when a decoder is reset.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_AddWritePtr

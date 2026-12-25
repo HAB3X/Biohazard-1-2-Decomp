@@ -7,7 +7,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* Sets the memory that gets a copy of each picture's user data.
+/* Sets the memory that gets a copy of each picture's user data. Runs when the game makes its movie player (from
+   mpvlib_InitHn, which clears it) and as the movie decoder reads a picture's details (sfmpv_DecodePicAtr).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_SetPicUsrBuf

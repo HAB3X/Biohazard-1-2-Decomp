@@ -7,7 +7,9 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mps_ob.h" /* Outbreak's layout */
 
-/* Clears a decoder's record of how long its rounds take.
+/* Clears a decoder's record of how long its rounds take: each of the 6 timings starts with total 0, count 0 and the
+   shortest set to the largest number. sfply_InitHn calls it when a decoder is made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_InitTmrInf

@@ -14,11 +14,15 @@
 extern int sfx_libwork[];
 
 
-/* [0] open handle count, [1] number of records */
+/* sfx_libwork: [0] how many conversion workers are in use, [1] how many records there are */
 
 /* Makes a movie picture-conversion worker (CRI calls it SFX): the part that turns decoded movie pictures into what the
-   screen shows. In: `work`, `size`, its work memory; `a2`, `a3`, sizes checked against it. Out: the worker, or 0 when
-   none is free, the memory is too small, or one of its two helpers could not be made (reported).
+   screen shows. Runs when the game makes its movie player, before a movie plays (create_movie_player, through
+   MWSFSFX_Create). In: `work`, `size`, its work memory; `a2`, `a3`, two more sizes that sfx_IsEnoughHnWorkSize checks
+   against it (what each measures is not known yet). Out: the worker, or 0 when none is free, the memory is too small,
+   or one of its two helpers could not be made (each failure is reported with an error text; D_00223048, D_00223078
+   and D_00223098 are those texts, named by their places in memory).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/0035f970.c func_0035F970 (the same bytes as this function, under the donor's name)
@@ -37,7 +41,8 @@ StageBuf *SFX_Create(int work, int size, int a2, int a3) {
     }
     /* Step 2. Set the record up over the work memory. */
     StageBuf_init(hn, work, size);
-    /* Step 3. Make its two helpers; a failure reports an error and undoes the worker. */
+    /* Step 3. Make its two helpers, SFXZ (the depth-picture part) and SFXA (the see-through part); a failure reports
+       an error and undoes the worker. */
     zhn = SFXZ_Create();
     if (zhn == 0) {
         SFXLIB_Error(0, 0, D_00223078);

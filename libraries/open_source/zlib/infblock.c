@@ -10,8 +10,10 @@
 #include "capcom/zlib.h"
 
 /* Puts the unpacker's block reader back to the start, ready for a new stream of zlib-compressed data. (zlib is a
-   common way of squeezing data smaller; the game unpacks some of its files with it.) In: `s`, the reader; `z`, the
-   stream; `c`, where to put the checksum of the data unpacked so far (0 to skip).
+   common way of squeezing data smaller.) In: `s`, the reader; `z`, the stream; `c`, where to put the checksum of the
+   data unpacked so far (0 to skip).
+   Name: from Monster Hunter 2's decomp (zlib's own name). The network program (NETWK.BIN) runs it each time the game
+   starts or restarts unpacking a PNG picture of an online lobby web page (inflateReset, png_and_bmp.c).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH2 0x00753B50

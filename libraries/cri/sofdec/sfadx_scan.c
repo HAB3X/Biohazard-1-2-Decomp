@@ -5,11 +5,10 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-/* likely: SFTIM_GetAudioStartSample, _GetVideoStartSample, _SetStartTime and sfadxt_InsertSilence (high; DW4's code) */
+/* CRI's names (Monster Hunter's symbol table, by place) for three functions the symbol lists still give our own names */
 #define SFTIM_GetAudioStartSample Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate
 #define SFTIM_GetVideoStartSample Sofdec_video_position_in_audio_rate
 #define SFTIM_SetStartTime Sofdec_store_audio_synchronization_position_pair_candidate
-#define sfadxt_InsertSilence Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mcp.h"
 #include "cri/string_2.h"

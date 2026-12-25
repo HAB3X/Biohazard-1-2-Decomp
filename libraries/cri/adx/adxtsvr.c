@@ -22,8 +22,12 @@ extern int adxt_eos_rna_ndata;
 extern volatile int adxt_vsync_cnt;
 void adxt_trap_entry(void *obj);
 
-/* Runs when a looping sound first reaches the start of its loop. It saves the decoder's state at that point, so
-   every later pass can begin from exactly the same state, and sets the "reached this point" mark for the loop's end.
+/* Runs when a looping sound first reaches the start of its loop. It saves the decoder's state at that point (the
+   decoder is the part that unpacks the sound; its state is the running numbers its unpacking needs), so every later
+   pass can begin from exactly the same state, and sets the "reached this point" mark for the loop's end. From then on
+   the mark calls adxt_trap_entry, which jumps back each time. The decoder calls it at the mark that adxt_stat_decinfo
+   sets when a looping sound starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_trap_entry_lps
@@ -34,17 +38,23 @@ void adxt_trap_entry_lps(void *obj) {
     int lpsofst = ADXSJD_GetLpStartOfst(sjd);
     int lpepos = ADXSJD_GetLpEndPos(sjd);
 
+    /* Save the decoder's state here, so each later pass of the loop starts from the same numbers. */
     ADXSJD_TakeSnapshot(sjd);
+    /* Count again from 0 towards the loop's end: the mark comes after the loop's length in sound values. */
     ADXSJD_SetTrapCnt(sjd, 0);
     adxt->trpnsmpl = lpepos - lpspos;
     ADXSJD_SetTrapNumSmpl(sjd, adxt->trpnsmpl);
+    /* Tell the decoder where in the data and in the sound it is now: the loop's start. */
     ADXSJD_SetTrapDtLen(sjd, lpsofst);
     ADXSJD_SetDecPos(sjd, lpspos);
+    /* From now on the mark calls adxt_trap_entry, which jumps back to the loop's start. */
     ADXSJD_EntryTrapFunc(sjd, adxt_trap_entry, adxt);
 }
 
 /* Runs when a sound player's file reader reaches the disc block where the loop ends. With looping on, the reader jumps
-   back to the block where the loop starts; with it off, the reader is left to run on to the end of the file.
+   back to the block where the loop starts; with it off, the reader is left to run on to the end of the file. The file
+   reader calls it; adxt_stat_decinfo hands it over when a looping sound starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_eos_entry
@@ -54,10 +64,13 @@ void adxt_eos_entry(void *obj) {
     AdxSjdObj *sjd = adxt->sjd;
     int lpsofst;
 
+    /* Nothing to do without a file reader or decoder. */
     if (stm == 0 || sjd == 0) {
         return;
     }
     lpsofst = ADXSJD_GetLpStartOfst(sjd);
+    /* Looping off: no "reached this point" mark (-1), and no end block (0x7FFFFFFF, a block never reached). Looping on:
+       go back to the loop's start block. */
     if (adxt->lpflg == 0) {
         ADXSJD_SetTrapNumSmpl(adxt->sjd, -1);
         ADXSTM_SetEos(adxt->stm, 0x7fffffff);
@@ -67,15 +80,19 @@ void adxt_eos_entry(void *obj) {
 }
 
 /* Sets the left-right position of a sound player's one or two channels, from the position the game set and the one the
-   sound's header asks for (-128 stands for "not set"). Both set: their sum. One set: that one. Neither: the middle
-   for mono, far left and far right for stereo.
+   sound's header (the description at the front of the sound file) asks for (-128 stands for "not set"). Both set: their
+   sum. One set: that one. Neither: the middle for mono, far left (-15) and far right (15) for stereo. adxt_stat_decinfo
+   calls it once the header has been read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_set_outpan
 void adxt_set_outpan(AdxtObj *adxt) {
-    /* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's
-       exact machine code. three pairs of branches share a call through goto, and two sums cut the pan to 16 bits
-       first; plain if and else with a call in each branch compile to other code. */
+    /* In plain words: for each channel, pick the position as the opening says. -0x80 (-128) is "not set"; -0xF (-15)
+       is far left and 0xF (15) far right. The jumps (goto) only share one call between two cases.
+       match: a note for programmers: only this spelling rebuilds the game's exact code. Three pairs of cases share
+       one call through goto, and two sums are cut to a 16-bit number (one that holds -32,768 to 32,767) first; plain
+       if and else give other code. */
     int i;
     int num_chan;
     int def_pan[2];
@@ -143,9 +160,11 @@ void adxt_set_outpan(AdxtObj *adxt) {
     }
 }
 
-/* Runs when a sound player in "end to end" mode reaches the end of one file's sound. It steps over the end block of
-   that file and the header of the next, which may lie across two pieces of the input ring, and restarts the decoder
-   on the next file, so the sound carries on without a gap.
+/* Runs when a sound player in "end to end" mode (files played one after another with no gap) reaches the end of one
+   file's sound. It steps over the end block of that file and the header of the next, which may lie across two pieces of
+   the input pipe's ring, and restarts the decoder on the next file, so the sound carries on without a gap. The decoder
+   calls it at the mark that adxt_stat_decinfo sets.
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_nlp_trap_entry
@@ -228,8 +247,11 @@ extern char D_0021D3C8[]; /* "E02080842 ADXT_ExecHndl: parameter error" */
 extern int adxt_dbg_nch;
 extern int adxt_dbg_ndt;
 
-/* A sound player's "reading the header" stage, run each round until the sound's header has been read. It then sets
+/* A sound player's "reading the header" stage, run at each pass of the sound server (`svrfreq` passes a second, the
+   rate set by ADXT_SetSvrFreq) until the sound's header has been read. It then sets
    everything up from the header and moves the sound player on to "getting ready". In: `adxt`, the sound player.
+   ADXT_ExecHndl runs it while the player is in this stage.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_decinfo
@@ -248,8 +270,8 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
     int lp_end_ofst;
     int lp_skiplen;
 
-    /* Step 1. A file was asked for: wait until the file reader has stopped with the old one, then empty the input
-       and start the reader on the new file. */
+    /* Step 1. A file was asked for (play mode under 2: a file by name or a part of a packed archive): wait until the
+       file reader has stopped with the old one, then empty the input and start the reader on the new file. */
     if (((unsigned)adxt->pmode < 2U) && (adxt->stm_req == 1)) {
         if (ADXSTM_GetStat(adxt->stm) == ADXSTM_STAT_READ) {
             return;
@@ -278,8 +300,9 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
         return;
     }
 
-    /* Step 4. Work out how much sound to unpack each round: about one and a half rounds' worth (three for a looping
-       sound), in whole blocks. */
+    /* Step 4. Work out how much sound to unpack at each pass of the sound server: one and a half passes' worth of
+       sound values (`sfreq / svrfreq` is one pass's worth; three passes' worth for a looping sound), in whole
+       blocks. */
     sfreq = ADXSJD_GetSfreq(sjd);
     num_loop = ADXSJD_GetNumLoop(sjd);
 
@@ -360,10 +383,12 @@ void adxt_stat_decinfo(AdxtObj *adxt) {
     adxt->stat = ADXT_STAT_PREP;
 }
 
-/* A sound player's "getting ready" stage. Sound is unpacked ahead until enough is waiting (or the whole sound is
-   unpacked); then the sound player is marked ready and, unless told to wait, starts sounding and moves on to
-   "playing". A sound so short that it is already fully unpacked gets silence added after it, so the output has
-   enough to start on.
+/* A sound player's "getting ready" stage. Sound is unpacked ahead until enough is waiting (two passes' worth of
+   unpacking, `maxdecsmpl` * 2 sound values), the output has no room for another block, or the whole sound is
+   unpacked; then the sound player is marked ready and, unless told to wait (paused), starts sounding and moves on to
+   "playing". A sound so short that it is already fully unpacked gets silence added after it, so the output has enough
+   to start on. ADXT_ExecHndl runs it while the player is in this stage.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_prep
@@ -407,7 +432,9 @@ void adxt_stat_prep(AdxtObj *adxt) {
 }
 
 /* A sound player's "playing" stage. It only watches for the end: once the decoder has finished and every channel's
-   waiting sound has nearly run out, the sound player moves on to "finishing".
+   waiting sound has fallen under 64 bytes, the sound player moves on to "finishing". ADXT_ExecHndl runs it while the
+   sound plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_tsvr.c adxt_stat_playing
@@ -422,6 +449,8 @@ void adxt_stat_playing(AdxtObj *adxt) {
     num_chan = ADXSJD_GetNumChan(adxt->sjd);
     adxt_dbg_nch = num_chan;
 
+    /* Every channel's waiting sound under 64 bytes: finishing. (adxt_dbg_nch and adxt_dbg_ndt are copies kept for
+       developers to look at.) */
     for (i = 0; i < num_chan; i++) {
         SfdSj *sj_obj = adxt->sjo[i];
         adxt_dbg_ndt = sj_obj->vtbl->getNumData(sj_obj, SJ_LIN_DATA);
@@ -437,9 +466,10 @@ void adxt_stat_playing(AdxtObj *adxt) {
     }
 }
 
-/* A sound player's "finishing" stage. The sound output still holds the last of the sound, so each round silence is
-   fed in behind it to push it out. Once more silence has gone in than there was sound waiting, the output is stopped
-   and the sound player is marked "ended".
+/* A sound player's "finishing" stage. The sound output still holds the last of the sound, so at each pass of the sound
+   server silence is fed in behind it to push it out. Once more silence has gone in than there was sound waiting, the
+   output is stopped and the sound player is marked "ended". ADXT_ExecHndl runs it while the player is in this stage.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_decend
@@ -456,7 +486,8 @@ void adxt_stat_decend(AdxtObj *adxt) {
     adxt_eos_rna_ndata = ADXRNA_GetNumData(adxt->rna);
     nch = ADXSJD_GetNumChan(adxt->sjd);
     ADXCRS_Lock();
-    /* Step 1. Take the same amount of free room from every channel's pipe, fill it with silence, and pass it on. */
+    /* Step 1. Take the same amount of free room from every channel's pipe, fill it with silence, and pass it on.
+       Pipes count bytes; a sound value is 2 bytes, so `>> 1` (halving) turns bytes into values and `* 2` back. */
     nsmpl = adxt->maxdecsmpl;
     for (i = 0; i < nch; i++) {
         adxt->sjo[i]->vtbl->getChunk(adxt->sjo[i], SJ_LIN_FREE, nsmpl * 2, &ck[i]);
@@ -489,7 +520,8 @@ void adxt_stat_decend(AdxtObj *adxt) {
     }
 }
 
-/* A sound player's "ended" stage: nothing is left to do.
+/* A sound player's "ended" stage: nothing is left to do. ADXT_ExecHndl runs it once a sound has ended.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_stat_playend
@@ -497,7 +529,9 @@ void adxt_stat_playend(AdxtObj *adxt) {
 }
 
 /* Starts a sound player's sound again from the beginning after a fault: stops the output, decoder and file reader,
-   empties every pipe, and starts the reader and decoder afresh.
+   empties every pipe, and starts the reader and decoder afresh. ADXT_ExecErrChk calls it when the player is set to play
+   again after a fault.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c adxt_RcvrReplay
@@ -525,10 +559,13 @@ void adxt_RcvrReplay(AdxtObj *adxt) {
     ADXCRS_Unlock();
 }
 
-/* Watches a sound player (one music or voice stream) for trouble, once a round of the sound server. Three faults are
-   looked for: the unpacker stuck, the input running dry, and a failed disc read. What happens next depends on the
-   player's recovery setting (nothing, stop, or play again from the start); with "nothing" the fault stays recorded
-   in ercode. In: `adxt`, the sound player.
+/* Watches a sound player (one music or voice stream) for trouble, once a pass of the sound server (`svrfreq` passes a
+   second). Three faults are looked for: the unpacker stuck, the input running dry, and a failed disc read. What
+   happens next depends on the player's recovery setting (nothing, stop, or play again from the start). The first two
+   faults are recorded in the player's error code (`ercode`, which ADXT_GetErrCode gives); with "nothing" it stays
+   there. A failed disc read does not set it here (ADXT_ExecRdErrChk does that): with "nothing", this check does
+   nothing. In: `adxt`, the sound player. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecErrChk
@@ -538,9 +575,9 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
     int n;
 
     stat = adxt->stat;
-    /* Check 1. While playing, and while the unpacker (the part that turns packed sound into sound values) is not in
-       the player's own stage, its position has not moved for 5 seconds' worth of rounds: an unpacking fault. The
-       sound player is stopped (for both the "stop" and "play again" settings). */
+    /* Check 1. While playing, and while the unpacker (the part that turns packed sound into sound values) is not in the
+       player's own stage, its position has not moved for 5 seconds' worth of passes (`svrfreq` * 5): an unpacking
+       fault. The sound player is stopped (for both the "stop" and "play again" settings). */
     if (stat == ADXT_STAT_PLAYING && adxt->pause_flag == 0 && ADXSJD_GetStat(adxt->sjd) != stat) {
         pos = ADXSJD_GetDecNumSmpl(adxt->sjd);
         if (adxt->edecpos == pos) {
@@ -597,7 +634,8 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
     } else {
         adxt->eshrtcnt = 0;
     }
-    /* Check 3. The file reader reports a failed disc read: handled the same way. */
+    /* Check 3. The file reader reports a failed disc read: stopped or started again by the same setting; the error
+       code is not set here. */
     if (adxt->stm != 0 && ADXSTM_GetStat(adxt->stm) == ADXSTM_STAT_ERROR) {
         if (adxt->autorcvr == ADXT_RMODE_STOP) {
             ADXT_Stop(adxt);
@@ -611,7 +649,10 @@ void ADXT_ExecErrChk(AdxtObj *adxt) {
     }
 }
 
-/* Marks a sound player as failed when its file reader or its file queue reports a disc read that could not be done.
+/* Marks a sound player as failed when its file reader or its file queue reports a disc read that could not be done. The
+   fault is filed under the "short of data" error code (ADXT_ERR_SHRTBUF). ADXT_ExecHndl calls it at each pass of the
+   sound server.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecRdErrChk
@@ -626,8 +667,9 @@ void ADXT_ExecRdErrChk(AdxtObj *adxt) {
     }
 }
 
-/* Says whether a disc read is under way for a sound player right now, through its own file reader or its file
-   queue's; 0 when it has neither.
+/* Says whether a disc read is under way for a sound player right now (1 when one is), through its own file reader or
+   its file queue's; 0 when it has neither. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_GetStatRead
@@ -647,8 +689,10 @@ int ADXT_GetStatRead(AdxtObj *adxt) {
     return ADXSTM_GetReadFlg(adxt->stm);
 }
 
-/* Does one round of work for a sound player: runs the function for its present stage, then checks for a finished
-   read and for read errors.
+/* Does one pass of work for a sound player: runs the function for its present stage, then checks for a finished read
+   and for read errors. A missing player is reported as an error ("ADXT_ExecHndl: parameter error"). The sound server
+   runs it for every sound player, each time it runs (ADXT_ExecServer).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsvr.c ADXT_ExecHndl

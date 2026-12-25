@@ -106,7 +106,9 @@ u32 flPS2GetSystemBuffAdrs(void *handle);
 /* Starts the Collection menu in the task's memory: the shop's work, then its own (gCollectionWork) with the draw
    buffers, and the list file loaded after them with the arrays its counts ask for; then the file loads. First it
    sets the game to 60 frames a second (Options_SetFrameWait(0)); the rest of the game runs at 30.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_Start(u8 *w) {
     u8 *buf;
     u32 queue;
@@ -193,7 +195,10 @@ void Layout_DrawSpritesOwnTex(void *items, void *font, s32 n, u32 color);
 /* The Collection menu's screen: its title and two entries (the one not picked is greyed), the frame and the
    centred heading, then the four lines about the picked entry. Two of the task's steps leave out the frame and the
    lines.
-   File 2 only. */
+   Runs every frame of the choice screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionChoice_Draw(void) {
     /* match: this declaration order */
     s32 y;
@@ -270,7 +275,9 @@ void CollectionChoice_Draw(void);
 /* The task of the choice screen (COLLECTION or DATA CONVERT): fades in, waits for a choice (left or right picks,
    confirm takes it, cancel leaves) and fades out, then goes back unless the memory card check passes for the
    second entry. The background scrolls once set up.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionChoice_RunTask(s8 *w) {
     if (w[2] != 0) {
         gCollectionWork->unk22B0 = w;
@@ -376,7 +383,9 @@ void CollectionScreen6_Run(s8 *w);
 /* The Collection's task: sets the menu's work up, waits until the task is ready before going to the list
    (Collection_ReturnToList), then runs the screen the mode picks with the pad's buttons, and leaves. The background
    scrolls once set up.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_RunTask(s8 *w) {
     if (w[2] != 0) {
         gCollectionWork->unk22B0 = w;
@@ -453,7 +462,10 @@ void Collection_RunTask(s8 *w) {
 }
 
 /* Asks the task to shut down: clears the effect work, sets the task's step to 4 and loads font 6.
-   File 2 only. */
+   Runs when the player leaves the shop list (Shop_ApplyAndLeave).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_RequestExit(void) {
     clear_frame_callbacks();
     ((s8 *)gCollectionWork->unk22B0)[2] = 4;
@@ -461,7 +473,10 @@ void Collection_RequestExit(void) {
 }
 
 /* Moves the collection menu to mode 2 with the given selection and removes its two draw callbacks.
-   File 2 only. */
+   Runs when the player picks a picture entry in the shop list.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPictures_Enter(s32 sel) {
     gCollectionWork->mode = 2;
     gCollectionWork->step = 0;
@@ -471,7 +486,10 @@ void CollectionPictures_Enter(s32 sel) {
 }
 
 /* Moves the collection menu to mode 3 with the given selection.
-   File 2 only. */
+   Runs when the player picks an entry with a 3D preview in the shop list.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPreview_Enter(s32 sel) {
     gCollectionWork->mode = 3;
     gCollectionWork->step = 0;
@@ -479,7 +497,10 @@ void CollectionPreview_Enter(s32 sel) {
 }
 
 /* Goes back to the list screen (mode 1, nothing picked) and sets the task's step to 2.
-   File 2 only. */
+   Runs when the player leaves the picture or preview screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_ReturnToList(u8 *w) {
     w[2] = 2;
     gCollectionWork->mode = 1;
@@ -489,7 +510,10 @@ void Collection_ReturnToList(u8 *w) {
 
 /* The small title and the two plain lines COLLECTION and DATA CONVERT, the picked one lit; CollectionChoice_Draw draws
    the full choice screen with its sprites.
-   File 2 only. */
+   Called by the shop list as it closes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionChoice_DrawText(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
@@ -515,7 +539,10 @@ void CollectionChoice_DrawText(void) {
 }
 
 /* Sets up the collection screen's work area: clears its counters and reserves its video memory.
-   File 2 only. */
+   Runs when the picture screen opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPictures_Setup(void) {
     gCollectionWork->unk54 = 0;
     gCollectionWork->unk50 = gCollectionWork->unk54;
@@ -537,7 +564,9 @@ void CollectionPictures_Setup(void) {
 
 /* L1 goes to the previous screen number and R1 to the next one; R1 wraps from 6 to 2, and L1 from 2 goes to the
    list (1). The old screen's leave routine runs first. Returns 1 when the screen changed.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Collection_SwitchScreen(void *w) {
     s32 mode;
 
@@ -580,7 +609,10 @@ s32 Collection_SwitchScreen(void *w) {
 }
 
 /* Builds the file name of entry i's picture from its name, or leaves it empty.
-   File 2 only. */
+   Runs when the picture screen loads an entry's picture.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_BuildPictureFileName(s32 i) {
     char buf[64];
     CollectionFile *e;
@@ -597,7 +629,10 @@ void Collection_BuildPictureFileName(s32 i) {
 }
 
 /* The left stick as d-pad bits into stick.
-   File 2 only. */
+   Called every frame by the picture and preview screens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_ReadStick(void) {
     gCollectionWork->stick = 0;
     if (D_003064FC[0][0] > 0) {
@@ -615,6 +650,8 @@ void Collection_ReadStick(void) {
 }
 
 /* Keeps *v from going past max.
+   Called every frame while the player zooms or scrolls a picture.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void LimitHigh(f32 *v, f32 max) {
@@ -624,9 +661,11 @@ static inline void LimitHigh(f32 *v, f32 max) {
 }
 
 /* Stores x in *v, but never more than max.
+   Name: worked out from what it does.
 
    match: the helpers take the member's address, which gives the original's stores.
 
+   Called every frame while the player zooms or scrolls a picture.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void SetCapped(f32 *v, f32 x, f32 max) {
@@ -638,7 +677,10 @@ static inline void SetCapped(f32 *v, f32 x, f32 max) {
 }
 
 /* Stores x in *v, but never less than min.
-   File 2 only. */
+   Called every frame while the player zooms or scrolls a picture.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void SetFloored(f32 *v, f32 x, f32 min) {
     if (min < x) {
         *v = x;
@@ -648,7 +690,10 @@ static inline void SetFloored(f32 *v, f32 x, f32 min) {
 }
 
 /* Moves a picture's place *v so that its size size still reaches edge.
-   File 2 only. */
+   Called every frame while the player zooms or scrolls a picture.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void KeepCovered(f32 *v, f32 size, f32 edge) {
     if (size + *v < edge) {
         *v = edge - size;
@@ -656,13 +701,19 @@ static inline void KeepCovered(f32 *v, f32 size, f32 edge) {
 }
 
 /* Subtracts by from *v.
-   File 2 only. */
+   Called every frame while the player zooms a picture.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void PullBack(f32 *v, f32 by) {
     *v -= by;
 }
 
 /* Zooms the picture (640 x 402) from shown toward zoom about its middle, keeping it over the screen.
-   File 2 only. */
+   Runs every frame while the player zooms a picture (the Collection runs at 60 frames a second).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: the zoom-in half ends with `return;` (not an else); that keeps the delay slots as the original has them. */
 void CollectionPicture_ZoomAboutCentre(void) {
     f32 d;
@@ -709,7 +760,10 @@ void CollectionPicture_ZoomAboutCentre(void);
 
 /* The Collection's picture screen: loads the picked entry's picture and fades it in, then lets the player zoom and
    scroll it, show or hide the help, move to the previous or next unlocked entry, or leave.
-   File 2 only. */
+   Runs every frame while the picture screen is open (60 a second).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 /* match: the two search loops share their exits by goto; step and color are held as pointers. */
 void CollectionPictures_Run(s8 *w) {
     u8 *step;
@@ -883,7 +937,10 @@ void CollectionPictures_Run(s8 *w) {
 
 /* Hands the picked entry back to the list screen (the shop list shows it again), swaps the draw callbacks back and
    frees the picture's video memory.
-   File 2 only. */
+   Runs when the player leaves the picture screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPictures_Leave(void) {
     gShopWork->sel = gCollectionWork->sel;
     gShopWork->top = gShopWork->sel / 16 * 16;
@@ -898,7 +955,10 @@ void CollectionPictures_Leave(void) {
 
 /* Draw callback of the picture screen: in its steps 5, 10 and 11 draws the picture, then the frame unless the
    player hid it.
-   File 2 only. */
+   Runs every frame while the picture screen is open (60 a second).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPictures_Draw(void) {
     switch (gCollectionWork->step) {
     case 1:
@@ -938,7 +998,9 @@ void draw_collection_layout_spritesF2(void *items, void *font, s32 n, u32 color)
 
 /* The NULL-ended lines from (x, y), 0x16 apart. match: y before x in the list, and the call adds the offsets into
    the frame's own x and y; otherwise x + 0x1D6 is added inside the loop.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void DrawMenuLines(char **lines, s32 y, s32 x) {
     for (; *lines != NULL; lines++, y += 0x16) {
         set_active_font_cursor_xy(x, y);
@@ -947,7 +1009,10 @@ static inline void DrawMenuLines(char **lines, s32 y, s32 x) {
 }
 
 /* The menu's frame at (x, y): its boxes, the first w by h, then its lines.
-   File 2 only. */
+   Called every frame by the picture and preview screens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionFrame_Draw(s32 x, s32 y, s32 w, s32 h) {
     s32 i;
     s32 n;
@@ -993,7 +1058,10 @@ void CollectionEntry_DrawText(void);
 
 /* Draw callback of the preview screen (CollectionPreview_Setup registers it): the list behind it, black bars, in
    step 4 the entry's 3D parts, the arrows and the entry's text, and unless hidden the frame.
-   File 2 only. */
+   Runs every frame while the preview screen is open.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPreview_Draw(void) {
     flSetRenderState(RS_ZWRITE, 0);
     draw_collection_layout_spritesF2(D_0056734A, D_00567250, 1, 0x40FFFFFF);
@@ -1030,7 +1098,10 @@ void CollectionPreview_Draw(void) {
 }
 
 /* Sets up the collection menu's entry list and registers its draw callback.
-   File 2 only. */
+   Runs when the preview screen opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPreview_Setup(void) {
     gCollectionWork->entries = gCollectionWork->unk2248;
     gCollectionWork->unk4C = gCollectionWork->entryCount;
@@ -1048,6 +1119,7 @@ void CollectionPreview_Setup(void) {
    and the list is back, with the cursor on the entry that was last previewed.
    When the game runs it: once, when the player leaves the preview.
    In: w, not used. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1076,6 +1148,7 @@ void CollectionPreview_Leave(void *w) {
    When the game runs it: when the preview opens and each time the player steps to another entry.
    In: nothing (it reads the entry under the cursor, gCollectionWork->sel).
    Out: how many models the entry has; 0 for an entry with nothing to show.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1119,7 +1192,10 @@ s32 Collection_CancelPressed(void);
 
 /* The Collection's preview screen: shows the picked entry's items, loading them one model at a time, then lets the
    player turn them, show or hide the help, move to the previous or next unlocked entry, or leave.
-   File 2 only. */
+   Runs every frame while the preview screen is open.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPreview_Run(s8 *w) {
     Collection_ReadStick();
     switch (gCollectionWork->step) {
@@ -1243,7 +1319,10 @@ void CollectionPreview_Run(s8 *w) {
 }
 
 /* Prints the picked entry's text.
-   File 2 only. */
+   Called every frame by the preview screen.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionEntry_DrawText(void) {
     char buf[256];
     CollectionEntry *e = gCollectionWork->entries;
@@ -1262,7 +1341,10 @@ void CollectionEntry_DrawText(void) {
 }
 
 /* Moves the queued file request on: opens the file, reads it in the background and copies it when done.
-   File 2 only. */
+   Runs every frame the Collection is open, so a file loads while the player looks.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_PumpFileRequest(void) {
     if (gCollectionWork == NULL) {
         return;
@@ -1302,7 +1384,10 @@ void Collection_PumpFileRequest(void) {
 }
 
 /* Takes slot's loaded picture: its size and pixels, halving the CLUT's alphas to the GS's range.
-   File 2 only. */
+   Runs once a picture has loaded.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void CollectionPicture_PrepareSlot(s32 slot) {
     CollectionPic *pic;
     u8 *p;
@@ -1338,7 +1423,10 @@ static void CollectionPicture_PrepareSlot(s32 slot) {
 }
 
 /* Draws the picture's GS packet (two buffers in turn) when there is one.
-   File 2 only. */
+   Runs every frame while a picture is shown.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPicture_DrawPackets(void) {
     if (gCollectionWork->unk2240 != 0) {
         begin_render_pass_once();
@@ -1356,7 +1444,9 @@ void CollectionPicture_DrawPackets(void) {
 }
 
 /* Starts a request for a slot, unless one is already running.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Collection_RequestFile(s32 a, s32 slot, s32 c) {
     if (gCollectionWork == NULL) {
         return 1;
@@ -1374,7 +1464,10 @@ s32 Collection_RequestFile(s32 a, s32 slot, s32 c) {
 }
 
 /* Returns the state of a slot's request: 0 loading, 1 loaded and -1 for none or unknown.
-   File 2 only. */
+   Called every frame while the picture screen waits for a picture.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Collection_FileStatus(s32 slot) {
     u8 s;
 
@@ -1392,7 +1485,10 @@ s32 Collection_FileStatus(s32 slot) {
 }
 
 /* Tells whether the cancel button (the one that leaves a Collection screen) was pressed.
-   File 2 only. */
+   Called every frame by the picture and preview screens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Collection_CancelPressed(void) {
     if (gCollectionWork == NULL) {
         return 0;
@@ -1402,7 +1498,10 @@ s32 Collection_CancelPressed(void) {
 
 /* Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams, resets its
    pointer and sets the game back to 30 frames a second (Options_SetFrameWait(1)).
-   File 2 only. */
+   Runs when the player leaves the Collection.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Collection_Close(void) {
     gShopPoints[0] = gShopWork->points;
     Collection_FreeModels(0);
@@ -1416,20 +1515,28 @@ void Collection_Close(void) {
 }
 
 /* match: v itself. Reading the value through a call changes the order MW loads the arguments in.
-   File 2 only. */
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 Identity(s32 v) {
     return v;
 }
 
 /* The GS packet that sends the picture's 256-colour CLUT.
-   File 2 only. */
+   Runs once a picture has loaded.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 *CollectionPicture_AddClutPacket(u32 *p) {
     return append_gs_image_upload_dma_packet(p, gCollectionWork->clut, Identity(gCollectionWork->unk2220), 1, 0, 0, 0,
             16, 16);
 }
 
 /* The GS packet that sends the picture's pixels (8 bits each).
-   File 2 only. */
+   Runs once a picture has loaded.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 *CollectionPicture_AddPixelsPacket(u32 *p) {
     u32 w = gCollectionWork->w[gCollectionWork->unk54];
 
@@ -1441,7 +1548,10 @@ u32 *CollectionPicture_AddPixelsPacket(u32 *p) {
 /* Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the
    screen width, placed from the picture's own x and y and sized by its zoom, in the given colour. Returns the end of
    the packet.
-   File 2 only. */
+   Runs once a picture has loaded, and when its tint changes.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 u32 *CollectionPicture_AddDrawPacket(u32 *p, u32 color) {
     s32 y0;
     s32 widthBits;
@@ -1534,7 +1644,10 @@ u32 *CollectionPicture_AddDrawPacket(u32 *p, u32 color) {
 }
 
 /* Builds both draw packets for the loaded picture.
-   File 2 only. */
+   Runs once a picture has loaded, and again while the player zooms or scrolls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPicture_BuildPackets(void) {
     u32 *p;
     u64 *gif;
@@ -1573,7 +1686,10 @@ void CollectionPicture_BuildPackets(void) {
 }
 
 /* Sets the tint colour of the picture in both of its draw packets.
-   File 2 only. */
+   Called every frame while a picture fades in or out.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void CollectionPicture_SetTint(u32 color) {
     CollectionPicture_AddDrawPacket(gCollectionWork->drawStart[0], color);
     CollectionPicture_AddDrawPacket(gCollectionWork->drawStart[1], color);

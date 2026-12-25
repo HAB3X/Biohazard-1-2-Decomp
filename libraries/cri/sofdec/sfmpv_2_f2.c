@@ -6,7 +6,10 @@
    Games: File 2 only. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Marks `n` bytes of the picture stage's input area as used up.
+/* Marks `n` bytes of the picture stage's input area (the area that feeds stage 2, the picture decoder) as used up. Out:
+   0, or an error.
+   No C code calls it; one function still in assembly in the game calls it.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_RingAddRead

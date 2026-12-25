@@ -11,7 +11,10 @@
 
 extern Sint32 adxstm_sj_internal_error_cnt;
 
-/* Counts an error in a file reader's pipe. A developers' counter.
+/* Counts an error in a file reader's pipe (a pipe is CRI's holder for data on its way from one part to another). A
+   developers' counter; the player sees nothing. The file reader's round (adxstmf_stat_exec) runs it when its pipe
+   goes wrong.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_stmc.c adxstm_sj_internal_error

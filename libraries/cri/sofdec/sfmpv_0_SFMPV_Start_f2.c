@@ -4,9 +4,13 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-/* File 2's copy of SFMPV_Start (File 1's is at 0x0016FC08): the "Start" step of the movie player's picture
-   decoder (in other parts this step starts it). Here it does nothing and answers 0 (done). The movie player calls it
-   through the part's table of steps while a movie plays.
+/* File 2's copy of SFMPV_Start: step 6 ("Start", start) of stage 2, the picture decoder. Here it does nothing and
+   answers 0 (done).
+   Nothing calls this step of this stage: the library sends Standby, Start, Stop and Pause only to stage 7, the sound
+   output.
+   Name: File 1's name for the same function at the same place in the stage's table of steps (in File 1 it is CRI's
+   name, from Monster Hunter's symbol list). The // src line credits only the code: an empty function of another game
+   with the same bytes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0045A998.c sceNetGlueThreadInit (an empty function with the same bytes)

@@ -13,8 +13,11 @@
 #include <unistd.h>
 #include "http/scehttp_2.h"
 
-/* Is meant to say whether the reply is a redirect to follow (status 300, 301, 302, 303, 305 or 307). Because of the
-   bug noted inside, it always answers 0, so the library never follows a redirect by itself. In: `conn`. Out: 0.
+/* Is meant to say whether the reply is a redirect (the server saying "the page is at another address") to follow:
+   status 300, 301, 302, 303, 305 or 307. Because of the bug noted inside, it always answers 0, so the library never
+   follows a redirect by itself. In: `conn`. Out: 0. transaction (http_client.c) calls it after each reply. Sony's
+   name says only "check the state".
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_status_is_redirect
@@ -36,7 +39,9 @@ int check_state(struct sceHTTPClient *conn) {
             ret = 0;
             break;
         }
-    case 1:  /* @bug: case 3 falls through, so this always returns 0 */
+    /* @bug (a mistake in Sony's code, kept because the game has it): the 3xx part has no "break", so it runs on into
+       the lines below, which set the answer back to 0. */
+    case 1:
     case 2:
     case 4:
     case 5:

@@ -7,7 +7,9 @@
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
-/* Gives the number of the entry at a given place in a player's queue.
+/* Gives the number of the entry at a given place in a player's queue. mwPlyGetSlFname calls it; no code in either
+   game calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c MWSFLSC_GetStmId

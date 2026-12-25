@@ -14,7 +14,12 @@ extern char adxf_ldptnw_work[8528];
 
 /* Starts loading the table of contents of an archive that is itself a file inside another archive, in the layout
    with 32-bit lengths, without waiting.
-   Games: Both games; File 2 also has its own copy in adxf_f2.c.
+   The game loads the tables of archives kept inside other archives with it: the room archives
+   (load_nested_archive_partition) and the voice archives (request_voice_archive_member).
+   Name: from Monster Hunter's symbol table (CRI's own name); the symbol list still uses an earlier name for it,
+   ADXF_LoadPtFromAfsNw, the name the game's code uses.
+   How the games differ: File 2 also has its own copy in adxf_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionFromAfsFmgLongNw
 int ADXF_LoadPartitionFromAfsFmgLongNw(int ptid, int afsid, int flid, AdxfPtInfo *ptinfo) {

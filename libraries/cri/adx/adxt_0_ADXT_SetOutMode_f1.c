@@ -10,7 +10,8 @@
 #define ADXRNA_SetOutMode func_0012C628
 #include "cri/adxrna.h"
 
-/* Passes the output mode (mono, stereo and so on) on to the sound output.
+/* Passes the output mode (mono, stereo and so on) on to the sound output. No code in File 1 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetOutMode

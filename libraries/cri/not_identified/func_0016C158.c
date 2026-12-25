@@ -77,8 +77,12 @@ const char D_0021DFB8[] = "cvFsGetVolumeInfo #3:device not found";
 extern void cvFsError(const char *msg);
 extern CvFsVtbl *getDevice(const char *devname);
 
-/* Asks a device for the details of one of its volumes. In: `devname`; `volume`, the volume's name; `info`, where to
-   put the details. Out: the device's result, or -1 on an error (reported).
+/* Asks a device (a place files come from, such as the disc) for the details of one of its volumes (a volume is a named
+   file archive or disc image the device reads from); what the details hold is up to the device. It sends request 5
+   (CVFS_OPT_GET_VOLUME_INFO). Nothing in the game calls it. In: `devname`, the device's name; `volume`, the volume's
+   name; `info`, where to put the details. Out: the device's answer, or -1 on an error (reported on the debug console)
+   or when the device has no function for requests.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C158.c func_0016C158 (the same bytes as this function, under the donor's name)
@@ -86,16 +90,16 @@ int cvFsGetVolumeInfo(const char *devname, const char *volume, void *info) {
     CvFsOptPrm arg;
     CvFsVtbl *vtbl;
     if (devname == 0) {
-        cvFsError(D_0021DF58);
+        cvFsError(D_0021DF58); /* "cvFsGetVolumeInfo #1:illegal device name" */
         return -1;
     }
     if (volume == 0) {
-        cvFsError(D_0021DF88);
+        cvFsError(D_0021DF88); /* "cvFsGetVolumeInfo #2:illegal volume name" */
         return -1;
     }
     vtbl = getDevice(devname);
     if (vtbl == 0) {
-        cvFsError(D_0021DFB8);
+        cvFsError(D_0021DFB8); /* "cvFsGetVolumeInfo #3:device not found" */
         return -1;
     }
     memset(&arg, 0, sizeof(arg));

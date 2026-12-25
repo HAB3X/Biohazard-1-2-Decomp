@@ -12,20 +12,7 @@
 #include "object.h"
 #include "game_rooms_objects_f1_decls.h"
 
-/* A kind of room object (one row of gRoomObjTypes, 8 bytes). Only the bytes this file reads have names (worked out
-   from the push steps that use them). */
-typedef struct {
-    s8 b0;
-    s8 mostStanding;    /* 0x1: how many players may stand on it at once (Grid_EntryHalfHeight) */
-    s8 fewestPushers;   /* 0x2: the push stops when fewer players than this push together */
-    s8 b3;
-    s8 mostPushers;     /* 0x4: the push stops when more players than this push together */
-    u8 pushSound;       /* 0x5: the sound number the push plays */
-    u8 pad[2];
-} GridType;
-
 extern RoomExtraSlot gRoomObjects[32];
-extern GridType gRoomObjTypes[];
 
 /* The fewest players who must push room object id together for it to move. An id of 0x20 or more is no object of the
    table: then the kind in D_00395E68 is used. Runs while players push; the push stops when too few push.

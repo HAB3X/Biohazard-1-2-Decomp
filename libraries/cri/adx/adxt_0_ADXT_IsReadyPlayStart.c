@@ -11,7 +11,9 @@
 extern char E02080831_ADXT_IsReadyPlayStart_parameter_error[];
 
 /* Says whether a sound player that was told to wait before starting is now ready to start. Used to start sound and
-   picture at the same instant. -1 with an error report when no player is given.
+   picture at the same instant. -1 with an error report when no player is given. The game's sound code
+   (query_stream_channel_start_ready) asks it before it starts a music or voice stream.
+   Name: from Digimon World 4's decomp.
    Games: Both games; File 2 also has its own copy in adxt_0_ADXT_IsReadyPlayStart_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsReadyPlayStart

@@ -6,6 +6,7 @@
    Games: Both games. Versions: Japanese. */
 /* Builds a 256-entry brightness table that squeezes the television brightness range (16 to 235) into 0 to 128: 0
    below, a ramp between, 128 above.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c SFXCNV_MakeCcirFromY

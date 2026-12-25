@@ -48,7 +48,8 @@ void dvci_call_errfn(void *obj, const Char8 *msg);
 
 /* Moves a disc file's read position, counted in 2,048-byte blocks. In: `handl`, the file; `offset`; `whence`, what the
    offset counts from: 0 the start, 1 the present position, 2 the end. Out: the new position, kept within the file; 0
-   without a record (reported).
+   without a record (reported). The file layer reaches it through the disc device's table of functions.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vlOcl.c dvCiSeek

@@ -55,6 +55,7 @@ void adxm_SleepThread();
 /* The whole life of the library's screen-refresh job. Each time it is woken (once for every screen refresh) it puts
    the idle jobs to sleep, wakes the game's main job if it is waiting, runs the rounds stored for the refresh, and
    sleeps again. It ends when told to.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_vsync_proc

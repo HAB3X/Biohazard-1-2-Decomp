@@ -13,6 +13,8 @@ extern volatile long long adxm_usrvsync_exited;
 
 /* Stops the job that runs the game's screen-refresh functions: sets its "stop" mark and keeps waking it, at a high
    priority, until it reports it has ended.
+   ADXM_ShutdownThrdEx calls it, and no code in either game calls that.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_delete_usrvsync_thrd

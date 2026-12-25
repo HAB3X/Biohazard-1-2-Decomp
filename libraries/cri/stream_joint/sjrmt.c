@@ -194,14 +194,12 @@ int SJRMT_IsGetChunk(void *sjrmt, int line, int nbyte, int *rbyte) {
 
 /* Starts the calls to pipes on the second processor. The first caller starts the message links they travel over
    (DTX_Init); later callers are only counted. PS2RNA_Init calls it when the sound output starts.
-   match: (for programmers) the first line only reads the version text's pointer (it is marked volatile, so the read
-   stays); it does nothing else, but the game's code has that read.
    Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrmt.c SJRMT_Init
 void SJRMT_Init(void) {
-    sjrmt_build; /* match: a read of the volatile pointer to the version text. */
+    sjrmt_build; /* Reads the version text's address and does nothing with it; the original program has this read. */
     if (sjrmt_init_cnt == 0) {
         DTX_Init();
     }

@@ -6,7 +6,9 @@
 #include "cri/mwply.h"
 #include "cri/sfd.h"
 
-/* Sets how a movie player times the handing over of its pictures (decoder setting 44).
+/* Sets the movie decoder's numbered setting 44, which by CRI's name adjusts when a decoded picture is handed to the
+   game. No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_AdjustGetFrmTiming
@@ -14,7 +16,8 @@ void MWSFD_AdjustGetFrmTiming(MwsfdPly *ply, int value) {
     SFD_SetCond(ply->sfd, 44, value);
 }
 
-/* Switches "never skip a picture" on or off (decoder setting 39).
+/* Switches "never skip a picture" on (1) or off (decoder setting 39). No code in File 2 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetNeverSkip
@@ -28,9 +31,11 @@ void mwPlySetNeverSkip(MwsfdPly *ply, int on) {
     SFD_SetCond(sfd, 39, 0);
 }
 
-/* Registers a function the decoder calls as it decodes each picture (decoder setting 36).
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. ply->sfd is read before the test for 0, as in the game; reading it inside the if gives other code.
+/* Stores a function for the decoder to call as it decodes each picture (decoder setting 36). It reads the player's
+   decoder before it checks that there is a player at all (`ply` not 0), as the game's own code does. No code in File 2
+   calls it.
+   match: only this order (read first, then check) rebuilds the game's exact machine code.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyEntryDecExecCb
@@ -42,9 +47,10 @@ void mwPlyEntryDecExecCb(MwsfdPly *ply, int value) {
     }
 }
 
-/* Registers a function the decoder calls when it skips a picture (decoder setting 37).
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. as mwPlyEntryDecExecCb.
+/* Stores a function for the decoder to call when it skips a picture (decoder setting 37). Like the function above, it
+   reads the player's decoder before it checks that there is a player at all. No code in File 2 calls it.
+   match: only this order (read first, then check) rebuilds the game's exact machine code.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyEntryDecSkipCb

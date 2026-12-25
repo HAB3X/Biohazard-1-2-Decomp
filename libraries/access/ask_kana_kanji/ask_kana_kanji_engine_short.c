@@ -12,6 +12,7 @@ void *alloc_mem(void);
    dictionary word found that starts at one typed kana. (The typing engine, by the company ACCESS, turns typed Japanese
    kana into kanji words; the game uses it where the player types text, such as chat and names.) It runs during a
    conversion, once for each word found. Out: the block, or 0 when the pool is full.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *alloc_chmem(void) {
@@ -26,6 +27,7 @@ void *alloc_chmem(void) {
 /* Takes one block from the typing engine's own pool for a "word ending" record: one ending (a particle or a verb ending)
    that can follow a word, found while converting (see pword_list). It does the same as alloc_chmem; the engine keeps
    one function per kind of record. Out: the block, or 0 when the pool is full.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void *alloc_pwmem(void) {

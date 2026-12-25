@@ -118,11 +118,11 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `InetConnectInitialize` | Clears the network connection state and marks the socket as unset |
-| `LobbyToMcsInitSocket` | Stores the lobby's socket for the online session and sets its TCP options |
-| `LobbyToMcsInit` | Starts the online session after the lobby: stores the number of players and our player number, the line speed (from PPP for modem devices, else 99900 bps) in ... |
-| `InetDnsSetAll` | Empties both host-name caches and starts the DNS resolver with the servers set by hand, or else the ones PPP or DHCP gave |
-| `InetConnectStart` | Returns 1 |
+| `InetConnectInitialize` | Clears the connection's state (the first 16 of InetSys's 18 bytes, the game's numbers, the 4,096-byte buffer, the modem status and ConnWork) and marks the ... |
+| `LobbyToMcsInitSocket` | Keeps sock, the connection to the lobby server, for the online game session and sets two of its TCP options: 0x2008 to 1 and 0x2001 to 0 (what the two options ... |
+| `LobbyToMcsInit` | Gets the online game session ready after the lobby: keeps the number of players (num) and this console's player number (me), the line speed in hundreds of bits ... |
+| `InetDnsSetAll` | Starts the name lookup with two name servers: the ones the player set by hand (MyDns1, MyDns2), or else the ones the modem link (PPP) or the cable's DHCP gave |
+| `InetConnectStart` | Always answers 1 |
 
 ### [cpinet_connect.c](cpinet_connect.c)
 
@@ -274,10 +274,10 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `mcsls_check_syncflag` | Returns 1 when every live player has sent sync flag `flag`. For flag 4 the session's needed sync level n counts instead: 1 when exactly the player count less n ... |
-| `mcsls_send_command_syncfrag` | Sends the session command that tells the other players this player reached a sync point |
-| `mcsls_send_command_ping` | Sends the session ping command with an id and the current network time |
-| `mcsls_send_command_app_data` | Queues an app data packet (length, tag with our player number, data) for ourselves and sends it to the others; a 40-byte packet is padded by one byte and its ... |
+| `mcsls_check_syncflag` | Answers 1 when every player still in the session has sent sync flag `flag`, else 0 |
+| `mcsls_send_command_syncfrag` | Tells the other players this console has reached sync point `flag` (command 3, tag 0x90 and our player number) and marks the flag as sent for our own player; ... |
+| `mcsls_send_command_ping` | Sends a ping (command 7, tag 0x20 and our player number) with its number id and the session's clock (mcsls_w.time), and keeps id to match the answer |
+| `mcsls_send_command_app_data` | Sends n bytes of game data with its tag to the other players, and also puts a copy in our own player's queue of received data, so this console reads its own ... |
 
 ### [mcs_session_update.c](mcs_session_update.c)
 

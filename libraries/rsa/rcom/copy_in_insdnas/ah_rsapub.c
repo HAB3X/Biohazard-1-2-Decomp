@@ -17,6 +17,9 @@ extern AHRsaMethods ah_rsapub_ahRsaPublicMethods;
 
 /* Makes the RSA scrambler that works with a public key, in the memory given or in fresh memory. Out: the record, or
    0 when memory runs out.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
@@ -34,6 +37,9 @@ void *AH_RSAEncrypPublicConstructor(void *this_, BsafeExtendedError *extError)
 
 /* Fills data out to a full RSA block in the standard way for scrambling: the bytes 00 02, then random bytes that are
    never zero, then a 00, then the data. Out: 0, or an error when the data leaves no room.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrender)
@@ -68,6 +74,9 @@ static int AHRsaPkcsPad(AH_RSAEncryption *this_, void *randomAlg, void *surrende
 
 /* Takes the standard filling off an RSA block used for a signature: it must begin 00 01, continue with 0xFF bytes,
    and reach a 00; what follows is the signed value. Out: 0, or an error for wrong filling.
+   Name: RCOM's own name, from its published source (ah_rsapub.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 static int AHRsaPkcsUnpad(AH_RSAEncryption *this_, ITEM *out, unsigned int len)

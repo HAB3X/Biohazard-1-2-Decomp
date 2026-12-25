@@ -8,7 +8,9 @@
 
 #include "cri/adxrna.h"
 
-/* Does nothing in this version of the library.
+/* Would set a sound player's direct level (how loud the sound is without added effects); does nothing in this version
+   of the library. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetDrctLvl

@@ -11,8 +11,11 @@
 #include "cri/adxrna.h"
 #include "cri/adxcrs.h"
 
-/* Stops a sound player's sound output and decoder but leaves its file queue alone. A pipe made for a sound in memory is
-   freed; the loudness meter is stopped.
+/* Stops a sound player's sound output and its decoder (the part that unpacks the sound), but leaves its file queue (its
+   list of files to play one after another) alone. A pipe (CRI's queue that passes data from one part to the next) made
+   for a sound held in memory is freed; the loudness meter is stopped. ADXT_Stop calls it, and so does
+   ADXT_StartSeamless when it starts a file queue.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StopWithoutLsc

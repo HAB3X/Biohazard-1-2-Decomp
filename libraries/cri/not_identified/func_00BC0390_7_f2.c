@@ -6,7 +6,8 @@
 
 extern int htg_ci_dbg_out_lv;
 
-/* Gives how much the developer's-computer file device prints for developers.
+/* Gives the developer's-computer file device's message setting (htg_ci_dbg_out_lv): a number that says how much it
+   prints on the debug console, a developer's screen no player sees. Nothing in the game calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390 (the same bytes as this function, under the donor's name)

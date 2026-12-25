@@ -67,20 +67,20 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flAllocMemory` | Allocates from the bottom of the engine's linear heap |
-| `flGetFrame` | Marks the engine heap's bottom position |
-| `flReleaseFrame` | Frees everything allocated from the engine heap since the mark |
-| `flAllocMemoryS` | Allocates from the top of the engine's linear heap |
-| `flPS2GetSystemMemoryHandle` | Block memory with a retry: when it's full, wait for the GPU to let go of everything, compact, try again |
-| `flPS2ReleaseSystemMemory` | Releases a block of movable system memory by handle |
-| `flPS2GetSystemBuffAdrs` | Returns the address of a movable system memory block |
-| `flCompact` | Waits for the graphics DMA to finish, compacts the movable memory blocks, then fixes the render resources' DMA references |
-| `mflInit` | Sets up the system allocator over a memory range, with 4096 block records |
-| `mflRegisterS` | Takes a block of the given size from the system heap, in the first gap between blocks that holds it (plmemRegisterS), and returns its handle |
-| `mflRegister` | Takes a block of the given size from the system heap, at the end of the used area (plmemRegister), and returns its handle |
-| `mflTemporaryUse` | Takes temporary memory from the system allocator |
-| `mflRetrieve` | Returns the address of a block in the system allocator |
-| `mflRelease` | Frees a block of the system allocator |
-| `mflCompact` | Compacts the system heap and returns where its next block goes |
+| `flAllocMemory` | Takes size bytes from the bottom of the linear heap and answers their address |
+| `flGetFrame` | Notes how far the linear heap's bottom has filled (into mark), so flReleaseFrame can give back everything taken after |
+| `flReleaseFrame` | Gives back everything taken from the linear heap since mark was noted (flGetFrame) |
+| `flAllocMemoryS` | Takes size bytes from the top of the linear heap and answers their address |
+| `flPS2GetSystemMemoryHandle` | Takes a block of size bytes from the system heap and answers its handle (0 when there is no room) |
+| `flPS2ReleaseSystemMemory` | Gives back the system heap block with this handle |
+| `flPS2GetSystemBuffAdrs` | Answers the address of the system heap block with this handle |
+| `flCompact` | Tidies the system heap: waits for the graphics chip's copying (DMA) to end, closes the gaps between blocks, then tells the drawing data where its blocks moved ... |
+| `mflInit` | Sets up the system heap over size bytes from base, with room for 4,096 block records, blocks lined up on align bytes |
+| `mflRegisterS` | Takes a block of size bytes from the system heap, in the first gap between blocks that holds it (plmemRegisterS), and answers its handle (0 when no gap is big ... |
+| `mflRegister` | Takes a block of size bytes from the system heap at the end of the used part (plmemRegister) and answers its handle |
+| `mflTemporaryUse` | Takes size bytes of the system heap for short-term use and answers their address (plmemTemporaryUse) |
+| `mflRetrieve` | Answers the address of the system heap block with this handle |
+| `mflRelease` | Gives back the system heap block with this handle |
+| `mflCompact` | Tidies the system heap (closes the gaps between blocks) and answers where the next block will go |
 
 Made by `tools/signs.py`.

@@ -17,6 +17,8 @@ int adxm_IsSetupThrdEx(void);
 
 /* Lets the library's idle job carry on after the screen-refresh job put it on hold, and the game's idle job too
    when there is one.
+   The movie library's ADXM_WaitVsync (sfdlib.c) calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXPS2_ResumeIdleThrd

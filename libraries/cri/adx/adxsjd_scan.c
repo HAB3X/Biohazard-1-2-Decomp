@@ -19,6 +19,8 @@ short *adxsjd_get_wr(void *obj, int *offset, int *room, int *until_trap);
 void adxsjd_clear(AdxSjdObj *sjd);
 
 /* Shuts the sound decoders down: clears all the records.
+   ADXT_Finish calls it when the sound library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Finish
@@ -29,6 +31,8 @@ void ADXSJD_Finish(void) {
 /* Makes a sound decoder: the worker that takes packed sound from one pipe and puts plain sound into one pipe for
    each channel. In: `sji`, the input pipe; `nch`, the channels; `sjo`, the output pipes (ring pipes). Out: the
    decoder, stopped, or 0 when none is free or no unpacker could be made.
+   ADXT_Create calls it when it makes a sound player.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Create
@@ -79,6 +83,8 @@ AdxSjdObj *ADXSJD_Create(SfdSj *sji, int nch, SfdSj **sjo) {
 }
 
 /* Frees a sound decoder and its unpacker.
+   ADXT_Destroy calls it when a sound player is freed.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Destroy
@@ -98,6 +104,8 @@ void ADXSJD_Destroy(AdxSjdObj *sjd) {
 }
 
 /* Does one round of work for every sound decoder in use.
+   The sound player's regular round runs it (ADXT_ExecServer) while sound plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_ExecServer

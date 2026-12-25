@@ -22,8 +22,11 @@ typedef union { struct DIstruct s; DItype ll; } DIunion;
   ({DIunion __w; umul_ppmm (__w.s.high, __w.s.low, u, v); __w.ll; })
 
 
-/* Multiplies two 64-bit whole numbers using 32-bit multiplies: the two low halves in full, plus the two cross products
-   added into the high half. The compiler calls it for `*` on 64-bit numbers.
+/* Multiplies two 8-byte whole numbers using the processor's 4-byte multiplies, as on paper: the two low halves in
+   full, plus low half times high half both ways, added into the high half (the high halves times each other would
+   only overflow). The compiler (the program that turns our C into machine code) puts a call to it wherever C code
+   multiplies two 8-byte whole numbers; the game never calls it by name.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_119F58.c __muldi3
@@ -141,6 +144,7 @@ const UQItype __clz_tab[256] = {
 /* Turns a 64-bit whole number into its negative (5 becomes -5), working on its two 32-bit halves: the low half is
    negated, and the high half is negated less one more when the low half was not 0 (the borrow). It is built into
    __divdi3 below, not a function of its own in the game.
+   Name: libgcc's own name, as Syphon Filter's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 static inline DItype
@@ -159,6 +163,10 @@ __negdi2 (DItype u) {
 /* Divides one 64-bit whole number with no sign by another, the long way, using the console's 32-bit divides (the
    console has no 64-bit divide). In: `n`, the number; `d`, the divisor; `rp`, where to put the remainder (0: not
    wanted). Out: the whole-number answer. It is built into __divdi3 below, not a function of its own in the game.
+   Words: a bit is one binary digit (a 4-byte half holds 32). Shifting moves every digit up some places, as
+   multiplying by 2 once per place. The processor's divide step needs the divisor's top digit to be 1, so both numbers
+   are shifted up by the same amount first and the remainder is shifted back down at the end.
+   Name: libgcc's own name, as Syphon Filter's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 static inline UDItype
@@ -170,6 +178,7 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
   USItype q0, q1;
   USItype b, bm;
 
+  /* Step 1. Split both numbers into high and low 4-byte halves. */
   nn.ll = n;
   dd.ll = d;
 
@@ -178,8 +187,10 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
   n0 = nn.s.low;
   n1 = nn.s.high;
 
+  /* Case A. The divisor fits in one 4-byte half. */
   if (d1 == 0)
     {
+      /* A1. The answer fits in one half too: shift both up, then one divide step. */
       if (d0 > n1)
 	{
 	  count_leading_zeros (bm, d0);
@@ -194,18 +205,23 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 	  udiv_qrnnd (q0, n0, n1, n0, d0);
 	  q1 = 0;
 	}
+      /* A2. The answer needs both halves: two divide steps, high half first. */
       else
 	{
+	  /* Dividing by 0 here divides by 0 on purpose, as libgcc does, so it acts as it does for 4-byte numbers. */
 	  if (d0 == 0)
 	    d0 = 1 / d0;	/* Divide intentionally by zero.  */
 
 	  count_leading_zeros (bm, d0);
 
+	  /* The divisor's top digit is already 1: the high half of the answer is 1. Handled apart, because shifting a
+	     4-byte number by 32 places does not work. */
 	  if (bm == 0)
 	    {
 	      n1 -= d0;
 	      q1 = 1;
 	    }
+	  /* Otherwise shift both up and divide the high half. */
 	  else
 	    {
 	      b = SI_TYPE_SIZE - bm;
@@ -218,9 +234,11 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 	      udiv_qrnnd (q1, n1, n2, n1, d0);
 	    }
 
+	  /* What is left is now smaller than the divisor, so the low half's divide step fits. */
 	  udiv_qrnnd (q0, n0, n1, n0, d0);
 	}
 
+      /* The remainder, shifted back down. */
       if (rp != 0)
 	{
 	  rr.s.low = n0 >> bm;
@@ -228,8 +246,10 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 	  *rp = rr.ll;
 	}
     }
+  /* Case B. The divisor needs both halves. */
   else
     {
+      /* B1. It is bigger than the number: the answer is 0 and the remainder is the number itself. */
       if (d1 > n1)
 	{
 	  q0 = 0;
@@ -242,9 +262,11 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 	      *rp = rr.ll;
 	    }
 	}
+      /* B2. Otherwise the answer fits in one half. */
       else
 	{
 	  count_leading_zeros (bm, d1);
+	  /* Both top digits are already 1: the answer is 0 or 1. */
 	  if (bm == 0)
 	    {
 	      if (n1 > d1 || n0 >= d0)
@@ -264,6 +286,8 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 		  *rp = rr.ll;
 		}
 	    }
+	  /* Otherwise shift both up, guess the answer from one divide step by the divisor's high half, and lower the
+	     guess by one when it times the divisor is too big. */
 	  else
 	    {
 	      USItype m1, m0;
@@ -287,6 +311,7 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 
 	      q1 = 0;
 
+	      /* The remainder: what is left, shifted back down. */
 	      if (rp != 0)
 		{
 		  sub_ddmmss (n1, n0, n1, n0, m1, m0);
@@ -298,6 +323,7 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 	}
     }
 
+  /* Step 2. Put the two halves of the answer together. */
   ww.s.low = q0;
   ww.s.high = q1;
   return ww.ll;
@@ -306,7 +332,9 @@ __udivmoddi4 (UDItype n, UDItype d, UDItype *rp) {
 
 /* Divides one signed 64-bit whole number by another (the C compiler calls it for "a / b" on 64-bit numbers). It
    makes both numbers positive, divides with __udivmoddi4, and gives the answer a minus sign when exactly one of
-   them was negative. In: `u`, the number; `v`, the divisor. Out: the answer, rounded towards zero.
+   them was negative. In: `u`, the number; `v`, the divisor. Out: the answer, rounded towards zero. "Signed": the
+   number may be below zero. The game never calls it by name.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_119F58.c __divdi3
@@ -319,6 +347,7 @@ __divdi3 (DItype u, DItype v) {
   uu.ll = u;
   vv.ll = v;
 
+  /* Make both numbers positive, flipping `c` once for each that was negative. */
   if (uu.s.high < 0)
     c = ~c,
     uu.ll = __negdi2 (uu.ll);
@@ -326,6 +355,7 @@ __divdi3 (DItype u, DItype v) {
     c = ~c,
     vv.ll = __negdi2 (vv.ll);
 
+  /* Divide, then give the answer a minus sign when exactly one was negative. */
   w = __udivmoddi4 (uu.ll, vv.ll, (UDItype *) 0);
   if (c)
     w = __negdi2 (w);

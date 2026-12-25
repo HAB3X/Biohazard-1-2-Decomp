@@ -17,17 +17,21 @@ typedef struct {
     Sint32 sfm_version;
 } SfhObj;
 
-/* Reads the movie's data rate in bytes a second from a movie file's header. In: the header reader's record; where to
-   put the answer. Out: 1 when read; 0 when the header is not a version this library reads, or the file was made by a
-   tool older than version 110.
+/* Reads the movie's data rate, in bytes a second, from a movie file's header. Runs as a movie starts, when the movie
+   decoder reads the movie file's header (sfhds_DoProcessHdr). In: the header reader's record; where to put the answer.
+   Out: 1 when read; 0 when the header is not a version this library reads, or the file was made by a tool older than
+   version 1.10 (stored as 110).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME EPPaC.c SFH_AnlyByteRate
 Bool SFH_AnlyByteRate(SfhObj* sfh, Sint32* byte_rate) {
     Bool is_ok;
+    /* The values this reads start 176 bytes into the movie file's header (0xB0); this value is 4 bytes further on. */
     void* data = sfh->header_data + 0xB0;
     is_ok = isEffectiveVer(sfh);
     if (is_ok) {
+        /* 0x6E is 110: files made by tools older than version 1.10 do not hold this value. */
         if (sfh->sfm_version < 0x6E) {
             return FALSE;
         }

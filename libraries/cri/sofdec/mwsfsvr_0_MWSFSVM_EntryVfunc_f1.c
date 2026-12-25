@@ -17,7 +17,10 @@ enum {
 
 extern int mwsfsvr_vsync_svr_id;
 
-/* Registers a function to run on the screen-refresh round, and keeps the slot it was given.
+/* Hands CRI's job runner (SVM) a function to run after each screen refresh (60 times a second), and remembers the place
+   in the runner's list it was given, so it can be taken off later. `obj` is a value handed to the function each time.
+   No code in File 1 calls it (MWSFSVM_EntryIdVfunc, which picks the place, is used instead).
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryVfunc

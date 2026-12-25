@@ -137,6 +137,7 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 /* Builds the viewport for matrix slot slot, the combined matrices, and the GS scissor (the box outside which nothing is
    drawn) for the area, halved in height when the screen draws one field at a time. Name: from Auto Modellista's names
    (another Capcom game with the same library; map/names-automodellista.csv).
+   Called when the drawing state is set for a frame (Render_ApplyState).
    Games: Both games.
    Versions: Japanese. */
 void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
@@ -153,6 +154,7 @@ void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 
 /* Undoes a matrix that only turns and moves (no scale), in place: the turn backwards, then the move backwards. Name:
    worked out from what it does.
+   Called when the camera's view matrix is built (build_view_matrix) and when the shadow list is cleared.
    Games: Both games.
    Versions: Japanese. */
 void Mat_InvertRigid(Mat44 *m) {
@@ -166,6 +168,7 @@ void Mat_InvertRigid(Mat44 *m) {
 }
 
 /* Moves a matrix by (x, y, z) game units. Name: worked out from what it does.
+   The game uses it to place effects and the parts of a model.
    Games: Both games.
    Versions: Japanese. */
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z) {
@@ -175,6 +178,7 @@ void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z) {
 }
 
 /* Moves a matrix by the vector v (x, y, z). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game uses it when it draws effects and room parts.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00171EA0
@@ -188,6 +192,7 @@ void flmatAddTrans2(void *lpmat, const void *trans) {
 }
 
 /* Sets a matrix's move part (its translation row) to (x, y, z). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game uses it to put an effect or a curve at its place.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00171E90
@@ -200,6 +205,7 @@ void flmatSetTrans(void *lpmat, f32 x, f32 y, f32 z) {
 }
 
 /* Gives a matrix's move part (its translation row). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game uses it to read where a bone or hand is, for example to put an item in a character's hand.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00171EE0
@@ -214,6 +220,7 @@ void flmatGetTrans(void *trans, const void *lpmat) {
 
 /* Copies a matrix's 3 by 3 turn-and-scale part. Name: from the game's symbols (Monster Hunter 1's symbol table, the
    same library).
+   The game uses it when an effect starts at an item (Item_SpawnPickUpEffect) or a motion event.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00172CE0
@@ -242,6 +249,7 @@ void flmatCopy33(void *lpdst, const void *lpsrc) {
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column (in C the compiler
    merges the three 0.0f stores into one register or integer zero stores).
 
+   The game uses it in the leg and arm bending (the two-bone solver) and pose blending.
    Games: Both games.
    Versions: Japanese. */
 void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
@@ -300,6 +308,7 @@ void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b) {
 
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
 
+   Called by the two-bone leg and arm solver.
    Games: Both games.
    Versions: Japanese. */
 void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
@@ -358,6 +367,7 @@ void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b) {
 
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
 
+   The game uses it to tilt a character to the slope of the floor (Char_TiltToGround).
    Games: Both games.
    Versions: Japanese. */
 void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
@@ -416,6 +426,7 @@ void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b) {
 
    match: VU0 vector instructions and four distinct float-register stores for the homogeneous column.
 
+   The game uses it to build the camera's view and to turn effects to face the camera.
    Games: Both games.
    Versions: Japanese. */
 void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
@@ -475,6 +486,7 @@ void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up) {
 
    match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly.
 
+   The game uses it when it shows an item's model in the item screen (setup_item_preview_model).
    Games: Both games.
    Versions: Japanese. */
 asm void Mat_ScaleAll(void *m, f32 s) {
@@ -506,6 +518,7 @@ asm void Mat_ScaleAll(void *m, f32 s) {
 
    match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly.
 
+   The game uses it to size models and effects.
    Games: Both games.
    Versions: Japanese. */
 asm void flmatScale33(void *m, f32 s) {
@@ -526,6 +539,7 @@ asm void flmatScale33(void *m, f32 s) {
 /* clang-format on */
 
 /* Scales a matrix by (x, y, z). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game uses it to size a character's blob shadow and effects, and while a licker pounces.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00171E50
@@ -539,6 +553,7 @@ void flmatScaleFactor33(void *m, f32 x, f32 y, f32 z) {
 /* Works out where the point v appears on screen: through the world-to-view matrix (slot 0x3700), the view-to-screen one
    (0x3F40) and the projection-viewport matrix. Name: from Auto Modellista's names (another Capcom game with the same
    library; map/names-automodellista.csv).
+   The game uses it to tell whether a point is on screen and where a sound should come from (left or right).
    Games: Both games.
    Versions: Japanese. */
 void flvecrRotTransPers(void *out, const void *v) {
@@ -550,6 +565,7 @@ void flvecrRotTransPers(void *out, const void *v) {
 }
 
 /* Copies scratchpad matrix slot n to dst. Name: worked out from what it does.
+   Called by the debug drawing of a model's axes.
    Games: Both games.
    Versions: Japanese. */
 void Mat_CopySlot(Mat44 *dst, s32 n) {

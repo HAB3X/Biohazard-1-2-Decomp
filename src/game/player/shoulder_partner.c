@@ -12,7 +12,7 @@
 #include "enums/condition.h"
 
 #define TWO_PI 6.2831855f
-#define TOGETHER_FRAMES (gOptions.halfRate ? 10 : 20) /* the step together: 20 frames at 60 a second */
+#define TOGETHER_FRAMES (gOptions.halfRate ? 10 : 20) /* the step together: 10 frames at 30 a second */
 
 /* Takes a partner on the shoulder: waits for the partner, steps beside it while both turn, plays the animations that
    put the partner's arm over the character's shoulder, and goes on to step 0x98 (the two walking as a pair).
@@ -29,7 +29,8 @@
      6     both start their walking-together animations (entry 0 of each list)
      0xFF  goes on to step 0x98
 
-   Units: frames at 60 a second (halved at 30); 0x4000 is a quarter turn; gShoulderOffset is in game units.
+   Units: frames at 30 a second (a count halved under gOptions.halfRate is given in sixtieths); 0x4000 is a quarter
+   turn; gShoulderOffset is in game units.
 
    How the games differ: the partner's step (PARTNER_STEP) is the partner's act[3] in File 1 and the character's
    timer2 in File 2; File 1's carrier animation also goes by the partner's motion set; File 2's log entry adds the
@@ -81,7 +82,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         partner->status |= STATUS_PAIRED;
     }
     switch (o->act[2]) {
-    /* Pieces 0 and 1: start waiting, up to 5 seconds (timer0: 300 frames at 60 a second); when the time is up,
+    /* Pieces 0 and 1: start waiting, up to 5 seconds (timer0: 150 frames at 30 a second); when the time is up,
        stop being paired and stand. */
     case 0:
         o->act[2]++; /* on to the next piece */
@@ -107,11 +108,11 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             stand_again(o, 10.0f);
         }
         break;
-    /* Piece 2: two seconds in which it cannot be hit (120 frames at 60). When this machine runs the character and the
-       partner is a player, record event 5 with the partner in the game's event log. Work out the spot beside the
-       partner and the headings both turn to (the partner a quarter turn from the character), choose the partner's
-       step (2 when it is in danger, else 3), and start the first animations: the "partner is down" ones when its
-       status bit 8 is set. */
+    /* Piece 2: two seconds in which it cannot be hit (60 frames at 30 a second). When this machine runs the character
+       and the partner is a player, record event 5 with the partner in the game's event log. Work out the spot beside
+       the partner and the headings both turn to (the partner a quarter turn from the character), choose the partner's
+       step (2 when it is in danger, else 3), and start the first animations: the "partner is down" ones when its status
+       bit 8 is set. */
     case 2:
         partner->status |= STATUS_PAIRED;
         o->noHitTimer = gOptions.halfRate ? 60 : 120;

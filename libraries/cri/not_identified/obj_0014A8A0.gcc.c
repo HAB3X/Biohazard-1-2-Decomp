@@ -20,6 +20,7 @@ void ADXSJD_SetTrapDtLen(AdxSjdObj *sjd, int len) {
 }
 
 /* Gives the trap's byte count: the bytes of packed data used since the trap was set (see the file top).
+   Nothing in the game calls it.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -28,8 +29,9 @@ int ADXSJD_GetTrapDtLen(AdxSjdObj *sjd) {
     return sjd->dtrpdtlen;
 }
 
-/* Gives the kind of packed sound an ADX decoder is working on (the format number in the sound's header), from its
-   unpacker (ADXB).
+/* Gives the kind of packed sound an ADX decoder is working on (the format number in the sound's header; what each
+   number stands for is not known yet), from its unpacker (ADXB). Runs as the ADX player starts a sound and reads its
+   header (adxt_stat_decinfo).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

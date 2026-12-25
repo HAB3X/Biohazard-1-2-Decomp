@@ -14,8 +14,10 @@ typedef double DFtype;
 #define WORD_SIZE (sizeof(int) * 8)
 #define HIGH_WORD_COEFF (((UDItype)1) << WORD_SIZE)
 
-/* Turns a single-precision decimal number into an unsigned 64-bit whole number, by way of a double. A negative number
-   gives 0.
+/* Turns a float (a decimal number stored in 4 bytes) into an 8-byte whole number with no sign (never below zero), by
+   first turning it into a double (8 bytes) and converting that. A negative number gives 0. The compiler puts a call
+   to it wherever C code does that; the game never calls it by name.
+   Name: libgcc's own name, as Syphon Filter's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc.c __fixunssfdi

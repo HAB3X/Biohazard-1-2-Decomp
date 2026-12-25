@@ -32,8 +32,11 @@ typedef struct {
 SFD_AUDIO_STREAM_HEADER *getElemInfPtr(Sfh sfh, Sint32 stream_id);
 Sint32 chkStmId(Sint32 stream_id);
 
-/* Reads the sampling rate of one sound track from a movie file's header. In: the header reader's record; the track's
-   number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a sound track.
+/* Reads the sampling rate of one sound track from a movie file's header, in sound values a second (for example 44,100).
+   Runs as a movie starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header
+   reader's record; the track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track
+   or it is not a sound track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME hb4b6.c SFH_AnlyElemSmpHz

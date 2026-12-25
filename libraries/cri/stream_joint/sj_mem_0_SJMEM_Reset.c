@@ -31,6 +31,7 @@ void SJMEM_Reset(SJMEM sjmem);
 void SJMEM_Reset(SJMEM sjmem);
 
 /* Puts a fixed-memory pipe back to the start: all of its data is waiting again.
+   Name: CRI's, from Monster Hunter's symbol list. SJMEM_Create calls it for each new pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Reset

@@ -19,8 +19,11 @@ extern int adxm_main_init_prio;
 int adxm_SuspendThread(int threadId);
 void adxm_safe_proc(void *arg);
 
-/* Makes and starts the library's guard job, with 2,048 bytes of memory of its own, and gives it its priority. It is
-   put on hold straight away.
+/* Makes and starts the library's guard job, with 2,048 bytes of memory of its own, and gives it its priority (which
+   job the console runs first when several are ready). The guard job only counts, at a low priority, so the console
+   always has a job to run while the lock is held (see adxm_safe_proc). It is put on hold straight away.
+   ADXM_SetupThrd calls it when the jobs are set up at start-up (ADXM_SetupThrdEx too).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_SetupSafeThrd
@@ -32,7 +35,7 @@ void adxm_SetupSafeThrd(void) {
     param.initPriority = adxm_main_init_prio;
     param.gpReg = _gp;
     adxm_safe_thid = CreateThread(&param);
-    adxm_safe_thid; /* match: the game reads the thread id once more here and does not use it */
+    adxm_safe_thid; /* match: the game reads the job's number once more here and does not use it */
     _StartThread(adxm_safe_thid, 0);
     if (adxm_safe_thid != 0) {
         adxm_SuspendThread(adxm_safe_thid);

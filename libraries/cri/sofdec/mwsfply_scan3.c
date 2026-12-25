@@ -14,9 +14,12 @@ void MWSFFRM_ClearColAdj(MwsfdPly *ply);
 extern char D_00220CE0[];
 extern char D_00220D10[];
 
-/* Makes a player ready for a new movie: puts the decoder, the sound feed, the colour correction and the tagged
-   information back to their starting state, clears the counts, puts the decoder on standby, applies the player's
-   pause setting, and marks the player as "getting ready".
+/* Makes a player ready for a new movie: puts the decoder, the sound feed, the colour correction and the extra data
+   back to their starting state, clears the counts, puts the decoder on standby, applies the player's pause setting,
+   starts the sound feed paused (the library's regular job lets it go once the movie begins), and marks the player
+   as "getting ready". The start functions (mwSfdStartSj, mwSfdStartMem, mwSfdStartFnameSub) call it each time a movie
+   starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c mw_sfd_start_ex
@@ -41,6 +44,7 @@ void mw_sfd_start_ex(MwsfdPly *ply) {
     mwsfd_InitForStart(ply);
     mwPlySfdStandby(ply);
     mwSfdPause(ply, ply->pause);
+    /* Start the sound feed paused. */
     input = &ply->sst;
     mwsst_Pause(input, 1);
     mwsst_Start(input);

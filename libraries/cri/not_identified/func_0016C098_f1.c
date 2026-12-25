@@ -18,10 +18,12 @@ extern char D_0021DF30[];
 extern s32 getDevice(s32);
 extern void cvFsError(const char *);
 
-/* Removes a volume from a device. (A volume is a named file archive or disc image a device reads files from; CRI's file system can hold several.) It sends the device request 3
-   (CVFS_OPT_DEL_VOLUME) with the volume's name in the second of five values. In: `devname`, the device's name;
+/* Removes a volume from a device. (A device is a place files come from, such as the disc; a volume is a named file
+   archive or disc image the device reads files from.) It sends the device request 3 (CVFS_OPT_DEL_VOLUME) with the
+   volume's name in the second of five values. Nothing in the game calls it. In: `devname`, the device's name;
    `volname`, the volume's name. Out: the device's answer; -1 on an error (reported on the debug console) or when the
    device has no function for requests.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016C098.c func_0016C098 (the same bytes as this function, under the donor's name)
@@ -41,6 +43,8 @@ s32 cvFsDelVolume(s32 devname, s32 volname) {
         cvFsError(D_0021DF30 /* "cvFsDelVolume #3:device not found" */);
         return -1;
     }
+    /* Clear the five request values (20 bytes). func_001C48E8__as_memset is the C library's memset ("fill these bytes
+       with one value"), named after Pro Evolution Soccer 6's address for it. */
     func_001C48E8__as_memset(v, 0, 0x14);
     v[1] = volname;
     if (t->fn != 0)

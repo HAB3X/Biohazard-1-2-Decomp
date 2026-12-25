@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Registers the game's function for movie library errors, and a value handed to it.
+/* Hands CRI's sound manager (ADXM) the game's function for movie library errors, with `obj`, a value handed back to it
+   on each call. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwPlyEntryErrFn

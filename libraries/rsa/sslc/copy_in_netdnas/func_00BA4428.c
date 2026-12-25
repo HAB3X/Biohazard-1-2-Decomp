@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA4428.c */
 /* netdnas: drops a big number's leading zero words. Adapted from SSLeay 0.9.1b, crypto/bn/bn.h (bn_fix_top).
    licence: ssleay (see THIRD_PARTY.md)
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -63,8 +64,10 @@
 
 #include "http/bignum.h"
 
-/* likely: bn_fix_top (high; same instructions as nethttp's bn_fix_top; name held: already a symbol of the game) */
-/* Trims leading zero pieces from a big number's length.
+/* Trims leading zero pieces from a big number's length. SSL-C's bn_fix_top: the disc check's list of names it shares
+   with the secure web program (netdnas.lib.txt) gives bn_fix_top this address. That list already holds the name, so the
+   C keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA4428.c func_00BA4428

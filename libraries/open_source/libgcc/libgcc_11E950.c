@@ -13,8 +13,11 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 #define GET_FLOAT_WORD(i,d) do { ieee_float_shape_type gf_u; gf_u.value = (d); (i) = gf_u.word; } while (0)
 #define SET_FLOAT_WORD(d,i) do { ieee_float_shape_type sf_u; sf_u.word = (i); (d) = sf_u.value; } while (0)
 
-/* Works out a square root, digit by digit in whole-number arithmetic. newlib's __ieee754_sqrtf. In: `x`. Out: its
-   square root; a very small `x` comes back unchanged; a negative `x` gives "not a number".
+/* Works out a square root of a float (a decimal number stored in 4 bytes), one binary digit (bit) at a time in
+   whole-number arithmetic. In: `x`. Out: its square root; 0 and numbers below the smallest ordinary float come back
+   unchanged; a negative `x` gives "not a number". The C library's sqrtf calls it, and so does the
+   arc cosine (__ieee754_acosf, in libgcc_2.c).
+   Name: from Syphon Filter's decomp; newlib's own name for it is __ieee754_sqrtf.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_11E950.c Math_Sqrtf
@@ -28,12 +31,15 @@ float Math_Sqrtf(float x)  {
 	GET_FLOAT_WORD(ix,x);
 	hx = ix&0x7fffffff;
 
+	/* 0x7fffffff keeps every bit but the sign. Below 0x00800000, the smallest ordinary float (about 1.2 times 10 to
+	   the power -38), the number comes back as it is; a negative number gives "not a number" (0 divided by 0). */
 	if(hx < 0x00800000L) return x;
 	if(ix<0) return (x-x)/(x-x);
 
 	/* Step 2. Take out the exponent and halve it (the root of 2 to the power 2n is 2 to the power n). An odd exponent
 	   doubles the digits first. */
 	m = (ix>>23);
+	/* newlib's tidy-up of numbers below the smallest ordinary float, switched off here: those already returned above. */
 	if(0) {
 	    for(i=0;(ix&0x00800000L)==0;i++) ix<<=1;
 	    m -= i-1;
@@ -72,7 +78,8 @@ float Math_Sqrtf(float x)  {
 		    q += (q&1);
 	    }
 	}
-	/* Step 5. Put the root's digits and the halved exponent back together. */
+	/* Step 5. Put the root's digits and the halved exponent back together. 0x3f000000 puts back half the amount (127)
+	   added to a stored exponent. */
 	ix = (q>>1)+0x3f000000L;
 	ix += (m <<23);
 	SET_FLOAT_WORD(z,ix);

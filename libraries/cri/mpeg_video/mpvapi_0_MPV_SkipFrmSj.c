@@ -13,7 +13,9 @@
 // src: DW4 src/cri/mpvapi.c MPV_SkipFrmSj
 
 /* Throws away movie data in a pipe up to the next picture, group of pictures, main header or end marker. Out: 0 when
-   one was reached; error 0xFF030305 when the data ran out first; 0xFF03020A for a record that is not a valid reader.
+   one was reached; error 0xFF030305 when the data ran out first; 0xFF03020A for a record that is not a valid MPEG-2
+   decoder. Nothing in the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 int m2v_SkipFrm(M2vObj *hn, SfdSj *sj) {
@@ -29,6 +31,8 @@ int m2v_SkipFrm(M2vObj *hn, SfdSj *sj) {
         if (kind == 0) {
             break;
         }
+        /* 0xCC: the end marker (128), the main header (64), a group of pictures (8) or a picture (4); see
+           MPV_CheckDelim. Anything else is passed over, 4 bytes at a time. */
         if (kind & 0xCC) {
             code = 0;
             break;

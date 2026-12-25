@@ -13,13 +13,15 @@ extern u8 mem[];            /* the next buffer: wdsbuf ends here */
 int to_roman(u16 *src, int n, u16 *out, int *cnt);
 int ask_jis2sjis(int c);
 
-/* Request: turn text typed in Latin letters into full-width kana, without converting to words (MH1's name: "R" for
-   romaji, the Latin spelling of Japanese; "strconv", convert a text). In: `args`, the request's values: the letters,
-   then where to put the kana (in the game's Shift-JIS code). The request number just before them (args[-1]) picks the
-   kind of kana: 15 for katakana, otherwise hiragana. Out: 0 when all the letters were used; otherwise the position,
-   counted from 1, of the first letter that cannot form a kana.
-   match: a note for programmers on spelling that only rebuilds the game's code this way: the !(!*src) test, and p
-   moving on before n goes down.
+/* Requests 15 and 16: turn text typed in Latin letters into full-width kana, without converting to words (MH1's name:
+   "R" for romaji, the Latin spelling of Japanese; "strconv", convert a text). In: `args`, the request's values: the
+   letters, then where to put the kana (in the game's Shift-JIS code). The request number, kept just before the values
+   in memory, picks the kind of kana: 15 for katakana, 16 for hiragana. None of the game's request helpers sends 15 or
+   16, so the game never runs this. Out: 0 when all the letters were used; otherwise the position, counted from 1, of
+   the first letter that cannot form a kana.
+   Code note: the test for the text's end and the order of two counting steps are written oddly only so the code
+   rebuilds the game's exact bytes; the game works the same.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int api_Rstrconv(int *args) {
@@ -49,7 +51,9 @@ int api_Rstrconv(int *args) {
         *p++ = b | flag;
         n++;
     }
-    /* Step 2. Turn the letters into kana a syllable at a time. A letter that makes nothing by itself is passed over. */
+    /* Step 2. Turn the letters into kana a syllable at a time (to_roman). When to_roman answers -1 (one letter left
+       that already makes a kana: a lone "n", or a letter of kind 0xA or 0xB), that kana counts as one letter used and
+       step 3 writes it. Any other answer of 0 or less stops here with that letter's position. */
     for (p = wdsbuf; n > 0; ) {
         k = to_roman(p, n, out, &cnt);
         if (k <= 0) {

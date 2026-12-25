@@ -9,7 +9,9 @@
 void ADXM_WaitVsync(void);
 
 /* Lets the movie decode for one screen refresh: hands the scratchpad to the movie, waits for the refresh (during
-   which the idle job decodes), and hands it back.
+   which the idle job decodes), and hands it back. flmwFlip calls it at the end of every frame (30 a second) while a
+   movie streams from the disc, in place of a plain wait for the screen refresh.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfdrsc.c mwPlySwitchToIdle

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Gives a movie player's file queue, used to play files end to end with no gap.
+/* Gives a movie player's file queue, used to play files end to end with no gap (CRI's LSC). No code in either game
+   calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetLscHn

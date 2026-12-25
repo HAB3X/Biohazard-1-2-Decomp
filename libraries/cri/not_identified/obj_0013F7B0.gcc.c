@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Gives the decimal number at byte 36 of a record: likely: the length of a measured frame in seconds.
+/* Gives the frame length kept in an ADXAMP record (a decimal number, 36 bytes in). ADXAMP measures the loudest point of
+   a sound over each stretch of time it calls a frame; the length is most likely that stretch in seconds, not proven
+   yet. Nothing in the game calls it.
    Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -14,7 +16,8 @@ float ADXAMP_GetFrmLen(char *amp) {
     return *(float *)(amp + 36);
 }
 
-/* Stores the time between frames in a record.
+/* Stores the time between ADXAMP's measuring frames in its record (a decimal number, 40 bytes in; most likely in
+   seconds, not proven yet). Nothing in the game calls it.
    Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -23,7 +26,7 @@ void ADXAMP_SetFrmPrd(char *amp, float frmprd) {
     *(float *)(amp + 40) = frmprd;
 }
 
-/* Gives the time between frames held in a record.
+/* Gives the time between ADXAMP's measuring frames, as ADXAMP_SetFrmPrd stored it. Nothing in the game calls it.
    Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

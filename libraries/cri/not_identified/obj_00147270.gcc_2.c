@@ -5,10 +5,11 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Going by its name, in CRI's full colour-conversion library (CFT) CFT_InitYcc420mbToArgb8888 gets ready to turn movie
-   pictures stored as 16-by-16 squares (macroblocks, mb) into 32-bit colour dots (ARGB8888). It is empty in this version
-   of the library, so a call to it does nothing. The name comes from Monster Hunter's symbol list (MH1), which has the
-   same functions in the same order.
+/* Would get ready to turn movie pictures stored as 16-by-16 dot squares (macroblocks, mb) into full colour dots
+   (ARGB8888: four bytes a dot, one each for see-through, red, green and blue), going by its name in CRI's full
+   colour-conversion library (CFT). It is empty in this version of the library, so a call to it does nothing. Nothing in
+   the game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x001BDC30 (DMC3 src/lib/cri/adx/obj_00147270.gcc.c has the same empty body under its own name)

@@ -1,6 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > func_005E30B0_f1.c */
-/* GAME.BIN: the players' action states that play set motions (at doors, at room objects, with the weapon in hand, when
-   hit), an enemy's motion variants, item slots and two game state steps. */
+/* File 1's alpha hunter: the step that puts it back to its start, and its answer to a hit.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -31,9 +32,10 @@ extern EnemySetHalf3E D_0071A06E[];
 void Nav_GetNodePos(f32 *route, u8 node);
 
 /* On its first step resets an enemy with its first motion: white, on the route node nearest to it, its enemy set's
-   bytes set again, the others told; then starts action 7 step 3.
-   File 1 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: `switch (act[2]) { default:
+   bytes set again, the others told; then starts action 7 step 3. No caller or table naming it was found in File 1's
+   code (File 2's copy is in enemies/alpha_hunter/alpha_hunter_f2.c).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: `switch (act[2]) { default:
    return; case 0: ... }` gives the original's early-return layout (branch over a jump with the epilogue load in its
    delay slot).
    Games: File 1 only.
@@ -70,9 +72,12 @@ void AlphaHunter_ResetStep(Thing *t) {
 }
 
 /* Answers a hit on the alpha hunter: notes the attacker and the side the hit came from (turning round first when it
-   was in motion 0x1C and high enough), plays the hit effect, applies the damage and starts a hurt, strong hurt, down or
-   knockback by its action. On a kill it marks its enemy set dead. Returns 1.
-   File 1 only. */
+   was in motion 0x1C and high enough), plays the hit effect, applies the damage and starts a hurt, strong hurt, down
+   or knockback by its action. On a kill it marks its enemy set dead. Returns 1. AlphaHunter_Update calls it every
+   frame the alpha hunter has a hit to answer.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 AlphaHunter_TakeHit(Thing *t) {
     Thing *src;
     s32 resp;

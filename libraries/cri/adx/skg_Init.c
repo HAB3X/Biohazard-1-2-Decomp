@@ -7,7 +7,9 @@
 
 extern int skg_init_count;
 
-/* Counts one more user of the key part. Out: 0.
+/* Counts one more user of the key part (the part that makes keys for scrambled sound). Out: 0. The unpacker's start-up
+   (ADXB_Init) calls it, and the key functions call it when nothing has yet.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_Init

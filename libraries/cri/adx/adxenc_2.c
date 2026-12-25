@@ -123,7 +123,9 @@ int adxsje_output_header(AdxEnc *e, SfdSj *sj);
 void pflt_calc_coef(PredictFilt *f, int cof, int sfreq);
 int adxsje_write_end_code(AdxEnc *e);
 
-/* Gives a rebuild worker's last two values, the newest first.
+/* Gives a rebuild worker's last two values, the newest first. (The rebuild worker keeps the last two sound values
+   rebuilt from the packed data; the next guesses start from them.) adxsje_calc_rsig and adxsje_encode_blk ask it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_get_delay
@@ -133,9 +135,12 @@ void iirflt_get_delay(IirFilt *p, unsigned short *h0, unsigned short *h1) {
     *h1 = p->d1;
 }
 
-/* Takes one sound value of a block: stores how far it is from the guess made from the last two values, and keeps
-   track of the block's largest difference. At the first value of a block the old differences are cleared. In: `f`,
-   the worker; `i`, the value's place in the block; `input`, the value.
+/* Takes one sound value of a block: stores how far it is from the guess made from the last two values, and keeps track
+   of the block's largest difference. At the first value of a block the old differences are cleared. In: `f`, the
+   worker; `i`, the value's place in the block; `input`, the value. The guess is the two last values times the packer's
+   two weights (in 4,096ths: ">> 12" divides by 4,096). It clears the block's old differences before it checks that
+   there is a worker (`f` not 0). adxsje_calc_rsig calls it for each value.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_put_sig
@@ -167,6 +172,8 @@ void pflt_put_sig(PredictFilt *f, int i, short input) {
 
 /* Takes `n` plain sound values of every channel from the input pipes, in as many pieces as they come. Out: how many
    were taken; 0 when a channel does not yet have that many.
+   The pipes are CRI's data queues (see the file top). `pos` is not used. adxsje_encode_blk calls it for each block.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_get_pcm_data
@@ -196,7 +203,9 @@ int adxsje_get_pcm_data(AdxEnc *x, int pos, int n, short **bufs) {
 }
 
 /* Works out the 4-bit values for one block of one channel; adxsje_set_rsig then lays them out as bytes. In: `e`, the
-   packer; `ch`, the channel. Out: 0.
+   packer; `ch`, the channel. Out: 0. (4-bit values: each packed value takes 4 bits, half a byte, from -8 to 7.)
+   adxsje_encode_blk calls it for each channel.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_calc_rsig
@@ -215,7 +224,8 @@ int adxsje_calc_rsig(AdxEnc *e, int ch) {
     f = e->pflt[ch];
     pred = f->iflt;
     pflt_set_delay(f, e->preblk_d0[ch], e->preblk_d1[ch]);
-    /* match: *(e->osig[ch] + i) keeps the row's offset as a loop value of its own; e->osig[ch][i] does not. */
+    /* Feed each sound value of the channel's block to the guess worker.
+       match: *(e->osig[ch] + i) keeps the row's offset as a loop value of its own; e->osig[ch][i] does not. */
     for (i = 0; i < e->nsmpl_blk; i++) {
         pflt_put_sig(f, i, *(e->osig[ch] + i));
     }
@@ -244,6 +254,8 @@ int adxsje_calc_rsig(AdxEnc *e, int ch) {
 
 /* Packs the next block of every channel. In: `e`, the packer. Out: the block's length in sound values, or 0 when the
    input pipes do not yet hold a block.
+   adxsje_encode_data calls it for each block.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_blk
@@ -295,6 +307,8 @@ int adxsje_encode_blk(AdxEnc *e) {
 /* Writes the packed block of every channel to the output pipe: 2 bytes of scale, scrambled with the key, then 16
    bytes of 4-bit values. The key steps on after each block. A block of pure silence is written with a scale of 0.
    Out: the bytes written.
+   adxsje_encode_data calls it after each block is packed.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_output_sdata
@@ -326,6 +340,8 @@ int adxsje_output_sdata(AdxEnc *e) {
 }
 
 /* Packs blocks for as long as the output pipe has room and sound is left. Out: the bytes written.
+   The packer's packing stage calls it each round (adxsje_encode_exec).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_data
@@ -348,7 +364,10 @@ int adxsje_encode_data(AdxEnc *e) {
 }
 
 /* A packer's "getting ready" stage. It waits until every input has its first sound value, which becomes the starting
-   point of the guesses; then writes the header, works out the guess weights, and moves on to packing.
+   point of the guesses; then writes the header, works out the guess weights, and moves on to packing. (The guess
+   weights say how much each of the last two sound values counts in the guess; they come from the sound's rate and
+   cutoff frequency.) ADXSJE_ExecHndl runs it in that stage.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_prep
@@ -387,13 +406,17 @@ void adxsje_encode_prep(AdxEnc *e) {
 
 /* A packer's packing stage: packs as much as the input and output pipes allow, and once the last sound value is done
    writes the end block and marks the packer finished.
+   ADXSJE_ExecHndl runs it in that stage.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_encode_exec
 void adxsje_encode_exec(AdxEnc *e) {
     int count;
 
-    /* match: the game tests endflag again after setting it; loops without goto put the blocks in another order. */
+    /* In plain words: pack while there is room and sound; when the input has ended, write the end block once and
+       finish. The jump back (goto loop) tests the end mark again after setting it.
+       match: the game tests endflag again after setting it; loops without goto put the blocks in another order. */
 loop:
     if (e->endflag == 0) {
         while ((count = adxsje_encode_data(e)) != 0) {
@@ -410,7 +433,10 @@ loop:
     }
 }
 
-/* Does one round of work for a sound packer, by its stage: getting ready, or packing.
+/* Does one round of work for a sound packer, by its stage: getting ready, or packing. The packers' server runs it for
+   every packer (ADXSJE_ExecServer). The only user of the packer in either game is ADXT_InsertHdrSfa (adxtinit.c), which
+   uses it to build an ADX header.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_ExecHndl
@@ -425,8 +451,10 @@ void ADXSJE_ExecHndl(AdxEnc *e) {
 /* Writes numbers to the packer's output pipe in the byte order ADX files use (highest byte first). In: `src`, the
    numbers; `size`, 1, 2 or 4 bytes each; `n`, how many; `sj`, the pipe. Out: `n`, or 0 when the pipe has no room.
    Any other size stops the program for ever.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. stands before adxsje_output_header, whose branches get other delay slots when it comes later.
+   match: this function sits before adxsje_output_header in the file because only that order rebuilds the game's exact
+   code (with it later, adxsje_output_header's branches come out differently).
+   adxsje_output_header, adxsje_output_sdata and adxsje_write_end_code call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_write68
@@ -472,6 +500,8 @@ int adxsje_write68(void *src, int size, int n, SfdSj *sj) {
 
 /* Writes an ADX header to the output pipe. In: `e`, the packer; `sj`, the pipe. Out: the bytes written, or 0 when
    the pipe has no room for the whole header.
+   adxsje_encode_prep calls it when packing starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_output_header

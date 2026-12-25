@@ -8,8 +8,9 @@
 
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Converts the first half-image of a picture stored as two separate half-images, then moves the picture's pointers
-   on to the second, ready for the next call.
+/* Converts the first half-image of a picture stored as two separate half-images, then moves the picture's start places
+   (where each of its three parts begins in memory) on to the second, ready for the next call.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 void SFX_CnvFrmYUV420FromDivField(SfxHn *hn, SfxFrame *frm, void *dst) {

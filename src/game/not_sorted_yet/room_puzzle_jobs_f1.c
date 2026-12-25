@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > not sorted yet > room_puzzle_jobs_f1.c */
-/* GAME.BIN (File 1): two puzzle jobs of the rooms: three pieces that open something once all are in their places, and
-   a dial that must be set to two numbers in turn. */
+/* File 1's two room puzzle jobs: three pieces that open something once all are in their places, and a dial that must
+   be set to two numbers in turn.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "room_puzzle_jobs_f1.h"
@@ -16,11 +18,18 @@
     w->slot = (u8)resolve_resource_byte_id_table32(n);       \
     models->flags[w->slot] &= 0x7F
 
-/* The puzzle of the three pieces: shows each piece in its place once its event flag is set, or sets that flag and shows
-   it when a player has just put it there. With all three in place the room's camera watches while the thing they work
-   turns and is lifted, and event flag 0x81 is set. When event flag 0x82 is set later, it turns again and the other part
-   is lifted. The job starts at the state the flags give.
-   File 1 only. */
+/* The puzzle of the three pieces: shows each piece in its place once its event flag is set, or sets that flag and
+   shows it when a player has just put it there. With all three in place the room's camera watches while the thing
+   they work turns and is lifted, and event flag 0x81 is set. When event flag 0x82 is set later, it turns again and
+   the other part is lifted. The job starts at the state the flags give. It is row 10 of the job table D_00708230; it
+   runs every frame while the job lives.
+   Step map: 0 set the models up by the flags; 1 watch the three places; 2 a short wait (15 frames, half a second); 3
+   start the turn and the first lift; 4 wait 120 frames (4 seconds), then set event flag 0x81; 5 a piece was just put
+   in: show it for 30 frames (1 second), then back to 1; 6 wait for event flag 0x82; 7 start the turn and the second
+   lift; 8 wait 300 frames (10 seconds); 9 and 10 done.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RunThreePieces(PiecesJob *j) {
     PiecesWork *w = &j->w;
     PuzzleModels *models = &D_00470090;
@@ -29,6 +38,7 @@ void Job_RunThreePieces(PiecesJob *j) {
     PartMoveTask *part;
 
     switch (j->step) {
+    /* set the models up by the flags: already solved, or not */
     case 0:
         HIDE_MODEL(7);
         if (gEventFlags[4] & 2) {
@@ -67,6 +77,7 @@ void Job_RunThreePieces(PiecesJob *j) {
             HIDE_MODEL(13);
         }
         break;
+    /* watch the three places: a piece put in plays sound 0xB0 and sets its flag */
     case 1:
         if (gEventFlags[5] & 0x20) {
             placed++;
@@ -123,11 +134,13 @@ void Job_RunThreePieces(PiecesJob *j) {
             w->wait = 30;
         }
         break;
+    /* all three in: a short wait */
     case 2:
         if (--w->wait == 0) {
             j->step = 3;
         }
         break;
+    /* turn the thing and lift the first part */
     case 3:
         j->step = 4;
         w->wait = 120;
@@ -140,18 +153,21 @@ void Job_RunThreePieces(PiecesJob *j) {
             part->curve = 0;
         }
         break;
+    /* after 4 seconds: solved (event flag 0x81) */
     case 4:
         if (--w->wait == 0) {
             j->step = 10;
             EvFlag_PutAsOurs(0x81, 1);
         }
         break;
+    /* one piece just put in: let the camera show it, then watch again */
     case 5:
         if (--w->wait == 0) {
             j->step = 1;
             RoomCamera_ReleaseForced();
         }
         break;
+    /* wait for event flag 0x82 */
     case 6:
         if (gEventFlags[4] & 4) {
             j->step = 7;
@@ -170,6 +186,7 @@ void Job_RunThreePieces(PiecesJob *j) {
             SHOW_MODEL(13);
         }
         break;
+    /* turn the thing again and lift the other part */
     case 7:
         j->step = 8;
         w->wait = 300;
@@ -182,6 +199,7 @@ void Job_RunThreePieces(PiecesJob *j) {
             part->curve = 1;
         }
         break;
+    /* wait 10 seconds */
     case 8:
         if (--w->wait == 0) {
             j->step = 9;
@@ -227,6 +245,11 @@ void Job_RunThreePieces(PiecesJob *j) {
    function stays a draft. Tried without a match: the plain line (here), no cast, a u32 cast, deg folded
    into the line, a macro, inline helpers with f32 and u16 parameters, a float local for 65536.0f, the product the
    other way round, and `for (i = 0; i < 1; i++)` */
+/* It is row 12 of the job table D_00708230; it runs every frame while the job lives. A draft: the normal build uses
+   the original code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RunDialPuzzle(DialJob *j) {
     DialWork *w = &j->w;
     PuzzleModels *models = &D_00470090;

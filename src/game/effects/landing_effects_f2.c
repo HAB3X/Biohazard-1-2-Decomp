@@ -1,7 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > effects > landing_effects_f2.c */
-/* A landing effect (File 2): the landing effect's delayed spawn waits a moment and then spawns a surface effect in
-   front of it. */
+/* Effects (File 2): the effect a falling rusted rod sets off where it lands.
+   Games: File 2 only.
+   Versions: Japanese. */
 /* GAME.BIN (File 2): per-frame updates of effects: the landing effect, the effects that sample child records, the
    splash that starts where an effect meets the floor, a spinning particle and the pose arc that ends in four landing
    children. */
@@ -24,9 +25,12 @@ typedef struct {
 } LandingFx;
 
 
-/* A landing effect's update: in step 1 it counts its timer down, then spawns a surface effect 120 units ahead of it
-   and moves on to step 2.
-   File 2 only. */
+/* Starts the effect a falling rusted rod sets off where it lands: in step 1 it counts its timer down (frames, 30 a
+   second), then starts surface effect 6 on the floor 120 game units ahead of the rod and moves on to step 2 (done).
+   The rusted rods' fall step (RustedRods_FallAndStrike) runs it every frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RustedRods_SpawnLandingEffect(LandingFx *t) {
     f32 off[3];
     f32 out[3];

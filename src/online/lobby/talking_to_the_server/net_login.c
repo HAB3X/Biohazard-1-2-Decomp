@@ -1,7 +1,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > net_login.c */
-/* NETWK.BIN: the messages of logging in to the lobby server.
- *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_login.c. */
+/* NETWK.BIN: the lobby server's messages while the player logs in: the account's user IDs, the end of the login, the
+   top information (the news the lobby shows at its start) and a warning to the player. The login runs as burst job 0
+   (CnetSys_w.burst[0]: a request that takes several messages); its callback (the function that asked for it) hears an
+   event number for each part: 1 the user IDs came, 4 a warning came, 0 the login is over. A long message comes in parts
+   of up to 0x600 (1,536) bytes, gathered in a buffer (CnetSys_w.xff8, size xff4, xff0 bytes so far) until the last.
+
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_login.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/lbnet_proto.h"
 #include "net_login_decls.h"
 
@@ -20,9 +27,13 @@ typedef struct {
 } NetLoginNotice;
 
 
-/* _cnet_RecvFromLbs_NoticeUserId: message from the lobby server, notice user ID.
-   The server's notice 0x6131, with the account's users: event 1 for the login's callback.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_NoticeUserId: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   Handles the server's notice 0x6131, the account's user IDs and handles (the names other players see): reads them and
+   gives event 1 to the login's callback. Ignored when no login is running. Runs when that notice arrives (the lobby's
+   command table, gLobbyCmdHandler).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007072D0
 // src: MH1 0x005AA690
 void _cnet_RecvFromLbs_NoticeUserId(void) {
@@ -36,8 +47,10 @@ void _cnet_RecvFromLbs_NoticeUserId(void) {
     }
 }
 
-/* The server's notice 0x6104: the login is over.
-   File 1 JP/US + File 2 only. */
+/* Handles the server's notice 0x6104, the login is over: ends the login (__cnet_Login_Return) when one is running.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00707730
 void LobbyNotify_LoginDone(void) {
     if (CnetSys_w.burst[0].state != 0) {
@@ -45,9 +58,11 @@ void LobbyNotify_LoginDone(void) {
     }
 }
 
-/* __cnet_Login_Return: lobby client, login return.
-   Ends the login, with event 0 for its callback.
-   File 1 JP/US + File 2 only. */
+/* __cnet_Login_Return: __cnet_ stands for lobby client.
+   Ends the login job and gives event 0 to its callback, when a login is running. Runs for notice 0x6104.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00707C30
 // src: MH1 0x005AADE0
 void __cnet_Login_Return(void) {
@@ -62,10 +77,13 @@ void __cnet_Login_Return(void) {
     }
 }
 
-/* _cnet_RecvFromLbs_AnswerTopInformation: message from the lobby server, answer top information.
-   The answer to request 0x614C: gathers its parts (up to 1,536 bytes each; the last is marked) and, once it is
-   whole, takes a byte and a string out of it.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerTopInformation: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   Handles the server's answer to request 0x614C, the top information: adds each part to the buffer and, when the last
+   part is in, reads who is shown it (a byte) and its text (up to 4,096 bytes) into CnetSys_w.topinfo. Then, or when the
+   answer reports an error, the request's callback is told (_cnet_Return_CallBack).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerTopInformation(void) {
     NetLoginInfo *info;
     u16 n;
@@ -73,6 +91,8 @@ void _cnet_RecvFromLbs_AnswerTopInformation(void) {
     int r;
 
     if (CnetSys_w.rres == 0) {
+        /* More parts follow: this one is a full 0x600 bytes; the last one is what is left of the length in the header.
+           */
         if ((u32)CnetSys_w.rlen >= 2) {
             n = 0x600;
         } else {
@@ -80,12 +100,14 @@ void _cnet_RecvFromLbs_AnswerTopInformation(void) {
             n += recv_header[5];
             n -= CnetSys_w.xff0;
         }
+        /* Never past the buffer's end (one byte is kept free). */
         if ((u32)(CnetSys_w.xff4 - CnetSys_w.xff0) <= n) {
             n = CnetSys_w.xff4 - CnetSys_w.xff0 - 1;
         }
         len = n;
         memcpy(CnetSys_w.xff8 + CnetSys_w.xff0, recv_work, len);
         CnetSys_w.xff0 += len;
+        /* Not the last part yet: wait for the next. */
         if (CnetSys_w.rlen != 1) {
             return;
         }
@@ -96,11 +118,15 @@ void _cnet_RecvFromLbs_AnswerTopInformation(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_RequestWarningMessage: message from the lobby server, request warning message.
-   The server's request 0x6105 during the login: gathers its parts as above and, once it is whole, takes a byte, a
-   halfword and two strings out of it, the second over the first; then event 4 for the login's callback.
+/* Handles the server's message 0x6105 during the login, a warning to the player: gathers its parts as above and, when
+   the last is in, reads how serious it is (a byte), a 2-byte number and two texts (the second written over the first),
+   then gives event 4 to the login's callback. Ignored when no login is running.
+   Name: worked out from what it does.
+
    match: n is built in three statements; as one expression it is computed in other registers.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_RequestWarningMessage(void) {
     NetLoginNotice *notice;
     u16 n;
@@ -109,6 +135,7 @@ void _cnet_RecvFromLbs_RequestWarningMessage(void) {
     CNET_RES res;
 
     if (CnetSys_w.burst[0].state != 0) {
+        /* The part's length, as above. */
         if ((u32)CnetSys_w.rlen >= 2) {
             n = 0x600;
         } else {
@@ -122,6 +149,7 @@ void _cnet_RecvFromLbs_RequestWarningMessage(void) {
         len = n;
         memcpy(CnetSys_w.xff8 + CnetSys_w.xff0, recv_work, len);
         CnetSys_w.xff0 += len;
+        /* The last part: read the whole warning. */
         if (CnetSys_w.rlen == 1) {
             notice = (NetLoginNotice *)&CnetSys_w.warnmsg;
             r = GetRecvData8(&notice->level, (u8 *)&CnetSys_w.loginbuf);

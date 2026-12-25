@@ -7,7 +7,9 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Sets one numbered setting of a movie player's decoder; with no player, the library-wide default.
+/* Sets one numbered setting of a movie player's decoder; with no player (0), the library-wide default.
+   mwsflib_SetDefCond calls it when the movie library starts, and mwPlySetLimitTime uses it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_SetCond

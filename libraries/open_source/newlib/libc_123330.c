@@ -19,6 +19,8 @@ extern void Newlib_SysExit_Thunk(int);
 
 /* Ends the program in an orderly way (the C library's exit): runs the functions registered to run at exit, last
    registered first; writes out open files; then stops. In: `code`, the result to report.
+   Name: from Syphon Filter's decomp; the C library's name is exit. Who calls it: no C in the tree yet; parts of the
+   game still in assembly may.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123330.c Libc_Exit

@@ -8,8 +8,9 @@
 
 void *func_0015D820__as_memcpy(void *dst, const void *src, int n) __asm__("memcpy");
 
-/* Does nothing: the shut-down of CRI's MPS data reader (the reader of a movie's mixed sound and picture data),
-   which has nothing to undo in this version.
+/* Does nothing: the shut-down of MPSGET, the part of CRI's stream splitter that reads values out of the movie data; it
+   has nothing to undo in this version. Runs when the game shuts its movie player down after a movie (MPS_Finish, which
+   calls it by Digimon World 4's name mpsdmx_Finish).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -17,7 +18,9 @@ void *func_0015D820__as_memcpy(void *dst, const void *src, int n) __asm__("memcp
 void MPSGET_Finish() {
 }
 
-/* Copies `n` bytes from `src` to `dst` (CRI's memory copy; it hands the work to memcpy).
+/* Copies `n` bytes from `src` to `dst`: CRI's memory copy, which hands the work to memcpy, the C library's "copy these
+   bytes" (func_0015D820__as_memcpy is memcpy, named after Devil May Cry 3's address for it). The movie library uses it
+   often, for example to copy a movie file's header (sfhdr_SetHdr) and to set up its records (sfply_InitHn).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

@@ -60,6 +60,7 @@ int Libc_Vsprintf(char *str, const char *fmt, va_list ap)  {
 /* As vsprintf, for a given working record of the C library. In: `ptr`, the record; `str`; `fmt`; `ap`. Out: how many
    characters were written.
    Name: newlib's own name, as Syphon Filter's decomp has it.
+   The C library's vsprintf (Libc_Vsprintf, above) calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_12DD18.c vsprintf_r

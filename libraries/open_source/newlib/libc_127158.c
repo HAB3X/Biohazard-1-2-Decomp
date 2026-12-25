@@ -39,7 +39,10 @@ extern double SoftFloat_DoubleDivide(double a, double b);
 double Newlib_Ratio(_Bigint *a, _Bigint *b) __asm__("_ratio");
 
 /* Divides one big whole number by another and gives the answer as a decimal number; part of how the C library reads
-   decimal text exactly (newlib's ratio). In: `a`, `b`, the big numbers. Out: a divided by b.
+   decimal text exactly (newlib's ratio). A big whole number is a list of 4-byte pieces (32 binary digits each). In:
+   `a`, `b`, the big numbers. Out: a divided by b.
+   Name: from Syphon Filter's decomp; newlib's own name is ratio. The C library's strtod (reading a decimal number
+   from text) calls it.
    Games: Both games.
    Versions: Japanese. */
 double Newlib_Ratio(_Bigint *a, _Bigint *b)  {
@@ -49,7 +52,8 @@ double Newlib_Ratio(_Bigint *a, _Bigint *b)  {
     /* Turn each into a decimal number with a note of the scaling that was dropped. */
     da.d = Newlib_B2d(a, &ka);
     db.d = Newlib_B2d(b, &kb);
-    /* Put the scaling back on whichever side needs it, by adding to its exponent, then divide. */
+    /* Put the scaling back on whichever side needs it, by adding to its exponent, then divide. Each piece more in
+       one number is 32 more powers of two; Exp_msk1 is 1 in the exponent's place of the stored number. */
     k = ka - kb + 32 * (a->_wds - b->_wds);
     if (k > 0)
         word0(da) += k * Exp_msk1;

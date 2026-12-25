@@ -144,6 +144,8 @@ extern int Newlib_MallocTrimR(void *, unsigned int);
 /* Gives a block of memory back to the C library's pool (the worker behind free). Free blocks next to it are joined
    with it, so that the space can be used again as one larger block. In: `reent_ptr`, the library's working record;
    `mem`, the block (0 does nothing).
+   Name: newlib's own name, as Syphon Filter's decomp has it. The C library's free calls it, so it runs whenever the
+   game gives back memory from that pool.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123BE8.c _free_r

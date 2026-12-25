@@ -38,6 +38,8 @@ void pflt_set_coef(PredictFilt *f, short k0, short k1);
 
 /* Works out the guess weights from the frequency setting and the sampling rate, and gives them to a
    guess-and-difference worker and its rebuild worker.
+   adxsje_encode_prep calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_calc_coef

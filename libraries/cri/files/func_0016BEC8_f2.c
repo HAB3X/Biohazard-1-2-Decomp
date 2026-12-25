@@ -19,10 +19,11 @@ CvFsDev *getDevice(const char *devname);
 void *memset(void *dst, s32 value, u32 size);
 
 /* Chooses which volume of a file device is in use. A device is one place files come from (the disc, a developer's
-   computer); a volume is one set of files on it, for a device that holds several, such as a big archive file the
-   game opens as if it were a disc. In: `devname`, the device's name; `image`, the volume (its record in memory). Out:
-   the device's answer, or -1 on an error (reported to the game's error function) or when the device cannot do it.
-   No code in the game calls it directly.
+   computer); a volume is one set of files on it, for a device that holds several, such as a big archive file the game
+   opens as if it were a disc. In: `devname`, the device's name; `image`, the volume (its record in memory). Out: the
+   device's answer, or -1 on an error (reported to the game's error function) or when the device cannot do it. No code
+   in the game calls it directly. No code in File 2 calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016BEC8.c func_0016BEC8 (the same bytes as this function, under the donor's name)

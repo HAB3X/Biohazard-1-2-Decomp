@@ -20,6 +20,8 @@ void sftim_AddExtClock(SfdPly *hn, int pos, int rate);
 
 /* Sets up the clock part of the library. `vrate` is the number of screen refreshes in 1,000 seconds (59,940 for
    NTSC).
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the game starts the movie library
+   (sflib_InitLibWork).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Init
@@ -30,6 +32,7 @@ void SFTIM_Init(SfdTimLib *lib, int vrate) {
 }
 
 /* Would shut the clock part of the library down; nothing to do.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the game shuts the movie library down (SFD_Finish).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Finish
@@ -37,6 +40,8 @@ void SFTIM_Finish(SfdTimLib *lib) {
 }
 
 /* Says whether a movie's sound has stood still for too long; if so, that is also reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it while a movie plays (sfply_IsStagnant), to
+   catch a movie whose sound has stuck.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsStagnant
@@ -50,7 +55,10 @@ int SFTIM_IsStagnant(void *sfd) {
 }
 
 /* Gives a movie's time, counted from the movie's beginning, as a count and how many of it make a second. Out: 0, or
-   an error. An invalid decoder record is an error.
+   an error. If the movie's record (the memory that holds one playing movie) is missing or closed, it reports an error
+   instead.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it through mwSfdGetTime while a movie plays
+   (the opening, title, menu, ending and other movies).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetTime
@@ -62,8 +70,9 @@ int SFD_GetTime(void *sfd, int *time, int *unit) {
     return SFTIM_GetTimeSub(hn, time, unit);
 }
 
-/* Gives a movie's time counted from where playing started (after a jump, not the movie's beginning). An invalid
-   decoder record is an error.
+/* Gives a movie's time counted from where playing started (after a jump, not the movie's beginning). If the movie's
+   record (the memory that holds one playing movie) is missing or closed, it reports an error instead.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetTimeAfterSeek
@@ -75,6 +84,8 @@ int SFD_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit) {
 }
 
 /* Gives the time counted from where playing started.
+   Name: CRI's, from Monster Hunter's symbol list. SFD_GetTimeAfterSeek and the library's own time reading
+   (SFTIM_GetTimeSub) use it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sfdtim_GetTimeAfterSeek
@@ -82,8 +93,9 @@ int sfdtim_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit) {
     return SFTIM_GetTime(hn, time, unit);
 }
 
-/* Gives the time read from the clock this instant, not the value kept at the last round. An invalid decoder record
-   is an error.
+/* Gives the time read from the clock this instant, not the value the library kept at its last pass of work. If the
+   movie's record (the memory that holds one playing movie) is missing or closed, it reports an error instead.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetNowTime
@@ -94,7 +106,10 @@ int SFD_GetNowTime(SfdPly *hn, int *time, int *unit) {
     return SFTIM_GetNowTime(hn, time, unit);
 }
 
-/* The clock source for a movie that keeps no time: answers -2 while the movie plays. Out: 0.
+/* The clock reader for a movie that keeps no time (clock kind 0): the time is -2 while the movie plays or after it has
+   ended (and when either failed), and -1 in every other state. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list. The library picks it from its list of clock readers (SFTIM_InitHn
+   puts it there); no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeNone
@@ -109,8 +124,10 @@ int sftim_GetTimeNone(void *sfd, int *time, int *unit) {
     return 0;
 }
 
-/* The clock source for a movie timed by the game's own picture count: answers -1 when the movie is not playing, and
-   leaves the values alone while it is. Out: 0.
+/* The clock reader for a movie timed by the game's own count of pictures shown (clock kind 3): the time is -1 when the
+   movie is not playing or ended, and is left alone otherwise. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list. The library picks it from its list of clock readers (SFTIM_InitHn
+   puts it there); no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_GetTimeUfrm
@@ -121,6 +138,7 @@ int sftim_GetTimeUfrm(void *sfd, int *time, int *unit) {
 
 /* Checks that a movie is in a state that has a time (playing or ended, or failed from either). If not, the time is
    set to -1. Out: 1 when it has a time.
+   Name: CRI's, from Monster Hunter's symbol list. Every clock reader calls it first, each time a movie's time is read.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_ChkRegularTime
@@ -135,7 +153,10 @@ int SFTIM_ChkRegularTime(void *sfd, int *time, int *unit) {
     return 1;
 }
 
-/* Compares two times that may be counted in different units.
+/* Compares two times that may be counted in different units (each is a count and how many of it make a second). Out: 1
+   when the first time is earlier than or the same as the second, 0 when the first is later.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player uses it while a movie plays, to see whether a set
+   stop time or pause time has come.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_CmpTime
@@ -143,8 +164,10 @@ int SFD_CmpTime(int num0, int den0, int num1, int den1) {
     return UTY_CmpTime(num0, den0, num1, den1);
 }
 
-/* Reads the clock afresh for a decoder, unless a setting leaves that to the library. Out: 0. An invalid decoder
-   record is an error.
+/* Reads the clock afresh for one movie. When the movie's setting 71 is on, it does nothing: the library then reads the
+   clock itself on every screen refresh. Out: 0. If the movie's record (the memory that holds one playing movie) is
+   missing or closed, it reports an error instead.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_UpdateTimeHn (the same bytes as this function, under the donor's name)
@@ -162,7 +185,10 @@ int SFD_UpdateTime(void *sfd) {
 }
 
 /* Turns a time code (hours, minutes, seconds, picture number) into a time, using the function for its picture rate
-   and for whether it uses drop-frame counting. A rate with no function is reported as an error.
+   and for whether it uses drop-frame counting (a way of numbering pictures at 29.97 a second that skips some picture
+   numbers each minute so the count keeps step with the clock). A rate with no function is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. The movie decoder calls it while a movie plays, for each time code
+   (the time stamp written in the movie) it reads.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Tc2Time
@@ -181,6 +207,8 @@ void SFTIM_Tc2Time(SfdTimeCode *tc, int *time, int *unit) {
 
 /* Turns a plain time code at 23.976 pictures a second into a time in thousandths of a picture, counting 24 to the
    second.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. SFTIM_Tc2Time picks it from its table of time code
+   readers; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_Tc2Time23N
@@ -191,6 +219,8 @@ void sftim_Tc2Time23N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
 
 /* Turns a plain time code at 29.97 pictures a second into a time in thousandths of a picture, counting 30 to the
    second.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. SFTIM_Tc2Time picks it from its table of time code
+   readers; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_Tc2Time29N
@@ -201,6 +231,8 @@ void sftim_Tc2Time29N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
 
 /* Turns a plain time code at 59.94 pictures a second into a time in thousandths of a picture, counting 60 to the
    second.
+   Name: CRI's, from Monster Hunter's symbol list. SFTIM_Tc2Time picks it from its table of time code readers; no code
+   calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_Tc2Time59N
@@ -210,8 +242,10 @@ void sftim_Tc2Time59N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
 }
 
 /* Turns a drop-frame time code at 23.976 pictures a second into a time in thousandths of a picture, allowing for the
-   picture numbers that are left out each minute.
-   likely: sftim_Tc2Time23D (high; DW4's constants and shape, without its field term)
+   picture numbers that drop-frame counting leaves out each minute (see SFTIM_Tc2Time).
+   Name: worked out from what it does (first given by a fan's label list). CRI's own name is likely sftim_Tc2Time23D:
+   Digimon World 4's decomp has the same numbers and shape.
+   SFTIM_Tc2Time picks it from its table of time code readers; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 void convert_timecode_24_base(int rate, SfdTimeCode *tc, int *ticks,
@@ -227,8 +261,10 @@ void convert_timecode_24_base(int rate, SfdTimeCode *tc, int *ticks,
 }
 
 /* Turns a drop-frame time code at 29.97 pictures a second into a time in thousandths of a picture, allowing for the
-   picture numbers that are left out each minute.
-   likely: sftim_Tc2Time29D (high; DW4's constants and shape, without its field term)
+   picture numbers that drop-frame counting leaves out each minute (see SFTIM_Tc2Time).
+   Name: worked out from what it does (first given by a fan's label list). CRI's own name is likely sftim_Tc2Time29D:
+   Digimon World 4's decomp has the same numbers and shape.
+   SFTIM_Tc2Time picks it from its table of time code readers; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 void convert_timecode_30_base(int rate, SfdTimeCode *tc, int *ticks,
@@ -244,13 +280,16 @@ void convert_timecode_30_base(int rate, SfdTimeCode *tc, int *ticks,
 }
 
 /* Turns a drop-frame time code at 59.94 pictures a second into a time in thousandths of a picture, allowing for the
-   picture numbers that are left out each minute.
-   likely: sftim_Tc2Time59D (high; DW4's constants and shape, without its field term)
+   picture numbers that drop-frame counting leaves out each minute (see SFTIM_Tc2Time).
+   Name: worked out from what it does (first given by a fan's label list). CRI's own name is likely sftim_Tc2Time59D:
+   Digimon World 4's decomp has the same numbers and shape.
+   SFTIM_Tc2Time picks it from its table of time code readers; no code calls it by name.
+   Code note: the values are read in the order that rebuilds the original program; another order puts them in other
+   working slots of the processor (registers).
    Games: Both games.
    Versions: Japanese. */
 void convert_timecode_60_base(int rate, SfdTimeCode *tc, int *ticks,
                                                                      int *out_rate) {
-    /* match: some other orders of these declarations swap registers. */
     int frames = tc->frame + tc->add;
     int hour = tc->hour;
     int second = tc->second;
@@ -264,6 +303,7 @@ void convert_timecode_60_base(int rate, SfdTimeCode *tc, int *ticks,
 
 /* The clock's part of a pause. Pausing and carrying on need nothing here; stepping a paused movie on by one picture
    moves the clocks on by one picture's length.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie is paused, carried on or stepped (sfpl2_PauseExec).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_Pause
@@ -284,6 +324,8 @@ void SFTIM_Pause(void *sfd, unsigned int kind) {
 }
 
 /* Gives the length of one picture as a time; 0 while the picture rate is not known.
+   Name: CRI's, from Monster Hunter's symbol list. The pause step and the movie's sound timing
+   (sfadxt_GetTimeOneFrmAudio) use it while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_GetTimeOneFrmVideo
@@ -302,7 +344,10 @@ void SFTIM_GetTimeOneFrmVideo(void *sfd, int *scale, int *rate) {
 }
 
 /* Gives the movie's picture rate in pictures per 1,000 seconds (29,970 for 29.97 a second); -1 while it is not
-   known. Out: 0. An invalid decoder record is an error.
+   known. Out: 0. If the movie's record (the memory that holds one playing movie) is missing or closed, it reports an
+   error instead.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it when it fills in a picture's details
+   (mwl_convFrmInfFromSFD).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_GetFps
@@ -321,6 +366,8 @@ int SFD_GetFps(void *sfd, int *rate) {
 }
 
 /* Says whether the time to hand a picture out has come.
+   Name: CRI's, from Monster Hunter's symbol list. The picture output asks it while a movie plays (SFVOM_GetRead), so
+   each picture shows at its time.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_IsGetFrmTime
@@ -333,6 +380,8 @@ int SFTIM_IsGetFrmTime(void *sfd, SfdFrameInfo *frm) {
 }
 
 /* Clears one timing statistic.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie starts (sfply_InitTmrInf); nothing on screen shows
+   the statistics.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTMR_InitTsum
@@ -345,6 +394,8 @@ void SFTMR_InitTsum(SfdTsum *tsum) {
 }
 
 /* Adds one measured time to a statistic: the sum, the shortest, the longest and the count.
+   Name: CRI's, from Monster Hunter's symbol list. The movie player calls it each pass while a movie plays, to time its
+   work; nothing on screen shows it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTMR_AddTsum
@@ -365,8 +416,10 @@ typedef struct {
     void *unk274;
 } SfTimCnt;
 
-/* Counts one picture shown by the game, for a movie timed by the game's own picture count, and asks for a round.
-   Out: 0. An invalid decoder record is an error.
+/* Counts one picture shown by the game, for a movie timed by the game's own count of pictures shown, and marks the
+   movie so the library's next pass of work sees the change. Out: 0. If the movie's record (the memory that holds one
+   playing movie) is missing or closed, it reports an error instead.
+   Name: worked out from what it does (first given by a fan's label list). Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 int request_movie_clock_step(SfdPly *hn) {
@@ -381,8 +434,10 @@ int request_movie_clock_step(SfdPly *hn) {
     return 0;
 }
 
-/* Tells the decoder the time of the picture now on screen, counts it, and asks for a round. Out: 0. An invalid
-   decoder record is an error.
+/* Tells the decoder the time of the picture now on screen, counts it, and marks the movie so the library's next pass of
+   work sees the change. Out: 0. If the movie's record (the memory that holds one playing movie) is missing or closed,
+   it reports an error instead.
+   Name: worked out from what it does (first given by a fan's label list). Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 int Sofdec_publish_display_sync(SfdPly *hn, int time, int unit) {

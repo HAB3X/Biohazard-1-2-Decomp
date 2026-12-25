@@ -17,6 +17,8 @@ struct SfxCnvTbl {
 };
 
 /* Builds the see-through-by-brightness table for a conversion.
+   Name: CRI's, from Monster Hunter's symbol list. sfxcnv_MakeTable calls it when a movie needs this table, before its
+   pictures are copied.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeAlpLumiTbl
@@ -25,6 +27,8 @@ void sfxcnv_MakeAlpLumiTbl(SfxCnvTbl *tbl, SfxFrame *frm) {
 }
 
 /* Builds the three-level see-through table for a conversion.
+   Name: CRI's, from Monster Hunter's symbol list. sfxcnv_MakeTable calls it when a movie needs this table, before its
+   pictures are copied.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxcnv.c sfxcnv_MakeAlp3Tbl

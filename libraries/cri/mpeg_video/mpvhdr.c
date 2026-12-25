@@ -10,7 +10,9 @@
 #include "cri/mpv.h"
 
 /* Says what kind of marker is at the front of a pipe of movie data, without taking any data out. Out: the kind, 0 when
-   fewer than 4 bytes are waiting.
+   fewer than 4 bytes are waiting. Runs while a movie plays, as the decoder reads each picture's headers
+   (MPV_DecodePicAtrSj, MPV_GetPicUsr).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c mpvhdec_GetCurDelim
@@ -25,9 +27,11 @@ int mpvhdec_GetCurDelim(SfdSj *sj) {
     return MPV_CheckDelim((unsigned char *)ck.data);
 }
 
-/* Reads a movie's headers up to the next picture from a block of memory, by wrapping the block in a temporary pipe.
-   In: `buf`, the block; `used`, where to put the bytes taken. Out: the reader's result, or -1 when no pipe could be
-   made.
+/* Reads a movie's headers up to the next picture from a block of memory, by wrapping the block in a pipe (a queue of
+   data) made just for this call and thrown away after. Runs while a movie plays, when the movie decoder reads the
+   headers again after a change (sfmpv_ReprocessShc). In: `buf`, the block; `used`, where to put the bytes taken.
+   Out: MPV_DecodePicAtrSj's answer, or -1 when no pipe could be made.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_DecodePicAtr
@@ -45,9 +49,10 @@ int MPV_DecodePicAtr(MpvHn *mpv, SfdSjChunk *buf, int *used) {
     return result;
 }
 
-/* Moves a place in a block of movie data on to the next marker. In: `data`, `remaining`, `offset`, the place, the
-   bytes left and the running offset, all updated. Out: the marker's kind; 0 when there is none, with the place moved
-   to the block's end.
+/* Moves a place in a block of movie data on to the next marker. Nothing in the game calls it. In: `data`,
+   `remaining`, `offset`: the place, the bytes left, and a count of the bytes passed so far; all three are moved on by
+   the bytes skipped. Out: the marker's kind; 0 when there is none, with the place moved to the block's end.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPVHDEC_GoNextDelim
@@ -70,8 +75,9 @@ int MPVHDEC_GoNextDelim(char **data, int *remaining, int *offset) {
     return kind;
 }
 
-/* Uses up the data in a pipe of movie data as far as the next marker. Out: the marker's kind, or 0 when the data ran
-   out.
+/* Uses up the data in a pipe of movie data as far as the next marker. Runs while a movie plays, as the decoder steps
+   from one header to the next. Out: the marker's kind, or 0 when the data ran out.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_GoNextDelimSj
@@ -107,8 +113,11 @@ int MPV_GoNextDelimSj(SfdSj *sj) {
     return kind;
 }
 
-/* Moves up to `n` bytes from one line of a pipe to the other: waiting data becomes used room, or the reverse. In:
-   `sj`, the pipe; `id`, the line taken from. Out: how many bytes moved.
+/* Moves up to `n` bytes from one side of a pipe to the other. A pipe keeps two lists: line 1, the data waiting to be
+   read, and line 0, the free room waiting to be filled. Taking bytes off line 1 and putting them on line 0 throws
+   that data away (it has been used); the other way round hands room back as data. Runs while a movie plays, when the
+   decoder skips data it does not need. In: `sj`, the pipe; `id`, the line taken from. Out: how many bytes moved.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvhdr.c MPV_MoveChunk

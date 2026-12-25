@@ -11,12 +11,15 @@
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 #include "cri/sud.h"
 
-/* Says whether the present picture's extra data carries the "C" mark, which asks for colour correction.
+/* Says whether the present picture's extra data carries the "C" mark, which asks for colour correction (CRI's name for
+   the mark is CCS; what the correction changes is not known yet).
+   Name: CRI's, from Monster Hunter's symbol list. The movie player asks it for each picture while a movie plays
+   (MWSFSFX_IsFrmCcs).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_GetExtFlag (the same bytes as this function, under the donor's name)
 int SFX_GetTypeCcs(SfxHn *hn)  {
-    /* match: the pair pointer is kept, so retail addresses both words from obj+96 */
+    /* Code note: both words are read from one place, as the original program does. */
     int *sud = hn->sud;
     return SUD_AnalyExtFlag((char *)sud[0], sud[1]);
 }

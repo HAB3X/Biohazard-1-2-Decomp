@@ -6,8 +6,12 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Gives the picture to show now, or none when its time has not come. Out: 0, or an error. An invalid decoder record
-   is an error.
+/* Gives the movie picture to show now, or none when its time has not come. It asks function 11 ("GetRead", take the
+   next item) of stage 6, the picture output. When a picture comes back it notes that a picture has gone out (frmOut).
+   Out: 0, or an error. An invalid decoder record is reported as CRI's error 0xFF000136.
+   Runs every frame (30 a second) while a movie shows: update_movie asks for the newest picture through mwPlyGetCurFrm,
+   and the player sees it on screen.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_GetFrm

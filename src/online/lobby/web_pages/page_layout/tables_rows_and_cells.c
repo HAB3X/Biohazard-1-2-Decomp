@@ -359,6 +359,7 @@ void Layout_CellOrigin(HtmlCell *cell, HtmlCell *row) {
 
 /* Puts the cell's pen at its top left corner, with the cell's width to wrap text at; on the drawing pass also works out
    how far its text moves down (VALIGN) and across (ALIGN). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called while the lobby's web browser lays out a table cell.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00605A80
@@ -421,6 +422,7 @@ HtmlCell *find_rowspan_cell_above(HtmlCell *cell) {
 
 /* For each cell above that spans into this row, opens a cell in the row to continue it. Out: 0, or -1 when a cell has
    no row or there is no room for more. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called while the lobby's web browser lays out a table row.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00606070

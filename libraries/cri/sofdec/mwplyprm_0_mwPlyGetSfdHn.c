@@ -8,7 +8,9 @@
 
 extern char D_00220F58[];
 
-/* Gives the movie decoder record inside a movie player. 0 with an error report for an invalid player.
+/* Gives the movie decoder record inside a movie player. 0 with an error report for an invalid player. Many movie
+   player functions use it, such as mwPlyGetPlyInf and mwPlySetSpeed.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetSfdHn

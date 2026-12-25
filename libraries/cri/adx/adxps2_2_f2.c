@@ -6,6 +6,8 @@
 #include "cri/svm.h"
 
 /* Stores a function of the game's to run on the screen-refresh round.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetCbUsrVsync
@@ -14,6 +16,8 @@ void ADXM_SetCbUsrVsync(SvmSvrFunc func, void *object) {
 }
 
 /* Stores a function of the game's to run on the idle round.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetCbUsrIdle

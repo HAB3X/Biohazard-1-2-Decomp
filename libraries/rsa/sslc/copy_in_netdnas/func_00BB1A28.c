@@ -4,6 +4,7 @@
    source path it passes to the lock routine is ./pubkey/dh/dh_meth.c. RCOM 1.1.0, the crypto library under the
    overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB1A28.c.
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
@@ -20,10 +21,11 @@ extern void func_006EDD20(void *context); /* likely PK_CTX_free */
 extern void func_006EFD58(void *items);   /* likely R_EITEMS_free */
 extern char D_00775FC0[]; /* "./pubkey/dh/../../pubkey/dh/dh_meth.c" */
 
-/* Lets go of a Diffie-Hellman key record. Counts one user of the record out (with the library's lock held) and frees
-   the record when nobody is left.
-   likely: DH_free (high; dh_meth.c line 0x70 and lock 0x17, as DH_free in ref/sslc-2.1.0 (open-bn's reconstruction of
-   this library), and func_006FD3A0 frees its temporary DH keys with it)
+/* Lets go of a Diffie-Hellman key record: counts one user out (with the library's lock held) and, when nobody is left,
+   frees the record's PK record (unk0C), its list of named values (unk04) and the record itself. SSL-C's DH_free: the
+   disc check's list of names it shares with the secure web program (netdnas.lib.txt) gives DH_free this address. That
+   list already holds the name, so the C keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1A28.c func_00BB1A28

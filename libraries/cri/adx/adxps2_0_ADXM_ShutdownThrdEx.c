@@ -26,6 +26,8 @@ void adxm_delete_usrvsync_thrd(void);
 
 /* Counts one user of the background jobs out. The last one stops all six jobs, puts the game's main job back to its
    old priority, and takes the lock functions away.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ShutdownThrdEx

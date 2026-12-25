@@ -17,6 +17,9 @@
 
 /* Makes an unpacking job's input memory bigger and reads more input into the new room, unless the input has already
    ended; a short read notes the end. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (a_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int _A_FlushStreamFlushExtended(AsnStream *ctx, unsigned char **outBuf, unsigned int *outLen,

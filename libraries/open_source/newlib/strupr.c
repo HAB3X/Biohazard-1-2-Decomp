@@ -17,6 +17,8 @@ extern const char D_002193E9[];
 #define _toupper(c) ((c) - 'a' + 'A')
 
 /* Turns the small letters of a text into capitals, in place. Out: the text.
+   Name: the C library's own name, as Crash Bandicoot: The Wrath of Cortex's decomp has it. The game turns file names
+   into capitals with it before it looks them up in its archives on the disc (archive_files.c, archives.c).
    Games: Both games.
    Versions: Japanese. */
 // src: CRASHWOC src/sdk/newlib/libc/string/strupr.c strupr

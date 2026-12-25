@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > light_puzzle_and_blink_jobs_f1.c */
-/* GAME.BIN (File 1): the 4 by 4 light puzzle job, a job that blinks pairs of room models, and two small helpers. */
+/* File 1's 4 by 4 light puzzle job, a job that blinks pairs of room models, and two small helpers.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -69,16 +71,21 @@ typedef struct {
 extern RoomWork D_00470090;
 extern u32 D_0048C020[];
 
-/* Puts the character in action 1, step 37 and clears its next step.
-   File 1 only. */
+/* Puts a character in action 1, step 0x25, from its first piece. It is row 1 of the table gEnemySlideStarts.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_StartAction1Step37(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0x25;
     t->act[2] = 0;
 }
 
-/* Ends the job: a table entry that only calls Job_Clear.
-   File 1 only. */
+/* Ends the job at once (Job_Clear). It is row 2 of the job table D_00708230; it runs every frame while the job
+   lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_ClearViaTableEntry(void *j) {
     Job_Clear(j);
 }
@@ -91,11 +98,14 @@ typedef struct {
 } BlinkPairsJob;
 
 
-/* Job: args[2] pairs of room models, numbered from args[3] (two each), resolved to model slots (kept in args[0x13]).
-   Until bit 15 of player flag word 0x60 is set, bit 0x80 of each slot's byte at D_00470090 + 0x8A0 is set (it seems
-   to hide the model). Then the bit is cleared, each pair gets a random countdown of 0 to 7, and from then on the
-   second model of each pair blinks: the bit is set for 4 frames and clear for 4.
-   File 1 only. */
+/* A room job for args[2] pairs of room models (numbered from args[3], two each). Until bit 15 of flag word 0x60 is
+   set it keeps bit 0x80 of each model's style byte set (it seems to hide the model). Then it clears the bit, gives
+   each pair a random start of 0 to 7 frames, and from then on the second model of each pair blinks: 4 frames with
+   the bit clear and 4 with it set, about four blinks a second at 30 frames a second. It is row 3 of the job table
+   D_00708230; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_BlinkModelPairs(BlinkPairsJob *j) {
     u32 *a = j->args;
     RoomWork *rw = &D_00470090;
@@ -140,9 +150,18 @@ void Job_BlinkModelPairs(BlinkPairsJob *j) {
     }
 }
 
-/* Runs the 4 by 4 light puzzle: pad presses move a cursor over the grid and flip a pattern of lights around it;
-   when all 16 are lit it sets an event flag. Times out after 900 frames and can be cancelled.
-   File 1 only. */
+/* The 4 by 4 light puzzle: 16 lights on a room model (style slots 3 to 18). The player moves a cursor over the grid
+   with the direction buttons; a press flips the light under the cursor and the lights diagonally next to it (the
+   toggle table). When all 16 are lit, event flag 0x5E is set. The start pattern is one of two for the difficulty.
+   The player has 900 frames (30 seconds) and can give up through a yes/no question. It is row 4 of the job table
+   D_00708230; it runs every frame while the job lives.
+   Step map: 0-1 set the lights up; 2 wait for flag bit 29 of word 0; 3 show the start pattern fading in (15 frames); 4
+   the puzzle starts; 5 the player plays; 6 the give-up question; 7 reset to the start; 8 solved: wait, then set event
+   flag 0x5E; 9 a flip fading over 8 frames; 10 end; 11 time is up: wait, then reset; 12 already solved: all lit, end;
+   13 reset.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RunLightPuzzle(MaskPuzzleTask *t) {
     MaskPuzzleWork *w = &t->w;
     RoomWork *rw = &D_00470090;
@@ -154,13 +173,16 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
     f32 dy;
     f32 dz;
 
+    /* our player is busy (status 0x20000): reset the puzzle */
     if (D_00477970[gGamePlayerNo[0]].status & 0x20000) {
         t->step = 7;
     }
+    /* already solved (event flag 0x5E): show it lit */
     if (gWorldState.flagBanks[6][2] & 0x40000000) {
         t->step = 0xC;
     }
     switch (t->step) {
+    /* steps 0-1: the start patterns, what each press flips, the grid order; all lights off */
     case 0:
         t->step = 1;
         t->kind = 0xD;
@@ -214,12 +236,14 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
             set_remapped_model_slot_style_word(i + 3, 0x88888888);
         }
         break;
+    /* wait for flag bit 29 of word 0 */
     case 2:
         if (gWorldState.flags[0] & 0x20000000) {
             t->step = 3;
             t->timer = 0;
         }
         break;
+    /* show the start pattern, fading in over 15 frames (half a second) */
     case 3:
         k = gGameDifficulty[0] * 2;
         i = k + (random_number(0) & 1);
@@ -238,6 +262,7 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
             t->step = 4;
         }
         break;
+    /* the puzzle starts: the start pattern lit, 900 frames (30 seconds) to solve it */
     case 4:
         t->step = 5;
         w->unk40 = 0;
@@ -261,6 +286,7 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
         *(Mtx64 *)t->mtx = rw->pose[w->slot];
         bind_model_slot_to_pose(w->slot, t->mtx);
         break;
+    /* the player plays: time, the solved test, the cursor, a flip, giving up */
     case 5:
         if (--w->timer <= 0) {
             t->step = 0xB;
@@ -325,10 +351,12 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
         t->mtx[14] = rw->pose[w->slot].m[14] + dz;
         t->mtx[15] = rw->pose[w->slot].m[15];
         break;
+    /* the yes/no question: give up (step 7) or go on (step 5) */
     case 6:
         Prompt_StepChoice(t, 7, 5);
         Prompt_ShowMessageAndConfirm(0x46, 1);
         break;
+    /* reset to the start */
     case 7:
         t->step = 0;
         t->timer = 0;
@@ -342,12 +370,14 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
         *(Mtx64 *)t->mtx = rw->pose[w->slot];
         bind_model_slot_to_pose(w->slot, t->mtx);
         break;
+    /* solved: wait 60 frames (2 seconds), then set event flag 0x5E */
     case 8:
         if (--w->timer <= 0) {
             t->step = 0xA;
             EvFlag_PutAsOurs(0x5E, 1);
         }
         break;
+    /* a flip: the changed lights fade over 8 frames */
     case 9:
         if (++t->timer < 8) {
             m = w->lit;
@@ -375,11 +405,13 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
     case 10:
         Job_Clear(t);
         break;
+    /* time is up: wait 60 frames (2 seconds), then reset */
     case 11:
         if (--w->timer <= 0) {
             t->step = 7;
         }
         break;
+    /* already solved: all lights on, then end */
     case 12:
         t->step = 0xA;
         Room_ResetModelStyles();

@@ -217,7 +217,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
    retreats into the water in motion 0x12 before resuming action 1 or 3 by health.
    File 2 also sets status bit 0x2000.
    Where it sits: action 2 (GammaHunter_Attack), step 2 in File 1, and row 2 of D_00718440, step 2 in File 2.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 void GammaHunter_StepSwallowPull(Thing *t) {

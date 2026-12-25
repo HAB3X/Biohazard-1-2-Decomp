@@ -21,8 +21,10 @@ int syn_match();
 int josi_match(BS *b, int c, int d, int base);
 
 /* Sets the starting scores (BS.carried) of the clauses at one typed kana: 10 for a prefix (a word part put in front
-   of another word; here a word of class CLS_PLAIN with no length of its own), 0 for the rest. henkan runs it for the
-   clause after the first in HENKAN_FIRST_SET. In: `pos`, the kana's place.
+   of another word; here a word of class CLS_PLAIN with no length of its own), 0 for the rest. henkan (the conversion)
+   runs it for the clause after the first in the conversion HENKAN_FIRST_SET (the player has set the first clause's
+   length). In: `pos`, the kana's place.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248050
@@ -44,6 +46,7 @@ void bs_prefix(int pos) {
 /* After a clause is chosen, gives each clause that can follow it a carried-over score (BS.carried, added to its own
    score later in calc_point) for how well it follows grammatically. bs_prefer runs it. In: `b`, the chosen clause;
    `pos`, where it starts; `end`, where the text ends.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002480C0
@@ -75,6 +78,7 @@ void bs_ctd(BS *b, int pos, int end) {
 
 /* Says whether a clause's word has the engine's class CLS_KANJI or CLS_SYMBOL (converted kanji and symbols already in
    the text, or a stand-in clause), which the scoring leaves out. In: `b`, the clause. Out: 1 when it does.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248180
@@ -89,10 +93,13 @@ int ignore_syn(BS *b) {
 }
 
 /* Works out the grammar score of a clause and the clause that follows it, from the classes of their words and endings,
-   for choosing between conversions (bs_ctd and calc_point run it). It hands the pair to one of four scoring functions,
-   chosen by what the first clause ends in: ktu_match, setu_match (for two of the cases), syn_match or josi_match. In:
+   for choosing between conversions (bs_ctd and calc_point run it). It hands the pair to one of four scoring functions:
+   ktu_match, setu_match (for two of the cases), syn_match or josi_match. Most cases are chosen by the first clause's
+   kind and spelling; one setu_match case is chosen by the follower's kind (0x32 to 0x38). It runs each time the
+   player converts. In:
    `b`, the clause; `n`, the follower, or 0. Out: the score. The numbers are the dictionary's own classes; nothing in
    the game or in MH1 names them.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c setu_point
@@ -145,8 +152,9 @@ int setu_point(BS *b, BS *n) {
             pt += 1;
         }
     }
-    /* Step 4. Pick the scoring function: ktu_match for endings with a form; setu_match for two kinds of joining words;
-       syn_match for word classes from 0x14 to 0xBF; josi_match for particles (0xC0 and up). */
+    /* Step 4. Pick the scoring function: ktu_match for endings with a spelling (or kind 0xD); setu_match when the first
+       clause's kind is 0x2D, a joining word; setu_match again when the follower's kind is 0x32 to 0x38; syn_match for
+       first-clause kinds from 0x14 to 0xBF; josi_match for small words like "wa" (0xC0 and up). */
     if ((u8)c != 0 || (u8)a == 0xD) {
         return ktu_match(a, c, t, pt);
     }
@@ -175,6 +183,7 @@ int setu_point(BS *b, BS *n) {
    0xC0 and up) against the clause that follows. setu_point runs it. In: `b`, the clause; `c`, the particle's class;
    `d`, the follower's class; `base`, the score so far. Out: the score, raised by between 3 and 30 (0x1E) for pairs
    that go well together. The numbers are the dictionary's own classes; nothing in the game or in MH1 names them.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 main/ime/ime_nm.c josi_match

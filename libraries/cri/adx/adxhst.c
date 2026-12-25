@@ -10,6 +10,9 @@
 #include "cri/htci.h"
 
 /* Passes an error from the file layer on to the sound library's error path.
+   The setup for files on the developer's computer (adx_suht.c) hands it to the file layer, which calls it with each
+   error it finds.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c adxps2_err_host
@@ -19,6 +22,10 @@ void adxps2_err_host(void *obj, const char *msg, int code) {
 
 /* Loads a list of files on the developer's computer ahead of time, so they open at once. In: `prm`, the list file's
    name and memory for the table; giving no settings drops the table. Out: the bytes of the table used.
+   The game loads its lists of files on the developer's computer with it (load_numbered_file_list) and drops them with
+   it (unload_host_file_list).
+   Name: from Digimon World 4's decomp (CRI's own name); the symbol lists call it ADXPS2_LoadFileListHst, the name the
+   game's code uses.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_LoadFcacheHost
@@ -34,7 +41,10 @@ int ADXPS2_LoadFcacheHost(AdxFcachePrm *prm) {
 }
 
 /* Says whether the table of known files on the developer's computer has a file.
-   Games: Both games; File 2 also has its own copy in adxhst_f2.c.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxhst_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_IsExistFcacheHost
 int ADXPS2_IsExistFcacheHost(const char *fname) {
@@ -43,6 +53,8 @@ int ADXPS2_IsExistFcacheHost(const char *fname) {
 
 /* Sets how files on the developer's computer are opened, and their starting folder; with nothing given, the
    defaults.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_SetRdModeHost

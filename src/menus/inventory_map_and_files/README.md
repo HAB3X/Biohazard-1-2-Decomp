@@ -242,12 +242,12 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `SpecialItem_CopyName` | Answers the name of special item n from spitem.dat: the file keeps it with every byte inverted (each bit flipped), so it is decoded into D_00720770 |
 | `copy_special_item_description` | As SpecialItem_CopyName, for the entry's second text (at byte 0x18), decoded into D_00720680 |
 | `Char_PlayVoiceStream` | Starts a character's voice (a sound streamed from the disc), picked by which character it is (D_006FFCE0) |
-| `remember_far_player_position` | Keeps another player's room and position (not ours) for the map, with a 90-frame count (wait) the map reads |
+| `remember_far_player_position` | Keeps another player's room and position (not ours) for the map, with a 90-frame count (3 seconds) (wait) the map reads |
 | `func_006AE3D0` | Clears an object's 0x174 bytes and marks it in use (byte 4 at 1) |
 | `MenuPage_GetIndex` | Answers the open menu page's number, counted from 0 |
 | `ItemMenu_GetCellListKind` | Answers which list of actions an item cell has (byte 0x10 of its item's info: the row of D_006D8AB0 the action box shows), 0 for an empty cell, and keeps it in ... |
 | `item_shows_count` | Whether the item page draws an item's count (draw_item_counts asks it) |
-| `draw_menu_backdrop_and_border` | Draws the in-game menu's background and its border (four 16-pixel strips) |
+| `draw_menu_backdrop_and_border` | Draws the in-game menu's background and its border (four strips 16 dots wide) |
 | `empty_context_callback` | Does nothing; the game keeps it in a table of scene callbacks (functions a scene calls at set times) |
 | `collect_item_positions` | Gathers the places of the items nobody holds, for the map (collect_unowned_flagged_item_positions) |
 

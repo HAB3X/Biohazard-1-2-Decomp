@@ -76,7 +76,11 @@ typedef struct SSLCERT_METHOD_TABLE {
 extern SSLCERT_METHOD_TABLE sslcert_methods;
 
 /* Gives a certificate's serial number, through the installed reader. In: the certificate; where to put the value's
-   kind, its bytes and its length. Out: 1, or 0 with an error noted when the reader for it is not installed or fails.
+   kind, its bytes and its length. Out: 1 when read. When no reader is installed: 0, with an error noted. Otherwise
+   the reader's own answer is passed on (0 when it could not read it, with no error noted here).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The online security code reads
+   certificates while the game connects to the online servers. The error numbers: 26 is the certificate part's
+   library number, 118 this function's number, 14 the reason (no reader installed).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_serialNumber_info
@@ -105,8 +109,10 @@ long *len;
 }
 
 /* Gives the date after which a certificate is no longer valid, through the installed reader. In: the certificate;
-   where to put the value's kind, its bytes and its length. Out: 1, or 0 with an error noted when the reader for it
-   is not installed or fails.
+   where to put the value's kind, its bytes and its length. Out: 1 when read. When no reader is installed: 0, with an
+   error noted. Otherwise the reader's own answer is passed on (0 when it could not read it, with no error noted here).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The error numbers: 26 the
+   certificate part, 115 this function, 14 no reader installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_notAfter
@@ -135,8 +141,10 @@ long *len;
 }
 
 /* Gives the date before which a certificate is not yet valid, through the installed reader. In: the certificate;
-   where to put the value's kind, its bytes and its length. Out: 1, or 0 with an error noted when the reader for it
-   is not installed or fails.
+   where to put the value's kind, its bytes and its length. Out: 1 when read. When no reader is installed: 0, with an
+   error noted. Otherwise the reader's own answer is passed on (0 when it could not read it, with no error noted here).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The error numbers: 26 the
+   certificate part, 116 this function, 14 no reader installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_get_notBefore
@@ -166,6 +174,8 @@ long *len;
 
 /* Gives a whole name from a certificate in its packed form, through the installed reader. Out: 1, or 0 with an error
    noted.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The error numbers: 26 the
+   certificate part, 128 this function, 14 no reader installed.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/cert.c SSLCERT_NAME_get_info

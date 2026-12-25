@@ -9,6 +9,8 @@
 /* Says where one file inside an AFS archive lies. In: `ptid`, the archive; `flid`, the file's number; then where to
    put the archive's file name, the file's first block and its number of blocks. Out: 0, or a negative error for a
    bad number.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFnameRange

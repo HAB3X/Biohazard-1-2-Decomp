@@ -64,6 +64,8 @@ struct AdxEnc {
 }; /* size 0x2F0 */
 
 /* Sets the frequency setting the packing formula's constants are worked out from.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetCof

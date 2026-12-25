@@ -10,7 +10,10 @@
 #include "rcom/r_com.h"
 
 /* Frees a list of packed items: any contents the items own, the block of items if the list took it itself, and the
-   list record if that was taken too.
+   list record if that was taken too. The marks: an item's state 0x1, it owns its contents; the list's 0x2, it owns
+   the block of items; its 0x1, the list record itself was taken from memory.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. OP_CTX_reset and OP_CTX_free
+   call it when the online security code is done with a certificate or key.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_sk_free.c BER_ITEMS_SK_free

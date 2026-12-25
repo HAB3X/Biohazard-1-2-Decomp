@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Says whether a movie player record is in use. Out: not 0 when it is; 0 for none or a free one.
+/* Says whether a movie player record is in use. Out: not 0 when it is; 0 for none or a free one. Nearly every movie
+   player function asks it first, and reports an error when the answer is 0.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_IsEnableHndl

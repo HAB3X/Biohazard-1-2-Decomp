@@ -15,6 +15,7 @@
 extern char D_0021F698[];
 
 /* The error function a fixed-memory pipe starts with: reports "SJMEM Error" through the library's error path.
+   Name: CRI's, from Monster Hunter's symbol list. A pipe calls it on an error; no code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Error

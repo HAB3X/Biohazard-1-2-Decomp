@@ -11,7 +11,8 @@ void mwPlyReleaseSeamless(MwsfdPly *ply);
 extern char D_00221EE0[];
 
 /* Lets a looping movie end: it plays to the end of the present pass and stops. An invalid player is reported as an
-   error.
+   error. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlyReleaseLp

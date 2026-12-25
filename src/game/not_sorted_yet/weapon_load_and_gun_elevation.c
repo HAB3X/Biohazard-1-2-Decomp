@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > not sorted yet > weapon_load_and_gun_elevation.c */
-/* Whether a character can load the weapon in a slot (room in it and ammunition at hand), and our player's gun
-   elevation from the stick. */
+/* Whether a character can load the weapon in a slot (room in it and ammunition at hand), and (File 1) our player's
+   gun angle from the stick.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -40,8 +42,11 @@ s16 Item_GetWeaponKind(s32 slot);
 ItemInfo *ItemSlot_GetInfo(s32 i);
 
 /* Whether o can load the weapon in slot now (not full, and ammunition of its kinds at hand,
-   Char_FindItemPlaceForUse).
-   Both games. */
+   Char_FindItemPlaceForUse). Answers 1 when it can, else 0. Char_CheckReload, Item_SelectUseAction and (File 1)
+   Char_DrawItemForUse ask it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_CanLoadWeapon(DrawObjFull *o, s32 slot) {
     u16 w = Item_GetWeaponKind(slot);
     s16 n;
@@ -79,7 +84,11 @@ s32 Char_CanLoadWeapon(DrawObjFull *o, s32 slot) {
 /* Our player's gun elevation (0xBC8) from the stick's up and down (ctrl bits 1, 2): eased toward +-0x1FFF when
    smooth, else set to +-0x2000; a computer partner (offline) aims at its target's thing (0xCDC, an enemy set slot)
    instead, within +-0x2000. File 2's own version, which also aims with button 0x800, is in player/player_38_f2.c.
-   File 1 only. */
+   Angles are 0x10000 a full turn, so 0x2000 is an eighth of a turn (45 degrees). Char_ItemStepReady and
+   Char_EndItemUse call it every frame while a gun is raised.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_UpdateGunElevation(DrawObjFull *o, s32 smooth) {
     s16 angle[4];
 

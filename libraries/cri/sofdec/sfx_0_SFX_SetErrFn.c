@@ -24,6 +24,7 @@ typedef struct SfxLib {
 extern SfxLib sfx_libwork;
 
 /* Registers the function picture converter errors are reported to, and a value handed to it.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the game starts the movie library (MWSFSFX_Init).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetErrFn

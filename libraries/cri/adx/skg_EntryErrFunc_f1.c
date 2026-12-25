@@ -10,7 +10,9 @@
 extern void (*skg_err_func)(void *obj, const char *msg);
 extern void *skg_err_obj;
 
-/* Stores the function the key part reports errors to, and a value handed to it. Out: 0.
+/* Stores the function the key part (the part that makes keys for scrambled sound) reports errors to, and a value handed
+   to it. Out: 0. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_EntryErrFunc

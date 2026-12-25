@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > zone_proxy_and_fixed_pose.c */
-/* Two room-point lookups: the first proxy zone of kind 0x83 whose outline a point lies outside, and the fixed pose a
-   room thing takes at the last kind 1 zone with an id. */
+/* Two zone lookups: the first live zone of kind 0x83 whose outline a point lies outside, and the fixed place an
+   enemy takes at the last zone of kind 1 with an id.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,8 +38,11 @@ typedef struct {
 void Zone_RunKindCallback(Zone *z);
 
 /* Finds the first live zone of kind 0x83 and the given sub-kind and, if the point is outside its outline, notes who
-   set it off and runs its function; the search stops there either way.
-   Both games. */
+   set it off and runs its function; the search stops there either way. Char_TouchZones calls it every frame for a
+   character.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void dispatch_first_proxy_outside_polygon(const f32 *point, void *who, u8 subKind) {
     s32 xz[2];
     Zone *z;
@@ -66,9 +71,13 @@ void dispatch_first_proxy_outside_polygon(const f32 *point, void *who, u8 subKin
     }
 }
 
-/* Looks up the last kind 1 zone with the given id. For a room thing (type 2) of a kind that uses fixed poses, pos
-   gets the zone's place and angle its facing turned half a circle. Returns 1 when the zone exists, else 0.
-   Both games. */
+/* Looks up the last zone of kind 1 with the given id; answers 1 when there is one, else 0. For an enemy of kind 1,
+   0x16, 0x29 or 0x2B it also gives the zone's place in pos and its facing turned half a circle in angle (0x10000 a
+   full turn). Char_FindPosePlace asks it.
+   Name: worked out from what it does.
+   How the games differ: File 2 also takes enemy kind 0x2D.
+   Games: Both games.
+   Versions: Japanese. */
 s32 find_fixed_interaction_pose(s32 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     Zone *z;
     Zone *found;

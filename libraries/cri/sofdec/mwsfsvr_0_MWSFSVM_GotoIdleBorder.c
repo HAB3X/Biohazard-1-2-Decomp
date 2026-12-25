@@ -13,7 +13,10 @@ enum {
     SVM_SVR_MWIDLE = 6
 };
 
-/* Waits until the idle job, which does the decoding, is between two pieces of work.
+/* Waits until the spare-time job (the low-priority thread that does the movie decoding) has finished its current piece
+   of work, so the caller can change things that job uses. MWSST_Destroy and mwlSfdSleepDecSvr call it before they free
+   or pause a movie's parts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_GotoIdleBorder

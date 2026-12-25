@@ -6,7 +6,9 @@
 
 #include "http/scehttp_2.h"
 
-/* Takes one header out of its list, by linking its neighbours to each other, and frees it. In: `node`, the header.
+/* Takes one header (one "name: value" line of a web request) out of its list, by linking its neighbours to each
+   other, and frees it. In: `node`, the header. sceHTTPLibDelHeaderByName calls it.
+   Name: Sony's, from Monster Hunter's symbol list (Sony's short name: delete one header).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpheader.c delete
@@ -23,7 +25,8 @@ void delete (struct sceHTTPHeaderList *node) {
 }
 
 /* Removes every header with the given name from a list of web headers, ignoring capitals. In: `list`; `name`. Out: the
-   list's new first entry.
+   list's new first entry. sceHTTPSetOption and delete_auto_headers call it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpheader.c sceHTTPLibDelHeaderByName

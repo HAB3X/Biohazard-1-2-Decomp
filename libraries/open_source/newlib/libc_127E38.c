@@ -37,7 +37,10 @@ extern void* _realloc_r(void* reent, unsigned int n, unsigned int elem_size);
 void* Libc_Realloc(unsigned int n, unsigned int size) __asm__("realloc");
 
 /* Changes the size of a block of memory, moving it if it must (the C library's realloc), holding the pool's lock while
-   it does. In: `n`, the block; `size`, the new size. Out: the block, which may have moved, or 0.
+   it does. In: `n` (the donor's name), the block to resize; `size`, the new size in bytes. Out: the block, which may
+   have moved, or 0.
+   Name: from Syphon Filter's decomp; the C library's name is realloc. The online code's security library (SSL) grows
+   its tables and lists with it.
    Games: Both games.
    Versions: Japanese. */
 void* Libc_Realloc(unsigned int n, unsigned int size) {

@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > kit_rsapublic_ber.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_rsapublic_ber.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -28,8 +29,9 @@ extern unsigned char kit_rsapublic_ber_OID_rsaAltValue[];
 extern ITEM kit_rsapublic_ber_OID_rsaAlt;
 extern ITEM kit_rsapublic_ber_OID_rsa;
 
-/* Hands back the descriptor for a key given as an RSA public key in its packed form, as found in a certificate. (A
-   key is put into a key record, or read back from it, by naming one of these forms.) Out: 1.
+/* Hands back the descriptor for a key given as an RSA public key in its packed form, as found in a certificate. (A key
+   is put into a key record, or read back from it, by naming one of these forms.) Out: 1.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KI_RSAPublicBER(void **info)
@@ -39,7 +41,9 @@ int KI_RSAPublicBER(void **info)
 }
 
 /* Stores an RSA public key that arrives packed, as in a certificate: unpacks it and stores it as an ordinary public
-   key. Out: 0, or an error for wrong data.
+   key. A key whose wrapping names an algorithm other than RSA (by either of RSA's two standard numbers) is refused.
+   Out: 0, or an error for wrong data or a key that is not RSA.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
@@ -68,6 +72,7 @@ int KIT_RSAPublicBERAddInfo(void *ctx, ITEM *in)
 }
 
 /* Gives a key record's RSA public key in its packed form; the key record keeps the memory. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KIT_RSAPublicBERMakeInfo(void **out, void *key)

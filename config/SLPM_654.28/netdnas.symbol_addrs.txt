@@ -196,21 +196,32 @@ T_strcpy = 0x007284C0; // type:func
 T_strcmp = 0x007284D8; // type:func
 
 // DNAS functions the splitter cut in the wrong places: the state watcher's end, the request thread, request 9
-func_006C07A8 = 0x006C07A8; // type:func size:0x98
-func_006C0840 = 0x006C0840; // type:func size:0x820
+// src: BEHAVIOUR the cancel helper thread: each abortSema wake sets abortedFromOutside and calls sceDNAS2Abort
+dnas2_AbortThread = 0x006C07A8; // type:func size:0x98
+// src: BEHAVIOUR the worker thread: it runs the disc check stage by stage until shutdownAsked
+dnas2_WorkerThread = 0x006C0840; // type:func size:0x820
 func_006C1F38 = 0x006C1F38; // type:func size:0x1C0
 // DNAS socket layer (libraries/sony/dnas/dnasnet.c, dnasmsg.c, pagealloc.c)
-func_006CA308 = 0x006ca308; // type:func size:0x34
-func_006CA340 = 0x006ca340; // type:func size:0x74
-func_006CA3B8 = 0x006ca3b8; // type:func size:0x40
-func_006CA3F8 = 0x006ca3f8; // type:func size:0x50
+// src: BEHAVIOUR the SetTimerAlarm handler dnasnet_StartTimeout sets: it signals the stall semaphore and marks the alarm used
+dnasnet_TimeoutAlarm = 0x006ca308; // type:func size:0x34
+// src: BEHAVIOUR it calls SetTimerAlarm with DnasWork.timeoutTicks when a limit is set and none runs
+dnasnet_StartTimeout = 0x006ca340; // type:func size:0x74
+// src: BEHAVIOUR it calls ReleaseTimerAlarm on the running alarm
+dnasnet_StopTimeout = 0x006ca3b8; // type:func size:0x40
+// src: BEHAVIOUR it clears a semaphore description, sets the two counts and calls CreateSema
+dnasnet_CreateSema = 0x006ca3f8; // type:func size:0x50
 func_006CA448 = 0x006ca448; // type:func
-func_006CB320 = 0x006cb320; // type:func size:0xe4
-func_006CB408 = 0x006cb408; // type:func size:0xb4
-func_006CB4C0 = 0x006cb4c0; // type:func size:0xa0
-func_006CB560 = 0x006cb560; // type:func size:0x94
+// src: BEHAVIOUR it sends over SSL or sceNetGlueSend with the time limit running
+dnasnet_Send = 0x006cb320; // type:func size:0xe4
+// src: BEHAVIOUR it reads over SSL until the count is reached or the connection ends
+dnasnet_RecvAllSsl = 0x006cb408; // type:func size:0xb4
+// src: BEHAVIOUR it calls sceNetGlueRecv until the count is reached or the connection ends
+dnasnet_RecvAll = 0x006cb4c0; // type:func size:0xa0
+// src: BEHAVIOUR it receives over SSL or plain with the time limit running
+dnasnet_Recv = 0x006cb560; // type:func size:0x94
 func_006CB5F8 = 0x006cb5f8; // type:func size:0xa4
-func_006CB978 = 0x006cb978; // type:func size:0x4c
+// src: BEHAVIOUR it copies the host name and port the connection will use
+dnasnet_SetServer = 0x006cb978; // type:func size:0x4c
 func_006CB9C8 = 0x006cb9c8; // type:func
 func_006C5388 = 0x006c5388; // type:func size:0x5c
 func_006C53E8 = 0x006c53e8; // type:func size:0xf0
@@ -219,9 +230,9 @@ func_006C5530 = 0x006c5530; // type:func size:0x50
 func_006C5580 = 0x006c5580; // type:func
 func_006C55C0 = 0x006c55c0; // type:func size:0x2c
 func_006C55F0 = 0x006c55f0; // type:func
-// src: BEHAVIOUR phkmalloc's map_pages (FreeBSD's malloc.c): the same steps, moving malloc_brk up by whole pages and setting last_index, with a fixed area end in place of brk
+// src: FREEBSD phkmalloc's map_pages (FreeBSD's malloc.c): the same steps, moving malloc_brk up by whole pages and setting last_index, with a fixed area end in place of brk
 map_pages = 0x006c7b70; // type:func size:0x78
-// src: BEHAVIOUR phkmalloc's malloc_pages (FreeBSD's malloc.c): the same free_list walk, MALLOC_FIRST/MALLOC_FOLLOW (2/3) page marks, 0xD0 junk fill and px/ifree ending, with running totals added
+// src: FREEBSD phkmalloc's malloc_pages (FreeBSD's malloc.c): the same free_list walk, MALLOC_FIRST/MALLOC_FOLLOW (2/3) page marks, 0xD0 junk fill and px/ifree ending, with running totals added
 malloc_pages = 0x006c7be8; // type:func size:0x20c
 // phkmalloc's page allocator data (libraries/open_source/newlib/copy_in_netdnas/pagealloc.c)
 malloc_arena_end = 0x0078bb04;
@@ -438,3 +449,13 @@ func_00743E10 = 0x00743e10; // type:func
 func_00743F50 = 0x00743f50; // type:func
 func_007437E0 = 0x007437e0; // type:func
 Script_StartPartnerThread = 0x006CCDA0; // type:func guess
+// src: BEHAVIOUR it runs the end-of-request routine, wipes the secret work bytes and moves the worker back to stage 0
+dnas2_EndRequest = 0x006C0080; // type:func
+// src: BEHAVIOUR it ends the request as cancelled (dnas2_EndRequest(0, 1)) and clears cancelAsked
+dnas2_EndCancelledRequest = 0x006C0130; // type:func
+// src: BEHAVIOUR it returns shutdownAsked > 0
+dnas2_IsShutdownAsked = 0x006C0788; // type:func
+// src: BEHAVIOUR it returns cancelAsked > 0
+dnas2_IsCancelAsked = 0x006C0798; // type:func
+// src: BEHAVIOUR CreateThread then StartThread, deleting the thread if it will not start
+dnas2_StartThread = 0x006C1060; // type:func

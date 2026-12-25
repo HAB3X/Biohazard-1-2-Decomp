@@ -8,6 +8,9 @@
 #include "cri/adx_ps2.h"
 
 /* Runs the library's main round once. A game without the library's own jobs calls this from its main loop.
+   The game runs it once a frame, 30 times a second (service_stream_volume_ramps), and ADXF_LoadPartitionEx runs it
+   while it waits.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecMain

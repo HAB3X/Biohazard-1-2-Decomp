@@ -35,7 +35,7 @@ extern const fp_number_type_df libgccDfInvalidResult;
 
 /* Says whether an unpacked decimal number is "not a number" (kind 0 or 1): the answer to a calculation with no
    answer, such as infinity times 0.
-   Name: from Raidou's decomp.
+   Name: from Raidou's decomp. dpmul below uses it while it multiplies.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsNaN(const fp_number_type_df *number)  {
@@ -43,7 +43,7 @@ static inline s32 dfIsNaN(const fp_number_type_df *number)  {
 }
 
 /* Says whether an unpacked decimal number is zero (kind 2).
-   Name: from Raidou's decomp.
+   Name: from Raidou's decomp. dpmul below uses it while it multiplies.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsZero(const fp_number_type_df *number)  {
@@ -51,7 +51,7 @@ static inline s32 dfIsZero(const fp_number_type_df *number)  {
 }
 
 /* Says whether an unpacked decimal number is infinity (kind 4).
-   Name: from Raidou's decomp.
+   Name: from Raidou's decomp. dpmul below uses it while it multiplies.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsInfinity(const fp_number_type_df *number)  {
@@ -59,7 +59,8 @@ static inline s32 dfIsInfinity(const fp_number_type_df *number)  {
 }
 
 /* Multiplies two unpacked 8-byte decimal numbers. In: `left`, `right`; `result`, room for the answer. Out: the answer
-   (one of the three records, or a fixed "not a number" value). dpmul calls it.
+   (one of the three records, or a fixed "not a number" value). dpmul calls it, each time the game multiplies two
+   doubles (decimal numbers stored in 8 bytes).
    Name: from Raidou's decomp (libgcc's own code is _fpmul_parts).
    Games: Both games.
    Versions: Japanese. */
@@ -175,8 +176,9 @@ f64 __pack_df(const fp_number_type_df *u);
 
 void sdfUnpackDouble(const double *x, fp_number_type_df *u);
 
-/* Multiplies two 8-byte decimal numbers in software: unpacks both, multiplies the parts, packs the answer. The
-   compiler calls it wherever the game's C multiplies two doubles.
+/* Multiplies two 8-byte decimal numbers (doubles) step by step: unpacks both, multiplies the parts, packs the answer.
+   The PS2's processor cannot multiply doubles itself, so the program that turns our C into machine code (the
+   compiler) puts a call to this wherever C code multiplies two doubles. The game never calls it by name.
    Name: libgcc's own name, as Raidou's decomp has it.
    Games: Both games.
    Versions: Japanese. */

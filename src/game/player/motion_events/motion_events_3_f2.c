@@ -147,6 +147,7 @@ void Char_RunMotionEvents(MotionActor *t, f32 speed) {
 
 /* A motion event: when the layer-1 animation passes frame, plays sound base of bank 13, or one of the n sounds from
    base at random. In: frame, the animation frame; o, the character; n; base; speed. Out: nothing.
+   When it runs: from File 2's motion events of animation sets 0 and 1 (motion_set_events_f2.c).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -162,6 +163,7 @@ void Actor_RandomSoundAtFrame(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 sp
 }
 
 /* Does nothing: the motion events of other-character kind 5 (Char_RunMotionEvents; that kind has no events).
+   When it runs: once a frame for such a character (Char_RunMotionEvents).
 
    Games: File 2 only.
    Versions: Japanese. */

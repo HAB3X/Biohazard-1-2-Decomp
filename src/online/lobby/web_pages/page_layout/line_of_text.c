@@ -25,6 +25,7 @@ void Layout_TextAndEndNonemptyCellLine(u8 *text);
 
 /* DispFontSize: draw font size.
    Sets the widths of a full and a half-width character at the current font size, bold or not.
+   Called while the lobby's web browser lays out a page's text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -35,6 +36,7 @@ void DispFontSize(u8 bold) {
 }
 
 /* Goes to the next line; the page stays on the last of its 1000.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -50,6 +52,7 @@ void next_line(void) {
 }
 
 /* The same, moving *linePtr with it.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -68,6 +71,7 @@ void next_line_at(HtmlLine **linePtr) {
 
 /* Wraps to the next line and returns the x it starts at; the second pass keeps the finished line's width, its left edge
    plus x.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -85,6 +89,7 @@ u16 wrap_to_next_line(HtmlLine **linePtr, u16 x) {
 
 /* Before something w dots wide at (*xPtr, *yPtr): in a table, the cell's own version decides; on the drawing pass,
    moves *xPtr by the line's left edge and centring; else wraps when it would pass the page's width.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -110,6 +115,7 @@ void wrap_before_item(u16 *xPtr, u16 *yPtr, u16 w, HtmlLine **linePtr) {
 }
 
 /* Breaks the line of text on the page: lays out the buffer and goes to the next line.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -128,6 +134,7 @@ void break_text_line(HtmlLine **line) {
 }
 
 /* Adds the two-byte character at *src to the line; leaves *src at its second byte.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -142,6 +149,7 @@ void add_two_byte_char(u8 **src, HtmlPen *pen) {
 }
 
 /* Adds a space for &nbsp; to the line and moves the pen by a half-width character.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -153,6 +161,7 @@ void add_nbsp_char(u8 **src, HtmlPen *pen) {
 }
 
 /* Adds the one-byte character at *src to the line, a tab as a space.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -187,6 +196,7 @@ void place_line_text(HtmlLine *line) {
 }
 
 /* Lays out the waiting text; what follows goes on from its end.
+   Called while the lobby's web browser lays out a page's text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -210,6 +220,7 @@ void tagoutprintf3(u8 *text) {
 }
 
 /* Lays out the waiting text and ends the line.
+   Called while the lobby's web browser lays out a page's text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -232,6 +243,7 @@ void tagoutprintf4(u8 *text) {
 }
 
 /* Lays out the waiting text and ends the line unless it is empty.
+   Called while the lobby's web browser lays out a page's text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -255,6 +267,7 @@ void tagoutprintf6(u8 *text) {
 }
 
 /* As wrap_to_next_line, with the pen and the indent of the table cell.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -272,6 +285,7 @@ u16 wrap_to_next_line_in_cell(HtmlCell *cell, HtmlLine **linePtr, u16 x) {
 }
 
 /* As place_line_text, with the pen of the table cell.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -288,6 +302,7 @@ void place_line_text_in_cell(HtmlLine *line) {
 }
 
 /* Ends the line in a table cell; an empty one is as high as a character.
+   Called while the lobby's web browser lays out a page's text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -309,6 +324,7 @@ void tagoutprintf_cr_t(HtmlLine **line) {
 }
 
 /* tagoutprintf3 in a table cell: also keeps the height of the cell's text.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -330,6 +346,7 @@ void Layout_TextInCell(u8 *text) {
 }
 
 /* tagoutprintf4 in a table cell.
+   Called while the lobby's web browser lays out a page's text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -353,6 +370,7 @@ void tagoutprintf4_t(u8 *text) {
 }
 
 /* tagoutprintf6 in a table cell.
+   Called while the lobby's web browser lays out a page's text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

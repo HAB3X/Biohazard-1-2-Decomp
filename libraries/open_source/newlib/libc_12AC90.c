@@ -9,6 +9,8 @@
 /* Cuts a text into pieces at any of a set of separator characters, one piece for each call. It does what the C
    library's strtok_r does. In: `s`, the text on the first call and 0 after; `delim`, the separators; `lasts`, where it
    remembers how far it has got. Out: the next piece, or 0 when there are no more.
+   Name: newlib's own name, as Syphon Filter's decomp has it. strtok calls it; the start-up code uses strtok to read
+   the build's date stamp (Build_MakeStamp).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_12AC90.c strtok_r

@@ -60,6 +60,7 @@ s32 Chat_ReadScrollKeys(void) {
 
 #ifdef VERSION_F2
 /* Answers 1 when byte c starts a two-byte Japanese letter (Shift-JIS: 0x80 to 0x9F or 0xE0 to 0xFF).
+   Called for each byte when a chat line is added to the log.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

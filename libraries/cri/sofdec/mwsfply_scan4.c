@@ -9,7 +9,10 @@
 #endif
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Sets a player to read more from the disc whenever its input area is less than 80% full.
+/* Sets a player to read more from the disc whenever its input area is less than 80% full, and to read at most the
+   whole area at once. mwPlyCreateSofdec calls it when the game makes a movie player, and mwPlyStartSeamless each time
+   a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfply.c MWSFPLY_SetFlowLimit

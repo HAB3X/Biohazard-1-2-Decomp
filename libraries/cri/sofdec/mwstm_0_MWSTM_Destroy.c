@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Frees a movie's file reader.
+/* Frees a movie's file reader. mwSfdDestroy calls it when the game frees its movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Destroy

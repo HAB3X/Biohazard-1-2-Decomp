@@ -7,7 +7,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Tells a sound player that no more data will be added after what its input holds now.
+/* Tells a sound player that no more data will be added after what its input holds now. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_TermSupply

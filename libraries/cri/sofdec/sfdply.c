@@ -15,8 +15,10 @@ int sfply_IsAnyoneTerm(SfdPly *h);
 int sfply_EnoughViData(SfdPly *h);
 int sfply_EnoughAiData(SfdPly *h);
 
-/* Switches off pictures or sound that has brought no data at all by the time the movie is ready to start, so a file
-   without one of them still plays.
+/* Switches off pictures (setting 5) or sound (setting 6) when that track has brought no data at all by the time the
+   movie is ready to start, so a file without one of them still plays, and tells the jumping part (SFSEE) what is left.
+   sfply_AdjustPrepEnd calls it the moment a movie becomes ready.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_FixAvPlay
@@ -31,8 +33,11 @@ void sfply_FixAvPlay(SfdPly *h) {
     SFSEE_FixAvPlay(h, c[SFD_COND_VIDEO], c[SFD_COND_AUDIO]);
 }
 
-/* Makes sure the movie's clock is taken from a part that exists: a movie set to follow the sound but without sound
-   follows the screen refresh, and the reverse.
+/* Makes sure the movie's clock follows a part that exists. Clock mode (the "sync mode" setting) 1 follows the screen
+   refresh, 2 follows the sound: a movie set to follow the sound but without sound follows the screen refresh instead,
+   and one set to follow the screen refresh but without pictures follows the sound. sfply_AdjustPrepEnd calls it the
+   moment a movie becomes ready.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_AdjustSyncMode
@@ -46,8 +51,13 @@ void sfply_AdjustSyncMode(SfdPly *h) {
     }
 }
 
-/* Decides whether a playing movie must pause by itself because the disc has not kept up: the data areas are empty
-   and the clock has come within a set margin of the last picture decoded. Out: 1 when it must.
+/* Decides whether a playing movie must pause by itself because the disc has not kept up (CRI's "buffer pause"). All of
+   these must hold: the pause-for-data switch (setting 67) is on; the movie keeps a clock; it is not paused already and
+   is playing (decoder state 4); no stage has ended; the picture decoder is short of data; the sound and file areas are
+   empty; the picture input is not well stocked; and the clock has come within a margin of the last picture decoded
+   (setting 68, in millionths of a second). Out: 1 when it must pause. sfply_ChkBpa asks it on each round while a movie
+   plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsBpaOn
@@ -96,8 +106,10 @@ int sfply_IsBpaOn(SfdPly *h) {
     return SFD_CmpTime(v[0], v[1], limit, unit) == 0;
 }
 
-/* Decides whether a pause for lack of data can end: enough picture or sound data has arrived, the supply has ended,
-   or the clock is back outside a set margin. Out: 1 when it can.
+/* Decides whether a pause for lack of data can end: a stage has ended, enough picture or sound data has arrived, or the
+   clock is back outside a margin of the last picture decoded (setting 69, in millionths of a second). Out: 1 when it
+   can. sfply_ChkBpa asks it on each round while such a pause lasts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsBpaOff
@@ -123,8 +135,9 @@ int sfply_IsBpaOff(SfdPly *h) {
     return SFD_CmpTime(v[0], v[1], time - UTY_MulDiv(SFSET_GetCond(h, 69), unit, 1000000), unit) != 0;
 }
 
-/* Says whether the picture decoder's input area is well stocked: 80% full, or holding the number of bytes one of the
-   settings asks for.
+/* Says whether the picture decoder's input area is well stocked: 80% full, or holding at least the number of bytes
+   setting 70 asks for. Out: 1 when it is. sfply_IsBpaOn and sfply_IsBpaOff ask it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_EnoughViData
@@ -138,7 +151,8 @@ int sfply_EnoughViData(SfdPly *h) {
     return 1;
 }
 
-/* Says whether the sound's input area is 80% full.
+/* Says whether the sound's input area is at least 80% full. Out: 1 when it is. sfply_IsBpaOff asks it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_EnoughAiData
@@ -151,7 +165,10 @@ int sfply_EnoughAiData(SfdPly *h) {
     return 1;
 }
 
-/* Says whether the movie's clock has passed the end time the game set, if it set one.
+/* Says whether the movie's clock has passed the end time the game set (the "end time" setting, counted in the "end time
+   unit" setting's steps a second). The value -4 stands for "no end time set": then, and before the clock has started,
+   the answer is 0 (no). sfply_ChkFin asks it on each round while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsEtime
@@ -173,8 +190,10 @@ int sfply_IsEtime(SfdPly *h) {
     return UTY_CmpTime(first, second, request, value) == 0;
 }
 
-/* Says whether the movie's outputs have finished, by the chosen rule: both sound and pictures, the sound alone, the
-   pictures alone, or either. A movie with neither is finished at once.
+/* Says whether the movie's outputs have finished, by the rule setting 25 chooses: 0, both sound and pictures; 1, the
+   sound alone; 2, the pictures alone; 3, either. (Stage 6 is the picture output, stage 7 the sound output.) A movie
+   with neither pictures nor sound is finished at once. Out: 1 when finished. sfply_ChkFin and sfply_IsStartSync ask it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsEtrg
@@ -208,8 +227,10 @@ int sfply_IsEtrg(SfdPly *h) {
     return result;
 }
 
-/* Says whether a playing movie's sound has stopped moving when it should not have (not paused, not waiting for
-   data).
+/* Says whether a playing movie's clock has stopped moving when it should not have: only while playing (decoder state
+   4), not paused and not in a pause for lack of data. Out: 1 when it has stuck. sfply_ChkFin asks it on each round
+   while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsStagnant
@@ -221,7 +242,10 @@ int sfply_IsStagnant(SfdPly *h) {
     return SFTIM_IsStagnant(h) != 0;
 }
 
-/* Says whether a playing movie has reached the time limit one of the settings gives, in thousandths of a second.
+/* Says whether a playing movie has reached the playing-time limit setting 54 gives, in thousandths of a second; only
+   while playing (decoder state 4), not paused and not in a pause for lack of data. Out: 1 when reached. sfply_ChkFin
+   asks it on each round while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsPlayTimeAutoStop
@@ -240,7 +264,9 @@ int sfply_IsPlayTimeAutoStop(SfdPly *h) {
     return SFD_CmpTime(SFSET_GetCond(h, 54), 1000, v[0], v[1]) != 0;
 }
 
-/* Adds to the count of pictures decoded and calls the game's registered function for that, if any.
+/* Adds `delta` to the count of pictures decoded and, when the game stored a function for this (in setting 36), calls it
+   with `arg` and the count. sfmpv_DecodeFrm calls it after each picture.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_AddDecPic
@@ -254,7 +280,10 @@ void SFPLY_AddDecPic(SfdPly *h, int delta, int arg) {
     }
 }
 
-/* Adds to the count of pictures skipped and calls the game's registered function for that, if any.
+/* Adds `delta` to the count of pictures skipped (dropped to keep up with the clock) and, when the game stored a
+   function for this (in setting 37), calls it with `arg` and the movie's running counts. sfmpv_SkipFrm calls it after
+   each skip.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_AddSkipPic
@@ -269,7 +298,9 @@ void SFPLY_AddSkipPic(void *sfd, int delta, int arg) {
     }
 }
 
-/* Says whether the movie's input has been told that no more data is coming.
+/* Says whether the movie's input has been told that no more data is coming (the first stage's output area is marked
+   ended). Out: 1 when it has. No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPLY_IsTermSupply
@@ -277,8 +308,11 @@ int SFPLY_IsTermSupply(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[0].bufOut[0]) != 0;
 }
 
-/* Gives a picture from SFD_GetFrm back to the decoder, so its memory can be used again. Out: 0, or an error. An
-   invalid decoder record is an error.
+/* Gives a picture from SFD_GetFrm back to the decoder once it has been shown, so its memory can be used again: through
+   step 12 ("picture done") of stage 6, the picture output. Out: 0, or an error; error 0xFF000137 (part 0x00, the movie
+   decoder) for a decoder record that is not real or not in use, recorded and given back. mwPlyRelCurFrm and
+   mwPlyGetCurFrm call it each time the game has drawn a movie picture.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_RelFrm

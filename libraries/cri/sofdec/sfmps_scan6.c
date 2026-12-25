@@ -11,8 +11,11 @@ void sfmps_InitInf(SfdMpsPrm *prm);
 void sfmps_ErrFn(void *hn, int code);
 int sfmps_DestroySub(MpsHn *mps);
 
-/* Makes the splitter stage: clears its record and makes its file-format reader, with the decoder's error function
-   registered. Out: 0, or an error.
+/* Makes the splitter stage (step 3, "Create", of stage 1's table): clears its record and makes its file-format reader,
+   with the decoder's error function registered. Out: 0, or CRI's error 0xFF000D08 (no reader) or 0xFF000D09 (the error
+   function could not be set).
+   Runs when the game sets up a movie player (sfply_TrCreate).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmps.c SFMPS_Create

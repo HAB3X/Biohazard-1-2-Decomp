@@ -54,7 +54,9 @@ extern char D_0021E868[];
 void htci_call_errfn(void *obj, const char *msg);
 
 /* Gives the state of a read on a file on the developer's computer. A missing file record is reported as an error and
-   counts as idle.
+   counts as idle. htCiStopTr calls it while it waits for a read to stop. The file is named after the disc device's
+   function it was first taken for; the code is the developer's-computer version.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 4AwyM.c htCiGetStat

@@ -12,6 +12,8 @@
 extern AdxbObj adxb_obj[16];
 
 /* Shuts the unpackers down: the expanding workers, the key maker, and all 16 unpacker records.
+   No code in File 2 calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Finish

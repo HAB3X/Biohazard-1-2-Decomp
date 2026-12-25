@@ -9,9 +9,12 @@ struct SfdBufStat;
 
 int sfbuf_RingGetSub(void *sfd, int index, struct SfdBufStat *stat, int line);
 
-/* Says where the data waiting to be read in one of a movie decoder's ring areas lies. A ring area is memory used in a
-   circle, so the data can lie in two pieces. In: `sfd`, the decoder; `index`, which ring; `stat`, the record to fill
-   (SfdBufStat, cri/sj.h). Out: 0.
+/* Says where the data waiting to be read lies in one of a movie decoder's ring areas (memory used as a loop: when the
+   writer reaches the end it starts again at the front, so the waiting data can lie in two pieces). In: `sfd`, the
+   decoder; `index`, which ring; `stat`, the record it fills with the two pieces' places and lengths in bytes. Out:
+   always 0. The decoder's sound, splitter and picture parts call it on each round while a movie plays, to see what they
+   can take.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017D290.gcc.c SFX_GetMaxAlpha (the same bytes as this function, under the donor's name)

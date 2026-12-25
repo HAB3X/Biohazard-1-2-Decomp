@@ -33,9 +33,13 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BDD8[];
 
 /* Gives an open file's read position in blocks; -3 with an error report when no file is given.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Tell

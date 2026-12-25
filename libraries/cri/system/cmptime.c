@@ -7,6 +7,8 @@
 
 /* Compares two times given as fractions, by cross-multiplying so nothing is divided. Out: 0 when num0/den0 is the
    later, otherwise 1.
+   Name: CRI's, from Monster Hunter's symbol list. The movie library uses it while a movie plays, to compare times (for
+   example SFD_CmpTime, sfmpv_IsLate).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cmptime.c UTY_CmpTime

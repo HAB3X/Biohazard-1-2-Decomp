@@ -8,11 +8,11 @@
 #include "http/m2c.h"
 
 extern void sce_delete_callback_thread(s32);
-extern int sceSifCallRpc(void *, int, unsigned int, void *, int, void *, int, void *, void *);
 M2C_UNK ChangeThreadPriority(s32, s32);
 M2C_UNK sceNetcnfifInit();
 s32 sce_create_callback_thread(s32 *, M2C_UNK, M2C_UNK, s32);
-extern char netcnfif_driver[];
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver;
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 
@@ -45,7 +45,7 @@ s32 sceNetcnfifCreateCallbackThread(s32 *steps, M2C_UNK stack, M2C_UNK stackSize
            the job again. */
         sceNetcnfifInit();
         buf.type = *steps;
-        result = sceSifCallRpc(((void *)netcnfif_driver), NETCNFIF_REQ_START_CARD_SERVICE, 0U, &buf, 0x1000, &buf,
+        result = sceSifCallRpc(&netcnfif_driver, NETCNFIF_REQ_START_CARD_SERVICE, 0U, &buf, 0x1000, &buf,
                                0x1000, NULL, NULL);
         if (result < 0) {
             sce_delete_callback_thread(job);

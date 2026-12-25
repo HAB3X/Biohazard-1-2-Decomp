@@ -18,7 +18,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Scr_SetFlagWhenEnemiesInZone` | Room script op 0x167: sets a flag when enemies are in a kind 12 zone (args: zone number, 0 event flag or 1 scene flag, the flag, the enemies' scene flag, mode) |
+| `Scr_SetFlagWhenEnemiesInZone` | Room script op 0x167: sets a flag when enemies are in a kind 12 zone (args: zone number, 0 event flag or 1 scene flag, the flag, the enemies' group ... |
 
 ### [find_player_behind_actor_f1.c](find_player_behind_actor_f1.c)
 
@@ -32,10 +32,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `RoomCounter` | File 1 has 24 counters per room and File 2 has 32 |
-| `RoomEventSet` | Whether the room event has already fired |
-| `Scr_TriggerRoomModelTurn` | Signal the job and start the turn when the counter runs out with the flag clear |
-| `script_op_start_actor_callback` | Op 0x95: once room counter args[2] is used up and flag args[4] is not set, ends the player's job in slot args[3] (when it is the mode 6 callback), starts the ... |
+| `RoomCounter` | Gives room counter index of the current room (File 1 has 24 a room, File 2 has 32) |
+| `RoomEventSet` | Whether event flag n is set |
+| `Scr_TriggerRoomModelTurn` | Room script op 0x95: turns one of the room's models (the player's turn-model task) when room counter args[2] has run out and flag args[4] is not set yet, or at ... |
+| `script_op_start_actor_callback` | Room script op 0x95 in the per-player table (gScriptOpHandlersPerPlayer, single play): the same as Scr_TriggerRoomModelTurn, but it only waits for the counter, ... |
 
 ### [room_script_instructions.c](room_script_instructions.c)
 
@@ -369,11 +369,11 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
-| `script_op_condition_flag_bank` | Script condition: tests one bit of flag bank 0 to 2 and skips the false branch when it is set (or clear, with the third word set) |
-| `Enemy_StepToWaypoint` | Moves the actor to the next waypoint of its route, or to its target when it has none, and wraps the step counter after 16 |
-| `func_006D3320` | Sets bit 4 of byte 0x45 of the actor's enemy set, saves its word at 0x11C and runs the handler for its current substate |
-| `Enemy_StepHitReaction` | Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40), then plays it and hands over to the next ... |
-| `Enemy_StartMotionsFromTable` | Starts the motion a table row names on every animation track of the actor that has no active bank |
+| `script_op_condition_flag_bank` | A room script if: tests flag args[1] of flag bank args[0] (0 to 2, gWorldState.flagBanks) |
+| `Enemy_StepToWaypoint` | Puts the room script's Thanatos on the next place of its route: step 0 is its target's place; steps 1 to 16 take the waypoints listed in D_00709290 in turn, ... |
+| `func_006D3320` | Action 3 of Thanatos's scripted actions (the room script's Thanatos, Thanatos_UpdateScripted): marks the enemy's set (bit 0x10 of gEnemySets[].dead), notes its ... |
+| `Enemy_StepHitReaction` | Each sub-step of jtbl_00709270 (Thanatos's scripted actions (the room script's Thanatos, Thanatos_UpdateScripted)): reacts to a hit with the motion for where ... |
+| `Enemy_StartMotionsFromTable` | Starts motion row motion of D_00709500 on every animation layer of the enemy that has no bank of its own playing, from frame start, blended in over blend frames |
 
 ### [scripts_10.c](scripts_10.c)
 
@@ -579,12 +579,12 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
-| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `func_006D4B20` | Returns 1 when the enemy is ours to run (Enemy_IsRunHere); otherwise puts it in action 5 with a random wait from D_24A2F8 (over gFrameStep) and returns 0 |
-| `Enemy_StepReturnToPost` | The same steps as Enemy_SlideToSavedPos20 with motions 4 and 3; the halfword at 0xBD2 chooses between two motion routines |
-| `func_006D9760` | When the player record named by the first value is in use and its byte 0xBB4 is set, clears its fields at 0x10C4 and 0x10C8 and runs two reset calls |
-| `func_006DC4F0` | Runs the handler for the enemy's current substate with its target in D_24B298 and the target's position in unkC60; Enemy_RecoverFromHit without a target |
-| `Job_StartRoomModelLift` | Job: starts the callback task Task_LiftRoomModelWithSound, resets camera args[2] when it is the one in use, and ends |
+| `Identity_S16` | Gives back v unchanged |
+| `func_006D4B20` | Asks whether this machine runs the enemy (Enemy_IsRunHere) |
+| `Enemy_StepReturnToPost` | Slides an enemy back to its saved place over 20 frames (two thirds of a second): it moves and turns a twentieth of the way each frame while one of two walk ... |
+| `func_006D9760` | A room script instruction in File 2's per-player table (row 0x1A7, used in single play): when the player named by args[0] is in use and its byte 0xBB4 is set, ... |
+| `func_006DC4F0` | An enemy step (row 6 of D_0074DA60) run every frame: it notes the enemy's target in D_24B298 and the target's position in unkC60, then runs the enemy's ... |
+| `Job_StartRoomModelLift` | A room job (row 23 of D_0074DE40) that lifts one of the room's models: it starts the lift task (Task_LiftRoomModelWithSound) with the room's sound bank, and ... |
 
 ### [scripts_20_f2.c](scripts_20_f2.c)
 
@@ -592,8 +592,8 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
-| `Script_ClearPlayerTally` | Clears four bytes of a counter table |
-| `Script_SumPlayerTally` | Script command: sums four counters into a session variable |
+| `Script_ClearPlayerTally` | Room script op 0x115: sets the four players' points (gWorldState.points) to 0 |
+| `Script_SumPlayerTally` | Room script op 0x116: adds up the four players' points (gWorldState.points) into script counter args[0] |
 
 Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
@@ -613,9 +613,9 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_RecoverFromHit` | Thanatos_ChooseNext for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp since unkD4E staggers (action 2-4) instead of func_006D3A80 |
-| `func_006D4380` | Unless Enemy_IsRunByThisMachine says so, starts action 5 with a random one of D_0023B3D0's waits |
-| `func_006D4040` | Whether player p is hidden from t (Enemy_IsPlayerHidden) |
+| `Enemy_RecoverFromHit` | Gets an enemy back on its feet after a hit: clears its hit state and sets its posture upright (D_006F4D2C) |
+| `func_006D4380` | Asks whether this machine runs the enemy (Enemy_IsRunByThisMachine) |
+| `func_006D4040` | Whether player p is hidden from enemy t (Enemy_IsPlayerHidden) |
 | `Thanatos_TakeHitB` | Takes a hit on Thanatos in its second update (Thanatos_UpdateScripted; Thanatos_TakeHit is the first one's): notes the attacker and from which eighth around it ... |
 
 ### [scripts_flag_bank_conditions.c](scripts_flag_bank_conditions.c)
@@ -626,7 +626,7 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 | `script_op_condition_byte_index_flag_bank` | Script "if": the same test as Script_IfFlagMain above, on flag bank 3, and with the flag's number cut to one byte (0 to 255) |
 | `Script_ClearRowBit` | Script command: switches off one bit of a room's sixth number in the world state |
 | `Script_ArmZones` | Room script command: arms trigger zones (the spots on the floor that set something off when a character steps on them) |
-| `Script_DisarmZones` | Script_DisarmZones: room script command, disable typed linked records |
+| `Script_DisarmZones` | Script command: disarms trigger zones |
 | `script_op_add_counter_four` | Script command: adds a number to one of the script's counters |
 | `script_op_subtract_counter_four` | Script command: takes a number away from one of the script's counters |
 | `script_op_set_zone_value` | Script command: gives a value to the kind-0 trigger zones with one id |

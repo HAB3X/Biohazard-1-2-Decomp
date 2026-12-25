@@ -67,6 +67,7 @@ extern DTX_OBJ dtx_clnt[8];
 
 /* Gives the message link with a given number. (A message link passes small blocks of commands and answers between the
    two processors.) In: `id`, 0 to 7. Out: the link, or 0 for a number out of range.
+   Name: CRI's, from Monster Hunter's symbol list. No code calls it by name.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME pnKT1.c DTX_Open

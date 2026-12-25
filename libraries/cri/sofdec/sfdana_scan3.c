@@ -12,9 +12,12 @@ void sfcre_AnalyCreInf(unsigned char *buf, int size, SfdAnaInf *inf);
 void SFLIB_LockCs(int *cs);
 void SFLIB_UnlockCs(int *cs);
 
-/* Looks at the start of a file and describes it: what it holds and whether it can be played. The movie player calls
-   it before making a decoder. A picture of 1,621 blocks (16 by 16 points each) or more is too large and is treated
-   as having no pictures. In: `buf`, `size`, the file's first bytes; `inf`, the description to fill.
+/* Looks at the start of a movie file and describes it: what it holds and whether it can be played. It holds the
+   decoder's lock (SFLIB_LockCs: a marker only one job can hold at a time) while it works, so the decoding job cannot
+   use the shared header store meanwhile. A picture of 1,621 (0x655) squares of 16 by 16 pixels or more (more than a 720
+   by 576 picture's 1,620) is too large and is treated as having no pictures. In: `buf`, `size`, the file's first bytes;
+   `inf`, the description to fill. mwPlyGetHdrInf calls it when the game asks about a movie file before playing it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdana.c SFD_AnalyCreInf

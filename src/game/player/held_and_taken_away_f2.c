@@ -11,7 +11,7 @@
 #include "held_and_taken_away_f2.h"
 #include "enums/actor_type.h"
 
-/* So many frames at 60 a second, or half of them when the game runs at 30. */
+/* n sixtieths of a second as frames: n / 2 at the game's 30 a second (n only in File 2's COLLECTION, at 60). */
 #define FRAMES_60(n) (gOptions.halfRate ? (n) / 2 : (n))
 
 /* Keeps a number between two others. */
@@ -44,7 +44,8 @@
      0xFF     one second of not being hit, then stands
 
    Animations (gHeldAndTakenMotions, four per motion set, motionGroup), by where this code uses them: 0 held, 1 and 2
-   hurt, 3 getting free. Frames at 60 a second (halved at 30); 0x8000 is half a turn.
+   hurt, 3 getting free. Frames: 30 a second; a count halved under gOptions.halfRate is given in sixtieths of a
+   second; 0x8000 is half a turn.
 
    How the games differ: File 1's table (D_006DD850) has 22 entries; there is no step 22.
 

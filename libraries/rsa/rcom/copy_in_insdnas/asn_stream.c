@@ -20,6 +20,9 @@
 extern AsnStreamVtbl asn_stream_asn_flush_stream_vtable;
 
 /* Sets up an input that reads from a given source, with no memory taken yet.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
@@ -30,6 +33,9 @@ void ASN_FlushStreamConstructor(AsnStream *ctx, AsnStreamSource *source)
 }
 
 /* Wipes and frees an input's memory.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 void ASN_FlushStreamDestructor(AsnStream *ctx)
@@ -41,6 +47,9 @@ void ASN_FlushStreamDestructor(AsnStream *ctx)
 }
 
 /* Packs values by a template and writes them to an output. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream)
@@ -62,6 +71,9 @@ int ASN_EncodeToStream(AsnTemplateEntry *e, unsigned int flags, void *values, As
 }
 
 /* Packs values by a template to an output, and on failure also gives the name of the item that failed.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, AsnOutStream *stream, char **extraOut)
@@ -79,6 +91,9 @@ int ASN_EncodeToStreamX(AsnTemplateEntry *e, unsigned int flags, void *values, A
 }
 
 /* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
@@ -98,6 +113,9 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
 }
 
 /* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values, char **name)
@@ -114,6 +132,9 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
 
 /* Refills an input: takes its 32,000-byte memory on first use, moves the unread bytes to the front, and asks the
    source for more unless it has run dry. Out: 0, or an error.
+   Name: RCOM's own name, from its published source (asn_stream.c of RCOM 1.1.0), whose code has the same bytes. File
+   2's disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 int ASN_FlushStreamFlush(ctx, pcur, pcount)

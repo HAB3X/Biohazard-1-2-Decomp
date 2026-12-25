@@ -8,7 +8,9 @@
 
 void sfxcnv_CnvFrmZcmn(SfxHn *hn, SfxFrame *frm, int zbit, int arg);
 
-/* Converts a depth-movie picture into 16-bit depth values.
+/* Converts one picture of a depth movie (one whose pictures hold how far away each dot is) into depth values of 16 bits
+   (2 bytes) each.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. The movie player calls it through mwPlyFxCnvFrmZ16.
    Games: Both games; File 2 also has its own copy in sfx_cnv_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFX_CnvFrmZ16
@@ -16,7 +18,8 @@ void SFX_CnvFrmZ16(SfxHn *hn, SfxFrame *frm, int arg) {
     sfxcnv_CnvFrmZcmn(hn, frm, 16, arg);
 }
 
-/* Asks for 24-bit depth values, for which no layout has a conversion.
+/* Asks for depth values of 24 bits (3 bytes) each, for which no layout has a conversion.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFX_CnvFrmZ24
@@ -24,7 +27,9 @@ void SFX_CnvFrmZ24(SfxHn *hn, SfxFrame *frm, int arg) {
     sfxcnv_CnvFrmZcmn(hn, frm, 24, arg);
 }
 
-/* Converts a depth-movie picture into 32-bit depth values.
+/* Converts one picture of a depth movie (one whose pictures hold how far away each dot is) into depth values of 32 bits
+   (4 bytes) each.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list. The movie player calls it through mwPlyFxCnvFrmZ32.
    Games: Both games; File 2 also has its own copy in sfx_cnv_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFX_CnvFrmZ32

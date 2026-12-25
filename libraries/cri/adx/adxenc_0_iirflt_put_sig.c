@@ -20,6 +20,8 @@ typedef struct IirFilt {
 /* Rebuilds one sound value the way the sound player will: the guess from the last two rebuilt values plus the stored
    difference, kept within the 16-bit range, and remembered as the newest. In: `state`, the worker; `input`, the
    difference. Out: the rebuilt value.
+   adxsje_calc_rsig calls it for each sound value.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_put_sig

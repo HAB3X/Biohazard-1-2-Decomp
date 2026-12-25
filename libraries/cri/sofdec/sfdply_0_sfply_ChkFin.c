@@ -13,7 +13,9 @@ int sfply_IsPlayTimeAutoStop(SfdPly *h);
 int sfply_Fin(SfdPly *h);
 
 /* Ends a playing movie when any of four things has happened: the end time the game set has passed, the outputs have
-   finished, the sound has stopped moving, or the playing-time limit is reached.
+   finished by the chosen rule, the clock has stopped moving, or the playing-time limit is reached. Out: what sfply_Fin
+   gives (0, or the stages' error); 0 when none has happened. sfply_StatPlay calls it on each round while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ChkFin

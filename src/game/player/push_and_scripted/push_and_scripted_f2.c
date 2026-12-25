@@ -211,7 +211,7 @@ s32 check_virus_gauge_full(ActorD *a) {
 
    Games: File 2 only.
    Versions: Japanese. */
-s32 steer_actor_yaw(ActorD *a) {
+s32 Mark_CheckSpecialAction(ActorD *a) {
     s16 step = 0x16C;
     s32 flags;
 

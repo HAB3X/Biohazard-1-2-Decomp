@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > effects > pool > pool_f2.c */
 /* The pool of effects (File 2): queueing the effects of both lists for drawing, and pushing a part toward the
-   camera. */
+   camera.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 /* File 2's own functions (no File 1 twin) in GAME.BIN that compile from the C of the engine's tarpad01.c: two calls
    each.
@@ -37,17 +39,23 @@ typedef struct {
     Vec3 v;
 } ChildV;
 
-/* Queues the effects of both banks.
-   File 2 only. */
 // src: MH1 0x00194DF0
+/* Queues both lists of effects for drawing, once a frame as File 2 draws its picture (Ingame_RenderFrameF2).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_QueueBothListsF2(void) {
     Effect_QueueList0F2();
     Effect_QueueList1();
 }
 
-/* Queues every child of a effect that is flagged, with its position moved by the position of the record the work
-   follows.
-   File 2 only. */
+/* Queues for drawing each part of effect rw that changed this frame (rw->unkF4), by its distance from the camera, at
+   its place moved by the record the effect follows. Effect_QueueList0F2 calls it for an effect with flags 0x8000 and
+   0x2000.
+   Name: worked out from what it does.
+   How the games differ: File 1 does this job in Eff_QueueParts (pool_f1.c).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_QueueParts(RenderWork *rw) {
     f32 pos[4];
     RenderChild *child;
@@ -74,10 +82,13 @@ void Effect_QueueParts(RenderWork *rw) {
     }
 }
 
-/* Goes through the list of effects: for each visible one whose owner (if any) is drawn, queues it by its flags:
-   with 0x8000 and 0x2000 it queues its children, with 0x8000 alone it queues the work itself at its position (moved by
-   the record it follows), and without 0x8000 it runs Effect_QueuePictureDraw when the position is on screen.
-   File 2 only. */
+/* Queues the visible effects of list 0 for drawing, once a frame, when their owner (if any) is drawn: with flags
+   0x8000 and 0x2000 their parts, with 0x8000 alone the effect itself by its distance from the camera, and without
+   0x8000 as a picture when its place is on screen.
+   Name: worked out from what it does.
+   How the games differ: File 1 does this job in Effect_QueueList0.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_QueueList0F2(void) {
     RenderWork *rw;
     ActorD *owner;
@@ -116,9 +127,11 @@ void Effect_QueueList0F2(void) {
     }
 }
 
-/* Queues every visible effect of list bank one for drawing: by explicit order when its flag 0x10000 is set,
-   otherwise by camera distance at its position (shifted by its parent's matrix when it has one).
-   File 2 only. */
+/* Queues the visible effects of list 1 for drawing, once a frame: by depth when flag 0x10000 is set, else by their
+   distance from the camera at their place (moved by their parent's matrix when they have one).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_QueueList1(void) {
     RenderWork *rw;
     f32 pos[4];
@@ -158,9 +171,11 @@ void Effect_QueueList1(void) {
     }
 }
 
-/* Moves an effect's child s units along the line from the camera to it, and keeps the result as where the effect is
-   drawn.
-   File 2 only. */
+/* Moves part e of effect o by s game units along the line from the camera, and keeps that as where the effect is
+   drawn. The delayed-effect updates call it once a frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_PushPartTowardCamera(Obj250L *o, ChildV *e, f32 s) {
     f32 dir[4];
 

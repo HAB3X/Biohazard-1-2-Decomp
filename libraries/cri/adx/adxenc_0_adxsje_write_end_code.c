@@ -70,6 +70,8 @@ int adxsje_write68(void *src, int size, int n, SfdSj *sj);
 
 /* Writes the block that ends an ADX sound: the mark 0x8001, its length, and zeros. With a loop the zeros run on to
    the next 2,048-byte boundary. Out: the bytes written, or 0 when the output pipe has no room yet.
+   adxsje_encode_exec calls it at the end of the sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_write_end_code

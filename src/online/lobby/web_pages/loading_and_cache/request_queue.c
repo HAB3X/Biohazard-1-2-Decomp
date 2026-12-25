@@ -69,6 +69,7 @@ void bs_request_queue_free_node(BSNODE *head, BSNODE *node) {
 
 /* Answers the address of the page the lobby's browser shows now; new requests resolve their addresses against it. Name:
    from Monster Hunter 1's symbols.
+   Called each time the browser asks for a page, a picture or a form's post.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005E6D60

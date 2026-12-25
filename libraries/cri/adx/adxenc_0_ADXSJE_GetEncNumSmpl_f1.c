@@ -100,6 +100,8 @@ struct AdxEnc {
 };
 
 /* Gives a packer's position in the sound. It returns the same value as ADXSJE_GetEncPos.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_GetEncNumSmpl

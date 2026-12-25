@@ -40,9 +40,9 @@ int SFVOM_Stop() {
     return 0;
 }
 
-/* Stands in for the picture-output part's "get a place to write" step, which this version of the movie decoder does
-   not support: it reports the movie library's error 0xFF000701 and gives
-   nothing back.
+/* Stands in for the picture-output part's "get a place to write" job, which this version of the movie decoder does not
+   support: it reports error 0xFF000701 (CRI's number for this unsupported job) and gives nothing back. It is an entry
+   of SFVOM's table of jobs (cri_sdk_tables_f1.c).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */

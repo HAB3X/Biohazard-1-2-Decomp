@@ -18,6 +18,8 @@
 
 extern void (*adxb_ahx_setextfunc)(void *ahx, unsigned short *keys);
 AdxbObj adxb_obj[16] = {0};
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given yet); the
+   message itself is quoted where it is used. */
 extern char D_0021B7E8[];
 extern char D_0021B808[];
 
@@ -25,8 +27,12 @@ int adxb_get_key(AdxbObj *adx, unsigned char ver, unsigned char type, int nsmpl,
                  unsigned short *k1, unsigned short *k2);
 
 /* Starts the unpackers: the expanding workers, the key maker, and all 16 unpacker records cleared.
-   The source tag below names a different function: the donor's function whose code is the same as this one's.
-   Games: Both games; File 2 also has its own copy in adxb_f2.c.
+   The source tag below names ADXB_Finish, whose code has the same shape: the two differ only in which parts they
+   call (the Init parts here, the Finish parts there).
+   ADXSJD_Init calls it when the sound library starts (ADXT_Init, at start-up).
+   Name: from Digimon World 4's decomp (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxb_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Finish (the same bytes as this function, under the donor's name)
 void ADXB_Init(void) {
@@ -36,6 +42,8 @@ void ADXB_Init(void) {
 }
 
 /* Frees an unpacker and its expanding worker.
+   ADXSJD_Destroy calls it when a sound player is freed, and ADXB_Create to undo a half-made unpacker.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_Destroy
@@ -49,9 +57,11 @@ void ADXB_Destroy(AdxbObj *rec) {
     }
 }
 
-/* Reads the header of an ADX sound (or AHX speech) and sets the unpacker up for it. In: `obj`, the unpacker; `hdr`,
-   `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound cannot be played by this
-   unpacker or no key for it can be found.
+/* Reads the header of an ADX sound (or of AHX, CRI's other way of packing speech) and sets the unpacker up for it. In:
+   `obj`, the unpacker; `hdr`, `size`, the data. Out: the header's length; 0 when more data is needed; -1 when the sound
+   cannot be played by this unpacker or no key for it can be found. ADXB_DecodeHeader calls it at the start of every ADX
+   or AHX sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_DecodeHeaderAdx
@@ -138,6 +148,8 @@ int ADXB_DecodeHeaderAdx(AdxbObj *obj, unsigned char *hdr, int size) {
 }
 
 /* Does one round of work for every unpacker in use.
+   No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxb.c ADXB_ExecServer

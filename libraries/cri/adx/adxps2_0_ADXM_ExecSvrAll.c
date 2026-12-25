@@ -8,6 +8,8 @@
 
 /* Runs five of the library's rounds once, one after another: the two screen-refresh rounds, the main round and the
    two idle rounds. The file round is not among them. Out: 0.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_ExecSvrAll

@@ -14,6 +14,7 @@
 
    When the game runs it: when the game checks whether another placed item fits in a room (Item_CanUseInRoom).
    In: room, the room; id, the item number. Out: how many there are.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

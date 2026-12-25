@@ -14,8 +14,10 @@ void *mwsfcre_UsrMalloc(int size);
 int mwsfcre_IncMallocCnt(MwsfdPly *ply);
 
 /* Takes a block of memory for a movie player, from its work area if it has one, otherwise through the game's
-   function, and notes the block so it can be given back later. Out: the block, or 0 when there is none, the size is
-   negative, or the player already holds its limit of blocks (reported).
+   function, and notes the block so it can be given back later. `size` is in bytes. Out: the block, or 0 when there is
+   none, the size is negative, or the player already holds its limit of blocks (reported). mwsfcre_CreateSfd and the
+   other set-up steps call it when the game makes a movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c MWSFD_Malloc

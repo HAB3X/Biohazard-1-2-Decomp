@@ -10,8 +10,9 @@ typedef unsigned int u_int;
 
 extern int Deci2Call(int request, u_int *param);
 
-/* Asks the developer's debugging cable for leave to send on a channel; the form used from signal handlers. In: the
-   channel and who the data is for. Out: the request's result.
+/* Asks the developer's debugging cable for leave to send on a channel; the form used from inside an interruption
+   handler (code the processor runs when hardware signals it). In: the channel and who the data is for. Out: the request's result.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/deci2.c sceDeci2ExReqSend
@@ -20,5 +21,5 @@ int sceDeci2ExReqSend(int s, char dest)  {
 
 	arg[0] = s;
 	arg[1] = dest;
-	return Deci2Call(-7, arg);
+	return Deci2Call(-7, arg); /* -7: the debugging cable's "may I send" request (DECI2_EX_REQ_SEND) */
 }

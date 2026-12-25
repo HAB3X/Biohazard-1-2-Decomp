@@ -36,6 +36,7 @@
    Zone_CheckLiftFloor says what lies ahead that way: 0 nothing (stop: step 0x34), 1 more of the lift floor (keep going:
    step 0xF forward, 0x10 back), 2 the end (forward: step 0x35; back: act on the zone touched), 3 (forward only) step
    0x63. Steps 0xF and 0x10 look only when their piece 3 is reached.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -12,7 +12,10 @@
 
 extern char E02080860_ADXT_SetKeyString_parameter_error[];
 
-/* Sets the key text for a sound player's scrambled sound. A missing player is reported as an error.
+/* Sets the key text for a sound player's scrambled sound. A scrambled sound is stored mixed up, as a guard against
+   copying; the key text (a short password) unmixes it. A missing player is reported as an error. No code in File 1
+   calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetKeyString

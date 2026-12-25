@@ -6,14 +6,6 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-/* These six functions still carry our older long names in the symbol lists. Digimon World 4's matching code uses CRI's
-   names (SFADXT_...), so each line below swaps CRI's name for ours. */
-#define SFADXT_SetOutPan MWSFD_set_child_ADXT_output_pan_adapter_candidate
-#define SFADXT_GetOutPan MWSFD_get_child_ADXT_output_pan_adapter_candidate
-#define SFADXT_SetOutVol MWSFD_set_child_ADXT_output_volume_adapter_candidate
-#define SFADXT_GetOutVol MWSFD_get_child_ADXT_output_volume_adapter_candidate
-#define SFADXT_Create Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate
-#define SFADXT_Destroy Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 #include "cri/cri_adxt.h"
@@ -178,7 +170,7 @@ int sfadxt_InitInf(SfdPly *h, SfdAdxCtx *ctx) {
 
 /* Ends a movie's sound: frees the sound decoder and the pipe that fed it. When the player is only being reset, the
    decoder is kept for the next movie and only stopped. Out: 0, or an error. Runs when a movie ends or is stopped.
-   Name: from Digimon World 4's decomp (CRI's own name).
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp has it too.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Destroy
@@ -206,7 +198,7 @@ int SFADXT_Destroy(SfdPly *h) {
 /* Starts a movie's sound: sets up its record, makes the sound decoder and the pipe that feeds it, and registers the
    functions for volume, left-right position and speed. Out: 0; 0xFF000C04 when the decoder could not be made;
    0xFF000C05 when the pipe could not. Runs when a movie starts.
-   Name: from Digimon World 4's decomp (CRI's own name).
+   Name: from Monster Hunter's symbol table (CRI's own name); Digimon World 4's decomp has it too.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c SFADXT_Create

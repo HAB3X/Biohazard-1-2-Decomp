@@ -5,7 +5,9 @@
    permission): src/cri/skg.c. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Steps a key number on for the next block: multiplies it by one number and adds another. Out: 0.
+/* Steps a key number on for the next block of a scrambled sound: multiplies it by one number and adds another. Out: 0.
+   No code in either game calls it by name.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/skg.c SKG_GetNextKey

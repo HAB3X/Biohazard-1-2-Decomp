@@ -103,8 +103,9 @@ void DTR_ExecHndl(DTR dtr)  {
         return;
     }
 
-    /* Step 4. Safety checks for developers: the length and both addresses must be whole multiples of 64 bytes (the
-       low six bits, 0x3F, all 0). A failure prints a message and halts the game for good. */
+    /* Step 4. Safety checks for developers: the length and both addresses must be whole multiples of 64 bytes
+       (`& 0x3F` is the remainder after dividing by 64, which must be 0). A failure prints a message and halts the game
+       for good. */
     if (cks.len & 0x3F) {
         scePrintf(D_0021E490 /* "DTR_ExecHndl: Internal Error len\n" */);
         scePrintf(D_0021E4B8 /* "cks.data=%08x, ckd.data=%08x, cks.len=%d\n" */, cks.data, ckd.data, cks.len);

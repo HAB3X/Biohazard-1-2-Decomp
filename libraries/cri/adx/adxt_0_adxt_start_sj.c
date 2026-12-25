@@ -13,8 +13,12 @@
 
 extern int adxt_vsync_cnt;
 
-/* Starts a sound player's decoder on a pipe of packed sound: empties the output pipes, sets the decoder to read the
-   header, and clears the play counts, loop count and clock.
+/* Starts a sound player's decoder (the part that unpacks the sound) on a pipe (CRI's queue that passes data from one
+   part to the next) of packed sound. It empties the output pipes (the ones that carry unpacked sound on to the
+   speakers), sets the decoder to read the header first, clears the loop count, the block counters and the clock, and
+   starts the loudness meter when the player has one. The players' start functions (ADXT_StartSj, ADXT_StartMemIdx and
+   the file reader's start) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c adxt_start_sj

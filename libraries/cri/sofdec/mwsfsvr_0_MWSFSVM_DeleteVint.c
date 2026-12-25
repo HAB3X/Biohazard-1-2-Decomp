@@ -15,7 +15,11 @@ enum {
 
 extern int mwsfsvr_vint_svr_id;
 
-/* Removes the movie library's function from the screen-refresh signal.
+/* Takes the movie library's refresh-signal function off CRI's job runner (SVM). This kind runs inside the
+   screen-refresh signal itself (the interrupt: the moment the TV finishes a picture, 60 times a second), so it must be
+   very short; the screen-refresh kind (MWSFSVM_DeleteVfunc) runs just after, on its own thread. No code in either game
+   calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_DeleteVint

@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > slot_slide_and_event_jobs_f1.c */
-/* GAME.BIN (File 1): event jobs: a model slot sliding along keyframes, letting go of the room camera, and a shot
-   with an effect and a light. */
+/* File 1's room jobs and tasks: a room model sliding along keyframes, letting go of the room camera, a shot with an
+   effect and a blue light, and room models turned one way and back.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -82,8 +84,11 @@ void *Effect_SpawnStandard(void *m, Vec3 *ofs, s32 mask, s16 id, s32 variant, s3
 void Light_SpawnBlueAt(Vec3 *pos);
 
 /* Slides a model slot along a keyframed horizontal path in two moves with a delay between them, tells the job that
-   started it when each move is done, and releases the slot at the end.
-   File 1 only. */
+   started it when each move is done, and releases the slot at the end. It runs every frame; Job_SlideModelSlotPair
+   starts two of them.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_SlideModelSlotKeyframes(SlotTask *t) {
     MoveKey *key;
     f32 x;
@@ -172,7 +177,11 @@ void Task_SlideModelSlotKeyframes(SlotTask *t) {
 
 /* Lets go of the room camera this job held (if it is still the current one), puts the local player's character back
    to reaction 0, drops the job's player flag and ends the job.
-   File 1 only. */
+   tick_actor_category_eight_four_digit_code_entry_candidate (the four-digit code entry) calls it when the entry
+   ends.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_ReleaseCameraAndPlayerFlag(u8 *j) {
     s32 slot = FIELD(j, s32, 0x6C);
 
@@ -190,8 +199,11 @@ void Job_ReleaseCameraAndPlayerFlag(u8 *j) {
 }
 
 /* Spawns a pose shot, effect 142 and a blue light at one of two preset positions (picked by the job), plays sound
-   198 and ends the job.
-   File 1 only. */
+   198 and ends the job. Effect 142 is 0x8E and sound 198 is bank-2 sound 0xC6. It is row 14 of the job table
+   D_00708230; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_SpawnShotEffectAndLight(IdxView *j) {
     f32 m[16];
     PosPair b;
@@ -207,13 +219,16 @@ void Job_SpawnShotEffectAndLight(IdxView *j) {
     Job_Clear(j);
 }
 
-/* Turns the room's models and back: it holds the local player (reaction 5), starts a Task_TurnRoomModelWithOwner
-   for each model slot from first to 3, turns them one way for 45 frames while they sink (sound 200), sets bit
-   0x100000 of gScriptGlobalMask, swaps bit 0x40000 for 0x80000 after 90 frames, turns them back for 45 frames while
-   they rise (sound 0xCD), then lets them go, puts the bits back, frees the player and the camera and shows message
-   0xF1 (setting player flag 0x58) when it started from slot 0, or 0xF0. It skips to the end when the player is
-   held (status 0x20000) or lost control.
-   File 1 only. */
+/* Turns the room's models and back: it holds the local player (reaction 5), starts a Task_TurnRoomModelWithOwner for
+   each model slot from first to 3, turns them one way for 45 frames while they sink (sound 200), sets bit 0x100000
+   of gScriptGlobalMask, swaps bit 0x40000 for 0x80000 after 90 frames, turns them back for 45 frames while they rise
+   (sound 0xCD), then lets them go, puts the bits back, frees the player and the camera and shows message 0xF1
+   (setting player flag 0x58) when it started from slot 0, or 0xF0. It skips to the end when the player is held
+   (status 0x20000) or lost control. At 30 frames a second 45 frames is 1.5 seconds and 90 frames 3 seconds. It is
+   row 15 of the job table D_00708230; it runs every frame while the job lives.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
     u8 *task;
     s32 i;

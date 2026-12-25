@@ -11,7 +11,8 @@
 extern char E02080802_ADXT_IsCompleted_parameter_error[];
 
 /* Says whether a sound player's sound has been played right to its end. -1 with an error report when no player is
-   given.
+   given. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsCompleted

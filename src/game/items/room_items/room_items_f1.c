@@ -83,7 +83,7 @@ s32 Item_CanTake(u16 who, u8 item);
 /* A character in an item spot asks to pick up its item.
 
    What the player sees: the pick-up starts, with the character reaching lower or higher by how high the item lies. A
-   spot meant for another character shows its message for 60 frames (1 second at 60 frames a second) instead.
+   spot meant for another character shows its message for 60 frames (2 seconds at 30 a second) instead.
    When the game runs it: when the spot's zone acts on the character (a zone handler, table D_006D6D40 in
    game_ptr_tables_f1.c).
    In: a, the spot: who, the character; item; top and bottom, the item's height; msg, the refusal message (0xFFFF:
@@ -140,8 +140,8 @@ void Actor_DrawByKind(void *o);
 void activate_delayed_item_at_zero(void *o);
 
 /* Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down).
-   In: frame, the wait in frames at 60 frames a second (halved when the game runs at 30: *(u8 *)0x30659C is File 1's
-   gOptions.halfRate). Out: the object, NULL when none is free.
+   In: frame, the wait in sixtieths of a second (halved into frames at the game's 30 a second: *(u8 *)0x30659C is
+   File 1's gOptions.halfRate). Out: the object, NULL when none is free.
    Name: worked out from what it does.
 
    Games: File 1 only.

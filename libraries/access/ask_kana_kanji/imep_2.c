@@ -25,6 +25,7 @@ void disp_kouho();
    1. ("gun" is Japanese for group.) The window keeps 10 places for the count of candidates still to come, and each
    candidate takes its width plus 4 for its number and the gap. In: `k`, the first candidate. Out: the count; 0 when
    there is no candidate.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00246FD0
@@ -57,7 +58,9 @@ int inc_gun(KH *k) {
 
 /* Moves the candidate window on to the next group. In: `disp`, 1 to redraw the window, 0 not to; `wrap`, 1 to go round
    to the first group after the last, 0 to stop there. Out: 1 when it moved; 0 when it was on the last group and
-   `wrap` is 0.
+   `wrap` is 0. It runs when the player steps forward past the last choice shown (api_movekh). api_moveblk
+   also runs it, but the game never sends that request (22 or 23).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247080
@@ -87,7 +90,9 @@ int next_gun(int disp, int wrap) {
 /* Moves the candidate window back to the group before. Groups can only be counted forwards, so it starts again from
    the first group and steps on until the next group would be the old one. In: `disp`, 1 to redraw, 0 not to; `wrap`,
    1 to go round to the last group from the first, 0 to stop there. Out: 1 when it moved; 0 when it was on the first
-   group and `wrap` is 0.
+   group and `wrap` is 0. It runs when the player steps back past the first choice shown (api_movekh). api_moveblk
+   also runs it, but the game never sends that request (22 or 23).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00247130

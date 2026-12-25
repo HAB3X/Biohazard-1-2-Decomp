@@ -161,7 +161,7 @@ void Char_RunAction3Step(DrawObjFull *o) {
 #endif
 
 /* Lets a character that is getting up act again: in piece 2, once its animation has passed both marks 0x80 and
-   0x40 (motionPassed), it gets two seconds in which it cannot be hit (120 frames at 60 a second), marks 0x20, goes
+   0x40 (motionPassed), it gets two seconds in which it cannot be hit (60 frames at 30 a second), marks 0x20, goes
    back to standing (action 1, step 0) and runs that action at once. Answers 1 when it did, else 0.
    Runs as the control check of action 3 steps 0x10 and 0x11 (getting up); you see the character's controls come back
    before the get-up animation ends. In: o, the character.

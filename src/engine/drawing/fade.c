@@ -77,6 +77,7 @@ void FullFade_Step(void) {
 #pragma optimization_level 4
 /* Steps the full-screen fade, then the area fade: its alpha moves by step toward the target area's, and it ends when it
    arrives (mode 1) or goes on holding the target alpha (mode 2).
+   Runs every frame (run_frame_tasks).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -134,6 +135,7 @@ void Fade_StepFullAndArea(void) {
 
 /* Queues the screen-clear rectangle (colour 0, mode 0: it clears the depth buffer), then, unless the feature is off or
    the full-screen fade is idle, draws a rectangle of the fade's colour over the whole screen with the fade's alpha.
+   Runs every frame (through Fade_DrawFullAndArea).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -204,6 +206,7 @@ void Brightness_DrawTint(void) {
 }
 
 /* The frame's screen effects: the full-screen fade (outside the game only), then the area fade over its rectangle.
+   Runs every frame (draw_frame); the player sees the screen go dark or come back.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -230,7 +233,8 @@ void Fade_DrawFullAndArea(void) {
 }
 
 /* Starts area fade `id` (1-based, an index into gFadeAreas): the colour's alpha goes from the area's `from` to its `to`
-   over its `frames`, in the colour gFadeColours picks for the area.
+   over its `frames` (30 a second), in the colour gFadeColours picks for the area.
+   Called when a screen fades in or out: start-up, the character choice, the COLLECTION and others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -263,6 +267,7 @@ void AreaFade_Start(s32 id) {
 
 /* Resets both fades: the area fade goes idle with no target, then clear_fullscreen_fade empties the full-screen
    fade (gFullscreenFade).
+   Runs when the player leaves a game, at start-up and when screens change.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -326,6 +331,7 @@ void Letterbox_Update(Task *t) {
    match: setting each rectangle through this inline loads 640 before the first store, as the original does; written
    out, the constant is loaded later.
 
+   Called by Letterbox_SetBars.
    Games: Both games.
    Versions: Japanese. */
 static inline void SetRect(Rect2D *r, s32 x0, s32 y0, s32 x1, s32 y1) {
@@ -347,6 +353,7 @@ void Letterbox_SetBars(s32 top, s32 bottom) {
 }
 
 /* Starts the bars: they fade in over `frames` (out == 0) or fade out (out != 0).
+   Runs when a game ends and the results show (GamePhase_ShowResults, GamePhase_LeaveGame).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -458,6 +465,7 @@ void LevelFade_Stop(void) {
 }
 
 /* Whether the level fade has reached its end (its wait is LEVEL_FADE_DONE).
+   Called every frame while the game waits for a room change or a message to fade.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -469,6 +477,7 @@ s32 LevelFade_IsDone(void) {
 
 /* Remembers a message action of kind 2 (a colour key) as the one the backdrop's colour starts from; other kinds are
    ignored.
+   Called while a message scene plays its actions.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -480,6 +489,7 @@ void Backdrop_RememberColourKey(MsgAction *e) {
 
 /* The backdrop's colour: blended toward the next kind-2 action's by the time between them; the key's own colour when
    the next key has no time (0xFFFF) or does not come later.
+   Runs every frame while a message scene plays (Msg_RunFrame).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -532,6 +542,7 @@ found:
 
 /* Clears the backdrop and sets it up as a 640x480 rectangle of this colour with no colour key. It does not set the
    flag that lets it be drawn (see Backdrop draw).
+   Runs when a game ends and the results show.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -604,6 +615,7 @@ void Backdrop_DrawBarsAndFade(void) {
 
 /* Draws the level fade's cover over the screen in its colour, with the level as the alpha, when it has a wait set
    and the level is not zero.
+   Runs every frame the backdrop's bars and fade are drawn, and when a save starts.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -623,8 +635,10 @@ void LevelFade_Draw(void) {
     }
 }
 
-/* Starts the full-screen fade over `frames` steps in `color`. toColour == 0: the cover starts fully opaque and fades
-   away, so the picture appears; otherwise the cover starts clear and the picture fades to the colour.
+/* Starts the full-screen fade over `frames` steps (one a frame, 30 a second) in `color`. toColour == 0: the cover
+   starts fully opaque and fades away, so the picture appears; otherwise the cover starts clear and the picture fades to
+   the colour.
+   Called by the network screens' fades (Net_fade_execute).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

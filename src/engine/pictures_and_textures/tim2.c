@@ -43,6 +43,7 @@ typedef struct {
 
 /* Answers how many mipmap levels the file's picture has after the first (0 for a file that is not a one-picture TIM2).
    packet_tim2.c asks it when it loads a picture.
+   Called when a texture is made from a TIM2 file (Tex_CreateFromTim2).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -196,6 +197,7 @@ u8 *plTIM2GetPaletteAddressFromImage(Tim2File *tim) {
 
 /* Answers 1 when the file starts "TIM2", is version 3 (or version 4 with format 0 or 1) and holds one picture; else 0.
    Every lookup here checks it first.
+   Called by every lookup of a TIM2 file's parts.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

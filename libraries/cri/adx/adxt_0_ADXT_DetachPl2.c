@@ -8,6 +8,8 @@
 #include "cri/cri_adxt.h"
 
 /* Takes the surround-sound (Pro Logic II) part off a sound player, when that part is installed.
+   ADXT_Destroy calls it when a sound player is freed.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachPl2

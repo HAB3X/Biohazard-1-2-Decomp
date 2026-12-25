@@ -10,7 +10,8 @@
 
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
-extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(void*, void*, int);
 
@@ -22,5 +23,5 @@ extern int sce_call_rpc(void*, void*, int);
 // src: SYPHON src/main/func_0027CFB0.c sceNetcnfifFreeWorkarea
 int sceNetcnfifFreeWorkarea(void) {
     sceNetcnfifInit();
-    return sce_call_rpc(netcnfif_driver, &buf, NETCNFIF_REQ_FREE_WORKAREA);
+    return sce_call_rpc(&netcnfif_driver, &buf, NETCNFIF_REQ_FREE_WORKAREA);
 }

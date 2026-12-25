@@ -9,7 +9,11 @@
 
 void SVM_CallErr1(void *a, int b);
 
-/* Reports a pipe error through the library's error path.
+/* Reports a pipe error (a pipe is CRI's holder for data on its way from one part to another) by handing it to
+   SVM_CallErr1, the library's one place for reporting errors. In: `a`, the error's text; `b`, a second value (the
+   callers pass only the text, so it holds whatever was left over). The pipe kinds' own error functions (SJMEM_Error,
+   SJRBF_Error, SJUNI_Error) run it.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void SJERR_CallErr(void *a, int b) {

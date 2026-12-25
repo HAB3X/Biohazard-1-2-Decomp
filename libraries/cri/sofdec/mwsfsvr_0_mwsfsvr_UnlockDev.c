@@ -7,7 +7,9 @@
 #define SVM_UnlockDev SVM_UnlockRsc
 #include "cri/svm.h"
 
-/* Gives the job system's device lock back.
+/* Gives back CRI's device lock (the lock kind held while a disc or file device's records change). No code in either
+   game calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_UnlockDev

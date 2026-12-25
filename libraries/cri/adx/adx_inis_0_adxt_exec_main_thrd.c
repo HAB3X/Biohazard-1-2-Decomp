@@ -24,6 +24,7 @@
 #include "cri/string_5.h"
 
 /* The main round in the form the round list wants: does one round for the file-queue readers. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in adx_inis_f2.c.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_main_thrd

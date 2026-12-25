@@ -8,10 +8,11 @@
 #include "cri/adxrna.h"
 
 /* Throws away up to `nsmpl` sound values waiting in a sound output. Out: how many were dropped.
-   The source tag below names a different function: the donor's function whose code is the same as this one's.
+   ADXT_DiscardSmpl calls it when a movie's sound is pulled back in step.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/adxt.c ADXT_GetOutMode (the same bytes as this function, under the donor's name)
+// src: DW4 src/cri/adxrna.c ADXRNA_DiscardData
 int ADXRNA_DiscardData(Ps2Rna *rna, int nsmpl) {
     return PS2RNA_DiscardData(rna, nsmpl);
 }

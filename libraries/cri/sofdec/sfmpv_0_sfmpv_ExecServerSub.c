@@ -12,8 +12,11 @@ void sfmpv_ChkPrepFlg(SfdPly *player);
 void sfmpv_ChkTermFlg(SfdPly *player);
 int sfmpv_DecodeSomePic(SfdPly *player);
 
-/* One round of the picture stage: decodes what it can and brings its "ready" and "finished" marks up to date.
-   Nothing is done for a movie without pictures, or once its output has finished.
+/* One turn of the picture stage: sets the brightness adjustment, decodes what it can, and brings its "ready" and
+   "finished" marks up to date. Nothing is done for a movie without pictures (setting 5 off), or once its output has
+   finished.
+   Runs over and over while a movie plays (SFMPV_ExecServer).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c sfmpv_ExecServerSub

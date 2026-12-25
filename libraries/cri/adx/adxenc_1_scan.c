@@ -37,6 +37,8 @@ extern int AdxGainDataMax;
 
 /* Works out a block's scale: the number that the 4-bit differences are multiplied by, chosen so the block's largest
    difference just fits. It also works out the factor that brings the differences to full range for rounding.
+   adxsje_calc_rsig calls it for each block.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_calc_gain

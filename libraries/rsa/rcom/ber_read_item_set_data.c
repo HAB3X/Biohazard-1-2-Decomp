@@ -9,7 +9,9 @@
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/ber_item.h"
 
-/* Gives a packed item its contents (an address and a length) and marks its length as needing to be worked out again.
+/* Gives a packed item its contents (an address and a length) and marks its length as needing to be worked out again
+   (state mark 0x8).
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_ITEM_set_all calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_ITEM_set_data
@@ -20,7 +22,10 @@ void BER_ITEM_set_data(BER_ITEM *item, void *data, unsigned int len) {
 }
 
 /* Takes the next free item in a list, cleared, growing the list first when it is full. Out: 0 with the item's place
-   in `outIndex`, or an error when memory runs out.
+   in `outIndex`, or an error when memory runs out. A full list grows to twice its count plus 4 ((count + 2) * 2), so
+   it does not have to grow again at once.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BER_parse calls it for each
+   item it reads.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_read.c BER_ITEMS_SK_get

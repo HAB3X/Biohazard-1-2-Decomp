@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_cleanup.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_cleanup.c).
    pk_rsa_sslc_cleanup: frees the RSA implementation record, with its factors and their contexts.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bn_me.h"
@@ -9,6 +10,8 @@
 #include "rcom/pk_rsa_impl.h"
 
 /* Frees an RSA record: its numbers, the working records of each secret prime, and its memory. Out: 0.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_cleanup.c pk_rsa_sslc_cleanup

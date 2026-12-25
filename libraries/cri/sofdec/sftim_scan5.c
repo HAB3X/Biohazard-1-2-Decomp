@@ -8,7 +8,8 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
-/* Moves the refresh-counted clocks on by a given time.
+/* Moves the clocks that count screen refreshes (60 a second) on by a given time.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a paused movie is stepped on by one picture (SFTIM_Pause).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_AddHnVbIn
@@ -21,6 +22,7 @@ void sftim_AddHnVbIn(SfdPly *hn, int pos, int rate) {
 }
 
 /* Moves the sum kept for the game's own clock on by a given time.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a paused movie is stepped on by one picture (SFTIM_Pause).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_AddExtClock

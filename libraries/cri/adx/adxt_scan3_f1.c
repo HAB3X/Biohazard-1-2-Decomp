@@ -10,9 +10,12 @@
 #include "cri/string_2.h"
 
 #ifndef VERSION_F2    /* File 2 builds it from its own file */
-/* Puts silent ADX blocks into a sound player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values of
-   one channel; all zeros is silence. It is done in two goes because the input ring's free room may be in two pieces.
-   In: `adxt`; `nch`, the channels; `nsmpl`, how many sound values. Out: how many values of silence went in.
+/* Puts silent ADX blocks into a sound player's input, to fill a gap in a movie's sound. An ADX block is 18 bytes for 32
+   sound values (samples) of one channel; all zeros is silence. The input is a ring: its free room may run to the end of
+   the store and go on again at the start, so the room comes in up to two pieces and the work is done in two goes. In:
+   `adxt`, the sound player; `nch`, how many channels (1 mono, 2 stereo); `nsmpl`, how many sound values of silence.
+   Out: how many sound values of silence went in. The movie player's sound part calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence

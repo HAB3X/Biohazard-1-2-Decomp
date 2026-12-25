@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Says whether a movie is ready to start: each output that is being played is either ready or already at its end.
+/* Says whether a movie is ready to start: each output that is being played (stage 6 pictures, setting 5; stage 7 sound,
+   setting 6) is either ready or already at its end; an output switched off counts as ready. Out: 1 when ready.
+   sfply_StatPrep asks it on each round while the movie gets ready.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_IsPrepEnd

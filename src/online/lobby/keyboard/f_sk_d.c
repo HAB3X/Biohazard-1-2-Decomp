@@ -52,6 +52,7 @@ void disp_keybase2(s16 y, s32 color, f32 x) {
 /* Answers 1 when a key is drawn as refused (a blank in the barred colour): no key at all, a board key whose board the
    input mode bars, or, in a name, a letter yn_mask_char_check refuses; else 0. File 2 has its own copy,
    SoftKeyboard_IsKeyRefused.
+   Called every frame for each key of the on-screen keyboard.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

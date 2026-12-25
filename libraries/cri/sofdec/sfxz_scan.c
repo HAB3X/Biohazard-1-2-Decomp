@@ -26,6 +26,7 @@ extern char D_00222CD8[];
 extern char D_00222D08[];
 
 /* Clears the depth part's shared record, with room for 8 depth records, and chooses depth memory kind 0.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the depth part starts (SFXZ_Init).
    Games: Both games; File 1 also has its own copy in sfxzmv_InitLibWork_f1.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_InitLibWork
@@ -35,11 +36,10 @@ void sfxzmv_InitLibWork(void) {
     SFXZ_SetZbufType(0);
 }
 
-/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the in-use word is `volatile int used` in the handle (cri/sfx_ob.h): the same library declares the
-   identical flag volatile in its player handles (MwsfdPly, cri/mwply_ob.h), where the server thread reads it. God
-   Hand's and DW4's decomps needed a volatile read at the same places; no other function changes with it. */
 /* Finds a free depth record. Out: the record, or 0.
+   Code note: the record's in-use word is read as `volatile` (fetched from memory every time), as the movie player's own
+   records are; only that rebuilds the original program, and God Hand's and Digimon World 4's decomps needed the same.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie opens and a depth record is taken (SFXZ_Create).
    Games: Both games; File 2 also has its own copy in sfxz_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_SearchFreeHn
@@ -58,8 +58,11 @@ SfxZHn *sfxzmv_SearchFreeHn(void) {
     return 0;
 }
 
-/* Converts a depth-movie picture into depth values of the wanted size, by the layout the picture was decoded in. The
-   depth range must have been set first. A missing range or a layout with no conversion is reported as an error.
+/* Converts a picture of a depth movie (one whose pictures hold how far away each dot is) into depth values of the
+   wanted size, by the layout the picture was decoded in. The depth range must have been set first. A missing range or a
+   layout with no conversion is reported as an error.
+   Name: CRI's, from Monster Hunter's symbol list. The depth copy steps (SFX_CnvFrmZ16, Z24, Z32) call it for each
+   picture of a depth movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmZcmn
@@ -88,6 +91,7 @@ void sfxcnv_CnvFrmZcmn(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
 /* Converts the depth half of a picture in separate parts into 16-bit or 32-bit depth values: the depth is carried as
    brightness in the lower half of the picture. The table for this picture is built first. In this build the
    conversions it calls are empty.
+   Name: CRI's, from Monster Hunter's symbol list. sfxcnv_CnvFrmZcmn calls it for each picture of a depth movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmYcc420plnToZ
@@ -139,6 +143,7 @@ void sfxcnv_CnvFrmYcc420plnToZ(SfxHn *hn, SfxFrame *frm, int zbit, int arg) {
 
 /* Converts the depth half of a picture in 32-bit colour blocks into 32-bit depth values, building this picture's
    table first. There is no 16-bit conversion for this layout.
+   Name: CRI's, from Monster Hunter's symbol list. sfxcnv_CnvFrmZcmn calls it for each picture of a depth movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxcnv_CnvFrmArgb8888mbToZ

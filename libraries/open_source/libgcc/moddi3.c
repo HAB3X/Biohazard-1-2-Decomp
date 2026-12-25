@@ -30,8 +30,10 @@ const unsigned char __clz_tab[256] = {
 };
 
 
-/* Gives the remainder when one signed 64-bit whole number is divided by another; the remainder takes the sign of the
-   first. The compiler calls it for `%` on signed 64-bit numbers.
+/* Gives the remainder when one 8-byte whole number that may be below zero is divided by another; the remainder takes
+   the sign of the first. The compiler (the program that turns our C into machine code) puts a call to it wherever C
+   code takes the remainder (the % sign) of two such numbers; the game never calls it by name.
+   Name: libgcc's own name, as Digimon World 4's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/moddi3.c __moddi3

@@ -24,30 +24,34 @@ extern f64 __pack_df(const fp_number_type_df *parts);
 extern const fp_number_type_df libgccDfInvalidResult;
 
 /* Says whether an unpacked decimal number is "not a number": the result of a sum with no answer, such as 0 divided by
-   0.
+   0. ("Unpacked": split into its sign, its digits and its exponent, the power of two the digits are scaled by.)
+   Name: from Raidou's decomp. dpdiv below uses it while it divides.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsNaN(const fp_number_type_df *number) {
     return (u32)number->class < 2;
 }
 
-/* Says whether an unpacked decimal number is zero.
+/* Says whether an unpacked (split into sign, digits and exponent) decimal number is zero.
+   Name: from Raidou's decomp. dpdiv below uses it while it divides.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsZero(const fp_number_type_df *number) {
     return number->class == 2;
 }
 
-/* Says whether an unpacked decimal number is infinity.
+/* Says whether an unpacked (split into sign, digits and exponent) decimal number is infinity.
+   Name: from Raidou's decomp. dpdiv below uses it while it divides.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 dfIsInfinity(const fp_number_type_df *number) {
     return number->class == 4;
 }
 
-/* Divides one unpacked double-precision number by another, a bit at a time, as in long division on paper. ("Unpacked":
-   split into its sign, its digits and its exponent, the power of two the digits are scaled by.) In: `numerator`,
-   `denominator`. Out: the answer, held in `numerator`, or a fixed "not a number" value.
+/* Divides one unpacked double by another, one binary digit (bit) at a time, as in long division on paper. A double is
+   a decimal number stored in 8 bytes, about 16 digits. In: `numerator`, `denominator`. Out: the answer, held in
+   `numerator`, or a fixed "not a number" value.
+   Name: from Raidou's decomp. dpdiv below calls it.
    Games: Both games.
    Versions: Japanese. */
 static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerator,
@@ -104,8 +108,10 @@ static inline const fp_number_type_df *dfDivideParts(fp_number_type_df *numerato
     return numerator;
 }
 
-/* Divides two double-precision decimal numbers in software: unpacks both, divides the parts, and packs the answer. The
-   console's processor has no circuitry for doubles, so the compiler calls this wherever the code divides them.
+/* Divides two doubles (decimal numbers stored in 8 bytes) by working out the answer step by step: unpacks both,
+   divides the parts, and packs the answer. The PS2's processor cannot divide doubles itself, so the program that
+   turns our C into machine code (the compiler) puts a call to this wherever C code divides two doubles.
+   Name: libgcc's own name, as Raidou's decomp has it. The game never calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: RAIDOU src/shared/sdk/libgcc/_div_df.c dpdiv

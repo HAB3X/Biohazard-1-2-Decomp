@@ -14,7 +14,7 @@ Built into the main executable, NETWK.BIN, NETHTTP.BIN, NETDNAS.BIN, the disc ch
 | [libcdvd/](libcdvd) | The disc drive | 35 |
 | [libdbc/](libdbc) | Controller ports | 26 |
 | [libdev/](libdev) | The vector units' debug access | 50 |
-| [libdma/](libdma) | Moving data by DMA | 31 |
+| [libdma/](libdma) | Moving data by DMA | 32 |
 | [libgraph/](libgraph) | The graphics synthesiser | 23 |
 | [libhttp/](libhttp) | Sony's web pages library (HTTP) | 181 |
 | [libipu/](libipu) | The image processing unit | 7 |
@@ -25,9 +25,9 @@ Built into the main executable, NETWK.BIN, NETHTTP.BIN, NETDNAS.BIN, the disc ch
 | [libnetcnfif/](libnetcnfif) |  | 38 |
 | [libpad2/](libpad2) | Controllers, the second library | 12 |
 | [libscf/](libscf) | The console's own settings: language, clock | 15 |
-| [libusbkb/](libusbkb) | USB keyboards | 36 |
+| [libusbkb/](libusbkb) | USB keyboards | 31 |
 | [libvib/](libvib) | Controller vibration | 1 |
-| [libvu0/](libvu0) | Vector maths on the vector unit | 64 |
+| [libvu0/](libvu0) | Vector maths on the vector unit | 68 |
 | [loadfile/](loadfile) | Loading modules | 2 |
 | [medius/](medius) | Sony's online game library | 1 |
 | [netgui/](netgui) | Sony's network settings screens and network configuration library (netcnfif) | 22 |

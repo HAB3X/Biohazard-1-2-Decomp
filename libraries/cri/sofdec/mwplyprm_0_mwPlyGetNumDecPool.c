@@ -10,7 +10,10 @@
 extern char D_00221250[];
 extern char D_00221288[];
 
-/* Gives how many decoded pictures are waiting to be shown. 0 with an error report for an invalid player.
+/* Gives how many decoded pictures are waiting to be shown. 0 with an error report for an invalid player. When the
+   decoder cannot give the count, that is reported too, and the answer is whatever the count's memory held. No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumDecPool

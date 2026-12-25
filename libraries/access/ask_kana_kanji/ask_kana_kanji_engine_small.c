@@ -13,19 +13,22 @@ extern s32 gAskRomDictionaryAddress; /* where the loaded dictionary sits in memo
 extern s32 gAskRomDictionarySize;    /* its size in bytes */
 extern ASKROM gAskRom;
 
-/* Gives the width of the word-choice window, 72 half-width characters (0x48), when no special mode is on. The
-   window is the strip under the typed text that lists the kanji words to pick from; init_kouho stores the answer in
-   kwin_len and fills the strip up to it. In: `offset`, `pos`: not used (init_kouho passes the clause's place). Out:
-   72.
+/* Gives the width of the word-choice window: always 72 (0x48) half-width characters (narrow letters; a kanji takes
+   two). The window is the strip under the typed text that lists the kanji words to pick from. It runs each time the
+   player asks for word choices: init_kouho stores the answer in kwin_len and fills the strip up to it. In: `offset`,
+   `pos`: not used (init_kouho passes the clause's place). Out: 72.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 kwin_length(s32 offset, s32 pos) {
     return 0x48;
 }
 
-/* Remembers where the typing engine's dictionary sits in memory and how big it is. The lobby calls it after it loads
-   the dictionary file from the disc, and with 0 and 0 when it did not load. FAskRom_Open reads from here later.
-   In: `adrs`, the dictionary's address; `size`, its size in bytes. Out: always 1 (done).
+/* Remembers where the typing engine's dictionary sits in memory and how big it is. The online front end, the web
+   browser and the personal-data screen call it after they load the dictionary file from the disc, and with 0 and 0
+   when it did not load. FAskRom_Open reads from here later.
+   In: `adrs`, where in memory the dictionary starts; `size`, its size in bytes. Out: always 1 (done).
+   Name: worked out from what it does (the engine's dictionary reader is FAskRom_..., ACCESS's names).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 AskRom_SetDictionary(s32 adrs, s32 size) {
@@ -38,6 +41,7 @@ s32 AskRom_SetDictionary(s32 adrs, s32 size) {
    engine reads) to its start and the bytes left to its size. The engine runs it when the typing screen opens the
    dictionary. In: `name`, `mode`: not used, as the dictionary is already in memory (d_open passes them on). Out:
    always 1 (opened).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 FAskRom_Open(u8 *name, s32 mode) {

@@ -8,8 +8,11 @@
 
 void sfd_SetErrFn(SfdErrInf *err, SfdErrFn func, void *obj);
 
-/* Registers the function that a decoder's errors, or the library's own, are reported to. Out: 0. An invalid decoder
-   record is an error.
+/* Stores the function that a decoder's errors, or the library's own (`sfd` 0), are reported to, and `obj`, a value
+   handed to it with each error. Out: 0; error 0xFF000101 (part 0x00, the movie decoder) for a decoder record that is
+   not real or not in use, recorded and given back. mwPlySfdInit, mwsfcre_CreateSfd and MWSFCRE_ResetSfdHn call it when
+   the movie library starts and when a decoder is made or reset.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_SetErrFn

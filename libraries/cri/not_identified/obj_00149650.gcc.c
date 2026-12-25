@@ -9,15 +9,17 @@ extern int sfa_init_cnt;         /* how often SFA was started */
 
 int PS2RNA_SetStmHdInfo(void *rna, char *info);
 
-/* An empty function of CRI's ADX sound library, kept so the code that calls it still links. What it stood for is
-   not known yet: the donor's name for it is only its address.
+/* An empty function of CRI's ADX sound library. Nothing in the game calls it, and what it was for is not known yet:
+   Devil May Cry 3's decomp names it only by its address.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_00149650.gcc.c func_0012C628
 void func_0012C628() {
 }
 
-/* Hands a sound's header details to the sound output. Out: 0.
+/* Hands a sound's header details to the sound output (PS2RNA_SetStmHdInfo). In this build that part was never written:
+   it only prints "PS2RNA_SetStmHdInfo: not implemented" on the debug console, a developer's screen. Runs as the ADX
+   player starts a sound and reads its header (adxt_stat_decinfo). Out: 0.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -27,7 +29,8 @@ int ADXRNA_SetStmHdInfo(void *rna, char *info) {
     return 0;
 }
 
-/* Counts one more user of a part of the movie library and returns the count.
+/* Counts one more user of SFA, the movie library's sound part, and returns the count. Runs when the movie player's ADX
+   sound part starts (SFADXT_Init), at start-up.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

@@ -68,6 +68,8 @@ struct AdxEnc {
 void pflt_destroy(PredictFilt *entry);
 
 /* Frees a sound packer and its two guess-and-difference workers, with the library's lock held.
+   ADXT_InsertHdrSfa frees its packer with it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Destroy

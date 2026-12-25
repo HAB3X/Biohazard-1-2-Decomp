@@ -17,6 +17,8 @@ int adxsje_nsmpl_to_ofst(int nch, int hdrlen, int nsmpl);
    block must start on a disc-block boundary (2,048 bytes), so that the sound player can jump straight to it. In: `nch`,
    the channels; `spos`, `epos`, the loop's start and end in sound values; then where to put the header's length, how
    many silent values to add in front, and the loop's start and end in bytes.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_CalcLpInfo

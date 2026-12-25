@@ -60,7 +60,9 @@ void *sceSifAllocIopHeap(unsigned int);
 
 /* Starts the sound output part of the library: the part that carries unpacked sound across to the second processor,
    which plays it. If memory on the second processor cannot be had, or the message link to it cannot be made, it
-   prints a message and halts.
+   prints a message and halts. ADXRNA_Init runs it once, when the game starts the sound library (ADXT_Init) at
+   start-up.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in PS2RNA_Init_f2.c.
    Versions: Japanese. */
 // src: DECOMPME RKO0v.c PS2RNA_Init
@@ -71,14 +73,16 @@ void PS2RNA_Init() {
 
     /* Everything below runs only for the first caller. */
     if (ps2rna_init_cnt == 0) {
-        /* Step 1. Start the layers underneath: remote pipes, pipe links and message links, and the sound hardware on
-           the second processor. */
+        /* Step 1. Start the layers underneath (pipes are CRI's holders for data on its way; these three kinds carry
+           data between the two processors and send messages across), and the sound hardware on the second
+           processor. */
         SJRMT_Init();
         SJX_Init();
         DTX_Init();
         PS2RNA_InitIopSnd();
         ps2rna_init_psj();
-        /* Step 2. Clear this side's work memory and line it up on a 64-byte boundary. */
+        /* Step 2. Clear this side's work memory and move its start up to the next place in memory that is a whole
+           number of 64 bytes from 0 (the hardware that copies data across needs that). */
         memset(ps2rna_ee_work, 0, sizeof(ps2rna_ee_work));
         ps2rna_wklen = 0x880;
         ps2rna_eewk = (Sint32) (ps2rna_ee_work + 0x40) & ~0x3F;
@@ -133,7 +137,9 @@ void PS2RNA_Init() {
     ps2rna_init_cnt += 1;
 }
 
-/* Tells the second processor which sound output mode to use.
+/* Tells the second processor which sound output mode to use (mono, stereo and so on, in CRI's numbering; the code
+   only passes the number on). ADXPS2_SendOutMode runs it; no function in the game calls that by name.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void PS2RNA_RestoreIopSnd(int mode) {

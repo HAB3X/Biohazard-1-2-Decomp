@@ -10,6 +10,8 @@ void sfxset_ShiftBufInfByLine(SfxPlane *plane, int lines);
 
 /* Makes a picture start some lines lower (an even number), in all three of its parts; the colour parts move half as
    many lines.
+   Name: CRI's, from Monster Hunter's symbol list. The picture copy steps call it for each picture stored as two
+   half-images, while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_ShiftYccPtrByLine

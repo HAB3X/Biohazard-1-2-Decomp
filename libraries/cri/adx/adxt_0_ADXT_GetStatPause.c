@@ -10,7 +10,9 @@
 
 extern char E02080847_ADXT_GetStatPause_parameter_error[];
 
-/* Says whether a sound player is paused; 0 with an error report when no player is given.
+/* Says whether a sound player is paused; 0 with an error report when no player is given. No code in either game calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetStatPause

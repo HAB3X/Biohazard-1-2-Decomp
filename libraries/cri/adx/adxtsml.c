@@ -13,12 +13,14 @@
 extern char D_0021C018[];
 
 /* Starts playing the files in a sound player's queue one after another with no gap between them. A missing player is
-   reported as an error.
+   reported as an error. The game's sound code calls it to restart a music stream's list of files from the first
+   (restart_stream_backend); ADXT_EntryAfs and ADXT_StartFnameLp call it too.
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtsml.c ADXT_StartSeamless
 void ADXT_StartSeamless(AdxtObj *adxt) {
-    LscObj *lsc = adxt->lsc; /* @bug: read before the test for a missing handle */
+    LscObj *lsc = adxt->lsc; /* A mistake in CRI's code: read before the check for a missing player */
     SfdSj *sji;
 
     if (adxt == 0) {

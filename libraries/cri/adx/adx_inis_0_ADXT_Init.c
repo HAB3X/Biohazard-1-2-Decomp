@@ -57,6 +57,7 @@ Sint32 adxt_exec_fssvr(void* object);
 
 /* Starts the sound library. The game calls it once before any music or voice can play. The first caller starts every
    part and registers the library's regular rounds; later callers are only counted.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c ADXT_Init

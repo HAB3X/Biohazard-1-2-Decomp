@@ -8,7 +8,9 @@
 
 int sfply_TrExecServer(SfdPly *h);
 
-/* The middle of a decoder's round: runs every stage once, then the part that looks after jumping about in the movie.
+/* The middle of a decoder's round: runs every stage's round once, then the jumping part's round (SFSEE: the part that
+   looks after jumping to another place in the movie). sfply_ExecOne calls it on each round while a movie is under way.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ExecOneSub

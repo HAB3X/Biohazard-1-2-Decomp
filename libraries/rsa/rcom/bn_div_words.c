@@ -71,6 +71,8 @@
 
 /* Divides a two-piece number (`h` and `l`) by one piece (`d`) and gives the one-piece quotient, by long division in
    half-pieces. Out: the quotient; all ones when `d` is 0; 0 when the answer would not fit.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name (SSLeay 0.9.0 called it
+   bn_div64). BN_div and BN_MONT_CTX_set_word call it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SSLeay 0.9.0 crypto/bn/bn_mulw.c bn_div64 (RCOM 1.1.0 has it apart, as bn_div_words)

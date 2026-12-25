@@ -9,8 +9,10 @@
 
 extern char D_00221E50[];
 
-/* Sets whether each file goes back to the end of the queue when done, so the queue repeats for ever. An invalid
-   player is reported as an error.
+/* Sets whether each file goes back to the end of the queue when done, so the queue repeats for ever (1 on, 0 off). An
+   invalid player is reported as an error. The game's movie code calls it before each movie starts: 0 for movies that
+   play once (the opening, title, ending and others), 1 for the looping menu movies.
+   Name: from the game's own text ("mwPlySetLpFlg: handle is invalid").
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c mwPlySetLpFlg

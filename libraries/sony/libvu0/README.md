@@ -11,6 +11,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | File | Game | Functions |
 |---|---|---|
 | [devvu1.c](devvu1.c) | Both games | `sceVu0MemReadQ` |
+| [func_001993B8.c](func_001993B8.c) | Both games | `sceVu0RotMatrix` |
+| [func_001994E0.c](func_001994E0.c) | Both games | `sceVu0NormalLightMatrix` |
+| [func_001995A0.c](func_001995A0.c) | Both games | `sceVu0LightColorMatrix` |
+| [func_00199430.c](func_00199430.c) | Both games | `sceVu0CameraMatrix` |
 | [libvu0.c](libvu0.c) | Both games | `_sceVu0ecossin` |
 | [libvu0_f2.c](libvu0_f2.c) | File 2 only | `sceVu0RotMatrix`, `sceVu0NormalLightMatrix`, `sceVu0LightColorMatrix` |
 | [libvu0_2.c](libvu0_2.c) | Both games | `sceVu0ViewScreenMatrix`, `sceVu0DropShadowMatrix`, `sceVu0CopyVectorXYZ` |

@@ -10,6 +10,8 @@
 #include "cri/adxdcd.h"
 
 /* Reads the bits, channels, sampling rate and length from an ADX header. Out: 0, or the header reader's error.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_GetInfo

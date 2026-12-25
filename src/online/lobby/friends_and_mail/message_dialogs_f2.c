@@ -25,6 +25,7 @@ void ui_alloc_render_record(NetF2Dialog *, s32);
 /* Asks the server where a friend is, and marks the friend's row with the answer. The friend picker starts it (unk44F)
    for a shown row with no answer from the last 90 seconds. Name: worked out from what it does (first given by the PAL
    server project's labels).
+   Runs every frame while the friend picker is up.
    Games: File 2 only.
    Versions: Japanese. */
 void FriendCheck_Run(void) {
@@ -127,8 +128,9 @@ void FriendPage_Run(NetFrontWork *w) {
 }
 
 /* The friends page's menu (for the chosen friend): shows it, moves its cursor over three entries; confirm goes on to
-   part 4 after 8 frames, cancel goes back to the picker. Answers -1 (the page stays open). Name: worked out from what
-   it does.
+   part 4 after 8 frames (about a quarter of a second), cancel goes back to the picker. Answers -1 (the page stays
+   open). Name: worked out from what it does.
+   Runs every frame while that menu is up.
    Games: File 2 only.
    Versions: Japanese. */
 s32 MsgDialog_StepMenu(NetF2Work *w, NetF2Dialog *d) {
@@ -163,6 +165,7 @@ s32 MsgDialog_StepMenu(NetF2Work *w, NetF2Dialog *d) {
 
 /* The question "delete this friend?". Yes takes the friend out of the list (the rows after move up), saves the settings
    file and puts the cursor back on the list; a failed save puts the old list back. Answers -1 (the page stays open).
+   Runs every frame while the question is up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -351,6 +354,7 @@ void MsgDialog_DrawList(NetWidget *w) {
 
 /* Starts the user search: clears where the user was found and the kept answers, reloads the friend list copy, builds
    the screen's widgets and the list's rows (three, unmarked), and moves on.
+   Runs when the player opens the user search.
    Games: File 2 only.
    Versions: Japanese. */
 s32 f2_func_005CFBF0(NetF2Work *w, NetF2Dialog *d) {
@@ -370,6 +374,7 @@ s32 f2_func_005CFBF0(NetF2Work *w, NetF2Dialog *d) {
 
 /* The user search: asks the server which lobby the next of the three ids is in, then marks that row by the answer; with
    no id left it goes back to the list. Name: worked out from what it does.
+   Runs every frame while the search goes on.
    Games: File 2 only.
    Versions: Japanese. */
 void UserSearch_StepAsk(NetF2Work *w, NetF2Dialog *d) {
@@ -414,6 +419,7 @@ void UserSearch_StepAsk(NetF2Work *w, NetF2Dialog *d) {
 }
 
 /* Keeps the place the server found (plaza, lobby, room, kind and name) for the current id, and goes on to the next id.
+   Runs once the server has answered for an id.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -431,6 +437,7 @@ void UserSearch_StepKeepPlace(NetF2Work *w, NetF2Dialog *d) {
 
 /* Takes the row you picked as the place to go (its plaza, lobby, room, kind and name, with the user's id and name), and
    asks the yes/no question to go there. Name: worked out from what it does.
+   Runs when the player picks a row of the search's answers.
    Games: File 2 only.
    Versions: Japanese. */
 void LobbyChoice_TakeEntry(NetF2Work *w, NetF2Dialog *d) {

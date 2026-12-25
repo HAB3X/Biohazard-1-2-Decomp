@@ -25,6 +25,8 @@ typedef SJMEM_OBJ* SJMEM;
 /* Gives the pipe's kind mark: a 16-byte number every fixed-memory pipe shares, which other pipe code checks to tell
    this kind of pipe from the others.
    Name: from Monster Hunter's symbol table (CRI's own name).
+   Pipe code reaches it through the pipe's table of functions (no code calls it by name), whenever a sound held whole in
+   memory or a movie picture is read from a fixed-memory pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetUuid

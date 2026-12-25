@@ -11,9 +11,14 @@ int sfbuf_MoveChunk(SfdSj *sj, int id, int len);
 void SFLIB_LockCs(int *cs);
 void SFLIB_UnlockCs(int *cs);
 
-/* Tells a ring area that `len` bytes were written (`id` 0) or read (`id` 1): moves that many bytes from one line of
-   its pipe to the other, in up to two pieces, and adds to the running total. Fewer bytes there than claimed is an
-   error. Out: 0, or the error.
+/* Tells a ring area that `len` bytes were written (`id` 0) or read (`id` 1): it moves that many bytes from one side of
+   its pipe to the other (free room to waiting data, or back), in up to two pieces since the ring wraps round its end,
+   and adds `len` to the area's running total. After a read from area 1 (the picture track) the remembered start mark is
+   forgotten once the reading has passed it. The work is done holding the decoder's lock (SFLIB_LockCs: a marker only
+   one job can hold at a time), and the decoder is marked as having work to do. Fewer bytes there than claimed is a
+   mistake: error 0xFF00040B (part 0x00, the movie decoder). Out: 0, or that error; an area not in use, or a move of 0
+   bytes, does nothing. SFBUF_RingAddWrite and SFBUF_RingAddRead call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_RingAddSub

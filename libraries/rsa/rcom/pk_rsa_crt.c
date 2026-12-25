@@ -2,15 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_crt.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_crt.c).
    pk_rsa_crt_sslc: the RSA private operation by the Chinese remainder theorem over the key's factors.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/pk_rsa_impl.h"
 #include "rcom/bn_me.h"
 
-/* Does the RSA private-key sum the fast way, with the secret primes: a smaller power sum for each prime, joined step
-   by step into the full answer. Out: 1, or 0 on failure.
-   @bug: when BN_CTX_new fails, the cleanup wipes three numbers that were never initialised.
+/* Does the RSA private-key sum the fast way, with the secret primes: a smaller power sum for each prime, joined step by
+   step into the full answer. Out: 0 when it worked, 1 on any failure.
+   @bug: when no working memory can be had at the start, the clean-up at the end still wipes and frees three numbers
+   that were never set up.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_crt.c pk_rsa_crt_sslc

@@ -6,14 +6,18 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Does nothing: the file readers are run by the sound library's own round.
+/* The movie file reader's round (its regular work). It does nothing: the ADX sound library's own regular work runs the
+   file readers. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_ExecServer
 void MWSTM_ExecServer(void) {
 }
 
-/* Asks a movie file reader to stop and let its file go, without waiting.
+/* Asks a movie file reader to stop and let its file go, without waiting for either. mwSfdStopDec calls it when the game
+   stops a movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_ReqStop

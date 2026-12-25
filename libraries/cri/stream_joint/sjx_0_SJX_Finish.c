@@ -13,6 +13,7 @@ extern DtxObj *sjx_dtx;
 
 /* Counts one user of the pipe links out. The last one ends the message link they use, frees its memory on the second
    processor, and shuts the message links down.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output shuts down (PS2RNA_Finish).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Finish

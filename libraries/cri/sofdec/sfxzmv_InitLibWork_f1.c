@@ -34,6 +34,7 @@ typedef struct {
 extern SFXZ_LIBWORK sfxz_work;
 
 /* Clears the depth part's shared record, with room for 8 depth records, and chooses depth memory kind 0.
+   Name: CRI's, from Monster Hunter's symbol list. Runs once, when the depth part starts (SFXZ_Init).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME t9gxb.c sfxzmv_InitLibWork

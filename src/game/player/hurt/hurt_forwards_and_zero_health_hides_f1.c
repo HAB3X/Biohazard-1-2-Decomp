@@ -28,7 +28,10 @@
 /* A step of the hurt action that does nothing itself: it hands the character to Char_StepStruck, which plays "struck by
    a hit". The game has a function of its own for it; its name is an older guess.
 
+   When it runs: once a frame while the character is in hurt step 0x4A (Char_RunActionThree; one of the two "thrown
+   forwards" steps).
    In: o, the character. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -38,7 +41,10 @@ void Char_HurtStepToStruck(void *o) {
 
 /* A second step that hands over to Char_StepStruck in the same way.
 
+   When it runs: once a frame while the character is in hurt step 0x46 (Char_RunActionThree; the other "thrown forwards"
+   step).
    In: o, the character. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -54,6 +60,7 @@ void Char_HurtStepToStruck2(void *o) {
    In: o, the character. Out: nothing; the character itself is changed.
 
    How it differs from Char_RemoveDeadFromGame (hurt_dying_f1.c): the local player's sound and "out" note.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -94,7 +101,9 @@ void Actor_DieHiddenLoud(DrawObjFull *o) {
 
 /* Dead action, step 6: the same as Actor_DieHiddenLoud above. The game has it three times.
 
+   When it runs: once a frame while the character is in step 6 of the dead action (Actor_RunDeadAction).
    In: o, the character. Out: nothing; the character itself is changed.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -134,7 +143,9 @@ void Actor_DieHiddenLoudB(DrawObjFull *o) {
 
 /* Dead action, step 8: the third copy of Actor_DieHiddenLoud.
 
+   When it runs: once a frame while the character is in step 8 of the dead action (Actor_RunDeadAction).
    In: o, the character. Out: nothing; the character itself is changed.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

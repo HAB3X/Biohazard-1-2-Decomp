@@ -32,7 +32,7 @@ static inline s16 turn_left(DrawObjFull *o) {
    Name: worked out from what it does.
 
    Pieces (act[2]): 0 chooses; 0xF0 the walk's start; 0xF1 the curve; 0xF2 the turn on the spot; 0xF3 there.
-   Frames: 60 a second; at 30 each frame does twice as much (speed 2).
+   Frames: 30 a second, so each frame moves the walk on twice (speed 2; speed 1 only at 60 a second).
 
    The `how` 1 cases inside the pieces are never reached: how 1 slides from the start.
 

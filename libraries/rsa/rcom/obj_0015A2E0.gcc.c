@@ -2,9 +2,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > obj_0015A2E0.gcc.c */
 /* NETHTTP.BIN: SSL-C: the RSA private-key decoding table, and the callback RSA verifies with.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_0015A2E0.gcc.c.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
+/* The script's 504 bytes: 63 steps of 8 bytes each; the address name is all the tree has. */
 unsigned char D_00718730[504] = {
     0x80, 0x82, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x60, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x18, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x51, 0x83, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -39,9 +41,13 @@ unsigned char D_00718730[504] = {
     0x40, 0x43, 0x10, 0x01, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
+/* Where the signature-checking routine is kept; the address name is all the tree has. */
 extern int (*D_00718728)();
 
-/* Gives the script that reads an RSA private key.
+/* Gives a script (a list of steps the library's packer runs to write or read a key in its standard packed form): this
+   one reads an RSA private key. PK_decode_rsa_private_key uses it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A348
@@ -49,7 +55,10 @@ void *OP_rsa_pkcs1_private_key_decode(void) {
     return D_00718730;
 }
 
-/* Registers the function used to check an RSA signature.
+/* Stores the routine that checks an RSA signature (a mark made with a private key, checked with the public key).
+   SSL_enable_RSA calls it.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_0015A2E0.gcc.c func_0015A368

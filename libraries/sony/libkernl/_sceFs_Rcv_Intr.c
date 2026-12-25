@@ -45,6 +45,7 @@ int iSignalSema(int);
    match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
    machine code. the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two
    sizes are tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/003b3ab8.c _sceFs_Rcv_Intr
@@ -100,7 +101,7 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
     case SCEFS_CMD_DREAD:
         if (*result > 0) {
             __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));
-            __builtin_memcpy(dst, rcv + 0x18, 0x144);
+            __builtin_memcpy(dst, rcv + 0x18, 0x144); /* 324 bytes (0x144) of the reply */
         }
         break;
     /* A file's details: copy them to the asker's area. */
@@ -109,7 +110,7 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
         __builtin_memcpy(dst, rcv + 0x18, 0x40);
         break;
     /* Three requests whose answer starts with its length: copy that many bytes, at most 1,024. */
-    case 23:    /* the three commands with a length-prefixed reply */
+    case 23:    /* the three requests whose reply starts with its own length (numbers 23, 25, 26 of the file service) */
     case 25:
     case 26:
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));

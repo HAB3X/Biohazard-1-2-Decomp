@@ -10,8 +10,11 @@
 
 extern char E02080836_ADXT_IsIbufSafety_parameter_error[];
 
-/* Says whether a sound player's input area holds enough packed sound that it need not read more yet. Out: 1 when it
-   does; 0 when not, or there is no input; -1 with an error report when no player is given.
+/* Says whether a sound player's input area (the store that holds sound read from the disc but not yet unpacked) holds
+   at least the player's minimum number of 2,048-byte blocks (`minsct`), so it need not read more yet. Out: 1 when it
+   does; 0 when not, or there is no input; -1 with an error report when no player is given. No code in either game calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_IsIbufSafety

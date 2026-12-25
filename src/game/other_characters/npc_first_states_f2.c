@@ -23,6 +23,7 @@ extern NpcRecord gNpcRecords[];
 
    The same as func_006A08C0, the first kind's.
 
+   The third kind's update (func_00713AC0) runs it every frame in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713BB0(ActorF2 *a) {

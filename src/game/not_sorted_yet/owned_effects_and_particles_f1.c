@@ -1,7 +1,9 @@
 /* FILE 1 ONLY | game > not sorted yet > owned_effects_and_particles_f1.c */
-/* File 1's effects owned by a character: spinning and coloured particles, a flying effect, effects at a weapon's
-   muzzle and their bursts, three effects at a spot, and the seven copies of one function that frees an effect's
-   parts and slot (each runs Effect_ReleaseParts and then Effect_Free). */
+/* File 1's effects owned by a character: spinning and coloured particles, a flying effect started by a motion, the
+   gun's muzzle effects and their followers, the leech man's leeches and particle bursts, three effects at a spot,
+   and four copies of the step that frees an effect (Effect_ReleaseParts, then Effect_Free).
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -55,9 +57,13 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void build_matrix_from_rotation_and_position(SpinFx *e);
 u16 random_number(s32 n);
 
-/* Moves a spinning particle: its rotation, its offset (turned by the spin angle) around the base position, the offset's
-   speed and its acceleration; once its delay has run out it fades out and ends.
-   File 1 only. */
+/* Moves a spinning particle on by one frame: it turns, its offset from its base point turns with the spin angle and
+   moves by its speed, and the speed grows by its pull. Once its wait (frames, 30 a second) has run out it fades a
+   little each frame and ends when it has faded away. It is step 1 of the effect step table jtbl_006D53C8 in both
+   games' tables.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateSpinParticle(SpinFx *e) {
     f32 m[16];
     f32 rotated[3];
@@ -91,45 +97,49 @@ void Effect_UpdateSpinParticle(SpinFx *e) {
     }
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool.
-   File 1 only. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 1 only. */
+/* An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back
+   (Effect_Free). It is one of four identical copies; this one is step 2 of the effect step table jtbl_006D4EC0,
+   which the effect runs once when it is over.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotB(Obj250L *p) {
     Effect_ReleaseParts(p);
     Effect_Free(p);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool.
-   File 1 only. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 1 only. */
+/* An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back
+   (Effect_Free). It is one of four identical copies; this one is step 2 of the effect step table jtbl_006D53B8,
+   which the effect runs once when it is over.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotA(Obj250L *p) {
     Effect_ReleaseParts(p);
     Effect_Free(p);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool.
-   File 1 only. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 1 only. */
+/* An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back
+   (Effect_Free). It is one of four identical copies; this one is step 2 of the effect step table jtbl_006D53C8,
+   which the effect runs once when it is over.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotC(Obj250L *p) {
     Effect_ReleaseParts(p);
     Effect_Free(p);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool.
-   File 1 only. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
-/* Releases an effect's matrix records and returns its slot to the pool. One of four identical copies that different
-   effect tables point at.
-   File 1 only. */
+/* An effect's last step: lets go of its parts (Effect_ReleaseParts) and gives its place in the effect pool back
+   (Effect_Free). It is one of four identical copies; this one is step 3 of the effect step table jtbl_006D5480,
+   which the effect runs once when it is over.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_FreePartsAndSlotD(Obj250L *p) {
     Effect_ReleaseParts(p);
     Effect_Free(p);
@@ -149,10 +159,13 @@ extern s8 D_0023A790[8];
 u16 random_number(s32 n);
 void func_00542D00(Thing*);
 
-/* Starts a particle on a character: its colour is picked at random from a table by kind (flag 0x80 adds 5), its
-   height is 5 above the character's, and its delay comes from a table plus a random amount. Returns the effect, or
-   NULL when none is free.
-   File 1 only. */
+/* Starts one small particle on a character (effect 0xB9): its colour is picked at random from 16 in the colour list
+   of its kind (D_006D4F00; flag 0x80 adds 5 to the colour number), it starts 5 game units above the character's
+   feet, and it waits the kind's delay (D_0023A790) plus 0 to 15 frames (30 a second) before it shows. Answers the
+   effect, or NULL when the pool is full. Effect_RunOwnerParticleBursts calls it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 Obj250L *Effect_SpawnRandomColourParticle(DrawObjFull *parent, s32 kind, u8 flags) {
     f32 ofs[3] = {0.0f, 0.0f, 0.0f};
     Obj250L *fx;
@@ -191,12 +204,14 @@ extern u8 integrate_type7_local_displacement_apply_two_contact_queries_and_throt
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s32 Mat_GetHeading(f32 *m);
 
-/* Makes a type 7 flying effect at the position of a matrix, turned to face its bearing.
-   File 1 only. */
 void Effect_StartLocalFlight(void *owner, f32 *m, s32 style);
-/* Starts a flying effect (kind 7) for an owner from a table by style, at the matrix's position and turned to face
-   where the matrix faces; does nothing when the style has no entry.
-   File 1 only. */
+/* Starts a flying effect (kind 7) for an owner: the style picks a row of D_006D5B20, which gives the effect
+   (D_006D5A98) and an offset (D_006D5AB0). The effect starts at the matrix's position plus that offset turned the
+   same way, facing where the matrix faces. A style with no row (0xFF) starts nothing. Character motion events call
+   it (MotEvent_Effect), and so does the code at 0x0062CF10.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_StartLocalFlight(void *owner, f32 *m, s32 style) {
     f32 pos[3];
     f32 rot[3];
@@ -248,8 +263,12 @@ extern ItemActorRef D_003967EC[];
 extern u8 gWeapons[][0x44];
 extern f32 D_00239E94;
 
-/* Places an effect at its weapon's muzzle: the offset and matrix follow the weapon the holder has in hand.
-   File 1 only. */
+/* Moves an effect to the muzzle of the weapon its holder has in hand: the weapon's muzzle offset (gWeapons, bytes
+   0x38 on) is turned by the gun model's matrix and added to the gun's position, and the effect takes the gun's
+   matrix with two fixed turns (D_00239E94 and D_00239CDC). Effect_RunOwnedBurst calls it every 5 frames.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_PlaceAtWeaponMuzzle(Obj250L *p) {
     u8 *holder = p->target;
     u8 *item = D_003967EC[holder[0xC7C]].obj;
@@ -270,10 +289,14 @@ void Effect_PlaceAtWeaponMuzzle(Obj250L *p) {
 
 extern u8 Effect_DrawQueuedPart[];
 
-/* Puts the leeches on a leech man (kind 0x1B) in scenario 0x1C: the burst controller 0xB9
-   (Effect_RunOwnerParticleBursts) and 25 leech effects (27 for its def 8) from D_006D4D10, each riding on its bone
-   of the model at its offset; counts the sets it was given in unkD33. Only for an enemy (type 2) or type 0.
-   File 1 only. */
+/* Puts the leeches on a leech man in The Hive (SCENARIO_THE_HIVE, 0x1C) only: one particle controller (effect 0xB9,
+   run by Effect_RunOwnerParticleBursts) and 25 leech effects from D_006D4D10, 27 for its form 8, each riding on its
+   bone of the model at its offset. It counts each set it gives in unkD33. Only for a leech man (kind 0x1B) that is
+   an enemy or a player. Leechman_Init, Leechman_EmergeAtSpawnPoint and Leechman_EnterAtPlace call it when a leech
+   man appears.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Leechman_SpawnLeechEffects(Thing *t) {
     Obj250L *e;
     LeechPartRow *row;
@@ -305,6 +328,7 @@ void Leechman_SpawnLeechEffects(Thing *t) {
     } else if (t->type != ACTOR_TYPE_PLAYER) {
         return;
     }
+    /* the particle controller */
     if ((e = Effect_AllocForId(0xB9)) != NULL) {
         e->visible = 0; /* not drawn */
         e->unk4 = 0x80;
@@ -315,6 +339,7 @@ void Leechman_SpawnLeechEffects(Thing *t) {
         e->target = t;
         e->timer0 = 0;
     }
+    /* the leeches, each on its bone */
     for (i = 0, parts = &def[1]; i < count; i++) {
         row = &D_006D4D10[i];
         if ((e = Effect_AllocForId(row->id)) != NULL) {
@@ -357,12 +382,12 @@ typedef struct {
     void *parts[16];
 } EffectPartSet;
 
-/* The update of an effect made by Effect_CreateOwnedByMode. A leader (unk5 0) stays at its holder's weapon muzzle
-   and every 5 frames makes a follower of the next of four variants there; it ends once its holder (target) is no
-   longer in step 2/2 (latched in the byte at 0x1E0). A follower (unk5 1) only lives out timer1. Each frame the parts'
-   poses are sampled and timer2 goes up by 2.
-   File 1 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the declaration order
+/* The every-frame update of an effect made by Effect_CreateOwnedByMode. A leader (unk5 0) stays at its holder's
+   weapon muzzle and every 5 frames (one sixth of a second) makes a follower of the next of four variants there; it
+   ends once its holder leaves action 2 step 2 (the byte at 0x1E0 remembers that). A follower (unk5 1) only lives out
+   timer1 (frames). Each frame its parts are posed and timer2 goes up by 2 (60ths of a second).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the declaration order
    (holder, parts, index) gives the original's registers.
    Games: File 1 only.
    Versions: Japanese. */
@@ -372,6 +397,7 @@ void Effect_RunOwnedBurst(Obj250L *p) {
     s32 i;
 
     switch (p->act[0]) {
+    /* first frame: show it and start the 5-frame clock (falls through) */
     case 0:
         p->act[0]++;
         p->visible = 1; /* drawn */
@@ -394,6 +420,7 @@ void Effect_RunOwnedBurst(Obj250L *p) {
         default:
             goto end;
         }
+        /* a leader: end with its holder, else make a follower every 5 frames */
         if (p->unk5 == 0) {
             if (p->visible && --p->timer1 < 0) {
                 p->visible = 0; /* not drawn */
@@ -413,18 +440,21 @@ void Effect_RunOwnedBurst(Obj250L *p) {
                 Effect_PlaceAtWeaponMuzzle(p);
                 Effect_CreateOwnedByMode(t, (f32 *)p->mtx, p->ofs, p->unk4, p->timer0 | 0x80000000);
             }
+        /* a follower: end when its time is up */
         } else if (--p->timer1 < 0) {
             p->act[0]++;
             p->act[1] = 0;
             p->visible = 0; /* not drawn */
             return;
         }
+        /* pose the parts for this frame */
         ps = (EffectPartSet *)p->partIds;
         for (i = 0; i < p->nparts; i++) {
             p->unkF4[i] = Effect_SamplePartPose(p, ps->parts[i], ps->ids[i]);
         }
         p->timer2 += 2;
         break;
+    /* over: free it */
     case 2:
         Effect_ReleaseParts(p);
         Effect_Free(p);
@@ -433,9 +463,12 @@ void Effect_RunOwnedBurst(Obj250L *p) {
 end:;
 }
 
-/* Creates an effect owned by a character, picked from a table by its mode and variant, at an offset and optional
-   matrix.
-   File 1 only. */
+/* Starts an effect owned by a character (kind 9): the mode plus the variant number in sel picks a row of D_006D4D00
+   (the effect and its form). Bit 0x80000000 of sel marks it a follower. It starts at ofs, turned by m when m is
+   given, and runs Effect_RunOwnedBurst. Effect_SpawnContactStyle and Effect_RunOwnedBurst call it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_CreateOwnedByMode(void *owner, f32 *m, f32 *ofs, s32 mode, u32 sel) {
     Obj250L *p;
     s32 id;
@@ -475,9 +508,13 @@ void Effect_CreateOwnedByMode(void *owner, f32 *m, f32 *ofs, s32 mode, u32 sel) 
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 Obj250L *Effect_SpawnStandard();
-/* Makes three effects at a spot: ids 60 and 61 at the spot turned by a yaw, and id 62 on the floor under a turned
-   offset (it fades out); plays a sound when one is given.
-   File 1 only. */
+/* Starts three effects at a spot: 0x3C and 0x3D there, turned by yaw (0x10000 a full turn), and 0x3E on the floor
+   below an offset from it (D_006D7D98, turned the same way), which waits 10 frames, stays 900 frames (30 seconds)
+   and then fades. Plays bank-2 sound arg there unless arg is -1. Room jobs that start listed effects call it
+   (Job_SpawnListedEffects, Job_SpawnEffectTripleList, Job_SpawnShotAndEffectsFromTables).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_SpawnThreeAtSpot(Vec3 *pos, s32 yaw, s32 arg) {
     Mat44 m;
     Vec3 ofs;
@@ -513,9 +550,13 @@ typedef struct {
     s8 flagD33;         /* 0xD33 */
 } BurstOwner;
 
-/* Runs an effect's bursts of particles on its owner: one every 15 to 30 frames, and six or ten every frame, as the
-   owner's flags ask; ends the effect when the owner is gone or in another room.
-   File 1 only. */
+/* The every-frame update of a leech man's particle controller (Leechman_SpawnLeechEffects starts it). As its owner's
+   flags (byte 0xC37) ask: bit 1 makes one particle every 15 to 30 frames (half a second to a second); bits 2 or 4
+   make six every frame, bits 8 or 0x10 ten every frame (4 and 0x10 use the second colours). It ends when the owner
+   is gone or in another room.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_RunOwnerParticleBursts(Obj250L *p) {
     BurstOwner *o = p->target;
     s32 i;

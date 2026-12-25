@@ -20,6 +20,7 @@ s32 ItemSlot_SwapEmptyWeapon(u8 slot, DrawObjFull *o);
 
 /* Sorts a used item by its row's flags: 1 for the kinds with flag 0x01000000 or any of 0x700000, 2 for the others
    (ItemSlot_TakeUseCost's answer).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -41,6 +42,7 @@ static inline s32 ClassifyUse(u32 flags) {
    When the game runs it: from Item_UseOne, each time a character uses a weapon.
    In: it, the item slot; user, the character. Out: 3 when the weapon ran out and changed; otherwise 1 or 2
    (ClassifyUse). Offline, with the rule switch gRuleBits bit 1 on, nothing is spent and the answer is 2.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -216,6 +218,7 @@ s8 ItemSlot_MoveCountCopy(ItemSlot *a, ItemSlot *b, s16 n);
    In: item and other, the two item slots; n, how much to move. Out: what the moving function answers (0 nothing moved,
    1 some moved, 3 the item given from was used up).
    Only items with any of the flags 0xC01 and with flag 0x100000 move counts this way.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

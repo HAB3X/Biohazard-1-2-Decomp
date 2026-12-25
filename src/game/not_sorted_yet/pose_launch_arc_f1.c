@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > not sorted yet > pose_launch_arc_f1.c */
-/* File 1 game overlay: a pose effect launched in an arc at the selected actor. File 2's matched code, with File 1's
-   offsets and ids. */
+/* File 1's thing thrown in an arc at a target (a shot step). File 2's matched code, with File 1's offsets and
+   numbers.
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "effect.h"
 #include "thing.h"
 #include "vu0.h"
@@ -37,8 +39,11 @@ void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
 
 /* Launches a pose effect in an arc toward a stored position (step 0), then moves it along the arc until it reaches
-   the floor (step 1): there it makes a sound, creates four shots of kind 7 and ends.
-   File 1 only. */
+   the floor (step 1): there it makes a sound, creates four shots of kind 7 and ends. A shot step: Shot_Update runs
+   it every frame. Speeds are in game units a frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Pose_LaunchArc(PoseFx *e) {
     u8 kind;
     s16 angle[4];

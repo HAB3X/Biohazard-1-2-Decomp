@@ -62,6 +62,8 @@ static inline u32 TestBit(const u32 *bits, u16 i) {
    How the games differ: Condition 6: File 1 wants the word equal to arg[0], File 2 wants all of arg[0]'s bits set.
    Condition 15 tests status flag 0x80 in File 1 and 0x20 in File 2. Condition 16 is File 2's only.
 
+   func_0034B260 (every frame) and trigger_scenario_event ask it for each event.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 test_event_condition(RoomEvent *e, u8 cond) {
@@ -156,6 +158,8 @@ s32 release_record_node(RecordNode *n);
 
    Out: the entry; NULL when none is free.
 
+   log_event_record and Log_EventRecordWithValues call it for each entry they log.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 RecordNode *alloc_record_node(void) {
@@ -186,6 +190,8 @@ RecordNode *alloc_record_node(void) {
    Out: 1 when a level was thrown out; 0 when nothing more can go. Each call raises the "thrown out" level by one (up to
    9) and frees every entry at or below it. From then on, entries of that level are no longer logged.
 
+   log_event_record and Log_EventRecordWithValues call it when the log is full.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 drop_low_level_records(void) {
@@ -218,6 +224,8 @@ s32 drop_low_level_records(void) {
 
    If the log is full it first makes room; if no room can be made, the event is not logged.
 
+   func_0034B260 and trigger_scenario_event call it when they award an event.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void log_event_record(u16 id) {
@@ -254,6 +262,9 @@ void log_event_record(u16 id) {
 
    How the games differ: File 2 logs only ids below 0x28.
 
+   The player steps call it when such a thing happens (Char_ShoulderPartner, Char_PickPlayerToHelp,
+   Char_AlignAndHoldForPickUpConfirm, Actor_RunDeadAction and others).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
@@ -296,6 +307,8 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
 
 /* Awards a scoring event: marks it done and adds its points to the score.
 
+   func_0034B260 and trigger_scenario_event call it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void award_scenario_event(RoomEvent *e) {
@@ -306,6 +319,7 @@ void award_scenario_event(RoomEvent *e) {
 /* Once a frame: awards every event of the scenario's first table whose two conditions both hold now. Each event is
    awarded once, and logged.
 
+   Game_UpdateFrame calls it every frame.
    Games: Both games.
    Versions: Japanese. */
 void func_0034B260(void) {
@@ -332,6 +346,9 @@ extern s8 D_0035D3F0[];
    In: op, the number. Out: nothing; every event not yet awarded whose first condition is 1 and whose arg[0] equals op
    is awarded and logged.
 
+   The item uses call it with the item's happening number (Char_UseItemById, Item_UseOnCharacter, Item_UseOnce,
+   ItemSlot_TurnIntoNextItem and others).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void trigger_scenario_event(s32 op) {
@@ -361,6 +378,8 @@ void trigger_scenario_event(s32 op) {
 
    Out: 1 when done; 0 when every entry is free already.
 
+   drop_low_level_records calls it for each entry it throws out.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 release_record_node(RecordNode *n) {

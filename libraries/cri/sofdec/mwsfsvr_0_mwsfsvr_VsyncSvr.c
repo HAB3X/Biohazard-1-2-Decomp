@@ -8,7 +8,11 @@
 
 int MWSFSVR_TimeServer(void *obj);
 
-/* The movie library's screen-refresh round: runs the refresh tick when the library has its own background jobs.
+/* The movie library's screen-refresh function (run by CRI's job runner after each screen refresh, 60 times a second):
+   runs the refresh tick (MWSFSVR_TimeServer) when the sound manager has its own threads set up; without them the
+   main-loop function does it. Out: what the tick gives, else 0. mwsflib_SetSvrFunc hands it to the job runner when the
+   movie library starts.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_VsyncThrdProc

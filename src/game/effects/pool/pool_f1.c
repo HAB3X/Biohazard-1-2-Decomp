@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > effects > pool > pool_f1.c */
-/* The pool of effects (File 1): sampling a part's pose from the effect's tracks and building the part's matrix. */
+/* The pool of effects (File 1): reading a part's pose from the effect's tracks, building the part's matrix and
+   queueing the parts for drawing.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,9 +19,12 @@
 #include "engine_maths_decls.h"
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
-/* Samples one child part's scale, translation and angles from the effect's scene track and places them in the part's
-   transform; returns 1, or 0 when there is no part or no track id.
-   File 1 only. */
+/* Reads one part's pose for this frame from its effect's track (track id - 1): size, place and angles, turned by the
+   effect's matrix (or the camera's with part flag 0x80000) and placed from the effect's offset. Returns 1, or 0 when
+   there is no part or no track. The delayed-effect updates call it once a frame for each part.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
     ChildXform *p = part;
     SampledXform x;
@@ -69,9 +75,12 @@ typedef struct {
 void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
 void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
 
-/* Builds the matrix of an effect's child part from its scale, angles and position, turned by its parent's matrix or
-   the camera's, and moved by the parent's position.
-   File 1 only. */
+/* Builds the matrix a part of an effect is drawn with: its size, then its angles (kind 0x12 turns in the order z, y,
+   x), turned by the effect's matrix (or the camera's with flag 0x800) and moved to its place and the effect's. The
+   effect draw (Effect_DrawQueuedPart) calls it for each part, once a frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
     f32 m[16];
     f32 t[3];
@@ -102,8 +111,12 @@ void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
     add_matrix_translation_xyz(out, t[0], t[1], t[2]);
 }
 
-/* Queues each active child part of a multi-part effect for camera-sorted drawing.
-   File 1 only. */
+/* Queues for drawing each part of effect o that changed this frame (o->unkF4), by its distance from the camera at
+   its place (moved by the effect's matrix when it has one). Effect_QueueList0 calls it for an effect with flags
+   0x8000 and 0x2000.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Eff_QueueParts(Obj250L *o) {
     ChildPlace *part;
     s32 i;
@@ -134,8 +147,13 @@ void Eff_QueueParts(Obj250L *o) {
     }
 }
 
-/* Samples a child part's tracks and applies the parent effect's offset, angle, scale, and camera-offset flags.
-   File 1 only. */
+/* Reads one part's pose for this frame from its effect's track, with the extras flags ask for: 8 sets every channel
+   to 1, 0x100 reads the size channel (Effect_SamplePartChannel11), else the piece channels; 1 adds the effect's
+   extra offset, 2 its angles, 4 its sizes; 0x20 moves the part toward the camera. Returns 1, or 0 when there is no
+   part or no track. Most effect updates call it once a frame for each part.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags) {
     SampledXform x;
     Vec3 out;

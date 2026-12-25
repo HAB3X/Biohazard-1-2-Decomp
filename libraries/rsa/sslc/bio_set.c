@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > bio_set.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library: BIO set-up, whose registry of extra data is in the libraries'
    global data.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -13,8 +14,10 @@
 char *R_malloc(unsigned int num);
 
 /* Sets a data-channel record up for a given kind of channel: clears it, counts one user, and calls the kind's "make"
-   function. Out: 1, or 0 on failure. (A "BIO" is the library's general data channel: a file, a network line or
-   memory, all used the same way.)
+   routine. (A "BIO" is the library's general data channel: a file, a network line or memory, all used the same way.)
+   BIO_new uses it. Out: 1, or 0 on failure.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bio_lib.c BIO_set

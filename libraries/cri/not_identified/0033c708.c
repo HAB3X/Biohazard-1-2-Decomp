@@ -9,8 +9,10 @@
 #include "cri/globals_2.h"
 
 /* Sets the unit width of a movie's picture conversion (SFX: the part of the movie player that turns decoded pictures
-   into what the screen shows): stores it in the fifth number of the conversion's record. The movie player runs it
-   while it sets up a movie. In: `a0`, the record; `a1`, the width.
+   into what the screen shows): stores it in the fifth number of the conversion's record. What the width counts (dots
+   or bytes of the output picture) is not known yet. Runs when the movie player sets the size of its output memory
+   (MWSFSFX_SetOutBufSize). In: `a0`, the record; `a1`, the width.
+   Name: from Monster Hunter's symbol table (CRI's own name); God Hand's decomp calls the same code SetField_4_35FC78.
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/0033c708.c SetField_4_35FC78 (God Hand's name for the same code)

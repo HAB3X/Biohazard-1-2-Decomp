@@ -26,6 +26,7 @@ extern char D_002231A0[];
 
 /* Builds this library's extra-data block for a picture: the opening tag, the version number, the format number "02",
    the three one-letter marks, and a line end.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sud.c SUD_MakePicUsrDat
@@ -58,11 +59,13 @@ extern volatile UtyTmr D_00258670;
 extern UtyTmr *volatile utytmr_main;
 extern volatile int D_00258684;
 
-/* Starts the library's timer on one of the console's hardware counters (-1 for none): puts the counter in the mode
-   the library counts in, if it is not already, and notes the starting reading. Calling it again for the same counter
-   does nothing.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the timer words are volatile, which keeps the last two stores after the structure copy
+/* Starts the library's timer on one of the console's four hardware counters (chips that count up on their own at a
+   fixed speed; -1 for none). If the counter is not already set so, it sets it to count up at the bus clock divided by
+   256, 576,000 ticks a second (0x8CA00, the timer's unit). It notes the starting reading. Calling it again for the same
+   counter does nothing.
+   Code note: the timer's words are `volatile` (written to memory every time), which keeps the last two stores after the
+   copy of the starting record, as in the original program.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when a movie's sound part is set up (sfadxt_InitInf).
    Games: Both games.
    Versions: Japanese. */
 void UTY_InitTmr(int channel) {

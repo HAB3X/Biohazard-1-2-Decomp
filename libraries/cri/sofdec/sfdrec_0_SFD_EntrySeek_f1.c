@@ -11,8 +11,10 @@
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Gives a decoder the jump record (the notes a game supplies so that a movie can be started from any time, not only
-   its beginning). Out: 0. An invalid decoder record is an error.
+/* Gives a movie decoder the jump record (the notes CRI's library needs so that a movie can be started from any time,
+   not only its beginning). Out: 0. An invalid decoder record is reported as CRI's error 0xFF000151.
+   Nothing in File 1 calls it; the game never starts a movie part-way.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_EntrySeek

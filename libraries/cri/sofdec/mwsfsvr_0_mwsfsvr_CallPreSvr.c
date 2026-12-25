@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Calls the function a game registered to run before each round of all the players, if any.
+/* Calls the function the game registered (MWSFD_SetCbDecSvr) to run before each round over all the movie players, if
+   there is one. MWSFSVR_DecodeServer calls it at the start of each round; Outbreak registers none.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_ExecCbFnDecSvrTop

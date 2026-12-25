@@ -14,6 +14,9 @@ extern volatile long long adxm_vsync_exited;
 
 /* Stops the library's screen-refresh job: sets its "stop" mark, raises it to the highest priority and keeps waking
    it until it reports it has ended.
+   ADXM_ShutdownThrd calls it (ADXM_ShutdownThrdEx too); the game stops the jobs that way when a movie ends
+   (end_movie_playback).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_ShutdownVsyncThrd

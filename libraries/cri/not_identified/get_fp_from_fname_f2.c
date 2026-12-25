@@ -34,8 +34,11 @@ extern DVG_FLIST_TBL dvg_flist_tbl;
 
 Sint32 dvci_stricmp(const Char8 *a, const Char8 *b);
 
-/* Finds a file by name in the table of disc files. In: `fp`, where to put its position and size (both 0 when it is not
-   there); `fname`; `flist`, `nfile`, the table.
+/* Finds a file by name in the table of disc files the game disc device keeps. Runs when the disc device is asked about
+   a file (dvci_get_fstate), for example when a movie or sound file is opened. In: `fp`, where to put its position on
+   the disc (its first sector, the disc's 2,048-byte unit) and its size in bytes, both 0 when it is not there; `fname`;
+   `flist`, `nfile`, the table.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME zq8nD.c get_fp_from_fname

@@ -15,6 +15,22 @@ typedef struct {
     u8 pad13;
 } PlaceShape;           /* 0x14 */
 
+/* One kind of room object: a row of gRoomObjTypes (8 bytes, loaded from obj%03d.dat). grid_setup_and_placement.c
+   reads the same rows through its own view (RoomGridType), whose bytes 2 and 4 are unsigned. Member names worked out
+   from the code that reads them. */
+typedef struct {
+    s8 shape;           /* 0x0: its shape, a row of D_006EF480 (PlaceShape) */
+    s8 mostStanding;    /* 0x1: how many players may stand on it at once; above 0 it also gets two side areas */
+    s8 fewestPushers;   /* 0x2: the fewest players who must push it together; also how many shoves
+                           (RoomExtraSlot.push) move it one square. 0: it cannot be pushed */
+    u8 update;          /* 0x3: which of the four update steps runs it each frame */
+    s8 mostPushers;     /* 0x4: the most players who may push it together */
+    u8 pushSound;       /* 0x5: the sound its push plays */
+    u8 flags[2];        /* 0x6: added to each object's flags */
+} RoomObjKind;
+
+extern RoomObjKind gRoomObjTypes[];
+
 /* Something placed in a room that takes up cells of its grid. */
 typedef struct {
     s8 used;

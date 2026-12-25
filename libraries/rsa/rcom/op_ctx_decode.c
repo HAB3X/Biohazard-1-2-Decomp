@@ -3,6 +3,7 @@
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_decode.c).
    OP_CTX_run: the coder interpreter, dispatching each code word to its operation table and calling the callback in
    the older mode.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -10,7 +11,13 @@
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 
 /* Runs a loaded script from its first step: each step's number picks a function from the table, which is called with
-   the step's values, until a step ends the script or fails. Out: 0, or the failing step's error.
+   the step's values, until a step ends the script or fails. In the older mode (flag 2, with a caller's function
+   installed) it calls that function before every step. (A script is a list of steps the library's packer runs to write
+   or read keys and certificates in their standard packed form. Registers are the script runner's numbered slots for
+   values; the present item is the packed value the script is at.) Out: 0; 9 when it runs past the script's end; or the
+   failing step's error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_decode.c OP_CTX_run

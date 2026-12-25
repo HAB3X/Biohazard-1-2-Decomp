@@ -280,7 +280,7 @@ void Npc_StartAction1StepB8AndTell(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 Npc_StartStep81OnLeftReleased(DrawObjFull *o) {
+s32 Npc_StartStep81OnRightReleased(DrawObjFull *o) {
     if (o->ctrl.released & 8) {
         ENTER_ACTION_ONE(o, 0x81);
         Char_SaveStart(o); /* remember where it stands as this begins */
@@ -295,7 +295,7 @@ s32 Npc_StartStep81OnLeftReleased(DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 Npc_StartStep81OnRightReleased(DrawObjFull *o) {
+s32 Npc_StartStep81OnLeftReleased(DrawObjFull *o) {
     if (o->ctrl.released & 4) {
         ENTER_ACTION_ONE(o, 0x81);
         Char_SaveStart(o); /* remember where it stands as this begins */

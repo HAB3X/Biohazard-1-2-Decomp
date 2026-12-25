@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > effects > effect_scattered_fragment_and_owner_joint.c */
-/* Effects: a thrown fragment that spins and shrinks, and an effect placed on a joint of its owner. */
+/* Effects: a scattered fragment's flight, and an effect that sits on a joint of the character it follows.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -36,9 +38,12 @@ void build_matrix_from_rotation_and_position(DrawObjFull *o);
 s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, f32 *normal,
                                                                 s32 a, s32 b, s32 *kind);
 
-/* One step of a scattering pose work: turns it by its spin, moves it by its speed (which accelerates), shrinks its
-   scale once its time is up and ends it when the scale is gone or its path hits the room.
-   Both games. */
+/* Moves a scattered fragment (a flying chip or spark) one frame: it spins, moves by its speed and speeds up. When
+   its life (frames, 30 a second) runs out it shrinks a little each frame, and it ends when it has shrunk away or its
+   path hits the room. It is step 1 of its effect's step table (jtbl_006D5BD8, after Effect_InitSpinningParticle).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_UpdateScatteredFragment(DrawObjFull *o) {
     ScatterStepView *v = (ScatterStepView *)o;
     f32 hit[3];
@@ -73,17 +78,24 @@ void Effect_UpdateScatteredFragment(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F2
-/* Runs the effect's step from jtbl_0071A330: Effect_PlaceOnOwnerJoint, Effect_UpdateParts, Effect_FreePartsAndSlotDF2.
-   File 2 only. */
+/* Runs the owner-joint effect's current step from its step table (jtbl_0071A330: Effect_PlaceOnOwnerJoint,
+   Effect_UpdateParts, then the end step). Effect_StartOwnerEffect sets it as the effect's update.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005BD7D0(Obj250L *e) {
     jtbl_0071A330[e->act[0]](e);
 }
 #endif
 
-/* Places the effect on a joint of the actor it follows: the offset from the table (z -10 and the effect turned half a
-   circle for kind 1) is turned by the actor's heading and added to the joint's position, with the height the room
-   gives (File 2: shown at once, 10 units up), then runs the standard update of its parts.
-   Both games. */
+/* The first step of an effect that sits on a joint of the character it follows: it puts the effect on joint unk4 of
+   the character's model, offset by the table's offset turned the way the character faces (for kind 1, 10 game units
+   behind and turned half a turn), at the character's height plus a lift, then runs the parts' update. It is step 0
+   of the owner-joint effect's step table (jtbl_006D81B8, Effect_RunOwnerEffectStep).
+   Name: worked out from what it does.
+   How the games differ: File 1 shows it when the room allows (Effect_ShowIfRoomAllows) and lifts it by the height
+   that gives; File 2 shows it at once, 10 game units up.
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_PlaceOnOwnerJoint(Obj250L *e) {
 #ifdef VERSION_F2
     Vec3 offset = D_0071A340;

@@ -36,6 +36,10 @@ extern struct reent_00123A28 { int _errno; };
    write from empty, "a" is add to the end; a "+" allows both reading and writing. In: `ptr`, the library's working
    record; `mode`, the text; `optr`, where to put the flags for the system's open call. Out: the file record's flags,
    or 0 for an unknown mode (error 22, "bad value", is noted).
+   The numbers (newlib's names): for the file record 0x0004 may read, 0x0008 may write, 0x0010 may do both, 0x0100
+   always add at the end; for the system's open call 0 read only, 1 write only, 2 both, 0x8 add at the end, 0x200
+   make the file if missing, 0x400 empty it first.
+   Name: from Syphon Filter's decomp; newlib's own name is __sflags. fopen's worker (Newlib_FopenR) calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123940.c Newlib_Sflags

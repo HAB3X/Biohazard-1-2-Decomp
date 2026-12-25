@@ -286,10 +286,10 @@ extern unsigned int ahxsetextfunc[];
 extern unsigned int ahxsetsjifunc[];
 extern unsigned int ahxtermsupplyfunc[];
 extern unsigned int cb_semid[];
-extern unsigned char copy_bytes_forward_for_original_exec_argument_service[];
-extern unsigned char copy_whole_words_for_kernel_syscall_table_discovery[];
-extern unsigned char copy_whole_words_for_optional_ee_osd_compatibility_patch[];
-extern unsigned char copy_whole_words_for_timer_mode_gated_kernel_patch_service[];
+extern unsigned char kCopy_void_4[];
+extern unsigned char kCopy_void_2[];
+extern unsigned char kCopy_void_3[];
+extern unsigned char kCopy_void_5[];
 extern unsigned int cvfs_errobj[];
 extern unsigned int dat_00487080[];
 extern unsigned int dat_00487808[];
@@ -1141,22 +1141,22 @@ unsigned int _SyscallEntry[2] = { 0 };
 
 unsigned int SysEntry_initsys[4] = {
     0x00000083U, (unsigned int)kFindAddress, 0x0000005AU,
-    (unsigned int)copy_whole_words_for_kernel_syscall_table_discovery,
+    (unsigned int)kCopy_void_2,
 };
 
 unsigned int __sce_sema_id[2] = { 0 };
 
 unsigned int dat_00487080[6] = {
-    0x0000005AU, (unsigned int)copy_whole_words_for_optional_ee_osd_compatibility_patch, 0x0000005BU,
+    0x0000005AU, (unsigned int)kCopy_void_3, 0x0000005BU,
     0x80074000U, 0xFFFFC402U, 0x00000000U,
 };
 
 unsigned int SysEntry_exit[2] = {
-    0x0000005AU, (unsigned int)copy_bytes_forward_for_original_exec_argument_service,
+    0x0000005AU, (unsigned int)kCopy_void_4,
 };
 
 unsigned int dat_00487808[16] = {
-    0x0000005AU, (unsigned int)copy_whole_words_for_timer_mode_gated_kernel_patch_service, 0x0000005BU,
+    0x0000005AU, (unsigned int)kCopy_void_5, 0x0000005BU,
     0x80076000U, 0x000000FCU, 0x00000000U, 0x000000FEU, 0x00000000U, 0x000000FDU, 0x00000000U, 0x000000FFU,
     0x00000000U, 0x0000012CU, 0x00000000U, 0x00000008U, 0x00000000U,
 };

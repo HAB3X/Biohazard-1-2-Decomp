@@ -2,14 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_ctx_code2.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_ctx_code.c).
    OP_CTX_code: scans a coder program once, building its label table and allocating its registers.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 #include "rcom/r_com.h"
 
-/* Loads a script into a runner: goes through its steps once to count the registers it uses and to note where each
-   label is, so jumps can find them. Out: 0, or an error.
+/* Loads a script into a runner: goes through its steps once to count the registers it uses and to note where each label
+   (a place a jump can go to) is, so jumps can find them. Step 146 carries one extra word after it, which this pass
+   skips. (A script is a list of steps the library's packer runs to write or read keys and certificates in their
+   standard packed form. Registers are the script runner's numbered slots for values; the present item is the packed
+   value the script is at.) Out: 0, or an error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_ctx_code.c OP_CTX_code
@@ -84,7 +90,7 @@ int OP_CTX_code(OpCtx *ctx, unsigned long *code) {
                     labels[j] = 0xffff;
                 }
             }
-            if (labels[label] != 0xffff) { /* redundant as written */
+            if (labels[label] != 0xffff) { /* Code note: an empty test, kept as RSA wrote it. */
             }
             labels[label] = cursor;
             if (highWater < label + 1) {

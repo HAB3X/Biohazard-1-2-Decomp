@@ -1,7 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > atol.c */
-/* Four small parts of newlib, the C library Sony's compiler tools ship: text to number, list search, zero-filled
-   memory, file closing, and one step of exact number printing.
+/* Six small parts of newlib, the C library Sony's compiler tools ship: text to number (atol), list search, zero-filled
+   memory (two parts), file closing, and one step of exact number printing.
    From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_6.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
@@ -18,6 +18,7 @@ extern int strtol(int, int, int);
 
 /* Reads a whole number written as text in base ten (the C library's atol), through strtol.
    Name: the C library's own name, as Syphon Filter's decomp and Monster Hunter's symbol table have it.
+   The C library's text reader (__svfscanf, behind sscanf) calls it for a whole number.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c atol
@@ -30,6 +31,7 @@ int atol(int a0)  {
    item in bytes; `compar`, the function that compares two items (below 0: the key comes first). Out: the item, or 0
    when it is not in the list.
    Name: worked out from what it does (the C library's name is bsearch).
+   The online code's security library (SSL) uses it to find an entry in a sorted list (sk_find).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Bsearch
@@ -66,7 +68,8 @@ void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size) __asm_
 extern void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size);
 
 /* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc). The memory
-   pool is locked meanwhile, so no other thread changes it. Out: the block, or 0. The web code (libhttp) uses it.
+   pool is locked meanwhile, so no other job running at the same time changes it. Out: the block, or 0. The online
+   web code (libhttp) uses it while you are in the online lobby.
    Name: worked out from what it does (the C library's name is calloc).
    Games: Both games.
    Versions: Japanese. */
@@ -105,7 +108,8 @@ do { \
 } while(0)
 
 /* The worker behind calloc: gets the memory, then fills the whole block with zeros. In: `reent`, the C library's
-   working record (newlib's per-thread state, "reent"); `n`, `elem_size`. Out: the block, or 0. Libc_Calloc calls it.
+   working record (where it keeps its notes, such as the last error); `n`, `elem_size`. Out: the block, or 0.
+   Libc_Calloc calls it.
    Name: newlib's _calloc_r, the symbol the code is linked under; Newlib_CallocR is our C name for it.
    Games: Both games.
    Versions: Japanese. */
@@ -138,6 +142,8 @@ int Newlib_CloseR(struct reent_00121E20* ptr, int fd) __asm__("_close_r");
 /* Closes a file for the C library, and stores the system's error number in the library's working record if it failed
    (newlib's _close_r). In: `ptr`, the working record; `fd`, the file. Out: 0, or -1.
    Name: newlib's _close_r, the symbol the code is linked under; Newlib_CloseR is our C name for it.
+   The C library's own file closing calls it; in this game the online code's security library (SSL) closes files it
+   opened with fopen.
    Games: Both games.
    Versions: Japanese. */
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd)  {
@@ -167,8 +173,8 @@ extern int Newlib_Mcmp(_Bigint *a, _Bigint *b);
 
 /* One step of the long division the C library uses to print decimal numbers exactly. It works out one digit: how many
    times the big number `S` goes into the big number `b`, and leaves the remainder in `b`. Both are held as lists of
-   4-byte pieces, lowest first. Out: the digit (0 to 9). dtoa_r (turning a decimal number into text,
-   as printf does) calls it once per digit.
+   4-byte pieces, lowest first. Out: the digit (0 to 9). dtoa_r (turning a decimal number into text, as printf does
+   for "%f") calls it once per digit.
    Name: newlib's quorem (Monster Hunter's symbol table has it at the same place), with our Newlib_ prefix.
    Games: Both games.
    Versions: Japanese. */

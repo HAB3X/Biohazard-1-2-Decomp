@@ -22,6 +22,7 @@ void Npc_SendActionToOthers(Npc *o, u8 kind);
         dead: set event flag 0x50, go to state 4 with no health, and queue the message that says so
    A change of state is sent to the other players.
 
+   The second kind's update (func_00712D10) runs it every frame in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712FF0(Npc *n) {

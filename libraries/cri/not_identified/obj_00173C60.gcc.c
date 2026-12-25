@@ -8,7 +8,10 @@
 
 MwsfdWork mwsfd_libwork = {0};
 
-/* Gives the movie player library's work record: its settings and its 8 players.
+/* Gives the movie player library's work record: its settings and its 8 players. The movie player's own code asks for it
+   whenever it needs a library-wide setting, for example when it makes a player or checks a pause
+   (mwsfcre_IsOkUsrMalloc, MWSFD_SetPauseBdr).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/sofdec/obj_00173C60.gcc.c func_00173FF8 (the same bytes as this function, under the donor's name)

@@ -44,7 +44,8 @@ static inline u8 by_side(DrawObjFull *o, u8 front, u8 behind) {
               into his special action (action 2, step 0x15; File 2 0x1F) at piece 10; else stands
    Animations: gZombieFrontMotions or gZombieBehindMotions, six per motion set (motionGroup), by where this code uses
    them: 0 caught, 1 and 2 bitten, 3 breaking free, 4 pushing off, 5 falling; gZombieFloorMotions (7 per set in File
-   1, 5 in File 2): 0 and 1 bitten, 2 getting away, 3 kicking off, 4 dying. Frames at 60 a second (halved at 30).
+   1, 5 in File 2): 0 and 1 bitten, 2 getting away, 3 kicking off, 4 dying. Frames: 30 a second; a count halved under
+   gOptions.halfRate is given in sixtieths of a second.
 
    Games: Both games.
    Versions: Japanese. */

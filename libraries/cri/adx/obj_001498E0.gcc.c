@@ -12,7 +12,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Gives a sound decoder's state: stopped, reading the header, unpacking or finished.
+/* Gives a sound decoder's state (the decoder is the part that unpacks the sound): stopped, reading the header (the
+   short description at the front of a sound file), unpacking or finished. The sound server checks it while a sound
+   starts and plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149940 (the same bytes as this function, under the donor's name)
@@ -20,7 +23,10 @@ char ADXSJD_GetStat(AdxSjdObj *sjd) {
     return sjd->stat;
 }
 
-/* Sets the pipe a sound decoder takes its packed data from, in its AHX and AC-3 parts too.
+/* Sets the pipe (CRI's queue that passes data from one part to the next) a sound decoder takes its packed data from, in
+   its AHX part (CRI's packed format for speech) and its AC-3 part (Dolby surround sound) too. adxt_start_sj calls it
+   when a sound player starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149948 (the same bytes as this function, under the donor's name)
@@ -30,7 +36,8 @@ void ADXSJD_SetInSj(AdxSjdObj *sjd, SfdSj *sji) {
     ADXB_SetAc3InSj(sjd->adxb, sji);
 }
 
-/* Sets the pipe that receives one channel's unpacked sound.
+/* Sets the pipe that receives one channel's unpacked sound. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149988 (the same bytes as this function, under the donor's name)
@@ -38,7 +45,9 @@ void ADXSJD_SetOutSj(AdxSjdObj *sjd, int ch, SfdSj *sjo) {
     sjd->sjo[ch] = sjo;
 }
 
-/* Sets the most sound values a decoder unpacks in one round, in its AHX and AC-3 parts too.
+/* Sets the most sound values (samples) a decoder unpacks in one pass of the sound server, in its AHX and AC-3 parts
+   too. The sound server sets it when a sound starts and when a loop starts again.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001498E0.gcc.c func_00149998 (the same bytes as this function, under the donor's name)

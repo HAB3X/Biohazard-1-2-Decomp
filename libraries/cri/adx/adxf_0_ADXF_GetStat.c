@@ -31,11 +31,17 @@ struct AdxfHandle {
     int stm_nsct;
 };
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BE90[];
 
 /* Gives an open file's state: stopped, reading, read finished or failed; -3 with an error report when no file is
    given.
-   Games: Both games; File 2 also has its own copy in adxf_f2.c.
+   The game asks it again and again while it waits for a file to load (read_whole_file, read_partition_file,
+   select_room_archive).
+   Name: from the game's own text ("'adxf' is NULL.(ADXF_GetStat)").
+   How the games differ: File 2 also has its own copy in adxf_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetStat
 int ADXF_GetStat(AdxfHandle *adxf) {

@@ -14,7 +14,11 @@ extern char adxf_ldptnw_work[8528];
 
 /* Starts loading an AFS archive's table of contents and returns at once; ADXF_GetPtStat says when it is in. The
    library's shared work memory holds the pieces as they arrive.
-   Games: Both games; File 2 also has its own copy in adxf_f2.c.
+   ADXF_LoadPartitionEx passes its work on to it.
+   Name: from Monster Hunter's symbol table (CRI's own name). The symbol list keeps a fan's label for it, because the
+   name had already gone to the File 1 function in adxf_0_ADXF_LoadPartitionFmgLongNw_f1.c.
+   How the games differ: File 2 also has its own copy in adxf_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_LoadPartitionNw
 int ADXF_LoadPartitionNw(int ptid, const char *fname, void *dir, AdxfPtInfo *ptinfo) {

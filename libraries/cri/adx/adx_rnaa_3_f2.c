@@ -12,7 +12,8 @@ typedef struct Ps2Rna Ps2Rna;
 void func_0012C5A8(void);
 void PS2RNA_SetBitPerSmpl(Ps2Rna *rna, int bps);
 
-/* Calls func_0012C5A8, which does nothing.
+/* Calls func_0012C5A8 (a function with no name yet), which does nothing.
+   No function in File 2 calls it by name, so the game never runs it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED3C (the same bytes as this function, under the donor's name)
@@ -20,7 +21,9 @@ void func_00132C70(void) {
     func_0012C5A8();
 }
 
-/* Passes the bits for each sound value on to this console's sound output.
+/* Passes on to this console's sound output how many bits (on-off values) make each sound value. A sound player
+   runs it when a sound starts (adxt_stat_decinfo).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_rnaa.c fn_8004ED84 (the same bytes as this function, under the donor's name)

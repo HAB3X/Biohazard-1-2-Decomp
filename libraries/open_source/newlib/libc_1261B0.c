@@ -21,7 +21,9 @@ extern void WaitSema(int);
 void Newlib_MallocLock(void) __asm__("__malloc_lock");
 
 /* Takes the lock on the C library's memory pool, so two jobs cannot change it at once. The job that already holds it
-   may take it again; the lock counts how many times.
+   may take it again; the lock counts how many times. WaitSema is the system's call to wait until a lock is free.
+   Name: from Syphon Filter's decomp; newlib's own name is __malloc_lock. Every malloc, free and calloc takes it
+   first.
    Games: Both games.
    Versions: Japanese. */
 void Newlib_MallocLock(void)  {
@@ -45,7 +47,9 @@ extern void SignalSema(int);
 void Newlib_MallocUnlock(void) __asm__("__malloc_unlock");
 
 /* Lets go of the lock on the C library's memory pool. The lock is free again once the job has let go as many times as
-   it took it.
+   it took it. SignalSema is the system's call that frees a lock.
+   Name: from Syphon Filter's decomp; newlib's own name is __malloc_unlock. Every malloc, free and calloc lets go
+   with it when done.
    Games: Both games.
    Versions: Japanese. */
 void Newlib_MallocUnlock(void)  {

@@ -15,7 +15,11 @@ enum {
 
 extern int mwsfsvr_vsync_svr_id;
 
-/* Registers a function to run on the screen-refresh round, in a chosen slot.
+/* Hands CRI's job runner (SVM) a function to run after each screen refresh (60 times a second), in place `id` of the
+   runner's list of such functions (each place holds one), and remembers the place so it can be taken off later. `obj`
+   is a value handed to the function each time. mwsflib_SetSvrFunc calls it when the movie library starts, before a
+   movie.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVM_EntryIdVfunc

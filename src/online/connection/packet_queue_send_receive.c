@@ -61,6 +61,7 @@ int CngNetAQPacketSend(CNGAQ *q, u8 mode) {
 }
 
 /* Copies the packet just built (the send buffer, up to its end) into the outgoing message.
+   Runs each time an online game packet is sent (CngNetAQPacketSend).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -112,6 +113,7 @@ int CngNetAQPacketReceive(CNGAQ *q) {
 
 /* CngNetAQDataSearch: Cng stands for in-game network library, AQ for online packet queue.
    Answers where the unread part of the receive message starts, or 0 when it is all read.
+   Runs each time online game packets are read (receive_session_packets).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -125,6 +127,7 @@ u8 *CngNetAQDataSearch(CNGAQ *q) {
 
 /* Reads one received command from the queue's message into list b of w when mode's top bit is set, else list a.
    CngNetAQdataToObj does the work; this only swaps the first two arguments. Answers what it answers (1 stored, 0 full).
+   Runs for each command received in an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -134,6 +137,7 @@ int CngNetAQDataTrans2Work(CNGAQ *q, AQUNIT *w, u8 mode) {
 }
 
 /* Moves the unread bytes of a receive message to the start of its buffer, making room for the next message.
+   Runs each time online game packets are read.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -149,6 +153,7 @@ void CngReceiveBuffAdjust(CNGMSG *m) {
 
 /* CngNetAQIsHost: Cng stands for in-game network library, AQ for online packet queue.
    Answers whether this console hosts the online game (CngIsHost).
+   Called during an online game when the code needs to know who hosts it.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -159,6 +164,7 @@ s8 CngNetAQIsHost(CNGAQ *q) {
 
 /* CngNetAQConnectIdGet: Cng stands for in-game network library, AQ for online packet queue.
    Answers this console's number in the session (CngGetConnectID).
+   Called during an online game when the code needs this console's number.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -169,6 +175,7 @@ int CngNetAQConnectIdGet(CNGAQ *q) {
 
 /* CngNetAQJoinNumGet: Cng stands for in-game network library, AQ for online packet queue, Num for count.
    Answers how many players have joined the session.
+   Called during an online game when the code counts the players.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -179,6 +186,7 @@ u8 CngNetAQJoinNumGet(CNGAQ *q) {
 
 /* Answers how much room is left in the buffer of commands to send, from 0 (full) to 5 (empty). The online game's frame
    code checks it before adding commands.
+   Called every frame of an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -242,6 +250,7 @@ void CngNetAQDropOutSet(CNGAQ *q, int n) {
 
 /* CngNetAQNetTimeGet: Cng stands for in-game network library, AQ for online packet queue.
    Answers the session's clock in milliseconds (its seconds times 1,000). The online game's frame code reads it.
+   Called every frame of an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -252,6 +261,7 @@ f32 CngNetAQNetTimeGet(CNGAQ *q) {
 
 /* CngNetAQDisconnectUserIDGet: Cng stands for in-game network library, AQ for online packet queue.
    Answers the id of the player who last left the session. The receive code reads it when a player leaves.
+   Called when a player leaves an online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

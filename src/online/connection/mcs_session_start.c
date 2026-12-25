@@ -82,6 +82,7 @@ void mcsls_r0_game_move(void) {
 
 /* Says whether the send queue has room for n more bytes of game messages (during a game, also no more than 200 bytes
    waiting). Out: 1 when it has, else 0. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called every frame of an online game, before the game queues a message (CngGetTrafficLevel).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00231160
@@ -130,6 +131,7 @@ void mcsls_app_push(u8 *data, int n) {
 /* Moves waiting game messages into one packet (200 bytes at most) and sends it, when the sending budget, the server
    connection's buffer and our own receive queue all have room. A message longer than a packet goes in pieces. Out: 1
    when it had room (sent or not), 0 when it must wait. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Runs every frame of an online game.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002312C0
@@ -207,6 +209,7 @@ int mcsls_app_que_send(void) {
 
 /* Says whether any live player has packets waiting in their receive queue. Name: from Monster Hunter 1's decomp
    (mh1-xbox).
+   Called every frame of an online game.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00231570
@@ -223,6 +226,7 @@ int mcsls_app_que_recv_is_stock(void) {
 
 /* Finds the master player: the first one still in the game. Out: their number, or -1 when none is left. Name: from
    Monster Hunter 1's decomp (mh1-xbox).
+   Called every frame of an online game.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002315D0
@@ -356,6 +360,7 @@ int mcsls_app_que_recv_rot(void) {
 /* Takes the next game message from the game's receive queue: *data points at it inside the queue and *tag gets its
    4-bit tag (the sender's player number). Out: its length in bytes, or 0 when the queue is empty. Name: from Monster
    Hunter 1's decomp (mh1-xbox).
+   Called each time the game reads a message from the other players (CngRecvMsg).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00231AC0
@@ -376,6 +381,7 @@ int mcsls_app_pull(u8 **data, int *tag) {
 
 /* Removes the game messages already read from the receive queue and moves what is left to the front. Name: from Monster
    Hunter 1's decomp (mh1-xbox).
+   Called after the game reads messages from the other players.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00231B60
@@ -384,6 +390,7 @@ void mcsls_app_purge(void) {
 }
 
 /* The handler for a player dropping out: does nothing. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   An entry of the session's table of handlers (_jump_tbl).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00231130
@@ -391,6 +398,7 @@ void mcsls_r0_user_drop(void) {
 }
 
 /* The handler for an error: does nothing. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   An entry of the session's table of handlers (_jump_tbl).
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x00231140
@@ -398,6 +406,7 @@ void mcsls_r0_error(void) {
 }
 
 /* The handler for closing the session: does nothing. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   An entry of the session's table of handlers (_jump_tbl).
    Games: File 1 only.
    Versions: Japanese. */
 // src: MH1 0x00231150

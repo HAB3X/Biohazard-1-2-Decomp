@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_cvfs.h"
 
-/* Hands an error message and number to the game's registered error function, if there is one.
+/* Hands an error message and number to the game's registered error function, if there is one. cvFsError calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsCallUsrErrFn

@@ -137,6 +137,7 @@ s32 Tex_Swizzle(s32 width, s32 height, u8 *src, u8 *dst, s32 is8Bit) {
    Swizzles one 128 by 128 block of 4-bit pixels (rows of 64 bytes) into the GS's order, as 32 pieces of 32 by 16 in the
    order gSwizzle4BlockOrder gives. widthBlocks is the picture's width in blocks, which sets where each row lands.
 
+   Called when a picture is turned into the graphics chip's order before it is sent (Tex_Swizzle).
    Name: PageConv4to32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name.
 
    Games: Both games.
@@ -163,6 +164,7 @@ void Tex_Swizzle4Block(u8 *block, u8 *dst, s32 widthBlocks) {
 /* Swizzles one 32 by 16 piece of 4-bit pixels from src into dst: in four column groups, each with its table
    (gTexSwizzle4Tbls) giving, for every pixel of dst, which pixel of src goes there. widthBlocks sets the distance
    between dst's rows.
+   Called by Tex_Swizzle4Block for each piece.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -206,6 +208,7 @@ void Tex_Swizzle4Kernel(u8 *src, u8 *dst, s32 widthBlocks) {
    Swizzles one 128 by 64 block of 8-bit pixels into the GS's order, as 32 pieces of 16 by 16 in the order
    gSwizzle8BlockOrder gives. widthBlocks is the picture's width in blocks.
 
+   Called when an 8-bit picture is turned into the graphics chip's order.
    Name: PageConv8to32, from Monster Hunter 1's symbols; written here by Monster Hunter 2's decomp's name.
 
    Games: Both games.

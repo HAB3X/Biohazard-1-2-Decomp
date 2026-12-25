@@ -11,7 +11,9 @@ extern char D_0071A970[];
 
 /* Collects the new addresses a server gave in "Location" headers when it answered "this page has moved". In: `resp`,
    the reply. Out: a list of copies of the addresses, ended by a 0 entry (free it with sceHTTPFreeLocations), or 0 when
-   there are none.
+   there are none. A copy that fails for want of memory leaves a 0 entry, which ends the list early. Only a test
+   routine (cp_http.c's http_test_07) calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpredirect.c sceHTTPParseLocations
@@ -33,7 +35,7 @@ char **sceHTTPParseLocations(struct sceHTTPResponse *resp) {
     if (count == 0) {
         return 0;
     }
-    /* Step 2. Get a list one entry longer, for the end mark. */
+    /* Step 2. Get a list one entry longer, for the end mark (4 bytes for each entry, an address). */
     arr = xmalloc((count + 1) * 4);
     if (arr == 0) {
     err:

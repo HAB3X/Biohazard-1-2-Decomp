@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA56E8.c */
 /* netdnas: multiplies two big numbers, through a scratch number when the result is one of them. Adapted from OpenSSL
    0.9.4, crypto/bn/bn_mul.c (BN_mul). licence: ssleay (see THIRD_PARTY.md)
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
@@ -72,8 +73,10 @@
 extern void func_006D61A8(unsigned long *out, unsigned long *a, int aWords, unsigned long *b,
                           int bWords); /* bn_mul_normal */
 
-/* Multiplies two big numbers. Out: 1, or 0 when memory runs out.
-   likely: BN_mul (high; same instructions as nethttp's BN_mul; name held: already a symbol of the game)
+/* Multiplies two big numbers. Out: 1, or 0 when memory runs out. SSL-C's BN_mul: the disc check's list of names it
+   shares with the secure web program (netdnas.lib.txt) gives BN_mul this address. That list already holds the name, so
+   the C keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA56E8.c func_00BA56E8

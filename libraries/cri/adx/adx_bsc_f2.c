@@ -17,7 +17,9 @@ typedef struct Ps2Rna {
     int sfreq;      /* 0x28 */
 } Ps2Rna;
 
-/* Gives the pipe a file reader puts its data into.
+/* Gives the pipe a file reader puts its data into (a pipe is CRI's holder for data on its way from one part to
+   another).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045414 (the same bytes as this function, under the donor's name)
@@ -26,6 +28,7 @@ SfdSj *ADXSTM_GetSj(AdxStmObj *stm) {
 }
 
 /* Gives a sound decoder's current position in the sound. It can be set, and it moves on as sound is unpacked.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454D4 (the same bytes as this function, under the donor's name)
@@ -34,6 +37,7 @@ int ADXSJD_GetDecPos(AdxSjdObj *sjd) {
 }
 
 /* Gives how many bytes of packed data a sound decoder has unpacked so far.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454DC (the same bytes as this function, under the donor's name)
@@ -41,7 +45,8 @@ int ADXSJD_GetDecDtLen(AdxSjdObj *sjd) {
     return sjd->total_decdtlen;
 }
 
-/* Gives a sound output's sampling rate.
+/* Gives a sound output's sampling rate (sound values a second).
+   No function in File 2 calls it by name, so the game never runs it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_800454FC (the same bytes as this function, under the donor's name)
@@ -50,6 +55,7 @@ int func_0013EDA0(Ps2Rna *rna) {
 }
 
 /* Gives how many sound values of one channel a block holds.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045514 (the same bytes as this function, under the donor's name)

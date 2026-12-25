@@ -35,10 +35,11 @@ Sint32 analysis_flist_003DC6A0(Sint8*, Sint8*, Sint32, Sint32, Sint32);
 Sint32 load_flist(s8*, s8*);
 Sint32 search_fstate(Sint8*, Sint32);
 
-/* Loads a list of the disc's files ahead of time, so that opening a file later does not need a slow search of the
-   disc. In: `flist`, the name of the list file; `fcbuf`, `fcsize`, memory for the table of names, positions and sizes;
-   `maxflen`, the longest name. Out: the bytes of the table used; 0 when anything is missing or the list cannot be
-   read.
+/* Loads a list of the disc's files ahead of time, so that opening a file later does not need a slow search of the disc.
+   In: `flist`, the name of the list file; `fcbuf`, `fcsize`, memory for the table of names, positions and sizes;
+   `maxflen`, the longest name. Out: the bytes of the table used; 0 when anything is missing or the list cannot be read.
+   The sound library calls it when the game sets up its list of disc files (ADXPS2_LoadFcacheDvd, ADXPS2_SetFcacheDvd).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME OapUZ.c dvCiLoadFcache
@@ -49,6 +50,7 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
     /* Step 1. Clear the work area and forget any earlier table. */
     memset(dvg_rbuf, 0, sizeof(dvg_rbuf));
 
+    /* `dvg_flist_tbl.unk0` is where the table starts; 0 when there is none. */
     if (dvg_flist_tbl.unk0 != 0) {
         dvci_init_flist();
     }
@@ -90,7 +92,9 @@ Sint32 dvCiLoadFcache(Char8* flist, Sint8* fcbuf, Sint32 fcsize, Sint32 maxflen)
         return 0;
     }
 
-    /* Step 4. Turn its text into table entries, and work out the table's size. */
+    /* Step 4. Turn its text into table entries (dvci_analysis_flist, named here by its address), and work out the
+       table's size. Each file needs 8 bytes for its place and size and `maxflen` + 1 bytes for its name, so
+       `maxflen` + 9 bytes in all; 0x1000 is the size of the list file's text area, 4,096 bytes. */
     maxFiles = (Uint32) fcsize / (maxflen + 9);
     nfiles = analysis_flist_003DC6A0(fcbuf, dvg_rbuf, 0x1000, maxFiles, maxflen);
     return (((Uint32) fcsize / (maxflen + 9)) * 8) + search_fstate(fcbuf, nfiles) * (maxflen + 1);

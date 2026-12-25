@@ -15,6 +15,7 @@ void SFXSUD_Init(void);
 
 /* Starts the picture converter library once: its shared record and its extra-data, depth and see-through parts.
    Later calls do nothing.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the game starts the movie library (MWSFSFX_Init).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_Init

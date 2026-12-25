@@ -43,6 +43,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
    When the game runs it: once a frame while the character is in action 4, step 4.
    In: o, the character. Out: nothing; the character itself is changed.
 
+   Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the "down" status flags are 0x120 in File 1 and 0x140 in File 2.
 
    Games: Both games.
@@ -98,6 +99,7 @@ void Char_StepDead(DrawObjFull *o) {
    The pieces, by the number in o->act[2]: 0 the cry, 1 get ready, 2 start the animation (0, 1 and 2 run straight on
    into each other), 3 play it, 4 go on to action 1, step 0x81.
 
+   Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2 keeps the status flag set here in another bit, and tells the other players' machines at
    the end.
 
@@ -166,6 +168,7 @@ void Char_StepCryAndPlayMotion(DrawObjFull *o) {
         0     find who did it, turn away, start the flinch
         1     play it
         0xFF  finished: one second of safety, then action 1, step 0x4A
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -230,22 +233,22 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
    What the player sees: the character turns to face whoever hit it (or turns its back, if they are behind it), reels,
    drops what it holds and is dead.
    When the game runs it: once a frame while the character is in this step of the hurt action.
+   When it runs: once a frame while the character is in hurt step 0x45 (Char_RunActionThree).
    In: o, the character. Out: nothing; at the end it is in the dead action.
 
    The pieces, by the number in o->act[2]:
         0  find who did it, turn, start the reeling animation
         1  play it
         2  die: no health, drop everything, dead action
+   Name: worked out from what it does.
+   Code note (match): in the "in front" branch the table index is worked out before the heading is stored, and in the
+   "behind" branch after it. The original has them in this order; swapped, the compiler builds different code. The half
+   turn stays a plain "+ 0x8000".
 
    How the games differ: File 2 sets all five movement flags (walls do not stop it, it keeps its floor, nothing can hit
    it, it moves as far as its animation does, flag 0x10) (File 1 only flag 8), uses other bits for the "down" status
    flags, sets one more status flag (0x400000), and dies in step 8 of the dead action where File 1 uses step 4.
 
-   Games: Both games.
-   Versions: Japanese. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: in the "in front" branch the
-   table index is worked out before the heading is stored, and in the "behind" branch after it. The original has them
-   in this order; swapped, the compiler builds different code. The half turn stays a plain "+ 0x8000".
    Games: Both games.
    Versions: Japanese. */
 void Actor_StepHitThenDie(DrawObjFull *o) {
@@ -332,6 +335,7 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
 
    How it differs from Actor_StepHitThenDie above: it looks up hitterOwnerType and hitterOwnerIndex, uses the table
    D_006D6E00 (three animations for each animation set; the second and third are used), and the character does not die.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -402,7 +406,9 @@ void Actor_StepHitByOwner(DrawObjFull *o) {
 /* Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table (D_006D6EB0). File 1's only,
    so it sets movement flag 8 and dies in step 4 of the dead action.
 
+   When it runs: once a frame while the character is in hurt step 0x48 (Char_RunActionThree).
    In: o, the character. Out: nothing; at the end it is in the dead action.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

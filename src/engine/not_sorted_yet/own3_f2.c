@@ -105,6 +105,7 @@ void draw_list_entries_in_column(void) {
 /* Stops all sound and the three music streams, then plays what entry b of sound table a says: a bank 12 sound (kind 1),
    a stream (kind 3), or a voice (kinds 4 to 11), first loading the voices of member kind - 4 when they are not the ones
    loaded. A table below 0 only stops the sound. Out: always 0. Name: worked out from what it does.
+   Runs when the player plays a sound in the shop's sound player (Shop_SoundPlayerStep).
    Games: File 2 only.
    Versions: Japanese. */
 s32 play_sound_table_entry(s32 a, s32 b) {
@@ -315,6 +316,7 @@ void draw_save_yes_no_choice(void) {
 /* Loads the next entry of a timed message list: its start and end frames, and up to two of its message texts (decoded
    from the list's strings). With one text it sits at y 374; with two the second is 24 pixels below. Name: worked out
    from what it does.
+   Called while timed texts run, for example a character's spoken line.
    Games: File 2 only.
    Versions: Japanese. */
 void load_next_timed_text(F2MenuText *m) {
@@ -445,6 +447,7 @@ s32 card_confirm_msg37(SaveScreenWork *w) {
 
 /* The same question as card_confirm_msg37, for another of the save screens' states (the same code). Out: 0 for YES,
    else 1. Name: worked out from what it does.
+   Runs every frame while the question is up.
    Games: File 2 only.
    Versions: Japanese. */
 s32 card_confirm_msg37_twin(SaveScreenWork *w) {
@@ -487,6 +490,7 @@ s32 card_confirm_msg37_twin(SaveScreenWork *w) {
 /* The save screen's question "quit without loading the main data?" (text 0x38). The cursor starts on NO. Confirm on NO
    goes back to the load screen (Card_SetUpScreenF2, kind 2: load); on YES it answers 0 (quit without loading). Out: 0
    for YES, else 1. Name: worked out from what it does. (File 1's SaveScreen_AskQuitUnloaded.)
+   Runs every frame while the question is up.
    Games: File 2 only.
    Versions: Japanese. */
 s32 card_confirm_msg38(SaveScreenWork *w) {
@@ -526,6 +530,7 @@ s32 card_confirm_msg38(SaveScreenWork *w) {
 
 /* The same question as card_confirm_msg38, for another of the save screens' states (the same code). Out: 0 for YES,
    else 1. Name: worked out from what it does.
+   Runs every frame while the question is up.
    Games: File 2 only.
    Versions: Japanese. */
 s32 card_confirm_msg38_twin(SaveScreenWork *w) {

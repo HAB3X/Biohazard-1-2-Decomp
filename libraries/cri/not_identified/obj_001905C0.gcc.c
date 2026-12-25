@@ -21,9 +21,11 @@ int SFUO_Init() {
     return 0;
 }
 
-/* Does one round of work for a movie's user-data output; the movie library runs it each round while a movie plays.
-   Before handing the data out it copies one "input ended" mark (word 0x114C of the movie's record) into the part's
-   state, and after, a second (word 0x1148).
+/* Does one round of work for a movie's user-data output (SFUO: data a movie carries besides its pictures and sound);
+   the movie library runs it each round while a movie plays, through SFUO's table of jobs. Before handing the data out
+   it copies one "input ended" mark of the movie's record (4,428 bytes in, 0x114C) into the part's state, and after, a
+   second (4,424 bytes in, 0x1148). The two long helper names are our worked-out guesses (not proven yet) for the
+   functions that copy those marks.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

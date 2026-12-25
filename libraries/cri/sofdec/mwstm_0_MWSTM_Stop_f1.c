@@ -8,7 +8,8 @@
 
 #include "cri/adxstm.h"
 
-/* Stops a movie file reader and lets its file go, waiting for both.
+/* Stops a movie file reader and lets its file go, waiting until both are done. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Stop

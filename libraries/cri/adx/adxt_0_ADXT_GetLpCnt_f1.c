@@ -11,7 +11,9 @@
 
 extern char E02080829_ADXT_GetLpCnt_parameter_error[];
 
-/* Gives how many times a sound player's sound has looped; -1 with an error report when no player is given.
+/* Gives how many times a sound player's sound has looped; -1 with an error report when no player is given. No code in
+   File 1 calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetLpCnt

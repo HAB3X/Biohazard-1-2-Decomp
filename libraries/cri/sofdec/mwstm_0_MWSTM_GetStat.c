@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxstm_ob.h" /* Outbreak's layout */
 
-/* Gives a movie file reader's state: stopped, reading, finished or failed.
+/* Gives a movie file reader's state, as the ADX disc reader numbers it: 1 stopped, 2 reading, 3 read to the end, 4
+   failed. mwsfsvr_StartStream and mwPlyChkSupply ask it while a movie plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_GetStat

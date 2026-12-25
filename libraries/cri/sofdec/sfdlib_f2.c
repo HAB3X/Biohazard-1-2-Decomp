@@ -12,8 +12,10 @@ void sfd_FinishSj(void);
 void sfd_FinishModules(void);
 void sfd_FinishOther(void);
 
-/* Says whether a size is the size of a decoder record in this version of the library; the movie player uses it to
-   check it was built for this version.
+/* Says whether a size is the size of a decoder record in this version of the library (11,136 bytes); the movie player
+   uses it to check it was built for this version. Out: 1 when it is. mwPlySfdInit asks it when the movie library
+   starts.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_IsHnSize
@@ -21,8 +23,10 @@ int SFD_IsHnSize(void *work, int size) {
     return size == SFD_HN_SIZE;
 }
 
-/* Shuts the movie decoder library down: frees every decoder still in use, then the clock, the data areas, the stages
-   and the rest. Out: 0, or an error from the stages or from the last decoder freed.
+/* Shuts the movie decoder library down: frees every decoder still in use (all 8 places), then the movie clock, the data
+   areas, the stages, the lock, the header part and the pipes. Out: 0, or an error from the stages or from the last
+   decoder freed. mwPlySfdFinish calls it when the movie library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdlib.c SFD_Finish

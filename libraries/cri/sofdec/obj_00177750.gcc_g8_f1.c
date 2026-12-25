@@ -15,8 +15,10 @@ void MWSFSVM_Error(char *msg);
 void SFX_SetMaxAlpha(int sfx, int alpha);
 int flGetMatrixWithoutScale(int sfx);
 
-/* Sets the largest see-through value a movie's pictures are given. An invalid player is reported as an error.
-   @bug: for a handle that is not valid, the error report names MWSFD_GetMaxAlpha.
+/* Sets the most see-through value a movie's pictures are given (`alpha`, 0 to 255, where 255 is fully solid; the
+   picture converter, SFX, uses it on every pixel). A movie player that is not working gets an error report and nothing
+   is set. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_00177750 (the same bytes as this function, under the donor's name)
@@ -28,9 +30,11 @@ void MWSFD_SetMaxAlpha(int ply, int alpha) {
     SFX_SetMaxAlpha(MWSFSFX_GetSfxHn(ply), alpha);
 }
 
-/* Gives the largest see-through value a movie's pictures are given; 0 with an error report for an invalid player.
-   One call inside carries the name of an unrelated drawing function; by its use here it reads the value from the
-   picture converter.
+/* Gives the most see-through value a movie's pictures are given (0 to 255, where 255 is fully solid); 0, with an error
+   report, for a movie player that is not working. The call inside is spelled flGetMatrixWithoutScale, a name copied
+   from an unrelated drawing function; the line at the top of this file turns that spelling into SFX_GetMaxAlpha, the
+   picture converter's own function, so the call reads the value from the converter. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00177750.gcc_g8.c func_001777B8 (the same bytes as this function, under the donor's name)

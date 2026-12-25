@@ -7,11 +7,16 @@
 #include "cri/cri_adxf.h"
 #include "cri/adxerrs.h"
 
+/* Error messages: each D_ number is the place in the program's data where one message sits (no name given
+   yet); the message itself is quoted where it is used. */
 extern char D_0021BCA0[];
 
 /* Starts reading blocks of an open file into memory and returns at once. The memory must start on a 64-byte
    boundary. In: `adxf`, the file; `nsct`, how many blocks; `buf`. Out: as ADXF_ReadNw32; -3 for memory not on a
    boundary.
+   The game starts its file reads with it (read_whole_file, read_partition_file, select_room_archive; File 2's
+   COLLECTION screens too).
+   Name: from the game's own text ("'buf' isn't 64byte alignment.(ADXF_ReadNw)").
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_ReadNw

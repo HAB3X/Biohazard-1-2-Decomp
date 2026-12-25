@@ -34,6 +34,8 @@ void SJMEM_UngetChunk(SJMEM sjmem, Sint32 id, SJCK* ck);
 /* Puts back a stretch of data just taken from a fixed-memory pipe, so it will be given out again. Only the stretch
    taken last can go back; anything else is reported as an error, but the pipe's counts have already been moved back
    by then, so a wrong stretch still changes them. In: `id`, the line (1); `ck`, the stretch.
+   Name: CRI's, from Monster Hunter's symbol list. Pipe code reaches it through the pipe's table of functions (no code
+   calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_UngetChunk

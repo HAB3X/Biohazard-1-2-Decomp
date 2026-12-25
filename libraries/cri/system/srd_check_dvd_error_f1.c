@@ -32,7 +32,9 @@ s32 sceCdGetError();
 /* While a disc read is going on, asks the drive whether it has hit an error. A player would see such an error as the
    game stalling on a scratched disc. In: `srd`, the request record. Out: 1 when the drive reports an error (stored in
    the record and printed for developers); 0 when it reports none (0) or -1, when no read is going on, or when the
-   check is switched off. The members are named as in srd.c (SrdObj).
+   check is switched off.
+   Name: CRI's, from Monster Hunter's symbol list. The file reader calls it on each round of a disc read (srd_exec_dvd),
+   whenever the game loads from the disc.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME y8to5.c srd_check_dvd_error

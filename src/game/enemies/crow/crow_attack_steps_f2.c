@@ -158,7 +158,7 @@ void Crow_AttackStep1(Thing *t) {
    File 2 marks the peck in enemyFlags (0x2000) while it runs and clears it when the crow gives up, and has no
    empty-target test.
    Where it sits: row 2 of D_0071A160, step 2.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 void Crow_PeckGrabbedPlayer(Thing *t) {

@@ -14,6 +14,8 @@ typedef union {
 
 /* Splits a decimal number into its whole part and its fraction; both keep the number's sign. It does what the C
    library's modff does. In: `x`; `iptr`, where to put the whole part. Out: the fraction.
+   Name: the C library's own name, as Pro Evolution Soccer 6's decomp has it. The game's helper flFraction (mathf.c)
+   calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/runtime/libm/modff.c modff

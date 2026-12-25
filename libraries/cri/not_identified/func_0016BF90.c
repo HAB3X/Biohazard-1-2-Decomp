@@ -78,10 +78,13 @@ const char D_0021DEB8[] = "cvFsAddVolumeEx #3:device not found";
 extern void cvFsError(const char *msg);
 extern CvFsVtbl *getDevice(const char *devname);
 
-/* Adds a volume to a device. (A volume is a named file archive or disc image a device reads files from; CRI's file system can hold several.) It sends the device request 2 (CVFS_OPT_ADD_VOLUME) with
-   the three values below. In: `devname`, the device's name; `volume`, the volume's name; `image`, the volume itself
-   (the archive in memory); `option`, a value passed on to the device as it is. Out: the device's answer; -1 on an
-   error (reported on the debug console) or when the device has no function for requests.
+/* Adds a volume to a device. (A device is a place files come from, such as the disc; a volume is a named file archive
+   or disc image the device reads files from, and CRI's file layer can hold several.) It sends the device request 2
+   (CVFS_OPT_ADD_VOLUME) with the three values below. Nothing in the game calls it. In: `devname`, the device's name;
+   `volume`, the volume's name; `image`, the volume itself (the archive in memory); `option`, a value passed on to the
+   device as it is. Out: the device's answer; -1 on an error (reported on the debug console, with the texts D_0021DE40
+   to D_0021DEB8 above) or when the device has no function for requests.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/middleware/cri/cri_cvfs/func_0016BF90.c func_0016BF90 (the same bytes as this function, under the donor's name)
@@ -89,20 +92,20 @@ int cvFsAddVolumeEx(const char *devname, const char *volume, void *image, int op
     CvFsOptPrm arg;
     CvFsVtbl *vtbl;
     if (devname == 0) {
-        cvFsError(D_0021DE40);
+        cvFsError(D_0021DE40); /* "cvFsAddVolumeEx #1:illegal device name" */
         return -1;
     }
     if (volume == 0) {
-        cvFsError(D_0021DE68);
+        cvFsError(D_0021DE68); /* "cvFsAddVolumeEx #2:illegal volume name" */
         return -1;
     }
     if (image == 0) {
-        cvFsError(D_0021DE90);
+        cvFsError(D_0021DE90); /* "cvFsAddVolumeEx #3:illegal image handle" */
         return -1;
     }
     vtbl = getDevice(devname);
     if (vtbl == 0) {
-        cvFsError(D_0021DEB8);
+        cvFsError(D_0021DEB8); /* "cvFsAddVolumeEx #3:device not found" */
         return -1;
     }
     memset(&arg, 0, sizeof(arg));

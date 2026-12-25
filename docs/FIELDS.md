@@ -665,7 +665,7 @@ Size: 0xD90 bytes (3472) in File 1, 0xDB0 bytes (3504) in File 2.
 | `unkBA6` | 0xBA6 | 0xBBE | 1 | Not named yet. | `Enemy_SetUpFromSet` |
 | `unkBA7` | 0xBA7 | 0xBBF | 1 | Not named yet. | `Enemy_SetUpFromSet` |
 | `unkBA8` | 0xBA8 | 0xBC0 | 1 | Not named yet. | `Zombie_Init` |
-| `sceneFlag` | 0xBA9 | 0xBC1 | 1 | the scene flag it raises | `Enemy_SetUpFromSet` |
+| `group` | 0xBA9 | 0xBC1 | 1 | its group, from its set's flag byte: scripts pick enemies by it; nothing raises it as a flag | `Enemy_SetUpFromSet`, `Scr_SetFlagWhenEnemiesInZone` |
 | `unkBAA` | 0xBAA | 0xBC2 | 1 | Not named yet. | `Enemy_SetUpFromSet` |
 | (1 field not named yet) | 0xBAB | 0xBC3 | 1 | not known yet | n/a |
 | `params` | 0xBAC | 0xBC4 | 10 | from its set (unk2F): each type uses them its own way | `Enemy_HideAndZeroHealth`, `script_op_arm_type35_records`, `Enemy58_InitRespawning` and 11 more |
@@ -824,7 +824,7 @@ Size: 0x60 bytes (96) in both games.
 | `obj` | 0x1 | 0x1 | 1 | its enemy now (0xFF: none) | `Placement_CreateRoomEnemies` |
 | `type` | 0x2 | 0x2 | 1 | the enemy type | none found |
 | `variant` | 0x3 | 0x3 | 1 | which of the type's variants (ThingKind.defs) | `Scr_RemapAbsentChars` |
-| `flag` | 0x4 | 0x4 | 1 | the scene flag it needs | none found |
+| `flag` | 0x4 | 0x4 | 1 | its group: scripts pick enemies by it (copied to Enemy.group) | `EnemySet_SetReleased` |
 | (1 field not named yet) | 0x5 | 0x5 | 1 | not known yet | n/a |
 | `unk6` | 0x6 | 0x6 | 1 | Not named yet. | `Placement_CreateRoomEnemies` |
 | `target` | 0x7 | 0x7 | 1 | who it goes for: & 0xF the number, 0x80 an NPC | `Enemy_ApplyMessage`, `Enemy_WriteMessage`, `Enemy_SaveRoomToSets` |
@@ -853,7 +853,7 @@ Size: 0x60 bytes (96) in both games.
 | `startDelay` | 0x41 | 0x41 | 1 | seconds it waits once released | `RegisLicker_Init` |
 | `unk42` | 0x42 | 0x42 | 1 | Not named yet. D_006FB4E0 row | none found |
 | `unk43a` | 0x43 | 0x43 | 1 | Not named yet. | `Enemy_ApplyMessage`, `AlphaHunter_FadeOutAndRelocate`, `GiantBee_Respawn` and 1 more |
-| `respawn` | 0x44 | 0x44 | 1 | after it dies: 1 it fades out and later comes back at one of the room's respawn points; 2 (two of File 2's respawn steps) it never comes back; otherwise it fades away | none found |
+| `respawn` | 0x44 | 0x44 | 1 | after it dies: 1 it fades out and later comes back at one of the room's respawn points; 2 (two of File 2's respawn steps) it never comes back; 0 the body stays where it fell and gets up again when its set's timer allows | none found |
 | `dead` | 0x45 | 0x45 | 1 | 1 dead, so not placed again (& 0x10 while its timer runs) | `Enemy_ApplyMessage`, `Zombie_ReactToHit`, `GammaHunter_TakeHit` and 124 more |
 | `unk46` | 0x46 | 0x46 | 1 | Not named yet. goes with the enemy record's `unk4` field | none found |
 | `unk47` | 0x47 | 0x47 | 1 | Not named yet. goes with the enemy record's `unk5` field | none found |

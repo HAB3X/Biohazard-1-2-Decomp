@@ -28,6 +28,8 @@ void adxm_WakeupThread(int threadId);
 
 /* The whole life of the job that runs the game's idle functions. It runs them again and again, sleeping when they
    have nothing to do or when another job has asked it to stop at a handover point, until told to end.
+   adxm_SetupUsrIdleThrd starts it as that job's work; that job is never made in either game.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_usridle_proc
@@ -53,6 +55,8 @@ void adxm_usridle_proc(void *arg) {
 /* The whole life of the library's idle job. It runs the library's idle round again and again. When that has nothing
    to do, it wakes the game's idle job (if there is one) and sleeps; it also sleeps when asked to stop at a handover
    point.
+   adxm_SetupMwIdleThrd starts it as the idle job's work.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void adxm_mwidle_proc(void *arg) {

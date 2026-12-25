@@ -15,6 +15,7 @@
 
 /* File 2's Menu_StartMovieIfEnabled: starts the main menu's background movie loop (Movie_StartOptionsLoop)
    unless feature 0xE is disabled.
+   Runs when the main menu opens.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -238,6 +239,7 @@ static void Wheel_Layout(SelectWork *w);
 /* Select step 8: choose a scenario on the wheel. File 2's twin of run_scenario_step: it draws through a render
    callback (draw_scenario_stepF2) instead of after each step, and its item list has a second page (state 6) for the
    scenarios Scenario_IsSpecial does not refuse.
+   Runs every frame of File 2's scenario step.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -627,6 +629,7 @@ void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
 /* Moves cursor cur back by step on pad bit 1 and forward on bit 2, within 0 to n - 1, and sounds when it moved; the
    same code
    as File 1's Title_MoveListCursor.
+   Called every frame by the options screens' lists.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -647,6 +650,7 @@ s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
 
 /* Moves cursor cur back by step on pad bit 4 and forward on bit 8, within 0 to n - 1, and sounds when it moved. File 1
    has no such function (its Title_MoveListCursorWrap wraps round at the ends).
+   Called every frame by the options screens' left-and-right settings.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

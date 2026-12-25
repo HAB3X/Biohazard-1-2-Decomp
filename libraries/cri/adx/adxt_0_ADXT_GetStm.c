@@ -7,7 +7,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Gives a sound player's file reader.
+/* Gives a sound player's file reader: the part that reads its sound file from the disc, a block at a time. No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetStm

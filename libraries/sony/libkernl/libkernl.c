@@ -1,6 +1,7 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0 -DSKIP_ASM
 /* BOTH GAMES | libraries > sony > libkernl > libkernl.c */
-/* Sony's kernel library (libkernl): waiting for the vertical blank, printing a float, and debug exception handlers.
+/* Sony's kernel library (libkernl): waiting for the TV's next picture (the vertical blank), printing a decimal number
+   in debug text, and the routine developers set for crashes.
    From Digital Devil Saga's decomp (Megami-Decomps/dds-decomp, used with the owner's permission):
    src/dds1/sdk/libkernl.c.
    The words these comments use are explained in libraries/README.md.
@@ -17,6 +18,7 @@
 
 extern void (*putchar_hook)(s32 character);
 extern void *_kDebugHandler[16];
+/* printfloat's three texts, kept in the game's data (each use shows the text in a comment). */
 extern char D_0021A640[];
 extern char D_0021A648[];
 extern char D_0021A650[];
@@ -28,7 +30,9 @@ void _kDebugException();
 void *SetVTLBRefillHandler(s32 index, void *handler);
 void *SetVCommonHandler(s32 index, void *handler);
 
-/* Waits until the TV starts its next picture. Programs use that moment to keep in step with the screen.
+/* Waits until the TV starts its next picture (60 times a second). Programs use that moment to keep in step with the
+   screen. sceGsSyncV (Sony's graphics library) calls it when the game waits for the screen.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c VSync
@@ -55,7 +59,9 @@ void VSync(void) {
 }
 
 /* Waits until the TV starts its next picture, as VSync does, and also returns a value the console stores at that
-   moment (the graphics chip's status, which says which half-picture is showing). Out: that value.
+   moment (the graphics chip's status, which says which half-picture is showing). Out: that value. sceGsSyncV calls
+   it, like VSync.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c VSync2
@@ -86,7 +92,10 @@ u64 VSync2(void) {
     return result;
 }
 
-/* Prints a decimal number in debug text, in the form 0.dddddd followed by a power of ten. In: `value`.
+/* Prints a decimal number in debug text, in the form 0.dddddd followed by a power of ten. In: `value`. kvprintf
+   (Sony's debug printing, kprintf2.c) calls it for a number written with "%e" or "%f"; players never see that text.
+   A line marked @bug is a mistake in Sony's original code, kept because the game's code has it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c printfloat
@@ -128,7 +137,8 @@ void printfloat(f64 value) {
 
 /* Sets the routine that runs when the program crashes in one of 13 ways (a bad address, a bad instruction and so on).
    Developers use it to show a crash screen. In: `index`, which kind of crash, 1 to 13; `handler`, the routine. Out:
-   the routine set before, or -1 for a bad index.
+   the routine set before, or -1 for a bad index. Nothing in the game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c SetDebugHandler
@@ -143,8 +153,9 @@ void *SetDebugHandler(s32 index, void *handler) {
     /* Step 2. Swap the routine in. */
     previous = _kDebugHandler[index];
     _kDebugHandler[index] = handler;
-    /* Step 3. Tell the console to send that kind of crash here. Kinds 1 to 3, the memory-map faults, are registered
-       one way and the rest another. */
+    /* Step 3. Tell the console to send that kind of crash to _kDebugException, which calls the routine. Kinds 1 to 3
+       are faults in the table that turns the program's addresses into memory places (the TLB); the console keeps
+       those apart, so they are set with SetVTLBRefillHandler. Every other kind is set with SetVCommonHandler. */
     if (((u32)index - 1) < 3) {
         SetVTLBRefillHandler(index, _kDebugException);
     } else {

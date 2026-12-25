@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > effects > effect_random_yaw_and_spinner_f2.c */
-/* Effects (File 2): the update of an effect with a random yaw, and the update of a particle that spins and falls. */
+/* Effects (File 2): the simple every-frame update most effects use, and a falling, spinning piece.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -50,9 +52,12 @@ void Effect_ReleaseParts(Obj250L *e);
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 
-/* Starts an effect on its first frame (puts it at its offset, with a random yaw when its random-yaw flag is set),
-   then samples all its parts each frame until its lifetime runs out and releases it.
-   File 2 only. */
+/* The every-frame update most simple effects use (splashes, followers and others, as their spawners set it): on its
+   first frame it shows the effect at its offset, turned a random way when its flag 0x80 asks. Each frame it places
+   its parts from their tracks; it ends when its time (60ths of a second, 2 off each frame) runs out.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateSimple(Obj250L *e) {
     PartList *list;
     s32 i;
@@ -84,14 +89,19 @@ void Effect_UpdateSimple(Obj250L *e) {
     e->timer2 += 2;
 }
 
-/* A particle that waits a random delay, then spins and falls under gravity; an optional sideways flight runs for
-   flightTime frames and re-rolls the fall speed when it ends. It is released when its life runs out.
-   File 2 only. */
+/* The every-frame update of a falling, spinning piece (set as an effect's update by its spawner): it waits 0 to 4
+   frames at random, then shows, spins about its height axis and falls faster each frame. While its flight time
+   (frames) lasts it also drifts sideways; when the flight ends it picks a new fall speed and pull at random. It ends
+   when its life (60ths of a second, 2 off each frame) runs out.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateFallingSpinner(DropFx *e) {
     PartList *list;
     s32 i;
 
     switch (e->state) {
+    /* first frame: a random wait, a random heading and a random spin speed */
     case 0:
         e->state++;
         e->delay = (u16)random_number(1) % 5;
@@ -104,6 +114,7 @@ void Effect_UpdateFallingSpinner(DropFx *e) {
         e->rot[0] = 0;
         e->rot[1] = random_number(1);
         e->yawVel = ((u16)random_number(1) & 0xFFF) - 0x800;
+    /* waiting, hidden */
     case 1:
         if (e->delay != 0) {
             e->delay--;
@@ -111,6 +122,7 @@ void Effect_UpdateFallingSpinner(DropFx *e) {
         }
         e->state = 2;
         e->visible = 1; /* drawn */
+    /* falling and spinning until its life ends */
     case 2:
         if (e->life < 0) {
             Effect_ReleaseParts((Obj250L *)e);

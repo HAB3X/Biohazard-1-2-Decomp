@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > cmp_a2.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (cmp_a2.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -15,8 +16,9 @@
 #include "rcom/bsafe.h"
 
 
-/* Reads a number stored as bytes, highest byte first (the way keys are stored), into a big number. Out: 0; 0x102 for
-   no bytes; an error when memory runs out.
+/* Reads a number stored as bytes, highest byte first (the way keys are stored), into a big number, 8 bytes to a piece.
+   Out: 0; 0x102 (no bytes given); 0x100 (out of memory).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *x)
@@ -64,7 +66,8 @@ int CMP_OctetStringToCMPInt(const unsigned char *buf, unsigned int len, CMPInt *
 }
 
 /* Writes a big number out as bytes, highest first, to an exact length: a shorter number gets zeros in front. Out: 0;
-   0x10C when it does not fit.
+   0x10C (does not fit) when it is too long.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
@@ -91,8 +94,10 @@ int CMP_CMPIntToFixedLenOctetStr(CMPInt *x, unsigned int fixedLen,
     return CMP_CMPIntToOctetString(x, cap, outLen, buf);
 }
 
-/* Writes a big number out as bytes, highest first, with no zero bytes in front. Out: 0; 0x105 when the memory is too
-   small; 0x104 for a number that is not in proper form.
+/* Writes a big number out as bytes, highest first, with no zero bytes in front. This routine treats each piece as 32
+   bits: it writes 4 bytes per piece. Out: 0; 0x105 (no room) when the space given is too small; 0x104 (bad input) when
+   the top piece is 0 in a number longer than one piece (a length that was never trimmed).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
@@ -143,7 +148,8 @@ int CMP_CMPIntToOctetString(CMPInt *x, unsigned int cap, int *outLen,
     return 0;
 }
 
-/* Sets a big number to one 64-bit value. Out: 0, or an error when memory runs out.
+/* Sets a big number to one 64-bit value. Out: 0, or 0x100 (out of memory).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
@@ -158,7 +164,8 @@ int CMP_CMPWordToCMPInt(unsigned long word, CMPInt *x)
     return 0;
 }
 
-/* Sets a big number to 2 to a given power. Out: 0; 0x104 for a negative power; an error when memory runs out.
+/* Sets a big number to 2 to a given power. Out: 0; 0x104 (bad input) for a negative power; 0x100 (out of memory).
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int CMP_PowerOfTwo(int bits, CMPInt *out)

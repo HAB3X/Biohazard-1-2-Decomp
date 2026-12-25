@@ -98,6 +98,8 @@ short pflt_get_rsig(PredictFilt *f, int i);
    down to 4 bits (rounded, from -8 to 7), note what the sound player will
    rebuild from it (the 4 bits times the scale, brought to full range again), and pack the 4 bits into the output
    bytes, two values to a byte.
+   adxsje_encode_blk calls it for each channel of each block.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c adxsje_set_rsig

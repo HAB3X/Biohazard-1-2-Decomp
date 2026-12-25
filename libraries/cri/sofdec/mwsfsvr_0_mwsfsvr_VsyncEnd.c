@@ -6,8 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/svm.h"
 
-/* Gives the time-keeping lock back at the end of the screen-refresh work.
-   Games: Both games; File 2 also has its own copy in mwsfsvr_f2.c.
+/* Gives back the time-keeping lock (CRI's lock kind for clock work) at the end of the screen-refresh work.
+   MWSFSVR_TimeServer takes it (MWSFSVM_LockSync) before each refresh tick and calls this after.
+   Name: from Digimon World 4's decomp.
+   How the games differ: File 2 also has its own copy in mwsfsvr_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfsvr_VsyncEnd
 void mwsfsvr_VsyncEnd(void *obj) {

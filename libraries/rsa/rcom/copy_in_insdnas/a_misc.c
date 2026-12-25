@@ -13,6 +13,9 @@
 
 /* Counts the bits a number really uses, for a number stored highest byte first: leading zero bytes and leading zero
    bits are left out. Out: the count; 0 for a number that is all zeros.
+   Name: RCOM's own name, from its published source (a_misc.c of RCOM 1.1.0), whose code has the same bytes. File 2's
+   disc check installer (INSDNAS.BIN) uses it when it checks the game disc with Sony's online disc check (DNAS),
+   before you can play online.
    Games: File 2 only.
    Versions: Japanese. */
 unsigned int A_IntegerBits(unsigned char *value, unsigned int len)

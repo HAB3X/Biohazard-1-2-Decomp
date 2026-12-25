@@ -19,6 +19,7 @@
 
 /* Tells whether a character carries at least one item of a given sort.
 
+   When it runs: the talk and event conditions use it (conditions.c).
    In: o, the character; sel, the sort, 0 to 7. Out: 1 when it does; 0 when not. It looks through the character's four
    pockets and, for Yoko (who has a backpack), her 32 extra places as well. The sorts, by the item's flags in the item
    table:
@@ -31,6 +32,7 @@
         6  any of flags 0x208
         7  flag 0x10
    Which kinds of item (herbs, keys, weapons...) each flag stands for is not checked yet.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -6,9 +6,10 @@
    Games: File 1 only. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Gives the size in bytes of one block of the ADX sound a decoder is working on. ADX sound is stored as a row of
-   small packed blocks of the same size; the decoder's unpacker (ADXB) knows that size from the sound's header.
-   In: `sjd`, the decoder. Out: the block's size in bytes.
+/* Gives the size in bytes of one block of the ADX sound a decoder is working on. ADX sound is stored as a row of small
+   packed blocks of the same size; the decoder's unpacker (ADXB) knows that size from the sound's header. Nothing in the
+   game calls it. In: `sjd`, the decoder. Out: the block's size in bytes.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0014FAE0.gcc_o1.c func_0014FC30 (the same bytes as this function, under the donor's name)

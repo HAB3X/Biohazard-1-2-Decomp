@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > scripts > scripts_enemy_motion_change.c */
-/* GAME.BIN: changing an enemy's motion, with the blend time that suits the change. */
+/* GAME.BIN: the room script's Thanatos and enemies like it: getting up after a hit, waiting while another machine
+   runs it, a hidden-player test, and Thanatos's hit handler.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,9 +23,13 @@ void func_006D3A80(Thing *t);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 p);
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* Thanatos_ChooseNext for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp
-   since unkD4E staggers (action 2-4) instead of func_006D3A80.
-   File 1 only. */
+/* Gets an enemy back on its feet after a hit: clears its hit state and sets its posture upright (D_006F4D2C). A
+   variant with unk4 set that has lost 1000 more hit points since its last stagger staggers (action 2, sub-step 4),
+   and its next stagger point drops by 1000; any other picks its next action (func_006D3A80). Many scripted enemy
+   steps call it when a reaction ends (Scr_MotionStepSpawningFloorEffects, func_006D11C0 and others).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Enemy_RecoverFromHit(Thing *t) {
     t->unkD65 = 0;
     t->unkD48 = 0;
@@ -44,8 +51,11 @@ void Enemy_RecoverFromHit(Thing *t) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/scripts/scripts_12_f2.c. */
-/* Unless Enemy_IsRunByThisMachine says so, starts action 5 with a random one of D_0023B3D0's waits.
-   File 1 only. */
+/* Asks whether this machine runs the enemy (Enemy_IsRunByThisMachine). When another player's machine runs it, the
+   enemy waits instead (action 5) for one of four waits from D_0023B3D0 (frames, 30 a second, divided by the frame
+   step) and the answer is 1; else 0. The scripted pick steps ask it first (Scr_PickRangeAction, func_006D3A80).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 func_006D4380(Thing *t) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         t->act[0] = 5;
@@ -59,8 +69,10 @@ s32 func_006D4380(Thing *t) {
     return 0;
 }
 
-/* Whether player p is hidden from t (Enemy_IsPlayerHidden).
-   Both games. */
+/* Whether player p is hidden from enemy t (Enemy_IsPlayerHidden). Thanatos's scripted chase steps ask it
+   (Thanatos_ScriptedChaseWalkStep, Thanatos_ScriptedChaseRunStep).
+   Games: Both games.
+   Versions: Japanese. */
 s8 func_006D4040(Thing *t, s32 p) {
     return Enemy_IsPlayerHidden(t, (s8)p);
 }
@@ -73,13 +85,14 @@ s32 Enemy_ClassifyMotion(Thing *t);
 void Enemy_StartRandomAttack(Thing *t);
 
 /* Takes a hit on Thanatos in its second update (Thanatos_UpdateScripted; Thanatos_TakeHit is the first one's): notes
-   the attacker
-   and from which eighth around it the hit came, shows the
-   hit effect and takes up to 500 damage (a fifth of it, and it turns on the attacker, unless it is in its reaction
-   4). In reaction 4 it ignores the hit through most of the first motion and staggers late in the second. A kill
-   starts action 4 and sets event flags 0x9C and 0x9B (variant 0xB) or 0x9A; damage result 2 starts action 2/3,
-   any other action 3/1. Returns 1 when it started an action.
-   File 1 only. */
+   the attacker and from which eighth around it the hit came, shows the hit effect and takes up to 500 damage (a
+   fifth of it, and it turns on the attacker, unless it is in its reaction 4). In reaction 4 it ignores the hit
+   through most of the first motion and staggers late in the second. A kill starts action 4 and sets event flags 0x9C
+   and 0x9B (variant 0xB) or 0x9A; damage result 2 starts action 2/3, any other action 3/1. Returns 1 when it started
+   an action. It runs every frame Thanatos is hit while the room script runs it (Thanatos_UpdateScripted).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Thanatos_TakeHitB(Thing *t) {
     s16 ang[4];
     s8 result;

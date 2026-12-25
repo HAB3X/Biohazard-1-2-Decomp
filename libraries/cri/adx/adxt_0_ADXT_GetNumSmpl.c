@@ -12,8 +12,11 @@
 
 extern char E02080817_ADXT_GetNumSmpl_parameter_error[];
 
-/* Gives the length of a sound player's sound in sound values; 0 before the header has been read; -1 with an error
-   report when no player is given.
+/* Gives the length of a sound player's sound in sound values (samples: one measurement of the sound wave each; the
+   sound's rate, for example 48,000, says how many make a second); 0 before the header (the short description at the
+   front of a sound file) has been read; -1 with an error report when no player is given. The movie player's sound part
+   calls it when a movie's sound starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetNumSmpl

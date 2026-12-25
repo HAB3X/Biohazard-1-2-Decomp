@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > effects > effect_falling_and_delayed_spawn_f2.c */
-/* File 2 effects: one that falls, a player's effect callback task, and effects spawned later at a list of places. */
+/* Effects (File 2): an effect that falls, the start of a character's owner-timer task, and a scenario job that
+   starts effects at a list of places.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -38,9 +41,13 @@ typedef struct {
 void Job_Clear(void *j);
 s16 *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
 
-/* Moves a falling effect by its velocity and keeps its follow-up point; ends it (and its children) when its owner is
-   hidden or the effect reaches the owner's floor level, otherwise samples its children and ages it by 2.
-   File 2 only. */
+/* The every-frame update of an effect that falls (Effect_WaitThenFall starts it): it moves by its speed, falls
+   faster each frame and drags its parts along. It ends when the character it belongs to is hidden or it reaches that
+   character's floor; while its time (60ths of a second, 2 off each frame) lasts it places its parts from their
+   tracks.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Effect_UpdateFalling(Obj250L *e) {
     Thing *owner = e->target;
     PartList *list;
@@ -67,9 +74,12 @@ void Effect_UpdateFalling(Obj250L *e) {
     }
 }
 
-/* Starts the effect callback task of a living player unless one is running (it records the low two bits of flags
-   for the task); does nothing while either of two global switches is set.
-   File 2 only. */
+/* Starts the owner-timer task (OwnerTimer_Task) for a living character, unless one is already running for that
+   character, and notes the low two bits of flags for it; the task's counter starts at 15. Nothing happens while
+   D_004912C8 is set or D_003B31F5 is not 0. Using a healing item (Item_ApplyHealing, Item_UseOnCharacter) and taking
+   a hit (Char_TakePendingHit) call it.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0068FCB0(Actor *a, s32 flags) {
     if (D_004912C8 == 0 && a != NULL && a->hp > 0) {
         switch (D_003B31F5) {
@@ -85,9 +95,12 @@ void func_0068FCB0(Actor *a, s32 flags) {
     }
 }
 
-/* Starts effect 4 at each position of the list chosen by the job's first value, giving each the job's second value,
-   then ends the job.
-   File 2 only. */
+/* Starts effect 4 at every place of the list the job's first value picks (D_24A3C8, with D_24A3D0 places), each
+   waiting the job's second value in frames (30 a second) before it shows. It is job 1 of End of the Road's scenario
+   job table (D_006D5CD0), which a room script starts (op 0xD0); the job ends as soon as it has run once.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void EffectJob_SpawnDelayedEffectsAtList(EffectJob *job) {
     f32 m[16];
     Vec3 *list;

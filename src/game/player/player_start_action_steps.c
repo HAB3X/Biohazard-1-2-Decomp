@@ -6,8 +6,8 @@
    speed).
 
    Reaction slots are entries of File 1's reaction table D_006DDA80 (Char_StartReaction runs them); control checks are
-   entries of File 1's D_006DDB30 (one per action 1 step, run beside it). Frames: 60 a second, or 30 with the half rate
-   on.
+   entries of File 1's D_006DDB30 (one per action 1 step, run beside it). Frames: 30 a second (a count halved under
+   gOptions.halfRate is given in sixtieths).
 
    Games: Both games.
    Versions: Japanese. */
@@ -1012,7 +1012,7 @@ void Char_DropHeldAndSetFlag400(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
 /* Gives the character bleeding (mode 1, status bit 1) or poison (mode 2, status bit 2): poison ticks every 60 frames
-   (poisonTick) and lasts a random 2400 to 8999 frames (40 to 150 seconds at 60 a second), with its effect, and is told
+   (poisonTick) and lasts a random 1200 to 4499 frames (40 to 150 seconds at 30 a second), with its effect, and is told
    to the other machines (message kind 14). A poisoned character is not poisoned again.
    Runs when a hit or a hold brings it (Char_TakeHitByKind, Char_TakePendingHit, Player_StartGrabbed). In: o; mode.
    Out: nothing.
@@ -1464,7 +1464,7 @@ void clear_room_queue_counts(void) {
 
 #ifndef VERSION_F2
 /* A player whose health has run out goes down: status bits 8, 0x10 and 0x20 are cleared and 0x80 goes on, deathWait
-   (frames before it falls for good) is set to 7200 frames (2 minutes at 60 a second), and bleeding and poison end
+   (frames before it falls for good) is set to 3600 frames (2 minutes at 30 a second), and bleeding and poison end
    (Char_Recover 5; Char_Recover 8 only tells the others). Offline it dies at once (action 4). Online its last
    condition is set to danger (prevCondition 2), and by `kind` it starts action 3, step 0x11 (kind 0) or 0x10 (kind 1),
    both getting-up steps, or stands (kind 2); it tells the other machines and drops what it holds.

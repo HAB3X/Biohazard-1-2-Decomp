@@ -9,6 +9,7 @@
 #include "cri/adxb_ob.h" /* Outbreak's layout */
 
 /* Gives the size in bytes of one block of an ADX sound (the sound is packed in equal blocks, each unpacked on its own).
+   Runs while the game plays ADX music or voices, when the ADX stream code asks (ADXSJD_GetBlkLen).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -17,7 +18,8 @@ int ADXB_GetBlkLen(AdxbObj *adxb) {
     return adxb->blklen;
 }
 
-/* Gives how many sound values an ADX sound has in all.
+/* Gives how many sound values an ADX sound has in all. Runs while the game plays ADX music or voices, as the ADX stream
+   code unpacks the sound (adxsjd_decexec_end, ADXSJD_GetTotalNumSmpl).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -26,8 +28,9 @@ int ADXB_GetTotalNumSmpl(AdxbObj *adxb) {
     return adxb->total_nsmpl;
 }
 
-/* Gives the filter setting (in Hz, the "cutoff frequency") an ADX sound was packed with; unpacking uses the same
-   setting to rebuild the sound.
+/* Gives the filter setting an ADX sound was packed with: the "cutoff frequency", in Hz (vibrations a second), the pitch
+   above which the packer dropped sound. Unpacking uses the same setting to rebuild the sound. Runs while the game plays
+   ADX music or voices, when the ADX stream code asks (ADXSJD_GetCof).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -37,7 +40,7 @@ int ADXB_GetCof(AdxbObj *adxb) {
 }
 
 /* Gives how many sound values (samples) were added in front of an ADX sound's loop when it was packed, so the loop
-   starts on a block boundary.
+   starts on a block boundary. Runs while the game plays looping ADX music (ADXSJD_GetLpInsNsmpl).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -46,7 +49,8 @@ int ADXB_GetLpInsNsmpl(AdxbObj *adxb) {
     return adxb->lp_ins_nsmpl;
 }
 
-/* Gives how many loops an ADX sound has.
+/* Gives how many loops an ADX sound has. Runs while the game plays ADX music, when the ADX stream code asks
+   (ADXSJD_GetNumLoop).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -55,7 +59,8 @@ int ADXB_GetNumLoop(AdxbObj *adxb) {
     return adxb->nloop;
 }
 
-/* Gives where an ADX sound's loop starts, in sound values.
+/* Gives where an ADX sound's loop starts, in sound values. Runs while the game plays looping ADX music
+   (ADXSJD_GetLpStartPos).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -64,7 +69,8 @@ int ADXB_GetLpStartPos(AdxbObj *adxb) {
     return adxb->lp_spos;
 }
 
-/* Gives where an ADX sound's loop starts, in bytes; 0 when no decoder is given (`adxb` is 0).
+/* Gives where an ADX sound's loop starts, in bytes; 0 when no decoder is given (`adxb` is 0). Runs while the game plays
+   looping ADX music (ADXSJD_GetLpStartOfst).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -76,7 +82,8 @@ int ADXB_GetLpStartOfst(AdxbObj *adxb) {
     return 0;
 }
 
-/* Gives where an ADX sound's loop ends, in sound values.
+/* Gives where an ADX sound's loop ends, in sound values. Runs while the game plays looping ADX music
+   (ADXSJD_GetLpEndPos).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -85,7 +92,7 @@ int ADXB_GetLpEndPos(AdxbObj *adxb) {
     return adxb->lp_epos;
 }
 
-/* Gives where an ADX sound's loop ends, in bytes.
+/* Gives where an ADX sound's loop ends, in bytes. Runs while the game plays looping ADX music (ADXSJD_GetLpEndOfst).
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */

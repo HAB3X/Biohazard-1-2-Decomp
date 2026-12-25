@@ -12,6 +12,9 @@ int adxf_SetFileInfoEx(AdxfHandle *adxf, const char *fname, void *dir);
 
 /* Opens a file by name through the sound library. In: `fname`, `dir`, the file. Out: the open-file record, or 0 when
    no record is free or the file is not found. The call is noted before and after in the history for developers.
+   The game opens files with it when it loads program parts and memory card icons (read_whole_file_polled,
+   read_card_icon_asset, load_network_card_icon_asset).
+   Name: from the game's own text ("illigal parameter fname=null.(ADXF_Open)").
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_Open

@@ -11,7 +11,9 @@
 int mpv_CallErrFn(MpvErrObj *err, int code);
 
 /* Records an error number for a picture decoder, or for the library when none is given, and calls the error function.
-   Out: the number.
+   Runs when a picture-decoder job fails, for example when it is handed a record that is not a decoder in use. Out:
+   the number.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c mpv_ReportError (the same bytes as this function, under the donor's name)

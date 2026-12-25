@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Sets how low a movie player's stock of data may fall before reading carries on, in its file reader and in its file
-   queue.
+/* Sets, in bytes, how low a movie player's stock of data may fall before reading carries on. The low mark goes to its
+   file reader and its file queue; `cap`, the most one read takes, goes to the file reader only. MWSFPLY_SetFlowLimit
+   calls it when the game makes a movie player and when a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_SetFlowLimit

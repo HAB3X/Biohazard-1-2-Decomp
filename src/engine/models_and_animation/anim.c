@@ -52,6 +52,7 @@ s32 bind_sequential_motion_offsets(FlBone *n, u32 *data);
 
 /* flMotionSetBaseAddress: fl stands for Capcom's low-level library.
    Makes motion (a handle) the current one, for the key readers too. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called each time a character's bones are posed for a frame.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00173A50
@@ -84,6 +85,7 @@ s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, FlBone *b) {
 
 /* Mixes the pose of layer id of src's tree into dst's: dst's pose times weight a plus src's times weight b, for a
    smooth change from one motion to the next. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game uses it each frame while a character changes from one motion to the next, so you see no jump.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00173CA0
@@ -95,6 +97,7 @@ s32 flBlendMotionEx(FlBone *dst, FlBone *src, u16 id, f32 a, f32 b) {
 /* The walk behind flBlendMotionEx: for each bone of layer id from n on (and m's matching bone), mixes its scales and
    its local matrix as n times a plus m times b. It goes into the children only of bones in the layer. Answers 1. Name:
    from Monster Hunter 1's decomp (mh1-xbox).
+   Called by flBlendMotionEx.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00173D20
@@ -134,6 +137,7 @@ top:
 
 /* Takes the motion off every bone of n's tree, so none of them moves until a new one is set. Answers 1. Name: worked
    out from what it does (first given by a fan's label list).
+   Runs when a character is set up for a new room (Player_RoomStart, Char_ResetForRoomChange).
    Games: Both games.
    Versions: Japanese. */
 s32 clear_motion_links_over_node_tree(FlBone *n) {
@@ -162,6 +166,7 @@ top:
 
 /* Takes the motion off the bones of layer id of root's tree. Answers 1. Name: worked out from what it does (first given
    by a fan's label list).
+   Runs when a character or lobby figure starts a new motion, before it is set.
    Games: Both games.
    Versions: Japanese. */
 s32 find_and_clear_animation_track_links(FlBone *root, u16 id) {
@@ -176,6 +181,7 @@ s32 find_and_clear_animation_track_links(FlBone *root, u16 id) {
 /* The walk behind find_and_clear_animation_track_links: takes the motion off each bone of layer id from n on, going
    into the children only of bones in the layer. Answers 1. Name: worked out from what it does (first given by a fan's
    label list).
+   Called by find_and_clear_animation_track_links.
    Games: Both games.
    Versions: Japanese. */
 s32 clear_anim_links_in_subtree(FlBone *n, u16 id) {
@@ -208,6 +214,7 @@ top:
 
 /* Starts motion (a handle) on the bones of layer id of root's tree: each bone of the layer, in order, takes the next of
    the motion's tracks. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Runs when a character or lobby figure starts a new motion (Actor_StartMotionTrack, Avatar_StartMotionTrack).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x001740F0
@@ -228,6 +235,7 @@ s32 flSetMotionEx(FlBone *root, s32 motion, u16 id) {
 
 /* The walk behind flSetMotionEx: gives each bone of layer id from n on the current motion and its next track (data),
    going into the children only of bones in the layer. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called by flSetMotionEx.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00174170
@@ -262,6 +270,7 @@ top:
 /* flFindGroupRoot: fl stands for Capcom's low-level library.
    Answers the first bone of layer id in n's tree (looking down to the children first), or NULL when the layer has no
    bones. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called whenever a layer's motion is started, blended or played.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00174210
@@ -291,7 +300,8 @@ top:
 }
 
 /* flGetMotionSetTime: fl stands for Capcom's low-level library.
-   Answers motion's length, in frames. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Answers motion's length, in frames (30 a second). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called when a motion starts and when the game asks where a motion ends.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00174290
@@ -301,6 +311,7 @@ f32 flGetMotionSetTime(s32 motion) {
 
 /* Answers 1, with motion's loop value (unkC, frames) in out, when the motion has one (flag 0x8000); else 0, with 0 in
    out. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Called when a motion starts and when the game asks where a motion loops.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x001742B0
@@ -316,6 +327,7 @@ s8 flGetMotionSetLoopInfo(s32 motion, f32 *out) {
 }
 
 /* Poses the bones of layer id of root's tree at frame. Answers 1. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   The game uses it every frame to put a model's bones in their pose for that frame.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00174550
@@ -328,6 +340,7 @@ s32 flPlayMotionExSI(FlBone *root, u16 id, f32 frame) {
 
 /* Poses the bones of layer id from b on (its later siblings and, for bones in the layer, their children) at frame: each
    starts from its bind pose, takes its motion's channels when it has a motion, and gets its local matrix. Answers 1.
+   Called every frame by flPlayMotionExSI.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -356,6 +369,7 @@ s32 pose_layer_bones_at_frame(f32 frame, FlBone *b, u16 id) {
 
 /* Poses every bone of b's tree at frame (pose_all_bones_at_frame). Name: worked out from what it does (first given by a
    fan's label list).
+   Called every frame while a character's main motion plays (Actor_AdvanceMainMotion).
    Games: Both games.
    Versions: Japanese. */
 s32 sample_whole_node_tree_tail_adapter(FlBone *b, f32 frame) {
@@ -373,6 +387,7 @@ s32 Anim_PoseLayer(FlBone *root, u16 id, f32 frame) {
 /* Builds a bone's matrix m at time (frames): v gets its nine channels (bind's, with the ones track animates read from
    their keys), then m is the scale, the three turns and the place. last keeps each channel's last key, so the next read
    starts there. Answers 1. Name: worked out from what it does.
+   Called when the game works out how far a motion moves the body (flCalcTransVelocity).
    Games: Both games.
    Versions: Japanese. */
 s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *m, u16 *last) {
@@ -431,6 +446,7 @@ s32 compute_node_matrix_at_time(AnimTrack *t, f32 *bind, f32 time, f32 *v, f32 *
 
 /* Poses every bone of b's tree at frame, whatever its layer: as pose_layer_bones_at_frame, without the layer test.
    Answers 1. Name: worked out from what it does.
+   Called every frame while a character's main motion plays.
    Games: Both games.
    Versions: Japanese. */
 s32 pose_all_bones_at_frame(FlBone *b, f32 frame) {
@@ -456,6 +472,7 @@ s32 pose_all_bones_at_frame(FlBone *b, f32 frame) {
 
 /* Starts motion (a handle) on every bone of root's tree, whatever its layer: each takes the next of the motion's
    tracks. Answers 1. Name: worked out from what it does (first given by a fan's label list).
+   Runs when a character starts a whole-body motion.
    Games: Both games.
    Versions: Japanese. */
 s32 bind_motion_offsets_to_nodes(FlBone *root, s32 motion) {
@@ -472,6 +489,7 @@ s32 bind_motion_offsets_to_nodes(FlBone *root, s32 motion) {
 /* The walk behind bind_motion_offsets_to_nodes: gives every bone from n on the current motion and its next track, as
    flSetMotionExSub does without the layer test. Answers 1. Name: worked out from what it does (first given by a fan's
    label list).
+   Called by bind_motion_offsets_to_nodes.
    Games: Both games.
    Versions: Japanese. */
 s32 bind_sequential_motion_offsets(FlBone *n, u32 *data) {

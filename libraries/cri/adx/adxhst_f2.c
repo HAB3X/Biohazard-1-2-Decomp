@@ -7,6 +7,8 @@
 #include "cri/htci.h"
 
 /* Says whether the table of known files on the developer's computer has a file.
+   No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxhst.c ADXPS2_IsExistFcacheHost

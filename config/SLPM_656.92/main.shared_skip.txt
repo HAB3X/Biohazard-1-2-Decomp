@@ -39,7 +39,7 @@ flAllocMemoryS  # link: multiple definition of `flAllocMemoryS'; build/SLPM_656.
 Boot_RunStep  # try.py: 194 of 2 instructions differ (194 here)
 get_fp_from_fname  # link: uses a discarded function
 htCiOptFn1  # link: File 2 builds its own decomp.me copy
-iDisableIntc  # link: undefined reference to `func_00114110'
+iDisableIntc  # link: File 2 builds its own copy (intr_f2.c)
 iEnableIntc  # link: multiple definition of `iEnableIntc'; build/SLPM_656.92/main/c/src_shared_main_lib_ico_sce_libkernl_
 m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
@@ -159,3 +159,4 @@ sceDevVu0PutDBit  # link: File 2 builds its own copy (the same function, named a
 sceDevVu0PutTBit  # link: File 2 builds its own copy (the same function, named as in File 1)
 ADXKEY_NopFunc  # link: File 2 builds its own copy (the same function, named as in File 1)
 ADXKEY_CallErrFunc  # link: File 2 builds its own copy (the same function, named as in File 1)
+PS2RNA_ClearBuf  # link: File 2 builds its own copy (the same function, named as in File 1)

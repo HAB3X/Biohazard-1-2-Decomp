@@ -12,7 +12,8 @@ void sftim_HnVbIn(SfdPly *hn);
 extern int D_00211750;
 extern int D_00211754;
 
-/* Counts a screen refresh and moves every decoder's clock on.
+/* Counts a screen refresh (the TV redraws 60 times a second) and moves the clock of each of the up to 8 open movies on.
+   Name: CRI's, from Monster Hunter's symbol list. Runs on every screen refresh (through mwSfdVsync and SFD_VbIn).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFTIM_VbIn
@@ -28,7 +29,9 @@ void SFTIM_VbIn(void) {
     }
 }
 
-/* Makes a function of the game's the movie's clock. Out: 0. An invalid decoder record is an error.
+/* Makes a reading function the game hands in the movie's clock (clock kind 4). Out: 0. If the movie's record (the
+   memory that holds one playing movie) is missing or closed, it reports an error instead.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c SFD_SetUsrTimeFn
@@ -42,9 +45,11 @@ int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn) {
     return 0;
 }
 
-/* Says where the pictures start, as a count of sound values at the given sampling rate: the time of the first
-   picture to be shown, or failing that of the last picture skipped before it. `useOfs` says which. Out: the count,
-   or -1 when neither is known.
+/* Says where the pictures start, as a count of sound values at the given sound rate (`rate`, values a second): the time
+   of the first picture to be shown, or failing that of the last picture skipped before it. `useOfs` says which. It also
+   keeps the time and the count in two memory words of its own (D_00211750 and D_00211754), which nothing in the C code
+   reads. Out: the count, or -1 when neither is known.
+   The movie's sound part calls it when it lines the sound up with the pictures at the start of a movie (sfadx_scan.c).
    Games: Both games.
    Versions: Japanese. */
 int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
@@ -73,7 +78,9 @@ int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
 }
 
 /* Makes a clock of the game's own the movie's clock; with none given, goes back to following the screen refresh.
-   Out: 0. An invalid decoder record is an error.
+   Out: 0. If the movie's record (the memory that holds one playing movie) is missing or closed, it reports an error
+   instead.
+   Name: CRI's, from Monster Hunter's symbol list. Nothing in the game calls it.
    Games: Both games.
    Versions: Japanese. */
 int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get) {
@@ -97,6 +104,8 @@ int SFD_SetExtClockFn(void *sfd, SfdExtClockFn get) {
 }
 
 /* Turns a plain time code into a time in thousandths of a picture, at a rate given in pictures per 1,000 seconds.
+   Name: CRI's, from Monster Hunter's symbol list. The three plain time code readers (sftim_Tc2Time23N, 29N, 59N) use it
+   for each time code while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 void sftim_Tc2TimeN(unsigned int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {

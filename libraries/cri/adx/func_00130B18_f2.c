@@ -54,7 +54,9 @@ typedef ADXSTM_FILE *ADXSTMF;
 
 CVE_FS_ST cvFsGetStat(CVFS cvfs);
 
-/* Gives the state of a reader's open file, as the file layer reports it.
+/* Gives the state of a file reader's open file as the file layer (CRI's file system part, cvFs, which reads from the
+   disc) reports it. No code in File 2 calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 1JC65.c ADXSTM_GetCvdfsStat

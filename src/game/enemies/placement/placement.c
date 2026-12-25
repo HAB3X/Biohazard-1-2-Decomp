@@ -444,7 +444,7 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     t->shadow = 1;
     t->gravity = 0;
     t->def = e->variant;
-    t->sceneFlag = e->flag;
+    t->group = e->flag;
     t->unk1DC = t->unkAEC;
     t->form = 0;
     t->unkBA7 = e->unk29;

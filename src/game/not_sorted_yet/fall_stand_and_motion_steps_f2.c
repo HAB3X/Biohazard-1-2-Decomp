@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > not sorted yet > fall_stand_and_motion_steps_f2.c */
-/* File 2 code that has no folder of its own yet: a falling effect, the start of a standing character, a task that plays
- * a sound that follows a place, and four small enemy steps that start or tick a motion. */
+/* File 2 code with no folder of its own yet: a thing that tumbles and falls, putting a character back to standing, a
+   task for a sound that sits at a place, and small enemy steps and updates that start or move on a motion.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "motionm.h"
@@ -90,9 +92,13 @@ typedef struct Pos3 {
     f32 v[3];
 } Pos3;
 
-/* A falling effect: it starts a fall at speed -2, moves forward by one and a half times its facing and down by the
-   fall speed, and when it reaches the floor lands, frees its work area and plays the owner's landing sound.
-   File 2 only. */
+/* A thing that tumbles forward and falls to the floor (a shot step: Shot_Update runs it every frame). On its first
+   frame it starts falling at 2 game units a frame, notes the floor below, plays a sound and starts its bone effects.
+   Then each frame it moves forward 1.5 game units along its facing and falls faster by its pull (D_0024917C); when
+   it reaches the floor it lands, ends, and plays the owner's bank-12 sound 7.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Pose_FallForward(FallingPose *e) {
     f32 rot[16];
     f32 moved[3];
@@ -101,6 +107,7 @@ void Pose_FallForward(FallingPose *e) {
 
     flmatInit(rot);
     switch (e->step) {
+    /* first frame: start falling, note the floor, sound and effects */
     case 0:
         e->step++;
         e->visible = 1; /* drawn */
@@ -111,6 +118,7 @@ void Pose_FallForward(FallingPose *e) {
         Effect_StartAtTargetBone(e);
         Eff_SpawnBoneFollow65(e);
         break;
+    /* every frame: move forward and fall; at the floor, land and end */
     case 1:
         Mtx_RotAngles(e->angle[0], e->angle[1], e->angle[2], rot);
         forward[0] = 0.0f;
@@ -133,8 +141,11 @@ void Pose_FallForward(FallingPose *e) {
     }
 }
 
-/* Puts the character in action 1, step 0 and starts its standing motion.
-   File 2 only. */
+/* Puts a character back to standing: action 1, step 0, with the standing motion (0x2050) blended in over 10 frames
+   (a third of a second). The code at 0x0059CC00 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StartStanding(DrawObjFull *t) {
     t->unk31[1] = 0xFF;
     t->motionKind = 0; /* what others see it doing: nothing special */
@@ -149,10 +160,13 @@ void Char_StartStanding(DrawObjFull *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* A task for a sound that follows a place: it starts the sound at the volume and pan the listener's position gives
-   and, each update, eases them toward the new values over four updates (restarting the sound when the sound option
-   changes).
-   File 2 only. */
+/* A task for a sound that sits at a place: on its first frame it starts bank-2 sound id at the loudness and
+   left-right balance that place gives for the listener; then every frame it eases them toward the new values over
+   four frames (at once when the sound option changes, gOptions.sound). Script_PlaySoundAtPosition (a room script op)
+   starts it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Sound_StepPositional(PositionalSoundTask *t) {
     SoundSmoothing *s = &t->smooth;
     s32 gain;
@@ -161,6 +175,7 @@ void Sound_StepPositional(PositionalSoundTask *t) {
     s32 update;
 
     switch (t->step) {
+    /* first frame: start the sound where it is (falls through) */
     case 0:
         t->step++;
         s->option = gOptions.sound;
@@ -172,6 +187,7 @@ void Sound_StepPositional(PositionalSoundTask *t) {
         change_bank_sound(2, (u16)s->id, 0, s->gainTarget, s->panTarget, 0x2000);
         t->id = 4;
         /* fall through */
+    /* every frame: ease loudness and balance toward the new values */
     case 1:
         optionChanged = 0;
         if (s->option != gOptions.sound) {
@@ -223,9 +239,11 @@ void Sound_StepPositional(PositionalSoundTask *t) {
     }
 }
 
-/* Starts a motion from the given frame, blended over 10 frames in action 1, unless it is playing already, in which
-   case the animation just goes on.
-   File 2 only. */
+/* Starts a motion from frame start, blended over 10 frames when the enemy is in action 1 (none otherwise), or, when
+   that motion is already playing, moves it on one frame. The tentacle tip's steps call it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
@@ -240,8 +258,11 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
     }
 }
 
-/* Step that starts motion 2 in its first phase and keeps the animation going in its second.
-   File 2 only. */
+/* An enemy step: on its first frame it starts motion 2 (Enemy_PlayOrContinueMotion), then moves the motion on one
+   frame each frame. No caller or table naming it was found in File 2's code.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PlayMotion2Step(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -254,8 +275,12 @@ void Enemy_PlayMotion2Step(Thing *t) {
     }
 }
 
-/* Starts the given motion (blended, unless the enemy is in action 0) or lets it go on when it is playing already.
-   File 2 only. */
+/* Starts a motion for an enemy, blended in over 10 frames times gFrameStep (none in action 0), or, when that motion
+   is already playing, moves it on one frame. Enemy_FallToFloorAction, Enemy_ReappearAction, Enemy_PlayMotion2Step
+   and three other enemy steps call it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PlayOrContinueMotion(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)gFrameStep;
 
@@ -269,8 +294,12 @@ void Enemy_PlayOrContinueMotion(Thing *t, s32 motion) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* Runs one frame of this enemy: saves its previous position and angles, then runs the handler for its action.
-   File 2 only. */
+/* The every-frame update of one kind of enemy (row 43 of the enemy update table D_006D7110): nothing can hit it and
+   it is not put on the floor; it saves where it stands and how it faces, runs the function of its action
+   (D_00750340) and then applies its form's changes (apply_variant_e_deltas).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFrameSavingPlace(ActorF2 *a) {
     a->moveFlags = 0x17;
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */

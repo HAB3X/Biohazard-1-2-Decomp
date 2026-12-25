@@ -18,6 +18,8 @@
 
 /* Multiplies a decimal number by 2 to the power `n` by changing its stored exponent directly, which is exact and fast
    (the C library's scalbnf). In: `x`, `n`. Out: the result; infinity when it is too big to hold, zero when too small.
+   Name: the C library's own name, as Digimon World 4's decomp has it. A maths helper of the game (func_001A8738.c)
+   calls it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/sf_scalbn.c scalbnf
@@ -45,8 +47,9 @@ float scalbnf (float x, int n) {
         if (k > FLT_LARGEST_EXP) return huge*copysignf(huge,x); 
         if (k > 0) 				
 	    {SET_FLOAT_WORD(x,(ix&0x807fffff)|(k<<23)); return x;}
-        /* Step 4. Too small even for the smallest numbers: underflow to zero. Otherwise store it 25 higher and
-           multiply back down, which rounds properly. */
+        /* Step 4. Too small even for the smallest numbers: zero; but when `n` itself is huge (the sum above ran past
+           the largest whole number and came out negative), infinity. Otherwise store it 25 higher and multiply back
+           down, which rounds properly. */
         if (k < FLT_SMALLEST_EXP) {
             if (n > OVERFLOW_INT) 	
 		return huge*copysignf(huge,x);	

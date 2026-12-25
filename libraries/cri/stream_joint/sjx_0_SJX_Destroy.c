@@ -23,6 +23,7 @@ struct SjxObj {
 };
 
 /* Ends a pipe link on both sides.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output shuts down (ps2rna_finish_psj).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Destroy

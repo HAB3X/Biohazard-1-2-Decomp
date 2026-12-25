@@ -13,13 +13,14 @@ extern int errno;
 
 extern int fstat(int fd, struct stat *pstat);
 
-/* Reads a file's state for newlib and stores the error code, if any, in its reentrancy data. */
 // src: SOCOM2 src/lib/libc/fstatr.c _fstat_r
 int _fstat_r(struct _reent *ptr, int fd, struct stat *pstat) __asm__("Newlib_FstatR");
 
 /* Gets a file's details (size, kind) for the C library, and stores the system's error number in the library's working
    record if it failed. In: `ptr`, the working record; `fd`, the file; `pstat`, where to put the details. Out: 0, or
    -1.
+   Name: newlib's own name, as SOCOM II's decomp has it. The C library calls it when it sets up a file's holding
+   memory (the online code's security library opens such files).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/libc/fstatr.c _fstat_r

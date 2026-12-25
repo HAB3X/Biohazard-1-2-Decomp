@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Stops the sound-output stage of a playing movie and puts the decoder back in the "stopped" state. Out: 0, or the
-   stage's error.
+/* Stops a movie. When it is playing (state 4) it first stops the sound: function 7 ("Stop") of stage 7, the sound
+   output. Then it puts the decoder and its request in state 1, stopped. Out: 0, or the stage's error.
+   Runs when a movie ends (sfply_Fin) or the game stops it (SFPLY_Stop).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_TrStop

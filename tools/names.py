@@ -9,6 +9,7 @@
 The answer comes from the symbol lists, config/<ELF>/*symbol_addrs.txt: the `// src:` line above a name, or the word
 `guess` beside it. File 2's lists carry File 1's names, so a name's evidence in one game counts for the other.
     proven       // src: STRING the game's own message prints it      (or a symbol table: MH1-SYM, CFE-SYM, ...)
+                 // src: NEWLIB memalign in the library's own source       (also FREEBSD, FDLIBM, ZLIB, OPENBN, SSLEAY)
     good guess   // src: BEHAVIOUR what the code and its callers show
     weak guess   Moth_Glide = 0x005CA3B0; // type:func guess
 config/names_without_evidence.txt lists the older names that say nothing; they count as weak guesses. It can only shrink.
@@ -38,6 +39,10 @@ SOURCES = {                                                  # the first word of
     "AUTOMODELLISTA": (PROVEN, "Auto Modellista's symbol table has it for the same code"),
     "OPENBN": (PROVEN, "the library's published source has the same code"),
     "SSLEAY": (PROVEN, "the library's published source has the same code"),
+    "FREEBSD": (PROVEN, "the library's published source has the same code"),   # FreeBSD's libc: phkmalloc
+    "FDLIBM": (PROVEN, "the library's published source has the same code"),    # Sun's maths library
+    "NEWLIB": (PROVEN, "the library's published source has the same code"),    # the C library Sony's tools ship
+    "ZLIB": (PROVEN, "the library's published source has the same code"),      # the zip-style unpacker
     "TWIN": (GOOD, "the same function in the other game"),
     "BEHAVIOUR": (GOOD, "what the code does"),
     "PORT-DOCS": (GOOD, "what the code does, as the PC port's notes describe it"),

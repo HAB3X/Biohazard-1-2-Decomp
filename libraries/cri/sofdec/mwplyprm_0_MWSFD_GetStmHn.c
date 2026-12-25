@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd.h"
 
-/* Gives the reader that fetches a movie player's file from the disc.
+/* Gives the reader that fetches a movie player's file from the disc. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_GetStmHn

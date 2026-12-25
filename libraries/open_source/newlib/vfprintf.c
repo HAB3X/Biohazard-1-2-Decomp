@@ -31,9 +31,10 @@ int __sprint(FILE *fp, register struct __suio *uio)  {
         return (err);
 }
 
-/* Formats text for a file that has no holding memory, by collecting the output in 1,024 bytes on the stack and writing
-   it out in one go at the end. Without this each character would be a separate write. In: `fp`, the file; `fmt`, `ap`,
-   the format and values. Out: the characters written, or -1.
+/* Formats text for a file that has no holding memory, by collecting the output in 1,024 bytes of the function's own
+   short-lived working memory and writing it out in one go at the end. Without this each character would be a separate
+   write. In: `fp`, the file; `fmt`, `ap`, the format and values. Out: the characters written, or -1.
+   Name: newlib's own name, as Digimon World 4's decomp has it. vfprintf calls it for such a file.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/vfprintf.c __sbprintf
@@ -62,6 +63,8 @@ int __sbprintf(register FILE *fp, const char *fmt, va_list ap)  {
 /* The C library's vfprintf: writes text into a file, filling in the values the format text asks for ("%d" a whole
    number, "%s" a text and so on). It is the worker behind printf and its relatives. In: `fp`, the file; `fmt`, the
    format text; `ap`, the values. Out: how many letters were written, or -1 on an error.
+   Name: the C library's own name, as Digimon World 4's decomp has it. printf calls it; many parts of the game print
+   developer messages with printf (start-up, settings, file systems), which a player never sees.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/vfprintf.c vfprintf

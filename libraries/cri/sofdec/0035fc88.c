@@ -17,8 +17,12 @@ extern Sint8 D_002230B8[];
 extern Sint8 D_002230C0[];
 
 
-/* Gives the picture converter a picture's extra tagged information. It looks inside for the depth-movie tag and
-   hands that part (or nothing) to the depth helper.
+/* Gives the picture converter a picture's extra tagged information (named pieces of data a movie can carry with a
+   picture). It looks inside for the depth-movie piece, between the tag names "SFXZ" and "SFXINFE" (D_002230B8 and
+   D_002230C0), and hands that piece, or nothing, to the depth helper (SFXZ_SetTagInf). Last it marks the record as
+   holding tag information (SJ_TAG_SET). Runs while a movie plays, as each picture's tag information is read
+   (mwsftag_GetSFXinfFromAinf).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/0035fc88.c SFX_SetTagInf

@@ -64,6 +64,7 @@ typedef struct AdxBasicDecoder {
 } AdxBasicDecoder;
 
 /* Gives how many channels the sound has: 1 for mono, 2 for stereo.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_bsc.c fn_80045588 (the same bytes as this function, under the donor's name)

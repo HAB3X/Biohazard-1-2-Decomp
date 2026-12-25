@@ -13,7 +13,9 @@ typedef struct ps2rna_obj *PS2RNA;
 void PS2RNA_SetPlaySw(PS2RNA rna, Sint32 sw);
 void PS2RNA_SetTransSw(PS2RNA rna, Sint32 sw);
 
-/* Stops a sound output: both the carrying of sound across and the playing.
+/* Stops a sound output: both the carrying of sound across and the playing. ADXRNA_Stop runs it when a sound player
+   stops.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 9gKuN.c PS2RNA_Stop

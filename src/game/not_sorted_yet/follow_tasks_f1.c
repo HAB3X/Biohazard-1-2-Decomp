@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > not sorted yet > follow_tasks_f1.c */
-/* GAME.BIN (File 1 only): the per-frame tasks that follow a room thing or a model slot. */
+/* File 1's every-frame tasks that follow a room model: one plays a sound at it, one turns a room model with its
+   owner.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -34,9 +37,12 @@ typedef struct {
     f32 param;  /* 0x214 */
 } FollowedActor;
 
-/* Task that finds the room part of its kind and, while that part's value stays at or above a threshold, plays one
-   of two sounds (picked at random) at its position; step 2 ends the task.
-   File 1 only. */
+/* Task that finds the room part of its kind and, while that part's value stays at or above a threshold, plays one of
+   two sounds (picked at random) at its position; step 2 ends the task. It runs every frame and plays one each frame
+   the value is high enough; the sounds are bank-2 sounds 0x39 and 0x3A. It is row 1 of the task table D_00707F30.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_PlaySoundAtFollowedPart(ActorTask *task) {
     DrawObjFull *o;
     FollowedActor *thing;
@@ -104,9 +110,12 @@ void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
 /* Task that turns a room model's pose 1/256 of a turn a frame in the direction its owner's value asks (1 one way, 2
-   the other), places it at the slot's table offsets and lets go of the slot when the owner's value reaches 255;
-   step 2 releases it.
-   File 1 only. */
+   the other), places it at the slot's table offsets and lets go of the slot when the owner's value reaches 255; step
+   2 releases it. (0x100 of 0x10000, a full turn, so a full turn takes 256 frames, about 8.5 seconds at 30 a second.)
+   It runs every frame; Job_TurnRoomModelsAndBack starts one for each model.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Task_TurnRoomModelWithOwner(SlotTurnTask *task) {
     Thing *owner = task->owner;
 

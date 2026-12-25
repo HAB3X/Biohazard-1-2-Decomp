@@ -72,6 +72,7 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
 /* Takes the name entry's answer (Recipient_Pick) for the message screen: rebuilds the list, gives a target with the
    same id the new name, clears the chosen target when the entry was left empty, and otherwise fills the chosen target
    with the id and name typed. Answers 0. Name: worked out from what it does.
+   Runs once the player has picked or typed a recipient.
    Games: File 2 only.
    Versions: Japanese. */
 s32 MessageTargets_TakeName(NetF2Work *w, NetF2Dialog *d) {
@@ -156,6 +157,7 @@ void MsgDialog_DrawLineFrame(NetWidget *w) {
 
 /* Takes the name entry's answer for the user search's three ids, as MessageTargets_TakeName does for the message screen
    (it rebuilds the search's rows instead). Answers 0. Name: worked out from what it does.
+   Runs once the player has picked or typed an id for the user search.
    Games: File 2 only.
    Versions: Japanese. */
 s32 UserSearch_TakeNameIds(NetF2Work *w, NetF2Dialog *d) {

@@ -16,7 +16,12 @@ void adxps2_err_host(void* obj, int ecode);
 void ADXPS2_SetupHostFs(ADXPS2_SPRM_HOST* sprmh) __asm__("ADXPS2_SetupHstFs");
 
 /* Sets the sound library up to read files from the developer's computer: adds that device to the file layer, makes it
-   the usual device, and applies the caller's settings (or the defaults). In: `sprmh`, the settings, or nothing.
+   the usual device, and applies the caller's settings (or the defaults). In: `sprmh`, the settings, or nothing. Two
+   of them are on-off values kept in the record's spare bytes (sprmh->pad[0] and pad[4]): the developer computer's
+   64-bit file mode (htCiSetFileSystem64) and its lock while reading (htCiSetLockHost). The game's file set-up runs
+   it when it is given a developer's computer to read from (set_up_file_systems), and again when it switches between
+   the disc and the hard disk (reset_host_file_system).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_suht.c ADXPS2_SetupHostFs

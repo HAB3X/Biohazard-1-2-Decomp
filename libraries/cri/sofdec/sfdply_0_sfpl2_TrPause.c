@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Passes a pause on to the sound-output stage.
+/* Passes a pause (`value`: the mode) on to stage 7, the sound output, through step 8 ("pause") of its table of steps.
+   Out: 0, or that stage's error. sfpl2_PauseExec calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfpl2_TrPause

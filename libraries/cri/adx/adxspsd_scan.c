@@ -26,7 +26,10 @@ int ADX_DecodeInfoSpsd(AdxbSpsdHeader *hdr, int size, short *hdrlen, signed char
 
 /* Reads the header of a sound in the SPSD format and sets the unpacker up for it, with no loop.
    In: `adxb`, the unpacker; the data and its length. Out: the header's length, or 0 when it cannot be read.
-   Games: Both games; File 2 also has its own copy in ADXB_DecodeHeaderSpsd_f2.c.
+   ADXB_DecodeHeader calls it for an SPSD sound.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in ADXB_DecodeHeaderSpsd_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxspsd.c ADXB_DecodeHeaderSpsd
 int ADXB_DecodeHeaderSpsd(AdxbObj *adxb, unsigned char *hdr, int size) {

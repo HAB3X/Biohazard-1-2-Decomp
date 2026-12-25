@@ -16,7 +16,9 @@ void MWSFD_GetPlyInf(MwsfdPly *ply, SfdPlyInf *inf);
 
 extern char D_002212A8[];
 
-/* Gives how many pictures a movie player has decoded. 0 with an error report for an invalid player.
+/* Gives how many pictures a movie player has decoded. 0 with an error report for an invalid player. No code in File 1
+   calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlyGetNumTotalDec

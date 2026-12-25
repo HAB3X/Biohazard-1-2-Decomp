@@ -15,7 +15,8 @@
 #define GET16(p) ((p)[0] | ((p)[1] << 8))
 #define GET32(p) ((p)[0] | ((p)[1] << 8) | ((p)[2] << 16) | ((p)[3] << 24))
 #define SWAP32(x) ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
-/* match: for the lengths the top byte is shifted unsigned; with SWAP32 registers differ. */
+/* SWAP32 again, for lengths. Code note: its last part is worked out as a number that cannot be below 0, only so the
+   code rebuilds the game's exact bytes. */
 #define SWAP32_LEN(x) \
     ((((x) >> 24) & 0xFF) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((unsigned int)(x) << 24))
 
@@ -33,6 +34,7 @@ extern char AIFF[];
    labelled pieces: "COMM" gives the channels, length, bits and sampling rate; "SSND" holds the sound itself. In:
    `buf`, the file's start; then where to put the sampling rate, channels, bits and length. Out: where the sound data
    starts, or 0 when the file is not AIFF.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c AIFF_GetInfo
@@ -78,8 +80,8 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
         size = SWAP32_LEN(size);
         p += 4;
         switch (id) {
-        /* COMM: the sound's details. The sampling rate is stored as a number with a fraction, 80 bits long; only its
-           leading part and its scale are used. */
+        /* COMM: the sound's details. The sampling rate is stored as a number with a fraction that takes 10 bytes
+           (80 bits: a bit is one on-off value, 8 make a byte); only its leading part and its scale are used. */
         case AIFF_COMM:
             if (!have_comm) {
                 if (size < 18) {
@@ -130,6 +132,7 @@ unsigned char *AIFF_GetInfo(unsigned char *buf, int *sfreq, int *nch, int *bits,
 }
 
 /* Says whether data starts the way an AIFF sound file does. Out: 1 when it does.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_CheckAiff
@@ -142,7 +145,9 @@ int ADXB_CheckAiff(unsigned char *hdr) {
 
 /* Reads an AIFF sound's header into the common set of values the unpacker wants: header length, bits, block size,
    channels, sampling rate and length. In: `buf`, `len`, the data (at least 4,096 bytes); then where to put each
-   value. Out: 0, or -1 when there is too little data or it is not AIFF.
+   value. Out: 0, or -1 when there is too little data or it is not AIFF. ADXB_DecodeHeaderAiff runs it when an AIFF
+   sound starts playing.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADX_DecodeInfoAiff
@@ -176,8 +181,11 @@ int ADX_DecodeInfoAiff(unsigned char *buf, int len, short *hdrlen, signed char *
     return 0;
 }
 
-/* Does one round of "unpacking" 16-bit AIFF sound, which only needs its byte order turned round. Two-channel sound
+/* Does one round of "unpacking" 16-bit AIFF sound (each value takes two bytes), which only needs the two bytes of
+   each value swapped: AIFF stores the bigger byte first, the console wants it last. ADXB_ExecOneAiff runs it on each
+   round of the sound library's work while such a sound plays. Two-channel sound
    is also split into its left and right areas. In: `adxb`, the unpacker.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxaiff.c ADXB_ExecOneAiff16

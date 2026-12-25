@@ -10,8 +10,9 @@
 
 #include "cri/adxstm.h"
 
-/* Stops a movie's file reader: ADXSTM_Stop ends the reading from the disc, then ADXSTM_ReleaseFile lets the movie
-   file go. In: `stm`, the reader.
+/* Stops a movie's file reader: ADXSTM_Stop ends the reading from the disc, then ADXSTM_ReleaseFile lets the movie file
+   go. Nothing in the game calls this copy directly. In: `stm`, the reader.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Stop

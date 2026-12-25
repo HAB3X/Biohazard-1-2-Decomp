@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adx_ps2.h"
 
-/* Gives the sound library's lock back.
+/* Gives the sound library's lock (see ADXM_Lock) back, so the other jobs can carry on.
+   Each place that takes ADXM_Lock gives it back with this (flFileLength, get_file_length, flFileAppend,
+   adxm_unlock_counted, SFLIB_UnlockCs).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_Unlock

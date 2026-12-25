@@ -175,7 +175,7 @@ static inline void move_in_flight(Enemy *t, Type30Flight *v) {
         2  when the landing animation ends, go to step 1
 
    Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 0.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_JumpIn(Enemy *t) {
@@ -224,7 +224,7 @@ s32 Enemy30_PickFreeSlot(Enemy *t);
         2  when the landing animation ends, go to action 1, step 4
 
    Runs every frame it is in action 2 (Enemy30_Attack), step 2.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_JumpAndLatch(Enemy *t) {
@@ -319,7 +319,7 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
         4  when the landing ends: alive, go to action 1, step 4; dead, action 4, step 6 (fall the other way)
 
    Runs every frame it is in action 2 (Enemy30_Attack), step 1.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_HoldOn(Enemy *t) {
@@ -428,7 +428,7 @@ Attachment gType30AttachSlots[10] = {
    Called by Enemy30_JumpAndLatch and Enemy30_LeapAtTarget.
    How the games differ: File 2 also needs the target to be a player, both on a floor without marks
    (Enemy_BothOnUnmarkedFloor), and the target not busy (Char_CannotBeDisturbed).
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */

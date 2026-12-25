@@ -87,6 +87,7 @@ void func_007D3170(int a, int row, int on) {
 
 /* Answers the first player listed in the room table (gRoomPlayers) for the room this console's player is in
    (gOptionsRoom). 0 when the room has none or the player is in no room; player 0 also answers 0.
+   Called when a room's announcement is repeated (repeat_room_announcement).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -137,6 +138,7 @@ void repeat_room_announcement(void) {
    For a code whose low 12 bits are zero it looks for the player in the top 4 bits but answers 0 whether it finds one or
    not (the original code is built this way). Its sibling MatchPlayer_GetNamesByCode answers 1 for the same test, so the
    original may have wanted 1 here; that is not proven, so it is not marked as a bug.
+   Called when the result lines are written after an online game.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -222,6 +224,7 @@ void MatchPlayer_SetStateByCode(s32 state, u16 code, s32 id) {
 
 /* Answers the state of the match player slot in use found by code (by player number id when code is 0), or 0 when there
    is none. The battle result code (BattleResult_RecordF2) asks it.
+   Called when the result of an online game is reported.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -2,6 +2,7 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_rsa_pubdec.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_rsa_pubdec.c).
    pk_rsa_public_decrypt_sslc: the public key operation and the removal of the PKCS#1 padding.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -10,6 +11,8 @@
 
 /* Unscrambles with the RSA public key: checks the lengths, does the power sum, and takes the signature filling off.
    This is how a certificate's signature is opened. Out: 0, or an error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/pk_rsa_pubdec.c pk_rsa_public_decrypt_sslc

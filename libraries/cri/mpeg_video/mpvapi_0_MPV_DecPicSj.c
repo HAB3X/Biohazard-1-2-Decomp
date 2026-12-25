@@ -7,7 +7,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mpv.h"
 
-/* Would decode one picture from a pipe; not supported in this build. Out: always -1.
+/* Would decode one picture from a pipe; not supported in this build (on the PS2 the console's picture chip does the
+   decoding instead). MPV_DecodeFrm and the movie decoder's SFMPVP_DecodeFrmSj call it; the player sees nothing come of
+   it. Out: always -1.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_DecPicSj

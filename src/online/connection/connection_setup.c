@@ -1,8 +1,14 @@
 /* BOTH GAMES | online > connection > connection_setup.c */
-/* Network connection set-up: clearing the connection work, handing the lobby's socket to the game session, and
-   starting the DNS resolver.
-   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/main/boot/boot02.c. */
+/* Setting up the network connection: clearing the connection's work, handing the lobby's connection (its socket: the
+   game's end of a TCP link to the server) on to the online game session (MCS), and starting the name lookup (DNS: the
+   service that turns a server's name into the number needed to reach it). A modem link is PPP (dial-up); a network
+   cable link gets its settings by hand, by DHCP (the network gives them) or by PPP over the cable.
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/main/boot/boot02.c.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
 #include "online_connection_decls.h"
@@ -12,8 +18,12 @@
 
 void *memset(void *, int, int);
 
-/* Clears the network connection state and marks the socket as unset.
-   Both games. */
+/* Clears the connection's state (the first 16 of InetSys's 18 bytes, the game's numbers, the 4,096-byte buffer, the
+   modem status and ConnWork) and marks the socket as not set (-1). Runs when the game starts going online
+   (CnInetNetworkAveTcpPoll, CnfWork_Connect).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022FE70
 void InetConnectInitialize(void) {
     memset(&InetSys, 0, 16);   /* the first 16 of its 18 bytes */
@@ -24,9 +34,12 @@ void InetConnectInitialize(void) {
     gConnSocket[0] = -1;
 }
 
-/* Stores the lobby's socket for the online session and sets its TCP options. Option 0x2008 is set to 1 and 0x2001 to
-   0, over what it has just read; what the two options do is not known.
-   Both games. */
+/* Keeps sock, the connection to the lobby server, for the online game session and sets two of its TCP options: 0x2008
+   to 1 and 0x2001 to 0 (what the two options do is not known yet). Runs when the lobby starts its messages
+   (LobbyConnect_StepStartMessages).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022FF00
 void LobbyToMcsInitSocket(s32 sock) {
     s32 opt[2];
@@ -39,19 +52,26 @@ void LobbyToMcsInitSocket(s32 sock) {
 }
 
 /* What the game keeps after InetGame's first two bytes (the number of players, our player number): two bytes and
-   seven halfwords, all cleared here, then the line speed in hundreds of bps. */
+   seven halfwords, all cleared here, then the line speed in hundreds of bits a second. */
 #ifdef VERSION_F2
 #define GAME_COUNTS D_0032CE82
 #else
 #define GAME_COUNTS (InetGame + 2)
 #endif
 
-/* Starts the online session after the lobby: stores the number of players and our player number, the line speed
-   (from PPP for modem devices, else 99900 bps) in hundreds, and clears the session's counts. File 1 also calls atoi
-   on name from its sixth character and does not use the result.
-   Both games. */
+/* Gets the online game session ready after the lobby: keeps the number of players (num) and this console's player
+   number (me), the line speed in hundreds of bits a second (from the modem when it is one, else 99,900), and clears the
+   session's counts. Runs while the lobby connects (LobbyConnect_StepOpenSocket, LobbyConnect_StepStartMessages).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   How the games differ: File 2 keeps the counts in D_0032CE82, File 1 right after the two numbers in InetGame. File 1
+   also reads a number from name's sixth letter on (atoi) and does nothing with it.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0022FF50
 void LobbyToMcsInit(s8 num, s8 me, char *name) {
+    /* The line speed: 99,900 bits a second, unless the modem says otherwise. */
     PppStatusv.speed = 99900;
     switch (CurDevice->type) {
     case NET_DEV_MODEM:
@@ -61,6 +81,7 @@ void LobbyToMcsInit(s8 num, s8 me, char *name) {
     default:
         break;
     }
+    /* The number of players and ours, then the cleared counts and the speed in hundreds. */
     InetGame[0] = num;
     InetGame[1] = me;
     GAME_COUNTS[0] = 0;
@@ -78,9 +99,13 @@ void LobbyToMcsInit(s8 num, s8 me, char *name) {
 #endif
 }
 
-/* Empties both host-name caches and starts the DNS resolver with the servers set by hand, or else the ones PPP or
-   DHCP gave.
-   Both games. */
+/* Starts the name lookup with two name servers: the ones the player set by hand (MyDns1, MyDns2), or else the ones the
+   modem link (PPP) or the cable's DHCP gave. Then empties both caches of names already looked up. Does nothing without
+   a network device. Runs while the connection starts (prot_00 in net_connection.c, and the steps of DNAS, Sony's online
+   disc check).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00237DC0
 void InetDnsSetAll(void) {
     s32 out[6];
@@ -92,6 +117,7 @@ void InetDnsSetAll(void) {
     gotFirst = 0;
     gotSecond = 0;
     if (CurDevice != 0) {
+        /* A name server not set by hand: ask the link for its own. */
         if (MyDns1 == 0 || MyDns2 == 0) {
             switch (CurDevice->type) {
             case NET_DEV_MODEM:
@@ -117,6 +143,7 @@ void InetDnsSetAll(void) {
                 break;
             }
         }
+        /* A server set by hand wins over the link's. */
         first = MyDns1 != 0 ? MyDns1 : gotFirst;
         second = MyDns2 != 0 ? MyDns2 : gotSecond;
         CpInetDnsInitialize(MyDomain, first, second);
@@ -125,10 +152,12 @@ void InetDnsSetAll(void) {
     }
 }
 
-/* Returns 1. A leftover with the same 8-byte body in Monster Hunter: its two callers wait here for 2, 3 or 4,
-   but the online library always starts past that step (CnInetNetworkInitialize_online jumps to step 2 and
+/* Always answers 1. A leftover: in Monster Hunter it has the same 8-byte body, and its two callers wait here for 2, 3
+   or 4, but the online library always starts past that step (CnInetNetworkInitialize_online jumps to step 2 and
    CngSessionStart_online to state 3), so neither wait is ever reached.
-   Both games. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00230060 (same size)
 s32 InetConnectStart(void) {
     return 1;

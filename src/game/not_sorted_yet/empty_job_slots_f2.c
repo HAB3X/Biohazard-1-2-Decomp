@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > not sorted yet > empty_job_slots_f2.c */
-/* File 2's job, effect-job and scenario-task slots that do almost nothing: they end the job at once, do nothing,
-   or pass the task to the handler its type picks from a table. */
+/* File 2's job kinds and task rows that do almost nothing: they end the job at once, do nothing, or pass the task to
+   the function its type picks from a table.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -49,55 +51,82 @@
 extern void (*jtbl_0074EE20[])(Thing *t);
 extern void (*jtbl_00750F80[])(Thing *t);
 
-/* Ends this job at once. It is slot 0 of a job table that does nothing else.
-   File 2 only. */
+/* Ends the job at once (Job_Clear), so a job of this kind does nothing. It is kind 0 of the job table D_006D67A0
+   (the first player's jobs that room script op 0xD1 starts, Scr_SetupEvent).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_EndAtOnceA(Job *job) {
     Job_Clear(job);
 }
 
-/* Ends this job at once. It is slot 1 of a job table that does nothing else.
-   File 2 only. */
+/* Ends the job at once (Job_Clear), so a job of this kind does nothing. It is kind 1 of the job table D_006D67A0
+   (the first player's jobs that room script op 0xD1 starts, Scr_SetupEvent).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_EndAtOnceB(Job *job) {
     Job_Clear(job);
 }
 
-/* Ends this job at once. It fills most slots of a job table that has one real entry.
-   File 2 only. */
+/* Ends the job at once (Job_Clear), so a job of this kind does nothing. It is most kinds of the job table D_006D67D0
+   (the other players' jobs that room script op 0xD1 starts offline).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_EndAtOnceC(Job *job) {
     Job_Clear(job);
 }
 
-/* Ends this effect job at once. It is one slot of the effect job table and does nothing else.
-   File 2 only. */
+/* Ends the job at once (Job_Clear), so a job of this kind does nothing. It is kind 7 of the effect job table at
+   0x0074E350.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void EffectJob_EndAtOnce(Job *job) {
     Job_Clear(job);
 }
 
-/* Runs the handler for the task's type from a table (one of the scenario tasks).
-   File 2 only. */
+/* Runs the function for the task's type from jtbl_0074EE20. It is row 15 of the task table at 0x00718750, run
+   every frame while the task lives.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ScenarioTask_RunTypeHandlerA(Thing *t) {
     jtbl_0074EE20[t->type](t);
 }
 
-/* Ends this job at once. It is slot 7 of a job table.
-   File 2 only. */
+/* Ends the job at once (Job_Clear), so a job of this kind does nothing. It is kind 7 of the job table D_00750AF0,
+   which Job_DispatchB runs.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_EndAtOnceD(Job *job) {
     Job_Clear(job);
 }
 
-/* Ends this job at once. It is slot 9 of a job table.
-   File 2 only. */
+/* Ends the job at once (Job_Clear), so a job of this kind does nothing. It is kind 9 of the job table D_00750AF0,
+   which Job_DispatchB runs.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_EndAtOnceE(Job *job) {
     Job_Clear(job);
 }
 
-/* Runs the handler for the task's type from a second table (scenario tasks of types 27, 29 and 30).
-   File 2 only. */
+/* Runs the function for the task's type from jtbl_00750F80. It is rows 27, 29 and 30 of the task table at
+   0x00718750, run every frame while the task lives.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ScenarioTask_RunTypeHandlerB(Thing *t) {
     jtbl_00750F80[t->type](t);
 }
 
-/* Does nothing: the handler of the job slots that need none.
-   File 2 only. */
+/* Does nothing: the function of job kinds that need none (kind 0 of D_00751090 and kinds 0 to 5 of D_007510B0, which
+   Job_DispatchC runs).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_DoNothing(void) {
 }

@@ -2,14 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_load_load.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (op_load.c).
    The coder's register load and its push and pop on the operand stack.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/bsafe.h"
 #include "nethttp/rcom-1.1.0/op_ctx.h"
 #include "rcom/r_com.h"
 
-/* The script step "load": puts a value into a register, as its low half, its high half, or whole from the next
-   script word. Out: 0, or 2 for a bad step.
+/* The script step "load": puts a value into a register. Mode 0 sets the whole register to a 16-bit value; mode 1
+   replaces its top part with a 16-bit value moved up 16 bits; mode 2 sets it to the next script word. (A script is a
+   list of steps the library's packer runs to write or read keys and certificates in their standard packed form.
+   Registers are the script runner's numbered slots for values; the present item is the packed value the script is at.)
+   Out: 0, or 2 for a bad step.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_load
@@ -38,15 +44,15 @@ int op_load(OpCtx *ctx, int mode, unsigned int reg, unsigned int lowByte, unsign
     return 0;
 }
 
-/* Pushes on ctx->stack the n operands of operands[] that have bit 0x80, walking them backwards; the stack
- * grows by 6 words (R_realloc gets stackCap * 8 + 6 bytes). 3 when the allocation fails. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_push_args
 #line 39
 
-/* Saves the named registers on the script's stack, making the stack bigger when it is full. Out: 0, or 3 when memory
-   runs out.
-   @bug: the stack's capacity grows by 6 words but R_realloc is given only 6 more bytes, so later pushes write past
-   the block.
+/* Saves the named registers on the script's stack (a pile of saved values, last in, first out), making the stack bigger
+   when it is full. Out: 0, or 3 when memory runs out.
+   @bug: the stack's room grows by 6 places (48 bytes), but the memory block is made only 6 bytes bigger, so later
+   pushes write past its end.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_push_args
@@ -73,6 +79,8 @@ int op_push(OpCtx *ctx, unsigned int *operands, int n) {
 }
 
 /* Takes values back off the script's stack into the named registers. Out: 0, or 4 when the stack is empty.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/op_load.c op_pop_args

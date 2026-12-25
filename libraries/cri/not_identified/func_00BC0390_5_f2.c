@@ -6,7 +6,9 @@
 
 extern int dvci_layer;
 
-/* Gives which disc layer files are looked up on.
+/* Gives which layer of a two-layer disc files are looked up on: 0 or 1 (dvCiSetDvdLayer sets it). Runs when the sound
+   library is asked for it (ADXPS2_GetDvdLayer).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390 (the same bytes as this function, under the donor's name)

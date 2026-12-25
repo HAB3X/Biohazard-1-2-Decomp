@@ -8,7 +8,8 @@
 #include "cri/string_2.h"
 
 /* Starts CRI's file layer. The first caller clears the open-file records, the device list and the usual device; later
-   callers are only counted.
+   callers are only counted. No code in either game calls it by name.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsInit

@@ -10,6 +10,8 @@ char *_findenv_r(struct Reent *data, const char *name, int *offset);
 
 /* Looks up a named setting in the program's list of settings (its "environment"). In: `name`; `offset`, where to put
    the setting's place in the list. Out: the setting's value, or 0.
+   Name: newlib's own name, the symbol it is linked under (ICO's decomp has the same bytes under the name setlocale).
+   Who calls it: no C in File 2's tree yet; it gives 0 because the list of settings is empty on the PS2.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libc/locale/locale.c setlocale

@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Would shut the data-area part of the library down; nothing to do.
+/* Would shut the data-area part of the movie library down; nothing to do.
+   Runs when the game shuts the movie library down (SFD_Finish).
+   Name: CRI's, from Monster Hunter's symbol list (Digimon World 4's decomp has the same empty bytes as sfaoap_InitInf).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdusr.c sfaoap_InitInf (the same bytes as this function, under the donor's name)

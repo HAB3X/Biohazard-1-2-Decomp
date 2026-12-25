@@ -27,6 +27,7 @@ void AQQuickSortSub(AQNODE **v, int lo, int hi);
    Answers the first free node in the list's pool (0 when all are in use; bit 0x20 of a node's flag marks it in use).
    Each node is esize + 8 bytes: the links before and after, then the command from its time stamp on. CngNetAQdataToObj
    asks it for each command that arrives.
+   Called for each command received in an online game.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -159,6 +160,7 @@ s32 AQListHasRoom(AQUNIT *u, u8 flag) {
 
 /* Puts a command list in order of time stamp, earliest first: makes a list of its nodes (at most 256), sorts that and
    links the nodes again in the new order.
+   Called every frame of an online game, before the received commands are carried out.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -172,6 +174,7 @@ void CngNetAQcommandSort(AQLIST *l) {
 }
 
 /* Copies the list's nodes, in chain order, into v, for the sort.
+   Called by CngNetAQcommandSort.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -186,6 +189,7 @@ void MakePointerList(AQNODE **v, AQLIST *l) {
 }
 
 /* Links the list's nodes again in v's order: the first is the head, the last the tail, each linked to its neighbours.
+   Called by CngNetAQcommandSort.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -214,6 +218,7 @@ void UpdateAQcommandList(AQLIST *l, AQNODE **v) {
 /* AQQuickSort: AQ stands for online packet queue.
    Sorts n command nodes by time stamp, earliest first (a quick sort: split the list around a middle value, then sort
    each side the same way). Nothing to do for fewer than 2.
+   Called by CngNetAQcommandSort.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -226,6 +231,7 @@ void AQQuickSort(AQNODE **v, int n) {
 
 /* Sorts v[lo] to v[hi] by time stamp around the middle node's time: moves the earlier ones left and the later ones
    right, then sorts each side the same way.
+   Called by AQQuickSort, and by itself for each side.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

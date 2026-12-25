@@ -14,8 +14,10 @@ void __unpack_d(FLO_union_type *src, fp_number_type *dst);
 
 int __fpcmp_parts_d(fp_number_type *a, fp_number_type *b);
 
-/* Compares two double-precision decimal numbers. Out: -1, 0 or 1 for less, equal or greater. The compiler calls it for
-   `<`, `>` and `==` on doubles.
+/* Compares two doubles (decimal numbers stored in 8 bytes). Out: -1, 0 or 1 for less, equal or greater; 1 when
+   either is "not a number". The compiler (the program that turns our C into machine code) puts a call to it wherever
+   C code compares two doubles (less than, greater than, equal); the game never calls it by name.
+   Name: libgcc's own name, as Digimon World 4's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/dp_bit.c dpcmp

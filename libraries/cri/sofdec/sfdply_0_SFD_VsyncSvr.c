@@ -7,7 +7,10 @@
 
 void sfply_ChkCondDfl(void);
 
-/* Starts the decoder's playing part: checks that the table of starting settings is intact.
+/* Starts the decoder's playing part: checks that the table of starting settings has not been overwritten
+   (sfply_ChkCondDfl). sfd_InitModules calls it when the movie library starts. Digimon World 4's decomp has the same
+   bytes under the name SFD_VsyncSvr, a name no game's symbol table has; this one's call shows a start-up step.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_VsyncSvr (the same bytes as this function, under the donor's name)

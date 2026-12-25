@@ -46,9 +46,10 @@ struct lconv *_localeconv_r(struct _reent *ptr) {
 }
 
 
-/* Sets the language rules the C library follows, for the current thread's working record; only the plain "C" rules
-   exist here.
+/* Sets the language rules the C library follows (the C library's setlocale), using its one shared working record;
+   only the plain "C" rules exist here.
    Name: newlib's own name, as Digimon World 4's decomp has it.
+   Who calls it: no C in the tree yet; parts of the game still in assembly may.
    Games: Both games; File 2 also has its own copy in locale_1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/newlib/locale.c setlocale

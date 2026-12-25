@@ -10,8 +10,10 @@
 
 extern char E02080835_ADXT_GetIbufRemainTime_parameter_error[];
 
-/* Says how many seconds of sound are waiting, still packed, in a sound player's input area. A game can use it to see
-   whether the disc is keeping up. -1 with an error report when no player is given.
+/* Says how many seconds of sound are waiting, still packed, in a sound player's input area (the store that holds sound
+   read from the disc but not yet unpacked). It shows whether the disc is keeping up. -1 with an error report when no
+   player is given. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetIbufRemainTime

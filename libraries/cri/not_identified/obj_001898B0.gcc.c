@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Gives the size of Sony's movie-decoder record: 72 bytes.
+/* Gives the size of Sony's movie-decoder record (sceMpeg, the console's own picture-decoding library): 72 bytes.
+   Nothing in the game calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_001898B0.gcc.c func_001898B0 (the same bytes as this function, under the donor's name)

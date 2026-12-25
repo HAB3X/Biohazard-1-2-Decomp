@@ -34,8 +34,8 @@ extern s32 sceNetGlueAbortResolver(s32 id);
 extern s32 sceNetGlueShutdown(s32 fd, s32 how);
 extern s32 sceSifRebootIop(const char *img);
 extern s32 func_006C9628(s32 a);
-extern s32 func_006CA340(void);
-extern void func_006CA3B8(void);
+extern s32 dnasnet_StartTimeout(void);
+extern void dnasnet_StopTimeout(void);
 extern void func_006FD900(s32 a);
 extern void func_006FDD58(s32 a);
 extern s32 func_007338B0(s32 a);
@@ -76,7 +76,7 @@ s32 func_006CB818(void) {
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006CB5F8(void) {
     /* A time limit runs while it closes, and is cancelled at the end. */
-    s32 timer = func_006CA340();
+    s32 timer = dnasnet_StartTimeout();
 
     if (D_00754908 != 0) {
         if (D_00754910 != 0) {
@@ -91,7 +91,7 @@ s32 func_006CB5F8(void) {
     }
     D_007548F8 = 0;
     if (timer >= 0) {
-        func_006CA3B8();
+        dnasnet_StopTimeout();
     }
     return 0;
 }

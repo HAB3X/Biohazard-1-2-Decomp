@@ -9,9 +9,12 @@
 
 extern char D_00221198[];
 
-/* Gives a movie player's state: stopped, getting ready, playing, ended or failed. The game checks it every frame to
-   know when a movie is over. While the player's own state is "playing", the decoder underneath decides: it may still
-   be getting ready, or have failed. 0 with an error report for an invalid player.
+/* Gives a movie player's state: 0 stopped, 1 getting ready, 2 playing, 3 ended, 4 failed. update_movie asks it every
+   frame (30 a second) through the player's table of functions, to know when a movie is over. While the player's own
+   state is "playing", the decoder underneath decides: its states 4 (decoding) and 6 (decoded to the end) count as
+   playing, a state below 0 as failed, any other as getting ready. An invalid player gives 0, stores error code -12
+   (the player is not valid) and is reported.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetStat

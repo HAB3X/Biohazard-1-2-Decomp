@@ -70,6 +70,7 @@ s32 count_held_button(s16 *frames) {
 }
 
 /* Always answers 0: a stand-in the game keeps. Net_ScreensStartStop asks it first.
+   Called when the network screens start or stop.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */

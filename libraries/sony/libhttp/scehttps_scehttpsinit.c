@@ -36,9 +36,6 @@ extern char key_file_path[256];
 
 int https_init_common(int mode);
 
-/* Initializes the HTTPS layer: the SSL method, the CA certificates from the
-   NULL-terminated list of PEM files, and the paths of the client
-   certificate and key. Returns 0, or -1 (and terminates the layer). */
 const char D_0071A9E0[] = "malloc failed.\n";
 
 const char D_0071A9F0[] = "BIO_read_filename() failed!!\n";
@@ -52,7 +49,11 @@ const char D_0071AA48[] = "file path too long.\n";
 /* Starts the secure side of the web library using certificate files. In: `mode`, the protocol version (see
    https_init_common); `certfiles`, a list of files holding the trusted authorities' certificates, ended by 0;
    `cafile`, `capath`, the files holding the game's own certificate and private key (either may be 0). Out: 0, or a
-   negative number on failure (everything loaded is then freed).
+   negative number on failure (everything loaded is then freed). The names cafile and capath are open-bn's; here they
+   hold the game's own certificate file and key file, not the authorities'. Nothing in the game calls it: the game
+   uses sceHTTPSInitCertFromMemory.
+   A BIO (used below) is the security library's reader: it reads from a file or from a block of memory.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInit
@@ -64,14 +65,16 @@ int sceHTTPSInit(int mode, char **certfiles, char *cafile, char *capath) {
     BIO *bio;
     X509 *x;
 
-    /* Step 1. Start the SSL library. */
+    /* Step 1. Start the SSL library (the security code). cert_style 2: certificates come from files
+       (sceHTTPSInitCertFromMemory sets 1, from memory). */
     cert_style = 2;
     ret = https_init_common(mode);
     if (ret < 0) {
         return ret;
     }
 
-    /* Step 2. Count the certificate files, get a list that long, and read one certificate from each file. */
+    /* Step 2. Count the certificate files, get a list that long (4 bytes for each certificate's address), and read one
+       certificate from each file. */
     bio = BIO_new(BIO_s_file());
 
     if (certfiles != 0) {
@@ -134,12 +137,6 @@ done:
     return ret;
 }
 
-/* Like sceHTTPSInit, with the certificate chain, the CA certificate and the
-   private key given as PEM data in memory. */
-
-
-
-
 const char D_0071AA60[] = "BIO_new_mem() failed.\n";
 
 const char D_0071AA78[] = "%c";
@@ -153,7 +150,9 @@ const char D_0071AAB0[] = "PEM_read_bio_PrivateKey() failed\n";
 /* Starts the secure side of the web library using certificates held in memory (built into the game) and not in files.
    In: `mode`, the protocol version (see https_init_common); `ncert`, `certs`, the trusted authorities' certificates as
    text; `ca`, `key`, the game's own certificate and private key as text (either may be 0). Out: 0, or a negative
-   number on failure (everything loaded is then freed).
+   number on failure (everything loaded is then freed). `ca` is open-bn's name; it holds the game's own certificate,
+   not an authority's. HttpTaskInitialize (cp_http.c) calls it when the game's web browser starts (Browser_Start).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c sceHTTPSInitCertFromMemory
@@ -164,7 +163,8 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
     unsigned int j;
     X509 *x;
 
-    /* Step 1. Start the SSL library and make a reader that reads from memory. */
+    /* Step 1. Start the SSL library and make a reader (a BIO, see sceHTTPSInit) that reads from memory. cert_style 1:
+       certificates come from memory. */
     cert_style = 1;
     ret = https_init_common(mode);
     if (ret < 0) {
@@ -182,8 +182,8 @@ int sceHTTPSInitCertFromMemory(int mode, int ncert, HttpsMemCert *certs, HttpsMe
     user_cert_X509 = 0;
     user_pkey = 0;
 
-    /* Step 2. Get a list for the trusted certificates. Feed each one's text to the reader and read it back as a
-       certificate. */
+    /* Step 2. Get a list for the trusted certificates (4 bytes for each certificate's address). Feed each one's text to
+       the reader one letter at a time and read it back as a certificate. */
     if (certs != 0 && ncert > 0) {
         ca_num = ncert;
         x509_list = (X509 **)malloc_func(ncert * 4);

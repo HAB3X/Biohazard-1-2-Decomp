@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Would run at the end of each screen refresh; does nothing.
+/* The decoder's end-of-screen-refresh step (the counterpart of SFD_VbIn, which mwSfdVsync runs at each refresh). This
+   version of the library has no work for it, so it is empty. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFD_VbOut

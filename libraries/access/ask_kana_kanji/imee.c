@@ -18,8 +18,10 @@ void init_hchar();
 void init_edit0();
 int nwin_length();
 
-/* Gets the typing engine ready for a new text. In: `mode`, 1 to also start typing, with room for as many kana as fit
-   the typing line; 0 only to clear (api_dicopen passes 0).
+/* Gets the typing engine ready for a new text; it runs when the lobby's keyboard opens the dictionary (api_dicopen).
+   In: `mode`, 1 to also start typing, with room for half as many kana as the typing line's width less one (a kana
+   takes two half-width places: 35 kana); 0 only to clear (api_dicopen passes 0).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x0023F6C0

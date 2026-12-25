@@ -13,8 +13,9 @@ extern char D_00221050[];
 
 extern char D_00221080[];
 
-/* Chooses which of a movie's sound tracks plays (a movie can carry several, such as languages). An invalid player is
-   reported as an error, as is a track number the movie does not have.
+/* Chooses which of a movie's sound tracks plays (a movie file can carry several). An invalid player is reported as an
+   error, as is a track number the movie does not have. No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwPlySetAudioCh
@@ -25,6 +26,6 @@ void mwPlySetAudioCh(MwsfdPly *ply, int ch)  {
     }
     if (SFD_SetAudioCh(ply->sfd, ch) != 0) {
         MWSFSVM_Error(D_00221080 /* "E10911A mwPlySetAudioCh: Invalid ch no." */);
-        return; /* match: the explicit return makes this call a tail jump */
+        return; /* match: this return is needed for the bytes to match; it changes nothing the game does. */
     }
 }

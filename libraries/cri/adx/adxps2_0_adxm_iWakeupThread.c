@@ -7,7 +7,10 @@
 #define iWakeupThread interrupt_wakeup_thread_or_defer_current_thread_candidate
 #include "sdk/libkernl/eekernel.h"
 
-/* Wakes a job, if it is asleep; the form for use inside a signal handler.
+/* Wakes a job, if it is asleep. This is the form for use inside an interrupt handler (a function the console runs the
+   moment something happens, such as ADXPS2_ExecVint at each screen refresh).
+   ADXPS2_ExecVint uses it at each screen refresh, 60 times a second.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_iWakeupThread

@@ -77,7 +77,8 @@ extern char f2_D_00224540[];
 void cvFsError(const char *msg);
 
 /* Asks an open file's device for its block size (2,048 bytes on a disc). Reads are counted in these blocks. Out: the
-   size, or 0 on an error (reported).
+   size, or 0 on an error (reported). No code in File 2 calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME DkuoU.c cvFsGetSctLen

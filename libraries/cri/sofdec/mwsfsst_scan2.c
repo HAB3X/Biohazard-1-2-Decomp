@@ -5,8 +5,11 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Gives the smaller set of sizes for the add-on sound-track player: its own working room, its input ring and the
-   ring's spare tail. Out: their sum.
+/* Gives the smaller of the add-on sound-track player's two sets of memory sizes (MWSST_CalcWorkLarge gives the larger):
+   149,988 bytes (0x249E4) for its working part, 28,000 bytes (0x6D60) for its ring pipe and 2,048 bytes (0x800) of
+   spare room past the ring's end, so a piece that runs over the end still fits. Out: the sum, 180,036 bytes.
+   MWSST_CalcWorkAlt and mwPlyGetDolbyDigitalWorkSize call it when the game asks how much memory a movie player needs.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsst.c MWSST_CalcAdxWorkSize

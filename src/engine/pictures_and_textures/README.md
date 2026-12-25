@@ -157,13 +157,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2PullVramWork` | Takes the first unused video memory record, or NULL when all 512 are in use |
-| `flPS2PushVramWork` | Unlinks a video memory record from the list and frees it |
-| `flPS2SearchVramList` | The VRAM allocation holding texture t, if it's in VRAM |
-| `flPS2DeleteVramList` | Takes texture t out of VRAM |
-| `flPS2DeleteAllVramList` | Throws away every picture held in video memory |
-| `Vram_AllocBlock` | Reserves a block of video memory of the given size and returns its address, or 0 when none is left |
-| `release_vram_block` | Frees the block at addr: blocks are a stack, so the allocator goes back to it |
+| `flPS2PullVramWork` | Takes the first unused texture record (one whose address is 0) and counts it in gVramNodeCount; 0 when all 512 are in use |
+| `flPS2PushVramWork` | Takes texture record e off the list, joining its neighbours up, marks its texture as no longer in VRAM (flag 4), clears the record and counts it out |
+| `flPS2SearchVramList` | Answers the record holding texture t in VRAM, or 0 when t is not there |
+| `flPS2DeleteVramList` | Takes texture t out of VRAM, when it is there |
+| `flPS2DeleteAllVramList` | Throws every texture out of VRAM, record by record, until the list is empty |
+| `Vram_AllocBlock` | Takes the next fixed block of VRAM of size bytes and answers its address, or 0 when all 6 are taken |
+| `release_vram_block` | Frees the fixed block at addr |
 
 ### [vram_slots.c](vram_slots.c)
 

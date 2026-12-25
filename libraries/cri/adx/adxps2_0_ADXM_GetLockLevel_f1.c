@@ -11,6 +11,8 @@
 extern int adxm_lock_level;
 
 /* Gives how many times over the library's lock is held now.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_GetLockLevel

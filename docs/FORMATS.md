@@ -142,11 +142,11 @@ table, the address caprado gives for single play.
 | 0x1F | 1 | the route pattern it follows | not checked |
 | 0x20 | 1 | the state it starts in (for zombies: standing, lying, sitting, knocking at a door...) | not checked |
 | 0x21 | 1 | the direction it takes its routes | agrees: the enemy's `routeGroup` at 0xBB5 ("which routes it walks") |
-| 0x22 | 1 | its group, which scripts name to start it | caprado puts it at the enemy's 0xBC1; our code calls that field `sceneFlag`, "the scene flag it raises" |
+| 0x22 | 1 | its group, which scripts name to start it | agrees: caprado puts it at the enemy's 0xBC1, which our code calls `group` (scripts pick enemies by it) |
 | 0x23 | 1 | its number within the group | not checked |
 | 0x24 | 1 | how long it waits before it starts, in seconds | agrees: `EnemySet.startDelay` at 0x41, "seconds it waits once released" |
 | 0x25 | 1 | the door it uses to change rooms | not checked |
-| 0x26 | 1 | what happens after it dies: 0 the body stays and gets up again, 1 the body goes and the enemy comes back at a respawn point, 2 it never comes back | partly: `EnemySet.respawn` at 0x44 agrees on 1 and 2, but our comment says any other value fades away |
+| 0x26 | 1 | what happens after it dies: 0 the body stays and gets up again, 1 the body goes and the enemy comes back at a respawn point, 2 it never comes back | agrees: `EnemySet.respawn` at 0x44 (0: `Dog_StartDown` sends only 1 to the fade-away, and `Dog_LieDownAndTwitch` gets a dead dog up when its set's timer allows) |
 | 0x27 to 0x2A | 4 | starting values each type uses its own way | agrees in place: the enemy's `params` at 0xBC4 ("each type uses them its own way") |
 | 0x2B to 0x2F | 5 | more of the same: a motion for zombies, attack settings, a damage figure | inside the enemy's `params` |
 | 0x30 | 1 | which respawn point it uses (`.epp`) | inside the enemy's `params` |

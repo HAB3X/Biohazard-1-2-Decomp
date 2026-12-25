@@ -11,6 +11,10 @@
 #include "sdk/sifdev.h"
 #include "sdk/libkernl.h"
 #include "cri/string_2.h"
+/* The driver loader's numbers: its service number on the second processor, its requests, the room for a file name and
+   for the driver's text (252 bytes each), and the answers for "could not connect", "the request failed" and "wrong
+   loader version". Every answer the loader sends back is 8 bytes: two whole numbers (the result and the driver's own
+   answer). */
 #define LF_SERVER 0x80000006
 #define LF_LOAD_MODULE_BUFFER 6
 #define LF_STOP_MODULE 7
@@ -63,7 +67,8 @@ extern sceSifClientData _lf_cd;
 extern LfVersion _lfversion;
 
 /* Connects to the driver loader on the second processor, the first time it is needed. Out: 0 when connected, a
-   negative number on failure.
+   negative number on failure. Every loader request in eeloadfile.c and this file calls it first.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_bind
@@ -85,7 +90,7 @@ int _lf_bind(void)  {
                 _lfversion = *(LfVersion *)&_lf_senddata;
                 return 0;
             }
-            i = 0x100000;
+            i = 0x100000; /* about a million empty rounds: a short pause */
             while (i--);
         }
     }
@@ -97,7 +102,9 @@ int _lf_version(void);
 /* Does the work of sceSifLoadModuleBuffer: asks the driver loader to start a driver from a copy in the second
    processor's memory.
    In: `addr`, the copy; `arglen`, `args`, text for the driver; `modres`, where to report what its start-up returned.
-   Out: the driver's number, or a negative number.
+   Out: the driver's number, or a negative number. sceSifLoadModuleBuffer, sceSifLoadStartModuleBuffer and
+   sceSifLoadFileReset call it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModuleBuffer
@@ -123,7 +130,7 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modre
     } else {
         _lf_senddata.module.modres = 0;
     }
-    /* Step 3. Send the request and wait. */
+    /* Step 3. Send the request and wait for the 8-byte answer. */
     if (sceSifCallRpc(&_lf_cd, LF_LOAD_MODULE_BUFFER, 0, &_lf_senddata, sizeof(LfModuleRequest), &_lf_senddata, 8, 0, 0) < 0) {
         return LF_ERR_RPC;
     }
@@ -134,8 +141,10 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modre
 }
 
 /* Stops a running driver on the second processor.
-   In: `modid`, the driver's number; `arglen`, `args`, text handed to its stop routine; `modres`, where to report what
-   that routine returned. Out: the loader's answer, or a negative number.
+   In: `modid`, the driver's number; `arglen`, `args`, text handed to the driver's own stop code; `modres`, where to
+   report what that code returned. Out: the loader's answer, or a negative number. The game calls it to unload a
+   driver it no longer needs (network_modules.c, settings_files.c).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifStopModule
@@ -161,7 +170,7 @@ int sceSifStopModule(int modid, int arglen, const char *args, int *modres)  {
     } else {
         _lf_senddata.module.modres = 0;
     }
-    /* Step 3. Send the request and wait. */
+    /* Step 3. Send the request and wait for the 8-byte answer. */
     if (sceSifCallRpc(&_lf_cd, LF_STOP_MODULE, 0, &_lf_senddata, sizeof(LfModuleRequest), &_lf_senddata, 8, 0, 0) < 0) {
         return LF_ERR_RPC;
     }
@@ -173,7 +182,9 @@ int sceSifStopModule(int modid, int arglen, const char *args, int *modres)  {
 
 /* Does the work of sceSifLoadModule: asks the driver loader to read a driver from a file and start it.
    In: `path`, the file; `arglen`, `args`, text for the driver; `modres`, where to report what its start-up returned;
-   `cmd`, which loader request to use. Out: the driver's number, or a negative number.
+   `cmd`, which loader request to use. Out: the driver's number, or a negative number. sceSifLoadModule,
+   sceSifLoadStartModule and sceSifLoadStartModuleBuffer call it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadModule
@@ -202,7 +213,7 @@ int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modre
         _lf_senddata.module.args[0] = 0;
         _lf_senddata.module.result = 0;
     }
-    /* Step 4. Send the request and wait. */
+    /* Step 4. Send the request and wait for the 8-byte answer. */
     if (sceSifCallRpc(&_lf_cd, cmd, 0, &_lf_senddata, sizeof(LfModuleRequest), &_lf_senddata, 8, 0, 0) < 0) {
         return LF_ERR_RPC;
     }

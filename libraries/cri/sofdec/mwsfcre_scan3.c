@@ -9,9 +9,12 @@
 int mwsfcre_ConvBufFmtFromMwsfd(int format);
 void mwsfcre_CalcFrmRes(MwsfdCreInf *cprm, int *width, int *height, int *halfWidth, int *halfHeight);
 
-/* Works out two memory sizes for a new player: the picture decoder's reference pictures with its fixed working room,
-   and the pictures that wait to be shown (their size depends on the layout: 1,024 or 384 bytes for each 16-by-16
-   block).
+/* Works out two memory sizes for a new player, in bytes: the picture decoder's reference pictures with its fixed
+   working room, and the pictures that wait to be shown (their size depends on the layout: 1,024 or 384 bytes for each
+   16-by-16 block, plus 64 bytes each). (Reference pictures are the decoded pictures the decoder keeps, because later
+   pictures are stored as changes from them.) mwPlyCalcWorkSfd and mwsfcre_CreateSfd call it when the game makes a
+   movie player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkFrmBuf
@@ -29,9 +32,14 @@ void mwsfcre_CalcWorkFrmBuf(MwsfdCreInf *cprm, int *frmSize, int *picBufSize) {
     nfrm = cprm->nfrmPoolWk;
     mwsfcre_CalcFrmRes(cprm, &width, &height, &halfWidth, &halfHeight);
     fmt = mwsfcre_ConvBufFmtFromMwsfd(cprm->bufFmt);
+    /* Reference pictures: 4.5 bytes a point ("* 9 / 2"; three pictures at 1.5 bytes a point, brightness plus two
+       quarter-size colour parts), plus 551,184 bytes: 10,304 more for them and the decoder's 540,880 (0x840D0) of
+       fixed work, as mwsfcre_MallocRfb takes them. */
     *frmSize = width * height * 9 / 2 + 551184;
     mbWidth = width / 16;
     mbHeight = height / 16;
+    /* Waiting pictures: 1,024 bytes a block in 4-byte colour (layout 2), else 384; and 64 bytes more each (CRI's
+       spare; the code here does not show its use). */
     if (fmt == 2) {
         size = nfrm * (mbWidth * mbHeight * 1024 + 64);
     } else {

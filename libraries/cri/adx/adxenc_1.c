@@ -21,6 +21,8 @@ extern void *adxkey_err_obj;
 extern const char CRI_MW[];    /* "CRI-MW" */
 
 /* Stores the function the key part reports errors to, and a value handed to it. Out: 0.
+   No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games; the SKG copy of the same code is SKG_EntryErrFunc.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_EntryErrFunc
@@ -31,6 +33,8 @@ int ADXKEY_EntryErrFunc(void (*func)(void *obj, const char *msg), void *obj) {
 }
 
 /* Hands a message from the key part to the error function the game stored, if there is one. Out: 0.
+   No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games; the SKG copy of the same code is SKG_CallErrFunc.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_CallErrFunc
@@ -42,6 +46,8 @@ int ADXKEY_CallErrFunc(const char *msg) {
 }
 
 /* Counts one more user of the key part. Out: 0.
+   ADXSJE_Init calls it, and so do ADXKEY_GenerateKey and ADXKEY_GetDefKey.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_Init
@@ -51,6 +57,8 @@ int ADXKEY_Init(void) {
 }
 
 /* Counts one user of the key part out. Out: 0.
+   ADXSJE_Finish calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_Finish
@@ -62,6 +70,8 @@ int ADXKEY_Finish(void) {
 /* Makes the three key numbers for scrambled ADX sound from a text (a password the game's makers chose). Each number
    starts from its own place in a table and is stepped through the table once for each character of the text. In:
    `str`, `len`, the text; `k0`, `k1`, `k2`, where to put the key. Out: 0. No text gives a key of zeros.
+   ADXSJE_SetExtString and ADXKEY_GetDefKey call it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GenerateKey
@@ -100,6 +110,8 @@ int ADXKEY_GenerateKey(const char *str, int len, unsigned short *k0, unsigned sh
 }
 
 /* Gives the key used for scrambled sounds when the game set none: the one made from the text "CRI-MW". Out: 0.
+   No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetDefKey
@@ -112,6 +124,8 @@ int ADXKEY_GetDefKey(unsigned short *k0, unsigned short *k1, unsigned short *k2)
 }
 
 /* Steps a key number on for the next block: multiplies it by one number and adds another. Out: 0.
+   No code in either game calls it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXKEY_GetNextKey

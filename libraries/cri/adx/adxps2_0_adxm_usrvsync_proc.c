@@ -16,6 +16,8 @@ void adxm_SleepThread(void);
 
 /* The whole life of the job that runs the game's screen-refresh functions: runs them each time it is woken, then
    sleeps, until told to end.
+   adxm_SetupUsrVsyncThrd starts it as that job's work; that job is never made in either game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c adxm_usrvsync_proc

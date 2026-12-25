@@ -30,16 +30,17 @@ s32 sceNetGlueThreadInit(s32 id);
 s32 sceDNAS2Abort(void);
 s32 func_006C59B8(s32 arg0, s32 arg1, s32 arg2);
 s32 func_006C7778(s32 arg0, s32 arg1, s32 arg2);
-void func_006C0130(void);
+void dnas2_EndCancelledRequest(void);
 s32 func_006C05A8(s32 arg0);
 s32 func_006C0698(s32 arg0);
-s32 func_006C0788(void);
-s32 func_006C0798(void);
+s32 dnas2_IsShutdownAsked(void);
+s32 dnas2_IsCancelAsked(void);
 
 /* Builds the detail number of a disc check error, which the game can read in the status: the failed step in the top
    byte, and bits of three bytes the library keeps (unk10684-unk10686; what they hold is not known yet) below it.
    In: `step`, 1 to 4. Out: the detail number.
    match: (for programmers) the three byte locals and this order of the parts give the original registers.
+   Name: worked out from what it does. _sce_dnas2_symbol15 calls it to fill in a failure's detail number.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static inline u32 DnasErrSub(s32 step) {
@@ -53,9 +54,10 @@ static inline u32 DnasErrSub(s32 step) {
 /* Ends the disc check request in progress and puts the library back to "waiting for a request". In: `arg0`, the result
    to report; `arg1`, not 0 when the request was cancelled. A cancelled request ends with -1 as its "how it ended";
    any other ends with the stage the worker was in.
+   Name: worked out from what it does. The worker calls it when a request finishes or fails.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-void func_006C0080(s32 arg0, s32 arg1) {
+void dnas2_EndRequest(s32 arg0, s32 arg1) {
     u8 *p;
     u32 i;
 
@@ -67,18 +69,19 @@ void func_006C0080(s32 arg0, s32 arg1) {
     for (i = 0; i < 0x20; i++) {
         p[i] = 0;
     }
-    /* Step 3. Wait for the request's end signal (unk106D4, a semaphore: a counted wake-up signal), then go back to
-       stage 0, recording how the request ended. */
-    WaitSema(_sce_dnas2_symbol110.unk106D4);
+    /* Step 3. Wait on idleSema (a semaphore: a counted wake-up signal, given each time the worker reaches stage 0),
+       then go back to stage 0, recording how the request ended. */
+    WaitSema(_sce_dnas2_symbol110.idleSema);
     _sce_dnas2_symbol15(0, arg1 ? -1 : _sce_dnas2_symbol110.stage, arg0);
 }
 
 /* Ends a disc check request that the game cancelled: back to "waiting for a request", with the "cancel" mark cleared.
+   Name: worked out from what it does. The worker calls it when it finds the cancel mark.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-void func_006C0130(void) {
+void dnas2_EndCancelledRequest(void) {
     /* End the request as cancelled. */
-    func_006C0080(0, 1);
+    dnas2_EndRequest(0, 1);
     /* Clear a "carry on" wake-up the game may have sent, then clear the cancel mark under the lock. */
     PollSema(_sce_dnas2_symbol110.resumeSema);
     WaitSema(_sce_dnas2_symbol110.statusSema);
@@ -91,6 +94,7 @@ void func_006C0130(void) {
    real names; "_sce_dnas2_symbol15" is the label it carries.)
    In: `state`, the stage to move to; `error`, for a move back to stage 0, how the request ended; `data`, a detail for
    the status. Out: 0 when moved, -1 when the move is not allowed from the present stage.
+   Name: Sony's hidden label, from Monster Hunter's symbol list. The worker calls it for every change of stage.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol15(s32 state, s32 error, s32 data) {
@@ -232,6 +236,8 @@ end:
 }
 
 /* Says whether the disc check's worker is idle, waiting for a request. Out: 1 when it is.
+   Name: Sony's hidden label, from Monster Hunter's symbol list. sceDNAS2Shutdown and the
+   library's request calls use it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol20(void) {
@@ -240,6 +246,7 @@ s32 _sce_dnas2_symbol20(void) {
 
 /* Says whether the disc check's worker is paused in the middle of a request, waiting for the game to supply something.
    Out: 1 when it is.
+   Name: Sony's hidden label, from Monster Hunter's symbol list. sceDNAS2Shutdown and sceDNAS2Abort use it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol19(void) {
@@ -247,6 +254,7 @@ s32 _sce_dnas2_symbol19(void) {
 }
 
 /* Wakes the disc check's worker to start a new request. Out: 0.
+   Name: Sony's hidden label, from Monster Hunter's symbol list. The library's request calls use it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol22(void) {
@@ -255,6 +263,8 @@ s32 _sce_dnas2_symbol22(void) {
 }
 
 /* Wakes the disc check's worker to carry on with a request it paused in. Out: 0.
+   Name: Sony's hidden label, from Monster Hunter's symbol list. sceDNAS2Shutdown and the calls
+   that resume a paused check use it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 _sce_dnas2_symbol12(void) {
@@ -304,25 +314,28 @@ s32 func_006C0698(s32 arg0) {
 }
 
 /* Says whether the disc check library has been asked to shut down. Out: 1 when it has.
+   Name: worked out from what it does. The worker checks it between stages.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-s32 func_006C0788(void) {
+s32 dnas2_IsShutdownAsked(void) {
     return _sce_dnas2_symbol110.shutdownAsked > 0;
 }
 
 /* Says whether the game has asked to cancel the disc check in progress. Out: 1 when it has.
+   Name: worked out from what it does. The worker checks it between stages.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-s32 func_006C0798(void) {
+s32 dnas2_IsCancelAsked(void) {
     return _sce_dnas2_symbol110.cancelAsked > 0;
 }
 
 /* The whole life of the cancel helper job (a job: a task that runs beside the game's main one). Each time it is woken
    (abortSema), it marks the request as cancelled from outside and cancels it. It never returns in normal use.
    Out: 0 when the network part of the system would not take the job on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-s32 func_006C07A8(void) {
+s32 dnas2_AbortThread(void) {
     /* Join the network part of the system, or give up. */
     if (sceNetGlueThreadInit(GetThreadId()) < 0) {
         return 0;
@@ -346,9 +359,10 @@ s32 func_006C07A8(void) {
    ends the request and goes back to stage 0; (5) on shut-down, tidy up.
    Result numbers used here: -601, the game cancelled; -603, the subCode of a cancel from outside; -107, a stage
    that could not move on; -110 and -109, the two special answers of stage 2.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-s32 func_006C0840(void) {
+s32 dnas2_WorkerThread(void) {
     s32 ret;
     s32 result = 0;
 
@@ -356,23 +370,23 @@ s32 func_006C0840(void) {
        started this one. */
     ret = _sce_dnas2_symbol110.unk10710();
     if (ret < 0) {
-        _sce_dnas2_symbol110.unk106DC = ret;
-        SignalSema(_sce_dnas2_symbol110.unk106BC);
+        _sce_dnas2_symbol110.startError = ret;
+        SignalSema(_sce_dnas2_symbol110.readySema);
         return ret;
     }
     ret = _sce_dnas2_symbol110.unk1072C(&_sce_dnas2_symbol110, 443);
     if (ret < 0) {
-        _sce_dnas2_symbol110.unk106DC = ret;
-        SignalSema(_sce_dnas2_symbol110.unk106BC);
+        _sce_dnas2_symbol110.startError = ret;
+        SignalSema(_sce_dnas2_symbol110.readySema);
         return ret;
     }
     ret = _sce_dnas2_symbol110.unk10730(1);
     if (ret < 0) {
-        _sce_dnas2_symbol110.unk106DC = ret;
-        SignalSema(_sce_dnas2_symbol110.unk106BC);
+        _sce_dnas2_symbol110.startError = ret;
+        SignalSema(_sce_dnas2_symbol110.readySema);
         return ret;
     }
-    _sce_dnas2_symbol110.unk200 = 1;
+    _sce_dnas2_symbol110.workerStarted = 1;
     /* Step 2. Do whatever the current stage calls for. */
     for (;;) {
         switch (_sce_dnas2_symbol110.stage) {
@@ -382,17 +396,17 @@ s32 func_006C0840(void) {
             WaitSema(_sce_dnas2_symbol110.statusSema);
             _sce_dnas2_symbol110.waitingToStart++;
             SignalSema(_sce_dnas2_symbol110.statusSema);
-            SignalSema(_sce_dnas2_symbol110.unk106D4);
-            SignalSema(_sce_dnas2_symbol110.unk106BC);
+            SignalSema(_sce_dnas2_symbol110.idleSema);
+            SignalSema(_sce_dnas2_symbol110.readySema);
             WaitSema(_sce_dnas2_symbol110.startSema);
             WaitSema(_sce_dnas2_symbol110.statusSema);
             _sce_dnas2_symbol110.waitingToStart--;
             SignalSema(_sce_dnas2_symbol110.statusSema);
-            if (func_006C0788() > 0) {
+            if (dnas2_IsShutdownAsked() > 0) {
                 goto shutdown;
             }
-            if (func_006C0798() > 0) {
-                func_006C0130();
+            if (dnas2_IsCancelAsked() > 0) {
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (_sce_dnas2_symbol15(1, 0, 0) < 0) {
@@ -408,9 +422,9 @@ s32 func_006C0840(void) {
                 SignalSema(_sce_dnas2_symbol110.statusSema);
             }
             result = func_006C59B8(0, 0, 0);
-            if (func_006C0798() > 0) {
+            if (dnas2_IsCancelAsked() > 0) {
                 result = -601;
-                func_006C0130();
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (result < 0) {
@@ -424,9 +438,9 @@ s32 func_006C0840(void) {
            otherwise move to stage 3. */
         case 2:
             result = func_006C7778(5, 0, 0);
-            if (func_006C0798() > 0) {
+            if (dnas2_IsCancelAsked() > 0) {
                 result = -601;
-                func_006C0130();
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (result == -110) {
@@ -439,7 +453,7 @@ s32 func_006C0840(void) {
                 _sce_dnas2_symbol110.status.subCode = 0x1000124;
             } else if (result == -109) {
                 _sce_dnas2_symbol110.stage = 0;
-                _sce_dnas2_symbol110.unk10688_14 = 0;
+                _sce_dnas2_symbol110.netMode = 0;
                 if (_sce_dnas2_symbol15(1, 0, 0) < 0) {
                     goto stateError;
                 }
@@ -456,19 +470,19 @@ s32 func_006C0840(void) {
         case 3:
             if (func_006C05A8(2) == 0 && func_006C05A8(3) == 0) {
                 result = func_006C59B8(1, 0, 0);
-                if (func_006C0798() > 0) {
+                if (dnas2_IsCancelAsked() > 0) {
                     result = -601;
-                    func_006C0130();
+                    dnas2_EndCancelledRequest();
                     break;
                 }
                 if (result < 0) {
                     goto failed;
                 }
             } else {
-                result = func_006C59B8(1, 0, _sce_dnas2_symbol110.unk106E0);
-                if (func_006C0798() > 0) {
+                result = func_006C59B8(1, 0, _sce_dnas2_symbol110.lastPiece);
+                if (dnas2_IsCancelAsked() > 0) {
                     result = -601;
-                    func_006C0130();
+                    dnas2_EndCancelledRequest();
                     break;
                 }
                 if (result < 0) {
@@ -484,9 +498,9 @@ s32 func_006C0840(void) {
         case 4:
             if (func_006C05A8(2) == 0 && func_006C05A8(3) == 0) {
                 result = func_006C7778(6, 0, 0);
-                if (func_006C0798() > 0) {
+                if (dnas2_IsCancelAsked() > 0) {
                     result = -601;
-                    func_006C0130();
+                    dnas2_EndCancelledRequest();
                     break;
                 }
                 if (result < 0) {
@@ -494,9 +508,9 @@ s32 func_006C0840(void) {
                 }
             } else {
                 result = func_006C7778(6, 0, 1);
-                if (func_006C0798() > 0) {
+                if (dnas2_IsCancelAsked() > 0) {
                     result = -601;
-                    func_006C0130();
+                    dnas2_EndCancelledRequest();
                     break;
                 }
                 if (result < 0) {
@@ -505,7 +519,7 @@ s32 func_006C0840(void) {
             }
             /* match: a call in each arm; with the state in a variable and one call the first two branches differ */
             if (func_006C05A8(2) > 0 || func_006C05A8(3) > 0) {
-                func_006C0080(0, 0);
+                dnas2_EndRequest(0, 0);
             } else if (func_006C05A8(4) > 0) {
                 if (_sce_dnas2_symbol15(5, 0, 0) < 0) {
                     goto stateError;
@@ -529,18 +543,18 @@ s32 func_006C0840(void) {
             WaitSema(_sce_dnas2_symbol110.statusSema);
             _sce_dnas2_symbol110.waitingToResume--;
             SignalSema(_sce_dnas2_symbol110.statusSema);
-            if (func_006C0788() > 0) {
+            if (dnas2_IsShutdownAsked() > 0) {
                 goto shutdown;
             }
-            if (func_006C0798() > 0) {
-                func_006C0130();
+            if (dnas2_IsCancelAsked() > 0) {
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (func_006C0698(2) != 0) {
-                result = func_006C59B8(3, (s32)_sce_dnas2_symbol110.unk10690, _sce_dnas2_symbol110.unk106E0);
-                if (func_006C0798() > 0) {
+                result = func_006C59B8(3, (s32)_sce_dnas2_symbol110.downloadRecord, _sce_dnas2_symbol110.lastPiece);
+                if (dnas2_IsCancelAsked() > 0) {
                     result = -601;
-                    func_006C0130();
+                    dnas2_EndCancelledRequest();
                     break;
                 }
                 if (result < 0) {
@@ -553,17 +567,17 @@ s32 func_006C0840(void) {
             break;
         /* Stage 7: read the answer to that data. More to come: back to stage 5. Otherwise finished. */
         case 7:
-            result = func_006C7778(7, (s32)_sce_dnas2_symbol110.unk10690, _sce_dnas2_symbol110.unk106E0);
-            if (func_006C0798() > 0) {
+            result = func_006C7778(7, (s32)_sce_dnas2_symbol110.downloadRecord, _sce_dnas2_symbol110.lastPiece);
+            if (dnas2_IsCancelAsked() > 0) {
                 result = -601;
-                func_006C0130();
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (result < 0) {
                 goto failed;
             }
-            if (_sce_dnas2_symbol110.unk106E0 > 0) {
-                func_006C0080(0, 0);
+            if (_sce_dnas2_symbol110.lastPiece > 0) {
+                dnas2_EndRequest(0, 0);
             } else if (_sce_dnas2_symbol15(5, 0, 0) < 0) {
                 goto stateError;
             }
@@ -571,9 +585,9 @@ s32 func_006C0840(void) {
         /* Stages 12 and 13: one more send and one more read, then finished. */
         case 12:
             result = func_006C59B8(8, _sce_dnas2_symbol110.unk10694, 1);
-            if (func_006C0798() > 0) {
+            if (dnas2_IsCancelAsked() > 0) {
                 result = -601;
-                func_006C0130();
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (result < 0) {
@@ -585,22 +599,22 @@ s32 func_006C0840(void) {
             break;
         case 13:
             result = func_006C7778(13, _sce_dnas2_symbol110.unk10694, 1);
-            if (func_006C0798() > 0) {
+            if (dnas2_IsCancelAsked() > 0) {
                 result = -601;
-                func_006C0130();
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (result < 0) {
                 goto failed;
             }
-            func_006C0080(0, 0);
+            dnas2_EndRequest(0, 0);
             break;
         /* Stages 6 and 8: the same for the third kind of exchange. */
         case 6:
             result = func_006C59B8(2, _sce_dnas2_symbol110.unk1068C, 1);
-            if (func_006C0798() > 0) {
+            if (dnas2_IsCancelAsked() > 0) {
                 result = -601;
-                func_006C0130();
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (result < 0) {
@@ -612,20 +626,20 @@ s32 func_006C0840(void) {
             break;
         case 8:
             result = func_006C7778(12, _sce_dnas2_symbol110.unk1068C, 1);
-            if (func_006C0798() > 0) {
+            if (dnas2_IsCancelAsked() > 0) {
                 result = -601;
-                func_006C0130();
+                dnas2_EndCancelledRequest();
                 break;
             }
             if (result < 0) {
                 goto failed;
             }
-            func_006C0080(0, 0);
+            dnas2_EndRequest(0, 0);
             break;
         /* Stages 10 and 11, a failure: end the request with the error. */
         case 10:
         case 11:
-            func_006C0080(result, 0);
+            dnas2_EndRequest(result, 0);
             break;
         case 9:
             break;
@@ -651,19 +665,20 @@ s32 func_006C0840(void) {
             _sce_dnas2_symbol15(10, 0, 0);
         }
     }
-/* Step 5. Shut-down: run the routine set for shutting down (unk10724) and tell the job that asked. */
+/* Step 5. Shut-down: run the routine set for shutting down (netShutDown) and tell the job that asked. */
 shutdown:
-    ret = _sce_dnas2_symbol110.unk10724();
-    SignalSema(_sce_dnas2_symbol110.unk106CC);
+    ret = _sce_dnas2_symbol110.netShutDown();
+    SignalSema(_sce_dnas2_symbol110.shutdownDoneSema);
     return ret;
 }
 
 /* Makes a job and starts it. The disc check library uses it for its worker. In: `entry`, the job's function; `stack`,
    `stackSize`, memory for it; `priority`; `arg`, a value handed to the function. Out: the job's number, or the error
    from making or starting it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
-s32 func_006C1060(void *entry, void *stack, s32 stackSize, s32 priority, void *arg) {
+s32 dnas2_StartThread(void *entry, void *stack, s32 stackSize, s32 priority, void *arg) {
     DnasThreadParam param;
     s32 id;
     s32 ret;
@@ -697,6 +712,7 @@ void func_006C10E8(const char *img) {
 /* Starts the disc check library on a console without a hard disk. (The disc check, "DNAS", is Sony's test that the
    game disc is genuine; the game must pass it before the online lobby opens.) Out: 0 when started, or a negative error
    number.
+   Name: Sony's, from Monster Hunter's symbol list. The game's disc check start-up calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 sceDNAS2InitNoHDD(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {

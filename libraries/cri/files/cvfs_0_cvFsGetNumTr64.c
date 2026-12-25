@@ -8,8 +8,10 @@
 
 extern char cvFsGetNumTr64_1_handle_error[];
 
-/* Asks how many bytes of the read in progress have arrived, as a 64-bit number, from the device in two halves. Out:
-   the count, 0 on an error.
+/* Asks how many bytes of the read in progress have arrived, for reads over 2 gigabytes: the device gives the count in
+   two parts (the upper part counts in steps of 4 gigabytes). Out: the count in bytes, 0 on an error. No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c cvFsGetNumTr64

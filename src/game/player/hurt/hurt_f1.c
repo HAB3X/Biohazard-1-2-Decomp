@@ -40,7 +40,8 @@ typedef struct {
    Name: worked out from what it does.
 
    Pieces (act[2]): 0 choose; 0xA to 0xF into water; 0x14 to 0x17 onto a floor; 0x1E and 0x1F the deadly fall.
-   Speeds are in game units a frame, written for 30 frames a second and halved at 60 (the `/ 2`).
+   Speeds are in game units a frame, written for the game's 30 frames a second and halved at 60 (the `/ 2`,
+   File 2's COLLECTION only).
    Draft (DELAY-SLOT, about 40 words off): the original fills every other delay slot of the case chain with the next
    case value and loads the vector copies and float constants in a different order; next: find what makes the chain
    fill (default placement and case order tried).
@@ -122,7 +123,7 @@ void Actor_StepFall(DrawObjFull *o) {
             o->unk4E4[0] = 0;
         }
         return;
-    /* Piece 0xB: start dropping at 18 a frame (9 at 60 a second). */
+    /* Piece 0xB: start dropping at 18 a frame (9 only at 60 a second). */
     case 0xB:
         o->act[2]++; /* on to the next piece */
         o->unk4E4[0] = 0;
@@ -190,7 +191,7 @@ void Actor_StepFall(DrawObjFull *o) {
         o->moveFlags &= ~2;
         return;
     /* Piece 0x1E: when the falling animation ends, the model starts to drop (8 a frame, faster by 2 each frame; half
-       of each at 60 a second) for 120 frames at 60 a second (timer0). */
+       of each at 60 a second) for 60 frames at 30 a second (timer0). */
     case 0x1E:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2]++; /* on to the next piece */

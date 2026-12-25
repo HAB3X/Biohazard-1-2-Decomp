@@ -30,6 +30,7 @@
    What the player sees: the character vanishes.
    When the game runs it: once a frame while the character is in action 4, step 7; only the first call does anything.
    In: o, the character. Out: nothing; the character itself is changed.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -75,6 +76,7 @@ void Char_RemoveDeadFromGame(DrawObjFull *o) {
 
    How it differs from Char_RemoveDeadFromGame above: the character is not hidden, status flag 0x1000 is not set, and
    the local player's sound and "out" note are added.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -115,7 +117,9 @@ void Actor_DieVisible(DrawObjFull *o) {
 
 /* Dead action, step 11: the same as Actor_DieVisible above. The game has it twice.
 
+   When it runs: once a frame while the character is in step 11 of the dead action (Actor_RunDeadAction).
    In: o, the character. Out: nothing; the character itself is changed.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

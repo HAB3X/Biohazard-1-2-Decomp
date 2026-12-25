@@ -152,6 +152,7 @@ static inline void PulseWindow(BrowserObj *obj) {
 #ifdef VERSION_F2
 /* The loading mark's pulse in File 2: as PulseWindow, but glow never passes 255 or 0. Name: worked out from what it
    does.
+   Called every frame while the loading mark shows.
    Games: File 2 only.
    Versions: Japanese. */
 static inline void PulseWindowClamped(BrowserObj *obj) {

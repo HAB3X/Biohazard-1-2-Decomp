@@ -1151,7 +1151,7 @@ s32 Zombie_IsDeadToRespawnB(Thing *t) {
 
 /* Sets the actor's four bytes at 0xCE4 to 0xFF.
    Called by Zombie_EntranceGetUp, Zombie_EntranceWait, Zombie_FadeOutAfterMotions and 4 others.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 void reset_four_target_bytes_to_ff(ActorF2 *a) {

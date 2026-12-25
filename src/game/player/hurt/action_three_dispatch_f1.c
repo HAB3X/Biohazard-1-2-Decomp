@@ -42,6 +42,7 @@
         0x47   Char_StepSideDrop           drops to the side
         0x49   Char_StepKnockedDownByHitter knocked down by its attacker
         any other number: the character is put back on its feet in the normal action
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

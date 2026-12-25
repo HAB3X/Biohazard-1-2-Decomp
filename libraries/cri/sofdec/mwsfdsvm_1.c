@@ -8,7 +8,10 @@
 
 extern void fn_800599E4(void);
 
-/* Takes the lock that guards the scratchpad handover. Out: 1.
+/* Takes CRI's library lock of the "resource" kind (kind 4). It is a separate lock from MWSFSVM_LockVar's: both call
+   the donor's fn_800599E4, but the #define at the top of each file points it at a different lock (SVM_LockRsc here,
+   SVM_LockVar there). Out: 1. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/mwsfdsvm.c fn_12_34CC8 (the same bytes as this function, under the donor's name)

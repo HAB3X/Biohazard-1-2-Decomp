@@ -11,7 +11,8 @@ typedef char Char8;
 Char8 dvci_conv_cmp(s8);
 
 /* Says whether two characters of a file name count as the same (capitals and slash direction aside). Out: 0 when the
-   same, -1 when not.
+   same, -1 when not. dvci_stricmp calls it for each character.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME jAmuj.c dvci_charicmp

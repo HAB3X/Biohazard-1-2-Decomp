@@ -43,7 +43,9 @@ extern char D_0021E868[];
 
 void dvci_call_errfn(void *obj, const Char8 *msg);
 
-/* Says how many bytes the last read on a disc file brought, once it has finished; 0 in any other state.
+/* Says how many bytes the last read on a disc file brought, once it has finished; 0 in any other state. The file layer
+   reaches it through the disc device's table of functions.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME YenaW.c dvCiGetNumTr

@@ -9,7 +9,8 @@
 
 extern M2vLibWork m2vlib_libwork;
 
-/* Finds an MPEG-2 decoder that is not in use. Out: the reader, or 0.
+/* Finds an MPEG-2 decoder record that is not in use. Out: the decoder, or 0. M2V_Create calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c m2vlib_SearchFreeHn

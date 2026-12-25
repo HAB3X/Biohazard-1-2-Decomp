@@ -19,6 +19,8 @@ extern char D_002230F8[];
 /* Reads one picture's nearest and farthest depth from a depth movie's tagged information. The information is text:
    one entry gives the length of a picture's line, and the lines themselves hold three numbers each in hexadecimal.
    With no information the range is "everything" (0 to the largest number).
+   Name: CRI's, from Monster Hunter's symbol list. The depth table builders and the movie player (SFX_GetZfrmRange) ask
+   it for each picture of a depth movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c SFXZ_GetZfrmRange
@@ -50,6 +52,7 @@ void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second) {
 
 /* Finds one named entry in the per-picture group of a depth movie's tagged information: where it is and how long;
    nothing and 0 when there is no such group.
+   Name: CRI's, from Monster Hunter's symbol list. SFXZ_GetZfrmRange calls it for each picture of a depth movie.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfxz.c sfxzmv_GetZfrmInf (given there as C in a comment)

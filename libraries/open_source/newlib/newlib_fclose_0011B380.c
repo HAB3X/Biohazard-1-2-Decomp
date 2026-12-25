@@ -32,6 +32,8 @@ extern void _free_r(void *, void *);
 
 /* Closes a file of the C library. It does what fclose does. In: `fp`, the file. Out: 0, or -1 when writing out or
    closing failed.
+   Name: the C library's own name, as Marvel vs. Capcom 2's decomp has it. The online code's security library (SSL)
+   closes its files with it (file_free).
    Games: Both games.
    Versions: Japanese. */
 // src: MVC2 src/newlib_fclose_0011B380.c fclose

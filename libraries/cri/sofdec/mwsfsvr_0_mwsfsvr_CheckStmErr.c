@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
-/* Marks a player as failed when its file reader or its file queue reports a disc read that could not be done.
+/* Marks a movie player as failed (state 4) when its file reader or its file queue says a disc read could not be done.
+   mwSfdExecDecSvrHndl calls it on each round while a movie plays.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c mwsfd_CheckFsErr

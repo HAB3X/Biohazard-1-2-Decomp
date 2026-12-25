@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > not sorted yet > event_jobs.c */
-/* The jobs: running every active job each frame, starting one in a slot, and three event jobs (an enemy in a
-   zone, a random sound, a pair of sounds) that wait for their event flag. */
+/* The jobs: running every active job each frame, starting one in a slot, and three room jobs of Outbreak and
+   Hellfire (an enemy in a zone, a random sound, a pair of sounds) that wait for a flag.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -45,8 +47,13 @@
 extern Thing gEnemyPool[50];
 s32 Zone_Contains(Zone *z, f32 *p);
 
-/* Event job: sets its event flag when an enemy of kind 1 stands in the zone (kind 3) with the flag's id, then ends.
-   File 1 only. */
+/* A room job that waits for the room's zones, then looks once: when an enemy of thing kind 1 stands in the zone of
+   kind 3 whose number is the job's event flag, it sets that event flag as ours; then it ends. It is kind 0 of the
+   job table D_006D5CD0 (the jobs of Outbreak and Hellfire, started by room script ops); run_active_jobs runs it
+   every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_EnemyInZoneEvent(Job *job) {
     Zone *z;
     Zone *found;
@@ -84,9 +91,13 @@ void Job_EnemyInZoneEvent(Job *job) {
     }
 }
 
-/* Event job: once its event flag is set, one time in 16 plays sound 0x85 or 0x86 and sets player flag 0x32 or 0x33
-   (by args[4]).
-   File 1 only. */
+/* A room job: once its flag (args[1], in gWorldState.flags) is set, one time in 16 it plays bank-2 sound 0x85 or
+   0x86 and sets player flag 0x32 (when args[4] is 8) or 0x33 (when it is 0x12); then it ends. It is kind 19 of the
+   job table D_006D5CD0 (the jobs of Outbreak and Hellfire, started by room script ops); run_active_jobs runs it
+   every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_RandomSoundEvent(Job *job) {
     s8 step = job->step;
     u32 n;
@@ -96,6 +107,7 @@ void Job_RandomSoundEvent(Job *job) {
     case 0:
         job->step = step + 1;
         break;
+    /* wait for the flag, then one try in 16 */
     case 1:
         n = job->args[1];
         if ((1 << (n & 0x1F)) & gWorldState.flags[n >> 5]) {
@@ -121,8 +133,12 @@ void Job_RandomSoundEvent(Job *job) {
     }
 }
 
-/* Event job: once event flag 0x2000 of word 3 is set, plays sound 0x35 and 20 frames later 0x36.
-   File 1 only. */
+/* A room job: once event flag 0x6D is set (flag bank 6, word 3, bit 0x2000) it plays bank-2 sound 0x35, then 20
+   frames later (two thirds of a second) sound 0x36, and ends. It is kind 22 of the job table D_006D5CD0 (the jobs of
+   Outbreak and Hellfire, started by room script ops); run_active_jobs runs it every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_SoundPairEvent(Job *job) {
     s8 step = job->step;
 
@@ -137,6 +153,7 @@ void Job_SoundPairEvent(Job *job) {
         job->unk5 = 0x14;
         request_bank2_sound_remapped(NULL, 0x35);
         break;
+    /* 20 frames later, the second sound */
     case 2:
         if (--*(s8 *)&job->unk5 <= 0) {
             job->step++;
@@ -149,9 +166,11 @@ void Job_SoundPairEvent(Job *job) {
     }
 }
 
-/* Calls every active job of bank 0; when the session is offline, also those of banks 1 and 2, each with the player
-   number set to its bank.
-   Both games. */
+/* Runs every active job once: the 10 job slots of list 0 and, offline, those of lists 1 and 2 too, with
+   gGame.playerNo set to the list's player while they run (0 again after). Game_UpdateFrame calls it every frame.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void run_active_jobs(void) {
     Job *j;
     s32 i;
@@ -177,8 +196,12 @@ void run_active_jobs(void) {
     }
 }
 
-/* Start job `slot` of the given kind for `player` (offline) or for us.
-   Both games. */
+/* Starts job slot slot with function fn and kind kind: offline in the given player's list, online in ours (list 0,
+   our player number). Nothing when fn is NULL. Room script ops (Scr_StartEvent, Scr_SetupEvent), zones and collision
+   stand-ins call it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void install_job(u8 slot, u8 kind, void (*fn)(Job *j), u8 player) {
     u8 me;
     s32 p;

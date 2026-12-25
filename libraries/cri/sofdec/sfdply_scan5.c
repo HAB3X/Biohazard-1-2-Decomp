@@ -54,9 +54,12 @@ int sfply_StatPlay(SfdPly *h);
 
 int sfply_StatFin(SfdPly *h);
 
-/* One round of work for one decoder. It runs only for a movie that is under way and only when something has changed
-   since last time. It runs the stages, then the function for the decoder's present state, which decides the next
-   state. The time the round took is added to the decoder's statistics.
+/* One round of work for one movie decoder. It runs only for a decoder that is stopped, getting ready, on standby or
+   playing (states 1 to 4), and only when something has changed since last time ("pending"). For a decoder getting
+   ready, on standby or playing it first gives every stage a turn. Then it runs the function for the decoder's present
+   state, which decides the next state. The time the round took is added to the decoder's statistics.
+   Runs over and over while a movie plays (from SFD_ExecOne and SFD_ExecServer).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_ExecOne
@@ -65,7 +68,8 @@ void sfply_ExecOne(SfdPly *h)  {
     long start;
     if (st < 1 || st > 4) return;
     if (h->pending == 0) return;
-    /* match: a volatile store; a plain one gives different code in both games */
+    /* Clear the "pending" mark. Code note: written as a forced store to memory (volatile); a plain store builds
+       different code in both games. */
     *(volatile int *)&h->pending = 0;
     /* Step 1. For a movie getting ready, on standby or playing: run every stage once. */
     start = UTY_GetTmr();
@@ -94,6 +98,6 @@ void sfply_ExecOne(SfdPly *h)  {
         break;
     }
     h->stat = st;
-    /* Step 3. Add the time taken to the statistics. */
+    /* Step 3. Add the time taken to the statistics (place 5 of the decoder's time records). */
     SFTMR_AddTsum(&h->tmr.tsum[5], UTY_GetTmr() - start);
 }

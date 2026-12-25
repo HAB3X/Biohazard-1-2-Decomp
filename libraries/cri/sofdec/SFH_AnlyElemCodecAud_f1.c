@@ -54,9 +54,12 @@ typedef SfhObj *Sfh;
 
 #define STREAM_HEADER_AUDIO(stream_hdr) ((SFD_AUDIO_STREAM_HEADER*)stream_hdr)
 
-/* Reads the kind of sound packing of one sound track from a movie file's header. In: the header reader's record; the
-   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a
-   sound track.
+/* Reads how one sound track of a movie is packed, from the movie file's header: a number (1 is MPEG sound, the kind
+   that comes in layers, see SFH_AnlyElemLayer; what the other numbers stand for is not known yet). Runs as a movie
+   starts, when the movie decoder reads the movie file's header (SFHDS_ProcessHdr). In: the header reader's record; the
+   track's number; where to put the answer. Out: 1 when read; 0 when the header has no such track or it is not a sound
+   track.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME ltCoc.c SFH_AnlyElemCodecAud

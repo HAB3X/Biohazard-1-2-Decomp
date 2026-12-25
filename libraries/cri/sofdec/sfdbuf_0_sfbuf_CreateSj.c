@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Makes the ring pipe over one area's memory, with the last `extra` bytes as the ring's spare tail. Out: the pipe; 0
-   when there is no memory or it cannot be made.
+/* Makes the ring pipe over one area's memory (`size` bytes at `data`), keeping the last `extra` bytes as spare room
+   past the ring's end (so a piece that runs over the end can still be read in one go). Out: the pipe; 0 when no memory
+   is left after the spare room or the pipe cannot be made. sfbuf_InitRingSj calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c sfbuf_CreateSj

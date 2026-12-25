@@ -9,8 +9,10 @@
 
 extern void (*m2vapi_GetVbvBufSiz)(M2vObj *hn, int *vbv_size, int *vbv_delay, int *reserved);
 
-/* Gives the size of the waiting area the movie asks its player to have, and the starting delay. It only passes the
-   call on to the MPEG-2 decoder, when the game has set it up; otherwise it does nothing.
+/* Gives the size of the waiting area the movie asks its player to have in bytes and the starting delay (in ticks of a
+   90,000-a-second clock). It only passes the call on to the MPEG-2 decoder, when it is installed; otherwise it does
+   nothing. The picture decoder asks it when it reads a movie's details (mpv_GetLowerInf).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)

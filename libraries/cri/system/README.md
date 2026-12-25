@@ -39,7 +39,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [srd_check_dvd_error_f2.c](srd_check_dvd_error_f2.c) | File 2 only | `srd_check_dvd_error` |
 | [srd_exec_hst_f1.c](srd_exec_hst_f1.c) | File 1 only | `srd_exec_hst` |
 | [srd_exec_hst_f2.c](srd_exec_hst_f2.c) | File 2 only | `srd_exec_hst` |
-| [srd_wait_hst_f2.c](srd_wait_hst_f2.c) | File 2 only | `srd_wait_hst` |
 | [sud_scan2.c](sud_scan2.c) | Both games | `sud_GetSudDatSize`, `UTY_TmrToSec` |
 | [svm.c](svm.c) | Both games | `svm_lock`, `svm_unlock`, `SVM_Unlock`, `SVM_LockVar`, `SVM_LockSync` and 36 more |
 | [svm_2.c](svm_2.c) | Both games | `svm_reset_variable`, `SVM_Finish`, `SVM_SetCbTestAndSet` |

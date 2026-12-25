@@ -8,7 +8,10 @@
 
 int dvci_getfilesize32(const char *fname);
 
-/* Gives the size of a file on the disc as a 32-bit number, by asking the disc device.
+/* Gives the size in bytes of a file on the disc, the lower half of the size: a size is stored in two parts, and this is
+   the part that counts up to 4 gigabytes, enough for any file on the disc. It asks the disc device
+   (dvci_getfilesize32). The disc device's dvCiOptFn1 and dvCiGetDvdLayer call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/ax_rna.c AXRNA_EntryErrFunc (a one-call function with the same bytes, not this function's source)

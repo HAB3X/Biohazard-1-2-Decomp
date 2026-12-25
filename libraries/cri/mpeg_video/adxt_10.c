@@ -10,7 +10,9 @@
 extern void (*m2vapi_GetLinkFlg)(M2vObj *hn, int *closed_gop, int *broken_link);
 
 /* Asks whether the current group of movie pictures stands alone and whether an edit cut it off from the group before.
-   It only passes the call on to the MPEG-2 decoder, when the game has set it up; otherwise it does nothing.
+   It only passes the call on to the MPEG-2 decoder (the part that unpacks MPEG-2, the newer movie format), when it is
+   installed; otherwise it does nothing. The picture decoder asks it when it reads a movie's details (mpv_GetLowerInf).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_DetachAhx (the same bytes as this function, under the donor's name)

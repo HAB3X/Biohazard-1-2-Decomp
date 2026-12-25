@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define setD4_CHCR write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate
+#define setD4_CHCR setD4_CHCR_IpuInit
 #include "sdk/eetypes_2.h"	/* u_char ... u_long, and the one 128-bit type */
 #define IPU_CMD		((volatile u_int *)0x10002000)
 #define IPU_CTRL	((volatile u_int *)0x10002010)

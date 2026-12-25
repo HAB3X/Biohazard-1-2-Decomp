@@ -44,6 +44,8 @@ void SJMEM_Error(void* obj, Sint32 ecode);
 /* Makes a fixed-memory pipe: a pipe over a block of data that is already complete, such as a sound held whole in
    memory. The data can be taken out once, from start to end. In: `data`, `bsize`, the block. Out: the pipe, or 0 when
    all the records are in use.
+   Name: CRI's, from Monster Hunter's symbol list. The sound player makes one when it plays a sound held whole in memory
+   (ADXT_StartMem2, ADXT_StartMemIdx), and the movie decoder for each picture's data (MPV_DecodeFrm).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Create

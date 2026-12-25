@@ -48,8 +48,10 @@ void m2v_GetBitRate(void);
 void m2v_GetVbvBufSiz(void);
 void m2v_GetLinkFlg(void);
 
-/* Installs the MPEG-2 decoder: points each of the picture decoder library's 19 optional entry points at the
-   decoder's function for it, and marks the decoder as set up.
+/* Installs the MPEG-2 decoder: fills the picture decoder's table of 19 MPEG-2 jobs (start, stop, make a decoder, read
+   a picture's headers and so on), putting in each place the MPEG-2 decoder's function for that job, and marks the
+   table as filled. Runs once at start-up, from MPVM2V_Init, when the game gets its movie player ready.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 void mpv_InstallHooks(void) {

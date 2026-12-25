@@ -58,7 +58,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | Function | What it does |
 |---|---|
 | `flupdate_pad_button_data` | Updates a pad's buttons for the frame: last frame's, this frame's, the ones pressed just now, released just now, and either |
-| `count_button_hold_frames` | Counts how many frames each of the 24 buttons has been held (up to 255), and puts a released one back to 0 |
+| `count_button_hold_frames` | Counts how many frames each of the 24 buttons has been held (up to 255 frames, about 8.5 seconds at 30 a second), and puts a released one back to 0 |
 | `poll_port0_pad` | Reads the first controller (port 0) into the game's input record (the first of gPadInputPorts), once a frame after the frame is sent: whether a known pad is ... |
 | `scale_stick_axis` | Turns a stick axis (0 to 255) into -127 to 127, scaled by D_00239CAC: values 88 to 167 give 0 (the dead zone, so a stick resting near the middle does not move ... |
 | `compute_stick_angle_and_magnitude` | Works out a stick's angle (in radians, and in degrees 0 to 360) and how far it is pushed (0 to 127) |

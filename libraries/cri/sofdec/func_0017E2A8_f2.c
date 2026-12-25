@@ -13,8 +13,10 @@ extern char D_00229DC8[];
 
 int strncmp(const char *a, const char *b, unsigned int n);
 
-/* Says whether a picture's extra data carries the letter "C" at byte 19. Out: 1 when it does; 0 when not, or with no
-   data.
+/* Says whether a picture's extra data carries the letter "C" at byte 19, CRI's mark (CCS) for a picture that wants
+   colour correction: mwsffrm_CheckColAdjByFrm switches colour correction on for such a picture and off for others.
+   Out: 1 when it does; 0 when not, or with no data. SFX_GetTypeCcs calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME YjAyx.c SUD_AnalyTypeCcs

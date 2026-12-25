@@ -134,7 +134,7 @@ s8 Room_StartPairCurveOnce(s8 room, s8 other) {
 }
 
 /* The script asks this machine's player a question (args[1]); one answer (step 2) cures the poison (Char_Recover 3)
-   and shows text args[2] for 60 frames (one second at 60 a second). A player who is not poisoned is shown text
+   and shows text args[2] for 60 frames (2 seconds at 30 frames a second). A player who is not poisoned is shown text
    args[3] instead and the job ends. While the question is up the player's reaction 5 plays.
    Runs as step 8 of a room job (File 1's job table D_006D52D0), every frame until it ends; you see the question and
    its answer box. In: j, the job. Out: nothing.

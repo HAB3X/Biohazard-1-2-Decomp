@@ -101,8 +101,10 @@ typedef ADXB_OBJ* ADXB;
 
 extern void (*ahxsetsjifunc)(Sint32, SJ);
 
-/* Tells an unpacker's AHX part which pipe its packed data comes from, when it has such a part. (AHX is CRI's format
-   for speech.)
+/* Tells an unpacker's AHX part (the part for AHX, CRI's packed format for speech) which pipe (CRI's queue that passes
+   data from one part to the next) its packed data comes from, when the unpacker has such a part. `unkB0` is the
+   unpacker's AHX part, 0 when it has none. ADXSJD_SetInSj calls it when a sound player's decoder gets its input.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_SetAhxInSj

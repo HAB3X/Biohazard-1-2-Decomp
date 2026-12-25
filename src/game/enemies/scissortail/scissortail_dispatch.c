@@ -385,7 +385,7 @@ void snap_actor_to_support(DrawObjFull *o) {
 
 /* Starts action 1, step 19 without saving where it starts.
    Held in row 36 of gEnemySlideStarts, which Enemy_StartSlideToSavedPose runs.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Scissortail_StartAction1Step13(DrawObjFull *o) {

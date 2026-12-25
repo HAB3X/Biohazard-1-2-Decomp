@@ -29,6 +29,9 @@ int adxf_ChkPrmGfr(unsigned int ptid, int flid);
    holds each file's length in blocks; a file's position is the archive's start plus the lengths of all the files
    before it. In: `ptid`, the archive; `flid`, the file's number. Out: 0, or a negative error for a bad number (the
    outputs are then set to "none").
+   The sound player calls it to find each music or voice file it plays from an archive (ADXT_StartAfs, ADXT_EntryAfs);
+   so do ADXF_OpenAfs and the movie player (MWSFPLY_ReqStartAfs).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_GetFnameRangeEx

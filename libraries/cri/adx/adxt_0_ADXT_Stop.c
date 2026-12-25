@@ -13,8 +13,10 @@ extern AdxtHookFunc adxt_stop_func;
 extern char E02080813_ADXT_Stop_parameter_error[];
 
 /* Stops a sound player (one music or voice stream): its decoder (the part that unpacks the sound), its file reading,
-   its file queue and its sound output. The game calls it to cut music or a voice off. A missing player is reported
-   as an error on the debug console (a developer's screen no player sees).
+   its file queue and its sound output. The game calls it to cut music or a voice off. A missing player is reported as
+   an error on the debug console (a developer's screen no player sees). The players' start functions (ADXT_StartFname,
+   ADXT_StartAfs and the rest) call it first, and ADXT_Destroy calls it when a player is freed.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_Stop
@@ -23,8 +25,8 @@ void ADXT_Stop(AdxtObj *adxt) {
         ADXERR_CallErrFunc1(E02080813_ADXT_Stop_parameter_error);
         return;
     }
-    /* The decoder is stopped here only when an extra stop routine is installed (adxt_stop_func, which then runs);
-       ADXT_StopWithoutLsc below stops the rest. */
+    /* When an extra stop routine is installed (adxt_stop_func), stop the decoder first and run it. Either way,
+       ADXT_StopWithoutLsc at the end stops the decoder and the sound output. */
     if (adxt_stop_func != 0) {
         ADXSJD_Stop(adxt->sjd);
         adxt_stop_func(adxt);

@@ -2171,12 +2171,12 @@ game	00604B90	66	route_actor_by_stick	C	623E60 63B140 6407B0
 game	00604CA0	15	func_00604CA0	C	623E60
 game	00604CE0	70	check_virus_gauge_full	C	623E60 5CA1F0 63B140 636960 65D140
 game	00604E00	15	func_00604E00	C	623E60
-game	00604E40	60	steer_actor_yaw	C	623E60
-game	00604F30	72	exit_phases_4_5_by_virus_gauge	C	623E60 63B140 6407B0
+game	00604E40	60	Mark_CheckSpecialAction	C	623E60
+game	00604F30	72	Jim_CheckSpecialAction	C	623E60 63B140 6407B0
 game	00605050	53	route_actor_phase2_3_request_release	C	623E60 65D140 63B140
 game	00605130	15	func_00605130	C	623E60
 game	00605170	15	func_00605170	C	623E60
-game	006051B0	28	end_step_four_when_input_bit_10_clear	C	623E60
+game	006051B0	28	Yoko_CheckSpecialAction	C	623E60
 game	00605220	15	func_00605220	C	623E60
 game	00605260	53	Player_CheckConfirmAimRelease	C	623E60 65D140 63B140
 game	00605340	147	align_actor_then_play_descriptor2d3	C	63B190 63B140 5A4BF0 55EFB0 65D140 642CF0 55EFF0 5A4FF0 545580 543270 55EB00
@@ -5535,11 +5535,11 @@ main	00113448	121	sceGsSetDefLoadImage	C	116508
 main	00113630	95	sceGsExecLoadImage	C	116508
 main	001137B0	40	sceGsSyncVCallback	C	1123A0 114DC0 113FE0 113FC0 114E28
 main	00113850	29	setD3_CHCR	C	11D320 11D378
-main	001138C8	29	write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate	C	11D320 11D378
+main	001138C8	29	setD4_CHCR_IpuDma	C	11D320 11D378
 main	00113940	57	sceIpuStopDMA	C	1138C8 113850
 main	00113A28	84	sceIpuRestartDMA	C	113850 1138C8
 main	00113B78	26	sceIpuSync	C	
-main	00113BE0	29	write_ipu_to_dma_control_for_initialization_with_interrupt_guard_candidate	C	11D320 11D378
+main	00113BE0	29	setD4_CHCR_IpuInit	C	11D320 11D378
 main	00113C58	142	sceIpuInit	C	113BE0
 main	00113EC0	4	RFU000_FullReset	assembly	
 main	00113ED0	4	ResetEE	assembly	
@@ -5860,7 +5860,7 @@ main	0011C918	20	sceSifSyncIop	C	1146F0 114760 11F490
 main	0011C968	68	sceSifRebootIop	C	116508 116D40 116EE0 11C798
 main	0011CA78	24	SetTLBHandler	C	113F90
 main	0011CAD8	33	SetDebugHandler	C	113F90 113FA0
-main	0011CB60	4	Copy_kernel_wrapper_candidate_0011CBE0	assembly	
+main	0011CB60	4	Copy	assembly	
 main	0011CB70	14	kCopy	C	
 main	0011CBA8	4	GetEntryAddress	C	
 main	0011CBB8	4	setup	C	
@@ -5884,13 +5884,13 @@ main	0011D320	21	DIntr	C
 main	0011D378	6	EIntr	C	
 main	0011D390	18	supplement_crt0	C	1142E0
 main	0011D3D8	3	__sce_eh_sema_id_get	C	
-main	0011D3E8	4	Copy_kernel_wrapper_candidate_0011D468	assembly	
-main	0011D3F8	14	copy_whole_words_for_kernel_syscall_table_discovery	C	
+main	0011D3E8	4	Copy_void_2	assembly	
+main	0011D3F8	14	kCopy_void_2	C	
 main	0011D430	16	kFindAddress	C	
 main	0011D470	4	FindAddress	assembly	
 main	0011D480	13	GetSystemCallEntry	C	11D3E8
 main	0011D4B8	63	InitSystemCallTableAddress	C	11D5B8 11D470
-main	0011D5B8	4	SetSyscall_kernel_wrapper_candidate_0011D638	assembly	
+main	0011D5B8	4	setup_void_2	assembly	
 main	0011D5C8	21	_InitSys	C	11D390 11D4B8 11DAA8 11DC20 11DE60 1150B8 11D6F0 11CBC8 11F2D8
 main	0011D620	4	setup_void_3	assembly	
 main	0011D630	4	Copy_void_3	assembly	
@@ -5898,9 +5898,9 @@ main	0011D640	14	func_0011D640	C
 main	0011D678	4	GetEntryAddress_void_2	assembly	
 main	0011D688	26	PatchIsNeeded	C	114390 114380
 main	0011D6F0	43	InitExecPS2	C	11D688 11D620 11D630 114560 11D678
-main	0011D7A0	4	Copy_kernel_wrapper_candidate_0011D820	assembly	
-main	0011D7B0	12	copy_bytes_forward_for_original_exec_argument_service	C	
-main	0011D7E0	4	SetSyscall_kernel_wrapper_candidate_0011D860	assembly	
+main	0011D7A0	4	Copy_void_4	assembly	
+main	0011D7B0	12	kCopy_void_4	C	
+main	0011D7E0	4	setup_void_4	assembly	
 main	0011D7F0	70	SetArg	C	11D7E0 11D7A0 10AE00
 main	0011D908	2	TerminateLibrary	C	11CD50
 main	0011D910	28	ExecPS2	C	11D7F0 11D908 113F30
@@ -6922,7 +6922,7 @@ main	0013E868	12	PS2RNA_Stop	C	13E898 13E910
 main	0013E898	30	PS2RNA_SetTransSw	C	1388A0
 main	0013E910	2	PS2RNA_SetPlaySw	C	
 main	0013E918	2	PS2RNA_SetDiscardSw	C	
-main	0013E920	7	func_0013E920	C	116508
+main	0013E920	7	PS2RNA_ClearBuf	C	116508
 main	0013E940	7	func_0013E940	C	116508
 main	0013E960	4	PS2RNA_GetTime	C	
 main	0013E970	16	PS2RNA_GetNumData	C	
@@ -7830,10 +7830,10 @@ main	001643C0	10	MWSTM_Stop	C	130408 130220
 main	001643E8	5	MWSTM_GetStat	C	130278
 main	00164400	24	SFADXT_IsHeader	C	10B0E8
 main	00164460	15	SFADXT_IsEndcode	C	
-main	001644A0	7	MWSFD_set_child_ADXT_output_pan_adapter_candidate	C	1322F8
-main	001644C0	7	MWSFD_get_child_ADXT_output_pan_adapter_candidate	C	1323B0
-main	001644E0	7	MWSFD_set_child_ADXT_output_volume_adapter_candidate	C	132478
-main	00164500	7	MWSFD_get_child_ADXT_output_volume_adapter_candidate	C	1324E0
+main	001644A0	7	SFADXT_SetOutPan	C	1322F8
+main	001644C0	7	SFADXT_GetOutPan	C	1323B0
+main	001644E0	7	SFADXT_SetOutVol	C	132478
+main	00164500	7	SFADXT_GetOutVol	C	1324E0
 main	00164520	40	SFADXT_SetSpeed	C	111F90 122368 112118 132CA0
 main	001645C0	22	SFD_SetAdxtPara	C	
 main	00164618	15	SFADXT_Init	C	129EA8 12C5D8 155F90
@@ -7847,7 +7847,7 @@ main	00164860	34	sfadxt_PutDataChunk	C	1404A0
 main	001648E8	45	sfadxt_CopyData	C	164830 155B20 164860
 main	001649A0	151	sfadxt_AdjustSync	C	164F88 175D80 1752E8 175E48 175DD0 164C00 132F00 175120 164C88
 main	00164C00	34	sfadxt_AdjDiscard	C	132F00
-main	00164C88	7	Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate	C	132F40
+main	00164C88	7	sfadxt_InsertSilence	C	132F40
 main	00164CA8	45	sfadxt_ExcludeHdr	C	132E68 169640 164D60
 main	00164D60	71	sfadxt_SearchAlign	C	132F00 1698D0
 main	00164E80	66	sfadxt_ExcludeSilence	C	169640 107A20 164F88
@@ -7863,14 +7863,14 @@ main	001652D0	7	sfadxt_SetTermDst	C	1679A0
 main	001652F0	45	sfadxt_SetAdxtHd	C	165DE8 1653A8 1321B8 132168 132208
 main	001653A8	9	sfadxt_IsEndDecinfo	C	131BB8
 main	001653D0	25	sfadxt_SetSvrFreq	C	1752E8 132578
-main	00165438	85	Sofdec_audio_create_or_reuse_ADXT_and_install_child_interface_candidate	C	1752E8 165590 165748 1698D0 13F568 1319D8 165BB0 1657C8
+main	00165438	85	SFADXT_Create	C	1752E8 165590 165748 1698D0 13F568 1319D8 165BB0 1657C8
 main	00165590	109	sfadxt_InitInf	C	1698D0 1752E8 177970 177A90 177A98 177AB0 177AC8 177AE0 177AF8 17E438
 main	00165748	27	sfadxt_CreateEx	C	1738C0 1312A0 1657B8 132888
 main	001657B8	3	sfadxt_RestoreAdxtHn	C	
 main	001657C8	15	sfadxt_SetTimeFn	C	176670 175120
 main	00165808	47	sfadxt_GetTime	C	176330 1658C8
 main	001658C8	42	sfadxt_GetTimeTst	C	131BB8 131E20 17E530 17E658 177B70
-main	00165970	52	Sofdec_audio_release_or_save_ADXT_and_destroy_write_SJ_candidate	C	1738C0 165A40 165A98 165A60
+main	00165970	52	SFADXT_Destroy	C	1738C0 165A40 165A98 165A60
 main	00165A40	8	sfadxt_DestroySub	C	1315D8
 main	00165A60	4	sfadxt_SaveAdxtHn	C	
 main	00165A70	2	SFADXT_Standby	C	
@@ -8693,7 +8693,7 @@ main	0017CF40	2	SFX_SetUnitWidth	C
 main	0017CF48	19	SFX_SetCnvTable	C	17CFA8
 main	0017CF98	4	SFX_GetCnvTable	C	
 main	0017CFA8	2	SFXSET_SetTblPtn	C	
-main	0017CFB0	2	AHXSJD_GetTrapDtLen	C	
+main	0017CFB0	2	SFXSET_GetTblPtn	C	
 main	0017CFB8	38	SFX_SetTagInf	C	1406E0 17D4E8
 main	0017D050	12	SFX_GetTagInf	C	
 main	0017D080	2	SFX_SetOutZscale	C	
@@ -15586,8 +15586,8 @@ netdnas	006AF080	2	InetDNAS2ConnectGetError	C
 netdnas	006AF090	2	InetDNAS2ConnectNetStart	C	6AF0B0
 netdnas	006AF0A0	2	InetDNAS2ConnectInstall	C	6AF0B0
 netdnas	006AF0B0	449	func_006AF0B0	C	1C9410 1C8CF0 1015A0 101A58 100D98 1C93B0 1CB150 1CB190 107C70 6B1048 10B2A0 10AE00 103788 6B1C98 6B1F58 6B1068 6B1C40 107A20 107AB8 6B1B28 6B1830 1D0E40
-netdnas	006AF7B8	44	func_006C0080	C	114320 6AF8D0
-netdnas	006AF868	26	func_006C0130	C	6AF7B8 114330 114320 114300
+netdnas	006AF7B8	44	dnas2_EndRequest	C	114320 6AF8D0
+netdnas	006AF868	26	dnas2_EndCancelledRequest	C	6AF7B8 114330 114320 114300
 netdnas	006AF8D0	232	_sce_dnas2_symbol15	C	114320 114300
 netdnas	006AFC70	4	_sce_dnas2_symbol20	C	
 netdnas	006AFC80	4	_sce_dnas2_symbol19	C	
@@ -15595,11 +15595,11 @@ netdnas	006AFC90	10	_sce_dnas2_symbol22	C	114300
 netdnas	006AFCB8	10	_sce_dnas2_symbol12	C	114300
 netdnas	006AFCE0	60	func_006C05A8	C	
 netdnas	006AFDD0	60	func_006C0698	C	
-netdnas	006AFEC0	4	func_006C0788	C	
-netdnas	006AFED0	4	func_006C0798	C	
-netdnas	006AFEE0	37	func_006C07A8	C	1141D0 1CB130 114320 114300 6B1B28
-netdnas	006AFF78	519	func_006C0840	C	114320 114300 6AFEC0 6AFED0 6AF8D0 6AFCE0 6AFDD0 6AF868 6AF7B8
-netdnas	006B0798	34	func_006C1060	C	1140E0 114100 1140F0
+netdnas	006AFEC0	4	dnas2_IsShutdownAsked	C	
+netdnas	006AFED0	4	dnas2_IsCancelAsked	C	
+netdnas	006AFEE0	37	dnas2_AbortThread	C	1141D0 1CB130 114320 114300 6B1B28
+netdnas	006AFF78	519	dnas2_WorkerThread	C	114320 114300 6AFEC0 6AFED0 6AF8D0 6AFCE0 6AFDD0 6AF868 6AF7B8
+netdnas	006B0798	34	dnas2_StartThread	C	1140E0 114100 1140F0
 netdnas	006B0820	5	func_006C10E8	C	
 netdnas	006B1048	8	sceDNAS2InitNoHDD	C	
 netdnas	006B1068	105	sceDNAS2AuthInstall	C	6AFC70 114320 114300 6AFC90

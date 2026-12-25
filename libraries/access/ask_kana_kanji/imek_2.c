@@ -13,6 +13,7 @@ extern u8 temp_updated;
 
 /* Marks the short-term word list (the words the player picked lately) as changed, so it is saved into the dictionary
    when the dictionary closes (flush_temp).
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x002440D0

@@ -19,6 +19,8 @@ typedef struct IirFilt {
 } IirFilt;
 
 /* Frees a rebuild worker by clearing it.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_destroy

@@ -73,6 +73,7 @@ u8 *ItemSlot_GetInfo(u8 id, void *base);
 
 /* Answers 1 when the map is loaded and the player has seen room (gMapData.seen), else 0; the map screen draws only the
    rooms you have been in. Name: worked out from what it does.
+   Called every frame of the map screen, for each room and door.
    Games: File 1 only.
    Versions: Japanese. */
 s32 test_room_seen(s32 unused, s32 room) {
@@ -235,6 +236,7 @@ void load_item_message_files(s32 which) {
 
 /* Answers the name of special item n from spitem.dat: the file keeps it with every byte inverted (each bit flipped), so
    it is decoded into D_00720770. NULL when the file is not loaded. Entries are 0x108 bytes; the name starts at byte 4.
+   Called when the special item list or the results show an item's name.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -248,6 +250,7 @@ u8 *SpecialItem_CopyName(s32 n) {
 
 /* As SpecialItem_CopyName, for the entry's second text (at byte 0x18), decoded into D_00720680. Name: worked out from
    what it does.
+   Called every frame of the special item list.
    Games: File 1 only.
    Versions: Japanese. */
 u8 *copy_special_item_description(s32 n) {
@@ -260,14 +263,16 @@ u8 *copy_special_item_description(s32 n) {
 
 /* Starts a character's voice (a sound streamed from the disc), picked by which character it is (D_006FFCE0). Name:
    worked out from what it does.
+   Called when an item's confirm screen or notice shows (the character says a line).
    Games: File 1 only.
    Versions: Japanese. */
 s32 Char_PlayVoiceStream(DrawObjFull *o) {
     return request_actor_voice_stream(o, 0, D_006FFCE0[o->character]);
 }
 
-/* Keeps another player's room and position (not ours) for the map, with a 90-frame count (wait) the map reads. Name:
-   worked out from what it does.
+/* Keeps another player's room and position (not ours) for the map, with a 90-frame count (3 seconds) (wait) the map
+   reads. Name: worked out from what it does.
+   Runs when another player's update arrives during an online game (Char_ReceiveUpdate).
    Games: File 1 only.
    Versions: Japanese. */
 void remember_far_player_position(s32 p) {
@@ -284,6 +289,7 @@ void remember_far_player_position(s32 p) {
 }
 
 /* Clears an object's 0x174 bytes and marks it in use (byte 4 at 1).
+   Called by func_006AE420.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006AE3D0(u8 *o) {
@@ -292,6 +298,7 @@ void func_006AE3D0(u8 *o) {
 }
 
 /* Answers the open menu page's number, counted from 0. Name: worked out from what it does.
+   Called while the pick-up question is up.
    Games: File 1 only.
    Versions: Japanese. */
 s32 MenuPage_GetIndex(void) {
@@ -328,6 +335,7 @@ s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
    0x191); flags 0xC02 always show it; and so do the four bottles (0x9C to 0x9F), the firebomb (0x72) and the wrench
    (0x198). Always: the vinyl tape and junk parts (0x199 and 0x19A), the recovery medicine, hemostat, antidote, large
    recovery medicine and the two antivirus (0x136, 0x137, 0x13A to 0x13D). Name: worked out from what it does.
+   Called every frame of the item page, for each item.
    Games: File 1 only.
    Versions: Japanese. */
 s32 item_shows_count(s32 flags, s32 id) {
@@ -354,7 +362,8 @@ s32 item_shows_count(s32 flags, s32 id) {
     return 0;
 }
 
-/* Draws the in-game menu's background and its border (four 16-pixel strips). Name: worked out from what it does.
+/* Draws the in-game menu's background and its border (four strips 16 dots wide). Name: worked out from what it does.
+   Called every frame of the item lists and the results screen.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_menu_backdrop_and_border(void) {
@@ -373,6 +382,7 @@ void empty_context_callback(void) {
 /* Puts a position record (a place on the map to mark) into the table of 64: a kind 5 record goes in as kind 4; a record
    with the same id is replaced when it is kind 4 (else the new one is dropped); when the table is full, the oldest
    record is dropped to make room. Bit 0x80 of the kind marks a slot in use. Name: worked out from what it does.
+   Called when an item's place is noted for the map.
    Games: File 1 only.
    Versions: Japanese. */
 void store_position_record(PosPoolEntry *rec) {
@@ -413,6 +423,7 @@ void store_position_record(PosPoolEntry *rec) {
 
 /* Gathers the places of the items nobody holds, for the map (collect_unowned_flagged_item_positions). Name: worked out
    from what it does.
+   Runs when the player starts a room (Player_RoomStartOwn).
    Games: File 1 only.
    Versions: Japanese. */
 void collect_item_positions(void) {

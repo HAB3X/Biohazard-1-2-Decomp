@@ -3,6 +3,7 @@
 /* netdnas: decodes a DER X.509 name (a SEQUENCE of SETs of name entries), numbering each entry with the SET it came
    from, and keeps a copy of the encoded bytes. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00B9FC88.c.
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
@@ -36,10 +37,13 @@ extern STACK *func_006D0C00(STACK **a, unsigned char **pp, long length, char *(*
 extern int func_006DAAA8(BUF_MEM *buffer, int length);             /* BUF_MEM_grow */
 extern void *memcpy(void *to, const void *from, size_t length);
 
-/* The error report is ASN.1 library 0xD, function 0xA7; c.line records the failing step, as SSLeay's macros do. */
-/* Reads a packed name (as in a certificate: country, organisation, common name and so on) into a name record, part
-   by part. Out: the record, or nothing with an error noted.
-   likely: d2i_X509_NAME (high; SSLeay's x_name.c function: same ASN.1 steps, SET numbering and line numbers)
+/* An error is reported as library 13 (0xD, the packing library), function 167 (0xA7, this one); c.line notes which
+   step failed, as SSLeay does. */
+/* Reads a packed name (as in a certificate: country, organisation, common name and so on) into a name record, part by
+   part. Out: the record, or 0 with an error noted. SSL-C's d2i_X509_NAME: the disc check's list of names it shares with
+   the secure web program (netdnas.lib.txt) gives d2i_X509_NAME this address. That list already holds the name, so the C
+   keeps the address name.
+   Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00B9FC88.c func_00B9FC88

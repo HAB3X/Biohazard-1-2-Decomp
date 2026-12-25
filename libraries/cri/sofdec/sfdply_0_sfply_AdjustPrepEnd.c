@@ -10,8 +10,10 @@ void sfply_FixAvPlay(SfdPly *h);
 void sfply_AdjustSyncMode(SfdPly *h);
 void sfply_AdjustEtrg(SfdPly *h);
 
-/* Settles three things at the moment a movie becomes ready: whether it really has pictures and sound, what its clock
-   follows, and which output's end ends the movie.
+/* Settles three things the moment a movie becomes ready: whether it really has pictures and sound (sfply_FixAvPlay),
+   what its clock follows (sfply_AdjustSyncMode), and which output's end ends the movie (sfply_AdjustEtrg).
+   sfply_StatPrep calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_AdjustPrepEnd

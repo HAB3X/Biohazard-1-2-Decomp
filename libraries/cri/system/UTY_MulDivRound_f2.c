@@ -10,8 +10,10 @@ typedef double Float64;
 
 Float64 floor(Float64);
 
-/* Works out value times factor divided by divident, rounded to the nearest whole number. Dividing by 0 gives the
-   largest or the smallest number there is, by the sign the answer would have.
+/* Works out `value` times `factor` divided by `divident` (the code's spelling of "divisor"), rounded to the nearest
+   whole number. Dividing by 0 gives the largest or the smallest number there is, by the sign the answer would have.
+   Name: CRI's, from Monster Hunter's symbol list. The movie decoder uses it while a movie plays, to turn its time
+   stamps into time codes (sfmpv_Pts2Tc, sfmpv_ReformTc).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME IeX9K.c UTY_MulDivRound

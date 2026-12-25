@@ -21,6 +21,8 @@ typedef struct IirFilt {
 extern IirFilt adxsje_iirflt_obj[16];
 
 /* Clears all 16 rebuild workers.
+   No code in File 1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c iirflt_init

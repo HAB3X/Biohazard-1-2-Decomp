@@ -22,9 +22,11 @@ void adxstmf_stat_exec(AdxStmObj *stm);
 void adxstm_sj_internal_error(void);
 extern int adxstm_max_retry;
 
-/* Fills in a file reader's record: its pipe, its file and stretch, the default request size (512 blocks), stopped,
-   at the start. The "end" block is the stretch's size in blocks, rounded up. The pipe's whole size becomes both of
-   the reader's limits.
+/* Fills in a file reader's record: its pipe, its file and stretch, the default request size (512 blocks of 2,048 bytes,
+   1 MB, at a time), stopped, at the start. The "end" block is the stretch's size in blocks, rounded up. The pipe's
+   whole size (its free room plus its waiting data) becomes both of the reader's limits. It holds the pipes' lock
+   (ADXCRS_Lock: no other thread changes the record meanwhile). ADXSTMF_CreateCvfs and ADXSTMF_CreateCvfsRt call it.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_SetupHandleMember
@@ -48,6 +50,7 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
         stm->eos = nsct + 1;
     }
     if (stm->sj != 0) {
+        /* The pipe's whole size: its free room (lane SJ_LIN_FREE) plus its waiting data (SJ_LIN_DATA). */
         n = sj->vtbl->getNumData(sj, SJ_LIN_FREE);
         n += sj->vtbl->getNumData(sj, SJ_LIN_DATA);
         stm->buflen = n;
@@ -59,8 +62,11 @@ void ADXSTMF_SetupHandleMember(AdxStmObj *stm, CvFsHandle *fd, int fofst, int fs
     ADXCRS_Unlock();
 }
 
-/* Takes a free file reader of the ordinary kind and sets it up. In: `fd`, an open file, or 0; `fofst`, `fsize`, the
-   stretch; `sj`, the pipe. Out: the reader, or 0 when none is free.
+/* Takes a free file reader of the ordinary kind and sets it up. The table of readers has two parts: ordinary readers
+   for reads under 256 blocks at a time, and real-time readers kept apart for reads of 256 blocks or more. In: `fd`, an
+   open file, or 0; `fofst`, `fsize`, the stretch (where it starts in the file and its length in bytes); `sj`, the pipe.
+   Out: the reader, or 0 when none is free. ADXSTM_Create calls it for small reads.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games; File 2 also has its own copy in adxstm_f2.c.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfs
@@ -82,8 +88,9 @@ AdxStmObj *ADXSTMF_CreateCvfs(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj) {
     return stm;
 }
 
-/* Takes a free file reader of the real-time kind and sets it up. In: as ADXSTMF_CreateCvfs. Out: the reader, or 0
-   when none is free.
+/* Takes a free file reader of the real-time kind (see ADXSTMF_CreateCvfs) and sets it up. In: as ADXSTMF_CreateCvfs.
+   Out: the reader, or 0 when none is free. ADXSTM_Create calls it for reads of 256 blocks or more.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_CreateCvfsRt
@@ -104,8 +111,9 @@ AdxStmObj *ADXSTMF_CreateCvfsRt(CvFsHandle *fd, int fofst, int fsize, SfdSj *sj)
     return stm;
 }
 
-/* Does a file reader's reading: one step of getting the next piece of the file from the disc into the pipe. In:
-   `stm`, the reader.
+/* Does a file reader's reading: one step of getting the next piece of the file from the disc into the pipe. In: `stm`,
+   the reader. ADXSTMF_ExecHndl runs it while the reader is reading and its file is open.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c adxstmf_stat_exec
@@ -119,7 +127,7 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
     SfdSjChunk ck;
 
     sj = stm->sj;
-    /* Step 1. Ask the file layer how the read in flight is doing. */
+    /* Step 1. Ask CRI's file system (cvFsGetStat) how the read under way is doing: 1 finished, 3 failed. */
     fsstat = cvFsGetStat(stm->fd);
     SVM_Lock();
     if (stm->rdflg == 1) {
@@ -129,7 +137,7 @@ void adxstmf_stat_exec(AdxStmObj *stm) {
         if (fsstat == 1) {
             stm->rdflg = 0;
             SVM_Unlock();
-            nbyte = stm->rdsct << 11;
+            nbyte = stm->rdsct << 11; /* blocks to bytes: times 2,048 */
             SJ_SplitChunk(&stm->rdck, nbyte, &ckrd, &ck);
             sj->vtbl->putChunk(sj, SJ_LIN_DATA, &ckrd);
             sj->vtbl->ungetChunk(sj, SJ_LIN_FREE, &ck);
@@ -219,8 +227,11 @@ retry:
     }
 }
 
-/* Does one round of work for a file reader. Requests made by other jobs (stop, close, open, start) are carried out
-   here, between disc reads, so they never cut a read in half. In: `stm`, the reader.
+/* Does one round of work for a file reader. Requests made by other threads (stop, close, open, start) are carried out
+   here, between disc reads, so they never cut a read in half. A stop is only marked when no start was asked for at the
+   same time (the start wins). In: `stm`, the reader. The file readers' server runs it for every reader in use
+   (ADXSTM_ExecServer); ADXSTM_OpenCvfs runs it to open a file at once.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxstm.c ADXSTMF_ExecHndl
@@ -263,6 +274,8 @@ void ADXSTMF_ExecHndl(AdxStmObj *stm) {
                     stm->open_req = 0;
                     return;
                 }
+                /* The file's size: move to its end (2: counted from the end), read the place in blocks, move back
+                   to the start (0). */
                 cvFsSeek(stm->fd, 0, 2);
                 nsct = cvFsTell(stm->fd);
                 nbyte = nsct << 11;

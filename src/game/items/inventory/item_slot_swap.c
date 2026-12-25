@@ -46,6 +46,7 @@ void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
    Written this way so it rebuilds the original exactly; the game plays the same. match: the item arguments reach the
    two callees unmasked (their parameters are s32 here); `r` is preset so the original's exits share one block; the
    ItemSlot copies are memcpy calls (0x3C bytes).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 ItemSlot_SwapContents(s32 item, s32 at) {
@@ -83,6 +84,7 @@ s32 ItemSlot_SwapContents(s32 item, s32 at) {
 }
 
 /* Uses an item with flag 0x40 on a character: does nothing yet and answers 0 (Item_UseOnCharacter's last effect).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -91,6 +93,7 @@ s32 resource_effect_mask40_returns_zero(void) {
 }
 
 /* Says a healing item can be used: always 1 (ItemSlot_CanUseByTypeFlag's test for flag 4).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -99,6 +102,7 @@ s32 resource_use_flag4_admission_returns_one(void) {
 }
 
 /* Says a weapon can be used: always 1 (ItemSlot_CanUseByTypeFlag's test for flag 1).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -107,6 +111,7 @@ s32 resource_use_flag1_admission_returns_one(void) {
 }
 
 /* Says an item with flag 0x40 can be used: always 1 (ItemSlot_CanUseByTypeFlag's last test).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -141,6 +146,7 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
    (ItemSlot_UseOnceByKind) and the other players' machines are told (operation 1).
 
    In: o, the character; id, the item number. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -172,8 +178,11 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
 
 /* Takes a carried item away for good, and the character's other items close up.
 
+   When it runs: when a character uses up an item (Char_ConsumeItemById, Combine_ChangeRemove) and when another
+   machine's item operation arrives.
    In: o, the character; slot, the item slot. Out: nothing. The player at this machine also starts the scenario's event
    for the item.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -191,6 +200,7 @@ void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot) {
 /* Online: tells the other players' machines that an item operation happened (message 9; Item_RunRemoteOperation, the
    receiving function, lists the operations). Nothing is sent outside an online game.
 
+   When it runs: whenever an item is used, removed or set off (Char_UseItemById, Combine_ChangeRemove, the time bomb).
    In: a, the item slot; b, the player; c, the operation. Out: nothing.
 
    Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
@@ -215,7 +225,9 @@ void Item_SendOperation(u16 a, u8 b, u8 c) {
 /* Counts the placed items 0x3200 in the room whose models are in use and loaded (at most 11 may be placed:
    Item_CanDeployType3201).
 
+   When it runs: before a placed item 0x3201 is put down (Item_CanDeployType3201, Item_DeployType3201IfRoom).
    Out: how many there are.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -238,6 +250,7 @@ s8 count_active_type3200_instances(void) {
    the character it was used on. Out: nothing.
    Only the holder's own machine records. Used on someone else: event 0x1F with that character. Otherwise event 4
    (status bit 2 cured), 3 (status bit 1 cured), 2 (an anti-virus), or 1 (healing).
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -11,8 +11,10 @@
 
 extern char E02080819_ADXT_GetSfreq_parameter_error[];
 
-/* Gives the sampling rate of a sound player's sound; 0 before the header has been read; -1 with an error report when no
-   player is given.
+/* Gives the rate of a sound player's sound, in sound values (samples) a second, for example 48,000; 0 before the header
+   (the short description at the front of a sound file) has been read; -1 with an error report when no player is given.
+   The movie player's sound part calls it when a movie starts and when it pauses.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetSfreq

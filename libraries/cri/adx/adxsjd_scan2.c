@@ -15,7 +15,10 @@
 extern AdxSjdObj adxsjd_objs[ADXSJD_MAX_OBJ];
 
 /* Starts the sound decoders: the unpackers underneath, and all decoder records cleared.
-   Games: Both games; File 2 also has its own copy in adxsjd_f2.c.
+   ADXT_Init calls it when the sound library starts, at start-up.
+   Name: from Digimon World 4's decomp (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxsjd_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_Init
 void ADXSJD_Init(void) {
@@ -24,6 +27,9 @@ void ADXSJD_Init(void) {
 }
 
 /* Gives how many channels a decoder's sound has.
+   The sound player asks it while it starts and plays a sound (ADXT_GetNumChan, adxt_stat_decinfo, adxt_stat_playing and
+   others).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetNumChan
@@ -32,6 +38,8 @@ int ADXSJD_GetNumChan(AdxSjdObj *sjd) {
 }
 
 /* Gives how many bits each unpacked sound value has.
+   ADXT_GetTime and adxt_stat_decinfo ask it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxsjd.c ADXSJD_GetOutBps

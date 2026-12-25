@@ -99,7 +99,9 @@ typedef ADXB_OBJ* ADXB;
 extern void (*ac3execfunc)();
 
 /* Does one round of unpacking Dolby Digital sound, through the AC-3 function the game stored, when this unpacker has an
-   AC-3 part.
+   AC-3 part (unkBC, the AC-3 part's handle, is not empty). ADXB_ExecHndl runs it on each round of the sound library's
+   work while an AC-3 sound plays.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME vJ0yf.c ADXB_ExecOneAc3

@@ -26,6 +26,7 @@
 Sint32 adxt_exec_tsvr(void* object);
 
 /* The timing round in the form the round list wants: does one round for all sound players. Out: 0.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/adx_inis.c adxt_exec_tsvr

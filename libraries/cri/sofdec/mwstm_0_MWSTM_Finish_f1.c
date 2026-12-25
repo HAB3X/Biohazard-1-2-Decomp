@@ -6,7 +6,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
-/* Would shut the movie file readers down; there is nothing to do. Out: 0.
+/* The movie file reader's "Finish" step. In this version it has nothing to do. Out: always 0 (done). No code in either
+   game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwstm.c MWSTM_Finish

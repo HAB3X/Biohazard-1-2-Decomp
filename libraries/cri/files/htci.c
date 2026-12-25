@@ -153,7 +153,9 @@ void htci_init_flist(void);
 
 void htci_get_finf(const char *name, HtCiFileLoc *loc);
 
-/* Says whether the developer's computer handles 64-bit file sizes (over 4 GB), by asking SRD, the disc reader.
+/* Says whether the developer's computer handles file sizes over 4 gigabytes, by asking SRD, the disc reader. No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSystem64
@@ -161,8 +163,10 @@ int htCiGetFileSystem64(void)  {
     return SRD_GetFilesystem64();
 }
 
-/* Sets whether reads from the developer's computer lock the disc reader while they run, so no other read can start
-   in the middle; `sw` 1 locks. It hands the setting to SRD.
+/* Sets whether reads from the developer's computer lock the disc reader while they run, so no other read can start in
+   the middle; `sw` 1 locks. It hands the setting to SRD. The sound library's set-up for the developer's computer
+   (ADXPS2_SetupHostFs) calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiSetLockHost
@@ -170,7 +174,9 @@ void htCiSetLockHost(int sw)  {
     SRD_SetLockHost(sw);
 }
 
-/* Says whether reads from the developer's computer lock the disc reader while they run (1 when they do).
+/* Says whether reads from the developer's computer lock the disc reader while they run (1 when they do). No code in
+   either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetLockHost
@@ -178,34 +184,39 @@ int htCiGetLockHost(void)  {
     return SRD_GetLockHost();
 }
 
-/* Gives the list of this device's functions (open, read, close and so on), which the game hands to CRI's file
-   system so it can read through this device. It also clears the starting folder and the device name ("host:") put in
-   front of file names.
+/* Gives the list of this device's functions (open, read, close and so on), which the game hands to CRI's file layer so
+   it can read through this device. It also clears the starting folder and the device name ("host:") put in front of
+   file names. The sound library's set-up for the developer's computer (ADXPS2_SetupHostFs) passes it to cvFsAddDev.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetInterface
 CvFsVtbl *htCiGetInterface(void)  {
-    htci_build; /* reads the library's build text, so the linker keeps it in the game */
+    htci_build; /* reads the library's build text, so it is kept in the game */
     htCiSetRootDir(0);
     htCiSetAccessName(0);
     return &htci_vtbl;
 }
 
-/* Waits a very short while (256 counts) between two looks at a read that is being stopped, so the console is not
-   asked again at once.
+/* Waits a very short while between two looks at a read that is being stopped, so the console is not asked again at
+   once: it counts down 256 times, a few thousand processor steps, well under a thousandth of a second. htCiStopTr calls
+   it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_wait
 void htci_wait(void)  {
     int count;
-    /* Count down from 8,191 in steps of 32.
-       match: the compiler drops this empty loop when the test is written `count >= 0`. */
+    /* Count down from 8,191 in steps of 32 (256 steps).
+       match: a note for programmers: written `count > -1` because with `count >= 0` the compiler leaves the empty
+       loop out. */
     for (count = 0x1FFF; count > -1; count -= 32) {
     }
 }
 
-/* Reports an error message of this device to the game's error function (the one htCiEntryErrFunc stored), if the
-   game gave one.
+/* Reports an error message of this device to the game's error function (the one htCiEntryErrFunc stored), if the game
+   gave one. The host device's functions call it on each error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_call_errfn
@@ -215,7 +226,9 @@ void htci_call_errfn(void *detail, const char *message)  {
     }
 }
 
-/* Says whether any open file on the developer's computer is being read right now. Out: 1 when one is.
+/* Says whether any open file on the developer's computer is being read right now. Out: 1 when one is. htCiReqRd asks it
+   before it starts a read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_is_exec_hn
@@ -229,9 +242,10 @@ int htci_is_exec_hn(void)  {
     return 0;
 }
 
-/* Asks the console whether a read is still running on one file (request SCE_FS_EXECUTING). The answer lands in
-   h->end_fg. Out: 1 when the answer is not 1; 0 when it is 1 or the console could not answer. No code calls it
-   directly.
+/* Asks the console whether a read is still running on one file (request SCE_FS_EXECUTING). The console writes its
+   answer in the record's `end_fg`: 1 when the read has ended. Out: 1 when the read is still running (the answer is not
+   1); 0 when it has ended or the console could not answer. No code calls it directly.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_is_exec_hn_one
@@ -250,7 +264,8 @@ int htci_is_exec_hn_one(HtCiFile *h)  {
 
 /* When a read reaches past the end of a file on the developer's computer, fills the part of the memory beyond the
    file's end with zeros, so no stale data is left there. In: `h`, the file record; `nsct`, the number of blocks, which
-   the code does not use: it takes the count from h->req.
+   the code does not use: it takes the count from h->req. htCiReqRd calls it when a read runs past the end of the file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_zero_padding
@@ -267,8 +282,9 @@ void htci_zero_padding(HtCiFile *h, int nsct)  {
 
 void htCiExecHndl(HtCiFile *h);
 
-/* Checks how the read on one open file is getting on and updates the file's state; the game calls it every frame
-   through htCiExecServer. In: `h`, the file record.
+/* Checks how the read on one open file of the developer's computer is getting on and updates the file's state. In: `h`,
+   the file record. htCiExecServer runs it for each open file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void htCiExecHndl(HtCiFile *h)  {
@@ -311,14 +327,16 @@ void htCiExecHndl(HtCiFile *h)  {
     SVM_UnlockVar();
 }
 
-/* Does one round of work for every open file on the developer's computer (the "host" device, used in development in
-   place of the disc). If it is called again while a round is running, the second call does nothing.
+/* Does one pass of work for every open file on the developer's computer (the "host" device, used in development in
+   place of the disc). If it is called again while a pass is running, the second call does nothing. htCiStopTr calls it
+   while it waits for a read to stop.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiExecServer
 void htCiExecServer(void)  {
     int i;
-    /* SVM_TestAndSet sets the busy mark and says whether it was clear; a round already running keeps it set. */
+    /* SVM_TestAndSet sets the busy mark and says whether it was clear; a pass already running keeps it set. */
     if (SVM_TestAndSet(&htci_lock) != 0) {
         for (i = 0; i < HTCI_MAX_FILES; i++) {
             if (htci_files[i].used == 1) {
@@ -330,7 +348,8 @@ void htCiExecServer(void)  {
 }
 
 /* Stores the game's error function, which this device calls with each error message, and `context`, a value of the
-   game's own that the device hands back with each call.
+   game's own that the device hands back with each call. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiEntryErrFunc
@@ -340,7 +359,9 @@ void htCiEntryErrFunc(void (*callback)(void *context, const char *message, void 
 }
 
 /* Says whether a file exists on the developer's computer. The device's table of known files is asked first; failing
-   that, it tries to open the file. Out: 1 when it exists, 0 when not or no name is given.
+   that, it tries to open the file. Out: 1 when it exists, 0 when not or no name is given. The file layer reaches it
+   through the host device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiIsExistFile
@@ -353,6 +374,8 @@ int htCiIsExistFile(const char *name)  {
     htci_get_finf(name, &loc);
     if (loc.size == 0) {
         htci_conv_fname(name, htci_path);
+        /* The marks 0x4200 to 0x4301 in the disc reader's history (a list of recent steps kept for developers) go
+           before and after each request to the console. */
         SRD_SetHistory(0x4200);
         fd = SRD_SceOpen(htci_path, SCE_RDONLY);
         SRD_SetHistory(0x4201);
@@ -366,7 +389,9 @@ int htCiIsExistFile(const char *name)  {
     return 1;
 }
 
-/* Gives the size of a file on the developer's computer, in bytes. Sizes over 4 GB do not fit and come out wrong.
+/* Gives the size of a file on the developer's computer, in bytes. Sizes over 4 GB do not fit and come out wrong. The
+   file layer reaches it through the host device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSize
@@ -377,8 +402,9 @@ int htCiGetFileSize(const char *fname)  {
 long htCiGetFileSize64(const char *fname);
 
 /* Finds the size of an open file on the developer's computer: it moves to the file's start, then to its end, and the
-   place reached is the size. In: `fd`, the file number (the console's number for an open file). Out: the size, 0 on
-   failure.
+   place reached is the size. In: `fd`, the file number (the console's number for an open file). Out: the size in bytes,
+   0 on failure. open_file_all calls it for each file it opens.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_fsize_opened
@@ -402,7 +428,8 @@ long htci_get_fsize_opened(int fd)  {
 }
 
 /* Finds a free file record (the device's notes on one open file). Out: the record, or 0 when all 13 are in use. It
-   gives the last free one it finds.
+   gives the last free one it finds. htCiOpen calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_alloc
@@ -423,8 +450,9 @@ void htCiStopTr(HtCiFile *h);
 void htci_free(HtCiFile *h);
 
 /* Closes a file on the developer's computer: stops a read still going on, closes the file (unless it came from the
-   table of known files, which keeps its files open), and frees the file record. A failed close is printed on the
-   debug console.
+   table of known files, which keeps its files open), and frees the file record. A failed close is printed on the debug
+   console. The file layer reaches it through the host device's table of functions when the game closes a file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiClose
@@ -450,7 +478,8 @@ void htCiClose(HtCiFile *h) {
     }
 }
 
-/* Clears a file record to zeros, which frees it for the next file.
+/* Clears a file record to zeros, which frees it for the next file. htCiClose and htCiOpen call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_free
@@ -461,9 +490,10 @@ void htci_free(HtCiFile *h)  {
 extern char D_0021ED30[];
 
 /* Moves the read position of a file on the developer's computer, counted in 2,048-byte blocks. In: `h`, the file;
-   `offset`, how many blocks to move; `origin`, what the offset counts from: 0 the start, 1 the present position, 2
-   the end. Out: the new position, kept within the file; 0 when there is no record (reported to the game's error
-   function).
+   `offset`, how many blocks to move; `origin`, what the offset counts from: 0 the start, 1 the present position, 2 the
+   end. Out: the new position, kept within the file; 0 when there is no record (reported to the game's error function).
+   The file layer reaches it through the host device's table of functions.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiSeek
@@ -495,8 +525,9 @@ int htCiSeek(HtCiFile *h, int offset, int origin)  {
 
 extern char D_0021ED30[];
 
-/* Gives the read position, in blocks, of a file on the developer's computer; 0 when there is no record (reported to
-   the game's error function).
+/* Gives the read position, in blocks, of a file on the developer's computer; 0 when there is no record (reported to the
+   game's error function). The file layer reaches it through the host device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiTell
@@ -516,7 +547,9 @@ extern char D_0021ED68[];
 
 /* Starts reading blocks from a file on the developer's computer. In: `h`, the file record; `nsct`, how many blocks;
    `buf`, the memory to put them in. Out: how many blocks will be read (fewer at the end of the file); 0 when nothing
-   was started.
+   was started. The file layer reaches it through the host device's table of functions each time a file reader asks for
+   more data.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiReqRd
@@ -585,7 +618,9 @@ int htCiReqRd(HtCiFile *h, int nsct, char *buf)  {
 extern char D_0021ED30[];
 
 /* Gives the state of a read on a file on the developer's computer: 0 no read, 1 finished, 2 reading, 3 failed. A
-   missing file record is reported to the game's error function and counts as 0.
+   missing file record is reported to the game's error function and counts as 0. htCiStopTr calls it while it waits for
+   a read to stop; the file layer reaches it through the host device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetStat
@@ -607,8 +642,9 @@ int htCiGetSctLen(void)  {
 
 extern char D_0021ED30[];
 
-/* Says how many bytes the last read on a file on the developer's computer brought, once it has finished; 0 in any
-   other state.
+/* Says how many bytes the last read on a file on the developer's computer brought, once it has finished; 0 in any other
+   state. The file layer reaches it through the host device's table of functions.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetNumTr
@@ -623,7 +659,9 @@ int htCiGetNumTr(HtCiFile *h)  {
     return 0;
 }
 
-/* Gives the size of a file on the developer's computer as a 64-bit number (big enough for sizes over 4 GB).
+/* Gives the size in bytes of a file on the developer's computer, big enough for sizes over 4 gigabytes. Only code not
+   yet turned into C calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_filesize64
@@ -631,9 +669,10 @@ long htci_get_filesize64(const char *fname)  {
     return htCiGetFileSize64(fname);
 }
 
-/* Gives the upper half of the count of bytes the last read brought, never more than the file's size. The count is a
-   64-bit number, too big for one answer, so the file system asks for each half (htCiOptFn1). It is written in the
-   old style of C (the parameter's type on the next line), as in DW4's copy.
+/* Gives the upper part of the count of bytes the last read brought, never more than the file's size. A count over 4
+   gigabytes does not fit in one answer, so the file layer asks for the upper part (steps of 4 gigabytes) and the lower
+   part in turn, through htCiOptFn1. It is written the way DW4's copy is, with the parameter's type on its own line.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_getnumtr_upper
@@ -644,7 +683,8 @@ int htci_getnumtr_upper(h)
 }
 
 /* Gives the lower half of the count of bytes the last read brought, never more than the file's size (see
-   htci_getnumtr_upper).
+   htci_getnumtr_upper). htCiOptFn1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_getnumtr_lower
@@ -654,8 +694,10 @@ int htci_getnumtr_lower(h)
     return (int)((h->size < size ? h->size : size) & 0xFFFFFFFF);
 }
 
-/* Gives the upper half of a file's size on the developer's computer. The size is a 64-bit number, too big for one
-   answer, so the file system asks for each half. Old-style C, as htci_getnumtr_upper.
+/* Gives the upper part (steps of 4 gigabytes) of a file's size on the developer's computer. A size over 4 gigabytes
+   does not fit in one answer, so the file layer asks for each part in turn, through htCiOptFn1. Written as
+   htci_getnumtr_upper is.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_filesize_upper
@@ -664,7 +706,8 @@ int htci_filesize_upper(fname)
     return htci_get_filesize64(fname) >> 0x20;
 }
 
-/* Gives the lower half of a file's size on the developer's computer (see htci_filesize_upper).
+/* Gives the lower half of a file's size on the developer's computer (see htci_filesize_upper). htCiOptFn1 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_filesize_lower
@@ -673,12 +716,14 @@ int htci_filesize_lower(fname)
     return (int)(htci_get_filesize64(fname) & 0xFFFFFFFF);
 }
 
-/* Answers the file system's extra questions to this device. In: `obj`, the file record or name; `code`, the question
-   (CvFsOptCode in include/cri/cri_cvfs.h): 200 and 201 the upper and lower half of the bytes the last read brought,
-   202 to 205 the upper and lower half of a file's size, 299 "can you give sizes over 4 GB?" (answer 1). Out: the
-   answer, 0 for any other question.
-   The helpers are called with no value, as in the game: `obj` is still in place from this function's caller, and
-   they read it there. match: passing `obj` changes the game's code, so the helpers are old-style C, which allows it.
+/* Answers the file layer's extra questions to this device. In: `obj`, the file record or name; `code`, the question
+   (CvFsOptCode in include/cri/cri_cvfs.h): 200 and 201 the upper and lower parts of the bytes the last read brought,
+   202 to 205 the upper and lower parts of a file's size, 299 "can you give sizes over 4 gigabytes?" (answer 1). Out:
+   the answer, 0 for any other question. The file layer reaches it through the host device's table of functions.
+   match: a note for programmers: the helpers are called with nothing passed, as in the game; they find `obj` where this
+   function's caller left it. Passing `obj` would change the game's code, so the helpers are written in the older C form
+   that allows the call.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games; File 2 also has its own copy of this function in another file.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiOptFn1
@@ -712,7 +757,8 @@ int htCiOptFn1(void *obj, int code)  {
 }
 
 /* Says whether a path starts with a device name, such as "host:" or "cdrom0:", by looking for a colon among its first
-   16 characters. Out: 1 when it has one.
+   16 characters. Out: 1 when it has one. htci_conv_fname calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_is_inc_colon
@@ -734,7 +780,8 @@ int htci_is_inc_colon(const char *path)  {
 void htci_conv_fname(const char *name, char *out);
 
 /* Turns a backslash into a slash, so two file names compare the same whichever slash they use. Other characters,
-   capitals too, stay as they are.
+   capitals too, stay as they are. htci_charicmp calls it for each character.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_conv_cmp
@@ -775,7 +822,8 @@ int htci_stricmp(const char *a, const char *b)  {
 /* Splits a text of file names, one on each line, into the device's table of known files. The table holds first `n`
    pairs of file details (file number and size, 8 bytes each), then `n` name slots of `nameLen` + 1 bytes. In: `buf`,
    the table's memory; `list`, the text; `n`, the most names; `nameLen`, the longest name. Out: how many names were
-   taken.
+   taken. htCiLoadFcache calls it.
+   Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_analysis_flist
@@ -828,7 +876,10 @@ int htci_analysis_flist(char *buf, char *list, int n, int nameLen)  {
 }
 
 /* Reads a list-of-files text from the developer's computer into memory, at most its first 4,096 bytes. In: `name`, the
-   list file; `buf`, where to put it. Out: 1 when read, 0 when it cannot be opened, measured or read.
+   list file; `buf`, where to put it. Out: 1 when read, 0 when it cannot be opened, measured or read. The numbers 0x6000
+   to 0x6501 it notes in the disc reader's history (SRD_SetHistory, a list of recent steps kept for developers) mark
+   each step. htCiLoadFcache calls it, and the disc device's load_flist for a list named "HST:".
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_load_flist
@@ -886,10 +937,13 @@ int open_file_all(char *buf, int n);
 extern char D_0021EDD8[], D_0021EE00[], D_0021EE20[], D_0021EE38[];
 extern int htg_ci_dbg_out_lv;
 
-/* Opens the files named in the table of known files, up to 13, and stores each one's file number (the console's
-   number for an open file, which later reads name it by) and size in the table, so later opens can skip the slow
-   open. In: `buf`, the table; `n`, how many names. Out: how many were opened. Failures are printed on the debug
-   console. The game runs it only when files come from a developer's computer, not from the disc.
+/* Opens the files named in the table of known files, up to 13, and stores each one's file number (the console's number
+   for an open file, which later reads name it by) and size in the table, so later opens can skip the slow open. In:
+   `buf`, the table; `n`, how many names. Out: how many were opened. Failures are printed on the debug console. The game
+   runs it only when files come from a developer's computer, not from the disc. The numbers 0x6600 to 0x6801 it notes in
+   the disc reader's history (a list of recent steps kept for developers) mark each step. htCiLoadFcache and
+   htci_load_flist call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c open_file_all
@@ -927,8 +981,9 @@ int open_file_all(char *buf, int n) {
         }
         /* Store the file number and measure the size. Then the file is closed and opened again with the mode reads
            use (htci_open_mode, usually "don't wait").
-           @bug: the second open's file number is thrown away, so the table keeps the number of the file just closed;
-           a later read through the table names a closed file. So opens through the table are not really ready. */
+           A mistake in CRI's code: the second open's file number is thrown away, so the table keeps the number of
+           the file just closed; a later read through the table names a closed file. So opens through the table are
+           not really ready. */
         files[i].fd = fd;
         opened++;
         files[i].size = htci_get_fsize_opened(fd);
@@ -957,8 +1012,10 @@ int open_file_all(char *buf, int n) {
 extern char D_0021EE68[], D_0021EE90[], D_0021EEB0[];
 
 /* Closes every file kept open by the table of known files, and forgets the table. Each close is printed on the debug
-   console unless printing is off. Out: 1, or 0 when there is no table.
-   match: this function must stay above htci_init_flist, as in the game; the order changes the code for the last call.
+   console unless printing is off. Out: 1, or 0 when there is no table. htCiLoadFcache and htci_load_flist call it.
+   match: a note for programmers: this function must stay above htci_init_flist, as in the game; with the other order
+   the compiler makes the last call differently.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c close_file_all
@@ -1006,7 +1063,8 @@ int close_file_all(void) {
 
 /* Finds a file by name in the table of known files. In: `out`, where to put its file number (the console's number for
    the open file) and size, both 0 when it is not there; `name`; `entries`, the table; `n`, how many names it holds.
-   match: the name's place is one sum, as written, for the game's code.
+   match: the name's place is one sum, as written, for the game's code. htci_get_finf calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c get_fstate
@@ -1015,7 +1073,8 @@ void get_fstate(HtCiFileLoc *out, const char *name, HtCiFileLoc *entries, int n)
     /* Each name sits after all the file details: details count times 8 bytes, then i name slots. */
     for (i = 0; i < n; i++) {
         const char *entryName = (char *)entries + (htci_dir_table.nent * sizeof(HtCiFileLoc) + i *
-        (htci_dir_table.namelen + 1)); if (htci_stricmp(name, entryName) == 0) {
+                                                   (htci_dir_table.namelen + 1));
+        if (htci_stricmp(name, entryName) == 0) {
             out->fd = entries[i].fd;
             out->size = entries[i].size;
             return;
@@ -1034,7 +1093,8 @@ void htci_init_flist(void)  {
 }
 
 /* Looks a file up in the table of known files, if there is one. In: `name`; `loc`, where to put its file number and
-   size (both 0 when unknown).
+   size (both 0 when unknown). htCiOpen, htCiIsExistFile and htCiGetFileSize64 ask it first.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_finf
@@ -1056,9 +1116,11 @@ int htCiIsExistFcache(const char *name)  {
     return loc.size != 0;
 }
 
-/* Sets how files on the developer's computer are opened. `mode` 1: read and wait for each read to finish
-   (SCE_RDONLY). Anything else: the usual mode, read without waiting (SCE_RDONLY + SCE_NOWAIT, 0x8001).
-   match: the game tests 0 on its own before 1, which an if/else does not give.
+/* Sets how files on the developer's computer are opened. `mode` 1: read and wait for each read to finish (SCE_RDONLY).
+   Anything else: the usual mode, read without waiting (SCE_RDONLY + SCE_NOWAIT, which together make 0x8001). The sound
+   library's set-up for the developer's computer (ADXPS2_SetupHostFs, ADXPS2_SetRdModeHost) calls it.
+   match: a note for programmers: the game's code tests 0 on its own before 1; a switch gives that, an if/else does not.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiSetOpenMode
@@ -1096,8 +1158,9 @@ char *htCiGetAccessName(void)  {
     return htci_prefix;
 }
 
-/* Gives the mode files on the developer's computer are opened in: 1 waits for each read, 0x8001 (the usual) does not
-   (see htCiSetOpenMode).
+/* Gives the mode files on the developer's computer are opened in: 1 waits for each read; 0x8001 (SCE_RDONLY +
+   SCE_NOWAIT, the usual) does not (see htCiSetOpenMode). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_get_opmode
@@ -1113,7 +1176,9 @@ extern char D_0021ED90[], D_0021EDA8[];
 extern int htg_ci_dbg_out_lv;
 
 /* Stops the read in progress on a file on the developer's computer and waits until it has really stopped, giving up
-   with a message after about 6.5 million tries. In: `h`, the file record. The file is idle afterwards.
+   with a message after 6,553,590 tries, each followed by a short wait (htci_wait). In: `h`, the file record. The file
+   is idle afterwards. htCiClose calls it when a file is closed in the middle of a read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 void htCiStopTr(HtCiFile *h)  {
@@ -1155,9 +1220,11 @@ void htCiStopTr(HtCiFile *h)  {
 }
 
 /* Loads a list of files on the developer's computer ahead of time and opens them all, so that opening one later is
-   quick (but see open_file_all's @bug). In: `flist`, the name of the list file (a text with one file name on each
-   line); `fcbuf`, memory for the table; `fcsize`, its size in bytes; `maxflen`, the longest name. Out: the bytes of
-   the table used; 0 when anything is missing or the list cannot be read.
+   quick (but see the mistake noted at open_file_all). In: `flist`, the name of the list file (a text with one file name
+   on each line); `fcbuf`, memory for the table; `fcsize`, its size in bytes; `maxflen`, the longest name. Out: the
+   bytes of the table used; 0 when anything is missing or the list cannot be read. The sound library calls it when the
+   game loads its list of files from the developer's computer (ADXPS2_LoadFcacheHost).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiLoadFcache
@@ -1210,9 +1277,10 @@ extern char D_0021EAD8[], D_0021EB08[], D_0021EB28[], D_0021EB50[]; /* the error
 extern char D_0021EB88[], D_0021EBB0[], D_0021EBE8[], D_0021EC18[];
 extern int htg_ci_dbg_out_lv;
 
-/* Gives the size of a file on the developer's computer (as a 64-bit number, big enough for files over 4 GB): from the
-   table of known files, or by opening the file and moving to its end. In: `fname`. Out: the size; 0 on any failure
-   (reported as an error, and printed on the debug console, a developer's screen).
+/* Gives the size in bytes of a file on the developer's computer, big enough for files over 4 gigabytes: from the table
+   of known files, or by opening the file and moving to its end. In: `fname`, the name. Out: the size; 0 on any failure
+   (reported as an error, and printed on the debug console, a developer's screen). htCiGetFileSize and htCiOpen call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiGetFileSize64
@@ -1287,7 +1355,10 @@ extern char D_0021EC48[], D_0021EC70[], D_0021EC98[], D_0021ECC8[], D_0021ECF0[]
 
 /* Opens a file on the developer's computer for reading. A file in the table of known files is already open and is
    simply taken from there. In: `fname`; `atr`, not used; `rw`, 0 to read (writing is not allowed: anything else is an
-   error). Out: the file record, or 0 on an error (reported to the game's error function).
+   error). Out: the file record, or 0 on an error (reported to the game's error function). A file whose size comes out
+   as 0 gives 0 with no error report; the record taken in Step 1 is not yet marked in use, so it stays free. The file
+   layer reaches it through the host device's table of functions when the game opens a file.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htCiOpen

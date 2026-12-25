@@ -7,7 +7,9 @@
 #include "cri/cri_cvfs.h"
 #include "cri/string_2.h"
 
-/* Finds an added device by the start of its name. Out: its table of file functions, or 0 when there is none.
+/* Finds an added device by the start of its name. Out: its table of file functions, or 0 when there is none. The file
+   layer's functions call it to find the device for a path.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/cvfs.c getDevice

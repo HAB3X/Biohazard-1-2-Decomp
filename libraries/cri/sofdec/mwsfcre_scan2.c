@@ -15,9 +15,11 @@ int mwsfcre_GetMallocCnt(MwsfdPly *ply);
 void mwsfcre_AllFree(MwsfdPly *ply);
 void MWSFCRE_DestroySfd(void *sfd);
 
-/* Stops a movie player and frees it with everything it made: the tagged-information pipe, picture converter, file
-   queue, file reader, both input pipes, the decoder, and all its memory blocks. The game calls it when a movie is
-   over. A block left over afterwards is reported as an error.
+/* Stops a movie player and frees it with everything it made: the extra-data pipe, picture converter, file queue, file
+   reader, both input pipes, the decoder, the sound part (MWSST_Destroy), and all its memory blocks. Movie_Destroy
+   calls it through the player's table of functions when a movie is over or is stopped; mwPlyCreateSofdec calls it
+   when making a player fails. A block left over afterwards is reported as an error.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfcre.c mwSfdDestroy
@@ -49,6 +51,8 @@ void mwSfdDestroy(MwsfdPly *ply) {
         if (mwsfcre_GetMallocCnt(ply) != 0) {
             MWSFSVM_Error(E2053005_forgot_free);
         }
+        /* Wipe the record, mark it free, and give it back the table of player functions (mwsfd_if), so the record
+           stays ready to be made into a player again. */
         memset(ply, 0, sizeof(MwsfdPly));
         ply->used = 0;
         ply->vtbl = &mwply_vtbl;

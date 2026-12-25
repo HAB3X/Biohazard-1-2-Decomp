@@ -276,7 +276,7 @@ s32 Leechman_ShouldLeaveRoom(Thing *t) {
     /* Look through rooms 1 to 34 for one that has Leech Man points, is open to this Leech Man, and holds an item of
        type 0x3200 that nobody carries. One in its own room ends the search. */
     for (room = 1; room < 35; room++) {
-        if (gRoomLeechmanPointCounts[room] != 0 && Leechman_IsRoomClosed(t->sceneFlag, room) == 0 &&
+        if (gRoomLeechmanPointCounts[room] != 0 && Leechman_IsRoomClosed(t->group, room) == 0 &&
             ItemSlot_FindUnownedFlagged(room, 0x3200) != 0) {
             hit = 1;
             if (room == t->room) {

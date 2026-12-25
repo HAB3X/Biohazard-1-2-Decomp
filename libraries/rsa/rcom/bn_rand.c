@@ -10,8 +10,11 @@
 #include "ssl/crypto/bn/bn_lcl_2.h"
 #include "rcom/r_rand.h"
 
-/* Makes a random big number of a given number of bits, with the top bit (or top two bits) and the bottom bit forced
-   on when asked. Keys are made from such numbers. Out: 1, or 0 on failure.
+/* Makes a random big number of a given number of bits (binary digits). Its top bit is always set, so the number has
+   that many bits; when `top` asks, the top two are set; when `bottom` asks, the lowest is set (an odd number). Keys
+   are made from such numbers. Out: 1, or 0 when memory runs out.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The security code makes such
+   numbers while the game sets up a secure connection to the online servers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_rand.c BN_rand
@@ -27,6 +30,7 @@ int bottom;
     unsigned char *buf = NULL;
     int ret = 0, bit, bytes, mask;
 
+    /* Step 1. How many bytes, which bit of the first byte is the top one, and the bits above it to clear. */
     bytes = (bits + 7) / 8;
     bit = (bits - 1) % 8;
     mask = 0xff << bit;
@@ -36,6 +40,7 @@ int bottom;
         goto err;
     }
 
+    /* Step 2. Fill with random bytes, then set the top bit (or top two when asked) and clear the bits above it. */
     R_rand_bytes(rd, buf, bytes + 1);
     if (top) {
         if (bit == 0) {
@@ -54,6 +59,7 @@ int bottom;
     if (bottom) {
         buf[bytes - 1] |= 1;
     }
+    /* Step 3. Turn the bytes into the big number; wipe and free the bytes. */
     if (BN_bin2bn(buf, bytes, rnd) == NULL) {
         goto err;
     }

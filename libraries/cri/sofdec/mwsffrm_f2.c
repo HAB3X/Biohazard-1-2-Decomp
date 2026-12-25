@@ -12,7 +12,9 @@ extern char E202231_mwPlyGetNumSkipDisp_inv_hn[];
 
 int MWSFD_GetFrmSync(MwsfdPly *ply);
 
-/* Gives a movie player's setting for what its pictures keep time with. 0 with an error report for an invalid player.
+/* Gives a movie player's "hand out late pictures too" switch: 1, a late picture is still handed to the game; 0, it is
+   dropped. 0 with an error report for an invalid player. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyGetFrmSync
@@ -25,7 +27,9 @@ int mwPlyGetFrmSync(MwsfdPly *ply) {
 }
 
 /* Gives how many decoded pictures were never shown because they were late. 0 with an error report for an invalid
-   player.
+   player. mwPlyGetNumDropFrm and mwPlyGetPlyInf call it; the game asks mwPlyGetPlyInf every frame while a movie
+   plays.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsffrm.c mwPlyGetNumSkipDisp

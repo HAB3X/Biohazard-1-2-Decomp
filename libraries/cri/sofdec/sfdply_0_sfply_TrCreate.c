@@ -6,7 +6,12 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Makes every stage of a decoder.
+/* Makes every stage of a movie decoder. The stages are the decoder's parts that hand the movie on, one to the next: the
+   file's input, the splitter that sorts it into pictures and sound, the picture decoder, the sound decoder and the
+   outputs. It calls function 3 ("Create") of each stage. Out: 0, or the first stage's error.
+   Runs when the game sets up a movie player, before a movie starts (create_movie_player, through SFD_Create and
+   sfply_InitHn).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_TrCreate

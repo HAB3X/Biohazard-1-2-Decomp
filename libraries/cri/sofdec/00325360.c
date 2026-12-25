@@ -16,8 +16,13 @@ extern void sfxalp_ReleaseHn(int a0);
 
 extern int sfx_libwork;
 
-/* Frees a picture converter (the part that turns decoded movie pictures into the colours the screen wants), with its
-   two helper records, and counts one converter fewer.
+/* Frees a picture converter (SFX, the part that turns decoded movie pictures into the colours the screen wants), with
+   its two helper records, and counts one converter fewer. The helpers are SFXZ, the depth-picture part (its record is
+   kept 36 bytes into the converter's record), and SFXA, the see-through part (kept 48 bytes in); the code calls their
+   "destroy" functions by the donor's names, which the #define lines at the top swap for SFXZ_Destroy and
+   SFXA_Destroy. Runs when the game removes its movie player after a movie (MWSFSFX_Destroy), and when making a
+   converter fails part-way (SFX_Create).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: GODHAND src/cod/00325360.c SFX_Destroy

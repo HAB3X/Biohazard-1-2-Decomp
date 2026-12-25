@@ -8,6 +8,8 @@
 #include "cri/cri_adxt.h"
 
 /* Frees every sound player.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_CloseAllHandles

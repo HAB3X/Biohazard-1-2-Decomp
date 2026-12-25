@@ -35,7 +35,9 @@ extern DFtype SoftFloat_PackDouble(fp_number_type* src);
 // src: SYPHON src/lib/libgcc/libgcc_2.c SoftFloat_IntToDouble
 DFtype SoftFloat_IntToDouble(int arg_a) __asm__("litodp");
 
-/* Turns a 32-bit whole number into a double-precision decimal number. libgcc's own name for it is __floatsidf.
+/* Turns a 4-byte whole number into a double (a decimal number stored in 8 bytes). The compiler (the program that
+   turns our C into machine code) puts a call to it wherever C code does that; the game never calls it by name.
+   Name: from Syphon Filter's decomp; it is linked under the name litodp, and libgcc's source calls it __floatsidf.
    Games: Both games.
    Versions: Japanese. */
 DFtype SoftFloat_IntToDouble(int arg_a)  {
@@ -73,7 +75,9 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 extern float Math_Sqrtf(float x);
 
 /* Works out the arc cosine: the angle whose cosine is the given number. newlib's __ieee754_acosf. In: `x`, from -1 to
-   1. Out: the angle, from 0 to half a turn; "not a number" when `x` is outside that range.
+   1. Out: the angle in radians, from 0 to half a turn (pi); "not a number" when `x` is outside that range. The C
+   library's acosf calls it; the game's flArcCos uses that.
+   Name: newlib's own name for this code; Syphon Filter's decomp has the same bytes under the name Math_AcosKernel.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel (the same bytes as this function, under the donor's name)
@@ -97,14 +101,15 @@ float __ieee754_acosf(float x)  {
 	int hx,ix;
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
-	/* Exactly 1 gives 0; exactly -1 gives half a turn; beyond either has no answer. */
+	/* Exactly 1 (0x3f800000 as a stored float) gives 0; exactly -1 gives half a turn; beyond either has no answer. */
 	if(ix==0x3f800000) {
 	    if(hx>0) return 0.0;
 	    else return pi+(float)2.0*pio2_lo;
 	} else if(ix>0x3f800000) {
 	    return (x-x)/(x-x);
 	}
-	/* Under one half in size: a quarter turn less a series in `x`. */
+	/* Under one half in size (0x3f000000 is 0.5): a quarter turn less a series in `x`. A tiny `x` (up to 0x23000000,
+	   about 7 times 10 to the power -18) gives a quarter turn exactly. */
 	if(ix<0x3f000000) {
 	    if(ix<=0x23000000) return pio2_hi+pio2_lo;
 	    z = x*x;
@@ -146,8 +151,9 @@ extern float Libc_Fabsf__as_fabsf(float x);
 extern float Libc_Atanf(float x);
 
 /* Works out the angle of the direction (x, y), over the full circle. The game uses it to find which way something
-   faces, or the bearing from one thing to another. newlib's __ieee754_atan2f. In: `y`, `x`. Out: the angle in radians,
-   from minus half a turn to half a turn.
+   faces, or the bearing from one thing to another. In: `y`, `x`. Out: the angle in radians, from minus half a turn to
+   half a turn. The C library's atan2f calls it.
+   Name: newlib's own name for this code; Syphon Filter's decomp has the same bytes under the name Math_Atan2Kernel.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel (the same bytes as this function, under the donor's name)
@@ -160,7 +166,7 @@ float __ieee754_atan2f(float y, float x)  {
 	float z;
 	int k,m,hx,hy,ix,iy;
 
-	/* Step 1. Read the stored bits of both numbers. */
+	/* Step 1. Read both numbers as their stored binary digits (bits), and the same without the sign. */
 	GET_FLOAT_WORD(hx,x);
 	ix = hx&0x7fffffff;
 	GET_FLOAT_WORD(hy,y);
@@ -170,7 +176,8 @@ float __ieee754_atan2f(float y, float x)  {
 	/* Step 2. Note the two signs: together they say which quarter of the circle the direction lies in. */
 	m = ((hy>>31)&1)|((hx>>30)&2);
 
-	/* Step 3. `y` is zero: the direction lies along the x axis, forwards (0) or backwards (half a turn). */
+	/* Step 3. `y` is zero (below 0x00800000, the smallest ordinary float): the direction lies along the x axis,
+	   forwards (0) or backwards (half a turn). */
 	if(iy < 0x00800000L) {
 	    switch(m) {
 		case 0:
@@ -182,7 +189,9 @@ float __ieee754_atan2f(float y, float x)  {
 	/* `x` is zero: straight up or straight down, a quarter turn. */
 	if(ix < 0x00800000L) return (hy<0)?  -pi_o_2-tiny: pi_o_2+tiny;
 
-	/* Step 4. The arc tangent of the size of y / x. A ratio too huge or too tiny to divide safely gets a fixed answer. */
+	/* Step 4. The arc tangent of the size of y / x. `k` is how many powers of two apart the two numbers are (the
+	   difference of their exponents, which sit 23 bits up); a ratio too huge or too tiny to divide safely gets a fixed
+	   answer. */
 	k = (iy-ix)>>23;
 	if(k > 60) z=pi_o_2+(float)0.5*pi_lo;
 	else if(hx<0&&k<-60) z=0.0;

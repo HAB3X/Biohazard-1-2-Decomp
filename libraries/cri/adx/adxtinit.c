@@ -18,7 +18,10 @@ extern int adxt_vsync_cnt;
 char adxt_enc_ibuf[1024] = {0};
 char adxt_enc_obuf[64] = {0};
 
-/* Passes an error from the sound output on to the sound library's error path.
+/* Passes an error message from the sound output on to the sound library's error function (ADXERR_CallErrFunc1), which
+   hands it to the function the program registered for errors, a developer's tool; players see nothing. ADXT_Init
+   registers it with the sound output when the sound library starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c adxini_rnaerr_cbfn
@@ -26,7 +29,11 @@ void adxini_rnaerr_cbfn(void *unused, char *message) {
     ADXERR_CallErrFunc1(message);
 }
 
-/* Passes an error from the file queue on to the sound library's error path.
+/* Passes an error message from the file queue (the list of files a sound player plays one after another) on to the
+   sound library's error function (ADXERR_CallErrFunc1), which hands it to the function the program registered for
+   errors, a developer's tool; players see nothing. ADXT_Init registers it with the file queues when the sound library
+   starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c adxini_lscerr_cbfn
@@ -34,8 +41,10 @@ void adxini_lscerr_cbfn(void *unused, const char *message) {
     ADXERR_CallErrFunc1(message);
 }
 
-/* Counts a screen refresh and does one round of work for the sound library. A game without the library's own jobs
-   calls this once a frame.
+/* Counts a screen refresh and does one pass of the sound library's work (ADXT_ExecServer). It is for programs that do
+   not run the library's own background jobs; such a program calls it once a screen refresh. No code in either game
+   calls it: both run the library's own jobs.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c ADXT_VsyncProc
@@ -45,10 +54,12 @@ void ADXT_VsyncProc(void) {
 }
 
 /* Puts an ADX header (the short part at the start of an ADX sound file that describes it) into a sound player's input
-   for a movie's sound track, which arrives without one. A temporary packer (the part that turns sound into ADX)
-   writes the header from the track's details into a small pipe (CRI's holder for data on its way between parts), and
-   it is copied in. In: `adxt`, the sound player; `nch`, `sfreq`, `nsmpl`, the track's channels, sampling rate (sound
-   values a second) and length in sound values.
+   for a movie's sound track, which arrives without one. A temporary packer (the part that turns sound into ADX) writes
+   the header from the track's details into a small pipe (CRI's holder for data on its way between parts), and it is
+   copied in. In: `adxt`, the sound player; `nch`, `sfreq`, `nsmpl`, the track's channels, sampling rate (sound values a
+   second) and length in sound values. The movie player's sound part calls it when a movie jumps to a new place
+   (SFADXT_Seek). When no header comes out, or the input has no room for it, the game freezes (an endless wait).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxtinit.c ADXT_InsertHdrSfa
@@ -66,11 +77,12 @@ void ADXT_InsertHdrSfa(AdxtObj *adxt, int nch, int sfreq, int nsmpl) {
     in[1] = SJMEM_Create(adxt_enc_obuf + 32, 32);
     dst = adxt->sji;
     enc = ADXSJE_Create(2, in, out);
-    /* Step 2. Give it the track's details and run it one round, which writes the header. */
+    /* Step 2. Give it the track's details and run it once, which writes the header. */
     ADXSJE_SetConfigSfa(enc, nch, sfreq, nsmpl);
     ADXSJE_Start(enc);
     ADXSJE_ExecServer();
-    /* Step 3. Copy the header into the sound player's input. No header, or no room, halts. */
+    /* Step 3. Copy the header into the sound player's input. No header, or no room for it, freezes the game (an
+       endless wait). */
     out->vtbl->getChunk(out, SJ_LIN_DATA, 1024, &ckIn);
     if (ckIn.len == 0) {
         for (;;) {

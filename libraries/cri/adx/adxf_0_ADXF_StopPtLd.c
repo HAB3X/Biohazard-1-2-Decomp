@@ -12,6 +12,8 @@ extern int adxf_ldptnw_ptid;
 void adxf_CloseLdptnwHn(void);
 
 /* Stops the loading of an archive's table of contents, if one is being loaded.
+   The game calls it when a movie stops (Movie_StopAndSilence).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxf.c ADXF_StopPtLd

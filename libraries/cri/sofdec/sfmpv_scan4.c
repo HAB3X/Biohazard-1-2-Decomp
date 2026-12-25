@@ -8,9 +8,12 @@
 
 int sfmpv_ReprocessShc(SfdPly *player, SfdMpv *mpv, int *ok);
 
-/* The picture stage's part of a jump: reads the kept picture-track header again, treats the first pictures as
-   possibly damaged, and sets where decoding may begin (at a sequence header, or, with a setting, also at a group of
-   pictures). Out: 0, or an error.
+/* The picture stage's part of a jump (step 13 of its table): reads the kept picture-track header again, sets the trust
+   state to 2 (the first pictures may be built on pictures before the jump, see sfmpv_UpdateDefect), and sets the marks
+   decoding may begin at: kind 192 (sequence start or end); or, when a header was kept and setting 48 is on, kind 200
+   (also a group of pictures). Out: 0, or an error.
+   Runs from SFD_Seek, which nothing in either game calls.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfmpv.c SFMPV_Seek

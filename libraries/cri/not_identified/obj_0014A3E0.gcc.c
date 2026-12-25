@@ -6,7 +6,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
-/* Stores a picture-conversion worker's colour adjustment.
+/* Stores a picture-conversion worker's colour adjustment: a number that picks how a movie's colours are adjusted as its
+   pictures are turned into what the screen shows (what each number does is not known yet). Runs when the game's movie
+   player sets it (MWSFSFX_SetColAdj).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -15,7 +17,9 @@ void SFX_SetColAdj(SfxHn *hn, int value) {
     hn->colAdj = value;
 }
 
-/* Gives a picture-conversion worker's colour adjustment.
+/* Gives a picture-conversion worker's colour adjustment (see SFX_SetColAdj). Runs while a movie plays, as each picture
+   is turned into screen colours (sfxcnv_CnvFrmYcc420plnToArgb8888 and its partners), and when the movie player asks for
+   it (MWSFD_GetColAdj).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */

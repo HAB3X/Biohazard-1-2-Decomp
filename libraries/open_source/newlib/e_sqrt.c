@@ -12,8 +12,12 @@
 #define one 1.0
 #define tiny 1.0e-300
 
-/* Works out a square root in double precision, bit by bit in whole-number arithmetic (newlib's __ieee754_sqrt). In: `x`. Out: its square root; zero, infinity and "not a number" come back as they
-   are; a negative number gives "not a number".
+/* Works out the square root of a double (a decimal number stored in 8 bytes), one binary digit (bit) at a time in
+   whole-number arithmetic. In: `x`. Out: its square root; zero, plus infinity and "not a number" come back as they
+   are; a negative number, minus infinity included, gives "not a number". The number is stored in two 4-byte halves:
+   the high one holds the sign, the exponent and the top 20 digits; the low one the other 32 digits.
+   Name: newlib's own name, as Digimon World 4's decomp has it. The C library's sqrt hands its work to it (the pad
+   code uses sqrt for how far an analog stick is pushed).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/e_sqrt.c __ieee754_sqrt
@@ -26,6 +30,8 @@ double __ieee754_sqrt(double x)  {
     /* Step 1. Take the stored number apart. Deal with the special values. */
     EXTRACT_WORDS(ix0, ix1, x);
 
+    /* Infinity or "not a number" (the highest exponent, 0x7ff00000): x * x + x gives plus infinity back as it is,
+       and "not a number" for minus infinity (infinity plus minus infinity) and for "not a number". */
     if ((ix0 & 0x7ff00000) == 0x7ff00000) {
         return x * x + x;
     }
@@ -78,7 +84,8 @@ double __ieee754_sqrt(double x)  {
         r >>= 1;
     }
 
-    /* Step 5. The same for the root's low 32 bits, with carries between the two halves. */
+    /* Step 5. The same for the root's low 32 bits; a 1 that runs over the top of the low half is added into the high
+       half (a carry, as in sums on paper). */
     r = sign;
     while (r != 0) {
         t1 = s1 + r;

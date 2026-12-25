@@ -11,7 +11,9 @@
 
 extern char E02080824_ADXT_GetOutVol_parameter_error[];
 
-/* Gives a sound player's volume; 0 with an error report when no player is given.
+/* Gives a sound player's volume; 0 with an error report when no player is given. The volume is in tenths of a decibel:
+   0 is full volume, -100 is 10 decibels quieter. The movie player's sound part calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutVol

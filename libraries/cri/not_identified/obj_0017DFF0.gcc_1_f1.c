@@ -14,7 +14,8 @@ void SFBUF_RingGetWrite(int sfd, int bufno, Piece *pieces);
 
 /* Says how many bytes are free for writing in one of a movie decoder's ring areas. A ring area is memory used in a
    circle: writing wraps round from the end to the start, so the free space can lie in two pieces, and the answer is
-   both together. In: `sfd`, the decoder; `bufno`, which ring. Out: the free bytes.
+   both together. Nothing in the game calls it. In: `sfd`, the decoder; `bufno`, which ring. Out: the free bytes.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_0017DFF0.gcc.c func_0017E070 (the same bytes as this function, under the donor's name)

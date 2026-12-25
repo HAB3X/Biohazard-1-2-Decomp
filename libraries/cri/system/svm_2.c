@@ -70,8 +70,13 @@ void SVM_SetCbLock(void (*func)(void*), void* object);
 
 void SVM_SetCbUnlock(void (*func)(void*), void* object);
 
-/* Clears the round-and-lock part's records: the busy marks, the game's lock functions, the round counts and the
-   flag-claiming function.
+/* Clears the records of CRI's server manager (SVM: the part of CRI's sound and movie libraries that runs their
+   regular jobs, in rounds, and stops two jobs changing the same data at once, with locks): the busy marks, the game's
+   lock and unlock functions, the round counts and the function that claims a flag for one job.
+   Only the first 6 of the 8 round counts are cleared (loop below); the counts of kinds 6 and 7 keep their values.
+   The original code does this; why is not known.
+   Name: from Street Fighter III 3rd Strike's decomp (CRI's own name). SVM_Init calls it when CRI's libraries start,
+   and SVM_Finish when the last user shuts them down.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/svm.c svm_reset_variable
@@ -85,6 +90,7 @@ void svm_reset_variable()  {
 
     exec_cnt_ptr = svm_exec_cnt;
 
+    /* 6 of the 8 counts (see above). */
     for (i = 0; i < 6; i++) {
         *exec_cnt_ptr++ = 0;
     }

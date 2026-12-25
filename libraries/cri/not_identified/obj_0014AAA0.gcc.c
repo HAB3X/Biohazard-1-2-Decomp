@@ -6,7 +6,8 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/adxsjd_ob.h" /* Outbreak's layout */
 
-/* Gives the start of the sound's header, as an ADX decoder kept it.
+/* Gives the start of the sound's header, as an ADX decoder kept it. Runs as the ADX player starts a sound and reads its
+   header (adxt_stat_decinfo).
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -15,7 +16,9 @@ char *ADXSJD_GetSpsdInfo(AdxSjdObj *sjd) {
     return sjd->hdr;
 }
 
-/* Saves the state of an ADX decoder's unpacker.
+/* Saves the state of an ADX decoder's unpacker, so it can be put back later (ADXSJD_RestoreSnapshot). Runs when looping
+   music reaches the place its loop starts (adxt_trap_entry_lps), so the ADX player can come back to that state each
+   time the music goes round.
    Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
@@ -24,7 +27,7 @@ void ADXSJD_TakeSnapshot(AdxSjdObj *sjd) {
     ADXB_TakeSnapshot(sjd->adxb);
 }
 
-/* Does nothing: the ADXKEY key module's empty function (the sound encoder's copy). Out: 0.
+/* Does nothing and answers 0: an empty stand-in of ADXKEY, a part of CRI's sound library. Nothing in the game calls it.
    Name: from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */

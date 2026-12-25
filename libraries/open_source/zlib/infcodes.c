@@ -23,32 +23,40 @@
    next call; `mode` remembers the place.
    In: `s`, the block reader; `z`, the stream; `r`, the result so far. Out: 0 to carry on, 1 at the end of the block, a
    negative number on bad data.
+   Name: zlib's own name (first given here by the PAL server project's labels). inflate_blocks calls it for each
+   block while the game unpacks a PNG picture of an online lobby web page (png_and_bmp.c).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: zlib-1.1.4 infcodes.c
 int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
-  uInt j;               /* temporary storage */
-  inflate_huft *t;      /* temporary pointer */
-  uInt e;               /* extra bits or operation */
-  uLong b;              /* bit buffer */
-  uInt k;               /* bits in bit buffer */
-  Bytef *p;             /* input data pointer */
-  uInt n;               /* bytes available there */
-  Bytef *q;             /* output window write pointer */
-  uInt m;               /* bytes to end of window or read pointer */
-  Bytef *f;             /* pointer to copy strings from */
-  inflate_codes_statef *c = s->sub.decode.codes;  /* codes state */
+  /* Words: a bit is one binary digit. The packed data is read as a stream of bits; NEEDBITS(j) waits until `j` bits
+     are in hand, DUMPBITS(j) throws away `j` that were used, and `b & inflate_mask[j]` reads the lowest `j` of them.
+     A table entry (inflate_huft) gives a code's value (`base`), its width in bits, and what kind it is (`exop`):
+     0 a plain byte; with 16 added, a length or distance (the low 4 bits: how many extra bits follow); without 64, a
+     link to a further table; with 32, the end of the block. */
+  uInt j;               /* how many bits the next code needs */
+  inflate_huft *t;      /* the table entry just read */
+  uInt e;               /* that entry's kind */
+  uLong b;              /* the bits in hand */
+  uInt k;               /* how many bits are in hand */
+  Bytef *p;             /* where the next input byte is */
+  uInt n;               /* how many input bytes are left */
+  Bytef *q;             /* where the next unpacked byte goes in the output window */
+  uInt m;               /* how many bytes of room are left in the window */
+  Bytef *f;             /* where a copy reads from */
+  inflate_codes_statef *c = s->sub.decode.codes;  /* this reader's place and working values */
 
-  /* copy input/output information to locals (UPDATE macro restores) */
+  /* Copy the input and output places into the working values above (UPDATE puts them back). */
   LOAD
 
-  /* process input and output based on current state */
+  /* One step per pass, chosen by the place `mode` remembers. */
   while (1) switch (c->mode)
-  {             /* waiting for "i:"=input, "o:"=output, "x:"=nothing */
+  {
     /* START. With plenty of input and output room, hand over to the fast routine. Otherwise get ready to read one
        code. */
-    case START:         /* x: set up for LEN */
+    case START:
 #ifndef SLOW
+      /* 258 bytes is the longest copy; 10 input bytes cover the most bits one code and its extras can need. */
       if (m >= 258 && n >= 10)
       {
         UPDATE
@@ -66,13 +74,13 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       c->mode = LEN;
     /* LEN. Read a code from the first table. It is a plain byte, a copy length, a pointer to a further table, or the
        end-of-block mark. */
-    case LEN:           /* i: get length/literal/eob next */
+    case LEN:
       j = c->sub.code.need;
       NEEDBITS(j)
       t = c->sub.code.tree + ((uInt)b & inflate_mask[j]);
       DUMPBITS(t->bits)
       e = (uInt)(t->exop);
-      if (e == 0)               /* literal */
+      if (e == 0)
       {
         c->sub.lit = t->base;
         Tracevv((stderr, t->base >= 0x20 && t->base < 0x7f ?
@@ -81,30 +89,30 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
         c->mode = LIT;
         break;
       }
-      if (e & 16)               /* length */
+      if (e & 16)
       {
         c->sub.copy.get = e & 15;
         c->len = t->base;
         c->mode = LENEXT;
         break;
       }
-      if ((e & 64) == 0)        /* next table */
+      if ((e & 64) == 0)
       {
         c->sub.code.need = e;
         c->sub.code.tree = t + t->base;
         break;
       }
-      if (e & 32)               /* end of block */
+      if (e & 32)
       {
         Tracevv((stderr, "inflate:         end of block\n"));
         c->mode = WASH;
         break;
       }
-      c->mode = BADCODE;        /* invalid code */
+      c->mode = BADCODE;
       z->msg = "invalid literal/length code";
       r = Z_DATA_ERROR;
       LEAVE
-    case LENEXT:        /* i: getting length extra (have base) */
+    case LENEXT:
       /* LENEXT. Some lengths carry extra bits: add them. Next comes the distance. */
       j = c->sub.copy.get;
       NEEDBITS(j)
@@ -115,30 +123,30 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       Tracevv((stderr, "inflate:         length %u\n", c->len));
       c->mode = DIST;
     /* DIST. Read a code from the second table: how far back the copy starts. */
-    case DIST:          /* i: get distance next */
+    case DIST:
       j = c->sub.code.need;
       NEEDBITS(j)
       t = c->sub.code.tree + ((uInt)b & inflate_mask[j]);
       DUMPBITS(t->bits)
       e = (uInt)(t->exop);
-      if (e & 16)               /* distance */
+      if (e & 16)
       {
         c->sub.copy.get = e & 15;
         c->sub.copy.dist = t->base;
         c->mode = DISTEXT;
         break;
       }
-      if ((e & 64) == 0)        /* next table */
+      if ((e & 64) == 0)
       {
         c->sub.code.need = e;
         c->sub.code.tree = t + t->base;
         break;
       }
-      c->mode = BADCODE;        /* invalid code */
+      c->mode = BADCODE;
       z->msg = "invalid distance code";
       r = Z_DATA_ERROR;
       LEAVE
-    case DISTEXT:       /* i: getting distance extra */
+    case DISTEXT:
       /* DISTEXT. Some distances carry extra bits: add them. */
       j = c->sub.copy.get;
       NEEDBITS(j)
@@ -148,10 +156,10 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       c->mode = COPY;
     /* COPY. Copy the bytes from that far back in the output window to its end, wrapping round when the window's edge
        is reached. */
-    case COPY:          /* o: copying bytes in window, waiting for space */
+    case COPY:
       f = q - c->sub.copy.dist;
-      while (f < s->window)             /* modulo window size-"while" instead */
-        f += s->end - s->window;        /* of "if" handles invalid distances */
+      while (f < s->window)
+        f += s->end - s->window;
       while (c->len)
       {
         NEEDOUT
@@ -163,19 +171,19 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       c->mode = START;
       break;
     /* LIT. Put out the one plain byte. */
-    case LIT:           /* o: got literal, waiting for output space */
+    case LIT:
       NEEDOUT
       OUTBYTE(c->sub.lit)
       c->mode = START;
       break;
     /* WASH. End of block: give back a whole byte that was read but not used, and push out what is in the window. */
-    case WASH:          /* o: got eob, possibly more output */
-      if (k > 7)        /* return unused byte, if any */
+    case WASH:
+      if (k > 7)
       {
         Assert(k < 16, "inflate_codes grabbed too many bytes")
         k -= 8;
         n++;
-        p--;            /* can always return one */
+        p--;
       }
       FLUSH
       if (s->read != s->write)
@@ -185,7 +193,7 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
     case END:
       r = Z_STREAM_END;
       LEAVE
-    case BADCODE:       /* x: got error */
+    case BADCODE:
       r = Z_DATA_ERROR;
       LEAVE
     default:
@@ -193,6 +201,6 @@ int inflate_codes(inflate_blocks_statef *s, z_streamp z, int r) {
       LEAVE
   }
 #ifdef NEED_DUMMY_RETURN
-  return Z_STREAM_ERROR;  /* Some dumb compilers complain without this */
+  return Z_STREAM_ERROR;
 #endif
 }

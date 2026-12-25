@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > rooms > objects > grid_counts_f1.c */
-/* GAME.BIN (File 1 only): the room's grid objects: capacity counter and request tests. */
+/* File 1's room objects: how many characters stand on each, whether one can be pushed a cell, and its collision
+   walls.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "vu0.h"
@@ -10,27 +13,8 @@
 #include "game_rooms_collision_decls.h"
 #include "game_rooms_objects_f1_decls.h"
 
-/* One of the room's extra object slots (gRoomObjects[32], 0x3C bytes): the grid objects. */
-typedef struct {
-    s8 active;
-    u8 unk1[3];
-    u16 type;
-    u8 unk6[0x12];
-    s8 x;
-    s8 y;
-    u8 dirMask;
-    s8 count;
-    s8 request;
-    u8 direction;
-    s8 w;
-    s8 d;
-    s8 h;
-    u8 unk22[2];
-    s32 flags;
-    u8 unk28[0x14];
-} GridObject;
-
-/* The room's grid: size and, from 0x490, one 96-bit row of taken cells per column (gRoomGrid). */
+/* The room objects' grid (gRoomGrid): its corner (game units), its size in squares of 50 game units, and from 0x490
+   one row of 96 bits per column: the squares the room itself takes (walls, fixed furniture). */
 typedef struct {
     f32 pos[3];
     s16 width;
@@ -38,17 +22,6 @@ typedef struct {
     u8 pad10[0x490 - 0x10];
     u32 taken[96][3];
 } GridDef;
-
-/* Per grid object type (8 bytes, gRoomObjTypes). */
-typedef struct {
-    s8 shape;
-    s8 capacity;
-    s8 threshold;
-    u8 unk3;
-    s8 param4;
-    u8 param5;
-    u8 unk6[2];
-} GridType;
 
 /* Per shape (0x14 bytes, D_006EF480): its height in cells of 50 units at 0x11. */
 typedef struct {
@@ -65,66 +38,78 @@ typedef struct {
     s8 v[8][3];
 } GridTris;
 
-extern GridObject gRoomObjects[32];
+extern RoomExtraSlot gRoomObjects[32];
 extern GridShape D_006EF480[];
 extern GridNormals D_006E58C0;
 extern GridTris D_006E58F0;
 extern GridNormals D_006E5910;
 s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-extern GridType gRoomObjTypes[];
 extern GridDef gRoomGrid;
 
-/* Adds one to a room grid object's count while it is below its type's capacity.
-   File 1 only. */
+/* Counts one more character on room object id, up to the number its type allows. Grid_RebuildOccupancy,
+   Grid_EntryHalfHeight and the online lift step call it when a character steps on.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_IncrementCount(u8 id) {
-    GridObject *g = &gRoomObjects[id & 0x1F];
+    RoomExtraSlot *g = &gRoomObjects[id & 0x1F];
 
-    if (g->active != 0 && g->count < gRoomObjTypes[g->type].capacity) {
-        g->count++;
+    if (g->used != 0 && g->standing < gRoomObjTypes[g->kind].mostStanding) {
+        g->standing++;
     }
 }
 
-/* Takes one off a room grid object's count while it is above zero.
-   File 1 only. */
+/* Counts one character fewer on room object id, not below 0. The same callers use it when a character steps off (and
+   Player_BecomeZombie when our character turns).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_DecrementCount(u8 id) {
-    GridObject *g = &gRoomObjects[id & 0x1F];
+    RoomExtraSlot *g = &gRoomObjects[id & 0x1F];
 
-    if (g->active != 0 && g->count > 0) {
-        g->count--;
+    if (g->used != 0 && g->standing > 0) {
+        g->standing--;
     }
 }
 
-/* Tells whether a room grid object is active, not changing and below its type's capacity.
-   File 1 only. */
+/* Says whether room object id can take one more character: 1 when it is in use, not moving (flag 2 clear) and below
+   its type's limit, else 0. The push zone checks it before a character starts to push, and the online code before it
+   moves a shared object.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Grid_HasCapacity(u8 id) {
-    GridObject *g = &gRoomObjects[id & 0x1F];
+    RoomExtraSlot *g = &gRoomObjects[id & 0x1F];
 
-    if (g->active == 0) {
+    if (g->used == 0) {
         return 0;
     }
     if (g->flags & 2) {
         return 0;
     }
-    return g->count < gRoomObjTypes[g->type].capacity;
+    return g->standing < gRoomObjTypes[g->kind].mostStanding;
 }
 
-/* Whether the grid object in slot id can move one cell towards dir (1 +y, 2 +x, 4 -y, 8 -x): the strip of mask
-   cells it would enter is free and no other object takes the matching real cells.
-   File 1 only. */
 s32 Grid_IsPushPathFree(s32 id, s32 dir);
-/* same behaviour, 272 against 256 instructions: the early returns put the epilogue load in the branch delay slot, the
-   slot address and id mask use other registers
-   File 1 only. */
+/* Says whether the room object in slot id can be pushed one cell (50 game units) towards dir (1 is +y, 2 +x, 4 -y, 8
+   -x): 1 when the strip of cells it would move into is free on the grid and no other object stands there, else 0.
+   The push zone asks before a character pushes it.
+   Not finished: a draft that behaves the same but does not rebuild the original yet (272 instructions against 256:
+   the early returns put the last load in another place, and the slot address and id mask use other registers), so
+   the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 s32 Grid_IsPushPathFree(s32 id, s32 dir) {
-    GridObject *s = &gRoomObjects[(u8)id & 0x1F];
+    RoomExtraSlot *s = &gRoomObjects[(u8)id & 0x1F];
     s8 px;
     s8 py;
     s8 edge;
     s8 c;
     s32 n;
 
-    if (s == 0 || s->active == 0) {
+    if (s == 0 || s->used == 0) {
         return 0;
     }
     if (s->x < 0 || s->x >= gRoomGrid.width) {
@@ -133,6 +118,7 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
     if (s->y < 0 || s->y >= gRoomGrid.height) {
         return 0;
     }
+    /* the room's taken-square table counts squares from 1, objects from 0; check the row the push enters */
     px = s->x + 1;
     py = s->y + 1;
     switch ((u8)dir) {
@@ -190,16 +176,18 @@ s32 Grid_IsPushPathFree(s32 id, s32 dir) {
 }
 #endif
 
-/* Slot s's box (its cells, at least 300 game units high unless it has side areas) as collision
-   walls; a side with something within 90 units in front of it is pushed out by that much.
-   File 1 only. */
-void Grid_AddCollision(GridObject *s);
-/* 345 against 342 instructions: the original keeps the slot pointer in a2 across the call to Grid_ResolveRotatedCells
-   and keeps the corner offsets (i*12, wrapped i+2 and i+3) plus &c[1], &c[2] in s registers (six saved registers,
-   frame 0x1E0); here fewer registers are saved and the frame is 0x1B0
-   File 1 only. */
+void Grid_AddCollision(RoomExtraSlot *s);
+/* Makes room object s solid: its box (its cells, at least 300 game units high unless it has side areas) becomes
+   collision walls; a side with something within 90 game units in front of it is pushed out by that much. Runs when
+   the object is placed in a room (Grid_SetUpRoom) or moves.
+   Not finished: a draft that behaves the same but does not rebuild the original yet (345 instructions against 342:
+   the original keeps the slot pointer and the corner offsets in other registers and uses a bigger stack frame), so
+   the game uses the original's code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
-void Grid_AddCollision(GridObject *s) {
+void Grid_AddCollision(RoomExtraSlot *s) {
     s32 hit;
     f32 c[3];
     f32 to[3];
@@ -232,11 +220,12 @@ void Grid_AddCollision(GridObject *s) {
         x0 = gRoomGrid.pos[0] + 50.0f * (s->x + r[0]);
         x1 = gRoomGrid.pos[0] + 50.0f * (s->x + r[2]);
         y0 = gRoomGrid.pos[1];
-        y1 = gRoomGrid.pos[1] + 50.0f * D_006EF480[gRoomObjTypes[s->type].shape].height;
+        y1 = gRoomGrid.pos[1] + 50.0f * D_006EF480[gRoomObjTypes[s->kind].shape].height;
         z0 = gRoomGrid.pos[2] + 50.0f * (s->y + r[1]);
         z1 = gRoomGrid.pos[2] + 50.0f * (s->y + r[3]);
     }
-    if (gRoomObjTypes[s->type].capacity <= 0 && y1 - y0 < 300.0f) {
+    /* too tall to climb when no one may stand on it */
+    if (gRoomObjTypes[s->kind].mostStanding <= 0 && y1 - y0 < 300.0f) {
         y1 = 300.0f + y0;
     }
     box[0][0] = x0;
@@ -263,6 +252,8 @@ void Grid_AddCollision(GridObject *s) {
     box[7][0] = x1;
     box[7][1] = y0;
     box[7][2] = z0;
+    /* for each side: look 90 game units out from its middle; when something is there, move the side's four corners
+       out */
     memset(offs, 0, sizeof(offs));
     for (i = 0; i < 8; i += 2) {
         j = (i + 2) & 7;
@@ -279,6 +270,7 @@ void Grid_AddCollision(GridObject *s) {
             Vec3_Add(offs[k], offs[k], dir);
         }
     }
+    /* then the box's eight triangles (two per side) as walls */
     for (i = 0; i < 8; i++) {
         Vec3_Add(box[i], box[i], offs[i]);
     }

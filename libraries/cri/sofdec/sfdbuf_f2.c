@@ -8,7 +8,10 @@
 
 int sfbuf_RingGetSub(SfdPly *h, int index, SfdBufStat *stat, int id);
 
-/* Gives the free pieces of a ring area.
+/* Gives the free room in one of a decoder's ring areas, as up to two pieces (a ring wraps round from its end to its
+   front). Out: always 0. SFBUF_RingGetRoomSiz and sfmps_CopyDstBuft call it while a movie plays, to see where new data
+   can go.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdbuf.c SFBUF_RingGetWrite

@@ -15,7 +15,9 @@ extern short mpvsc_mbaddr_incr_vlc[];
 
 /* Says what kind of marker stands at a place in movie picture data. Out: a code for a picture header (4), picture data
    (1, or 3 for its first strip), user data (32), the main header (64), an extension (16), the end marker (128) or a
-   group of pictures (8); 0 for anything else.
+   group of pictures (8); 0 for anything else. Runs while a movie plays, each time the decoder looks for the next
+   header in the picture data.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_CheckDelim
@@ -28,6 +30,8 @@ int MPV_CheckDelim(const unsigned char *p) {
     code |= p[2];
     code <<= 8;
     code |= p[3];
+    /* The kind byte: 0x00 a picture header, 0x01 the first strip of picture data, 0x02 to 0xAF the other strips,
+       0xB2 user data, 0xB3 the main header, 0xB5 an extension, 0xB7 the end marker, 0xB8 a group of pictures. */
     if (code == 0x100) {
         type = 4;
     } else if (code == 0x101) {
@@ -52,7 +56,9 @@ int MPV_CheckDelim(const unsigned char *p) {
 
 /* Searches backwards through movie data for the nearest marker of a wanted kind. A marker is the bytes 0, 0, 1 and a
    kind byte; going backwards they are met in the order 1, 0, 0. In: `end`, where to start (just past the data); `len`,
-   how far back to look; `mask`, the kinds wanted. Out: where the marker starts, or 0 when there is none.
+   how far back to look; `mask`, the kinds wanted. Runs while a movie plays, when the movie decoder steps back to an
+   earlier marker (sfmpv_BsearchDelim). Out: where the marker starts, or 0 when there is none.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_BsearchDelim
@@ -98,7 +104,9 @@ char *MPV_BsearchDelim(char *end, int len, int mask) {
 }
 
 /* Searches forwards through movie data for the next marker of a wanted kind. A marker is the bytes 0, 0, 1 and a kind
-   byte. In: `buf`, `len`, the data; `mask`, the kinds wanted. Out: where the marker starts, or 0 when there is none.
+   byte. Runs while a movie plays, each time the decoder looks for the next header. In: `buf`, `len`, the data; `mask`,
+   the kinds wanted. Out: where the marker starts, or 0 when there is none.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_SearchDelim
@@ -141,7 +149,9 @@ char *MPV_SearchDelim(char *buf, int len, int mask) {
 }
 
 /* Copies movie data, stopping just after the first marker of a wanted kind. In: `dst`; `src`, `len`, the data; `mask`,
-   the kinds wanted. Out: the place in the source just after what was copied (the end when no marker was met).
+   the kinds wanted. Nothing in the game calls it. Out: the place in the source just after what was copied (the end
+   when no marker was met).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_CopyStm
@@ -183,7 +193,9 @@ char *MPV_CopyStm(char *dst, char *src, int len, int mask) {
 
 /* Says whether a B picture (one built from the pictures before and after it) is "empty": every block simply copied,
    nothing changed. Movie makers pad with such pictures, and a player can skip decoding them. In: `buf`, `nbyte`, the
-   picture's data; `nmb`, how many blocks the picture has. Out: 1 when empty, 0 when not.
+   picture's data; `nmb`, how many blocks the picture has. Runs while a movie plays, as the movie decoder decides
+   which pictures to skip (sfmpv_IsEmptyBpic). Out: 1 when empty, 0 when not.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/startcode.c MPV_IsEmptyBpic
@@ -209,7 +221,9 @@ int MPV_IsEmptyBpic(unsigned char *buf, int nbyte, int nmb) {
     if (val != 0) {
         return 0;
     }
-    /* Step 2. The first block must start straight away and be of a kind with no stored changes. */
+    /* Step 2. The first block must start straight away and be of a kind with no stored changes: the next 6 binary
+       digits read 0x16 or 0x17 (a 5-digit code) or 0x0B (a 6-digit code), MPEG's codes for the block kinds that copy
+       the picture before or after unchanged. */
     BITS_GET1(val, cur, nxt, bit, rp);
     if (val == 0) {
         return 0;
@@ -226,8 +240,9 @@ int MPV_IsEmptyBpic(unsigned char *buf, int nbyte, int nmb) {
     default:
         return 0;
     }
-    /* Step 3. Then one jump must carry to the picture's last block: escape codes of 33 blocks each, then a final count
-       from the table. */
+    /* Step 3. Then one jump must carry straight to the picture's last block, skipping every block between. MPEG writes
+       a long jump as a run of "add 33 blocks" codes (the 11-digit code 8), then one last short code for the rest,
+       which must match the table's code for that count. */
     cnt = nmb - 1;
     for (;;) {
         BITS_PEEK(val, 11, cur, nxt, bit);
@@ -262,7 +277,8 @@ int MPV_IsEmptyBpic(unsigned char *buf, int nbyte, int nmb) {
     default:
         return 0;
     }
-    /* Step 5. And all of that must lie within the picture's data. */
+    /* Step 5. And all of that must lie within the picture's data: the bytes read so far (the reader fetches 8 bytes
+       ahead, so 8 come off) must be no more than `nbyte`. */
     q = rp;
     q += (bit + 7) >> 3;
     q -= 8;

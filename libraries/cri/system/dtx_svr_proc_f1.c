@@ -79,12 +79,12 @@ int dtx_svr_proc(void) {
     sceSifQueueData qd;
     sceSifQueueData qd1;
 
-    /* Step 1. Make this thread's queue of incoming calls. A second queue (qd1) is set up too but never used: the
-       library's code does this. */
+    /* Step 1. Make this thread's queue of incoming calls (the list where calls wait to be answered, in order). A
+       second queue (qd1) is set up too but never used: the library's code does this. */
     sceSifSetRpcQueue(&qd, GetThreadId());
     sceSifSetRpcQueue(&qd1, GetThreadId());
-    /* Step 2. Register the service under its number, with dtx_rpc_func to answer and a 256-byte buffer for the
-       calls' values; mark it ready (dtx_proc_init_flag); then answer calls for ever. */
+    /* Step 2. Register the service under its number, with dtx_rpc_func to answer and a 256-byte buffer (a block of
+       memory set aside) for the calls' values; mark it ready (dtx_proc_init_flag); then answer calls for ever. */
     sceSifRegisterRpc(&dtx_sd, dtx_rpc_id, dtx_rpc_func, dtx_svrbuf, 0, 0, &qd);
     dtx_proc_init_flag = 1;
     sceSifRpcLoop(&qd);

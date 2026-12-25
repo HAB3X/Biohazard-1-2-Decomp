@@ -49,6 +49,7 @@ void clear_heap_checkpoints(void) {
 
 /* Clears the game's settings (gOptions, 0xE0 bytes) and the heap checkpoints, at start-up. Name: worked out from what
    it does (first given by a fan's label list).
+   Runs once at start-up (allocate_game_system_memory).
    Games: File 1 only.
    Versions: Japanese. */
 void clear_session_settings(void) {
@@ -83,6 +84,7 @@ void push_front_arena_checkpoint(u32 *mark) {
 
 /* Takes size bytes from the heap under the newest checkpoint, counts them against it, and answers their address. Name:
    worked out from what it does (first given by a fan's label list).
+   Called at start-up and when sound streams or model memory are set up.
    Games: Both games.
    Versions: Japanese. */
 u32 alloc_front_arena_bytes(u32 size) {
@@ -104,6 +106,7 @@ u32 alloc_front_arena_bytes(u32 size) {
 /* Gives back everything taken since checkpoint mark, and clears that checkpoint and the ones made after it. An unknown
    mark stops the game for good (an endless loop). Name: worked out from what it does (first given by a fan's label
    list).
+   Called when model memory or the game's settings are cleared.
    Games: Both games.
    Versions: Japanese. */
 void pop_front_arena_checkpoint(u32 *mark) {

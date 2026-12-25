@@ -9,9 +9,9 @@
 
 extern s32 sceNetcnfifInit(void);
 extern void sce_delete_callback_thread(s32);
-extern int sceSifCallRpc(void *, int, unsigned int, void *, int, void *, int, void *, void *);
 #include "sdk/libnetcnfif.h"
-extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/sif.h"
+extern sceSifClientData netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
@@ -28,7 +28,7 @@ s32 sceNetcnfifDeleteCallbackThread(s32 arg0) {
     sce_delete_callback_thread(arg0);
     sceNetcnfifInit();
     /* Send the request and wait for it (mode 0); 0x1000 (4,096) bytes go each way, from and into the request area. */
-    temp_v0 = sceSifCallRpc(((void *)netcnfif_driver), NETCNFIF_REQ_STOP_CARD_SERVICE, 0U, ((void *)buf), 0x1000, ((void *)buf), 0x1000, NULL, NULL);
+    temp_v0 = sceSifCallRpc(&netcnfif_driver, NETCNFIF_REQ_STOP_CARD_SERVICE, 0U, ((void *)buf), 0x1000, ((void *)buf), 0x1000, NULL, NULL);
     if (temp_v0 < 0)
         return temp_v0;
     return 0;

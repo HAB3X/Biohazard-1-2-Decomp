@@ -11,7 +11,10 @@ extern char D_00228928[];
 
 void *MWSFSFX_GetSfxHn(MwsfdPly *ply);
 
-/* Switches a movie's colour correction on or off, in its picture converter.
+/* Switches a movie's colour correction on (1) or off (0), in its picture converter. It runs once per movie when the
+   movie's header is checked (mwsffrm_SfhColAdj), each time a movie starts (MWSFFRM_ClearColAdj), and through
+   MWSFD_SetColAdj.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFSFX_SetColAdj
@@ -19,7 +22,9 @@ void MWSFSFX_SetColAdj(MwsfdPly *ply, int value) {
     SFX_SetColAdj(ply->sfx, value);
 }
 
-/* Says whether the present picture's extra data marks it as split into two half-images.
+/* Says whether the present picture's extra data marks it as split into two half-images (each every other line of the
+   picture). mwsffrm_DecideFrmType asks it each time a picture is handed to the game.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_IsFrmDivField
@@ -27,8 +32,9 @@ int MWSFD_IsFrmDivField(MwsfdPly *ply) {
     return SFX_GetTypeDivField(ply->sfx);
 }
 
-/* Sets the largest see-through value a movie's pictures are given (128 is fully solid). An invalid player is
-   reported as an error.
+/* Sets the largest see-through value a movie's pictures are given (0 is clear, 128 fully solid). An invalid player is
+   reported as an error. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsfx.c MWSFD_SetMaxAlpha

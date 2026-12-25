@@ -32,15 +32,18 @@ typedef double DFtype;
 // src: SYPHON src/lib/libgcc/libgcc_11B888.c SoftFloat_S64ToFloat
 SFtype SoftFloat_S64ToFloat(DItype u) __asm__("__floatdisf");
 
-/* Turns a 64-bit whole number into a single-precision decimal number, taking care that rounding happens only once.
-   libgcc's own name for it is __floatdisf.
+/* Turns an 8-byte whole number into a float (a decimal number stored in 4 bytes, about 7 digits), taking care that
+   rounding happens only once. The compiler puts a call to it wherever C code does that; the game never calls it by
+   name.
+   Name: from Syphon Filter's decomp; libgcc's own name for it is __floatdisf.
    Games: Both games.
    Versions: Japanese. */
 SFtype SoftFloat_S64ToFloat(DItype u)  {
   DFtype f;
 
   /* A number too big for a double to hold exactly would be rounded twice, once on the way to double and once to
-     single. So when low bits would be lost, one marker bit is set in their place first. */
+     single. So when low binary digits (bits) would be lost, a single 1 digit is set in their place first, so the
+     final rounding still sees that something was there. */
   if (DF_SIZE < DI_SIZE && DF_SIZE > (DI_SIZE - DF_SIZE + SF_SIZE))
     {
 #define REP_BIT ((UDItype) 1 << (DI_SIZE - DF_SIZE))
@@ -62,7 +65,9 @@ SFtype SoftFloat_S64ToFloat(DItype u)  {
 
 __asm__(".set nomove");
 
-/* Turns a double-precision decimal number into an unsigned 64-bit whole number. A negative number gives 0.
+/* Turns a double (a decimal number stored in 8 bytes) into an 8-byte whole number with no sign (never below zero),
+   dropping the fraction. A negative number gives 0. __fixdfdi calls it; the game never calls it by name.
+   Name: libgcc's own name, as Digimon World 4's decomp has it.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/libgcc/libgcc2.c __fixunsdfdi

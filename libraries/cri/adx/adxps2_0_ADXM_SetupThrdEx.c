@@ -27,6 +27,9 @@ void adxm_SetupUsrIdleThrd(void);
 
 /* Sets up the sound library's background jobs in the fuller form: six jobs, two of them for the game's own
    screen-refresh and idle functions. In: `tprm`, the eight priorities, or nothing for the defaults.
+   No code in either game calls it: the game sets the jobs up with the plainer ADXM_SetupThrd at start-up
+   (set_up_file_systems).
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_SetupThrdEx

@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-#define setD4_CHCR write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate
+#define setD4_CHCR setD4_CHCR_IpuDma
 #include "sdk/libipu.h"
 #include "sdk/libkernl.h"
 /* The movie chip (IPU) and its two data channels. A data channel (DMA) copies memory to or from a chip by itself while
@@ -47,8 +47,11 @@ void setD3_CHCR(unsigned int chcr)  {
 }
 
 /* Sets the control value of the data channel that feeds packed movie data into the movie chip. All copying is held for
-   a moment and interruptions are off while it is changed. In: `chcr`, the new value.
-   Name: Sony's, from Monster Hunter's symbol list.
+   a moment and interruptions are off while it is changed. In: `chcr`, the new value. sceIpuStopDMA and
+   sceIpuRestartDMA call it, around the movie decoder's work on each picture (decode_movie_next_picture, libmpeg).
+   Name: Sony's setD4_CHCR, from Monster Hunter's symbol list. Sony's library has a private copy of it in each of its
+   parts, and the movie library has a third (sfmpvps2.c, which holds the plain name), so the symbol lists call this
+   copy, the one in the copy-control part, setD4_CHCR_IpuDma.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libipu/libipu.c setD4_CHCR

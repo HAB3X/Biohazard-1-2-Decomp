@@ -8,9 +8,11 @@
 
 int sfpl2_PauseExec(SfdPly *h, int mode);
 
-/* Pauses a movie (1), lets it carry on (0), or moves it one picture on (2). Pauses are counted, because two things
-   can ask for one at once (the game, and the decoder itself when data runs short); the movie carries on only when
-   both have let go. Out: 0, or an error.
+/* Pauses a movie (`mode` 1), lets it carry on (0), or moves it on by one picture (2, only while playing: decoder state
+   4). Pauses are counted, because two things can ask for one at once (the game, and the decoder itself when data runs
+   short): the clock and sound stop on the first pause and start again only when the count is back to 0. Out: 0, or an
+   error from the stages. SFD_Pause and sfply_ChkBpa call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c SFPL2_Pause

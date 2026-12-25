@@ -11,8 +11,11 @@
 #include "sdk/libkernl/eeregs.h"
 #include "sdk/libkernl/libkernl_internal_2.h"
 
-/* Asks the console's built-in program for the routine behind one of its numbered requests (built-in request 91). In:
-   `num`, the request's number. Out: the routine's address.
+/* Asks the console's built-in program for the routine behind one of its numbered requests (system call 91). In:
+   `num`, the request's number. Out: the routine's address. InitTLBFunctions calls it at start-up.
+   It is written in assembly (the processor's own instructions): put 91 in register 3, then "syscall". The C has no
+   return line: the built-in program leaves the answer in the processor's answer register, where the caller reads it.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c GetEntryAddress

@@ -251,8 +251,8 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
     s32 best = -1; /* its number */
     f32 *points; /* the room's points, three numbers each */
 
-    /* Closed rooms have no point for it. match: the scene flag is read here through the second byte of motionSpeed,
-       which is the same place in its record, as the original reads it. */
+    /* Closed rooms have no point for it. match: its group (Enemy.group) is read here through the second byte of
+       motionSpeed, which is the same place in its record, as the original reads it. */
     if ((s8)Leechman_IsRoomClosed(*((u8 *)&o->motionSpeed + 1), o->room) != 0) {
         return -1;
     }

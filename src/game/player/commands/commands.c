@@ -676,8 +676,8 @@ s32 func_005F61B0(void) {
         starts step 0xD6.
      3. Right held (8) starts step 0x82, left held (4) step 0x83.
    Name: worked out from what it does.
-   Code note: CddActorView's names are the wrong way round: heldBtns (0xF78) is the controls' pressed word and edgeBtns
-   (0xF80) the held word.
+   CddActorView's pressedBtns (0xF78) is the controls' pressed word (ctrl.pressed) and heldBtns (0xF80) the held
+   word (ctrl.cur).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -693,8 +693,8 @@ s32 Char_StepCddEdgeAction(DrawObjFull *actor) {
     if (Char_LookUpMotionVariantEntry(actor, 0x304) != 0) {
         /* the direction buttons do not count while lockDir is set */
         if (o->lockDir != 0) {
-            o->edgeBtns &= ~0xF;
             o->heldBtns &= ~0xF;
+            o->pressedBtns &= ~0xF;
         }
         switch (o->act[2]) {
         case 0:
@@ -725,7 +725,7 @@ s32 Char_StepCddEdgeAction(DrawObjFull *actor) {
         }
     }
     /* step 3: right held starts step 0x82, left held step 0x83 */
-    if (o->edgeBtns & 8) {
+    if (o->heldBtns & 8) {
         o->act[0] = 1;
         o->act[1] = 0x82;
         o->act[2] = 0;
@@ -733,7 +733,7 @@ s32 Char_StepCddEdgeAction(DrawObjFull *actor) {
         Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
-    if (o->edgeBtns & 4) {
+    if (o->heldBtns & 4) {
         o->act[0] = 1;
         o->act[1] = 0x83;
         o->act[2] = 0;

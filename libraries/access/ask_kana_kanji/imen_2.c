@@ -15,8 +15,10 @@ extern int im_state;
 extern int kana_len;
 
 /* Gives the length of the clause (one unit of the sentence) that starts at a typed kana. In: `pos`, the kana's place.
-   Out: the length; 0 past the end of the typed text, and 0 while the player is still typing (im_state 2) for a
-   clause henkan has not settled yet.
+   Out: the length; 0 past the end of the typed text, and 0 while the player is still typing (im_state, the engine's
+   typing state, is 2) for a clause the conversion has not settled yet. The engine uses it whenever it steps from
+   clause to clause.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00245650

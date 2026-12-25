@@ -13,8 +13,10 @@
 
 void sfsee_IsSeekAble(SfdRec *record, int *ready);
 
-/* Says, through `ready`, whether the movie can be started from any time yet. Out: 0. An invalid decoder record is an
-   error.
+/* Says, through `ready`, whether the movie can be started from any time yet (1) or not (0). Out: 0. An invalid decoder
+   record is reported as CRI's error 0xFF000155.
+   Nothing in File 1 calls it; the game never starts a movie part-way.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_IsSeekAble

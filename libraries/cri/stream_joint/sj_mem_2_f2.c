@@ -11,6 +11,7 @@ int scePrintf(const char *format, ...);
 
 /* Stands in for a sound-output call (PS2RNA_ClearOverflow) that this console's output does not have: it only prints
    that for developers.
+   No code calls it by name.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/sj_mem.c fn_80057D60 (the same bytes as this function, under the donor's name)

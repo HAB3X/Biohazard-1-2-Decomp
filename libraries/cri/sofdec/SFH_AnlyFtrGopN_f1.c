@@ -62,8 +62,10 @@ typedef struct {
 typedef SfhObj *Sfh;
 
 /* Reads how many pictures make a group in one picture track ("N"); -1 when the header's value is 64 or more, which
-   stands for "not fixed". In: the header reader's record; the track's number; where to put the answer. Out: 1 when
-   read; 0 when the header has no such track or the track carries no such details.
+   stands for "not fixed". Runs as a movie starts, when the movie decoder reads the movie file's header
+   (SFHDS_ProcessHdr). In: the header reader's record; the track's number; where to put the answer. Out: 1 when read; 0
+   when the header has no such track or the track carries no such details.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DECOMPME MQxUD.c SFH_AnlyFtrGopN

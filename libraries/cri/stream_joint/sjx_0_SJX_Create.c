@@ -32,6 +32,7 @@ extern char D_0021F7D0[];
    carried across. This is how sound data read from the disc reaches the processor that plays it. In: `sj`, the pipe
    here; `sjrmt`, the pipe there; `line`. Out: the link, or 0 when all 32 are in use or the second processor could not
    make its half.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound output starts (ps2rna_init_psj).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_Create

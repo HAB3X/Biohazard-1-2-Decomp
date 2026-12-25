@@ -8,8 +8,10 @@
 #define mpv_ReportError MPVERR_SetCode
 #include "cri/mpv_ob.h" /* Outbreak's layout */
 
-/* Gives two marks of the current group of pictures: "stands alone" and "cut off by an edit". Out: 0, or error
-   0xFF03020E.
+/* Gives two marks of the current group of pictures: "stands alone" and "cut off by an edit". Runs while a movie plays,
+   when the movie decoder checks for pictures it cannot show (sfmpv_UpdateDefect). Out: 0, or error 0xFF03020E when
+   the record is not a decoder in use.
+   Name: from Digimon World 4's decomp (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mpvapi.c MPV_GetLinkFlg

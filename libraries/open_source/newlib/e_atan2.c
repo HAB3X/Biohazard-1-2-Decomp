@@ -27,6 +27,8 @@
 
 /* Works out the angle of the direction (x, y) in double precision, over the full circle, with every special case.
    newlib's routine behind atan2. In: `y`, `x`. Out: the angle in radians, from minus half a turn to half a turn.
+   Name: newlib's own name, as Digimon World 4's decomp has it. The C library's atan2 hands its work to it; the pad
+   code uses atan2 for the direction an analog stick points.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/newlib/e_atan2.c __ieee754_atan2

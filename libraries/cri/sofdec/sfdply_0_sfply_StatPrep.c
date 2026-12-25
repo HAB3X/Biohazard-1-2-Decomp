@@ -11,9 +11,12 @@ void sfply_AdjustPrepEnd(SfdPly *h);
 int sfply_IsStartSync(SfdPly *h);
 int sfply_TrStart(SfdPly *h);
 
-/* A decoder's round for a movie that is getting ready. Once it is ready, the decoder moves to the state that was
-   asked for; for "playing" the sound is started, unless the pictures still have to wait for the screen. Out: the
-   state to be in next.
+/* A decoder's round for a movie that is getting ready (state 1). Once every output is ready, it settles the movie's
+   details (sfply_AdjustPrepEnd) and moves to the state that was asked for: 2 (ready) or 3 (standby) as asked; for 4
+   (playing) or 6 (ended), it starts the sound and plays (state 4) unless the pictures must still wait for the screen,
+   when it stands by (state 3). Out: the state to be in next. sfply_ExecOne runs it on each round while the movie gets
+   ready.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_StatPrep

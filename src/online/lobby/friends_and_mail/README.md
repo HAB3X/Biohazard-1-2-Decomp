@@ -117,15 +117,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `MessageEntry_AskSend` | Asks "Send this message?" and, on yes, sends it |
 | `MemberMenu_Return` | Goes back from the message screen to the user search's menu, with the cursor on its third entry (send a message) |
 | `MemberSearch_Run` | Phase 5 of the user search: finding the member on the server |
-| `MemberSearch_Start` | Shows "Searching" (message 0x64) for 46 frames, then asks the server where the member is (UserSearch_RequestMember) |
+| `MemberSearch_Start` | Shows "Searching" (message 0x64) for 46 frames (about 1.5 seconds), then asks the server where the member is (UserSearch_RequestMember) |
 | `MemberSearch_WaitAnswer` | Waits for the search's answer |
 | `MemberSearch_StartJoin` | The member was found: move on to phase 6, the join question, and close the search's parts |
-| `MemberSearch_ShowError` | The member was not found: after the wait, shows the server's message for 76 frames, then goes back to the search menu |
+| `MemberSearch_ShowError` | The member was not found: after the wait, shows the server's message for 76 frames (about 2.5 seconds), then goes back to the search menu |
 | `MemberJoin_Run` | Phase 6 of the user search: going to the member found |
 | `MemberSearch_CanFollow` | Says whether the player can follow the member found: 1 when the member is on the same lobby level as us, that level is 2, the search's fourth answer is 3, and ... |
 | `MemberSearch_AskJoin` | Starts the join question ("Go to this member?"): two entries, cursor on the first |
 | `MemberJoin_MoveCursor` | The join question's two entries: follow the member, or not |
-| `show_member_join_progress` | After the wait, shows "Entering" (message 0x34) for 46 frames and goes on to the request step |
+| `show_member_join_progress` | After the wait, shows "Entering" (message 0x34) for 46 frames (about 1.5 seconds) and goes on to the request step |
 | `request_found_member_join` | After the wait, asks the server to take us to the member's level, area and floor (UserSearch_RequestEnter), and goes on to the next step |
 | `poll_member_room_join_async_result` | Waits for the server's answer to the enter request |
 | `validate_found_member_room` | Checks the member's room before the player goes in |
@@ -145,7 +145,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `MatchEntry_TakeEnterAnswer` | The server's answer to the match entry request (0x16): moves MatchEntry_Enter on with 1 (done) or -1 (failed) |
 | `MatchEntry_TakeCancelAnswer` | The server's answer to the match cancel request (0x17): moves MatchEntry_Cancel on with 1 (done) or -1 (failed) |
 | `run_member_page` | The member page: adds players from the chat to the friend list |
-| `show_join_failure` | Shows why the join failed: after the wait, the server's message for 136 frames, then back to the search menu with the cursor on its fourth entry (find the ... |
+| `show_join_failure` | Shows why the join failed: after the wait, the server's message for 136 frames (about 4.5 seconds), then back to the search menu with the cursor on its fourth ... |
 | `MessageEntry_TypeText` | The message screen's typing step: the on-screen keyboard for the message (up to 96 characters) |
 | `RoomHeader_MakeWidgets` | Puts up the user search's header: the parts in list kind (0 the menu, 1 the saved member list), each at its place on screen; the list ends with a negative entry |
 | `navigate_saved_members` | The saved member list's step 1: the cursor moves through the rows (7 on screen) and through the row's three-entry menu |
@@ -162,7 +162,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `FriendCheck_Run` | Asks the server where a friend is, and marks the friend's row with the answer |
 | `FriendPage_Run` | Runs the friends page (front end screen 9), once a frame: its dialog's state picks the part to run: 0 build the rows, 1 the friend picker, 2 the menu, 3 the ... |
-| `MsgDialog_StepMenu` | The friends page's menu (for the chosen friend): shows it, moves its cursor over three entries; confirm goes on to part 4 after 8 frames, cancel goes back to ... |
+| `MsgDialog_StepMenu` | The friends page's menu (for the chosen friend): shows it, moves its cursor over three entries; confirm goes on to part 4 after 8 frames (about a quarter of a ... |
 | `FriendPage_StepDelete` | The question "delete this friend?". Yes takes the friend out of the list (the rows after move up), saves the settings file and puts the cursor back on the ... |
 | `MsgDialog_DrawList` | Widget task of the friends list, once a frame: widget 0 and 1 mark the chosen row (1 is the glowing mark, in orange, its glow stepping each frame), the others ... |
 | `f2_func_005CFBF0` | Starts the user search: clears where the user was found and the kept answers, reloads the friend list copy, builds the screen's widgets and the list's rows ... |
@@ -176,10 +176,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MsgPage_DrawShifted` | Draws message page id moved down by dy pixels, for the pages that are drawn centred (the same list as func_005511B0's); others draw nothing here |
-| `MsgLine_Draw` | Draws a message line at (x, y) pixels |
+| `MsgPage_DrawShifted` | Draws message page id moved down by dy dots, for the pages that are drawn centred (the same list as func_005511B0's); others draw nothing here |
+| `MsgLine_Draw` | Draws a message line at (x, y) dots |
 | `MsgPage_DrawCentred` | Draws the lines of a message page, each centred across the 640-pixel screen (10 pixels a byte), at its own height |
-| `MsgPage_DrawCentredShifted` | As MsgPage_DrawCentred, moved down by dy pixels, with MessageLine_SetDrawOrder's settings |
+| `MsgPage_DrawCentredShifted` | As MsgPage_DrawCentred, moved down by dy dots, with MessageLine_SetDrawOrder's settings |
 | `MessageLine_SetDrawOrder` | Sets the second font's draw order by a line's kind: 0 at -0x22, 1 at -0x12, 2 at -2 |
 | `func_005511B0` | A widget task: a message box's text |
 
@@ -256,7 +256,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `WriteMail_Open` | Puts write mail back to its first step (its 0x18-byte state), so it builds its screen again |
 | `WriteMail_Step` | Runs the write mail screen, a frame at a time, by its step: 0 set up, 1 the menu, 2 confirm the send, 3 type the text, 4 a recipient, 5 confirm the removal of ... |
 | `WriteMail_StepMenu` | The write mail menu: rows 0 to 2 are the recipients, 3 the text, 4 send (refused with the error sound when there is no recipient); cancel leaves (answer 1) |
-| `WriteMail_TypeText` | Types the mail's text on the software keyboard (up to 0x60 letters), placed at x 76, y 280: step 0 opens it, step 1 follows it until the player finishes or ... |
+| `WriteMail_TypeText` | Types the mail's text on the software keyboard (up to 0x60 letters), placed at x 76, y 280 (screen dots): step 0 opens it, step 1 follows it until the player ... |
 | `WriteMail_TakeSendAnswer` | Takes the server's answer to sending the mail (request 0x1D) and adds a line to the result message: the recipient's id and name with "sent" on success (result ... |
 | `List_BuildOwnedRows` | Builds the write mail screen's widgets from table kind of D_0024AB08 (each with its picture, task and place), then the room header and the black backdrop |
 | `Footer_DrawMessages` | Widget task: the two button hints at the bottom of the write mail screen (y 408, size 18) |
@@ -266,7 +266,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Recipient_PickFriend` | Picks the recipient from the friend list: step 0 builds the list, step 1 runs the picker |
 | `Recipient_StepOpenFriendList` | Builds the friend list's rows and widgets for picking, with the cursor at the top, and starts the friends' checks |
 | `Recipient_TypeId` | Types the recipient's id: step 0 opens the software keyboard, step 1 follows it |
-| `MsgTarget_OpenKeyboard` | Opens the software keyboard (at x 76, y 280) on a recipient's id (6 letters) and goes on a step |
+| `MsgTarget_OpenKeyboard` | Opens the software keyboard (at x 76, y 280 in screen dots) on a recipient's id (6 letters) and goes on a step |
 | `MsgTarget_TakeFriend` | Takes the friend or mail sender chosen (w->edit) as the first recipient and opens write mail (or the user search when dlg->unkE is not 0); the other two ... |
 | `WriteMail_RunThenRestart` | The same as WriteMail_RunInDialog, for the message screens' dialog (message_dialogs_f2.c) |
 | `WriteMail_StepSetup` | Write mail's first step: clears the widgets and builds the screen (table 0), then goes on to the menu |

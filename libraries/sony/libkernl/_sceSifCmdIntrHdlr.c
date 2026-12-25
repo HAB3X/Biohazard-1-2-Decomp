@@ -25,13 +25,19 @@ typedef struct {
     int nusr;
 } CmdData;
 
+/* The message service's record: the arrival area, and the two tables of registered functions (Sony's own kinds and
+   the game's). It has no symbol name yet, so it keeps its address name. */
 extern CmdData D_0023D498;
 
-int isceSifSetDChain(void); /* returns int, as include/sdk/functions.h declares isceSifSetDChain */
+/* Sony's isceSifSetDChain: lets the link to the second processor receive the next message. It answers a number
+   (Sony's header says int) that nothing reads. */
+int isceSifSetDChain(void);
 
-/* Switches the data base register ($gp) to a given value and returns the old one. Each part of the program needs its
-   own value in place to find its data, so code swaps it around a call into another part. Assembly, because C cannot
-   move that register.
+/* Not used: the message handler below uses SetGp from Sony's eekernel.h (eekernel_gp.h) instead; this copy came with
+   the donor file and makes no code. It would swap the gp register (the processor register each part of the program
+   uses to find its own small data) for `gp` and give back the old value. It is written in assembly (the processor's
+   own instructions), because C has no way to name that register.
+   Name: from Sly 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 static inline void *SetGP(void *gp)  {
@@ -40,8 +46,9 @@ static inline void *SetGP(void *gp)  {
     return old;
 }
 
-/* Loads a handler's saved data base register ($gp) and returns the old one, so the handler finds its own data.
-   Assembly, because C cannot move that register.
+/* Not used, like SetGP above (it makes no code). It would load the gp register (see SetGP) saved at `home` and give
+   back the old value, going through register 3 (any free register would do).
+   Name: from Sly 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 static inline void *SetHandlerGP(void *const *home)  {
@@ -61,9 +68,11 @@ static inline void *SetHandlerGP(void *const *home)  {
 typedef struct { unsigned int psize:8; unsigned int dsize:24; unsigned int dest; unsigned int fcode; unsigned int opt; } SifHdr;
 
 /* Runs each time a short message arrives from the second processor (the chip that looks after disc, sound, controllers
-   and network). Every answer from those devices reaches the game through here. It finds the function registered for
-   that kind of message and calls it.
+   and network). Every answer from those devices reaches the game through here: loading from the disc, sound,
+   memory cards and the network all wait on it. It finds the function registered for that kind of message and calls
+   it. sceSifInitCmd installs it at start-up as the handler for the link's "copy finished" signal.
    Out: always 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 int _sceSifCmdIntrHdlr(void) {
@@ -74,12 +83,12 @@ int _sceSifCmdIntrHdlr(void) {
     qword *src;
     int size, i;
 
-    /* Step 1. Read the message's length. Nothing there: done. */
+    /* Step 1. Read the message's length in bytes. Nothing there: done. */
     size = h->psize;
     if (size == 0)
         return 0;
-    /* Step 2. Copy the message out of the shared arrival area, 16 bytes at a time, and mark the area empty so the next
-       one can arrive. */
+    /* Step 2. Copy the message out of the shared arrival area, 16 bytes at a time (at most 7 pieces, 112 bytes), and
+       mark the area empty so the next one can arrive. */
     size = (size + 15) / 16;
     h->psize = 0;
     src = (qword *)h;
@@ -87,15 +96,16 @@ int _sceSifCmdIntrHdlr(void) {
         buf[i] = *src++;
     /* Step 3. Tell the link it may receive again. */
     isceSifSetDChain();
-    /* Step 4. Read the message's kind. Kinds with the top bit set belong to Sony's libraries; the rest belong to the
-       game. Each has its own table of functions. */
+    /* Step 4. Read the message's kind. A kind number of 0x80000000 or more (its highest bit on) belongs to Sony's
+       libraries, and the rest of the number (0x7FFFFFFF keeps all but that bit) picks the entry; smaller numbers
+       belong to the game. Each has its own table of functions. */
     h = (volatile SifHdr *)buf;
     if (h->fcode & 0x80000000) {
         size = h->fcode & 0x7FFFFFFF;
         if (size < cd->nsys) {
             func = cd->sys[size].func;
-            /* Step 5. If a function is registered for this kind, call it with its owner's data base register in place,
-               then put the register back. */
+            /* Step 5. If a function is registered for this kind, call it with its owner's gp register in place (so it
+               finds its own data), then put the register back. */
             if (func) {
                 void *gp = SetGp(cd->sys[size].gp);
                 func(buf, cd->sys[size].data);
@@ -113,7 +123,8 @@ int _sceSifCmdIntrHdlr(void) {
             }
         }
     }
-    /* Step 6. End of a signal handler: allow interruptions again. */
+    /* Step 6. The end of every interruption handler (code the processor runs when hardware signals it): Sony's
+       ExitHandler lets other interruptions in again. */
     ExitHandler();
     return 0;
 }

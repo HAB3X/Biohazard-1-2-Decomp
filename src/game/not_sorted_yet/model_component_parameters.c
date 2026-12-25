@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > not sorted yet > model_component_parameters.c */
-/* GAME.BIN: model component parameters. Its own unit because it matches only with -O4,s. */
+/* The copy of a model part's settings into a model's own copy. Its own file because it rebuilds only with -O4,s.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 
 typedef struct {
@@ -24,7 +26,10 @@ typedef struct {
 } CompOwner;
 
 /* Copies the parameters of the model part with the given id into the matching slot of the instance's part bank.
-   Both games. */
+   Char_StartWalkMotion calls it when a walk starts.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Model_CopyPartParameters(CompOwner *o, u16 id) {
     CompSet *s = o->set;
     CompBank **models = s->models;

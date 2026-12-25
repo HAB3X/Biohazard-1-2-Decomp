@@ -39,9 +39,11 @@ extern char D_0021ED30[];
 
 void htci_call_errfn(void *obj, const char *msg);
 
-/* Gives the state of a read on a file of the "host" device (it reads from a developer's computer in place of the
-   disc): idle, finished, reading or failed (CVE_FS_ST above). In: `obj`, the file record, the device's notes on one
-   open file. A missing record is reported to the game's error function and counts as idle.
+/* Gives the state of a read on a file of the "host" device (it reads from a developer's computer in place of the disc):
+   idle, finished, reading or failed (CVE_FS_ST above). In: `obj`, the file record, the device's notes on one open file.
+   A missing record is reported to the game's error function and counts as idle. htCiStopTr calls it while it waits for
+   a read to stop.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 4AwyM.c htCiGetStat

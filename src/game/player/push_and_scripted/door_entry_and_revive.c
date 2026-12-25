@@ -37,8 +37,8 @@
 
 
 #ifdef VERSION_F2
-/* Steps 0x71 to 0x73 of action 1 (File 2's align_states71_72): the character goes to a door's spot, starts the door
-   moving and plays the step's animation, then stands.
+/* Steps 0x71 to 0x73 of action 1 (File 2's copy of Char_GoToDoorAndStartModel): the character goes to a door's spot,
+   starts the door moving and plays the step's animation, then stands.
 
    What the player sees: the character steps up to the door and works it; in step 0x71 the door slides, in step 0x72 it
    swings.
@@ -137,9 +137,9 @@ void Char_GoToDoorAndStartModelF2(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* Step 0x7F of action 1 (File 2's twin of File 1's align_then_play_descriptor399): the character walks to a set spot,
-   plays one animation there (D_0071DD10) with no shadow, and goes on to step 0x81, sitting against a wall (struck_f2.c
-   also ends in step 0x81).
+/* Step 0x7F of action 1 (File 2's copy of Char_GoToSpotThenPlayMotion): the character walks to a set spot, plays one
+   animation there (D_0071DD10) with no shadow, and goes on to step 0x81, sitting against a wall (struck_f2.c also ends
+   in step 0x81).
 
    What the player sees: the character walks to its place and settles down into the sitting pose. Which scenes use this
    step is not known yet.
@@ -404,7 +404,7 @@ void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F2
-/* Step 0x89 of action 1 (File 2's finish_interaction_then_loop_ab9_pair): the character ends its work at a door and
+/* Step 0x89 of action 1 (File 2's copy of Char_EndInteractionAndWait): the character ends its work at a door and
    holds its waiting animation (one for door type 0x18, one for the others).
    When the game runs it: once a frame while the character is in step 0x89.
    In: o, the character. An animation change ordered from outside: 1 starts the step again; 2 gives up and stands.
@@ -464,7 +464,7 @@ void Char_EndInteractionAndWaitF2(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* Steps 0x90 and 0x91 of action 1 (File 2's complete_interaction_and_wait_timed): the character ends its work at a
+/* Steps 0x90 and 0x91 of action 1 (File 2's copy of Char_EndInteractionAndHold): the character ends its work at a
    door and holds one animation for a minute (3600 frames at 60 a second); then step 0x90 goes on to 0x94, and step
    0x91 to 0x95.
    When the game runs it: once a frame while the character is in one of these steps.
@@ -536,7 +536,7 @@ void Char_EndInteractionAndHoldF2(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* Step 0xAF of action 1 (File 2's Char_PlayMotionAtGrid): at the heavy object it pushes, the character plays one
+/* Step 0xAF of action 1 (File 2's copy of Char_PlayAtPushBox): at the heavy object it pushes, the character plays one
    animation (D_0071DE98) and keeps it playing; if the object is gone, it stands.
    When the game runs it: once a frame while the character is in step 0xAF.
    In: o, the character (unkCB0, the object's slot). Out: nothing.
@@ -610,7 +610,7 @@ void Char_PlayAtPushBoxF2(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* Step 0xB0 of action 1 (File 2's Char_PushGridWithSound): the character shoves the object it pushes.
+/* Step 0xB0 of action 1 (File 2's copy of Char_PushBoxWithSound): the character shoves the object it pushes.
 
    What the player sees: the object's push sound plays at the object, the character plays the shove D_0071DEA0, then
    stands.
@@ -701,12 +701,10 @@ void Char_PushBoxWithSoundF2(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* Step 0xB1 of action 1 (File 2's Char_SendGridRequest4AndPlay): the character sends "request 4" about the object it
-   pushes, plays the animation D_0071DEA8, then stands.
-   When the game runs it: once a frame while the character is in step 0xB1.
-   In: o, the character. Out: nothing. The message goes on the first frame, after the object's "pusher" place is given
-   back.
-   Name: worked out from what it does.
+/* Step 0xB1 of action 1 (File 2's copy of Char_SendPushRequestAndStand): the character sends "request 4" about the
+   object it pushes, plays the animation D_0071DEA8, then stands. When the game runs it: once a frame while the
+   character is in step 0xB1. In: o, the character. Out: nothing. The message goes on the first frame, after the
+   object's "pusher" place is given back. Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -774,7 +772,7 @@ void Char_SendPushRequestAndStandF2(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-/* Step 0xB4 of action 1 (File 2's Char_EndGridPush): the character ends its push of a heavy object. It is turned
+/* Step 0xB4 of action 1 (File 2's copy of Char_EndPush): the character ends its push of a heavy object. It is turned
    square to the room's four main directions and holds the animation D_0071DEB0; when the object is gone it stands.
    When the game runs it: once a frame while the character is in step 0xB4.
    In: o, the character. Out: nothing.

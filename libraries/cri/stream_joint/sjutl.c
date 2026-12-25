@@ -28,6 +28,7 @@ int sj_hex_value[112] = {
 /* Cuts a stretch of data in two. In: `ck`, the stretch; `nbyte`, where to cut; `head`, gets the first `nbyte` bytes
    (the whole stretch if it is shorter); `rest`, gets what is left, with no place in memory (0) when nothing is left.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   The sound player and the disc reader call it each time they split data, while a sound plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_SplitChunk
@@ -46,9 +47,10 @@ void SJ_SplitChunk(SfdSjChunk *ck, int nbyte, SfdSjChunk *head, SfdSjChunk *rest
 }
 
 /* Writes a number as seven hexadecimal digits in small letters, with no end mark. The headers of tagged data hold
-   their lengths this way. It takes the last digit first: the lowest 4 bits (`& 15`, a value 0-15), then moves the
-   number down 4 bits (one hexadecimal digit) for the next.
+   their lengths this way. It writes the last digit first: the number's remainder after dividing by 16 (a value 0 to
+   15), then divides the number by 16 for the next digit.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   SJ_MakeTag calls it for each tag it writes.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c sj_val_to_hexstr
@@ -71,6 +73,7 @@ void sj_val_to_hexstr(int value, char *text) {
 /* Reads a number written as seven hexadecimal digits: each digit's value from the table, the total so far times 16
    before each next digit. Out: the number.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   SJ_SearchTag and SJ_GetTagContent call it for each tag they read, such as a movie's tagged information.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c sj_hexstr_to_val
@@ -91,6 +94,7 @@ int sj_hexstr_to_val(signed char *text) {
    letters (bytes 0-6) and, from byte 8, the content's length written as hexadecimal text (base-16 digits); the
    content follows the header. In: `tag`, the stretch; `id`, the name.
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   No code calls it by name.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_MakeTag
@@ -103,6 +107,7 @@ void SJ_MakeTag(SfdSjChunk *tag, const char *id) {
 /* Gives the content of a tag: where it starts (after the header) and its length (read from the header). In: `tag`;
    `content`, where to put them. (The header is the tag's first 16 bytes: its name and length.)
    Name: CRI's, from Capcom Fighting Evolution's symbol list.
+   SJ_SearchTag calls it for each tag it finds.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjutl.c SJ_GetTagContent

@@ -9,7 +9,11 @@
 void sfsee_ExecHeadAnaly(SfdPly *hn);
 void sfsee_ExecFinAnaly(SfdPly *hn);
 
-/* Does one round of work for a decoder's jump record, if it has one.
+/* Gives a movie decoder's jump record one turn of work, if it has one: it finishes reading the header's rates
+   (sfsee_ExecHeadAnaly), then learns the size and length from the movie's end (sfsee_ExecFinAnaly).
+   Runs over and over while a movie plays (from sfply_ExecOneSub), but does nothing in either game: neither gives a jump
+   record.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFSEE_ExecServer

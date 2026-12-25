@@ -24,8 +24,10 @@ extern char E02080812_ADXT_StartSj_parameter_error[];
 extern char E02080810_ADXT_StartMemIdx_parameter_error[];
 extern char E8101207_can_t_create_sj_ADXT_StartMemIdx[];
 
-/* Starts a sound player on sound data that arrives through a pipe the caller supplies. Movies use this for their sound
-   track. A missing player or pipe is reported as an error.
+/* Starts a sound player on sound data that arrives through a pipe (CRI's queue that passes data from one part to the
+   next) the caller supplies. The movie player's sound part (SFADXT_Create) uses it for a movie's sound track. A missing
+   player or pipe is reported as an error.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartSj
@@ -42,9 +44,12 @@ void ADXT_StartSj(AdxtObj *adxt, SfdSj *sj) {
     ADXCRS_Unlock();
 }
 
-/* Puts silent ADX blocks into a sound player's input, to fill a gap. An ADX block is 18 bytes for 32 sound values of
-   one channel; all zeros is silence. It is done in two goes because the input ring's free room may be in two pieces.
-   In: `adxt`; `nch`, the channels; `nsmpl`, how many sound values. Out: how many values of silence went in.
+/* Puts silent ADX blocks into a sound player's input, to fill a gap in a movie's sound. An ADX block is 18 bytes for 32
+   sound values (samples) of one channel; all zeros is silence. The input is a ring: its free room may run to the end of
+   the store and go on again at the start, so the room comes in up to two pieces and the work is done in two goes. In:
+   `adxt`, the sound player; `nch`, how many channels (1 mono, 2 stereo); `nsmpl`, how many sound values of silence.
+   Out: how many sound values of silence went in. The movie player's sound part calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_InsertSilence
@@ -83,8 +88,10 @@ int ADXT_InsertSilence(AdxtObj *adxt, int nch, int nsmpl) {
     return done / flen * 32;
 }
 
-/* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of
-   where each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number.
+/* Starts playing one sound out of a bundle of sounds held in memory (an "ACX" file, which begins with a table of where
+   each sound starts). In: `adxt`, the sound player; `acx`, the bundle; `no`, the sound's number. No code in File 2
+   calls it.
+   Name: from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_StartMemIdx

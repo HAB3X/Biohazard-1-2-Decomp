@@ -10,7 +10,11 @@
 
 extern int strtod(int, int);
 
-/* Reads a decimal number written as text, such as "3.5" (the C library's atof).
+/* Reads a decimal number written as text, such as "3.5" (the C library's atof), through strtod.
+   Code note: the text and the answer are written as whole numbers (int), as in the donor; the bytes are the same,
+   because the function only hands them on to strtod and back.
+   Name: the C library's own name, as Syphon Filter's decomp has it. The C library's text reader (__svfscanf, behind
+   sscanf) calls it for a decimal number.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_5.c atof

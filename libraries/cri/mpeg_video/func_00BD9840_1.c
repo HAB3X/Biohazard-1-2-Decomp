@@ -13,7 +13,9 @@
 M2vObj *mpvhook_Create(void);
 void mpvhook_Destroy(M2vObj *hn);
 
-/* Makes an MPEG-2 decoder for a picture decoder. Out: the reader, or 0 when none can be had.
+/* Makes an MPEG-2 decoder for a picture decoder. `hn`, the picture decoder, is not used. Out: the MPEG-2 decoder, or 0
+   when none can be had. MPV_Create calls it when the movie player makes a picture decoder.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840 (the same bytes as this function, under the donor's name)
@@ -21,7 +23,8 @@ M2vObj *MPVM2V_Create(MpvHn *hn) {
     return mpvhook_Create();
 }
 
-/* Frees the MPEG-2 decoder that belongs to a picture decoder.
+/* Frees the MPEG-2 decoder that belongs to a picture decoder. MPV_Destroy calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BD9840.c func_00BD9840 (the same bytes as this function, under the donor's name)

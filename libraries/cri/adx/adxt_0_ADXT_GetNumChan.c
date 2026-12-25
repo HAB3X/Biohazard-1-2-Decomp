@@ -12,8 +12,11 @@
 
 extern char E02080820_ADXT_GetNumChan_parameter_error[];
 
-/* Gives how many channels a sound player's sound has; 0 before the header has been read; -1 with an error report
-   when no player is given.
+/* Gives how many channels a sound player's sound has: 1 for mono (one sound for both speakers), 2 for stereo (left and
+   right); 0 before the header (the short description at the front of a sound file) has been read; -1 with an error
+   report when no player is given. The sound server calls it while a sound gets ready to play; the movie player's sound
+   part calls it when a movie starts.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetNumChan

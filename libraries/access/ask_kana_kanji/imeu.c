@@ -34,6 +34,7 @@ u8 rmtype[256] = {
 /* Gives a candidate's rank, which decides the order of the word choices: 1,000 (0x3E8) plus its "recently used" value
    when it has one, so words the player picked before come first; otherwise its clause's score (BS.score, from
    bs_point). In: `b`, the clause; `v`, the "recently used" value. Out: the rank.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248A80
@@ -46,7 +47,9 @@ u16 kh_priority(BS *b, int v) {
 }
 
 /* Says whether a character is a digit or a letter, from rmtype, the table of character kinds (one byte for each code:
-   0x80 digit, 0x40 letter, 0x20 bracket; the low four bits are the letter kind, see to_roman). Out: not 0 when it is.
+   0x80 digit, 0x40 letter, 0x20 bracket; the entry's last hex digit is the letter kind, see to_roman). ch_check
+   asks it as it reads a run of letters and digits. Out: not 0 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AB0
@@ -55,6 +58,7 @@ int is_alphanum(int c) {
 }
 
 /* Says whether a character is a digit (mark 0x80 in rmtype, see is_alphanum). Out: not 0 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AD0
@@ -63,6 +67,7 @@ int is_num(int c) {
 }
 
 /* Says whether a character is a letter (mark 0x40 in rmtype). Out: not 0 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248AF0
@@ -71,6 +76,7 @@ int is_alpha(int c) {
 }
 
 /* Says whether a character is a bracket (mark 0x20 in rmtype). Out: not 0 when it is.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248B10

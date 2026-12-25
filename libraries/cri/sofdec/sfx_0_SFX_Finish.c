@@ -10,6 +10,7 @@ extern int sfx_init_cnt;
 void SFXSUD_Finish(void);
 
 /* Shuts the picture converter library down, if it was started.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the game shuts the movie library down (MWSFSFX_Finish).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_Finish

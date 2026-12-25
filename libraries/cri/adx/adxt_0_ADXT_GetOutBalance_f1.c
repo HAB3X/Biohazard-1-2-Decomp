@@ -11,7 +11,10 @@
 
 extern char E02080871_ADXT_GetOutBalance_parameter_error[];
 
-/* Gives a sound player's left-right balance; 0 with an error report when no player is given.
+/* Gives a sound player's left-right balance; 0 with an error report when no player is given. On this console the answer
+   is always 0 (the middle): ADXT_SetOutBalance keeps what the sound output reports back, which is always 0. No code in
+   File 1 calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetOutBalance

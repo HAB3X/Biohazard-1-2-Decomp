@@ -6,8 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Switches end-to-end play on: when one file's data ends, the movie carries straight on with the next file's. Out:
-   0. An invalid decoder record is an error.
+/* Switches end-to-end play on (setting 49): when one file's data ends, the movie carries straight on with the next
+   file's. Out: 0. An invalid decoder record is reported as CRI's error 0xFF000161.
+   Called by the movie library as it starts a movie or joins one file to the next (mwsfsvr_StartSfd, mwPlyLinkStm).
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsync.c SFD_SetConcatPlay
@@ -20,7 +22,10 @@ int SFD_SetConcatPlay(void *sfd) {
     return 0;
 }
 
-/* Says whether end-to-end play is on, so that an end mark in the data is stepped over, not obeyed.
+/* Says whether end-to-end play is on (setting 49), so that an end mark in the data is stepped over, not obeyed. Out: 1
+   when on, else 0.
+   Runs while a movie plays, each time the splitter or the picture decoder meets an end mark.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsync.c SFCON_IsEndcodeSkip
@@ -29,8 +34,10 @@ int SFCON_IsEndcodeSkip(void *sfd) {
     return SFSET_GetCond(hn, SFD_COND_LNKSTM) != 0;
 }
 
-/* Says whether the end mark of a full movie file is stepped over: end-to-end play is on, or a setting says the
-   supply decides the end.
+/* Says whether the end mark of a full movie file is stepped over: end-to-end play is on (setting 49), or setting 56
+   says the supply decides the end. Out: 1 or 0.
+   Runs while a movie plays, each time the splitter meets an end mark.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsync.c SFCON_IsSystemEndcodeSkip
@@ -42,8 +49,10 @@ int SFCON_IsSystemEndcodeSkip(void *sfd) {
     return 0;
 }
 
-/* Says whether the end mark of a picture track is stepped over: end-to-end play is on, or a setting says the
-   decoding decides the end.
+/* Says whether the end mark of a picture track is stepped over: end-to-end play is on (setting 49), or setting 57 says
+   the decoding decides the end. Out: 1 or 0.
+   Runs while a movie plays, each time the picture decoder meets an end mark.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdsync.c SFCON_IsVideoEndcodeSkip

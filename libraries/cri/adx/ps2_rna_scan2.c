@@ -23,9 +23,10 @@
 
 extern ;
 
-/* Tells the second processor's sound program (the console's smaller chip, which plays the sound) to get ready:
-   request 12, sent through DTX_CallUrpc. PS2RNA_Init runs it when the sound output starts; PS2RNA_FinishIopSnd
-   (ps2_rna.c) sends 13 to shut it down. The name is MH1's for the function at this place in CRI's file.
+/* Tells the second processor's sound program (the console's smaller chip, which plays the sound) to get ready: request
+   12, sent through DTX_CallUrpc. PS2RNA_Init runs it when the sound output starts; PS2RNA_FinishIopSnd (ps2_rna.c)
+   sends 13 to shut it down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/ps2_rna.c PS2RNA_FinishIopSnd (the same code, with another number)

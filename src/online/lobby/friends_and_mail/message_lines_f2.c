@@ -22,8 +22,9 @@ s32 measure_text_width(char *);
 void MsgLine_Draw(s16 x, s16 y, char *msg);
 void MsgPage_DrawCentredShifted(s32 page, s32 dy);
 
-/* Draws message page id moved down by dy pixels, for the pages that are drawn centred (the same list as
+/* Draws message page id moved down by dy dots, for the pages that are drawn centred (the same list as
    func_005511B0's); others draw nothing here. Name: worked out from what it does.
+   Called every frame by the web browser's message box.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgPage_DrawShifted(s32 id, s32 dy) {
@@ -57,6 +58,7 @@ void MsgPage_DrawShifted(s32 id, s32 dy) {
 
    match: old-style definition, so callers pass the byte as an int
 
+   Called every frame for each message line.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgLine_SetColour(kind)
@@ -83,8 +85,9 @@ u8 kind;
     set_active_font_draw_order_second_entry(color);
 }
 
-/* Draws a message line at (x, y) pixels. A "%s" in it is replaced by a fixed text ("1" in the game's data) drawn in
+/* Draws a message line at (x, y) dots. A "%s" in it is replaced by a fixed text ("1" in the game's data) drawn in
    another colour, made full-width (two-byte letters) in Japanese. Name: worked out from what it does.
+   Called every frame for each message line.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgLine_Draw(s16 x, s16 y, char *msg) {
@@ -151,11 +154,12 @@ void MsgPage_DrawCentred(s32 page) {
 
 #pragma push
 #pragma opt_propagation off
-/* As MsgPage_DrawCentred, moved down by dy pixels, with MessageLine_SetDrawOrder's settings. Name: worked out from what
+/* As MsgPage_DrawCentred, moved down by dy dots, with MessageLine_SetDrawOrder's settings. Name: worked out from what
    it does.
 
    match: with copy propagation on, y is read again after measure_text_width
 
+   Called every frame by MsgPage_DrawShifted.
    Games: File 2 only.
    Versions: Japanese. */
 void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
@@ -184,6 +188,7 @@ void MsgPage_DrawCentredShifted(s32 page, s32 dy) {
 
 /* Sets the second font's draw order by a line's kind: 0 at -0x22, 1 at -0x12, 2 at -2. Name: worked out from what it
    does.
+   Called every frame for each message line.
    Games: File 2 only.
    Versions: Japanese. */
 void MessageLine_SetDrawOrder(s32 kind) {

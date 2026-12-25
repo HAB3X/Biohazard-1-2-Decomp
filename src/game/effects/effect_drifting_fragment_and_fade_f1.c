@@ -1,5 +1,8 @@
 /* FILE 1 ONLY | game > effects > effect_drifting_fragment_and_fade_f1.c */
-/* Effects: a drifting spark or fragment, fading an effect's parts, and an effect that plays a sound as it starts. */
+/* Effects (File 1): a drifting spark's flight, fading an effect's parts, and the update of an effect that makes one
+   sound.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "savedtarget.h"
@@ -44,9 +47,12 @@ void request_class1_actor_sound_bank13(DrawObjFull *t, s32 id);
 s32 Effect_SamplePartPose();
 void Effect_UpdateWithSound(EffectChild *e);
 
-/* Moves a drifting spark or fragment one frame (turning, moving and speeding up); after its life it fades out, and it
-   ends when it has faded or hits the scene.
-   File 1 only. */
+/* Moves a drifting spark one frame: it spins, moves by its speed and speeds up. Once its life (frames, 30 a second;
+   Effect_InitSpark gives 5) runs out it fades a little each frame, and it ends when it has faded away or its path
+   hits the room. It is step 1 of the spark effect (jtbl_006D5BE8, run by Effect_RunSparkStep every frame).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateDriftingFragment(DriftActor *t) {
     f32 normal[4];
     f32 hit[3];
@@ -80,8 +86,11 @@ void Effect_UpdateDriftingFragment(DriftActor *t) {
    the registers. */
 #pragma push
 #pragma optimization_level 4
-/* Adds delta to every channel of an effect's parts and keeps each channel between 0 and 1.
-   File 1 only. */
+/* Fades every part of an effect in or out by delta (added to each colour channel, kept between 0 and 1). Effects
+   that fade at their end call it every frame (Effect_UpdateThenFadeOut, Effect_UpdateThenFadeOnEventFlag).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_AdjustPartFade(RenderWork *e, f32 delta) {
     s16 block;
     RenderChild **list = e->list;
@@ -108,14 +117,19 @@ void Effect_AdjustPartFade(RenderWork *e, f32 delta) {
 }
 #pragma pop
 
-/* An effect that plays a sound: hidden until its delay ends, it plays its variant's sound once after the sound
-   delay, samples each part's transform every frame, and is released when its time runs out.
-   File 1 only. */
+/* The every-frame update of an effect that makes one sound: hidden for its delay (frames, 30 a second), it shows,
+   and after its sound delay plays its sound once (variant 1: at the character it follows, 2: a bank-12 sound at the
+   effect, 3: a bank-13 sound of the character, 0: none). Each frame it places its parts from their tracks; it ends
+   when its time (60ths of a second, 2 off each frame) runs out. Effect_FollowParentAndPlaySound runs it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Effect_UpdateWithSound(EffectChild *e) {
     EffectFollowed *target;
     s16 *ids;
     s32 i;
 
+    /* wait out the start delay hidden */
     if (e->started == 0) {
         if (--e->delay >= 0) {
             e->visible = 0; /* not drawn */
@@ -125,6 +139,7 @@ void Effect_UpdateWithSound(EffectChild *e) {
         e->started = 1;
         e->sounded = 0;
     }
+    /* play the sound once, after its own delay */
     if (e->sounded == 0) {
         if (--e->soundDelay < 0) {
             switch (e->variant) {
@@ -145,6 +160,7 @@ void Effect_UpdateWithSound(EffectChild *e) {
             e->sounded = 1;
         }
     }
+    /* time up: end the effect */
     if (e->unkE < 0) {
         Effect_ReleaseParts(e);
         Effect_Free(e);

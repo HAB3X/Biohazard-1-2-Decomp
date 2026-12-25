@@ -8,7 +8,11 @@
    rounding, and the leading 1 at bit 60 (IMPLICIT_1); a sum that carries reaches bit 61 (IMPLICIT_2). Packed, the
    exponent is stored with 1023 added (EXPBIAS); the highest exponent, 0x7FF (EXPMAX), marks infinity and "not a
    number" (NaN, the answer to a sum with no answer, such as infinity minus infinity). QUIET_NAN is the digit bit that
-   marks a NaN as the ordinary kind. FRACBITS (52) is how many digits a double keeps.
+   marks a NaN as the ordinary kind. FRACBITS (52) is how many digits a double keeps. NORMAL_EXPMIN (-1022) is the
+   smallest exponent an ordinary number may have. LSHIFT moves the digits one place down, keeping a note when a 1
+   falls off the end. A bit is one binary digit; shifting moves the digits up or down some places.
+   Who calls these: the game never calls them by name. The compiler (the program that turns our C into machine code)
+   puts a call to one wherever C code works with doubles.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/libgcc/dp_bit.c.
    The functions below compile to the same bytes as Outbreak's. They keep the donor's names, which are also Outbreak's
    names in the game's symbol lists. The donor file's other parts are only declared here (named, without their code).

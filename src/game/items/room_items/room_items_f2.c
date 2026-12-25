@@ -92,7 +92,7 @@ void RoomItem_DrawLit(RenderQueueEntry *q) {
 }
 
 /* Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down).
-   In: frame, the wait in frames at 60 frames a second (halved when the game runs at 30); x, passed on to
+   In: frame, the wait in sixtieths of a second (halved into frames at the game's 30 a second); x, passed on to
    func_005B1910.
    Out: the object, NULL when none is free.
    Name: worked out from what it does.
@@ -131,7 +131,7 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
 }
 
 /* Starts the object of an item lying in the room for model id, hidden until its wait ends (ItemActor_WaitToShow).
-   In: frame, the wait in frames at 60 frames a second (halved when the game runs at 30); x, passed on to
+   In: frame, the wait in sixtieths of a second (halved into frames at the game's 30 a second); x, passed on to
    func_005B1910.
    Out: the object, NULL when none is free.
    Name: worked out from what it does.

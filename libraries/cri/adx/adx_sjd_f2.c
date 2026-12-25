@@ -11,7 +11,9 @@
 
 int ADXB_GetFmtBps(AdxbObj *adxb);
 
-/* Gives how many bits each sound value has in the packed data a decoder reads.
+/* Gives how many bits (on-off values) each sound value takes in the packed data a decoder reads. ADXT_GetFmtBps asks
+   it.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_sjd.c fn_80041434 (the same bytes as this function, under the donor's name)
@@ -20,6 +22,7 @@ int ADXSJD_GetFmtBps(AdxSjdObj *sjd) {
 }
 
 /* Does nothing.
+   No function in File 2 calls it by name, so the game never runs it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/dol/adx/adx_sjd.c fn_8004216C (the same bytes as this function, under the donor's name)

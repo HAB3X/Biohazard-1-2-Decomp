@@ -48,6 +48,7 @@ void Npc_NextPhase(Thing *t);
         0  find the target, remember where it is, pick the variant, start the move
         1  start the move again without a new search (runs straight on into piece 2)
         2  wait for the move to end, then tell the other players and move the script on
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -115,6 +116,7 @@ f32 Char_GetDistance(Thing *o, f32 *pos);
         0  wait (way 9); when the target is within 300 units, start the move
         1  start the move again (runs straight on into piece 2)
         2  wait for the move to end, tell the other players, back to piece 0
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */

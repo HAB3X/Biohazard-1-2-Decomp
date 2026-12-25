@@ -259,12 +259,12 @@ s32 Enemy_BothOnUnmarkedFloor(Thing *t);
 /* May the Leech Man not come out in this room?
 
    When the game runs it: when the Leech Man looks for a room to go to.
-   In: flag, the Leech Man's scene flag (from its set-up); room, the room asked about.
+   In: flag, the Leech Man's group (Enemy.group, from its set-up); room, the room asked about.
    Out: 1 when the room is closed to it, 0 when it may come out there. Online, no room is closed.
 
    Offline, room 0x1B (27) is closed to every Leech Man (Leechman_Init also clears its points), and room 0x20 to all
-   but the Leech Man whose scene flag is 2. The scene flag is a number its room script gives it; which rooms of The
-   Hive 0x1B and 0x20 are is not known yet.
+   but the Leech Man whose group is 2. The group is a number its enemy set gives it; which rooms of The Hive 0x1B and
+   0x20 are is not known yet.
 
    Games: File 1 only.
    Versions: Japanese. */

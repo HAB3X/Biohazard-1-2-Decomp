@@ -14,7 +14,9 @@ typedef struct HtCiFile {
 
 extern HtCiFile htg_ci_obj[13];
 
-/* Says whether any open file on the developer's computer is being read right now. Out: 1 when one is.
+/* Says whether any open file on the developer's computer is being read right now (a file's state 2 is "being read").
+   Out: 1 when one is. htCiReqRd asks it before it starts a read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: GODHAND src/cod/00334038.c htci_is_exec_hn

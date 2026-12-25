@@ -29,6 +29,8 @@ typedef SJMEM_OBJ* SJMEM;
 Sint32 SJMEM_GetNumData(SJMEM sjmem, Sint32 id);
 
 /* Says how many bytes are waiting on a line of a fixed-memory pipe: the unread data on line 1, always 0 on line 0.
+   Name: CRI's, from Monster Hunter's symbol list. Pipe code reaches it through the pipe's table of functions (no code
+   calls it by name), whenever a sound held whole in memory or a movie picture is read from a fixed-memory pipe.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetNumData

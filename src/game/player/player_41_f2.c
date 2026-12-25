@@ -1,5 +1,10 @@
 /* FILE 2 ONLY | game > player > player_41_f2.c */
-/* Player. */
+/* File 2: online pose checks and the slide to a sent place, two character helpers (apply pushes, look ahead for a
+   wall), an End of the Road room task, and two room-script job steps. Distances are in game units; frames are 30 a
+   second.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -23,9 +28,15 @@ void Actor_SetTrackRestartMarks(ActorF2 *o);
 s8 Actor_AdvanceMotionTracks(ActorF2 *o, f32 speed);
 void Scissortail_StartMotion(ActorF2 *o, s32 id);
 
-/* Moves the actor to its saved position and heading over 20 frames, playing motion 9 (far) or 8 (near), then puts its
-   saved action back.
-   File 2 only. */
+/* The scissortail's movement step 12 (D_0071F680) in File 2: online, it slides to the place and heading another machine
+   sent, so all machines show it in the same spot. Piece 0 splits the move and the turn into 20 equal parts (20 frames,
+   two thirds of a second) and starts motion 9 when unkCE2 is set, else motion 8. Piece 1 plays the animation and moves
+   and turns one part a frame; after the last part it stands exactly on the saved place and heading and takes back its
+   saved action, step and timers.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SlideToSavedPos(ActorF2 *o) {
     o->moveFlags = 5;
     o->unkC9E = 1;
@@ -63,9 +74,12 @@ void Enemy_SlideToSavedPos(ActorF2 *o) {
     }
 }
 
-/* When the actor's saved action is 1 and its step one of those listed, works out the way and the turn back to the
-   saved position; returns 1 when it is between 10 and 500 units away.
-   File 2 only. */
+/* Online: can enemy types 18 and 64 slide to the place another machine sent? (their row of gEnemyPoseChecks). Only when
+   the saved action is 1 (moving about) and its step is 0, 1, 3, 5, 6, 8, 9, 11, 12 or 13: it works out the way and the
+   turn to the saved place, and answers 1 when that place is more than 10 and under 500 game units away (else 0).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0065B580(Thing *t) {
     SavedPlace *v = (SavedPlace *)t;
     s32 r = 0;
@@ -98,10 +112,14 @@ s32 func_0065B580(Thing *t) {
     return r;
 }
 
-/* Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder
-   unless its first state byte is 2), moves the position by the local delta turned by the matrix plus the world delta,
-   clears both deltas and writes the new position into the matrix.
-   File 2 only. */
+/* Moves a character by its pending pushes and clears them: it builds the character's turn from its three angles
+   (another builder while in action 2), turns the local push (pushLocal) by it, adds that and the world push (pushWorld)
+   to the position, and puts the new position into the character's matrix (its place-and-turn table). Its callers are
+   not in C yet.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_ApplyPush(DrawObjFull *o) {
     f32 moved[3];
     Mat44 *m = (Mat44 *)o->unk50;
@@ -123,9 +141,13 @@ void Actor_ApplyPush(DrawObjFull *o) {
     m->m[3][2] = o->pos[2];
 }
 
-/* Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus
-   yawOffset, against the room; when it hits, returns 1 with the surface normal in `normal` and the hit point in `hit`.
-   File 2 only. */
+/* Looks ahead of a character for a wall: traces a line of `length` game units from its position, tipped by its pitch
+   and turned by its heading plus yawOffset (0x10000 a full turn), against the room (collision mask 0x20FFFF). Out: 1
+   when it hits, with the wall's facing in `normal` and the hit point in `hit`; else 0. Its callers are not in C yet.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Actor_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 length) {
     s32 kind;
     f32 point[3];
@@ -151,9 +173,12 @@ s32 Actor_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32
     return 0;
 }
 
-/* A task that sinks an effect: after `delay` frames it finds the effect of kind `id` and moves it down by -200 / 60 a
-   frame for 60 frames, then ends. A delay of 0xFF puts the effect at -200 at once and ends.
-   File 2 only. */
+/* A room task in the End of the Road scenario (entry 2 of D_0074ECF0): sinks an effect into the floor. After `delay`
+   frames it finds the effect of kind `id` and moves it by D_24923C a frame (its speed) for about 60 frames (2 seconds),
+   then ends. A delay of 0xFF puts the effect at height -200 at once and ends.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006F7F80(void *task) {
     SinkTask *t = task;
     Obj250L *fx;
@@ -184,9 +209,14 @@ void func_006F7F80(void *task) {
     }
 }
 
-/* Job: goes on to state 3, keeping the state it was in as its step, while the character has flag 0x40 of unkBA4 (a
-   partner also has to be in room unk22); otherwise clears its two player flags and ends.
-   File 2 only. */
+/* A room-script job step: waits for a character. While the character has flag 0x40 (a partner must also be in the room
+   the game goes to next, gOptions.nextRoom) and D_0048BF50 is 0, the job goes on to its state 3 and keeps the state it
+   was in to come back to. Otherwise it clears the job's two player flags (args[0] and args[1]) for this player and
+   ends.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_WaitForActor(Job *j, DrawObjFull *a) {
     if ((a->isNpc == 0 || a->room == gOptions.nextRoom) && D_0048BF50[0] == 0 && (a->flags & 0x40)) {
         j->step = j->unk3;
@@ -198,18 +228,12 @@ void Job_WaitForActor(Job *j, DrawObjFull *a) {
     Job_Clear(j);
 }
 
-/* A scripted job that raises an event flag once enough time has passed in the scenario.
-
-   What the player sees: nothing directly; the room script can read the flag later.
-   When the game runs it: once, as one of the jobs the room script starts for a player. The job ends at once.
-   In: j, the job. j->player is the player it is for; j->args[0] is the number of the flag to raise.
-   Out: nothing.
-
-   How it works: script counter 0 counts the time. The table D_0074FD60 gives the time to compare it with: one row for
-   playing offline and one for online, and in each row one time for each of the four difficulties. A computer-run
-   partner never gets the flag.
-
-   The function has no name yet (func_ and its place in memory).
+/* A room-script job that raises an event flag once enough time has passed in the scenario. The player sees nothing
+   directly; the room script can read the flag later. Runs once, as one of the jobs a room script starts for a player,
+   and ends at once.
+   In: j, the job: j->player is the player it is for; j->args[0] is the flag to raise. Out: nothing. Script counter 0
+   counts the time. The table D_0074FD60 gives the time to reach: one row for offline and one for online, one time in
+   each for each of the four difficulties. A computer-run partner never gets the flag.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -230,9 +254,12 @@ void func_006FCFF0(Job *j) {
     Job_Clear(j); /* either way the job is done */
 }
 
-/* When the actor's saved action is 1 and its step one of those listed, works out the way and the turn back to the
-   saved position; returns 1 when it is between 10 and 500 units away.
-   File 2 only. */
+/* Online: can enemy type 44 slide to the place another machine sent? (its row of gEnemyPoseChecks). The same test as
+   func_0065B580 with other steps of action 1 (0 to 5 and 7).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Enemy_IsNearSavedPlaceB(Thing *t) {
     SavedPlace *v = (SavedPlace *)t;
     s32 r = 0;

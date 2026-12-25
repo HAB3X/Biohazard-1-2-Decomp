@@ -7,7 +7,9 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Would give a sound player's pitch-shift settings; this version cannot shift pitch and does nothing.
+/* Would give a sound player's pitch-shift settings; this version cannot shift pitch and does nothing. The sound server
+   calls it when a sound's header has been read.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_GetTranspose

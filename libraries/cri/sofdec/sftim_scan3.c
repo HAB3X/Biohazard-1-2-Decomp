@@ -8,6 +8,8 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
 /* Starts afresh the measure of how long the movie's time has stood still, because the time has just moved.
+   Name: from Digimon World 4's decomp. Runs while a movie plays, each time the library reads the clock afresh
+   (sftim_UpdateTime).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sftim.c sftim_ResetVtimeTmr

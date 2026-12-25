@@ -69,7 +69,10 @@ extern AdxEnc adxsje_obj[8];
 int ADXKEY_Init(void);
 
 /* Starts the sound packers: the key part, and all 8 packer records cleared.
-   Games: Both games; File 2 also has its own copy in adxenc_f2.c.
+   ADXT_InsertHdrSfa calls it before it writes a movie sound track's header.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in adxenc_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_Init
 void ADXSJE_Init(void) {

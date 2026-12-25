@@ -16,14 +16,16 @@ enum AdxtTmode {
 extern int adxt_time_mode;
 extern int adxt_time_unit;
 
-/* Sets what the sound players' clocks count by: sound values played, or screen refreshes at 59.94 a second (NTSC) or
-   50 a second (PAL).
+/* Sets what the sound players' clocks count by: sound values played, or screen refreshes at 59.94 a second (NTSC) or 50
+   a second (PAL). No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetTimeMode
 void ADXT_SetTimeMode(int mode) {
-    /* The refresh rate in hundredths of a refresh a second: 5994 is 59.94 (NTSC, the Japanese and American TV
-       system), 5000 is 50 (PAL, the European one). Mode 0 keeps the unit it had. */
+    /* The clock's unit: the screen refreshes in 100 seconds. 5994 is 59.94 a second (NTSC, the Japanese and
+       American TV system), 5000 is 50 a second (PAL, the European one). Mode 0 (count the sound values played)
+       leaves the unit as it was. */
     if (mode == ADXT_TMODE_NTSC) {
         adxt_time_unit = 5994;
     } else if (mode == ADXT_TMODE_PAL) {

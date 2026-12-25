@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/dtx.h"
 
-/* Does one round of carrying data across for all pipe links.
+/* Does one round of carrying data across for all pipe links: one pass that sends what is waiting and takes in what has
+   arrived.
+   Name: CRI's, from Monster Hunter's symbol list. The sound output's regular work calls it (PS2RNA_ExecServer), many
+   times a second while the game runs.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c SJX_ExecServer

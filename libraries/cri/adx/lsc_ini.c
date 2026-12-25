@@ -25,13 +25,16 @@ void lsc_EntrySvrInt();
 
 void lsc_DeleteSvrInt();
 
-/* Starts the file queues. The first call clears all the records and the error function; every call is counted.
+/* Starts the file queues. The first call clears all the records and the error function; every call is counted. The
+   sound library's start-up (ADXT_Init) and the movie player's start-up (mwPlyInitSfdFx) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Init
 void LSC_Init()  {
     Sint32 lock;
 
+    /* Read the library's build text (lsc_build, marked volatile, so the read is kept). The value is not used. */
     lsc_build;
     LSC_LockCrs(&lock);
 
@@ -45,11 +48,14 @@ void LSC_Init()  {
     LSC_UnlockCrs(&lock);
 }
 
-/* Counts one user of the file queues out. The last one frees every queue still in use and clears the records.
+/* Counts one user of the file queues out. The last one frees every queue still in use and clears the records. The sound
+   library's shut-down (ADXT_Finish) and the movie player's (mwPlyFinishSfdFx) call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/lsc_ini.c LSC_Finish
 void LSC_Finish()  {
+    /* temp_v0 and var_s1 are not used. */
     Sint32 temp_v0;
     Sint32 var_s1;
     LSC lsc;

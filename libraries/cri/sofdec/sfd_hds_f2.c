@@ -7,7 +7,9 @@
 
 void SFH_Finish(void);
 
-/* Shuts the movie-header reader down.
+/* Shuts the movie-header reader (the part that reads the labelled block at the start of each movie file) down.
+   sfd_FinishModules calls it when the movie library shuts down.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: FZERO src/rel/movie_module/sfd_hds.c fn_12_24904 (the same bytes as this function, under the donor's name)

@@ -9,8 +9,10 @@
 int sfply_IsStartSync(SfdPly *h);
 int sfply_TrStart(SfdPly *h);
 
-/* A decoder's round for a movie on standby: moves to the state that was asked for; for "playing" the sound is
-   started once the pictures need not wait for the screen. Out: the state to be in next.
+/* A decoder's round for a movie on standby (state 3): moves to the state that was asked for, 2 (ready) or 3 (standby);
+   for 4 (playing) or 6 (ended) it starts the sound and plays (state 4), once the pictures need not wait for the screen.
+   Out: the state to be in next. sfply_ExecOne runs it on each round while the movie stands by.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdply.c sfply_StatStby

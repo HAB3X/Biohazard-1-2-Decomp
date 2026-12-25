@@ -10,10 +10,10 @@
 #include <string.h>
 #include "http/scehttp_2.h"
 
-/* clang-format on */
-
 /* Turns a weekday's three-letter English name ("Sun", "Mon" ...) into a number. Out: 0 for Sunday to 6 for Saturday,
-   or -1 when it is not a weekday's name.
+   or -1 when it is not a weekday's name. asctime_date2time and rfc_date2time (scehttpdate_parse.c) call it when they
+   read a server's date.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_weekday

@@ -6,7 +6,8 @@
 
 extern int htci_open_mode;
 
-/* Gives the mode files on the developer's computer are opened in.
+/* Gives the mode files on the developer's computer are opened in (htci_open_mode): 0x8001 at the start; SCE_RDONLY (1)
+   is the "wait" mode, in which each read is run to its end at once (see htci.c). Nothing in the game calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BC0390.c func_00BC0390 (the same bytes as this function, under the donor's name)

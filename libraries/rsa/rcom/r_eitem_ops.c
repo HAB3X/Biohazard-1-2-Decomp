@@ -2,14 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitem_ops.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem_ops.c).
    R_EITEMS_delete: removes the item with the given keys.
+   It runs when the game opens a secure connection (a scrambled link to its online servers).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/r_eitem.h"
 #include "rcom/r_eitems.h"
 
-/* Removes the named value with the given identifying numbers from a list and closes the gap. Out: 0, or the
-   look-up's error.
+/* Removes the named value with the given identifying numbers from a list and closes the gap. Out: 0, or the look-up's
+   error.
+   Name: from Monster Hunter 1's symbols. Runs when the game opens a secure connection online, and during the DNAS
+   check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/r_eitem_ops.c R_EITEMS_delete

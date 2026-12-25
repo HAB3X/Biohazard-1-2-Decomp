@@ -32,6 +32,8 @@ extern Sint32 sjmem_init_cnt;
 extern SJMEM_OBJ sjmem_obj[SJMEM_MAX_OBJ];
 
 /* Counts one user of the fixed-memory pipes out; the last one clears all the records.
+   Name: CRI's, from Monster Hunter's symbol list. Runs when the sound library (ADXT_Finish) or the movie library
+   (mwPlyFinishSfdFx) shuts down.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_Finish

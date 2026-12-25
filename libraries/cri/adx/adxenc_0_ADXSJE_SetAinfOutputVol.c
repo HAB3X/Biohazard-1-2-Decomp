@@ -66,6 +66,8 @@ struct AdxEnc {
 }; /* size 0x2F0 */
 
 /* Sets the volume the header asks for. The first such setting adds a 36-byte extra information block to the header.
+   No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetAinfOutputVol

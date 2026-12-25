@@ -1,6 +1,7 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > lent to disc check > ki.c */
 /* NETDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (ki.c).
+   It runs during the DNAS check (Sony's online disc check, which runs before the game goes online).
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
@@ -14,8 +15,9 @@
 
 extern B_KeyInfoType KITItem;
 
-/* Hands back the descriptor for a key given as plain bytes and a length. (A key is put into a key record, or read
-   back from it, by naming one of these forms.) Out: 1.
+/* Hands back the descriptor for a key given as plain bytes and a length. (A key is put into a key record, or read back
+   from it, by naming one of these forms.) Out: 1.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KI_Item(void **info)
@@ -24,12 +26,9 @@ int KI_Item(void **info)
     return 1;
 }
 
-/* Fills the KITItem key info: a generic {data, len} header that is copied and
- * whose size is recorded, with no B_InfoCacheAddInfo registration (unlike the
- * other KIT_*AddInfo). */
-
-/* Stores a key given as plain bytes: copies the bytes into the key record and notes their length. Out: 0, or an
-   error.
+/* Stores a key given as plain bytes: copies the bytes into the key record and notes their length. Unlike the other
+   forms, it does not also file the key under its descriptor. Out: 0, or an error.
+   Name: RSA's, from open-bn (Sony's published BB Navigator source). Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int KITItemAddInfo(void *ctx, unsigned int *header)

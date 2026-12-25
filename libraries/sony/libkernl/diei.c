@@ -11,6 +11,7 @@
 
 typedef unsigned int u_int;
 
+/* The processor's status word (read with the mfc0 instruction) has this bit on while interruptions are allowed. */
 #define SR_EIE 0x10000
 
 /* Switches interruptions off. An interruption is hardware breaking in on the program ("the disc has finished", "time
@@ -18,6 +19,7 @@ typedef unsigned int u_int;
    times a second all through the game.
    Out: 1 when interruptions were allowed before, 0 when they were already off. The caller uses it to decide whether to
    call EIntr.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/diei.c DIntr

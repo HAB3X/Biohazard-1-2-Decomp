@@ -8,6 +8,8 @@
 
 /* Sets how many lines a picture's three parts have, for a given height rounded down to an even number; the two
    colour parts have half as many lines as the brightness part.
+   Name: CRI's, from Monster Hunter's symbol list. The picture copy steps call it for each picture stored as two
+   half-images, while a movie plays.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfx.c SFX_SetMaxRowToYccPln

@@ -51,8 +51,10 @@ extern char D_0021F058[];
 
 void LSC_CallErrFunc(const Char8 *format, ...);
 
-/* Gives the file name of the entry with a given number in a file queue. Out: the name; 0 with an error report when
-   the queue is missing or has no such entry.
+/* Gives the file name of the entry with a given number in a file queue. `unk38` is the queue's 16 entries; each entry's
+   `unk0` is its number and `unk4` its file name. Out: the name; 0 with an error report when the queue is missing or has
+   no such entry. The movie player's file queue (MWSFLSC_GetStmFname) calls it.
+   Name: from a Capcom game's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME tfuGw.c LSC_GetStmFname

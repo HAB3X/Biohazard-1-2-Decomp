@@ -33,7 +33,9 @@ typedef struct SjxList {
 
 extern SjxObj sjx_obj[SJX_MAX_OBJ];
 
-/* Fills in the next message with the waiting stretches of all pipe links, up to 128. The same code as sjx_sndcbf.
+/* Fills in the next message with the waiting stretches of all pipe links, up to 128. The same code as sjx_sndcbf, but
+   nothing uses this copy: SJX_Init registers sjx_sndcbf.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjx.c sjx_sndcbf (the same bytes as this function, under the donor's name)
@@ -62,7 +64,8 @@ void sjx_sndcbf_iop(void *obj, void *buf, int size) {
                 break;
             }
             entry[n].busy = 0;
-            /* match: the handle is stored before the line. */
+            /* Code note: the link's other-side name is stored before the line number, the order the original program
+               uses. */
             entry[n].sjx = (void *)sjx->iopsjx;
             entry[n].line = sjx->line;
             entry[n].ck = ck;

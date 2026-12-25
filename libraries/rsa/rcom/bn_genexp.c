@@ -22,10 +22,12 @@ extern const unsigned char g_exp_tab_e17[12];
 
 extern const unsigned char g_exp_tab_e65537[12];
 
-/* match: 64-bit words */
 /* Turns a power (the exponent of the power sum) into a short program of "square" and "multiply" steps for the fast
-   method to follow. The three powers RSA keys nearly always use (3, 17 and 65,537) have ready-made programs. Out:
-   the program's length in bytes; 0 for an empty power.
+   method to follow. The three powers RSA keys nearly always use (3, 17 and 65,537, which is 0x10001) have ready-made
+   programs. Out: the program's length in bytes; 0 for an empty power.
+   Code note: written for 64-bit pieces.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. The power sums call it before
+   they start, while the game sets up a secure connection to the online servers.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_genexp.c BN_gen_exp_bits
@@ -104,6 +106,8 @@ extern const unsigned char *g_gen_exp_mode_tab[7];
 
 /* Writes the square-and-multiply program for a power: the power's bits are read in groups, and each group becomes a
    count of squarings and a table entry to multiply by. Out: the program's length.
+   Name: from Monster Hunter's symbol table (the same code), which is RCOM's own name. BN_gen_exp_bits calls it for a
+   power with no ready-made program.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/bn_genexp.c BN_gen_exp_string

@@ -25,8 +25,10 @@ int htci_is_bgn_host(const char *str) {
 }
 
 /* Makes the full path to open for a file name on the developer's computer: the device name ("host:") in front unless
-   the name already has one, then the starting folder, then the name, with slashes in place of backslashes. In:
-   `name`; `out`, where to write.
+   the name already has one; then, for a "host" path only, the starting folder; then the name, with slashes in place of
+   backslashes. In: `name`, the file name; `out`, where to write the path. htCiOpen, htCiIsExistFile and the
+   list-loading functions call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/htci.c htci_conv_fname

@@ -7,8 +7,10 @@
 #include "cri/lsc.h"
 #include "cri/cri_mwsfd.h"
 
-/* Gives the name of the queue entry with a given number.
-   Games: Both games; File 2 also has its own copy in mwsflsc_f2.c.
+/* Gives the name of the queue entry with a given number. mwPlyGetSlFname calls it; no code in either game calls that.
+   Name: from Monster Hunter's symbol table (CRI's own name).
+   How the games differ: File 2 also has its own copy in mwsflsc_f2.c.
+   Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsflsc.c MWSFLSC_GetStmFname
 char *MWSFLSC_GetStmFname(MwsfdPly *ply, int id) {

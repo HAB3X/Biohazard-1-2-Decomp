@@ -32,6 +32,8 @@ typedef struct PredictFilt {
 } PredictFilt;
 
 /* Gives the difference worked out for sound value `i` of the block; 0 without a worker.
+   adxsje_calc_rsig and adxsje_set_rsig call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c pflt_get_rsig

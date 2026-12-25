@@ -5,7 +5,9 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
-/* Does nothing.
+/* Would push out the sound waiting in a sound output; this console's output has nothing to push, so it does nothing. It
+   is kept so the library's list of sound-output functions is complete. No code in either game calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/ps2rna.c PS2RNA_Flush

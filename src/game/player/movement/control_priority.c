@@ -3,8 +3,8 @@
    action_checks.c's file top says why). Each runs once a frame beside one step of action 1, from the control-check
    table D_006DDB30, and picks what a button starts.
 
-   Code note: MoveCtrlView's names are the wrong way round. heldBtns (0xF78) is the controls' pressed word (buttons
-   pressed this frame) and edgeBtns (0xF80) is the held word (ctrl.cur). The comments here say what each test does.
+   MoveCtrlView's pressedBtns (0xF78) is the controls' pressed word (buttons pressed this frame, ctrl.pressed) and
+   heldBtns (0xF80) the held word (ctrl.cur).
 
    How the games differ: File 2's copies are not rebuilt from C yet (func_00622570 in step_check_chains_f2.c is the one
    for step 0x5A).
@@ -64,7 +64,7 @@ s32 Char_StepClip101CRelease(DrawObjFull *actor) {
     if (o->type == 0 && Char_CheckZonesAndIdle(actor) != 0) {
         return 1;
     }
-    if (o->heldBtns & 0x440) {
+    if (o->pressedBtns & 0x440) {
         o->act[0] = 1;
         o->act[1] = 0x59;
         o->act[2] = 0;
@@ -81,7 +81,7 @@ s32 Char_StepClip101CRelease(DrawObjFull *actor) {
     if (o->type == 0 && Char_CheckTurn(actor, 1) != 0) {
         return 1;
     }
-    if (!(o->edgeBtns & 1)) {
+    if (!(o->heldBtns & 1)) {
         if (resume_turn_step_from_held_button(actor, 1) != 0) {
             return 1;
         }
@@ -127,7 +127,7 @@ s32 Char_PrioritizeControls(DrawObjFull *actor) {
     if (o->type == 0 && Char_CheckZonesAndIdle(actor) != 0) {
         return 1;
     }
-    if (o->heldBtns & 0x440) {
+    if (o->pressedBtns & 0x440) {
         o->act[0] = 1;
         o->act[1] = 0x59;
         o->act[2] = 0;
@@ -135,7 +135,7 @@ s32 Char_PrioritizeControls(DrawObjFull *actor) {
         Char_SaveStart(actor); /* remember where it stands as this begins */
         return 1;
     }
-    if ((o->heldBtns & 0x10) && (o->edgeBtns & 2)) {
+    if ((o->pressedBtns & 0x10) && (o->heldBtns & 2)) {
         o->act[0] = 1;
         o->act[1] = 0x5A;
         o->act[2] = 0;

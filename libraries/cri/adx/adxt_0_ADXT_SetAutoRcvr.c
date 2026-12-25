@@ -7,7 +7,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/cri_adxt.h"
 
-/* Sets what a sound player does by itself after an error: nothing, stop, or try to carry on.
+/* Sets what a sound player does by itself after an error: nothing, stop, or try to carry on. The game's sound code sets
+   it when it sets up its music and voice streams (init_audio_streams); the movie player's sound part sets it when it
+   makes a player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxt.c ADXT_SetAutoRcvr

@@ -24,8 +24,9 @@ Bool MWSFD_IsEnableHndl(MWPLY mwply);
 void MWSFSVM_Error(const char *msg);
 Sint32 SFD_SetVideoCh(void* sfply, Sint32 channel);
 
-/* Chooses which of a movie's picture tracks plays. An invalid player is reported as an error, as is a track number
-   the movie does not have.
+/* Chooses which of a movie's picture tracks plays (a movie file can carry several). An invalid player is reported as
+   an error, as is a track number the movie does not have. No code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DECOMPME 84ZQM.c mwPlySetVideoCh

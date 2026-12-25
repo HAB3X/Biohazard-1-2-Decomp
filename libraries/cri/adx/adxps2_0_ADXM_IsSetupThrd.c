@@ -10,6 +10,8 @@
 extern int adxm_setup_count;
 
 /* Says whether the library's own background jobs have been set up.
+   ADXT_Init asks it when the sound library starts, and so do the movie player's jobs (MWSFSVR_MainThrdProc and others).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxps2.c ADXM_IsSetupThrd

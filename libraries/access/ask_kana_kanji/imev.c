@@ -57,7 +57,9 @@ u8 rmspec[39] = {
     0x03, 0x58, 0x57, 0x41, 0x6E, 0x00, 0x00,
 };
 
-/* Gives the capital of a small Latin letter; any other character comes back unchanged.
+/* Gives the capital of a small Latin letter; any other character comes back unchanged. getrda1 and getrda2 use it to
+   look typed letters up in the tables of spellings, so small and capital letters spell the same kana.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248E90
@@ -75,6 +77,7 @@ int ToUpper(int c) {
    follow the table's rows). Each list entry holds its length, its letters in capitals, and the kana they give. In:
    `a`, the first letter typed; `b`, the place just after the last. Out: the entry's kana, or 0 when the letters are
    not a special spelling.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: MH1 0x00248EC0
@@ -117,6 +120,7 @@ u8 *getrda2(u16 *a, u16 *b) {
    its second letter, then two bytes of kana for each of the five vowels. The entries are grouped by first letter, and
    prmtab (MH1's name) points to each group. In: `a`, the first letter typed; `b`, the place just after the last. Out:
    the row of kana (one for each vowel) for that consonant or pair; 0 when there is none.
+   Name: ACCESS's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 u8 *getrda1(u16 *a, u16 *b) {

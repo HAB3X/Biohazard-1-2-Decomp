@@ -54,6 +54,7 @@ typedef struct NpcCycle NpcCycle;
    The pieces, by the number in n->scriptStep[2]:
         0  wait for the signal; when it comes, ask for the move and tell the other players
         1  wait for the move to finish, then back to the normal way
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

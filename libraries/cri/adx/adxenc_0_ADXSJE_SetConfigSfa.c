@@ -10,6 +10,8 @@
 
 /* Sets a packer up for a movie's sound track: the channels, sampling rate and length, and the 284-byte header movie
    sound uses.
+   ADXT_InsertHdrSfa calls it before it writes a movie sound track's header.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/adxenc.c ADXSJE_SetConfigSfa

@@ -6,7 +6,11 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/mwply_ob.h" /* Outbreak's layout */
 
-/* Marks whether the decoding job is inside the decoder's part of a player's round.
+/* Marks whether the decoding job is inside the decoder's part of a player's round: 1 on the way in, 0 on the way out.
+   mwsfd_ExecSvrHndl sets it around the decoder's part; mwPlyCreateSofdec clears it for a new player. Digimon World 4's
+   decomp has the same bytes under the name MWSFSVR_SetHnMwplySvrFlg (its player record keeps a different value at this
+   place).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_SetHnMwplySvrFlg (the same bytes as this function, under the donor's name)

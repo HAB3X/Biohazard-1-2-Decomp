@@ -8,7 +8,10 @@
 
 extern char D_00227F68[];
 
-/* Gives the volume of a movie's sound. 0 with an error report for an invalid player.
+/* Gives the volume of a movie's sound, in tenths of a decibel as the sound player counts it (0 is full volume, below
+   0 is quieter). 0 with an error report for an invalid player. It sits in the player's table of functions
+   (mwsfd_if), but no code in File 2 calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c mwSfdGetOutVol

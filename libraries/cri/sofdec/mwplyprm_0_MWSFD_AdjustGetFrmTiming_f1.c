@@ -9,7 +9,9 @@
 #include "cri/cri_mwsfd.h"
 #include "cri/sfd.h"
 
-/* Sets how a movie player times the handing over of its pictures (decoder setting 44).
+/* Sets the movie decoder's numbered setting 44, which by CRI's name adjusts when a decoded picture is handed to the
+   game. No code in File 1 calls it.
+   Name: from Capcom Fighting Evolution's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DW4 src/cri/mwplyprm.c MWSFD_AdjustGetFrmTiming

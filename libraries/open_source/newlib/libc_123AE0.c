@@ -26,6 +26,8 @@ extern int Libc_Fseek(FILE *, long, int);
 
 /* Opens a file for the C library's file functions (newlib's _fopen_r, the worker behind fopen). In: `ptr`, the
    library's working record; `file`, the name; `mode`, such as "r" or "w". Out: the file record, or 0 on failure.
+   Name: from Syphon Filter's decomp; newlib's own name is _fopen_r. In this game the online code's security library
+   (SSL) opens files with fopen.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_123AE0.c Newlib_FopenR
@@ -40,6 +42,7 @@ FILE *Newlib_FopenR(void *ptr, const char *file, const char *mode) {
     if ((fp = Newlib_Sfp(ptr)) == 0)
         return 0;
     /* Step 2. Open the file with the system. On failure give the record back. */
+    /* 0666: a new file may be read and written by everyone (the usual setting; the PS2 ignores it). */
     if ((f = _open_r(fp->_data, file, oflags, 0666)) < 0) {
         fp->_flags = 0;
         return 0;
@@ -53,7 +56,7 @@ FILE *Newlib_FopenR(void *ptr, const char *file, const char *mode) {
     fp->_write = Newlib_Swrite;
     fp->_seek = Newlib_Sseek;
     fp->_close = Newlib_Sclose;
-    /* Step 4. A file opened to add to starts at its end. */
+    /* Step 4. A file opened to add to (mark 0x100) starts at its end. */
     if (fp->_flags & 0x100)
         Libc_Fseek(fp, 0, 2);
     return fp;
