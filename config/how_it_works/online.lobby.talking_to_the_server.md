@@ -1,0 +1,4 @@
+- The messages to and from the lobby server, and the screens that wait on them: the first notice, the room search, the connection error.
+- Each step runs once a frame. The first notice fades in over 10 frames (a third of a second); a connection error waits 20 frames, then shows its message box.
+- File 1 can search for a room and join it on its own (the automatic room choice).
+- The commands are listed in docs/NETWORK.md.

@@ -84,13 +84,18 @@ char *parg;
 {
     long ret;
 
+    /* `cmd` picks the job; most "set" jobs return the old value. The values here are the defaults each new
+       connection made from this setup starts with. */
     switch (cmd) {
+    /* Read-ahead: read more than asked for from the channel when it is there. */
     case SSL_CTRL_GET_READ_AHEAD:
         return (ctx->default_read_ahead);
     case SSL_CTRL_SET_READ_AHEAD:
         ret = ctx->default_read_ahead;
         ctx->default_read_ahead = larg;
         return (ret);
+    /* SSL-C's two size limits, in bytes: `parg` picks the first (rcom_limit), the second (the longest certificate
+       list taken) or both. Unset, either reads as 102,400 bytes (100 KB). Out: 1 when one was picked, else 0. */
     case SSL_CTRL_SET_RCOM_LIMIT:
         ret = 0;
         if (((long)parg == SSL_CTRL_RCOM_SEL_FIRST) || ((long)parg == SSL_CTRL_RCOM_SEL_BOTH)) {
@@ -116,6 +121,8 @@ char *parg;
             ret = 0;
         }
         return (ret);
+    /* The store of saved sessions: how many it may hold, and its mode (which side's sessions to keep, and
+       whether to clear old ones by itself). */
     case SSL_CTRL_SET_SESS_CACHE_SIZE:
         ret = ctx->session_cache_size;
         ctx->session_cache_size = larg;
@@ -128,6 +135,9 @@ char *parg;
         return (ret);
     case SSL_CTRL_GET_SESS_CACHE_MODE:
         return (ctx->session_cache_mode);
+    /* Counters: sessions in the store; connections started, finished well and started again for fresh keys (as
+       client and as server); sessions picked up, found by the program's function, not found, too old, and
+       turned away because the store was full. */
     case SSL_CTRL_SESS_NUMBER:
         return (ctx->sessions->num_items);
     case SSL_CTRL_SESS_CONNECT:
@@ -152,8 +162,10 @@ char *parg;
         return (ctx->sess_timeout);
     case SSL_CTRL_SESS_CACHE_FULL:
         return (ctx->sess_cache_full);
+    /* Switch more option bits on (none are switched off) and return them all. */
     case SSL_CTRL_OPTIONS:
         return (ctx->options |= larg);
+    /* The sizes of the write and read areas in bytes. */
     case SSL_CTRL_GET_DEFAULT_WBUF_SIZE:
         return (ctx->default_wbuf_size);
     case SSL_CTRL_SET_DEFAULT_WBUF_SIZE:
@@ -166,8 +178,10 @@ char *parg;
         ret = ctx->default_rbuf_size;
         ctx->default_rbuf_size = larg;
         return (ret);
+    /* How many holders the setup has. */
     case SSL_CTRL_GET_REFERENCES:
         return (ctx->references);
+    /* Anything else: the protocol version's own control function (ssl3_ctx_ctrl and the like). */
     default:
         return (ctx->method->ssl_ctx_ctrl(ctx, cmd, larg, parg));
     }

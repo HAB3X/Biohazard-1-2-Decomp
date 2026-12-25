@@ -22,7 +22,7 @@
 void RoomItems_ClearAll(void);
 s32 RoomItems_PlaceRandom(u16 room);
 s32 RoomItems_PlaceFixed(u16 room);
-void func_00566280(void);
+void Players_GiveStartItems(void);
 void Item_LoadRoomFile(u16 room);
 
 extern char D_00751510[];
@@ -32,7 +32,7 @@ extern char D_007514D0[];
 void func_00567520(void);
 
 /* Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items
-   (the fixed list offline, a random roll online), reads the scenario's item file, then runs func_00566280 (not
+   (the fixed list offline, a random roll online), reads the scenario's item file, then runs Players_GiveStartItems (not
    turned into C yet; what it does is not worked out).
    While the online option bit gGame.unkC6 bit 0 is on (one of the online option screen's choices, copied in by
    apply_option_flags; which choice is not known yet; it also keeps counts from running down), every weapon (row
@@ -63,7 +63,7 @@ void Item_ReloadRoom(void) {
             }
         }
     }
-    func_00566280();
+    Players_GiveStartItems();
 }
 
 /* Reads the scenario's item file into the work area (from the game's packed archive files on the disc, the AFS files,

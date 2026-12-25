@@ -1,0 +1,4 @@
+- **In the game:** what happens between choosing a scenario and seeing the first room, and each time players enter a room.
+- **How:** a new game clears everything, then loads the scenario's data and the room's resources; models of the characters, NPCs, enemies and room are loaded and released (`model_loading.c`). Event messages (the scenes and text boxes the scripts ask for) wait in a queue and play in turn.
+- **Data:** a room is picked by three numbers: the scenario, the room and the variant. The scenario's files: `rSSS.evb` scripts, `eNNN.emd` enemies, `rSSS.npc` people, `rSS.rtp` routes, `rSS.epp` respawn points, `doorSSS.dat` doors. The `.npc` file holds one 128-byte record per person with the room, the model, the place, the angle and the health (from caprado's notes, not checked against our code).
+- **Read more:** [FORMATS.md](../../../../docs/FORMATS.md), "A room's files".

@@ -7,7 +7,7 @@
 #include "enemy.h"
 
 extern EnemySet gEnemySets[];
-void func_0065A670(ActorF2 *a, s32 x);
+void Enemy_ChangeShape(ActorF2 *o, u8 shape);
 void Player_RoomStartOwn();
 void func_0063FE30(ActorF2 *a);
 s32 func_0065A7E0(ActorF2 *a);
@@ -21,7 +21,7 @@ extern u8 gPlayers[];
 s32 f2_func_00687AD0(ActorF2 *a);
 extern ActorF2 *D_24B2C4;
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-s32 func_006FEF60(ActorF2 *a, s32 x, f32 y);
+s32 Enemy_NoticeBrainTargetA(ActorF2 *a, s32 x, f32 y);
 s32 func_00702300(ActorF2 *a);
 void func_00702220(ActorF2 *a);
 extern SpeedRow gEnemySpeedsColumn1[];

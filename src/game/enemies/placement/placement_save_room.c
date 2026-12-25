@@ -18,7 +18,10 @@
 /* Writes every enemy's place, heading, health, posture and target back into the room's record, so the room is the same
    when it is entered again.
 
-   When the game runs it: when the player leaves a room. Not when online.
+   When the game runs it: when the player leaves a room (Room_ClearForLeaving). Not when online.
+   Name: worked out from what it does.
+   Enemies with unkBA6 set are left out (what that byte marks is not known yet). Each enemy's row is found through
+   unk27[0] of its set's row: the row number the list file gave it (Placement_LoadEnemyList).
 
    Games: Both games.
    Versions: Japanese. */
@@ -53,8 +56,11 @@ void Enemy_SaveRoomToSets(void) {
 
    In: slot, which model slot to load into; kind, the enemy type; def and form, which variant. Out: the enemy (not yet
    in use or drawn; its update function is ScriptedEnemy_Update); NULL when the pool is empty. It loads the enemy's
-   textures, model and data, shows all its parts at full colour, and for the Leech Man (type 0x1B, File 1) starts the
-   task that makes its body pulse.
+   textures, model and data, shows all its parts at full colour, and for the Leech Man (type 27, 0x1B; File 1) starts
+   the task that makes its body pulse. unk_CA0 and unk_CA1 start at "none" (-1, 0xFF), and the model's two pointers at
+   unk1464 and unk1460 are cleared (what these hold is not known yet).
+   When the game runs it: as a scripted scene sets up its enemies (no decompiled caller found yet).
+   Name: worked out from what it does.
 
    How the games differ: File 2 takes the size from the variant (def), File 1 from the form.
 

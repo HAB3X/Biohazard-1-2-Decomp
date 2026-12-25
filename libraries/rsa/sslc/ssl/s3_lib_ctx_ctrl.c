@@ -109,27 +109,27 @@ long larg;
 char *parg;
 {
     CERT *cert;
-
+    /* `cmd` picks the job; the settings live in the shared setup's default certificate record. */
     cert = ctx->default_cert;
-
+    /* Each case below is one job (the trailing note says which). */
     switch (cmd) {
-    case SSL_CTRL_NEED_TMP_RSA:
-    case SSL_CTRL_RCOM_NEED_TMP_RSA_ALT:
+    case SSL_CTRL_NEED_TMP_RSA: /* is a temporary RSA key needed? 1 when none is set and the */
+    case SSL_CTRL_RCOM_NEED_TMP_RSA_ALT: /* certificate's key is missing or over 512 bits (64 bytes) */
         if ((cert->rsa_tmp_b == NULL) && ((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
                                           (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (512 / 8)))) {
             return (1);
         } else {
             return (0);
         }
-    case SSL_CTRL_RCOM_NEED_TMP_RSA_C:
+    case SSL_CTRL_RCOM_NEED_TMP_RSA_C: /* the same for SSL-C's third key, with a 1,024-bit limit */
         if ((cert->rsa_tmp_c == NULL) && ((cert->pkeys[SSL_PKEY_RSA_ENC].privatekey == NULL) ||
                                           (SSL_EVP_PKEY_size(cert->pkeys[SSL_PKEY_RSA_ENC].privatekey) > (1024 / 8)))) {
             return (1);
         } else {
             return (0);
         }
-    case SSL_CTRL_SET_TMP_RSA:
-    case SSL_CTRL_RCOM_SET_TMP_RSA_ALT: {
+    case SSL_CTRL_SET_TMP_RSA: /* set the temporary RSA key: one of 512 bits or fewer is the export key (and the */
+    case SSL_CTRL_RCOM_SET_TMP_RSA_ALT: { /* normal one too while none is set); a bigger one the normal key */
         RSA *rsa;
         int bits;
 
@@ -155,7 +155,7 @@ char *parg;
         }
         return (1);
     }
-    case SSL_CTRL_RCOM_SET_TMP_RSA_C: {
+    case SSL_CTRL_RCOM_SET_TMP_RSA_C: { /* set SSL-C's third temporary RSA key */
         RSA *rsa;
         if (parg == NULL) {
             SSLerr(217, ERR_R_PASSED_NULL_PARAMETER); /* error note: ssl3_ctx_ctrl, "a needed value was missing" */
@@ -167,10 +167,10 @@ char *parg;
         }
         return (1);
     }
-    case SSL_CTRL_SET_TMP_RSA_CB:
+    case SSL_CTRL_SET_TMP_RSA_CB: /* set the function that makes temporary RSA keys */
         cert->rsa_tmp_cb = (RSA * (*)()) parg;
         break;
-    case SSL_CTRL_SET_TMP_DH: {
+    case SSL_CTRL_SET_TMP_DH: { /* the Diffie-Hellman numbers, split by size the same way */
         DH *dh;
         int bits;
 
@@ -196,10 +196,10 @@ char *parg;
         }
         return (1);
     }
-    case SSL_CTRL_SET_TMP_DH_CB:
+    case SSL_CTRL_SET_TMP_DH_CB: /* set the function that makes Diffie-Hellman numbers */
         cert->dh_tmp_cb = (DH * (*)()) parg;
         break;
-    case SSL_CTRL_CTX_EXTRA_CHAIN_CERT:
+    case SSL_CTRL_CTX_EXTRA_CHAIN_CERT: /* add an extra certificate to send after ours (list made first time) */
         if (ctx->extra_certs == NULL) {
             if ((ctx->extra_certs = sk_new(NULL)) == NULL) {
                 return (0);
@@ -207,7 +207,7 @@ char *parg;
         }
         sk_push(ctx->extra_certs, (char *)parg);
         break;
-    default:
+    default: /* an unknown job */
         return (0);
     }
     return (1);

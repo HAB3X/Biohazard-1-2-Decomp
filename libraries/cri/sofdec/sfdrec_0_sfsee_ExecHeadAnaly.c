@@ -12,9 +12,15 @@ int sfsee_IsVideoAnalyzing(SfdPly *hn, SfdRecVideo *rate, int *status);
 int sfsee_IsMpsStream(SfdPly *hn);
 int sfsee_UpdateEByteRate(SfdPly *hn);
 
-/* Finishes the reading of a movie's rates into the jump record. It waits until the sound's and the pictures' rates
-   are known, then settles the movie's overall data rate from the best source there is: the file's size and length
-   from its header, the header's stated rate, the rate seen in the file, or one track's own rate.
+/* Finishes the reading of a movie's rates into the jump record. It waits until the sound's and the pictures' rates are
+   known. Then it settles the movie's overall data rate (bytes a second), from the best source there is:
+   For a full movie file (pictures and sound mixed): with no header read, the rate the splitter saw in the file. With a
+   header that states a rate: the file size divided by the length, when the game has given the size (SFD_SetFileSize)
+   and the header gives the length; else the header's own rate. With a header that states none: the rate seen in the
+   file, scaled by 2,048/2,018 when the file was made by CRI's tool before version 1.08 (number 108).
+   For pictures only or sound only: that track's own rate.
+   Runs from SFSEE_ExecServer, only for a movie with a jump record; neither game gives one.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_ExecHeadAnaly
@@ -29,6 +35,7 @@ void sfsee_ExecHeadAnaly(SfdPly *hn) {
     int time;
     int unit;
 
+    /* Step 1. Only while the rates are still being read, and only once both tracks' rates are in. */
     if (record->state != 0) {
         return;
     }
@@ -38,18 +45,19 @@ void sfsee_ExecHeadAnaly(SfdPly *hn) {
     if (sfsee_IsVideoAnalyzing(hn, video, &videoStatus) != 0) {
         return;
     }
+    /* Step 2. A full movie file: pick the best rate (see above). */
     if (sfsee_IsMpsStream(hn) != 0) {
         sys->valid = 1;
         if (hdr->valid == 0) {
             time = sys->time;
         } else if (hdr->muxRate > 0) {
-            int count = hdr->muxRate;
-            int rate = record->fsize;
-            int base = hdr->mux.totalTime;
-            if (rate > 0 && base > 0) {
-                time = UTY_MulDiv(rate, 1000, base);
+            int headerRate = hdr->muxRate;
+            int fileSize = record->fsize;
+            int totalTime = hdr->mux.totalTime;
+            if (fileSize > 0 && totalTime > 0) {
+                time = UTY_MulDiv(fileSize, 1000, totalTime);
             } else {
-                time = count;
+                time = headerRate;
             }
         } else if (SFHDS_GetMuxVerNum(hn) < 108) {
             time = (sys->time << 11) / 2018;
@@ -57,6 +65,7 @@ void sfsee_ExecHeadAnaly(SfdPly *hn) {
             time = sys->time;
         }
         unit = sys->unit;
+    /* Step 3. Pictures only or sound only: that track's rate. */
     } else if (videoStatus != 0) {
         time = video->time;
         unit = video->unit;
@@ -66,6 +75,7 @@ void sfsee_ExecHeadAnaly(SfdPly *hn) {
     } else {
         return;
     }
+    /* Step 4. Store it, mark the reading finished, and work out the rate used for jumping. */
     record->time = time;
     record->unit = unit;
     record->state = 1;

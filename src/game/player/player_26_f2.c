@@ -72,7 +72,7 @@ extern void (*D_0071F680[])(Thing *);
 
 
 void route_six_byte_type_six_two_argument(u8 i, s8 v);
-void func_0058D640(Thing *t);
+void Enemy16_SetStepTimer();
 
 void Actor_VariantSoundAtFrame(s32 frame, void *t, s32 base, s32 count, f32 speed);
 s32 Motion_PassesFrame(void *a, u8 layer, f32 frame, f32 speed);
@@ -85,7 +85,7 @@ extern void (*jtbl_24A5A8[2])(Thing *t);
 extern void (*jtbl_24A5B8[2])(Thing *t);
 extern void (*jtbl_24A578[2])(Thing *t);
 extern void (*jtbl_24A5B0[2])(Thing *t);
-s32 func_00702680(Thing *t, f32 range);
+s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
 s32 func_00708B20(Thing *t, f32 range);
 typedef struct {
     u8 pad[0xB54];
@@ -641,7 +641,7 @@ void Enemy_ResetToIdle(Thing *t) {
     } else {
         t->act[1] = 1;
     }
-    func_0058D640(t);
+    Enemy16_SetStepTimer(t);
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
 
@@ -1648,7 +1648,7 @@ void func_0065BE00(MotionActor *t, f32 speed) {
     case 0x9C:
     case 0x9E:
         Actor_VariantSoundAtFrame(1, t, 2, 0, speed);
-        func_0065CA90(1, t, t->unkB8, speed);
+        Enemy_SpawnStepDustAtFrame(1, (ActorF2 *)t, t->unkB8, speed);
         break;
     case 0x9D:
     case 0x9F:
@@ -1686,7 +1686,7 @@ void func_0065BE00(MotionActor *t, f32 speed) {
         break;
     case 0x109:
         Actor_VariantSoundAtFrame(4, t, 2, 0, speed);
-        func_0065CA90(4, t, t->unkB8, speed);
+        Enemy_SpawnStepDustAtFrame(4, (ActorF2 *)t, t->unkB8, speed);
         break;
     case 0x136:
         Actor_VariantSoundAtFrame(4, t, 4, 0, speed);
@@ -1785,9 +1785,9 @@ void func_0065C450(MotionActor *t, f32 speed) {
             func_00595390(0, 0, 6, 1, 4.0f);
         }
         Actor_VariantSoundAtFrame(0x112, t, 7, 0, speed);
-        func_0065CA90(0x112, t, t->unkB8, speed);
-        func_0065CA90(0x12C, t, t->unkB8, speed);
-        func_0065CA90(0x148, t, t->unkB8, speed);
+        Enemy_SpawnStepDustAtFrame(0x112, (ActorF2 *)t, t->unkB8, speed);
+        Enemy_SpawnStepDustAtFrame(0x12C, (ActorF2 *)t, t->unkB8, speed);
+        Enemy_SpawnStepDustAtFrame(0x148, (ActorF2 *)t, t->unkB8, speed);
         break;
     }
 }
@@ -1965,14 +1965,15 @@ void func_00701BC0(Thing *t) {
     jtbl_24A578[t->act[1]](t);
 }
 
-/* Tells whether the way is clear 40 game units ahead of the actor (func_00702680 tests it; the door-place step in
+/* Tells whether the way is clear 40 game units ahead of the actor (Enemy_IsWayToPointBlockedA tests it; the door-place
+   step in
    player_9_f2.c uses the same test to pick between two ways of going on). Nothing in the C calls this copy; its callers
    are still the original machine code.
 
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_00702650(Thing *t) {
-    return func_00702680(t, 40.0f) != 0;
+    return Enemy_IsWayToPointBlockedA((ActorF2 *)t, 40.0f) != 0;
 }
 
 /* Gives a computer-run person status bit 0x4000 (what it is for is not known yet) and puts it into command state 0,

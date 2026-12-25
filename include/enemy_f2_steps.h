@@ -23,7 +23,7 @@ extern u8 gEnemySetTimer[];     /* per enemy set: its wait timer (0xFF: off) */
 
 /* The animation and routing of an actor. */
 s32 Actor_AdvanceMotionTracks(ActorF2 *a, f32 speed);
-void Actor_SetTrackRestartMarks(ActorF2 *a);
+void Actor_SetTrackRestartMarks();
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);   /* the callers hold the enemy as an ActorF2 and cast */
 void Enemy_EndAction(ActorF2 *a);
 s32 Enemy_TurnYawLimited(Actor *a, s16 turn, s16 step);

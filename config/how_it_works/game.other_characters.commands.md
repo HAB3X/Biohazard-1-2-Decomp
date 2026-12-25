@@ -1,0 +1,3 @@
+- **In the game:** what the computer-run characters are told to do in their scenes, such as walking from room 1 to room 2.
+- **How:** each kind of NPC has an update with its own states; a command starts a scene, and the scene's steps walk the character, wait, and move it on to the next room.
+- **Not worked out yet:** which people NPC models 0xCE, 0xCB, 0x65 and 0x67 are.

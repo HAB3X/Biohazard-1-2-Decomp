@@ -14,8 +14,11 @@
 #include "scissortail.h"
 #include "enums/act_scissortail.h"
 
-/* Plays motion 6, then turns away from its target in motion 0x10 or 0x11 until its timer ends or it faces within 0x1000
-   of the opposite direction, before entering action 1 step 10 (retreat_with_motion8_opposite_target) or 11.
+/* Action 1 (moving about), step 9: the scissortail turns its back on its target. You see it get ready (motion 6), then
+   turn on the spot (motion 0x11 when act[3], the variant, is set, else 0x10), at most 0xB6 a 60th of a second (0x10000
+   is a full turn: about 1 degree), times gFrameStep, until its time runs out or the target is more than 0x7000 (about
+   158 degrees) to either side. Then it backs away: 6 times in 16 step 10 (walking away,
+   retreat_with_motion8_opposite_target), else step 11 (running away).
    Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 9.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -46,8 +49,9 @@ void Scissortail_TurnAway(Thing *t) {
                 Scissortail_SetAction(t, 1, 0xB);
             }
         } else {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: casting to u16
-               before S16_ClampAbs keeps the 16-bit mask after adding 0x8000. */
+            /* Turn so the target ends up behind it (0x8000: half a turn). Code note: the sum is cut to a two-byte
+               number first, as the original does (match: casting to u16 before S16_ClampAbs keeps the 16-bit mask
+               after adding 0x8000). */
             t->rot[1] += S16_ClampAbs((u16)(t->targetAngle + 0x8000), t->spin[1]);
         }
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
@@ -58,8 +62,11 @@ void Scissortail_TurnAway(Thing *t) {
     }
 }
 
-/* Walks in motion 8 toward the probe point in D_006DE6C0 selected by its step and probeIndex, then picks its target
-   response once within 100 game units.
+/* Action 1 (moving about), steps 17 and 18, in the Outbreak scenario's room 0x12: the scissortail crawls (its walking
+   motion, 8) to one of the room's four set points (D_006DE6C0: probe points, places by the room's gates that
+   Scissortail_CheckRoom12Gate watches); which one comes from the step and the gate it found (probeIndex), as
+   (step - 17 + 2 x probeIndex), kept to 0 to 3. Within 100 game units of the point it reacts to its target. In step
+   18 walls do not stop it, nothing can hit it and players' aim and partners skip it.
    Runs every frame it is in action 1 (Scissortail_RunMoveAction), steps 17 and 18.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -98,8 +105,10 @@ void Scissortail_GoToProbePoint(Thing *t) {
     }
 }
 
-/* Waits hidden until this machine owns the room and selects a target, then drops to the floor in motion 0x2C, plays
-   landing motion 0x15, and chooses its next action.
+/* Action 5 (coming back), step 4: the scissortail waits unseen until it finds a target (Scissortail_FindTarget; only
+   the console that runs the room picks one). Then you see it drop (motion 0x2C) to 64 game units above the floor and
+   land (motion 0x15); it is no longer hidden. Then it reacts to someone with at least 250 interest, or idles.
+   Online, message 7 (its actions, timers, place and wall) and message 0x32 (its hidden step) tell the others.
    Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 4.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -123,11 +132,14 @@ void Scissortail_DropInOnTarget(Thing *t) {
         t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 0x2C);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
+        /* The height to fall (unkC40): to 64 game units above the floor; never 0 (then the tiny constant
+           D_00239E14). */
         t->unkC40 = t->pos[1] - (64.0f + scis->floorY);
         if (t->unkC40 == 0.0f) {
             t->unkC40 = D_00239E14;
         }
         Scissortail_StartJumpOrFall(t, t->unkC40, 0.0f);
+        /* No longer hidden: hidden step 0 in its own byte (unkC2B) and its set; online, message 0x32. */
         t->unkC2B = 0;
         gEnemySets[t->set].hiddenStep = 0;
         Enemy_SendChangedMessage(t, 0x32);
@@ -155,11 +167,13 @@ void Scissortail_DropInOnTarget(Thing *t) {
     }
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: loads 21.875f into $f1 before
-   the u32-to-f32 conversion. */
+/* Code note: one compiler setting is switched off for the next function so the rebuilt code is the same (match: loads
+   21.875f into $f1 before the u32-to-f32 conversion). */
 #pragma opt_propagation off
-/* Enters at full health in motion 0x14 while advancing forward, snaps to floorY for landing motion 0x15, clears its
-   set's respawn byte, and picks a target response.
+/* Action 5 (coming back), step 7: a scissortail that died leaps back in at its respawn point. You see it leap forward
+   (motion 0x14) at 21.875 game units a 60th of a second, times gFrameStep, with full health, then land on the floor
+   (motion 0x15). When the landing ends it reacts to its target and is no longer hidden: its hidden step goes to 0 in
+   its own byte (unkC2B) and its enemy set, and online message 0x32 tells the others.
    Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 7.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -209,8 +223,11 @@ void Scissortail_LeapInAndLand(Thing *t) {
 }
 #pragma opt_propagation reset
 
-/* In action 5 step 0 (Scissortail_WaitToPounce), probes forward for a climbable wall (flag 0x100001), aligns the
-   scissortail's pose and quaternion to that surface, caches the hit point and normal, and returns 1.
+/* In action 5 step 0 (Scissortail_WaitToPounce), looks straight ahead (as far as D_006DE7A0 reaches, times its size)
+   for a wall it may climb (the surface's marks 1 and 0x100000). When there is one, you see it grab onto the wall: it
+   turns its back to the wall, is put 101 game units (times its size) out from it, in posture 2, lined up with the
+   wall (its tilt, made from the wall's out direction), and keeps the point and out direction it met. Returns 1 when
+   it found a wall, 0 when not.
    Called by Scissortail_WaitToPounce.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -253,8 +270,10 @@ s32 Scissortail_ClingToWall(Thing *t) {
     return ok;
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: inline bit helper preserves
-   word load and bit mask evaluation order. File 1 only.
+/* Answers whether yes/no mark number `bit` (0 to 31) of a number holding 32 of them (word) is set.
+   Scissortail_CheckRoom12Gate uses it on the story's event flags. Code note: the helper reads the number and the mark
+   in the original's order, so the rebuilt code is the same (match: inline bit helper preserves word load and bit mask
+   evaluation order).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -262,7 +281,15 @@ static inline u32 Scissortail_BitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
-/* Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gWorldState.flagBanks[6].
+/* In the Outbreak scenario (1), room 0x12: watches whether the scissortail has reached one of the room's two gate
+   zones. Scissortail_RunMoveAction runs it every frame it moves about. Standing no higher than 50 game units, it looks
+   a little ahead of itself (D_006DE7D0) for a trigger zone of kind 0 or 1 (Zone_FindContainingPoint). None found, or
+   it is already past the gate's x place (within 100 game units of probe point 1 or 3, D_006DE6C0): its probe mark
+   (probeActive) goes off. Else it keeps that zone's number (probeIndex), and the mark comes on, and stays on, once the
+   zone's story event flag (its number held in the zone) is set; then Scissortail_StartIdle sends it to the probe
+   point.
+   Name: worked out from what it does (first given by a fan's label list).
+   The "// src: BEHAVIOUR" line below is the tag our naming check reads.
    Games: File 1 only.
    Versions: Japanese. */
 // src: BEHAVIOUR (scenario 1 room 0x12 gate check)
@@ -307,7 +334,11 @@ void Scissortail_CheckRoom12Gate(Thing *t) {
     }
 }
 
-/* Pitches rot[0] to match the floor slope ahead while walking on the ground.
+/* Tilts the scissortail nose up or nose down (its pitch, rot[0]) to match the slope of the floor just ahead, so it
+   crawls flat on stairs and ramps. Scissortail_Update runs it every frame. Not while hidden (unkC37 1) or not put on
+   the floor; off the floor (on a wall) it stays level. It looks a little ahead (D_006DE790) and finds the floor there;
+   a step of more than 2 and less than 99 game units tilts it by the slope's angle, else it stays level.
+   Name: worked out from what it does (the "// src: BEHAVIOUR" line below is the tag our naming check reads).
    Games: File 1 only.
    Versions: Japanese. */
 // src: BEHAVIOUR (ground slope pitch)
@@ -369,7 +400,20 @@ void Scissortail_PitchToSlope(Thing *t) {
     }
 }
 
-/* Chooses floor or wall attack/approach step from target range and bearing.
+/* Picks the scissortail's attack or approach, by where it is and where its target is. Its response choice
+   (Scissortail_ChooseActionFromResponse) calls it.
+   - A target that cannot be attacked (target status mark 0x02000000; what state that is is not known yet): hold
+     facing it (step 5) within its chase range, else step 4.
+   - Its chase range becomes 180 game units plus the reach of its body (its distance to bone 25 of its model).
+   - On the floor: within the chase range, slash (attack step 0); within 700 game units, a straight attack (attack
+     step 1) when the target is within 0x800 (about 11 degrees) of ahead and less than 20 game units higher or lower,
+     else chase walking (step 6); farther, chase running (step 7).
+   - On a wall: when a point a little ahead of it (D_006DE720) is within 0x2000 (45 degrees) of its heading, the
+     target is 200 to 500 game units away and it is 200 to 500 above the floor, it leaps down at the target (attack
+     step 2); else chase walking (step 6) or hold (step 4), at random.
+   - Any other posture: step 4.
+   Name: worked out from what it does (first given by a fan's label list; the "// src: BEHAVIOUR" line below is the tag
+   our naming check reads).
    Games: File 1 only.
    Versions: Japanese. */
 // src: BEHAVIOUR (target distance and bearing choice)

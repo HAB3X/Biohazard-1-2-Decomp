@@ -1,0 +1,3 @@
+- **In the game:** turning on whoever hit it, holding on to a target, being knocked down after enough hits, and, online, which player's console runs each enemy.
+- **How:** an enemy's knock-down counter builds up with hits and knocks it down at 1000 (see [FORMATS.md](../../../../docs/FORMATS.md)). Online, one machine runs each enemy and sends the others messages with its place and state; File 2's messages 18, 29, 61, 68, 71, 74, 87 and 88 carry where an enemy is (`enemy_place_messages_f2.c`).
+- **Also here:** taking damage, walking a route or straight at a target, and the grabbed character's side of twelve kinds of grab (File 1, `paired_grabs_f1.c`).

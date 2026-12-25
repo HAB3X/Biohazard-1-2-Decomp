@@ -154,7 +154,7 @@ void Effect_StepOrangeLight(Shot *s);
 void Effect_WalkOnFloorWithFollower(Shot *s);
 
 #ifdef VERSION_F2
-s32 func_005A4AB0(DrawObjFull *o);
+s32 Char_StartMotionGroup20();
 void func_005A5000(DrawObjFull *o, MotRef *m, s32 slot, f32 a, f32 b); /* File 2's Char_ApplyMotionRef */
 #define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, 0xFF, a, b)
 #else
@@ -541,7 +541,7 @@ void Effect_FollowHeldItemMuzzleF2(Shot *s);
 
 void func_00553460(Shot *s);
 
-void func_00553F40(Shot *s);
+void Shot_LinkEffectUntilHit();
 
 void func_00553FE0(Shot *s);
 
@@ -632,7 +632,7 @@ void Shot_Update(Shot *s) {
         Effect_StepOrangeLight(s);
         break;
     case 21:
-        func_00553F40(s);
+        Shot_LinkEffectUntilHit(s);
         break;
     case 22:
         func_00553FE0(s);
@@ -1599,7 +1599,8 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Starts motion id on a character from animation frame `a`, blending into it over `b` frames. Almost every character
    step calls it (over 200 places). First, when the character's status has bit 0x80 (File 2: 0x20), a replacement
-   animation may take over and nothing else happens (Char_StartOverrideMotion; File 2 func_005A4AB0). Some ids first
+   animation may take over and nothing else happens (Char_StartOverrideMotion; File 2 Char_StartMotionGroup20). Some
+   ids first
    start another motion: motions 0x2050/0x2051 (standing) with a heavy weapon (below danger) go on into 0x2002,
    blended over 10 frames; in caution they first run 0x200C/0x200D as if fine; Alyssa's 0x2003 with a heavy weapon
    starts at frame 62.
@@ -1613,7 +1614,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     s32 flags = o->flags;
 
 #ifdef VERSION_F2
-    if ((o->status & 0x20) && func_005A4AB0(o) != 0) {
+    if ((o->status & 0x20) && Char_StartMotionGroup20(o) != 0) {
         return;
     }
 #else

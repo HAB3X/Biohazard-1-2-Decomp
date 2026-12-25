@@ -1,0 +1,2 @@
+- Sony's web pages library (HTTP): opens connections, sends requests and reads answers, over SSL-C for HTTPS.
+- It calls the game back when a connection opens and when a request is sent (src/online/secure_web). Built into NETHTTP.

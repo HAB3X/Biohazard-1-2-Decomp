@@ -19,6 +19,7 @@ s32 QueenLeech_HasSavedPlace(Thing *t);
    In: t, the Queen Leech. Out: 1 when it has a saved place less than 500 units away; 0 when not. Also kept in its
    record for the glide: the line to the place (slideStep), how far it must turn (slideTurn), and whether the place is
    over 200 units away (slideRun 1: it uses its faster animation) or not (0).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

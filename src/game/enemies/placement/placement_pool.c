@@ -19,7 +19,9 @@ extern Thing *D_00386AD0[50];
 /* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_frame_f2.c. */
 /* Empties the enemy pool: clears all 50 enemies, lists them all as free, and leaves none in use.
 
-   When the game runs it: when a room is set up.
+   When the game runs it: as the game clears everything for a new game, before the next scene's message, and when it
+   frees a room's enemy models (Game_ClearAllSubsystems, Msg_ReleaseForNext, Room_ReleaseEnemyModels).
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in placement_frame_f2.c.
 
@@ -29,8 +31,8 @@ void Enemy_EmptyPool(void) {
     u8 i;
 
     memset(gEnemyPool, 0, sizeof(gEnemyPool));
-    D_0023BDF0 = NULL;
-    D_0023BDEC = 50;
+    D_0023BDF0 = NULL; /* the list's last enemy: none */
+    D_0023BDEC = 50; /* the count of free enemies: all 50 */
     gEnemyList = NULL;
     for (i = 0; i < 50; i++) {
         D_00386AD0[i] = &gEnemyPool[i];

@@ -1,0 +1,2 @@
+- **In the game:** gameplay code from GAME.BIN whose proper folder nobody has worked out yet: room lights, grabs and break-free steps, sliding room objects, shots, door zones, collision tests and how computer-run characters move.
+- **How to help:** when a file's subject is clear, move it to its folder and run `python3 -I tools/signs.py`. [HELP_WANTED.md](../../../docs/HELP_WANTED.md) says how to take a piece.

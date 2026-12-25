@@ -1,0 +1,3 @@
+- SSL-C, RSA's secure connections library, derived from SSLeay and OpenSSL. It makes the encrypted HTTPS link to the login servers.
+- crypto/ holds the ciphers, digests, big-number sums and certificates; ssl/ the protocol (the handshake and the connection).
+- The servers need very old settings, such as EDH-RSA-DES-CBC3-SHA (docs/NETWORK.md).

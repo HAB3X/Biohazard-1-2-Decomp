@@ -4,6 +4,11 @@
 
 **This folder:** Library functions whose maker is not known.
 
+## How it works
+
+- Library functions whose maker is not known yet, filed by the program they are built into (copy_in_netdnas, copy_in_insdnas).
+- Each moves to its company's folder once someone finds where it comes from.
+
 Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

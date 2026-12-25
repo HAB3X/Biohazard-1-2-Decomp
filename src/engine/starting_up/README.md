@@ -4,6 +4,14 @@
 
 **This folder:** Starting the game, the options and running each frame.
 
+## How it works
+
+- Starts the game, keeps the options, and runs each frame.
+- Start-up shows the boot picture on the 640 by 448 screen, then one step a frame (30 a second): the controller check, the hard disk check, the memory card check and the opening.
+- It loads the title and select pictures (demo_com.tex, select.tex) into a texture cache of 256 slots, and unpacks the online update patch (up to 32 KB of fixes) when there is one.
+- It also loads each room's .rdt file (roomdata.c), which holds the room's fixed cameras, sound banks, lights and trigger areas: from caprado's notes, not checked against our code (docs/FORMATS.md).
+- Many pictures are packed with the game's own LZ scheme and unpacked here.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -331,75 +339,75 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `clamp_saved_options` | Puts each option back in range after loading a save, so a damaged save cannot break the game: a button layout past 5, a volume past 7, a screen shift past 10 ... |
-| `reset_saved_settings` | Puts the settings the save keeps back to their defaults (D_00231B30: stereo, both volumes 7, button layout 0, vibration on, brightness 0x80, no screen shift) |
+| `clamp_saved_options` | Puts each saved option back in range, so a damaged save cannot break the game |
+| `reset_saved_settings` | Puts the settings the save keeps back to their defaults: stereo, both volumes 7 (the loudest), button layout 0, vibration on, normal brightness (128, 0x80) and ... |
 | `func_001B6970` | Does nothing (left empty in the release) |
-| `func_001B6990` | Does nothing (File 1's copy; File 2 has it in not_sorted_yet/stubs_f2.c as func_001B7A80) |
-| `store_screen_adjust` | Keeps the screen shift for the display: x as given, y made even (its lowest bit cleared) |
-| `set_screen_adjust` | Moves the picture by the screen shift from the OPTIONS menu (x, y); it passes them to store_screen_adjust |
-| `set_sound_effect_volume` | Sets the sound effects' volume: the master volume (ch -1) or one channel's |
-| `queue_sdr_toggle_command_42` | Sets the sound driver to stereo (mono 0) or mono (mono 1) |
-| `forward_stream_parameter_and_return_zero` | Sets the music streams to mono (1) or stereo (0) |
-| `apply_stereo_mono_option` | Applies the OPTIONS menu's stereo or mono setting to the sound effects and to the streams |
-| `set_stream_channel_max_level` | Sets stream n's loudest level (vol 0 to 127, through the volume table gStreamVolumeLevels, in tenths of a decibel) and lowers its current level to it when it ... |
+| `func_001B6990` | Does nothing (left empty in the release) |
+| `store_screen_adjust` | Keeps the screen shift from the OPTIONS menu where the display set-up reads it: x as given, y rounded down to an even number (the code does not say why) |
+| `set_screen_adjust` | Moves the picture on the TV by the screen shift (x across, y down, each -10 to 10 steps; see store_screen_adjust for the units) |
+| `set_sound_effect_volume` | Sets the sound effects' volume through the sound driver (Tamsoft's TSNDDRV, which plays the sound effects): ch -1 sets the volume of every effect, another ... |
+| `queue_sdr_toggle_command_42` | Sets the sound effects to stereo (mono 0) or mono (mono 1) |
+| `forward_stream_parameter_and_return_zero` | Sets the music and voice streams to mono (1) or stereo (0) in CRI's sound library |
+| `apply_stereo_mono_option` | Applies the OPTIONS menu's stereo or mono setting to the sound effects and to the streams (sound 0 stereo, 1 mono) |
+| `set_stream_channel_max_level` | Sets the loudest level of stream n (0 music, 1 and 2 voices and long sounds) |
 | `apply_se_volume` | Sets the voice and sound streams (1 and 2) to the sound effect volume (0 to 7) from the OPTIONS menu |
 | `apply_bgm_volume` | Sets the music volume (0 to 7) from the OPTIONS menu: the music stream (0) and the sound effects' master volume |
-| `apply_saved_effect_gain` | Sets the sound effects' master volume from the effect volume in the options, and clears the room sound records |
-| `clear_all_four_room_sound_work_records` | Clears the four room sound records (the sounds placed in the room, gRoomSounds) |
+| `apply_saved_effect_gain` | Sets the sound effects' master volume ("gain", how loud they play) from the effect volume in the options, and clears the room sound records |
+| `clear_all_four_room_sound_work_records` | Clears the four room sound records (gRoomSounds: each one is a sound placed somewhere in the room, whose volume follows the camera; see ... |
 | `start_session_options` | Sets up the running options for a new game |
 | `apply_saved_options` | Takes the saved settings into the running options and applies the screen shift, stereo or mono and both volumes |
-| `stop_three_stream_channels` | Stops the three sound streams (music, voices, sounds) |
-| `init_audio_streams` | Sets up the three ADX sound streams |
-| `pause_ADXT_channel` | Pauses stream n |
-| `stop_stream_channel` | Stops stream n and clears its paused mark (File 2 also its "started" mark) |
-| `Stream_StopChannel` | Ends stream n's seamless playlist and stops it (not while debug switch 0xE, streams off, is on; always off) |
+| `stop_three_stream_channels` | Stops the three sound streams (music, voices, other long sounds) |
+| `init_audio_streams` | Sets up the three ADX sound streams (stream 0 music, 1 and 2 voices and long sounds) |
+| `pause_ADXT_channel` | Pauses stream n (0 music, 1 and 2 voices and long sounds; ADXT is CRI's name for a stream player) |
+| `stop_stream_channel` | Stops stream n (0 music, 1 and 2 voices and long sounds) and clears its paused mark (File 2 also its "started" mark) |
+| `Stream_StopChannel` | Stops stream n and ends its seamless playlist (a list of files CRI's library plays one after another with no gap, used for the demo scenes' sound) |
 | `set_stream_channel_level` | Sets stream n's volume now and stops any fade |
-| `arm_stream_start_wait` | Makes the next start of stream n wait (it loads but does not play) until release_stream_start_wait |
+| `arm_stream_start_wait` | Makes the next start of stream n wait: the file loads but does not play until release_stream_start_wait |
 | `release_stream_start_wait` | Lets stream n play, at loudest x loudest / 127: it gives set_stream_channel_level the stream's loudest level (0 to 127), and that function reads its number as ... |
-| `prepare_stream_channel_afs_start` | Starts an ADX file on stream n, held until conditionally_release_stream_start_wait |
-| `query_stream_channel_start_ready` | Says whether stream n is ready to play: 1 ready or nothing to wait for, else CRI's answer |
-| `conditionally_release_stream_start_wait` | Lets stream n play, when it exists |
-| `select_stream_backend_afs_entry_by_name` | Adds the file name (from the sound archive, partition 3) to stream slot's seamless playlist |
-| `configure_stream_channel_level_ramp` | Starts a fade of stream n's volume to limit (at most its loudest level) over the given frames |
+| `prepare_stream_channel_afs_start` | Loads an ADX sound file on stream n and holds it until conditionally_release_stream_start_wait lets it play |
+| `query_stream_channel_start_ready` | Says whether stream n has loaded enough to start: 1 yes, or nothing to wait for; 0 not yet (CRI's answer) |
+| `conditionally_release_stream_start_wait` | Lets stream n play when it exists (see release_stream_start_wait) |
+| `select_stream_backend_afs_entry_by_name` | Adds a sound file, by name, to the end of stream slot's seamless playlist (a list of files CRI's library plays one after another with no gap) |
+| `configure_stream_channel_level_ramp` | Starts a fade ("ramp") of stream n's volume to limit (at most its loudest level) over the given number of frames (30 a second: 60 frames is 2 seconds) |
 | `test_stream_channel_ramp_nonzero` | Says whether stream n is fading: 1 yes, 0 no |
-| `get_session_mode_byte` | Gives the game's session mode: 0 offline, 1 online (2 and 3 are other modes) |
-| `is_session_submode_1_or_2` | Says whether the session's sub-mode (gOptions.unk3B) is 1 or 2: 1 yes, 0 no |
+| `get_session_mode_byte` | Gives the game's session mode, a number kept in the options: 0 offline, 1 online |
+| `is_session_submode_1_or_2` | Says whether a game session is running: 1 yes, 0 no |
 | `is_session_offline` | Says whether the game is offline (SINGLE.BIN loaded): 1 offline, 0 online |
-| `is_locally_controlled_actor` | Says whether player o is played on this console: offline the first character (the others are partners), online our own |
-| `is_secondary_actor_in_mode_zero` | Says whether o is an offline partner: a player character other than the first while offline |
-| `run_pending_player_resets` | Runs the player resets that are waiting: offline every character's, online only ours |
+| `is_locally_controlled_actor` | Says whether character o is played on this console: offline the first character (the others are computer partners), online our own player |
+| `is_secondary_actor_in_mode_zero` | Says whether character o is an offline partner (a player character other than the first, while offline; mode 0 is offline) |
+| `run_pending_player_resets` | Frees the doors characters were waiting at |
 | `Session_SendMessage` | Sends a message to the other players through the loaded game mode program: SINGLE.BIN offline, NETAQ.BIN online |
-| `announce_own_player_left_room` | Tells the other consoles that this console's player is leaving its room (message 4, sub-type 1), through the game mode program |
-| `is_session_up` | Says whether the session is running, from the game mode program |
-| `is_player_in_session` | Says whether player i is in the session, from the game mode program |
-| `get_first_room_owner` | Gives the player who is in room (its first player), or -1 when nobody is, from the game mode program |
-| `route_session_op_8101D0_or_811BB0` | Starts the game mode program's session (offline: func_008201D0; online: func_00821B50) |
-| `route_session_op_810200_or_811DE0` | Runs the game mode program's frame work before the game's (offline: not while the map is open) |
-| `route_session_op_810840_or_812920` | Runs the game mode program's frame work after the game's (offline: not while the map is open; it sends what the frame collected) |
+| `announce_own_player_left_room` | Tells the game mode program that this console's player is leaving its room |
+| `is_session_up` | Says whether the session is running, from the game mode program: 1 yes, 0 no |
+| `is_player_in_session` | Says whether player i is still in the session, from the game mode program: 1 yes, 0 no |
+| `get_first_room_owner` | Gives the first player who is in the given room, or -1 when nobody is, from the game mode program |
+| `route_session_op_8101D0_or_811BB0` | Starts the game mode program's session (offline func_008201D0, online func_00821B50; the name's addresses are where the two functions were in an earlier layout) |
+| `route_session_op_810200_or_811DE0` | Runs the game mode program's start-of-frame step before the game's own (offline func_00820200, not while the map is open; online func_00821D60, which reads the ... |
+| `route_session_op_810840_or_812920` | Runs the game mode program's end-of-frame step after the game's own (offline func_00820820, not while the map is open; online func_00822760, which sends what ... |
 | `invoke_overlay_810F40_in_mode1` | Runs once a room has finished loading (Room_FinishLoading calls it) |
-| `route_session_op_two_zero_args` | Tells the game mode program that player is in the room now (the enter message) |
+| `route_session_op_two_zero_args` | Tells the game mode program that a player is in the room now (the enter message: the player number and two zeros; offline func_00821950, online func_00821130) |
 | `route_session_op_810AC0_or_812B80` | Ends the session as the scenario ends: the game phases call it just before the scenario's end (time up, a session error, a request to leave, or the scenario ... |
-| `unpause_three_nonnull_stream_channels` | Unpauses every stream that exists |
-| `service_stream_volume_ramps` | Runs the streams' volume fades |
-| `random_number` | Gives a random number |
+| `unpause_three_nonnull_stream_channels` | Unpauses every stream that is set up ("nonnull": it has a handle) |
+| `service_stream_volume_ramps` | Runs the streams' volume fades, one frame of each |
+| `random_number` | Gives a random number (0 to 65,362) |
 | `query_stream_channel` | Tells what stream n is doing |
 | `request_stream_or_prior_transition` | Plays music bgm on stream n |
-| `start_ADXT_archive_member` | Starts file fid of partition ptid (0 when negative) on stream n, at loudest x loudest / 127: it gives set_stream_channel_level the stream's loudest level (0 to ... |
-| `start_named_AFS_member` | Starts stream n on the named file from the sound archive (partition 3), at loudest x loudest / 127: it gives set_stream_channel_level the stream's loudest ... |
-| `request_actor_voice_stream` | Plays voice clip id for character o on stream 2, at the volume its distance gives (falloff table 1) |
-| `clear_voice_archive_slot_bytes` | Clears the five bytes that say which voice archives are loaded |
-| `start_owned_e3_mix_adx_on_channel_zero` | Starts the event music file (D_00231B18) on the music stream, held until it is let go (conditionally_release_stream_start_wait) |
-| `load_voice_archive_slot` | Loads player's voice archive kind; notes kind + 1 for the player when it loaded, else 0 |
+| `start_ADXT_archive_member` | Starts file fid of archive part ptid (part 0 when negative) on stream n, at loudest x loudest / 127: it gives set_stream_channel_level the stream's loudest ... |
+| `start_named_AFS_member` | Starts stream n on the named file from the sound archive (an AFS file, CRI's archive format; part 3 of the disc's archives), at loudest x loudest / 127: it ... |
+| `request_actor_voice_stream` | Plays voice clip id for character o on stream 2, at the volume its distance from the camera gives (the second of the sound falloff tables, D_00217084, which ... |
+| `clear_voice_archive_slot_bytes` | Clears the five marks that say which voice archives are loaded (one byte each, in SUBMAIN.BIN), so the next scene loads its own |
+| `start_owned_e3_mix_adx_on_channel_zero` | Starts the music file "E3-Bio_Mix.adx" (D_00231B18: a mix made for the E3 trade show, by its name) on the music stream, held until ... |
+| `load_voice_archive_slot` | Loads player's voice archive: kind is the character's voice set (the archive "vo001&lt;kind>.afs"); it notes kind + 1 for the player when it loaded, else 0 |
 | `set_object_pad` | Gives character obj the controller (pad) number pad |
 | `Players_AssignPads` | Gives each active character a controller, in order, from the connected pads |
-| `compute_placed_sound_volume_pan` | Works out how a sound at pos sounds to the camera |
-| `service_room_sound_spatial` | Runs one sound placed in the room: starts it, then each frame follows the camera's distance and side, easing the volume and pan over 4 frames |
-| `restore_channel_level_and_unpause` | Puts stream n's volume back to its kept level and unpauses it |
-| `announce_player_left_room` | Tells the other consoles that a player (0 to 3) is leaving its room (the same message as announce_own_player_left_room, but for any player), through the game ... |
-| `test_first_room_owner_by_session_mode` | Says whether player is the first player in their room, from the game mode program |
-| `test_any_room_owner_by_session_mode` | Says whether player is in the current room, from the game mode program |
+| `compute_placed_sound_volume_pan` | Works out how a sound at pos sounds from the camera |
+| `service_room_sound_spatial` | Runs one sound placed in the room: starts it, then each frame follows the camera's distance and side, easing the volume and pan over 4 frames (about an eighth ... |
+| `restore_channel_level_and_unpause` | Sets stream n to its current level again (passed as a share of 127 of its loudest level, so it can come out quieter) and unpauses it |
+| `announce_player_left_room` | Tells the game mode program that a player (0 to 3) is leaving its room |
+| `test_first_room_owner_by_session_mode` | Says whether player is the first player in their room (the room's owner, whose console runs the room), from the game mode program: 1 yes, 0 no |
+| `test_any_room_owner_by_session_mode` | Says whether player is in the current room, from the game mode program: 1 yes, 0 no |
 | `Options_CopyToSave` | Copies the settings the save keeps (sound, volumes, buttons, vibration, brightness, screen shift) from the running options into gSavedOptions, ready to be saved |
-| `restart_stream_backend` | Starts stream n's seamless playlist from its first file, at loudest x loudest / 127: it gives set_stream_channel_level the stream's loudest level (0 to 127), ... |
+| `restart_stream_backend` | Starts stream n's seamless playlist (a list of files CRI's library plays one after another with no gap) from its first file, at loudest x loudest / 127: it ... |
 
 ### [room_links_f2.c](room_links_f2.c)
 
@@ -409,53 +417,53 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `read_room_rdt` | Reads the current room's .rdt file into the room buffer (gOptions.unk60) and keeps its size in gOptions.rdtSize |
-| `load_relocate_dispatch_room_sections` | Loads the current room's .rdt file and hands its parts to their handlers |
-| `load_scenario_dm_event_file` | Loads the scenario's event file (dmSSS.bin) into gOptions.unk6C + 0x10000 (mode 1) or the speech buffer (mode 0: gOptions.speech) |
+| `read_room_rdt` | Reads the current room's .rdt file (the room's data: its parts, see load_relocate_dispatch_room_sections) into the room memory area (gOptions.unk60) and keeps ... |
+| `load_relocate_dispatch_room_sections` | Loads the current room's .rdt file and hands each of its parts (the room's sound banks, lights, fog and more) to the game program function that takes it in |
+| `load_scenario_dm_event_file` | Loads the scenario's event file ("dm&lt;scenario>.bin", from data/edit/eve in development) into one of two memory areas: mode 1 64 KB (0x10000 bytes) into the ... |
 
 ### [scenario.c](scenario.c)
 
 | Function | What it does |
 |---|---|
 | `func_001AB970` | Does nothing (left empty in the release) |
-| `load_scenario_common_sound_bank_slot1` | Loads the scenario's common sound bank into slot 1 |
-| `load_room_lighting` | Loads the room's lighting: its light sets, then its lights, from loose files or the archive; then applies them |
-| `load_scenario_env_archive` | Opens the scenario's environment archive |
-| `request_voice_archive_member` | Loads voice set `kind` (one character's spoken lines) from the sound archive into player's own voice area and waits until it is in: 1 when loaded, 0 when the ... |
-| `load_scenario_movie_archive` | Opens the scenario's movie archive (partition 2, one of five) |
-| `load_room_script` | Loads the room's script (its events), from loose files or the archive |
-| `load_single_player_script` | Loads the scenario's script for offline play |
-| `decode_npc_set_file_to_spawns` | Reads the scenario's NPC file (r%03d.npc: where each computer-run character stands and what it does) into the 64 NPC records, gNpcRecords |
+| `load_scenario_common_sound_bank_slot1` | Loads the scenario's shared sound bank (the file "s&lt;scenario>_com": the sound effects every room of the scenario uses) into sound bank place 1 |
+| `load_room_lighting` | Loads the room's lights and fog, from loose files or the archive: the .lig file (its lights), handed to the game program's RoomLightSet_Load (func_67FB70), ... |
+| `load_scenario_env_archive` | Opens the scenario's environment archive ("s&lt;scenario>env.afs": one big file holding many of the scenario's files) as part 4 of the disc's archives, so later ... |
+| `request_voice_archive_member` | Loads voice set `kind` (one character's spoken lines, the file "vo001&lt;kind>.afs") from the sound archive into player's own voice area and waits until it is in: ... |
+| `load_scenario_movie_archive` | Opens the scenario's movie archive "BIN/&lt;n>.dat" (the file holding the scenario's movies) as part 2 of the disc's archives and waits until it is open |
+| `load_room_script` | Loads the scenario's script (the file "r&lt;scenario>.evb": the events its rooms run), from loose files or the archive |
+| `load_single_player_script` | Loads the scenario's offline script (the file "r&lt;scenario>.sgl", read only when offline) into the offline program's memory, then hands it to two of ... |
+| `decode_npc_set_file_to_spawns` | Reads the scenario's NPC file ("r&lt;scenario>.npc": where each computer-run character stands and what it does) into the 64 NPC records, gNpcRecords |
 | `load_actor_weapon_sound_bank_sync` | Loads the sound bank (set of sounds) of the weapon in a character's hand into slot kind + 8, and the weapon's motions (func_00682750), waiting until they are in |
 | `queue_actor_weapon_sound_bank` | Loads the sound bank of the weapon in a character's hand into slot kind + 8, and the weapon's motions, as load_actor_weapon_sound_bank_sync does, but without ... |
-| `load_actor_voice_bank_slot4_plus` | Loads the actor's voice sound bank (named by its voice number) into bank slot 4 plus the actor's kind |
-| `load_scenario_message_binary` | Loads the room's messages (the text shown on screen) |
-| `load_scenario_rtp_route_buffer` | Loads the room's route file (r%02d.rtp: the paths characters walk) |
-| `load_scenario_enemy_placement_epp` | Loads the room's enemy placements (where enemies start) |
-| `load_missing_lobby_textures` | Loads the files gLobbyPictureFiles names into the resource cache (0x4000..) when they aren't there |
-| `replace_lobby_room_texture_key` | Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what is there |
-| `load_lobby_player_textures` | Loads the pictures of up to four entries of gLobbyPlayerPictureFiles listed in list (-1: none) into the entries after that |
-| `StatusScreen_LoadTextures` | The status screen's textures (the "cockpit") and the room's item pictures |
+| `load_actor_voice_bank_slot4_plus` | Loads a character's voice sound bank (the file "pl&lt;character>_voi": the grunts and cries the character makes) into sound bank place 4 + the character's slot ... |
+| `load_scenario_message_binary` | Loads the scenario's messages (the text shown on screen) from the file named by the scenario: "r&lt;scenario>.bin" for language 0, "r&lt;scenario>u.bin" for the ... |
+| `load_scenario_rtp_route_buffer` | Loads the scenario's route file ("r&lt;scenario>.rtp": the paths characters walk) into its memory area (gOptions.rtp) |
+| `load_scenario_enemy_placement_epp` | Loads the scenario's enemy placements (the file "r&lt;scenario>.epp": where enemies start) |
+| `load_missing_lobby_textures` | Loads the online lobby's pictures (16 in File 1, 24 in File 2; gLobbyPictureFiles names them) into the picture store (the cache of loaded pictures; the lobby's ... |
+| `replace_lobby_room_texture_key` | Loads the picture of the lobby room the player picked ("lobby_r&lt;number>.tm2"; the number comes from the scenario list, func_34B0C0 of c) into the picture ... |
+| `load_lobby_player_textures` | Loads the pictures of up to four players (list holds four numbers into gLobbyPlayerPictureFiles; -1 for none) into the picture store's places after the lobby ... |
+| `StatusScreen_LoadTextures` | Loads the status screen's pictures: it reads the packed file "cockpit.tex", unpacks it, and puts its 4 pictures into the picture store from place 0x2600 ... |
 | `refresh_spk_spm_resource_tables` | Loads the room's speech files (the lines the characters say in this room) for the scene variant Room_GetSpeechVariant picks: each character's sp file and spm ... |
 | `load_named_assets_pair` | Loads the two sound banks (sets of sounds) the network screens use: "s02_com" into slot 1 and "lobby" into slot 12 |
-| `load_lobby_sound_bank` | Loads the selected lobby sound bank into slot 12, then starts the reverb effect with the 0x2500 setting |
+| `load_lobby_sound_bank` | Loads the chosen lobby's sound bank ("s&lt;number>_lobby"; the number comes from the scenario list, func_34B0C0) into sound bank place 12, then sets the echo ... |
 
 ### [sys.c](sys.c)
 
 | Function | What it does |
 |---|---|
-| `start_embedded_iop_module` | Loads and starts IOP module index from the boot archive DRIVE.DAT (already copied to IOP memory), trying again until the load works, and answers the module's ... |
-| `reset_iop_and_init_usb` | Restarts the IOP, loads its modules from the boot archive DRIVE.DAT and starts the hard disk and USB drivers |
-| `flPS2VramInit` | Clears the graphics memory's table of blocks (6) and the texture records (512) |
-| `system_work_init` | Clears the engine's work area and takes its memory: a 22 MiB heap from malloc, 14 MiB of it run by the block allocator; sets the engine's malloc and free and ... |
-| `flPS2SystemTmpBuffInit` | Takes the two drawing-order buffers of 512 KiB (one filled while the other is drawn) and points at the first |
-| `flPS2SystemTmpBuffFlush` | Points the drawing-order buffer at this frame's block and rewinds it to its start |
-| `init_iop_and_graphics_hardware` | Restarts the IOP with its modules, sets up the engine's memory, resets the GS's paths and the DMA, notes the ten DMA channels, resets the vector unit VU0 and ... |
-| `flInitialize` | Starts the whole system: the IOP and hardware, the drawing buffers, the graphics memory, the display, the pads, and the frame timer (the console's timer 1, ... |
-| `flInitPhaseStarted` | Marks the start of the loading phase of the graphics system (buffer state 0) |
-| `flInitPhaseFinished` | Marks the end of the loading phase of the graphics system (buffer state 2) |
+| `start_embedded_iop_module` | Loads and starts one program for the second processor (the IOP, which runs the disc, sound and controllers; its programs are "modules") from the boot archive ... |
+| `reset_iop_and_init_usb` | Restarts the second processor (the IOP, which runs the disc, sound and controllers), loads its programs ("modules") from the boot archive DRIVE.DAT and starts ... |
+| `flPS2VramInit` | Clears the records of what is in graphics memory (the memory pictures are drawn from): the 6 blocks it is split into and the 512 picture records |
+| `system_work_init` | Clears the engine's work area and takes its memory: 22 MB (0x01600000 bytes) from the program's memory store, 14 MB of it handed to a second memory keeper that ... |
+| `flPS2SystemTmpBuffInit` | Takes the two 512 KB areas that hold each frame's drawing orders (one is filled while the other is drawn) and points at the first |
+| `flPS2SystemTmpBuffFlush` | Points the drawing-order area (512 KB, see flPS2SystemTmpBuffInit) at this frame's half and rewinds it to its start |
+| `init_iop_and_graphics_hardware` | Restarts the second processor (the IOP) with its programs, sets up the engine's memory, resets the graphics chip's input paths and the transfer unit (DMA: it ... |
+| `flInitialize` | Starts the whole system: the second processor and hardware, the drawing-order areas, the graphics memory, the display, the controllers, and the frame timer ... |
+| `flInitPhaseStarted` | Marks the drawing system as being set up (bufState 0: not ready to draw; 1 is a frame being drawn, 2 a frame finished) |
+| `flInitPhaseFinished` | Marks the drawing system's set-up as done (bufState 2, the same mark as a finished frame) |
 | `flSetFPS` | Sets the frame rate from the next frame on |
-| `set_clay_buffer_address` | Stores the start of the 0x3C000-byte area taken at start-up in gClays |
+| `set_clay_buffer_address` | Stores where the model entries live (gClays: 640 "clays", Capcom's word for one model being drawn, 384 bytes each, in a 240 KB, 0x3C000-byte, area taken at ... |
 
 ### [sys_f2.c](sys_f2.c)
 
@@ -463,25 +471,25 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Gs_FinishInitPhaseF2` | Gs_FinishInitPhaseF2: notes that the graphics have finished being set up: File 2's copy of File 1's flInitPhaseFinished |
+| `Gs_FinishInitPhaseF2` | Marks the drawing system's set-up as done: File 2's copy of File 1's flInitPhaseFinished |
 
 ### [task.c](task.c)
 
 | Function | What it does |
 |---|---|
-| `Tsk_Execute` | Starts the task fn in slot slot, the slot cleared first; it runs from the next frame |
-| `replace_resident_callback_slot` | Replaces the task in slot slot with fn: runs the old task's cleanup first, clears the slot, and starts fn from the next frame |
-| `remove_resident_callback_slot` | Ends the task in slot slot: marks it free, runs its cleanup and clears the slot |
-| `clear_resident_callback_slots` | Clears slots 0 to 11, running the cleanup of each task that is running, held (state 1) or waiting; slots 12 to 15 are kept |
-| `set_callback_slot_cleanup` | Sets the function run when the task in slot slot is ended (onKill) |
-| `request_overlays` | Asks for overlays ovl and ovl2 to be loaded at the start of the next frame (run_frame_tasks loads them), unless that one is in use or already asked for; ovl2 ... |
+| `Tsk_Execute` | Starts the task fn (a task is one job the game runs once a frame, such as the title screen) in task slot number slot, the slot cleared first; it runs from the ... |
+| `replace_resident_callback_slot` | Replaces the task in slot number slot with fn: runs the old task's cleanup first, clears the slot, and starts fn from the next frame |
+| `remove_resident_callback_slot` | Ends the task in slot number slot (the name's "resident callback slot"): marks it free, runs its cleanup and clears the slot |
+| `clear_resident_callback_slots` | Clears task slots 0 to 11, running the cleanup of each task that is running, held (state 1) or waiting |
+| `set_callback_slot_cleanup` | Sets the cleanup function (onKill: the one run when the task in slot number slot is ended) |
+| `request_overlays` | Asks for two program parts ("overlays": program files loaded from the disc into the same memory one at a time) to be loaded at the start of the next frame ... |
 | `go_to_front_end` | Goes to the front end (the title screen and its menus): the front end's task (in DEMO.BIN) replaces the one in slot 4, and DEMO.BIN (overlay 1) is loaded |
 | `start_front_end_task` | Goes to the front end as go_to_front_end does, but without running the old slot 4 task's cleanup |
-| `go_to_game` | Starts a game: the game's task (D_5CD580, in GAME.BIN) replaces the one in slot 4, and GAME.BIN is loaded with NETAQ.BIN when playing online ... |
-| `go_to_network_screens` | Goes to the network screens (connecting and the lobby): their task (D_599570, in NETWK.BIN) replaces the one in slot 4, and NETWK.BIN and NETAQ.BIN are loaded |
-| `go_to_network_screens_second_task` | Goes back to the network screens through their other task (D_599730), with NETWK.BIN and NETAQ.BIN (overlays 3 and 7) |
-| `get_callback_scheduler_gate` | Answers D_003063A0: while it is not 0, only the tasks in slots 13 to 15 run, and the per-frame drawing callbacks and the screen fades stop (run_frame_tasks) |
-| `run_frame_tasks` | Runs every frame (30 a second) from the main loop (run_system_frame_step): loads the overlays asked for, then runs the tasks, the per-frame drawing callbacks ... |
+| `go_to_game` | Starts a game: the game's task (GameTask_Run, in GAME.BIN) replaces the one in slot 4, and GAME.BIN is loaded with NETAQ.BIN when playing online (session mode ... |
+| `go_to_network_screens` | Goes to the network screens (connecting and the lobby): their task (run_front_end_task, in NETWK.BIN) replaces the one in slot 4, and NETWK.BIN and NETAQ.BIN ... |
+| `go_to_network_screens_second_task` | Goes back to the network screens through their other task (dispatch_net_frontend_reentry, in NETWK.BIN: it comes back into the network screens after a game ... |
+| `get_callback_scheduler_gate` | Answers the "stop the tasks" mark (D_003063A0) |
+| `run_frame_tasks` | Runs every frame (30 a second) from the main loop (run_system_frame_step): loads the overlays asked for, then runs the tasks, the per-frame drawing jobs ... |
 | `func_001B69B0` | Does nothing (an empty function) |
 
 ### [task_f2.c](task_f2.c)
@@ -490,7 +498,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_001B7A10` | func_001B7A10: gets the game ready to load two of its program parts |
+| `func_001B7A10` | func_001B7A10: gets the game ready to go to File 2's network screens |
 
 ### [zombie_step_pairs_f2.c](zombie_step_pairs_f2.c)
 

@@ -27,8 +27,9 @@
 #include "rusted_rods.h"
 #include "enums/actor_type.h"
 
-/* Moves an actor's animation on; returns 1 when the animation has ended. Written this way so it rebuilds the
-   original exactly; the game plays the same. match: s32 avoids sign shifts on RustedRods_FallAndStrike */
+/* Moves an actor's animation on; returns 1 when the animation has ended. Code note: declared here as giving a
+   full-size number so RustedRods_FallAndStrike tests the answer as the original does (match: s32 avoids sign shifts on
+   RustedRods_FallAndStrike). */
 s32 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 /* Runs one cluster of rods for one frame.
@@ -36,6 +37,7 @@ s32 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
    What the player sees: the rods do what their current action says (stand, copy the Queen Leech, fall, hide).
    When the game runs it: once a frame for each cluster of rods in the room.
    In: t, the rods. Out: nothing. Nothing happens when there is no Queen Leech (type 19) in the room.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -71,6 +73,7 @@ void RustedRods_Update(Thing *t) {
    When the game runs it: on the rods' first frame.
    In: o, the rods. Out: nothing; the rods get their next action (1 for sort 0, 3 for the others). The Queen Leech is
    the rods' owner: they copy some of its values here.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -110,6 +113,7 @@ void RustedRods_SetUp(DrawObjFull *o) {
    What the player sees: the standing rods move with the Queen Leech; when it is no longer drawn, the rods vanish too.
    When the game runs it: once a frame while the rods are in action 1.
    In: o, the rods. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in rusted_rods_f2.c, with its own table.
 
@@ -135,6 +139,7 @@ void RustedRods_FollowQueenLeech(DrawObjFull *o) {
    (0 to 5). Each test below asks whether that animation already plays, by the number it carries once it plays (0x64
    for animation 0, 0x71 for 2, 0x6F for 3, 0x70 for 4, 0x72 for 5). If the rods are not playing it yet, start it;
    otherwise move it on by one frame.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -190,9 +195,10 @@ void RustedRods_SyncMotion(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/rusted_rods/rusted_rods_f2.c. */
-/* Action 5: the rods are not drawn.
+/* Action 5: the rods are not drawn: you no longer see them.
 
    When the game runs it: once a frame while the rods are in action 5. In: o, the rods. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in rusted_rods_f2.c.
 
@@ -209,6 +215,7 @@ void RustedRods_Hide(DrawObjFull *o) {
    Queen Leech is no longer drawn, the rods vanish.
    When the game runs it: once a frame while the rods are in action 2.
    In: o, the rods. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 2 has its own copy in rusted_rods_f2.c, with its own table.
 
@@ -233,8 +240,9 @@ void RustedRods_RunFallAction(DrawObjFull *o) {
    The pieces, by their number (act[2]):
         0xFF, 0  start the wait: 60 frames of game time (one second)
         1        wait; then show the rods, start the falling animation and set a 10-frame wait for the landing effect
-        2        fall; at frame 2 of the animation the rods start to hurt, with sound 0x48 (a row of sound table 1)
+        2        fall; at frame 2 of the animation the rods start to hurt, with sound 72 (0x48, a row of sound table 1)
         3        at frame 4 play the landing sound; when the animation ends, hide the rods and go back to action 3
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

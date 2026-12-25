@@ -4,6 +4,10 @@
 
 **This folder:** Controllers, the second library.
 
+## How it works
+
+- Controllers, the second library: reading buttons and sticks and setting vibration. The game reads it once a frame (src/engine/controllers_and_keyboard).
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

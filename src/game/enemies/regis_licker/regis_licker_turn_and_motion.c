@@ -29,6 +29,7 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
    When the game runs it: once a frame while it is in action 1, step 1.
    In: t, the licker. Out: nothing; once the target is within about 11 degrees of straight ahead it chooses its next
    action.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -36,8 +37,8 @@ void RegisLicker_TurnToFaceTargetStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        /* Piece 0: the turning animation for that side (1 or 2), and a turn of about 1.5 degrees for each frame of game
-           time. */
+        /* Piece 0: the turning animation for that side (1 or 2), and a turn of about 1.5 degrees a 60th of a second,
+           times gFrameStep: about 3 degrees a frame in normal play (30 a second). */
         if (t->targetAngle < 0) {
             RegisLicker_StartMotion(t, 1, 0.0f);
         } else {
@@ -57,12 +58,15 @@ void RegisLicker_TurnToFaceTargetStep(Thing *t) {
     }
 }
 
-/* Plays one frame of an animation that runs on two layers at once and mixes them.
+/* Plays one frame of an animation that runs on two layers at once and mixes them, so you see a slash between two of
+   its stored slashes. Its aimed slash step (RegisLicker_PitchedAttackStep) runs it every frame of a mixed slash.
 
    In: o, the licker; speed, how fast the animation plays. Out: what the first layer reports (for example that the
-   animation has ended). Both layers move on, the animation's events (sounds and the like) are run, the two layers are
-   mixed by the first layer's "blend position", and the movement the animation holds for the body is taken out for the
-   caller to use.
+   animation has ended). A layer is one animation playing on the model; two can play at once. Both layers move on, the
+   animation's events (sounds and the like) are run, the two layers are mixed by the first layer's "blend position"
+   (how much of each shows: 0 to 1; the first layer's data at unk1E4), and the distance the animation moves the body
+   (its root movement) is taken out for the caller to use.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -80,10 +84,13 @@ u8 RegisLicker_TickBlendedMotion(DrawObjFull *o, f32 speed) {
 }
 
 #ifdef VERSION_F1
-/* Lets the Regis Licker shoot its tongue at a target that is close below it. The same function as in
-   regis_licker_snare.c; see there for how it decides.
+/* Lets the Regis Licker shoot its tongue at a target that is close below it: you see it snatch at a character who
+   comes within 100 game units under it, whatever it was doing. It runs once a frame from the licker's update. The same
+   function as in regis_licker_snare.c; see there for how it decides. A player above its head gets 0 (player 1's
+   number) in that place of its target order, not removed.
 
    Out: 1 when the tongue attack was started (action 2, step 1); 0 when not.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

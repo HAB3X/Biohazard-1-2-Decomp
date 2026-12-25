@@ -1,7 +1,7 @@
 /* FILE 2 ONLY | game > enemies > zombie > zombie_door_f2.c */
 /* The zombie (enemy type 1) and enemy type 45, File 2: steps at doors, a walk to a point, and the idle choices. Type
    45 (caprado's notes call it the axeman; not checked) shares much of the zombie's code, so some of its steps sit
-   here. func_005E94F0 (File 2, still in machine code) starts a motion for it.
+   here. Enemy45_GoOnWithMotion (File 2, still in machine code) starts a motion for it.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
@@ -27,7 +27,7 @@
 
 void Zombie_SetWait();
 void Enemy_SetEventCode(Thing *t, s32 a);
-void func_005E94F0(Thing *t, s32 a, s32 b);
+void Enemy45_GoOnWithMotion();
 void Switch_SetUpFromZone(Thing *t, u8 a);
 
 s8 Actor_AdvanceMotionTracks(ActorF2 *t, f32 speed);
@@ -48,7 +48,8 @@ extern IdList3 D_249DF0;
 
 /* Type 45 at a door, first piece: for this frame walls do not stop it, it keeps its floor, nothing can hit it and its
    move is not scaled (move marks 0xF); nothing can hit it and the players' aim and partners skip it. It waits 90
-   frames (3 seconds; this count is not divided by gFrameStep), starts its door motion (func_005E94F0) and sets the
+   frames (3 seconds; this count is not divided by gFrameStep), starts its door motion (Enemy45_GoOnWithMotion) and
+   sets the
    door moving (Switch_SetUpFromZone).
    Runs every frame it is in that piece of its door step (type_45_steps_f2.c); you see it push the door open.
    Name: worked out from what it does.
@@ -60,7 +61,7 @@ void Enemy45_OpenDoorStart(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
     t->timer1 = 0x5A;
-    func_005E94F0(t, 1, 0);
+    Enemy45_GoOnWithMotion(t, 1, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     Switch_SetUpFromZone(t, (u8)t->doorId);
 }
@@ -99,7 +100,7 @@ void Enemy45_LeaveByDoor(ActorF2 *t) {
 
 /* The first piece of a door's own program: for this frame walls do not stop it, it keeps its floor, nothing can hit it
    and its move is not scaled; the players' aim and partners skip it. It waits 30 frames (1 second; not divided by
-   gFrameStep), starts the door model's program (Actor_StartDoorModelProgram) and its motion (func_005E94F0).
+   gFrameStep), starts the door model's program (Actor_StartDoorModelProgram) and its motion (Enemy45_GoOnWithMotion).
    Runs every frame it is in that piece (type 45's step table, type_45_steps_f2.c); you see the door work.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -111,12 +112,13 @@ void Zombie_StartDoorScript(Thing *t) {
     t->act[2]++; /* on to the next piece */
     t->timer1 = 0x1E;
     Actor_StartDoorModelProgram(t, (u8)t->doorModel);
-    func_005E94F0(t, 0, 0);
+    Enemy45_GoOnWithMotion(t, 0, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
 /* Type 45 walks to a door: its attack is switched on (mark 1 of parts[33] off), it starts motion 5
-   (func_005E94F0), and it moves 5 game units toward its door spot (standPos, at 0xABC) plus the offset D_0071CD50,
+   (Enemy45_GoOnWithMotion), and it moves 5 game units toward its door spot (standPos, at 0xABC) plus the offset
+   D_0071CD50,
    unless it is within 5 game units of it already.
    Runs every frame it is in that piece (type_45_steps_f2.c).
    Name: worked out from what it does.
@@ -128,7 +130,7 @@ void Enemy45_WalkToDoorStart(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
     t->parts[33] &= 0xFE;
-    func_005E94F0(t, 5, 0);
+    Enemy45_GoOnWithMotion(t, 5, 0);
     move_actor_by_rotated_offset(&t->actor, 5.0f, &t->standPos[0], D_0071CD50);
 }
 

@@ -1,0 +1,4 @@
+- Keeps every console's copy of the enemies the same in an online game.
+- The console that runs an enemy writes a message about it (kinds 0x00 to 0x59, with its length and set number); the others read it and update their copy. Message 72 carries an enemy's step and health.
+- To keep messages small, numbers are packed into bits: a position's x, y and z take 18 bits each.
+- What some message kinds carry is not worked out yet.

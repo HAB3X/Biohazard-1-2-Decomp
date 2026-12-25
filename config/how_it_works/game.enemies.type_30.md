@@ -1,0 +1,5 @@
+- **In the game:** probably the small creatures the G mutant lets loose: they jump, latch on to a character and cling to the body, roam and chase.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. When dead it shrinks away; online it slides to the pose another player's console sent.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Not worked out yet:** which creature it is is not proven yet; `GMutant_MoveWaitingOne` in `g_mutant.c` places waiting type 30 enemies.
+- **Read more:** [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).

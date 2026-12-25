@@ -29,10 +29,12 @@ void Char_RotatedDisplacement(Thing *t);
 void Enemy_RunKnockbacks(Thing *t, u8 *a, u8 *b);
 
 #ifdef VERSION_F1
-/* Returns the bits of "set" that are also in "mask".
+/* Returns the yes/no marks of "set" that are also in "mask": RegisLicker_CollapseStep uses it to test a story event
+   flag.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the AND through a helper loads
-   the table word and the bit in the original's order.
+   Code note: testing through this helper reads the flag's number and its mark in the original's order, so the rebuilt
+   code is the same (match: the AND through a helper loads the table word and the bit in the original's order).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -44,8 +46,9 @@ static inline u32 MaskedBits(u32 set, u32 mask) {
 
    What the player sees: it plays its dying animation (0x14) to the end, then lies dead (0x11).
    When the game runs it: once a frame while it is in action 4, step 0.
-   In: t, the licker. Out: nothing. In room 0x23 of scenario 2, lying dead also sets the event flag whose number is in
-   the licker's params[0] (unless it is set already), so the room's script knows.
+   In: t, the licker. Out: nothing. In Hellfire (scenario 2), room 0x23, lying dead also sets the event flag whose
+   number is in the licker's params[0] (unless it is set already), so the room's script knows.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in regis_licker_actions_f2.c.
 
@@ -86,6 +89,7 @@ void RegisLicker_CollapseStep(Thing *t) {
    What the player sees: the licker rests, turns, lashes, holds a victim, flinches or dies, by its action.
    When the game runs it: once a frame while it is in the room.
    In: t, the licker. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 2 also clears enemy flag 0x2000 (set while a grab lasts) at the start.
 
@@ -95,8 +99,10 @@ void RegisLicker_Update(Thing *t) {
     s32 r;
     void *target;
 
-    /* Keep last frame's turn; start the frame's flags fresh: walls do not stop it, nothing can hit it, it is not put on
-       the floor. */
+    /* Keep last frame's turn; start the frame's movement flags fresh (0x17: walls do not stop it (1), it keeps its
+       floor
+       (2), nothing can hit it (4), and 0x10, not known yet); it is not put on the floor (noFloor); enemy flag 0x100
+       (File 2: 0x100 and 0x2000) off. */
     *(Angles4 *)t->prevRot = *(Angles4 *)t->rot;
     t->moveFlags = 0x17;
     t->noFloor = 1; /* it is not put on the floor */
@@ -119,13 +125,13 @@ void RegisLicker_Update(Thing *t) {
             Enemy_SendChangedMessage(t, 2);
         }
     }
-    /* A dead licker: partners ignore it. */
+    /* A dead licker: players' aim (1) and partners (0x200) skip it, and 0x100 (not known yet); alive, all three off. */
     if (t->hp <= 0) {
         t->enemyFlags |= 0x301;
     } else {
         t->enemyFlags &= ~0x301;
     }
-    t->unkC29 = t->posture;
+    t->unkC29 = t->posture; /* keep its posture in unkC29 too (what reads it is not known yet) */
     /* A target right under it gets the tongue at once; otherwise run the current action. */
     if (RegisLicker_TryCloseSnare(t) == 0) {
         D_006D6490[t->act[0]](t);
@@ -137,8 +143,8 @@ void RegisLicker_Update(Thing *t) {
     Enemy_RunKnockbacks(t, (u8 *)D_006D64E0, t->unkCD8); /* shake from blows */
     Enemy_SendChangedMessage(t, t->tellOthers); /* (online) tell the other players if the action changed */
 #ifndef VERSION_F2
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the compare stays with
-       nothing left to skip. */
+    /* Code note: this test does nothing (nothing follows it), but the original has it, so it stays (match: the compare
+       stays with nothing left to skip). */
     if (is_session_submode_1_or_2() == 1) {
         return;
     }
@@ -150,8 +156,13 @@ void RegisLicker_Update(Thing *t) {
    What the player sees: it loses its grip (animation 0x12), falls (0x13), and hits the floor (0x10).
    When the game runs it: once a frame while it is in this step.
    In: t, the licker. Out: nothing; after the last animation it goes to action 4, step 1 (lying dead).
+   Name: worked out from what it does.
 
-   How the games differ: File 1, in room 0x23 of scenario 2, first sets event flag 0x12E (unless it is set).
+   Each game's table of down steps (jtbl_23A850 in File 1, jtbl_249788 in File 2) is still raw data, so which of the
+   two step-0 functions (this one or RegisLicker_CollapseStep) each game puts there is not checked yet.
+
+   How the games differ: File 1, in Hellfire (scenario 2), room 0x23, first sets event flag 0x12E (unless it is set:
+   bank 6 of the flags, word 9, mark 0x4000).
 
    Games: Both games.
    Versions: Japanese. */

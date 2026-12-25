@@ -2,7 +2,13 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **common update**
 
-**This folder:** Turning, timers and which machine runs an enemy online.
+**This folder:** What runs for every enemy: turning, timers, and which player's console runs an enemy online.
+
+## How it works
+
+- **In the game:** turning on whoever hit it, holding on to a target, being knocked down after enough hits, and, online, which player's console runs each enemy.
+- **How:** an enemy's knock-down counter builds up with hits and knocks it down at 1000 (see [FORMATS.md](../../../../docs/FORMATS.md)). Online, one machine runs each enemy and sends the others messages with its place and state; File 2's messages 18, 29, 61, 68, 71, 74, 87 and 88 carry where an enemy is (`enemy_place_messages_f2.c`).
+- **Also here:** taking damage, walking a route or straight at a target, and the grabbed character's side of twelve kinds of grab (File 1, `paired_grabs_f1.c`).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -67,8 +73,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ApplyGoalMsg30` | Message 30, apply: gives a set the place in the message (a packed position) and its hidden step |
 | `func_006EB720` | Writes the enemy's whole state for the other players' machines, as Enemy_WriteAllFieldsMsg does, with three differences: the set gets one of the enemy's values ... |
 | `func_006EB9E0` | Writes the enemy's whole state for the other players' machines, the same as func_006EB720 except that the message leaves out the last of the set's values |
-| `Enemy_WritePlaceByteFullMsg40` | Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message with func_006EC7E0 (still machine code: it writes a ... |
-| `Enemy_WritePlaceByteFullMsg41` | Message 41, write: the same as message 40, but the message is written by func_006ECA70 (still machine code; it too writes a packed position and the enemy's ... |
+| `Enemy_WritePlaceByteFullMsg40` | Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message with Enemy_WriteInterestStepMsg43 (still machine code: it ... |
+| `Enemy_WritePlaceByteFullMsg41` | Message 41, write: the same as message 40, but the message is written by Enemy_WriteInterestStepMsg44 (still machine code; it too writes a packed position and ... |
 | `Enemy_WritePlaceFullMsg42` | Message 42, write: puts the enemy's position and heading in its set, then writes the message with func_006ECD30 (still machine code: it writes a packed ... |
 | `Enemy_WritePlaceFullMsg46` | Message 46, write: puts the enemy's position and heading in its set, then writes the rest as message 47 does (Enemy_WriteActionTargetMsg47, still machine code; ... |
 | `Enemy_WriteNumberByteMsg50` | Message 50, write: puts the enemy's number and its hidden step (the step it waits in while hiding, plus one) in the message; the set keeps the hidden step too |
@@ -135,6 +141,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_ApplyHitDamage` | Takes the hit's damage off the enemy's health unless it cannot die (health 32767, the highest) |
 
+### [enemy_hurt_messages_f2.c](enemy_hurt_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_WriteHurtMsg17` | Message 17, write: the place, health and hit of an enemy that was hurt |
+| `Enemy_ApplyPlaceStepMsg31` | Message 31, apply: gives the set and its enemy the place, heading, health, actions and timers of the message |
+| `Enemy_WriteInterestStepMsg44` | Message 44, write: message 43 with the interest in two groups of characters |
+| `Enemy_ApplyGrabStepMsg46` | Message 46, apply: gives the enemy the place, actions and timers of the message, and the character it goes for as the one it holds |
+
 ### [enemy_packed_place_messages_f2.c](enemy_packed_place_messages_f2.c)
 
 **File 2 only.**
@@ -192,6 +209,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_WriteActionTimersMsg55` | Message 55, write: puts the enemy's action, step and the two numbers after them, two of its timers and its target number in the message; the set keeps its ... |
 | `Enemy_ApplyActionTimersMsg55` | Message 55, apply: gives a set's enemy the action, step and two numbers after them, the two timers and the target number of the message, so it does the same ... |
 | `Enemy_ApplySetTimerMsg73` | Message 73, apply: sets the set's wait timer to the value of the message |
+
+### [enemy_step_messages_f2.c](enemy_step_messages_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_ApplyPlaceStepMsg16` | Message 16, apply: gives the set and its enemy the place, heading, health, actions and timers of the message |
+| `Enemy_ApplyPlaceStepMsg32` | Message 32, apply: message 16 with one more byte for the set |
+| `Enemy_ApplyHurtMsg17` | Message 17, apply: gives the enemy the place, health and hit of the message and starts its hurt action (3) |
+| `Enemy_WriteInterestStepMsg43` | Message 43, write: the enemy's actions, timers, heading, packed place, and who it is interested in |
+| `Enemy_ApplyInterestStepMsg43` | Message 43, apply: gives the enemy the actions, timers and target of the message and starts it on them |
+| `Enemy_ApplyInterestStepMsg44` | Message 44, apply: message 43 with the interest in two groups of characters |
+| `Enemy_ApplySlideMsg71` | Message 71, apply: keeps what the enemy was doing and moves it to the place of the message, sliding there when it can |
+| `Enemy_WriteGoalStepMsg` | Writes the enemy's place, heading, health, actions, target and goal into the message and its set |
 
 ### [enemy_switch_target_f2.c](enemy_switch_target_f2.c)
 

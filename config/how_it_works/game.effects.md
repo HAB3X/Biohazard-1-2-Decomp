@@ -1,0 +1,3 @@
+- **In the game:** smoke, sparks, blood, splashes in water, a poison cloud, light flashes: the short-lived things drawn on top of the room.
+- **How:** an effect is taken from the pool (`pool/`), set up from its definition (model, colour, parts), then moved each frame along its animation tracks until it ends or fades. Some follow a character or a bone; some show only in certain scenarios or rooms; some wait for an event flag before they fade.
+- **Not worked out yet:** many single effects have names made from what the code does, not from what you see.

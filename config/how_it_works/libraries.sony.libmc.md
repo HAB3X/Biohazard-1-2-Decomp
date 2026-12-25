@@ -1,0 +1,1 @@
+- Memory cards: opening, reading, writing and deleting files and folders on the card. The game's save code (src/engine/memory_cards) uses it.

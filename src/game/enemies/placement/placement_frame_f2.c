@@ -27,7 +27,10 @@ extern FramePoolEntry *D_388250[50]; /* the free ones */
 extern FramePoolEntry gEnemyPool[50];
 
 
-/* Empties the enemy pool: clears all 50 enemies, lists them all as free, and leaves none in use.
+/* Empties the enemy pool: clears all 50 enemies, lists them all as free, and leaves none in use. The game runs it as it
+   clears everything for a new game, before the next scene's message, and when it frees a room's enemy models
+   (Game_ClearAllSubsystems, Msg_ReleaseForNext, Room_ReleaseEnemyModels).
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy is in placement_pool.c.
 
@@ -37,8 +40,8 @@ void Enemy_EmptyPool(void) {
     u8 i;
 
     memset(gEnemyPool, 0, sizeof(gEnemyPool));
-    D_24AFA8 = 0;
-    D_24AFA4 = 50;
+    D_24AFA8 = 0; /* the list's last enemy: none */
+    D_24AFA4 = 50; /* the count of free enemies: all 50 */
     gEnemyList = 0;
     for (i = 0; i < 50; i++) {
         D_388250[i] = &gEnemyPool[i];
@@ -46,8 +49,10 @@ void Enemy_EmptyPool(void) {
 }
 
 // src: MH1 0x00194DF0
-/* Sets up the room's enemies once the room has loaded: creates them from the room's record, then makes the list of
-   those in use.
+/* Sets up the room's enemies once the room has loaded (Room_FinishLoading calls it): creates them from the room's
+   record, then makes the list of those in use.
+   Name: from Monster Hunter's decomp (mh1-xbox); the "// src: MH1" line above is the tag our naming check reads, with
+   the address of Monster Hunter's copy.
 
    How the games differ: File 1 calls Placement_CreateRoomEnemies directly.
 
@@ -61,7 +66,10 @@ void Placement_SetUpRoomEnemies(void) {
 /* Notes which groups of enemies have been beaten.
 
    Out: nothing; for each row of the room's record whose flag is set and whose enemy has no health left (or is marked
-   dead), one bit is set in gWorldState.goneSetBits (the bit's number comes from the row).
+   dead), one yes/no mark is set in gWorldState.goneSetBits, a byte of 8 such marks kept with the story's state (the
+   mark's number, 0 to 7, comes from the row: unk5B[3], its byte at 0x5E). What reads the marks is not known yet.
+   Who calls it: not found in the decompiled code yet.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -84,7 +92,9 @@ void Enemy_MarkBeatenSets(void) {
     }
 }
 
-/* Returns a number with only bit n set.
+/* Returns a number with only one yes/no mark set: mark n (1, 2, 4, 8 and so on: 1 doubled n times). Who calls it: not
+   found in the decompiled code yet.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

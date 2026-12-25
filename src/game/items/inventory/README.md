@@ -4,6 +4,12 @@
 
 **This folder:** Carried items: picking up, swapping, using up, sending to other players.
 
+## How it works
+
+- **In the game:** what a character carries: picking items up, using them (healing, sprays, weapons), combining two (the item screen's "combine", mixing herbs among them), and spending ammunition.
+- **How:** each character has item slots with a count; using an item spends its count, and an empty item leaves play. Online, item changes are sent to the other players.
+- **Also here:** George's medical set, and File 2's placed items such as the time bomb (`inventory.c`, `inventory_f2.c`).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

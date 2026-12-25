@@ -4,6 +4,11 @@
 
 **This folder:** Sony's online disc check (DNAS).
 
+## How it works
+
+- DNAS, Sony's online disc check: proves the disc is real before the game goes online or installs to the hard disk, and unpacks the protected online update.
+- Built into NETDNAS. The game's side is in src/online/disc_check.
+
 Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

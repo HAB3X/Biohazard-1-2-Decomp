@@ -4,6 +4,11 @@
 
 **This folder:** Free software.
 
+## How it works
+
+- Free software built into the games: the C library (newlib), the compiler's helpers (libgcc) and zlib.
+- These are well known, so their published source helps check our C.
+
 Built into the main executable, NETWK.BIN, NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

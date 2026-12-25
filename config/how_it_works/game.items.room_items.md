@@ -1,0 +1,3 @@
+- **In the game:** where items lie in each room when a scenario starts, and drawing them on the floor.
+- **Data:** the scenario's item file `item%03d.dat` gives, for each item, its room, its place and angle, a second place, and whether it leans against a wall; the placement files `item%03d%02d.tbl`, one per difficulty, say which item goes where (`room_items.c`; the `.dat` fields are from caprado's notes, not checked against our code).
+- **How:** offline File 2 uses a fixed list; online it rolls one of four lists at random (`room_items_6_f2.c`). Some item objects appear only after a wait.

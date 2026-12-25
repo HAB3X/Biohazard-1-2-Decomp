@@ -1,0 +1,3 @@
+- **In the game:** what most enemies do alike: noticing how far away the players and partners are, keeping a target, getting up again.
+- **How:** helpers that every enemy's steps call: distances and directions to the players and NPCs, a "saved pose" (a place, a heading and the action and step it was in) an enemy glides back to, and the animation events that play a footstep sound, a splash or a shot on set frames.
+- **Not worked out yet:** enemy type 32 has animation events here; a fan's notes call it the elephant, which is not checked.

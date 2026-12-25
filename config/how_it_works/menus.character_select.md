@@ -1,0 +1,4 @@
+- The lookups behind the character select screen and the record pages.
+- SUBMAIN.BIN's table D_00358EE8 pairs each scenario's place in the game's scenario lists with its number, both ways (docs/FORMATS.md, Scenario lists).
+- After a game it adds the result to the system save's records (play time, tallies, virus percent, files found, score) and works out the score: the points, 10 for each file found and 500 for a clear, scaled by the difficulty and the partners.
+- The scenario numbers are in docs/VALUES.md, Scenarios.

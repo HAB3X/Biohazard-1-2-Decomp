@@ -126,7 +126,7 @@ void Effect_LinkRandomPairToActor(void *self, DrawObjFull *other) {
 }
 
 /* Starts effect 0x8B at one actor's position, turned to the other actor's heading, and ties it to both. A File 2
-   routine not yet turned into C calls it (func_00553F40), so what the player sees is not worked out yet.
+   routine not yet turned into C calls it (Shot_LinkEffectUntilHit), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

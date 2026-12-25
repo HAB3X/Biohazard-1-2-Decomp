@@ -89,6 +89,7 @@ int send;
     int bs, i;
     EVP_CIPHER *enc;
 
+    /* Pick the writing or reading scrambler and record. */
     if (send) {
         ds = s->enc_write_ctx;
         rec = &(s->s3->wrec);
@@ -102,27 +103,26 @@ int send;
     } else {
         enc = EVP_CIPHER_CTX_cipher(ds);
     }
-
+    /* No scrambling set yet: copy the record across unchanged. */
     if ((s->session == NULL) || (ds == NULL) || (enc == NULL)) {
         memcpy(rec->data, rec->input, rec->length);
         rec->input = rec->data;
     } else {
         l = rec->length;
         bs = EVP_CIPHER_CTX_block_size(ds);
-
-        /* This should be using (bs-1) and bs instead of 7 and 8 */
+        /* Sending with a block cipher (bs bytes a block): fill the record up to a whole number of blocks. The
+           last filling byte holds how many filling bytes come before it. */
         if ((bs != 1) && send) {
             i = bs - ((int)l % bs);
-
-            /* we need to add 'i-1' padding bytes */
             l += i;
             rec->length += i;
             rec->input[l - 1] = (i - 1);
         }
-
-        /* match: the result is unused and the length goes as an int */
+        /* Scramble or unscramble the record. match: (kept this way to rebuild the original exactly) the result is
+           unused and the length goes as an int. */
         ((void (*)())EVP_Cipher)(ds, rec->data, rec->input, (int)l);
-
+        /* Receiving with a block cipher: read the filling count from the last byte and cut the filling off. More
+           filling than one block is a broken record: send a fatal "decrypt error" alert and return 0. */
         if ((bs != 1) && !send) {
             i = rec->data[l - 1] + 1;
             if (i > bs) {

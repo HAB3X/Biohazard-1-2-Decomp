@@ -75,7 +75,7 @@ void Enemy_PlaySoundAtFrame(s32 id, Thing *t, s32 a, s32 b, f32 speed);
 
 extern u8 *D_00313814[];
 void func_005B1210(f32 a);
-void func_005521C0(void);
+struct Shot *Shot_CreateAt();
 void Job_SetStepOfOwnJob(DrawObjFull *o, s32 cat, u8 phase);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -384,7 +384,8 @@ void Enemy_RunActionTableAndTell(Thing *t) {
 
 /* Action 1 of enemy type 51 (row 1 of its action table D_007173F0), every frame. With no health left the enemy cannot
    be hit. Otherwise it can be hit, runs func_00551560 (its every-frame work; what that does is not known yet) and,
-   when its byte parts[75] is set, func_005511F0 too. When its health has just run out it goes to action 3 with a wait
+   when its byte parts[75] is set, Enemy_TakeHitAndMarkDead too. When its health has just run out it goes to action 3
+   with a wait
    of 45 sixtieths of a second (0x2D divided by gFrameStep: 22 frames at 30 a second) and tells the other players
    (event 2).
    Name: worked out from what it does.
@@ -397,7 +398,7 @@ void Enemy_StepOrDieByHealth(Thing *t) {
         t->noHitTimer = 0;
         func_00551560(t);
         if (t->parts[75]) {
-            func_005511F0(t);
+            Enemy_TakeHitAndMarkDead(t);
         }
         if (t->hp <= 0) {
             t->act[0] = 3;
@@ -408,11 +409,11 @@ void Enemy_StepOrDieByHealth(Thing *t) {
     }
 }
 
-/* Only calls func_005521C0 (what that does is not known yet). EffectJob_SpawnAtPosition uses it.
+/* Only calls Shot_CreateAt (what that does is not known yet). EffectJob_SpawnAtPosition uses it.
    Games: File 2 only.
    Versions: Japanese. */
 void f2_func_005521B0(void) {
-    func_005521C0();
+    Shot_CreateAt();
 }
 
 /* For shots of kinds 0 and 3 to 5, every frame (Shot_Update runs it): on the shot's first frame it turns on its drawn

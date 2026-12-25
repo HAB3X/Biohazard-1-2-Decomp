@@ -91,6 +91,8 @@ int olen;
     unsigned char A1[HMAC_MAX_MD_CBLOCK];
     unsigned int A1_len;
 
+    /* `chunk`: one fingerprint's size (MD5 16 bytes, SHA-1 20). Make two keyed-fingerprint records (HMAC: a
+       checksum mixed with a secret key, here `sec`). */
     chunk = EVP_MD_size(md);
 
     ctx = HMAC_new();
@@ -99,6 +101,7 @@ int olen;
         goto err;
     }
 
+    /* A1: the keyed fingerprint of the seed. */
     if (!HMAC_Init(ctx, sec, sec_len, md)) {
         goto err;
     }
@@ -107,6 +110,8 @@ int olen;
         goto err;
     }
 
+    /* Each round: output the keyed fingerprint of A and the seed, and make the next A as the keyed fingerprint of
+       the last one, until `olen` bytes are written (the last round keeps only what is still needed). */
     n = 0;
     for (;;) {
         if (!HMAC_Init(ctx, NULL, 0, NULL)) {
@@ -138,6 +143,7 @@ int olen;
     }
     ret = 1;
 err:
+    /* Free the records and wipe the working value. */
     if (ctx != NULL) {
         HMAC_free(ctx);
     }
@@ -171,16 +177,20 @@ int olen;
     int len, i;
     unsigned char *S1, *S2;
 
+    /* Split the secret in two halves (overlapping by one byte when its length is odd). */
     len = slen / 2;
     S1 = sec;
     S2 = &(sec[len]);
     len += (slen & 1); /* add for odd, make longer */
 
+    /* Stretch the first half with MD5 into `out1` and the second with SHA-1 into `out2`, over the label and seed
+       (`label` holds both). */
     if (!tls1_P_hash(md5, S1, len, label, label_len, out1, olen) ||
         !tls1_P_hash(sha1, S2, len, label, label_len, out2, olen)) {
         return (0);
     }
 
+    /* Mix them byte by byte (exclusive or); the answer is in `out1`. */
     for (i = 0; i < olen; i++) {
         out1[i] ^= out2[i];
     }
@@ -202,6 +212,7 @@ unsigned char *out;
 {
     unsigned int ret;
 
+    /* Finish a copy, so the running fingerprint goes on. */
     if (!EVP_MD_CTX_copy(s->md_ctx, in_ctx)) {
         return (0);
     }

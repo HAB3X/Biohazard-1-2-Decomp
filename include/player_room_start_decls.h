@@ -23,7 +23,7 @@ void Char_UpdateFace(DrawObjFull *o);
 s32 func_00638990(DrawObjFull *p);
 #endif
 #ifdef VERSION_F2
-s32 f2_func_0068B150(s8 *area, f32 *pos);
+s32 Grid_FindOccupantUnder(s8 *area, f32 *pos);
 void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
 void func_0063E070(DrawObjFull *p, s32 a);
 #endif

@@ -4,6 +4,13 @@
 
 **This folder:** The engine: drawing, sound, files, memory, controllers, movies.
 
+## How it works
+
+- The engine is the base every other part stands on: reading the disc, memory, controllers, drawing, sound, movies, text and saving.
+- The game runs at 30 frames a second. Each frame it reads the controllers, runs the game, builds the lists of things to draw and sends them to the graphics chip.
+- Most of it is shared by File 1 and File 2 and sits in SUBMAIN.BIN, the main program.
+- Each folder below has its own "How it works". Words used here are explained in libraries/README.md and docs/GLOSSARY.md.
+
 Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here
@@ -22,6 +29,6 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | [pictures_and_textures/](pictures_and_textures) | Pictures, textures and video memory | 80 |
 | [sound/](sound) | Sound effects and music | 109 |
 | [starting_up/](starting_up) | Starting the game, the options and running each frame | 321 |
-| [text/](text) | Fonts and writing text on the screen | 107 |
+| [text/](text) | Fonts and writing text on the screen | 109 |
 
 Made by `tools/signs.py`.

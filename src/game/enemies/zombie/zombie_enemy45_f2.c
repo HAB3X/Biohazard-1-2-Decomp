@@ -12,7 +12,7 @@
    The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action";
    docs/enemies/zombie.md lists the zombie's steps in words). Steps and pieces are numbered from 0. A motion is one of
-   the enemy's animations, by number; func_005E94F0 (still in assembly) starts one for type 45.
+   the enemy's animations, by number; Enemy45_GoOnWithMotion (still in assembly) starts one for type 45.
    Words used below: moveFlags 1 walls do not stop it, 2 it keeps to its floor, 4 nothing can hit it, 8 its motion
    moves it by the motion's own distance (include/actor.h). The contact flag (bit 0 of contactFlags) off lets its
    blows touch a player; on, they touch no one. Door states (Switch_GetStatus): 1 opened by the room's flags, 2 and 3
@@ -49,7 +49,7 @@
 #include "zombie_enemy45_f2_decls.h"
 
 void Enemy45_SetStep(Thing *t, s32 act, s32 step);
-void func_005E94F0(Thing *t, s32 a, s32 b);
+void Enemy45_GoOnWithMotion();
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Enemy_EndAction(Thing *t);
 void Nav_GetNodePos(u8 *route, u8 node);
@@ -120,13 +120,13 @@ void Zombie_PlayHalfTurn(Thing *t) {
     case 0: /* piece 0: contact on, first motion */
         t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE; /* contact on: its blows can touch a player */
-        func_005E94F0(t, 3, 0);
+        Enemy45_GoOnWithMotion(t, 3, 0);
         break;
     case 1: /* piece 1: when motion 3 ends, turn half a turn and play motion 4 */
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->rot[1] += -0x8000; /* half a turn */
-            func_005E94F0(t, 4, 0);
+            Enemy45_GoOnWithMotion(t, 4, 0);
         }
         break;
     case 2: /* piece 2: when motion 4 ends, contact off and go back to watching */
@@ -149,7 +149,7 @@ void Zombie_PlayShortMotion7(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE; /* contact on: its blows can touch a player */
-        func_005E94F0(t, 7, 0);
+        Enemy45_GoOnWithMotion(t, 7, 0);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
@@ -175,9 +175,9 @@ void Enemy45_Hurt(Thing *t) {
         t->act[2]++; /* on to the next piece */
         Enemy_SwitchTargetToAttacker(t, t->unkC24);
         if (t->hitWhere == 0) { /* by where the hit landed */
-            func_005E94F0(t, 0xB, 0);
+            Enemy45_GoOnWithMotion(t, 0xB, 0);
         } else {
-            func_005E94F0(t, 0xC, 0);
+            Enemy45_GoOnWithMotion(t, 0xC, 0);
         }
         break;
     case 1: /* piece 1: when the motion ends, fall, go for a target, or idle */
@@ -240,7 +240,7 @@ void Enemy45_DoorWaitStart(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
-    func_005E94F0(t, 0, 0);
+    Enemy45_GoOnWithMotion(t, 0, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
@@ -298,7 +298,7 @@ void func_005E7E20(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->act[2]++; /* on to the next piece */
-    func_005E94F0(t, 0, 0);
+    Enemy45_GoOnWithMotion(t, 0, 0);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
@@ -346,7 +346,7 @@ void Enemy45_ReturnWalking(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
         t->timer1 = 0x28; /* 40 frames, 1.3 seconds */
-        func_005E94F0(t, 1, 0); /* motion 1 */
+        Enemy45_GoOnWithMotion(t, 1, 0); /* motion 1 */
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         FIELD(t, u8, 0xC48) = 0; /* the byte at 0xC48 (not known yet) cleared */
         /* its route point: the route node it stands in */
@@ -380,7 +380,7 @@ void Zombie_AppearAndRoute(Thing *t) {
     case 0: /* piece 0: show it in motion 0xD, aim its route at where it stands, tell the others */
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
-        func_005E94F0(t, 0xD, 0);
+        Enemy45_GoOnWithMotion(t, 0xD, 0);
         FIELD(t, u8, 0xC48) = 0; /* the byte at 0xC48 (not known yet) cleared */
         Nav_GetNodePos((u8 *)t + 0xC60, (u8)flGetHierarchySI(t->pos, -1)); /* route point: the node it stands in */
         Enemy_SendChangedMessage(t, 0x1E); /* (online) tell the others (event 0x1E: a new route point) */
@@ -875,7 +875,7 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
 }
 
 /* A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a
-   per-frame test (func_00688440, still in assembly) on and off; switching it off clears its turned-bone angles
+   per-frame test (Zombie_PickHeadTurn, still in assembly) on and off; switching it off clears its turned-bone angles
    (func_00688410) and restarts its motions (2, then 0). No room is known to use it.
    Runs every frame it is in action 5 (Zombie_WaitToAppear), step 41.
    Games: File 2 only.
@@ -898,7 +898,7 @@ void func_006829C0(Thing *t) {
             }
         }
         if (t->timer1 != 0) { /* switched on: run the test every frame */
-            func_00688440(t, 1);
+            Zombie_PickHeadTurn(t, 1);
         }
         break;
     }

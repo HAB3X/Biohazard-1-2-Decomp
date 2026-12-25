@@ -29,9 +29,9 @@ typedef struct {
     f32 alignQuat[4];
 } DropRootView;
 
-/* Returns v unchanged.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: keeps the operand order of
-   the last two position adds. Both games.
+/* Returns v unchanged. accumulate_aligned_root_translation passes two sums through it.
+   Code note: passing them through it makes the compiler add them in the original's order, so the rebuilt code is the
+   same (match: keeps the operand order of the last two position adds).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -40,9 +40,16 @@ static inline f32 Identity_F32(f32 v) {
 }
 void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 
-/* Moves the actor by its motion's root translation, turned by its rotation (and its alignment in modes 1 and 2) and
-   scaled.
-   Name: worked out from what it does.
+/* Moves the scissortail by the distance its animation moves it this frame (its root movement, unk4E4: each motion
+   carries its own movement, as a crawl carries the body forward), so you see it travel as its legs move.
+   Scissortail_Update runs it every frame its animation may move it. That distance is in the scissortail's own
+   directions, so the game turns it the way it faces, and on a wall (alignMode, its posture, 1 or 2) tilts it with the
+   wall too; then scales it to its size and by moveScale (how much of the animation's movement it takes).
+   - While changing surface (action 1, step 15; File 2 step 11) it uses the turn it is drawn with (unk50) as it is.
+   - In attack steps 1 and 2 (the lunge and the leap) only the up-and-down part is kept, scaled by its own number
+     (scale); the rest is left out.
+   - Else, unless this frame's moveFlags mark 8 says "unscaled", it is scaled to its width, height and length.
+   Name: worked out from what it does (an early name, still in lower case).
    Games: Both games.
    Versions: Japanese. */
 void accumulate_aligned_root_translation(DrawObjFull *o) {

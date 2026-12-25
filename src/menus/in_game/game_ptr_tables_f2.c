@@ -25,7 +25,7 @@ void (*D_006D5680[4])() = {
 
 void (*D_00717830[16])() = {
     set_room_offset_from_camera, func_00559740, func_005598F0, func_00559A70, f2_func_00559BF0,
-    f2_func_00559DB0, func_00559F30, func_0055A110, func_0055A470, func_0055AA30,
+    Job_HoldCameraFlag29, func_00559F30, func_0055A110, func_0055A470, func_0055AA30,
     func_0055AD20, func_0055AF60, func_0055B000, NULL, NULL, NULL,
 };
 
@@ -35,7 +35,8 @@ void (*D_00717900[8])() = {
 };
 
 u32 D_007179C0[8] = {
-    0x00000010U, 0x03100310U, 0x0055FC60U, (u32)func_0055FCE0, (u32)func_0055FD20, 0x00000000U, 0x00000000U,
+    0x00000010U, 0x03100310U, 0x0055FC60U, (u32)func_0055FCE0, (u32)func_0055FD20, 0x00000000U,
+    0x00000000U,
     0x00000000U,
 };
 
@@ -281,7 +282,8 @@ u32 D_0071ED30[296] = {
     (u32)func_00620110, (u32)func_00620110, (u32)check_player_zones_and_idle, (u32)func_00620110,
             (u32)check_player_zones_and_idle,
     (u32)func_00620110, (u32)func_00620110, (u32)Char_ChooseActionSteps0F1034,
-    (u32)func_00620110, (u32)func_00621630, (u32)func_00620110, (u32)check_player_zones_and_idle, (u32)func_006213F0,
+    (u32)func_00620110, (u32)func_00621630, (u32)func_00620110, (u32)check_player_zones_and_idle,
+    (u32)func_006213F0,
     (u32)Char_CheckObstacleInStep3A, (u32)func_00620110,
     (u32)func_00604CA0, (u32)func_00620110, (u32)Char_CheckStepEndButton,
     (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)func_00620110,
@@ -291,7 +293,8 @@ u32 D_0071ED30[296] = {
     (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking,
             (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking,
             (u32)Char_ChooseActionReadyRunning,
-    (u32)Char_ChooseActionReadyTurningRunning, (u32)Char_ChooseActionReadyTurningRunning, (u32)func_006222E0,
+    (u32)Char_ChooseActionReadyTurningRunning, (u32)Char_ChooseActionReadyTurningRunning,
+    (u32)func_006222E0,
      (u32)func_00622430, (u32)func_00622430,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00622570,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
@@ -396,7 +399,7 @@ void (*f2_D_00720130[16])() = {
 
 void (*D_00720170[8])() = {
     func_00656530, f2_func_006567C0, func_00654FD0, func_00656BF0,
-    f2_func_00656CA0, func_00656E00, Enemy_WakeUp, NULL,
+    Enemy_StepDropToFloor, func_00656E00, Enemy_WakeUp, NULL,
 };
 
 void (*D_00720190[8])() = {
@@ -1736,10 +1739,7 @@ u32 D_007513E0[12] = {
     0x0055AA04U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00751480[12] = {
-    0x00564244U, 0x00564270U, 0x0056429CU, 0x005642C8U, 0x00564358U, 0x005643E8U, 0x00564478U, 0x005644A4U,
-    0x005644D0U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
+/* The table at 0x00751480 is Effect_SampleTrackPose's jump table, built from C. */
 
 u32 D_007515C0[12] = {
     0x0056B1C8U, 0x0056B2F8U, 0x0056B458U, 0x0056B34CU, 0x0056B360U, 0x0056B3A4U, 0x0056B318U, 0x0056B44CU,
@@ -2043,10 +2043,6 @@ u32 D_007539C0[8] = {
     0x0067D564U, 0x0067D5CCU, 0x0067D668U, 0x0067D738U, 0x0067D8A0U, 0x0067D7F0U, 0x0067D828U, 0x00000000U,
 };
 
-u32 D_00753AC0[8] = {
-    0x00684134U, 0x00684120U, 0x0068412CU, 0x0068412CU, 0x0068412CU, 0x00684134U, 0x00684120U, 0x00000000U,
-};
-
 u32 D_00753AE0[28] = {
     0x00688378U, 0x00688378U, 0x006883E0U, 0x006883E0U, 0x00688378U, 0x00688378U, 0x00688378U, 0x006883E0U,
     0x006883E0U, 0x006883E0U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x006883E0U,
@@ -2068,10 +2064,6 @@ u32 D_00753E20[8] = {
 
 u32 D_00755070[8] = {
     0x006BBE94U, 0x006BBFD0U, 0x006BC080U, 0x006BC0A8U, 0x006BC090U, 0x006BC0A0U, 0x003E493CU, 0x00000000U,
-};
-
-u32 D_007550B0[8] = {
-    0x006BCFB0U, 0x006BCF48U, 0x006BCF98U, 0x006BCFB0U, 0x006BCFA0U, 0x006BCFA8U, 0x00000000U, 0x00000000U,
 };
 
 u32 D_007550D0[8] = {

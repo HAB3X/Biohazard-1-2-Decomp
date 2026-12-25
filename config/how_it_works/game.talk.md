@@ -1,0 +1,2 @@
+- **In the game:** the lines characters say out loud during play (the ad-libs), and what decides when each one is said.
+- **How:** each frame the game asks who wants to talk; a line (talk entry) is said only when its conditions pass (`conditions/`), then the speech is shown (`speech/`).

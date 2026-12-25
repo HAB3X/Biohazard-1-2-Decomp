@@ -274,8 +274,8 @@ extern unsigned int D_00222280[];
 extern unsigned int D_00222598[];
 extern unsigned int D_00222978[];
 extern unsigned int D_002229B0[];
-extern char D_00222A68[];
-extern char D_00222A88[];
+extern char sfh_sofdec_stream_str[];
+extern char sfh_ver_str[];
 extern char D_00222B88[];
 extern char D_00222C08[];
 extern char D_00222CA8[];
@@ -2461,9 +2461,9 @@ unsigned int D_002229B0[32] = {
     0x322D3939U, 0x20333030U, 0x2D495243U, 0x0000574DU,
 };
 
-char D_00222A68[32] = "SofdecStream            ";
+char sfh_sofdec_stream_str[32] = "SofdecStream            ";
 
-char D_00222A88[8] = "Ver.";
+char sfh_ver_str[8] = "Ver.";
 
 char D_00222B88[72] = "E212173: sfxcnv_CnvFrmYcc420mbToArgb8888mb() : compo is not support.";
 

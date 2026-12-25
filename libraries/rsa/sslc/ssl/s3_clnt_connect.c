@@ -562,7 +562,9 @@ SSL *s;
     unsigned long l;
 
     buf = (unsigned char *)s->init_buf->data;
+    /* First time in: build the greeting. Later calls only finish sending it. */
     if (s->state == SSL3_ST_CW_CLNT_HELLO_A) {
+        /* Start a new session unless there is one of this version that can be picked up again. */
         if ((s->session == NULL) || (s->session->ssl_version != s->version) || s->session->not_resumable) {
             if (!ssl_get_new_session(s, 0)) {
                 goto err;
@@ -570,8 +572,8 @@ SSL *s;
         }
         /* else use the pre-loaded session */
 
-        /* SSL-C: the time is an R_TIME_OBJ exported in 8 bytes (format 3),
-         * of which the low 4 are kept; the rest comes from the fork's generator */
+        /* Our 32 random bytes: the first 4 are the current time (SSL-C reads the clock as 8 bytes and keeps the
+         * last 4), the other 28 come from the random source. */
         p = s->s3->client_random;
         Time = R_time_new();
         R_time_export(Time, 3, p, 8);
@@ -583,17 +585,18 @@ SSL *s;
         R_rand_bytes(R_rand_get_default(), p, SSL3_RANDOM_SIZE - 4);
         R_time_free(Time);
 
-        /* Do the message type and length last */
+        /* Leave 4 bytes for the head (kind and length), filled in last. Then: the version (2 bytes), */
         d = p = &(buf[4]);
 
         *(p++) = s->version >> 8;
         *(p++) = s->version & 0xff;
         s->client_version = s->version;
 
-        /* Random stuff */
+        /* the 32 random bytes, */
         memcpy(p, s->s3->client_random, SSL3_RANDOM_SIZE);
         p += SSL3_RANDOM_SIZE;
 
+        /* the old session's identity (1-byte length first; none after a quiet close), */
         if (s->quiet_shutdown) {
             i = 0;
         } else {
@@ -605,7 +608,7 @@ SSL *s;
             p += i;
         }
 
-        /* Ciphers supported */
+        /* the list of ciphers (scrambling methods) we offer, 2-byte length first (none to offer is an error), */
         i = ssl_cipher_list_to_bytes(s, SSL_get_ciphers(s), &(p[2]));
         if (i == 0) {
 #line 524 /* the line number is part of the binary */
@@ -615,10 +618,11 @@ SSL *s;
         s2n(i, p);
         p += i;
 
-        /* hardwire in the NULL compression algorithm. */
+        /* and one compression method: 0, none. */
         *(p++) = 1;
         *(p++) = 0;
 
+        /* Fill in the head: kind "client hello" and the 3-byte length. Mark the message as waiting to be sent. */
         l = (p - d);
         d = buf;
         *(d++) = SSL3_MT_CLIENT_HELLO;
@@ -630,7 +634,7 @@ SSL *s;
         s->init_off = 0;
     }
 
-    /* SSL3_ST_CW_CLNT_HELLO_B */
+    /* Send what is left of the message; a part send returns 0 or less and the step runs again later. */
     return (ssl3_do_write(s, SSL3_RT_HANDSHAKE));
 err:
     return (-1);
@@ -657,15 +661,14 @@ SSL *s;
     unsigned int j;
     long n;
 
+    /* Read the whole "server hello" message, at most 1,024 bytes (SSL-C's limit; OpenSSL allows 300). */
     n = ssl3_get_message(s, SSL3_ST_CR_SRVR_HELLO_A, SSL3_ST_CR_SRVR_HELLO_B, SSL3_MT_SERVER_HELLO,
-        /* SSL-C: the limit is 1024, not 300. */
                          1024, &ok);
-
     if (!ok) {
         return ((int)n);
     }
     d = p = (unsigned char *)s->init_buf->data;
-
+    /* The version (2 bytes) must be ours. */
     if ((p[0] != (s->version >> 8)) || (p[1] != (s->version & 0xff))) {
         /* error note: ssl3_get_server_hello, "wrong ssl version" */
 #line 574 /* the line number is part of the binary */
@@ -676,15 +679,15 @@ SSL *s;
     }
     p += 2;
 
-    /* load the server hello data */
-    /* load the server random */
+    /* Keep the server's 32 random bytes (both sides' random bytes go into the keys). */
+
     memcpy(s->s3->server_random, p, SSL3_RANDOM_SIZE);
     p += SSL3_RANDOM_SIZE;
 
-    /* get the session-id */
+    /* The session identity: a 1-byte length (at most 32 bytes), then the bytes. */
     j = *(p++);
 
-    /* SSL-C: the error is for an id longer than 32 bytes. */
+
     if ((j != 0) && (j > SSL3_SESSION_ID_SIZE)) {
         al = SSL_AD_ILLEGAL_PARAMETER;
 
@@ -697,8 +700,8 @@ SSL *s;
         s->hit = 1;
     } else    /* a miss or crap from the other end */
     {
-        /* If we were trying for session-id reuse, make a new
-         * SSL_SESSION so we don't stuff up other people */
+        /* A different identity: the server started a new session. If we asked to pick up an old one, make a new
+         * session record (so others sharing the old one are not spoiled), and keep the server's identity. */
         s->hit = 0;
         if (s->session->session_id_length > 0) {
             if (!ssl_get_new_session(s, 0)) {
@@ -710,9 +713,9 @@ SSL *s;
         memcpy(s->session->session_id, p, j); /* j could be 0 */
     }
     p += j;
+    /* The cipher the server picked: one we know, */
     c = ssl_get_cipher_by_char(s, p);
     if (c == NULL) {
-        /* unknown cipher */
         al = SSL_AD_ILLEGAL_PARAMETER;
 
         /* error note: ssl3_get_server_hello, "unknown cipher returned" */
@@ -724,8 +727,7 @@ SSL *s;
 
     sk = ssl_get_ciphers_by_id(s);
     i = sk_find(sk, (char *)c);
-    if (i < 0) {
-        /* we did not say we would use this cipher */
+    if (i < 0) { /* and one we offered */
         al = SSL_AD_ILLEGAL_PARAMETER;
 
         /* error note: ssl3_get_server_hello, "wrong cipher returned" */
@@ -734,6 +736,7 @@ SSL *s;
         goto f_err;
     }
 
+    /* A picked-up session must keep its old cipher (unless the old-Netscape fix-up option is set). */
     if (s->hit && (s->session->cipher != c)) {
         if (!(s->options & SSL_OP_NETSCAPE_REUSE_CIPHER_CHANGE_BUG)) {
             al = SSL_AD_ILLEGAL_PARAMETER;
@@ -746,7 +749,7 @@ SSL *s;
     }
     s->s3->tmp.new_cipher = c;
 
-    /* lets get the compression algorithm */
+    /* The compression method: only 0 (none) is understood. */
     j = *(p++);
     if (j != 0) {
         al = SSL_AD_ILLEGAL_PARAMETER;
@@ -757,7 +760,7 @@ SSL *s;
     }
 
     if (p != (d + n)) {
-        /* wrong packet length */
+        /* Every byte must have been used: the message length must fit what was read. */
         al = SSL_AD_DECODE_ERROR;
 
         /* error note: ssl3_get_server_hello, "bad packet length" */
@@ -768,6 +771,7 @@ SSL *s;
 
     return (1);
 f_err:
+    /* A bad greeting: tell the server with a fatal alert (the reason in `al`), then fail. */
     ssl3_send_alert(s, SSL3_AL_FATAL, al);
 err:
     return (-1);
@@ -808,16 +812,19 @@ SSL *s;
     int j;
 #endif
 
+    /* First time in: build the message. Later calls only finish sending it. */
     if (s->state == SSL3_ST_CW_CERT_VRFY_A) {
         d = (unsigned char *)s->init_buf->data;
         p = &(d[4]);
         pkey = s->cert->key->privatekey;
 
+        /* Take the SHA-1 fingerprint of every message so far (20 bytes, after room for the 16-byte MD5 one). */
         if (!s->method->ssl3_enc->cert_verify_mac(s, (s->s3->finish_dgst2), &(data[MD5_DIGEST_LENGTH]))) {
             goto err;
         }
 
 #ifndef NO_RSA
+        /* An RSA key: add the MD5 fingerprint too and sign all 36 bytes with our private key. */
         if (pkey->type == EVP_PKEY_RSA) {
             if (!s->method->ssl3_enc->cert_verify_mac(s, (s->s3->finish_dgst1), &(data[0]))) {
                 goto err;
@@ -829,12 +836,12 @@ SSL *s;
                 SSLerr(154, 2052); /* error note: ssl3_send_client_verify, reason 2052 (not in ssl.h) */
                 goto err;
             }
-            s2n(i, p);
+            s2n(i, p); /* the signature's 2-byte length goes in front of it */
             n = i + 2;
         } else
 #endif
 #ifndef NO_DSA
-            if (pkey->type == EVP_PKEY_DSA) {
+            if (pkey->type == EVP_PKEY_DSA) { /* a DSA key signs only the SHA-1 fingerprint */
             if (!DSA_sign(pkey->save_type, &(data[MD5_DIGEST_LENGTH]), SHA_DIGEST_LENGTH, &(p[2]), (unsigned int *)&j,
                           pkey->pkey.dsa)) {
                 SSLerr(154, 2058); /* error note: ssl3_send_client_verify, reason 2058 (not in ssl.h) */
@@ -844,16 +851,18 @@ SSL *s;
             n = j + 2;
         } else
 #endif
-        {
+        { /* any other kind of key */
             SSLerr(154, 157); /* error note: ssl3_send_client_verify, "internal error" */
             goto err;
         }
+        /* Fill in the head: kind "certificate verify" and the length. */
         *(d++) = SSL3_MT_CERTIFICATE_VERIFY;
         l2n3(n, d);
 
         s->init_num = (int)n + 4;
         s->init_off = 0;
     }
+    /* Send what is left of the message. */
     return (ssl3_do_write(s, SSL3_RT_HANDSHAKE));
 err:
     return (-1);

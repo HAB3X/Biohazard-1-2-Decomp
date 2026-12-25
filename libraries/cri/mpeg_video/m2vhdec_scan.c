@@ -46,7 +46,8 @@
 #define EXT_EXPECTED 16     /* Mpeg2Ext.ext_state: an extension is expected next */
 
 /* Would put the detail tables (the quantiser matrices: how finely each part of a block was stored) back to their
-   defaults; empty in this build.
+   defaults; empty in this build. parseShc calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c resetQuantiserMatrix
@@ -54,12 +55,14 @@ void resetQuantiserMatrix(Mpeg2Ext *h) {
 }
 
 /* Works out a movie's picture sizes from its header values: the full width and height, the size in macroblocks (16 by
-   16 dots), the size rounded up to whole macroblocks, and the size of the colour parts.
+   16 dots), the size rounded up to whole macroblocks, and the size of the colour parts. parseShc and parseEsc call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcHvSize
 void calcHvSize(Mpeg2Ext *h) {
-    /* The main header gives the low 12 bits of each size; the movie extension adds the bits above (<< 12). */
+    /* The main header gives each size up to 4,095 (its lowest 12 binary digits); the movie extension adds the
+       part above that (<< 12 multiplies it by 4,096). */
     int width = (h->horizontal_size_extension << 12) | h->horizontal_size_value;
     int height = (h->vertical_size_extension << 12) | h->vertical_size_value;
 
@@ -76,8 +79,9 @@ void calcHvSize(Mpeg2Ext *h) {
     } else {
         h->mb_height = (unsigned int)(height + 31) >> 5;
     }
-    /* The size rounded up to whole macroblocks, then the colour parts: half width unless 4:4:4, half height in 4:2:0.
-       */
+    /* The size rounded up to whole macroblocks, then the colour parts. A movie stores colour more coarsely than
+       brightness: 4:2:0 keeps one colour value for each 2 by 2 square of dots (half width, half height), 4:2:2 one
+       for each 2 dots across (half width), 4:4:4 one for every dot. */
     h->padded_width = h->mb_width * 16;
     h->padded_height = h->mb_height * 16;
     h->half_width = (h->chroma_format != M2V_CHROMA_444) ? h->padded_width >> 1 : h->padded_width;
@@ -91,7 +95,8 @@ extern int D_002200F0[]; /* what each block's stored brightness is multiplied by
    stored in halves (fields), it notes which half this is. It also takes from two tables the starting value of each
    block's average brightness and the number its stored average is multiplied by. Both depend on the precision the
    header gives: 0 to 3 for 8 to 11 bits (the starting value is 128, 256, 512 or 1,024; the multiplier 8, 4, 2 or 1).
-   In: `h`, the picture's header values.
+   In: `h`, the picture's header values. parseEsc calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c calcPictureCodingExt
@@ -103,13 +108,15 @@ void calcPictureCodingExt(Mpeg2Ext *h) {
         h->second_field = h->field_parity % 2;
         h->field_parity++;
     }
+    /* The two tables above: D_002200E0 the starting brightness, D_002200F0 the multiplier. */
     h->dc_dct_pred_reset = D_002200E0[h->intra_dc_precision];
     h->intra_dc_mult = D_002200F0[h->intra_dc_precision];
 }
 
-/* Copies the details of the headers just read into the picture details record (M2vPicAtr), which the movie player
-   asks for: size, frame rate, the picture's number and kind (whole, or built from other pictures), its time code
-   (hours, minutes, seconds and pictures into the movie), and how it is stored and shown.
+/* Copies the details of the headers just read into the picture details record (M2vPicAtr), which the movie player asks
+   for: size, frame rate, the picture's number and kind (whole, or built from other pictures), its time code (hours,
+   minutes, seconds and pictures into the movie), and how it is stored and shown. m2v_DecodePicAtr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_SetPicAtr
@@ -147,7 +154,8 @@ char *parsePsc(M2vObj *hn, char *p);
 int MPV_GoNextDelimSj(SfdSj *sj);
 
 /* Reads the headers at the front of the movie data, one after another, until the data runs out or a header is
-   incomplete. In: `ctx`, the decoder's record; `sj`, the pipe the data comes through.
+   incomplete. In: `ctx`, the decoder's record; `sj`, the pipe the data comes through. m2v_DecodePicAtr calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_ParseSj
@@ -159,7 +167,8 @@ void m2vhdec_ParseSj(M2vObj *ctx, SfdSj *sj) {
 
     /* Find the next header's marker and see which kind it is. */
     while ((code = MPV_GoNextDelimSj(sj)) != 0) {
-        /* Take all the data the pipe has ready (0x7FFFFFFF: as much as there is). */
+        /* Take all the data the pipe has ready: side 1 is its waiting data (side 0 its free room); 0x7FFFFFFF
+           asks for as much as there is. */
         sj->vtbl->getChunk(sj, 1, 0x7FFFFFFF, &ck);
         end = 0;
         /* Call the reader for that kind. */
@@ -284,13 +293,16 @@ void m2vhdec_ParseSj(M2vObj *ctx, SfdSj *sj) {
    bits used, as acc and nxt hold them; - 64 + 7 is - 57, and the + 7 rounds up.) */
 #define PLACE_AFTER() (buf + ((cnt + (p - buf) * 8 - 57) / 8))
 
-void derive_M2V_aspect_ratios(Mpeg2Ext *h);
+void calcDarSar(Mpeg2Ext *h);
 extern const int tbl_block_count[4];
 extern const double val_picrate[];
 extern const double val_dar[];
 
-/* Reads the marker that ends a movie: counts it, and notes that no extension is expected next. In: `ctx`, the
-   decoder's record; `buf`, the marker in the movie data. Out: the place after it.
+/* Reads the marker that ends a movie: counts it, and notes that no extension is expected next. In: `ctx`, the decoder's
+   record; `buf`, the marker in the movie data. Out: the place after it. START_AT_MARKER and PLACE_AFTER, the shorthands
+   above, start the reading at the marker and give the byte after what was read. m2vhdec_ParseSj and m2vhdec_SetPicAtr
+   call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseSec
@@ -309,10 +321,11 @@ char *parseSec(M2vObj *ctx, char *buf) {
 }
 
 /* Hands user data found in a movie's headers (the maker's own data) to the parts of the game that asked for it with
-   M2V_SetUsrSj: it goes into the pipe set for the present header level, and the function given with it is called
-   after. The pipe's free room can wrap round from its end to its start, so the data may go in two pieces. A picture's
-   user data also goes into the picture's own memory (M2V_SetPicUsrBuf). In: `ctx`, the decoder's record; `src`, the
-   data; `n`, its length in bytes.
+   M2V_SetUsrSj: it goes into the pipe set for the present header level, and the function given with it is called after.
+   The pipe's free room can wrap round from its end to its start, so the data may go in two pieces. A picture's user
+   data also goes into the picture's own memory (M2V_SetPicUsrBuf). In: `ctx`, the decoder's record; `src`, the data;
+   `n`, its length in bytes. parseUdsc calls it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c m2vhdec_PutUsrDat (DW4's name; Outbreak's symbol list names this function m2vhdec_AnalyUd)
@@ -348,7 +361,9 @@ void m2vhdec_AnalyUd(M2vObj *ctx, char *src, int n) {
 }
 
 /* Reads a block of user data (the maker's own data) from a movie's headers: everything up to the next marker. In:
-   `ctx`, the decoder's record; `buf`, the block's marker. Out: the place after the block.
+   `ctx`, the decoder's record; `buf`, the block's marker. Out: the place after the block. m2vhdec_ParseSj and
+   m2vhdec_SetPicAtr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseUdsc
@@ -358,9 +373,11 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
     int cnt;
     unsigned int acc, nxt, v;
     int n;
-    int k = 32; /* 32 bits, held in a name of its own. match: the game's code keeps the 32 in one place. */
+    int k = 32; /* the number 32, kept in a name of its own as the game's code keeps it */
 
-    /* Step 1. Count the block and read its marker (4 bytes at a time, from a 4-byte boundary). */
+    /* Step 1. Count the block and read its 4-byte marker. The data is read 4 bytes at a time from an address that
+       divides by 4, so the marker may start part way into the first 4 bytes: `cnt` is how many bits (8 to a byte)
+       to skip, and the shifts below join the two reads into the marker's 4 bytes. */
     h->udsc_count++;
     p = (char *)((unsigned int)buf & ~3);
     cnt = (buf - p) << 3;
@@ -399,8 +416,10 @@ char *parseUdsc(M2vObj *ctx, char *buf) {
 }
 
 /* Reads a movie's headers up to the next picture, and fills in the picture details record the movie player asks for.
-   In: `hn`, the decoder's record; `sj`, the pipe the movie data comes through. A record that is not a working
-   decoder's is reported as CRI's error 0xFF03020C (the movie error numbers are in libraries/README.md).
+   In: `hn`, the decoder's record; `sj`, the pipe the movie data comes through. A record that is not a working decoder's
+   is reported as CRI's error 0xFF03020C (the movie error numbers are in libraries/README.md). The picture decoder
+   reaches it through its hook table (filled by mpv_InstallHooks).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vlib.c M2V_DecodePicAtr (the same bytes as this function, under the donor's name)
@@ -414,9 +433,10 @@ void m2v_DecodePicAtr(M2vObj *hn, SfdSj *sj) {
 }
 
 /* Reads a movie's main header: picture size, shape code (such as 4:3 or 16:9), frame rate, data rate (bits a second)
-   and the size of the decoder's waiting area (the VBV buffer: how much data must arrive before a picture can be
-   shown). The two detail tables it may carry are skipped. In: `ctx`, the decoder's record; `buf`, the header's
-   marker. Out: the place after the header.
+   and the size of the decoder's waiting area (the VBV buffer: how much data must arrive before a picture can be shown).
+   The two detail tables it may carry are skipped. In: `ctx`, the decoder's record; `buf`, the header's marker. Out: the
+   place after the header. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseShc
@@ -431,7 +451,7 @@ char *parseShc(M2vObj *ctx, char *buf) {
     h->shc_count++;
     resetQuantiserMatrix(h);
     START_AT_MARKER(h->sequence_header_code)
-    /* Step 2. Read the values; the second number is how many bits each takes. */
+    /* Step 2. Read the values; the second number is how many bits, binary digits, each takes. */
     GET_BITS(h->horizontal_size_value, 12);
     GET_BITS(h->vertical_size_value, 12);
     GET_BITS(h->aspect_ratio_information, 4);
@@ -450,8 +470,8 @@ char *parseShc(M2vObj *ctx, char *buf) {
     }
     /* Step 3. Work out the sizes that follow, and expect the movie extension next. */
     calcHvSize(h);
-    derive_M2V_aspect_ratios(h);
     calcDarSar(h);
+    calcQuantMatrix(h);
     h->ext_state = EXT_EXPECTED;
     h->expected_ext_id = EXT_SEQUENCE;
     return PLACE_AFTER();
@@ -460,7 +480,8 @@ char *parseShc(M2vObj *ctx, char *buf) {
 /* Reads the header of a group of pictures (a run of pictures that starts with a whole one): its time code (hours,
    minutes, seconds and pictures into the movie) and two marks: "closed" (its pictures need no picture from the group
    before) and "broken link" (an edit cut off the pictures they were built from). In: `ctx`, the decoder's record;
-   `buf`, the header's marker. Out: the place after the header.
+   `buf`, the header's marker. Out: the place after the header. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseGsc
@@ -470,7 +491,8 @@ char *parseGsc(M2vObj *ctx, char *buf) {
     int cnt;
     unsigned int acc, nxt;
 
-    /* Note the level and read the marker, then the values (the second number is how many bits each takes). */
+    /* Note the level and read the marker, then the values (the second number is how many bits, binary digits,
+       each takes). */
     h->header_level = LEVEL_GROUP;
     h->gsc_count++;
     START_AT_MARKER(h->group_start_code)
@@ -485,10 +507,11 @@ char *parseGsc(M2vObj *ctx, char *buf) {
     return PLACE_AFTER();
 }
 
-/* Reads a picture's header: its number in display order; its kind: I (stored whole), P (built from an earlier
-   picture) or B (built from an earlier and a later one); how long the picture waits in the decoder before it is
-   shown; and, for P and B pictures, how far the parts taken from other pictures may move. In: `ctx`, the decoder's
-   record; `buf`, the header's marker. Out: the place after the header.
+/* Reads a picture's header: its number in display order; its kind: I (stored whole), P (built from an earlier picture)
+   or B (built from an earlier and a later one); how long the picture waits in the decoder before it is shown; and, for
+   P and B pictures, how far the parts taken from other pictures may move. In: `ctx`, the decoder's record; `buf`, the
+   header's marker. Out: the place after the header. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parsePsc
@@ -501,7 +524,8 @@ char *parsePsc(M2vObj *ctx, char *buf) {
     h->header_level = LEVEL_PICTURE;
     h->psc_count++;
     START_AT_MARKER(h->picture_start_code)
-    /* Step 1. The picture's number, kind and wait (the second number is how many bits each takes). */
+    /* Step 1. The picture's number, kind and wait (the second number is how many bits, binary digits, each takes).
+       The wait is in ticks of a 90,000-a-second clock. */
     GET_BITS(h->temporal_reference, 10);
     GET_BITS(h->picture_coding_type, 3);
     GET_BITS(h->vbv_delay, 16);
@@ -530,9 +554,9 @@ char *parsePsc(M2vObj *ctx, char *buf) {
 
 /* Reads one extension (a header that adds MPEG-2's extra details to the one before it). Its first four bits say which
    kind it is; each kind has its own values. In: `ctx`, the decoder's record; `buf`, the extension's marker. Out: the
-   place after the extension.
-   Step map: 1 read the marker and the kind; then one case per kind (1, 2, 3, 4, 5, 7, 8, 9, 10); 2 expect no
-   extension next.
+   place after the extension. Step map: 1 read the marker and the kind; then one case per kind (1, 2, 3, 4, 5, 7, 8, 9,
+   10); 2 expect no extension next. m2vhdec_ParseSj and m2vhdec_SetPicAtr call it.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/m2vhdec.c parseEsc
@@ -558,8 +582,9 @@ char *parseEsc(M2vObj *ctx, char *buf) {
     READ_WORD(nxt);
     GET_BITS(h->extension_id, 4);
 
-    /* Tests whether this kind of extension belongs at this header level. CRI's own copy counted the mistakes; the
-       game's copy has the tests with nothing done, so they change nothing.
+    /* Tests whether this kind of extension belongs at this header level (level 1 the movie's main header, 3 a
+       picture's; kinds 1, 2 and 5 belong to the movie, 3, 4 and 7 to 10 to a picture). CRI's own copy counted the
+       mistakes; the game's copy has the tests with nothing done, so they change nothing.
        match: the empty tests are kept because the game's code still makes them. */
     if (h->header_level != 1 && (h->extension_id == 1 || h->extension_id == 2 || h->extension_id == 5)) {
         ;
@@ -586,7 +611,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         GET_BITS(h->frame_rate_extension_d, 5);
         h->blocks_per_macroblock = tbl_block_count[h->chroma_format];
         calcHvSize(h);
-        derive_M2V_aspect_ratios(h);
+        calcDarSar(h);
         h->bit_rate = (h->bit_rate_extension << 18) | h->bit_rate_value;
         h->vbv_buffer_size = (h->vbv_buffer_size_extension << 10) | h->vbv_buffer_size_value;
         h->frame_rate_base = val_picrate[h->frame_rate_code];
@@ -605,7 +630,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         GET_BITS(h->display_horizontal_size, 14);
         GET_BITS(h->marker_bit, 1);
         GET_BITS(h->display_vertical_size, 14);
-        derive_M2V_aspect_ratios(h);
+        calcDarSar(h);
         break;
     /* Kind 3: new detail tables, skipped. */
     case 3:
@@ -625,7 +650,7 @@ char *parseEsc(M2vObj *ctx, char *buf) {
         if (h->load_chroma_non_intra_quantiser_matrix) {
             SKIP_MATRIX_DOWN();
         }
-        calcDarSar(h);
+        calcQuantMatrix(h);
         break;
     /* Kind 4: copyright details. */
     case 4:
@@ -728,13 +753,16 @@ char *parseEsc(M2vObj *ctx, char *buf) {
     return PLACE_AFTER();
 }
 
-/* Works out a movie's two shapes from the header's shape code: dar, the display aspect ratio (the picture's width over
-   its height on screen), and sar, here the display shape times the display size's width over its height. Code 1 is
-   "square dots": dar is the picture's width over its height and sar is 1. Other codes take dar from a table (4:3,
-   16:9 and so on); sar uses the display size, or the picture size when no display size is given.
+/* Works out a movie's two shapes from the header's shape code. dar, the display aspect ratio, is the picture's width
+   over its height on screen. sar, here, is dar times the display width over the display height. Code 1 is "square
+   dots": dar is the picture's width over its height and sar is 1. Other codes take dar from a table (4:3, 16:9 and so
+   on); sar uses the display size, or the picture size when no display size is given. parseShc and parseEsc call it, and
+   m2vhdec_ParseSj.
+   Name: from Monster Hunter's symbol table (CRI's own name), at the same place after calcHvSize; another Capcom game's
+   table agrees.
    Games: Both games.
    Versions: Japanese. */
-void derive_M2V_aspect_ratios(Mpeg2Ext *h) {
+void calcDarSar(Mpeg2Ext *h) {
     double dar;
 
     if (h->aspect_ratio_information == 1) {

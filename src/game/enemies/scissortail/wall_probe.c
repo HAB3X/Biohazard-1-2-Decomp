@@ -6,8 +6,12 @@
 
 #include "scissortail.h"
 
-/* Probes four cardinal segments around the scissortail, writes the nearest wall normal and hit point when requested,
-   and returns the signed heading delta toward that hit point.
+/* Looks for the nearest wall the scissortail may climb, when it is set up on a wall (Scissortail_Init) or grabs one
+   as it appears (Scissortail_SnapToSurfaceAndPlayMotion8). It tests four straight lines through it, one each way along
+   the room's two flat directions (east-west and north-south): the ends are D_006DE730 and D_006DE760 (probes.c),
+   around its place. Of the walls they meet that it may climb (the surface's marks 1 and 0x100000), it keeps the
+   nearest. It returns how far it must turn (0x10000 a full turn; minus one way, plus the other) to face it, and when
+   asked writes the wall's out direction (normal) and the point met. The licker's surface probe is the same code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -27,7 +31,7 @@ s16 Scissortail_ProbeNearestWall(Actor *t, Vec3 *outNormal, Vec3 *outHit) {
     s8 i;
 
     (void)zeroVec;
-    bestDist = (f32)10000;
+    bestDist = (f32)10000; /* nothing found yet: farther than any line reaches (10,000 game units) */
     bestIdx = -1;
     yawDiff = 0;
     for (i = 0; i < 4; i++) {

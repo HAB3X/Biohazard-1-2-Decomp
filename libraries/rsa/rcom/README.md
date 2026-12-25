@@ -4,6 +4,11 @@
 
 **This folder:** RSA's certificates and encryption.
 
+## How it works
+
+- RCOM, RSA's encryption and certificate code, used under SSL-C.
+- Certificates are signed files that prove a web server is who it says it is; RCOM reads and checks them and does the encryption sums on big numbers.
+
 Built into NETHTTP.BIN, NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

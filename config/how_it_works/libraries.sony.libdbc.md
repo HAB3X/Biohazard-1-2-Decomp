@@ -1,0 +1,1 @@
+- Controller ports: opening a line (socket) to each port and reading the device's state, under the controller library libpad2.

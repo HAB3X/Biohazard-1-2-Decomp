@@ -1,0 +1,1 @@
+- The image processing unit (IPU), the chip part that unpacks MPEG pictures: starting it, and stopping and restarting its DMA copies.

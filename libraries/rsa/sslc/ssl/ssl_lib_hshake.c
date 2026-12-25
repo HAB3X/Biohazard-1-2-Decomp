@@ -86,12 +86,12 @@ int i;
     unsigned long l;
     BIO *bio;
 
+    /* A count above 0 was a success. */
     if (i > 0) {
         return (SSL_ERROR_NONE);
     }
 
-    /* Make things return SSL_ERROR_SYSCALL when doing SSL_do_handshake
-     * etc, where we do encode the error */
+    /* An error was noted: a system error (5) when the system part noted it, else a protocol error (1). */
     if ((l = ERR_peek_error()) != 0) {
         if (ERR_GET_LIB(l) == ERR_LIB_SYS) {
             return (SSL_ERROR_SYSCALL);
@@ -100,6 +100,8 @@ int i;
         }
     }
 
+    /* It stopped while reading: ask the reading channel what it waits for (more to read, to write, or the
+       network connection to be made). */
     if ((i < 0) && SSL_want_read(s)) {
         bio = SSL_get_rbio(s);
         if (BIO_should_read(bio)) {
@@ -116,6 +118,7 @@ int i;
         }
     }
 
+    /* The same for the writing channel. */
     if ((i < 0) && SSL_want_write(s)) {
         bio = SSL_get_wbio(s);
         if (BIO_should_write(bio)) {
@@ -131,10 +134,13 @@ int i;
             }
         }
     }
+    /* It waits for the program's certificate function. */
     if ((i < 0) && SSL_want_x509_lookup(s)) {
         return (SSL_ERROR_WANT_X509_LOOKUP);
     }
 
+    /* 0: the other side closed. SSL 2 has no close message, so take it as closed; SSL 3 only when its "close
+       notify" alert came. Anything else is a system error. */
     if (i == 0) {
         if (s->version == SSL2_VERSION) {
             /* assume it is the socket being closed */

@@ -32,6 +32,7 @@ void SeveredArms_SetStepTimers(Thing *t);
    What the player sees: the arms wait, reach, grab or flinch, by their action.
    When the game runs it: once a frame for each pair of arms in the room.
    In: t, the arms. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -80,6 +81,7 @@ void SeveredArms_Update(Thing *t) {
         the room's record says they are dead: dead (action 4), not drawn
         the room's script asks for a first step: put away (action 5) at that step, not drawn
         otherwise: waiting (action 1), with the first wait set
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -93,7 +95,7 @@ void SeveredArms_Init(Thing *t) {
     /* Drawn, at normal speed, no motion yet, no knock-down built up, off the floor, skipped by aim and partners. */
     t->visible = 1; /* drawn */
     t->moveScale = 1.0f;
-    t->unkC80 = 0;
+    t->unkC80 = 0; /* unkC80: not named yet */
     t->motion = -1;
     t->knockDown = 0;
     t->noFloor = 1; /* it is not put on the floor */

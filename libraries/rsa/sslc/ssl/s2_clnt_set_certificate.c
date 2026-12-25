@@ -97,7 +97,7 @@ unsigned char *data;
     int ret = 0;
     void (*cb)() = NULL;
     void *cbarg = NULL;
-
+    /* Find the alert watcher; each failure below tells it 16388 (0x4004, "alert read") before stopping. */
     if (s->alert_info_cb != NULL) {
         cb = s->alert_info_cb;
         cbarg = s->alert_info_cb_arg;
@@ -105,7 +105,7 @@ unsigned char *data;
         cb = s->ctx->ctx_alert_info_cb;
         cbarg = s->ctx->ctx_alert_info_cb_arg;
     }
-
+    /* Unpack the certificate from the bytes the server sent. */
     x509 = SSLCERT_from_binary(NULL, &data, len);
     if (x509 == NULL) {
         if (cb != NULL) {
@@ -114,7 +114,7 @@ unsigned char *data;
         SSLerr(126, 2059); /* error note: ssl2_set_certificate, reason 2059 (not in ssl.h) */
         goto err;
     }
-
+    /* Put it in a one-item list, the form the checker takes. */
     if (((sk = sk_new(NULL)) == NULL) || (!sk_push(sk, (char *)x509))) {
         if (cb != NULL) {
             cb(s, 16388, 0, cbarg);
@@ -122,7 +122,7 @@ unsigned char *data;
         SSLerr(126, 33); /* error note: ssl2_set_certificate, "out of memory" */
         goto err;
     }
-
+    /* Check it against the trusted certificates. A failure only stops us when checking is switched on. */
     i = ssl_verify_cert_chain(s, sk);
 
     if ((s->verify_mode != SSL_VERIFY_NONE) && (!i)) {
@@ -133,14 +133,14 @@ unsigned char *data;
         goto err;
     }
 
-    /* cert for ssl */
+    /* Make a new certificate record for the session (it replaces any old one) and put the server's certificate
+       in its RSA place. */
     c = ssl_cert_new();
     if (c == NULL) {
         ret = -1;
         goto err;
     }
 
-    /* cert for session */
     if (s->session->cert) {
         ssl_cert_free(s->session->cert);
     }
@@ -150,7 +150,7 @@ unsigned char *data;
 
     c->pkeys[SSL_PKEY_RSA_ENC].x509 = x509;
     c->key = &(c->pkeys[SSL_PKEY_RSA_ENC]);
-
+    /* Take the server's public key out of the certificate; it must be an RSA key. */
     pkey = SSLCERT_get_pubkey(x509);
     x509 = NULL;
     if (pkey == NULL) {
@@ -168,11 +168,13 @@ unsigned char *data;
         goto err;
     }
 
+    /* Note the certificate's kind (X.509, the standard form); success returns 1. */
     if (!ssl_set_cert_type(c, SSL2_CT_X509_CERTIFICATE)) {
         goto err;
     }
     ret = 1;
 err:
+    /* Free the list, and the certificate when it was not kept. */
     if (sk != NULL) {
         sk_free(sk);
     }

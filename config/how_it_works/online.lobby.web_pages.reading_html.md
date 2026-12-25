@@ -1,0 +1,3 @@
+- Reads a page's HTML text tag by tag, ready for the tags and the layout.
+- Turns the codes for special characters back into letters, and reads quoted values up to a set length.
+- The reading can be stopped part-way when the player leaves the page.

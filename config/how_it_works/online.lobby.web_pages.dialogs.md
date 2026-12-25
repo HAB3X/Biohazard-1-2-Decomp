@@ -1,0 +1,2 @@
+- The boxes a lobby web page can open: a list of choices, a text box typed with the on-screen keyboard, and the page's menu of three.
+- While no box is open the page itself takes the pad and keys; closing a box gives them back and shows the pointer again.

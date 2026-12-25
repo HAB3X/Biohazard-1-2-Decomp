@@ -4,6 +4,11 @@
 
 **This folder:** The console's own settings: language, clock.
 
+## How it works
+
+- The console's own settings: the language, the time zone, summer time, how dates and times are written, the screen shape (aspect) and the clock, read in BCD (each half of a byte one digit).
+- The game reads the clock when it stamps a save (src/engine/memory_cards).
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

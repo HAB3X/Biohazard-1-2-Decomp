@@ -9740,3 +9740,5 @@ gAlphaHunterHiddenSteps = 0x006DAF00; // guess
 gAlphaHunterEntranceSteps = 0x006DAF30; // guess
 // src: BEHAVIOUR empty in File 1; the player door step calls it where File 2 starts a door slot program (rp-C9)
 Door_EmptySlotStartHook = 0x00683D40; // type:func
+// src: BEHAVIOUR
+Char_TurnLinkedPush = 0x00601530; // type:func

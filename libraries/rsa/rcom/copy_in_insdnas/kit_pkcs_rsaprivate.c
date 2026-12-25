@@ -1,8 +1,16 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > kit_pkcs_rsaprivate.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (kit_pkcs_rsaprivate.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: RSA's RCOM 1.1.0 crypto library, the key descriptors for an RSA private key:
+   the usual form with two secret primes (PKCS #1), and the form with any number of primes. The library stores both
+   in the many-prime form. The DNAS check (Sony's disc and network check, run before File 2 goes online) uses the
+   library to scramble, unscramble and check its data; the player sees only the check's progress. Names are RSA's,
+   from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such as descriptor,
+   private key and joining the answers (CRT) are explained in libraries/README.md. A private key's parts: the modulus
+   (n), the public power (e), the private power (d); for each secret prime the prime and its own smaller power; and
+   the joining numbers (one fewer than the primes), each the inverse of a prime, which the fast private-key sum uses
+   to join its answers.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/kit_pkcs_rsaprivate.c
 /* This overlay's C already defines these under their address names. */
@@ -10,11 +18,6 @@
 #define B_KeyGetInfo func_006BCA88
 #define T_free func_006C8E58
 
-/*
- * KIT_PKCS_RSAPrivate and KIT_PKCS_RSAMultiPrimePrivate: the key info types of an RSA private key.
- * KIT_PKCS_RSAPrivateAddInfo turns a two-prime key into the multi-prime form (the arrays point into
- * the caller's key) and calls KIT_PKCS_RSAMultiPrimeAddInfo.
- */
 
 #include "rcom/aglobal.h"
 #include "rcom/bsafe_kitype.h"
@@ -23,8 +26,11 @@
 extern B_KeyInfoType KIT_PKCS_RSAPrivate;
 extern B_KeyInfoType KIT_PKCS_RSAMultiPrimePrivate;
 
-/* Hands back the descriptor for a key given as an RSA private key with two secret primes. (A key is put into a key
-   record, or read back from it, by naming one of these forms.) Out: 1.
+/* Hands back the key descriptor for an RSA private key with two secret primes. A key is put into a key record, or
+   read back from it, by naming one of these forms. Out: 1 (key descriptor functions answer 1 when they hand one
+   back).
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KI_PKCS_RSAPrivate(void **info)
@@ -33,8 +39,10 @@ int KI_PKCS_RSAPrivate(void **info)
     return 1;
 }
 
-/* Hands back the descriptor for a key given as an RSA private key with any number of secret primes. (A key is put
-   into a key record, or read back from it, by naming one of these forms.) Out: 1.
+/* Hands back the key descriptor for an RSA private key with any number of secret primes. Out: 1 (key descriptor
+   functions answer 1 when they hand one back).
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KI_PKCS_RSAMultiPrimePrivate(void **info)
@@ -43,7 +51,11 @@ int KI_PKCS_RSAMultiPrimePrivate(void **info)
     return 1;
 }
 
-/* Stores a two-prime RSA private key, by handing it on as a many-prime key with two primes.
+/* Stores a two-prime RSA private key by handing it on as a many-prime key with two primes: the modulus, the two
+   powers, the two primes, their two powers and the one joining number are pointed at in the caller's key, not
+   copied. Out: 0, or an error from KIT_PKCS_RSAMultiPrimeAddInfo.
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
@@ -64,8 +76,15 @@ int KIT_PKCS_RSAPrivateAddInfo(void *ctx, KitRsaPrivateKey *header)
     return KIT_PKCS_RSAMultiPrimeAddInfo(ctx, &mp);
 }
 
-/* Stores an RSA private key with several secret primes: copies the modulus, the two exponents, and for each prime
-   the prime itself, its exponent and its joining number, into the key record's own memory. Out: 0, or an error.
+/* Stores an RSA private key with several secret primes in the key record's own memory: the modulus, the two powers,
+   then for each prime the prime itself and its power, and the joining numbers (one fewer than the primes). Out: 0,
+   or BE_ALLOC when memory runs out. Runs during the DNAS check, when it gives a key record a private key.
+   Name: RSA's, from the RCOM source in open-bn.
+
+   Step map: 1 make two lists of 3 * primes + 2 places (3 for n, e and d, then the primes, their powers and the
+   joining numbers), one pointing into the caller's key and one into the new copy; 2 take memory for the copy and its
+   three lists; 3 fill the two lists; 4 copy each part; 5 free the two lists and note the copy in the key record.
+
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
@@ -79,6 +98,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 
     info = 0;
     dst = 0;
+    /* Step 1: places for n, e and d, then primes + powers + (primes - 1) joining numbers. */
     n = 3 * header->primeCount + 2;
 
     do {
@@ -87,6 +107,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
             break;
         if ((dst = (ITEM **)T_malloc(n * sizeof(ITEM *))) == 0)
             break;
+        /* Step 2: the copy, and its lists of primes, powers and joining numbers (one fewer). */
         if ((status = B_MemoryPoolAlloc(ctx, (void **)&info, sizeof(KitMpKey))) != 0)
             break;
         if ((status = B_MemoryPoolAlloc(ctx, (void **)&info->primes,
@@ -99,6 +120,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
                                    (header->primeCount - 1U) * sizeof(ITEM))) != 0)
             break;
 
+        /* Step 3: the first three places are n, e and d. */
         src[0] = &header->n;
         src[1] = &header->e;
         src[2] = &header->d;
@@ -108,6 +130,8 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
 
         k = 3;
         i = 0;
+        /* For each prime: the prime, then its power (primes places on); then a joining number (twice that on), for
+           every prime but the last. */
         for (;;) {
             src[k] = &header->primes[i];
             dst[k] = &info->primes[i];
@@ -122,6 +146,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
         }
         info->primeCount = header->primeCount;
 
+        /* Step 4: copy each part into the key record's memory, without zero bytes in front. */
         for (k = 0; k < n; k++) {
             status = AllocAndCopyIntegerItems(dst[k], src[k], src[0], src, 1, ctx);
             if (status != 0)
@@ -129,6 +154,7 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
         }
     } while (0);
 
+    /* Step 5: free the two lists; on success note the copy in the key record. */
     T_free(src);
     T_free(dst);
     if (status != 0)
@@ -136,8 +162,10 @@ int KIT_PKCS_RSAMultiPrimeAddInfo(void *ctx, KitMpKey *header)
     return B_InfoCacheAddInfo(ctx, &KIT_PKCS_RSAMultiPrimePrivate, info);
 }
 
-/* Gives a key record's RSA private key in the two-prime form; the key must have exactly two primes. Out: 0, or an
-   error.
+/* Gives a key record's RSA private key in the two-prime form, worked out from the stored many-prime form; the key
+   must have exactly two primes. The parts are pointed at, not copied. Out: 0, BE_KEY_INFO for a key with another
+   number of primes, or BE_ALLOC. Runs during the DNAS check, when the two-prime form of a private key is asked for.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
@@ -171,7 +199,10 @@ int KIT_PKCS_RSAPrivateMakeInfo(KitRsaPrivateKey **out, void *key)
     return 0;
 }
 
-/* A many-prime private key cannot be made from any other form: always answers the "wrong key" error.
+/* A many-prime private key cannot be worked out from any other form, so this always answers BE_KEY_INFO ("the key is
+   not in a form that can give this one"; BE_WRONG_KEY_INFO, a different error, is for a key of the wrong size).
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int KIT_PKCS_RSAMultiPrimeMakeInfo(void)

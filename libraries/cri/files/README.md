@@ -4,6 +4,11 @@
 
 **This folder:** CRI's file system, and its disc and host file reading.
 
+## How it works
+
+- CRI's file system: opens, reads and closes files through devices added to it, such as the disc or the developers' PC (the host), for ADX and Sofdec.
+- It reports errors through a function the game sets, and reads AFS archives, the big files holding the game's many small ones (docs/FORMATS.md, Where the files are).
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

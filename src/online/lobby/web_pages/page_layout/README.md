@@ -4,6 +4,11 @@
 
 **This folder:** Laying out the page: lines of text, inputs, tables and their cells, the page's size.
 
+## How it works
+
+- Lays a page out: places text, pictures and tables in rows and cells.
+- Cells that reach across columns (COLSPAN) or down rows (ROWSPAN) fill the cells they cover; the layout keeps a table whole when a page leaves out closing tags.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

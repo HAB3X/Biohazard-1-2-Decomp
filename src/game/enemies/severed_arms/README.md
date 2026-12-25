@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **severed arms**
 
-**This folder:** Pair of severed arms (type 59).
+**This folder:** The pair of severed arms (enemy type 59): how they grab a player, let go, and where a hit on them lands.
+
+## How it works
+
+- **In the game:** a pair of severed arms that wait out of sight, reach out when a player comes near, and grab and hold whoever they touch.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. Each step starts with a wait; File 1 and File 2 keep their own grab (`severed_arms_f1.c`, `_f2.c`).
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -23,15 +30,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `SeveredArms_HiddenIdleStep` | Waiting, step 0: the arms stay out of sight and listen for a player |
-| `SeveredArms_StartIdlePhase` | Piece 0 of waiting: start one of the three idle animations at random, and set half a second (30 frames) before the first sound |
+| `SeveredArms_StartIdlePhase` | Piece 0 of waiting: start one of the three idle animations at random, and set one second (30 frames, counted once a frame at 30 a second, with no gFrameStep) ... |
 | `SeveredArms_IdleUntilNear` | Piece 1 of waiting: the arms make a sound now and then, and attack when a player comes within 500 (the game's units of distance) |
 | `SeveredArms_HiddenWaitStep` | Waiting, step 1 (after an attack): out of sight again, for a set time before the arms may attack again |
 | `SeveredArms_StartWaitPhase` | Piece 0 of the wait after an attack: nothing to set up; on to piece 1 |
-| `SeveredArms_WaitUntilNear` | Piece 1 of the wait after an attack: counts the wait down (90 frames, set by SeveredArms_SetStepTimers when the step starts); after it, attacks when a player ... |
+| `SeveredArms_WaitUntilNear` | Piece 1 of the wait after an attack: runs every frame of the wait |
 | `SeveredArms_RunAttackAction` | Action 2: attack |
 | `SeveredArms_ReachOutStep` | Attack, step 0: the arms reach out |
 | `SeveredArms_AppearPhase` | Piece 0 of reaching out: the arms come into view, with their bursting-out animation (9) |
-| `SeveredArms_SettlePhase` | Piece 1 of reaching out: when the bursting-out animation ends, the arms start waving (one of three animations, at random) and can now grab and be hit |
+| `SeveredArms_SettlePhase` | Piece 1 of reaching out: runs every frame until the bursting-out animation ends; then the arms start waving (one of three animations, at random) and can now ... |
 | `SeveredArms_StartGrabWait` | Piece 0 of the grab: allow one second for the victim to answer, and stop the arms touching anyone else |
 | `SeveredArms_PlayHoldEntry` | Piece 2 of the grab: the arms play their taking-hold animation |
 | `SeveredArms_HoldVictim` | Piece 3 of the grab: the arms hold their victim |

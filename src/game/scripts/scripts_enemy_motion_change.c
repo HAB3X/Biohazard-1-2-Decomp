@@ -22,7 +22,7 @@
 void func_006D3A80(Thing *t);
 u8 Enemy_IsPlayerHidden(Thing *t, s8 p);
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/enemy_brain_steps_f2.c. */
 /* Gets a scripted Thanatos back on its feet after a hit. You see it stand up and carry on.
    It clears its hit state, puts back its normal shadow and hit shape (the box hits are tested against), and stands it
    upright (the first posture of its table). Then one of two things:

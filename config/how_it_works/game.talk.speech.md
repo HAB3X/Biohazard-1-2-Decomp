@@ -1,0 +1,3 @@
+- **In the game:** the ad-lib lines you hear and see on screen while playing.
+- **How:** each frame the game picks who wants to talk and which line, finds the line in the speech data and says it; counters keep a history of the idle lines said (`spk_text_and_history.c`).
+- **Also here (not speech):** tasks that move or turn a room part along keys (`speech_5_f1.c`, `speech_f1.c`), which wait to be moved to their own folder.

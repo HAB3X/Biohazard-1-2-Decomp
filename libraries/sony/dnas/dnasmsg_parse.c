@@ -42,7 +42,8 @@ extern s32 func_0072B0C0(void);
 
 /* Checks the 40-byte header of a message from the disc check server. In: `kind`, which message is expected; `b`, a
    value for the check; `outLen`, where to put the length of the body that follows; `msg`, the header; `flag`, set to 1
-   for one special answer. Out: 40 when the header is good, -0x6A when it is not.
+   when the kind test answers 0 (a special answer; what it stands for is not known yet). Out: 40 (the header's size in
+   bytes) when the header is good, -106 (-0x6A) when it is not.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
    one of the steps that read Sony's server's answer.
    Games: Both games.
@@ -68,14 +69,15 @@ s32 func_006C6D80(s32 kind, s32 b, u32 *outLen, u8 *msg, s32 *flag) {
     } else if (func_006C6C90(msg) < 0) {
         return -0x6A;
     }
-    /* Step 4. Read the body's length from the header. */
+    /* Step 4. Read the body's length from the header (the tenth 4-byte number, 36 bytes in), turned into this
+       console's byte order. */
     *outLen = func_006C7B20(*(u32 *)(msg + 0x24));
     return 0x28;
 }
 
 /* Measures the parts of a disc check message and checks they add up to the length the header gave. In: `buf`, the
-   message body; `len`, the expected length. Out: the length when it agrees, -0x6A when not, or an error from the
-   library's sealed routine.
+   message body; `len`, the expected length. Out: the length when it agrees, -106 (-0x6A) when not, or an error from
+   the library's sealed routine (a routine not yet decompiled).
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No direct call was found yet; it is
    one of the steps that read Sony's server's answer.
    Games: Both games.

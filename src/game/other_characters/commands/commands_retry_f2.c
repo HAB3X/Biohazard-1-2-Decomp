@@ -26,7 +26,7 @@ void func_006A4D80(ActorF2 *t);
 void func_006A4E50(ActorF2 *t);
 void idle_then_advance_script_phase(Actor *t);
 void func_006A4820(ActorF2 *t);
-void f2_func_006A48F0(ActorF2 *t);
+void Npc_StandByThenHide(ActorF2 *t);
 
 void Npc_AdvanceScriptPhase(void *a);
 
@@ -66,7 +66,7 @@ void func_006A4690(void) {
 }
 
 /* File 2: the scene of func_006A44C0's character, every frame while it lives: runs the step for its phase: 0 stand,
-   then move on (idle_then_advance_script_phase); 1 walk to a set place (func_006A4820); 2 f2_func_006A48F0 (still in
+   then move on (idle_then_advance_script_phase); 1 walk to a set place (func_006A4820); 2 Npc_StandByThenHide (still in
    assembly; File 1's copy of this scene turns the character and moves it to another room here,
    rotate_then_relocate_actor).
    Games: File 2 only.
@@ -80,7 +80,7 @@ void func_006A4720(ActorF2 *t) {
         func_006A4820(t);
         break;
     case 2:
-        f2_func_006A48F0(t);
+        Npc_StandByThenHide(t);
         break;
     }
 }

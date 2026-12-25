@@ -52,9 +52,13 @@ void Enemy_LoadTargetPriorities(Thing *t);
 void load_enemy_type_sounds(u8 *types);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_alloc_f2.c. */
-/* Takes a free enemy from the pool, cleared, and adds it to the list of enemies in use.
+/* Takes a free enemy from the pool, cleared, and adds it to the list of enemies in use. The game calls it as it creates
+   a room's enemies (Placement_CreateRoomEnemies) and for scripted-scene enemies (Enemy_AllocModelNode).
 
    In: back, 0 to put it first in the list, anything else to put it last. Out: the enemy; NULL when all 50 are in use.
+   The list: each enemy in use points to the one before and the one after it, so the game can run them in turn; the
+   pool: the 50 enemy records kept ready for that.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in placement_alloc_f2.c.
 
@@ -63,6 +67,7 @@ void load_enemy_type_sounds(u8 *types);
 Thing *Enemy_Alloc(s32 back) {
     Thing *t;
 
+    /* D_0023BDEC counts the free enemies; D_00386AD0 lists them. */
     if (D_0023BDEC == 0) {
         return NULL;
     }
@@ -70,6 +75,7 @@ Thing *Enemy_Alloc(s32 back) {
     t = D_00386AD0[D_0023BDEC];
     memset(t, 0, sizeof(ActorD90));
     t->index = (u32)((u8 *)t - (u8 *)gEnemyPool) / sizeof(ActorD90);
+    /* D_0023BDF0 is the last enemy of the list. */
     if (gEnemyList == NULL) {
         D_0023BDF0 = t;
         gEnemyList = t;
@@ -92,8 +98,11 @@ Thing *Enemy_Alloc(s32 back) {
 /* Loads what one enemy needs to be drawn: its textures, its model and its animations, each only if the enemy type has
    one.
 
-   In: n, the form; slot, which model slot to load into; type and def, the enemy type and variant; shared, not 0 when
-   the model is shared between enemies of this type.
+   When the game runs it: as each enemy of a room is created (Placement_CreateRoomEnemies, both games).
+   In: n, the form (which of the type's looks it wears: the row of the type's variant list, gThingKinds[type].defs);
+   slot, which model slot to load into; type and def, the enemy type and variant; shared, not 0 when the model is
+   shared between enemies of this type.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -101,6 +110,7 @@ void Enemy_LoadAssets(u8 n, u8 slot, u8 type, u8 def,
                                                                                 s32 shared) {
     ThingDef *defs = gThingKinds[type].defs;
 
+    /* 0xFF in the variant's row: it has no textures, model or animations (unk2) of its own. */
     if (defs[n].tex != 0xFF) {
         Enemy_TexLoadHook(n, slot, type, def);
     }
@@ -112,7 +122,9 @@ void Enemy_LoadAssets(u8 n, u8 slot, u8 type, u8 def,
     }
 }
 
-/* Returns 1 when the game is being played offline, 0 when online.
+/* Returns 1 when the game is being played offline, 0 when online. The enemy list reader (Placement_LoadEnemyList) and
+   the interest update (Enemy_UpdatePlayerInterest) ask it.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -123,17 +135,23 @@ u8 Session_IsOfflineGame(void) {
 /* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_create_f2.c. */
 /* Creates the enemies of the room the players have just come into.
 
-   When the game runs it: when a room has loaded (not while a scripted scene is playing).
+   When the game runs it: when a room has loaded (Room_FinishLoading; not while a scripted scene is playing).
    Out: nothing; the enemies are in the list, set up and loaded.
+   Name: worked out from what it does (first given by a fan's label list).
 
    The steps:
-        1  the rows of the room's record that belong to this room: each row whose flag is set gets an enemy
-           (typewriters and a few boss types can be left out by their own tests)
+        1  the rows of the room's record that belong to this room: each row whose flag is set gets an enemy.
+           Left out: a typewriter while mark 1 of gGame.unkC6 is set (what sets it is not known yet), and the
+           caterpillar, type 0x29, the G mutant and the queen leech when their first number (params[0]) is 0xFF,
+           while disabled_feature_query_zero(0x46) answers 0
         2  the rows marked "always" (enemies that follow the players from room to room): each one of the two types
            now active, whose flag is set and that is in the players' area, gets an enemy; one that is in another
            room is hidden for now
         3  the sounds for the enemy types that were created are loaded. The zombie's sound set depends on what else
            is in the room
+   The tables a new enemy is given: its update function from D_006D7110 (the row D_006D7040 gives its type), the
+   enemies' draw function D_00341EB0, a model slot of D_0042A2C0, and its animations from D_0048FDB0 and D_0048E620
+   (the row D_0048C030 gives its type).
 
    How the games differ: File 2's copy is in placement_create_f2.c.
 
@@ -204,13 +222,14 @@ void Placement_CreateRoomEnemies(void) {
         t->color[1] = 0xFF;
         t->color[2] = 0xFF;
         t->color[3] = 0xFF;
-        t->unkCA0 = -1;
+        t->unkCA0 = -1; /* two bytes set to "none" (-1, 0xFF); what they hold is not known yet */
         t->unkCA1 = 0xFF;
         Enemy_SetUpFromSet(t, e);
         Enemy_LoadTargetPriorities(t);
         t->room = gOptions.room;
-        /* Zombies and the two crowd types each get a group number of their own; every other type shares one variant per
-           type, taken from the first of that type created. */
+        /* Zombies and the two crowd types (0x11, 0x25) each get a group number of their own (unk554: 2 and up, or 0x21
+           and up when their variant's mark says so); every other type gets 0 and shares one variant per type, taken
+           from the first of that type created. seen[] keeps each type's variant. */
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
             if (test_thing_def_flag_nonzero(t) == 0) {
                 t->unk554 = group + 2;
@@ -337,8 +356,9 @@ void Placement_CreateRoomEnemies(void) {
         t->motions[0] = D_0048E620[D_0048C030[t->kind]];
         t->layerCount = t->anims->per;
     }
-    /* Step 3: which sound sets to load. The zombie (type 1) takes set 2 when a type with variant 0x59 is here, set 3
-       with any other type, and set 4 when only variants 2 or 3 are with it. */
+    /* Step 3: which sound sets to load. seen[] holds each type's variant. The zombie (type 1) takes sound set 2 when
+       any type here has variant 0x59; else set 3 when any type has a variant other than 2 or 3; else set 4. Every other
+       type's sound set is its variant. */
     has = 0;
     memset(types, 0, sizeof(types));
     for (j = 0; j < 256; j++) {
@@ -377,10 +397,14 @@ void Placement_CreateRoomEnemies(void) {
 }
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* Gives an enemy the order in which it tries the four players as targets, from the table D_006FB4E0.
+/* Gives an enemy the order in which it tries the four players as targets, from the target-order table D_006FB4E0.
+   The game runs it as it creates each enemy of a room (Placement_CreateRoomEnemies).
 
-   In: t, the enemy. The row is picked by the room's record of it (unk42) and by its targetChoice. A row for choice 1
-   that starts with 4 switches the enemy to choice 2 and uses the four numbers after the 4.
+   In: t, the enemy. The row is picked by the room's record of it (unk42, its row number) and by its targetChoice
+   (whom it goes for: 0 players only, 1 players first, 2 partners first). A row for choice 1 that starts with 4
+   (D_006FB508: the same table seen from its choice-1 part) switches the enemy to choice 2 and uses the four numbers
+   after the 4. The order goes in unkBB6, its list of four.
+   Name: worked out from what it does.
 
    How the games differ: File 2's own is not finished yet.
 
@@ -423,7 +447,12 @@ void Enemy_LoadTargetPriorities(Thing *t) {
    and the numbers that shape its behaviour: how wide and far it sees, how fast it turns (one of eight speeds at
    random), its animation speed row and its wait row.
 
-   How the games differ: File 2 also clears the half-word at 0xC52 and sets two more values.
+   When the game runs it: as each enemy of a room is created (Placement_CreateRoomEnemies).
+   Name: worked out from what it does.
+   At the end it is aimed at the player this console plays, in place of the target the row gave.
+   Many numbers are copied from the row as they are (the unk names below); what they do is not known yet.
+
+   How the games differ: File 2 also clears the two-byte number at 0xC52 and sets two more values.
 
    Games: Both games.
    Versions: Japanese. */
@@ -468,7 +497,7 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     t->unkBA6 = 0;
     t->knockDown = 0;
 #ifdef VERSION_F2
-    *(s16 *)((u8 *)t + 0xC52) = 0;   /* File 2 also clears the half-word at 0xC52 */
+    *(s16 *)((u8 *)t + 0xC52) = 0;   /* File 2 also clears the two-byte number at 0xC52 */
     t->f2_unkBF0 = 1.0f;
 #endif
     t->weight = Actor_GetPushWeight(t);
@@ -520,12 +549,18 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
 
 /* Runs every enemy in the room for one frame.
 
-   When the game runs it: once a frame during play.
-   Out: nothing. Before the enemies: the frame step is set (2 when the game runs at 30 frames a second, else 1); every
-   five seconds of game time each row's timer (if running) goes down by one, and a timer that reaches 0 sends event 0x49
-   for its row. Then each enemy in use has its update function run and its place and turn worked out for drawing.
+   When the game runs it: once a frame during play (Game_UpdateFrame), while a scene's message plays
+   (GamePhase_PlayMessage) and as a room finishes loading (Room_FinishLoading).
+   Out: nothing. Before the enemies: the frame step is set (2 when the game runs at 30 frames a second, else 1); each
+   player's count of zombies with a strong interest in them (D_0023BF84, see Enemy_UpdatePlayerInterest) goes back to
+   0; every five seconds of game time each row's timer (if running) goes down by one, and a timer that reaches 0 sends
+   event 0x49 for its row. Then each enemy in use has its enemy set's hurt mark (0x10) cleared, its update function run
+   and its place and turn worked out for drawing.
+   Name: worked out from what it does.
 
-   Not matched yet (see the note on the next line).
+   Code note: this C does what the original does, but does not yet rebuild the same machine code (File 1 needs one
+   instruction more, File 2 more again; the note on the next line has the counts), so the build uses the original's
+   code here.
 
    Games: Both games.
    Versions: Japanese. */
@@ -547,6 +582,8 @@ void Enemy_UpdateAll(void) {
         D_0023BF84[i] = 0;
     }
     pool = gEnemyPool;
+    /* A new second of game time (gGame.timeS; D_0023BD80 keeps the last one seen): count the five seconds down
+       (D_0023A434). */
     if (gGame.timeS != D_0023BD80) {
         D_0023A434--;
         D_0023BD80 = gGame.timeS;
@@ -575,6 +612,8 @@ void Enemy_UpdateAll(void) {
             if (!(t->enemyFlags & 4)) {
                 Char_UpdateMatrix((Character *)t);
             }
+            /* Once (unkC8B marks it done): work out the centre of its turning sphere (the ball round it the game turns
+               it about). */
             if (t->unkC8B == 0) {
                 t->unkC8B = 1;
                 Character_TurnSphereCentre((Character *)t);

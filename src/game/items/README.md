@@ -4,6 +4,12 @@
 
 **This folder:** Items in the room and in the inventory.
 
+## How it works
+
+- **In the game:** the items you can pick up, carry, combine, use, give and drop, and the items lying in each room.
+- **How:** an item on the ground is drawn as an "item thing" from a pool (`items.c`); picking it up first reserves it for the player who is picking it up. `inventory/` has carried items, `item_actions/` the item screen and items changing hands, `room_items/` the items of a scenario.
+- **Read more:** the item numbers are in [VALUES.md](../../../docs/VALUES.md).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

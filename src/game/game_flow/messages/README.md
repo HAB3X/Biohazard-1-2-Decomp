@@ -4,6 +4,13 @@
 
 **This folder:** Messages (the cutscenes that play when players change rooms): loading, playing and their actors.
 
+## How it works
+
+- **In the game:** the cutscenes (the game calls them messages) that play when players change rooms or a script asks for one.
+- **How:** getting one ready clears its actors and loads its room, models, motions and textures (`message_load.c`); a state machine then plays it from its stream start to its end or a skip (`message_play.c`). Each frame it moves the camera, the characters and models, the effects and the lights, each when its time comes (`message_frame.c`).
+- **Data:** the room's messages are in `rSSS.bin`; a message's event file gives its captions, room changes and controller vibrations by time (see [FORMATS.md](../../../../docs/FORMATS.md)).
+- **Not worked out yet:** which character each of a message's sets gets is still a draft (`message_actors_f1.c`, `_f2.c`).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -33,7 +40,11 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachActor`.
+| Function | What it does |
+|---|---|
+| `Msg_AddFloat` | Adds an offset to a position's coordinate, for Msg_AttachActor |
+| `Msg_AngleToRadians` | Turns an angle in 16-bit units (65536 a full turn) into radians (two pi a full turn) for Msg_AttachActor |
+| `Msg_AttachActor` | Fixes a message's thing (a prop in a cutscene) to bone n of what it attaches to, a set's or another thing's model, so the prop moves with it |
 
 ### [message_characters.c](message_characters.c)
 

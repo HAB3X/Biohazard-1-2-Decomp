@@ -1,0 +1,3 @@
+- **In the game:** the fixed camera angles of each room, and which one shows the player as they walk about; also the closer views when the camera shows an item or a door.
+- **Data:** the room's cameras come from section 0 of the room's `.rdt` file: camera types 1 to 9, the camera's and its target's places, the field of view (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **How:** each frame the game checks which camera covers the player and switches to it. `room_camera_data.c` holds the fixed distances for item and door views, a second set for a player in danger, and the camera shake.

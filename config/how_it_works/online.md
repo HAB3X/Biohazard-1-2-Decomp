@@ -1,0 +1,4 @@
+- Everything for playing online in the Japanese games: the disc check, the connection, the secure web pages, the lobby and the game itself.
+- In order: Sony's DNAS check proves the disc is real; the login web pages (HTTPS) give a session number and the lobby's address; the lobby (plain TCP) lets players chat and form a game; then the game relay copies every game message to the other players.
+- File 1 uses lobby port 8300 and game port 8690, File 2 8200 and 8590. The lobby is sent a heartbeat every 30 seconds.
+- Today the servers are run by the fan project Obsrv. The whole sequence is in docs/NETWORK.md.

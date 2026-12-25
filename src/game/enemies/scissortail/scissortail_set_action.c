@@ -1,5 +1,6 @@
 /* BOTH GAMES | game > enemies > scissortail > scissortail_set_action.c */
-/* Scissortail (type 36).
+/* Scissortail (type 36): starting an action, placing it for drawing, starting its animations, reacting to its target
+   and idling.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
@@ -26,8 +27,9 @@ void func_0062E560(Thing *t);
 void Scissortail_StartMotion(Thing *t, s32 motion);
 void Scissortail_StartIdle(Thing *t);
 
-/* Starts action act at step step, keeping the old pair in unkBE8, with that step's timers, and tells the others (unkC36
-   7).
+/* Starts action act at step step from its first piece, keeping the old action and step in prevAct (at 0xBE8), with
+   that step's timers (File 2 sets them with its own copy, func_0062E560, still in machine code); online, message 7
+   (tellOthers, at 0xC36) tells the other players. Its steps call it whenever they hand over to the next.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -46,16 +48,19 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
     t->tellOthers = 7;
 }
 
-/* Builds its matrix from its angles, and from the quaternion at 0xD18 when it clings to a surface, and moves it by this
-   frame's pushes: 0xD8 in its own frame, 0xE4 in the world's. Both are used up. */
 #pragma push
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: common-subexpression removal
-   off, so field addresses are not kept in saved registers. */
+/* Code note: one compiler setting is switched off for the next function so the rebuilt code is the same (match:
+   common-subexpression removal off, so field addresses are not kept in saved registers). */
 #pragma opt_common_subs off
 
-/* Builds the actor's matrix from its rotation (and posture quaternion), adds the local push turned by that matrix
-   plus the world push to its position, then clears the pushes.
+/* Places and turns the scissortail for drawing each frame, so you see it where it is, turned the right way and flat on
+   its wall. It builds its matrix (the table of 16 numbers the game draws a model with: its turn and its place) from
+   its angles and, when it clings to a surface, its tilt (four numbers at 0xD18). It moves by this frame's two pushes:
+   pushLocal (in its own directions, turned the way it faces) and pushWorld (in the room's directions), then clears
+   both. Scissortail_Update, Scissortail_ClingToWall, Scissortail_FollowSurfaceEdge and
+   Scissortail_AlignToSurfaceAndMove
+   call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -90,8 +95,13 @@ void Scissortail_BuildMatrixAndMove(Thing *t) {
 #ifdef VERSION_F2
 #endif
 
-/* Mot_ChangeBlend: motion change blend.
-   The frames to blend into motion over, from the motion being left (blend when none applies).
+/* Mot_ChangeBlend: Mot stands for motion.
+   How many frames to mix the old animation into the new one (blend), so the change looks smooth;
+   Scissortail_StartMotion
+   asks it. Not on its very first action (prevAct[0] 0: just placed). Moving about: from its turning motions (0x10,
+   0x11) or 0x15, 20 frames; from its surface-turn motions (10 to 15), none; else 10 frames, except to or from its
+   coming-out motions (0x29 to 0x2E), which keep the blend given. Attacking: into the crouch before a leap (0x13), 20
+   frames.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -116,8 +126,12 @@ static inline f32 Mot_ChangeBlend(Thing *t, s32 motion, s32 cur, f32 blend) {
     return blend;
 }
 
-/* Starts motion with the blend and start frame that suit the change; the same motion just runs on.
-   Name: from a community label, not checked against the game.
+/* Starts one of the scissortail's animations (motion), mixed in over the frames Mot_ChangeBlend gives; an animation
+   already playing just moves on a frame. Its steps call it each time they change animation. Two start part-way:
+   its waiting motion 3, after motions 3 to 5, 0x1E, 0x1F or 0x12, starts at animation frame 68 (picking up where
+   those leave off); motion 0x1A starts at the frame kept in unkC40 (then cleared; Scissortail_GetUpWhenTargeted puts
+   156 there).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Scissortail_StartMotion(Thing *t, s32 motion) {
@@ -145,8 +159,9 @@ void Scissortail_StartMotion(Thing *t, s32 motion) {
     }
 }
 
-/* Pieces 10 and 11: motion 6 to its end, then back to piece 0.
-   Name: from a community label, not checked against the game.
+/* Pieces 10 and 11 of its moving-about steps: you see the scissortail get ready (motion 6, played to its end); then
+   the step starts at piece 0. Steps that start straight after a hold facing the target (step 5) begin here.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Scissortail_PlayMotion6(Thing *t) {
@@ -167,9 +182,14 @@ void Scissortail_PlayMotion6(Thing *t) {
 #endif
 
 /* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
-/* Picks what to do about its target. Without one it goes on as it was; when it knows the target too little (unkBF8
-   under 250) it idles. Otherwise Scissortail_ChooseActionFromResponse picks; after that it runs (action 1 step 5)
-   before an attack, turns (step 8) when the target is well off to the side, and ends the run with piece 10.
+/* Picks what to do about its target; its steps call it when they end or someone comes near. You see it start a chase,
+   an attack, a turn or an idle. Without a target it goes on as it was; with too little interest in the target (under
+   250; interest builds while it senses someone, 4000 is strong) it idles. Otherwise
+   Scissortail_ChooseActionFromResponse picks, and then: a slash (attack step 0) not straight after holding facing the
+   target becomes that hold first (action 1, step 5, from piece 5: one waiting motion, then react again); a hold with
+   the target more than 0x800 (about 11 degrees) to the side turns to face it first (step 8, the hold waiting in
+   act[3]); any other move straight after a hold starts at piece 10 (Scissortail_PlayMotion6). Online, message 7
+   tells the others.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in player_interaction_checks_f2.c.
@@ -210,9 +230,11 @@ void Scissortail_ReactToTarget(Thing *t) {
     t->tellOthers = 7;
 }
 
-/* Idles: action 1 at step 0 or, when it was already idling, at random step 0, 1, 3 or (mostly) 2; coming from a run
-   (step 5) it starts at piece 10. In room 0x12 of scenario 1 a probe point it has reached comes first.
-   Name: from a community label, not checked against the game.
+/* Starts one of the scissortail's idle steps (action 1): step 0 or, when it was already idling (steps 0 to 3), at
+   random out of 16: step 0 once, step 1 once, step 3 once, and step 2 (walk its route) the other 13. Coming from a
+   hold facing its target (step 5) it starts at piece 10. In the Outbreak scenario (1), room 0x12, a probe point it
+   has reached comes first (Scissortail_StartProbeStep: points by the room's gates).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Scissortail_StartIdle(Thing *t) {
@@ -250,9 +272,10 @@ void Scissortail_StartIdle(Thing *t) {
     t->tellOthers = 7;
 }
 
-/* Starts a jump or fall: from its upward speed v (0xAC), the height h to fall and the gravity step, works out how many
-   frames it takes (unkE).
-   Name: from a community label, not checked against the game.
+/* Starts a jump or fall: it keeps its upward speed v (forward[1], at 0xAC) and the pull of gravity for one frame
+   (unkD0: gFrameStep game units a frame), and works out how many frames the fall of height h takes (timer1, at 0xE),
+   by the usual falling-distance sum. Its hurt and coming-back steps call it as it is knocked off or drops.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Scissortail_StartJumpOrFall(Thing *t, f32 h, f32 v) {
@@ -264,8 +287,10 @@ void Scissortail_StartJumpOrFall(Thing *t, f32 h, f32 v) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_28_f2.c. */
-/* Starts motion 8 (k 2, 6, 10 or 0x10), 9 (k 7 or 0xB) or 0 from its beginning.
-   Name: from a community label, not checked against the game.
+/* After a surface turn (Scissortail_StepSurfaceTurn), starts again the animation of the step it was in (k, an action
+   1 step): its walking motion (8) for the route walk and walking steps (2, 6, 10 and 16), its running motion (9) for
+   the running steps (7 and 11), else its standing motion (0).
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2 has its own, in player_28_f2.c.
 

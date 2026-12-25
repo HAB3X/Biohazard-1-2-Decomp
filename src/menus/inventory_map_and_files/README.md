@@ -4,6 +4,14 @@
 
 **This folder:** The file, map, message and inventory screens.
 
+## How it works
+
+- The inventory screen, the item box, the map, the file reader and the item messages.
+- The item screen shows each player's items and, at the bottom right, the virus percentage ("12.34%"), drawn with digit pictures.
+- The file reader lists the files found; an open file shows its title, a page counter ("2/5") and its text with line breaks.
+- Every screen runs one frame at a time and adds its drawing commands to the frame's list.
+- The items are listed in docs/VALUES.md, Items.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -188,6 +196,15 @@ Drafts that do not match the game yet: `mark_room_seen`.
 | `draw_item_counts` | Draws, for the local player, the count beside each listed item that shows one (and beside the spare place), and the mark on the item in hand |
 
 Drafts that do not match the game yet: `combine_selected_items`.
+
+### [item_asking_notices_f2.c](item_asking_notices_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ItemNotice_ShowCharacterLine` | Shows help line 0x13 (mode 0) or 0x16 with the character's name in it, in the middle of the screen |
+| `ItemNotice_SendOrShow` | Tells another player about an item: with a message online, on this machine's own screen otherwise |
 
 ### [item_cursor_and_tab_strip_f1.c](item_cursor_and_tab_strip_f1.c)
 
@@ -440,6 +457,17 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 
 Drafts that do not match the game yet: `append_sprite_blend_state`, `append_sprite_texture_setup`, `append_sprite_geometry`, `write_dma_tag`, `append_background_sprite`.
 
+### [message_files_f2.c](message_files_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_ReservePictureBuffers` | Makes room for the item and file pictures in memory; returns the first address after them |
+| `Menu_GetOpenPageNumber` | Which page of the in-game menu is open: 1 to 3 the parts of the first page, 4, 5 and 6 pages 2, 4 and 5; 0 none |
+| `load_item_message_files` | Loads the item pictures and texts: of the map screen when which is 1, with the map back in the middle, else of the item screen |
+| `FileReader_Open` | Opens file n in the file reader: finds it in the chain of files, decodes its title and sets its page list and page count |
+
 ### [obtained_item_notice_f2.c](obtained_item_notice_f2.c)
 
 **File 2 only.**
@@ -474,7 +502,7 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 
 | Function | What it does |
 |---|---|
-| `func_006BACD0` | Puts the in-game menu's saved data back, the other half of MapData_SaveSnapshot: copies three blocks from record r into the game: the map's data (as many bytes ... |
+| `Map_CopySavedFile` | Puts the in-game menu's saved data back, the other half of MapData_SaveSnapshot: copies three blocks from record r into the game: the map's data (as many bytes ... |
 | `Window_SetSpeakerTextF2` | Puts the speaker's name for a message into the window's speaker line (its one caller, func_006ABD70, is not in C yet) |
 
 Made by `tools/signs.py`.

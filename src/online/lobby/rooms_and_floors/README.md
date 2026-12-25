@@ -4,6 +4,13 @@
 
 **This folder:** Choosing an area and a room, and waiting in it.
 
+## How it works
+
+- Choosing an area and a room, and waiting in it, in the 3D lobby.
+- The lobby shows eight avatars (records of 4,320 bytes each), each with a model, a motion table and lights from the scene's light file.
+- An avatar's action lasts at least 30 frames (1 second); a talking action plays its text lines near the bottom of the screen.
+- The online "choose your character" screen runs here too, one frame at a time.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

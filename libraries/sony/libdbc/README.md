@@ -4,6 +4,10 @@
 
 **This folder:** Controller ports.
 
+## How it works
+
+- Controller ports: opening a line (socket) to each port and reading the device's state, under the controller library libpad2.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

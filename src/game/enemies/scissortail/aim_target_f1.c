@@ -16,9 +16,16 @@
 
 
 #ifdef NON_MATCHING   /* 16 of 188 instructions differ: the enemy's and the list entry's registers are swapped */
-/* Aims at the nearest enemy o can see within range, ahead of it and at about its height, and returns it (0: none).
-   Offline, a computer partner aims at the enemy it watches (unk1068) instead.
-   Name: from a community label, not checked against the game.
+/* Picks the enemy a character aims at when it raises its weapon (Char_PickAimTarget calls it), and returns it (0:
+   none). It takes the first enemy in the character's list of nearby enemies (gEnemiesNearPlayer, or gEnemiesNearNpc
+   for a partner; whether that list is nearest first is not checked here) that players may aim at, is within range,
+   not hidden from it, its aim bone no more than 300 game units above the character and its feet no more than 100
+   below, and within the character's aim width (D_006E7810: one angle per character) of where it faces. It keeps the
+   enemy's set number in unkCDC (0xFF: none) and sets the aim heading to it. Offline, a computer partner aims at the
+   enemy it watches (watched, the member at unk1068) instead, unless that one is hidden from it.
+   Code note: this C does what the original does but does not yet rebuild the same machine code (the line above: two
+   values sit in swapped places), so the build uses the original's code here.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 Char_FindAimTarget(DrawObjFull *o, f32 range) {

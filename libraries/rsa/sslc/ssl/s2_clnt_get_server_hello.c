@@ -103,6 +103,7 @@ SSL *s;
     void (*acb)() = NULL;
     void *acbarg = NULL;
 
+    /* Find the alert watcher (the program's function told when a warning or error message passes). */
     if (s->alert_info_cb != NULL) {
         acb = s->alert_info_cb;
         acbarg = s->alert_info_cb_arg;
@@ -113,6 +114,10 @@ SSL *s;
 
     buf = (unsigned char *)s->init_buf->data;
     p = buf;
+    /* Step A: read the 11-byte head. It must be a "server hello"; an error message from the server stops here.
+       Then take the head apart: whether the server picked up our old session (`hit`), the certificate kind, the
+       version (we drop to the server's when it is lower), and the lengths of the certificate, the cipher list and
+       the connection identity (at most 16 bytes). */
     if (s->state == SSL2_ST_GET_SERVER_HELLO_A) {
         i = ssl2_read(s, (char *)&(buf[s->init_num]), 11 - s->init_num);
         if (i < (11 - s->init_num)) {
@@ -149,7 +154,8 @@ SSL *s;
         s->init_num = 0;
     }
 
-    /* SSL2_ST_GET_SERVER_HELLO_B */
+    /* Step B: read the rest (certificate, cipher list and connection identity), growing the message area to
+       fit. */
     j = s->s2->tmp.cert_length + s->s2->tmp.csl + s->s2->tmp.conn_id_length - s->init_num;
     /* SSL-C: the buffer grows to the size of the message */
     if (!BUF_MEM_grow(s->init_buf, j + s->init_num)) {
@@ -161,9 +167,11 @@ SSL *s;
         return (ssl2_part_read(s, SSL_F_GET_SERVER_HELLO, i));
     }
 
-    /* things are looking good */
+    /* The whole message is in. */
 
     p = buf;
+    /* A picked-up session keeps its old certificate and cipher, so the server must send no certificate, no
+       certificate kind (unless the old-server fix-up option is set) and no cipher list. */
     if (s->hit) {
         if (s->s2->tmp.cert_length != 0) {
             if (acb != NULL) {
@@ -190,10 +198,9 @@ SSL *s;
             return (-1);
         }
     } else {
-        /* we need to do this incase we were trying to reuse a
-         * client session but others are already reusing it.
-         * If this was a new 'blank' session ID, the session-id
-         * length will still be 0 */
+        /* A new session. We may have asked to pick up an old session the server would not take: start a fresh
+         * one then. (A new blank session has an identity length of 0 and needs nothing.)
+         * Then store the server's certificate. */
         if (s->session->session_id_length > 0) {
             if (!ssl_get_new_session(s, 0)) {
                 ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
@@ -214,7 +221,7 @@ SSL *s;
             return (-1);
         }
 
-        /* load the ciphers */
+        /* Read the server's cipher list (it must not be empty). */
         sk = ssl_bytes_to_cipher_list(s, p, s->s2->tmp.csl, &s->session->ciphers);
         p += s->s2->tmp.csl;
         if (sk == NULL) {
@@ -226,7 +233,7 @@ SSL *s;
 
         sk_set_cmp_func(sk, ssl_cipher_ptr_id_cmp);
 
-        /* get the array of ciphers we will accept */
+        /* Pick the first cipher in our own list that the server also has; with none in common, stop. */
         cl = ssl_get_ciphers_by_id(s);
 
         for (i = 0; i < sk_num(cl); i++) {
@@ -243,7 +250,8 @@ SSL *s;
         }
         s->session->cipher = (SSL_CIPHER *)sk_value(cl, i);
 
-        /* SSL-C: the peer certificate goes through the fork's SSLCERT_* */
+        /* Keep the server's certificate as the session's "peer" (the other side), replacing any old one.
+           SSL-C: through its SSLCERT_ functions. */
         if (s->session->peer != NULL) {
             SSLCERT_free(s->session->peer);
         }
@@ -251,6 +259,7 @@ SSL *s;
         s->session->peer = s->session->cert->key->x509;
     }
 
+    /* Keep the connection identity the server sent; it is used when making the keys. */
     s->s2->conn_id_length = s->s2->tmp.conn_id_length;
     memcpy(s->s2->conn_id, p, s->s2->tmp.conn_id_length);
     return (1);

@@ -352,7 +352,6 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
     }
 }
 #endif
-#ifdef NON_MATCHING   /* 7 words: the order of the motion call's argument loads */
 /* Steps 0x8E and 0x8F of action 1 (File 1): the character walks to a door's spot, plays an animation there, then goes
    on to step 0x90 (from 0x8E) or 0x91 (from 0x8F), where it finishes its work at the door.
 
@@ -369,9 +368,6 @@ void Char_SteerWhileTurningInPlace(DrawObjFull *o) {
      1  start the animation
      2  play it to the end
      3  go on to step 0x90 or 0x91
-
-   Code note: not yet rebuilt exactly (NON_MATCHING): 7 of the compiled instructions differ, in the order the game
-   gathers what it hands to the animation call.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -441,4 +437,3 @@ void align_states8e_8f(DrawObjFull *o) {
         break;
     }
 }
-#endif

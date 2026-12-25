@@ -1,15 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > func_00BF2198_f2.c */
-/* insdnas: sets a multiprecision integer's length from its highest nonzero word at or below the given one. File 2's
-   insdnas copy of netdnas's code.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: the game's own copy of RSA's CMP_RecomputeLength (cmp_shl.c has the
+   library's), a step of the big-number code. The DNAS check (Sony's disc and network check, run before File 2 goes
+   online) uses it inside the RSA sums; the player sees only the check's progress. File 2's copy of netdnas's code;
+   the matching C came from Pro Evolution Soccer 6's decomp (the // src: tag). Words such as big number and piece are
+   explained in libraries/README.md.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "rcom/netdnas_bsafe.h"
 
-/* likely: CMP_RecomputeLength (high; the same C as netdnas's CMP_RecomputeLength builds these bytes; that copy has
-   the name) */
-/* Sets a big number's length by trimming zero pieces from a given place downwards. Out: 0.
+/* Sets a big number's length by trimming zero pieces from a given place downwards, keeping at least one. Out: 0.
+   Runs during the DNAS check, after most big-number sums. Probably RSA's CMP_RecomputeLength: netdnas's copy has
+   that name, and the same C builds these bytes.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/https/func_00BF2198.c func_00BF2198

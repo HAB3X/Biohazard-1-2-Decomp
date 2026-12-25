@@ -22,7 +22,7 @@
 /* The members of an actor that object.h does not name yet. */
 typedef struct {
     u8 pad0[0x115];
-    u8 unk115;
+    u8 unk115; /* 0x115: the actor's contactFlags; mark 1 leaves it out of hits and touching */
     u8 pad116[VER(0xBA1, 0xBB9) - 0x116];
     u8 animSet;
     u8 padBA2[VER(0xC40, 0xC5C) - VER(0xBA2, 0xBBA)];
@@ -42,14 +42,19 @@ void Licker_LeaveRestingPoseStep(DrawObjFull *t);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
 void Licker_StartReach(DrawObjFull *o, void *ptr);
-/* Action 2, step 1. Reaches for its target: starts a motion chosen by the distance to the target, stretches one
-   bone of its model by the scale it works out, and goes back to action 1 when the motion ends.
+/* Action 2 (attacking), step 1: the licker lashes out at its target from where it is. It runs every frame of the
+   attack; you hear its cry and see its body stretch out toward you. Licker_StartReach picks the reaching motion by how
+   far a point on the target's body is (a bone of its model, at 0x82C) and works out how much to stretch one of the
+   licker's own bones (scale; 1 is its own size). When the motion ends it crouches and waits (action 1, step 13; step
+   10 in File 2).
+   Pieces: 0 start; 1 the reach; 2 the same with two motions mixed (Licker_TickBlendedMotion); 12 and 13 first crouch
+   (Licker_LeaveRestingPoseStep).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_ReachForTargetStep(DrawObjFull *o) {
     ScaledView *v = (ScaledView *)o;
-    DrawObjFull *target = (DrawObjFull *)o->unk24;
+    DrawObjFull *target = (DrawObjFull *)o->unk24; /* its target (the actor's target, at 0x24) */
 
     if (target == NULL) {
         return;
@@ -60,21 +65,22 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
         Licker_StartReach(
             o, ((ReachModelBones *)target->model)->unk82C + 0x30);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-        v->unk115 &= 0xFE;
-        Sound_StartFromBank(o, 6, 1);
+        v->unk115 &= 0xFE; /* its reach may touch someone now */
+        Sound_StartFromBank(o, 6, 1); /* its cry (sound 6 of its bank) */
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn2[v->animSet][0]) > 0) {
             Licker_ChangeAction(o, 1, VER(0xD, 0xA));
             o->act[2] = 2;
         }
+        /* Stretch one bone of its body (the second in its model's list at 0x890) by scale. */
         if (v->scale != 1.0f) {
             flmatScaleFactor33(((ReachModelBones *)o->model)->unk890 + 1, 1.0f, 1.0f, v->scale);
         }
         break;
     case 2:
         if (Licker_TickBlendedMotion(o, gEnemySpeedsColumn2[v->animSet][0]) > 0) {
-            v->unk115 |= 1;
+            v->unk115 |= 1; /* the reach is over: it touches nothing more */
             Licker_ChangeAction(o, 1, VER(0xD, 0xA));
             o->act[2] = 2;
         }

@@ -1,0 +1,4 @@
+- The player's online accounts and their records.
+- The account screens build a list of up to ten accounts to choose from; the chosen one's settings are used to log in.
+- Lobby servers that failed are kept in a tried list, so the next try picks another.
+- Leaving asks "leave?" with Yes and No (the game's ready-made message 33).

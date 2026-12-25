@@ -35,9 +35,10 @@ u16 func_006C7B48(s32 arg0);
 
 /* The checks every request starts with (DNAS_CHECK_NET: is the network up?) and the way it picks the connection mode
    (DNAS_SET_NET_MODE: netMode 0 or 2). On a failure both leave the request at once with the error.
-   match: (for programmers) these are macros because as static inline functions the code differs. The requests write
-   the library's state through `work` but read unk106B8 and statusSema from it directly; that keeps its address in
-   two registers, as the original does. */
+   The mode comes from the 1 mark of a setting word in the state record (still named by its place, unk106B8): set,
+   mode 0; clear, mode 2. When the first network test gives 0, the mode is 0.
+   match: (kept this way to rebuild the original exactly) these are macros, not small functions, and they read the
+   setting word and statusSema from the state record by name while the requests write it through `work`. */
 #define DNAS_CHECK_NET()                \
     ret = func_0072B0C0();              \
     if (ret > 0) {                      \
@@ -149,7 +150,7 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
     DnasStatus *status = &work->status;
     s32 ret;
 
-    /* The library must be started (D_0074412C) and the network up. */
+    /* The library must be started (its "started" mark, still named by its address) and the network up. */
     if (D_0074412C == 0) {
         return -8;
     }
@@ -190,8 +191,9 @@ s32 sceDNAS2AuthDataDownload2(u32 *arg0, s32 arg1) {
 }
 
 /* Asks the disc check's worker to start a check of kind 1 with one value, and returns at once. Its status number is 9.
-   The worker hands the value to the server message routine (func_006C59B8, message 8); what the check is for is not
-   known yet. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3 worker busy.
+   The worker hands the value to its message routine (still named by its address, func_006C59B8) for message 8;
+   what the check is for is not known yet. In: `arg0`, the value. Out: 0 when taken. -8 library not started. -3
+   worker busy.
    Part of the disc check (DNAS, Sony's online check that the disc is genuine). No call to it was found in the C or
    the disassembly yet; the game's DNAS step uses the other sceDNAS2 requests.
    Games: Both games.
@@ -486,10 +488,12 @@ s32 sceDNAS2AuthNetStart(void) {
     return 0;
 }
 
-/* Writes two numbers into a message for Sony's server: what func_006C7B48 gives for 2 and for 5 (each 2 bytes; what
-   they stand for is not known yet). In: `out`, where to write. Out: 4, the bytes written.
-   Part of the disc check (DNAS, Sony's online check that the disc is genuine); func_006C53E8 calls it while it
-   builds a message for Sony's server.
+/* Writes two numbers into a message for Sony's server: the answers of a library routine not yet decompiled (still
+   named by its address, func_006C7B48) when asked for item 2 and item 5, 2 bytes each; what the items stand for is
+   not known yet. In: `out`, where to write. Out: 4, the bytes written.
+   Part of the disc check (DNAS, Sony's online check that the disc is genuine); the message builder in
+   dnasmsg_parse.c (still named by its address, func_006C53E8) calls it while it builds a message for Sony's
+   server.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 func_006C29C8(u16 *out) {

@@ -4,6 +4,10 @@
 
 **This folder:** Memory cards.
 
+## How it works
+
+- Memory cards: opening, reading, writing and deleting files and folders on the card. The game's save code (src/engine/memory_cards) uses it.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

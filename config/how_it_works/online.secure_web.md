@@ -1,0 +1,4 @@
+- Fetching web pages over HTTPS (secure web) for the login and account pages.
+- A transfer runs as numbered states, one a frame; Sony's libhttp calls back when a connection opens and when a request is sent.
+- A page may arrive as EUC text; it is turned into Shift-JIS, the form the game draws.
+- The servers need very old encryption settings (docs/NETWORK.md); the encryption library is in libraries/rsa.

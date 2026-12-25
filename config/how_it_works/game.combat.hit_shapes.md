@@ -1,0 +1,3 @@
+- **In the game:** characters and enemies bump into each other and cannot walk through each other; a hit lands only where it touches the body.
+- **How:** each character has a sphere or a capsule round it, built every frame from its shadow definition (`hit_shape_building.c`). Once a frame the game tests the shapes that can be hit against each other: sphere against sphere, capsule against sphere, capsule against capsule; where two overlap, it pushes them apart (`overlap_tests.c`, `actor_pushing.c`).
+- **Also here:** the blob shadow under each character, and the wall that keeps the players behind the Queen Leech (`push_walls.c`).

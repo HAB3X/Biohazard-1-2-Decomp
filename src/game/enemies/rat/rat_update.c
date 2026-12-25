@@ -17,8 +17,10 @@ void Char_RotatedDisplacement(void *o);
    When the game runs it: once a frame for each rat (the enemies' update table lists it for type 4).
    In: t, the rat. Out: nothing.
 
-   The rat has two actions, in the table D_0023B018: 0 appear (Rat_SetUp) and 1 move about (Rat_RunMoveAction). Only
-   the lowest bit of the action number is used, so any even number runs action 0 and any odd one action 1.
+   The rat has two actions, in its table of actions (D_0023B018): 0 appear (Rat_SetUp) and 1 move about
+   (Rat_RunMoveAction). Only whether the action number is odd or even counts, so any even number runs action 0 and any
+   odd one action 1.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

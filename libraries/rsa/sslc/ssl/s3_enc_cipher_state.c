@@ -80,7 +80,6 @@
 
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_enc.c ssl3_change_cipher_state
 #line 146
-
 int ssl3_change_cipher_state(s, which)
 SSL *s;
 int which;
@@ -95,12 +94,12 @@ int which;
     EVP_MD *m;
     int exp, n, i, j, k;
     EVP_MD_CTX *md;
-
+    /* The agreed cipher: export or not, its scrambling method, its checksum method, and the key block made earlier. */
     exp = (s->s3->tmp.new_cipher->algorithms & SSL_EXPORT) ? 1 : 0;
     c = s->s3->tmp.new_sym_enc;
     m = s->s3->tmp.new_hash;
     key_block = s->s3->tmp.key_block;
-
+    /* Pick the direction's record, start its record counter again at 0, and pick where its check key goes. */
     if (which & SSL3_CC_READ) {
         rw = (struct ssl_rw_st *)&(s->read_hash_size);
         memset(&(s->s3->read_sequence[0]), 0, 8);
@@ -110,7 +109,7 @@ int which;
         memset(&(s->s3->write_sequence[0]), 0, 8);
         mac_secret = &(s->s3->write_mac_secret[0]);
     }
-
+    /* Make the direction's scrambling and checksum records (first time) and set them to the new methods. */
     if ((rw->enc_ctx == NULL) && ((rw->enc_ctx = EVP_CIPHER_CTX_new()) == NULL)) {
         goto err;
     }
@@ -126,7 +125,7 @@ int which;
     if (!EVP_CIPHER_CTX_init(dd)) {
         goto err;
     }
-
+    /* Sizes: `i` check key, `j` scrambling key (an export cipher's comes from its table), `k` starting value. */
     p = s->s3->tmp.key_block;
     i = EVP_MD_size(m);
     if (exp) {
@@ -135,6 +134,8 @@ int which;
         j = EVP_CIPHER_key_length(c);
     }
     k = EVP_CIPHER_iv_length(c);
+    /* Key block order: check keys, scrambling keys, starting values, each the client's then the server's. Client
+       writing (server reading) takes the client's pieces, the other way the server's; `n`: the bytes needed. */
     if ((which == SSL3_CHANGE_CIPHER_CLIENT_WRITE) || (which == SSL3_CHANGE_CIPHER_SERVER_READ)) {
         ms = &(p[0]);
         n = i + i;
@@ -155,20 +156,19 @@ int which;
         er1 = &(s->s3->server_random[0]);
         er2 = &(s->s3->client_random[0]);
     }
-
-    if (n > s->s3->tmp.key_block_length) {
+    if (n > s->s3->tmp.key_block_length) { /* the key block is too short */
         SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE, 157); /* error note: ssl3_change_cipher_state, "internal error" */
         goto err2;
     }
 
+    /* Keep the check key. */
     memcpy(mac_secret, ms, i);
     if (exp) {
-        /* In here I set both the read and write key/iv to the
-         * same value since only the correct one will be used :-).
-         *
-         * SSL-C: an allocated EVP_MD_CTX; the second EVP_DigestInit passes NULL
-         * and keeps the digest set by the first. */
-
+        /* Export ciphers: the real scrambling key is the MD5 checksum of the short key and both sides' random
+         * bytes (this side's first); the starting value is the MD5 of the random bytes alone.
+         * (SSL-C: the second start passes NULL to keep MD5.)
+         * The original writers noted this would give both directions the same values; only the right one is
+         * used. */
         md = EVP_MD_CTX_new();
         EVP_DigestInit(md, EVP_md5_digest());
         EVP_DigestUpdate(md, key, j);
@@ -187,12 +187,12 @@ int which;
         EVP_MD_CTX_free(md);
     }
 
+    /* Set the scrambler up with the key and starting value, for writing or reading. */
     s->session->key_arg_length = 0;
-
     if (!EVP_CipherInit(dd, c, key, iv, (which & SSL3_CC_WRITE))) {
         goto err2;
     }
-
+    /* Wipe the export copies and report success. */
     memset(&(exp_key[0]), 0, sizeof(exp_key));
     memset(&(exp_iv[0]), 0, sizeof(exp_iv));
     return (1);

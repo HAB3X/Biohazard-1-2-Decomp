@@ -10,11 +10,14 @@
 
    What the player sees: during the scene the enemy appears, moves and turns as the scene's script tells it, and plays
    the animation the script gave it.
-   When the game runs it: once a frame for such an enemy; it does nothing unless a scene is playing.
+   When the game runs it: once a frame for such an enemy (Enemy_AllocModelNode, placement_save_room.c, makes
+   it its update); it does nothing unless a scene is playing.
    In: a, the enemy. Out: nothing.
-   In action 6: script step 1 shows the enemy (and runs on into step 2). Step 2: when the script flagged a new
-   animation, switch to action step 0x23; while the script's move has frames left, move the enemy that far along the
-   script's direction and turn it by the script's step; in step 0x23 play the scripted animation and move by it.
+   Name: worked out from what it does.
+   In action 6: script step 1 shows the enemy (and runs on into step 2). Step 2: when the script marked a new
+   animation, switch to step 0x23 (35, playing the scripted animation); while the script's move has frames left, move
+   the enemy that far along the script's direction and turn it by the script's turn a frame (turnStep; 0x10000 is a
+   full turn); in step 0x23 play the scripted animation and move by it.
 
    Games: Both games.
    Versions: Japanese. */
@@ -23,6 +26,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
     f32 moved[3];
     f32 step[3];
 
+    /* Only while a scene's message plays (gGame.msgPlaying; File 2 reads the same byte by its address, 0x4912C8). */
 #ifdef VERSION_F2
     if (*(s8 *)0x4912C8 == 0) {
         return;
@@ -50,6 +54,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
                 a->act[3] = 0;
                 a->act[2] = 0;
             }
+            /* Unless the script asked to keep the move scaled to the enemy's size (keepScaledMove): */
             if (a->keepScaledMove == 0) {
                 a->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
             }

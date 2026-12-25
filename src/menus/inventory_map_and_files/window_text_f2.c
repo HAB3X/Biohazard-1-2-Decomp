@@ -23,7 +23,7 @@
    runs is not known yet.
    Games: File 2 only.
    Versions: Japanese. */
-void func_006BACD0(Restore *r) {
+void Map_CopySavedFile(Restore *r) {
     u32 *h = (u32 *)r; /* the length, then the three offsets */
     u8 *base = (u8 *)r;
 

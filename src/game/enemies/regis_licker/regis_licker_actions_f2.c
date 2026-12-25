@@ -27,6 +27,7 @@ void RegisLicker_StartMotion(Thing *o, s32 motion, f32 start);
    What the player sees: it plays its dying animation (0x14) to the end, then lies dead (0x11).
    When the game runs it: once a frame while it is in action 4, step 0.
    In: t, the licker. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -58,6 +59,10 @@ void RegisLicker_CollapseStep(Thing *t) {
    In: t, the licker; motion, the animation's number; start, the frame to start at. Out: nothing. The holding animation
    (6) starts 16 frames back; while idling (action 1) a new animation blends in over 10 frames; otherwise it starts at
    once.
+   When the game runs it: each frame of its steps that play an animation. Blending mixes the old and new animation over
+   a number of frames so the change looks smooth; the -16 the game passes for the holding animation starts it 16 frames
+   back instead (how the game reads a negative blend is not checked yet).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -79,6 +84,8 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
 
 /* Starts the first animation of a Regis Licker that has just been set up: lying dead (0x11) if it starts dead (action
    4), else its resting animation (0).
+   When the game runs it: once, when the room sets it up (RegisLicker_InitF2).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

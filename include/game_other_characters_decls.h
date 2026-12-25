@@ -31,6 +31,6 @@ void func_00713D80(ActorF2 *a);
 void func_00713EA0(ActorF2 *a);
 
 extern u32 D_0048FE78[];
-void func_00713080(Npc *n);
+void Npc_RunPhaseHandler();
 
 #endif

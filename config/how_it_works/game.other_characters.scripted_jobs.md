@@ -1,0 +1,3 @@
+- **In the game:** jobs the room's script gives to computer-run characters: for example following a player.
+- **How:** the scripted NPCs are 0x1170-byte records from `gNpcPool`, placed from the 64 records of `gNpcRecords`; each frame their update runs their state, and `Npc_StepScriptedJob` runs the job's steps and tests (is the character at its goal, who is in the room).
+- **Files:** File 2 has one character's scripted job in rooms 0x3F and 0x41 (63 and 65).

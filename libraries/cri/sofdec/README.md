@@ -4,6 +4,12 @@
 
 **This folder:** CRI Sofdec: the movie player.
 
+## How it works
+
+- Sofdec, CRI's movie player: plays the game's .sfd movies (the opening, demos, messages between rooms, game over, the ending).
+- It reads a movie from disc, splits it into its video and sound, and hands the pictures to the MPEG decoder and the sound to ADX.
+- The game asks it each frame for its state (stopped, getting ready, playing, finished, error); see src/engine/movies.
+
 Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

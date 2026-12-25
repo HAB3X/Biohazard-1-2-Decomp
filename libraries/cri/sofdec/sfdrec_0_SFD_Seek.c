@@ -6,9 +6,12 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Gets a movie ready to start from another time: stops it, switches off pictures or sound the file was found not to
-   have, notes the time wanted, and has every stage prepare for data that begins mid-file. An invalid decoder record
-   is an error.
+/* Gets a movie ready to start from another time. It stops the movie, turns off setting 47 ("stop after the header"),
+   switches off pictures or sound the file was found not to have, notes the time wanted, and calls function 13 ("Seek",
+   get ready for data that begins part-way) of every stage. An invalid decoder record is reported as CRI's error
+   0xFF000158.
+   Nothing in either game calls it; neither game starts a movie part-way.
+   Name: CRI's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFD_Seek
@@ -26,10 +29,10 @@ void SFD_Seek(SfdPly *hn, SfdRecSub *settings) {
         return;
     }
     SFSET_SetCond(hn, 47, 0);
-    if (timing->id3512 == 0) {
+    if (timing->hasVideo == 0) {
         SFSET_SetCond(hn, SFD_COND_VIDEO, 0);
     }
-    if (timing->id3516 == 0) {
+    if (timing->hasAudio == 0) {
         SFSET_SetCond(hn, SFD_COND_AUDIO, 0);
     }
     hn->see.sub = *settings;

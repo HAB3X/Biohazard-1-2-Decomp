@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **leechman**
 
-**This folder:** Leechman (type 27).
+**This folder:** The Leech Man (enemy type 27): choosing what to do next, and where it stands against its victim.
+
+## How it works
+
+- **In the game:** the Leech Man walks the room, reaches out to grab, beats on what blocks it, goes through a special door, and hides (File 1 only).
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. `leechman_choose_action_f1.c` picks what it does next; the room's points where it comes out are in `leechman_leave_room_f1.c`.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

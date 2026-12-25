@@ -1,0 +1,4 @@
+- The engine is the base every other part stands on: reading the disc, memory, controllers, drawing, sound, movies, text and saving.
+- The game runs at 30 frames a second. Each frame it reads the controllers, runs the game, builds the lists of things to draw and sends them to the graphics chip.
+- Most of it is shared by File 1 and File 2 and sits in SUBMAIN.BIN, the main program.
+- Each folder below has its own "How it works". Words used here are explained in libraries/README.md and docs/GLOSSARY.md.

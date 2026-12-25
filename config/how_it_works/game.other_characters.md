@@ -1,0 +1,4 @@
+- **In the game:** the survivors and story characters the computer runs in a scenario (NPCs), not the players and not the offline partners.
+- **How:** an NPC is a 0x1170-byte record from the pool `gNpcPool`, placed from the 64 records of `gNpcRecords`. Each has a state (state 0 sets it up); its update runs that state once a frame. Commands tell it what to do (`commands/`), command steps carry them out (`command_steps/`), and scripted jobs come from the room's script (`scripted_jobs/`).
+- **Data:** the people a scenario places come from its `rSSS.npc` file (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **Not worked out yet:** which person most NPC model numbers are (for example 0x0C, 0x26, 0x65, 0x67, 0xCB, 0xCE).

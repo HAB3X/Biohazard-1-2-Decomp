@@ -35,6 +35,7 @@ s32 Char2_IsInMotion41(ActorF2 *a);
 void Enemy_SendChangedMessage(ActorF2 *a, s8 se);
 
 /* Waiting, step 6: nothing can hit the Queen Leech while it rears up and watches (QueenLeech_WatchPlayersStep).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -50,6 +51,7 @@ void QueenLeech_WatchPlayersInvulnerable(Thing *t) {
    over how many frames to fade into it; start, the frame to start at. Out: nothing. unk1F2 is the game's number of
    the animation playing now. A new one starts on every animation layer not marked to be left alone
    (start_motion_on_unmarked_tracks).
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy (queen_leech_choose.c) always starts the animation.
 
@@ -69,6 +71,7 @@ void QueenLeech_StartMotion(DrawObjFull *o, s32 motion, s32 blend, f32 start) {
    When the game runs it: when a step of the Queen Leech ends and it picks its next target (QueenLeech_ChooseNext).
    In: who, the enemy. Out: the player's number, 0 to 3; 0xFF when no player counts. A player counts when in the game
    and not in motion kind 0x41 (what 0x41 is is not known yet).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -80,7 +83,7 @@ u8 QueenLeech_FindNearestPlayer(ActorF2 *who) {
     best = 0xFF;
     bestDist = 999999;
     for (gQueenLeechLoop = 0; gQueenLeechLoop < 4; gQueenLeechLoop++) {
-        /* @bug (the original's): the status bit 8 test (what bit 8 is is not known yet) looks at the nearest player
+        /* @bug (the original's): the status mark 8 test (what mark 8 is is not known yet) looks at the nearest player
            found so far, not at the one being tested. Until one is found it reads player number 0xFF, far past the
            four players. */
         if (Char_IsOutOfGame((ActorF2 *)&gPlayers[gQueenLeechLoop], 0) == 0
@@ -99,8 +102,10 @@ u8 QueenLeech_FindNearestPlayer(ActorF2 *who) {
 /* (Online) tells the other players' machines what the Queen Leech is doing, when an action asked for that.
 
    When the game runs it: at the end of each frame, from QueenLeech_Update. Only in an online game
-   (is_session_submode_1_or_2). In: t, the Queen Leech; its tellOthers holds the message to send (0: none). Out:
+   (is_session_submode_1_or_2 answers 1 in one). In: t, the Queen Leech; its tellOthers holds the message to send (0:
+   none). Out:
    nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -111,7 +116,10 @@ void QueenLeech_SendActionOnline(Thing *t) {
 }
 
 /* Puts the Queen Leech in action 5, the glide back to its saved place (QUEEN_LEECH_ACT_GLIDE_TO_SAVED_SPOT_STEP is
-   that action's number), from its first piece.
+   that action's number), from its first piece. Online, the shared slide code runs it from its table of enemy handlers
+   (enemy_handlers_f1.c, enemy_handlers_f2.c: row 19, the Queen Leech) to start the slide to a place another player's
+   console sent.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

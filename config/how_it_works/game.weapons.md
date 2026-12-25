@@ -1,0 +1,3 @@
+- **In the game:** a character aiming, firing, firing again and putting the weapon away, and how much damage it does.
+- **Data:** each weapon has a 68-byte row in `gWeapons`: flags, how it is held, its reach and shot settings (`weapon_tables.c`). The enemies' hit points are tables by type and difficulty, and attack damage and infection are tables by difficulty (`damage_tables_f1.c`, `_f2.c`).
+- **How:** with the weapon up, the character's upper body is in action 2 (`aiming_and_firing.c`). The offline partners' use of ammunition is in `game/partner_ai/picking_up_items.c`.

@@ -84,13 +84,17 @@ char *parg;
 {
     long ret;
 
+    /* `cmd` picks the job; most "set" jobs return the old value. */
     switch (cmd) {
+    /* Read-ahead: read more than asked for from the channel when it is there (fewer, bigger reads). */
     case SSL_CTRL_GET_READ_AHEAD:
         return (s->read_ahead);
     case SSL_CTRL_SET_READ_AHEAD:
         ret = s->read_ahead;
         s->read_ahead = larg;
         return (ret);
+    /* SSL-C's two size limits, in bytes: `parg` picks the first (rcom_limit), the second (the longest certificate
+       list taken) or both. Unset, either reads as 102,400 bytes (100 KB). Out: 1 when one was picked, else 0. */
     case SSL_CTRL_SET_RCOM_LIMIT:
         ret = 0;
         if (((long)parg == SSL_CTRL_RCOM_SEL_FIRST) || ((long)parg == SSL_CTRL_RCOM_SEL_BOTH)) {
@@ -116,8 +120,10 @@ char *parg;
             ret = 0;
         }
         return (ret);
+    /* Switch more option bits on (none are switched off) and return them all. */
     case SSL_CTRL_OPTIONS:
         return (s->options |= larg);
+    /* The sizes of the write and read areas in bytes, and the debug setting. */
     case SSL_CTRL_GET_DEFAULT_WBUF_SIZE:
         ret = s->wbuf_size;
         return (ret);
@@ -136,8 +142,10 @@ char *parg;
         ret = s->debug;
         s->debug = larg;
         return (ret);
+    /* How many holders the connection has. */
     case SSL_CTRL_GET_REFERENCES:
         return (s->references);
+    /* Anything else: the protocol version's own control function (ssl3_ctrl and the like). */
     default:
         return (s->method->ssl_ctrl(s, cmd, larg, parg));
     }

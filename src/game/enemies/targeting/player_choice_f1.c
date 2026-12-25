@@ -11,16 +11,20 @@
 
 /* Picks the player an enemy goes for.
 
-   When the game runs it: when an enemy looks for a target.
+   When the game runs it: when an enemy looks for a target (Enemy_PickTarget).
    In: t, the enemy; range, how much interest a player must hold to be picked. Out: nothing; the answer is left in
    gBestTargetKind (0: a player) and gBestTargetIndex (which player). If nobody is picked, both stay as they were.
 
-   How it picks, going through the four players in the enemy's own order (t->unkBB6):
-        first (only when t->unkC32 is 0): a player who can be targeted, is within 100 units of the enemy's reach
-        (D_006FB590, by enemy type) and does not have status flag 0x20000000. The enemy's interest in that player is
+   How it picks, going through the four players in the enemy's own order (t->unkBB6: its target order, four player
+   numbers, set at placement):
+        first (only when t->unkC32 is 0; what unkC32 marks is not known yet): a player who can be targeted, is
+        within 100 game units of the enemy's reach (D_006FB590, by enemy type) and does not have status mark
+        0x20000000 (which state that is, not known yet). The enemy's interest in that player is
         set to the top (0x1FFF) and in everyone else to 0.
-        then: the first player who can be targeted, holds more interest than "range", and is within 170 units of the
-        enemy's height (enemies with flag 0x40 skip the height test).
+        then: the first player who can be targeted, holds more interest than "range", and is within 170 game units of
+        the enemy's height (enemies with flag 0x40 skip the height test). The height gap is worked out in the shared
+        number D_0023BEE8.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

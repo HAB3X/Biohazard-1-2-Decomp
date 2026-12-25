@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../README.md) > [src](../..) > [game](..) > **other characters**
 
-**This folder:** Characters the computer plays.
+**This folder:** The characters the computer plays in a scenario, and the commands it gives them.
+
+## How it works
+
+- **In the game:** the survivors and story characters the computer runs in a scenario (NPCs), not the players and not the offline partners.
+- **How:** an NPC is a 0x1170-byte record from the pool `gNpcPool`, placed from the 64 records of `gNpcRecords`. Each has a state (state 0 sets it up); its update runs that state once a frame. Commands tell it what to do (`commands/`), command steps carry them out (`command_steps/`), and scripted jobs come from the room's script (`scripted_jobs/`).
+- **Data:** the people a scenario places come from its `rSSS.npc` file (from caprado's notes, not checked against our code; [FORMATS.md](../../../docs/FORMATS.md)).
+- **Not worked out yet:** which person most NPC model numbers are (for example 0x0C, 0x26, 0x65, 0x67, 0xCB, 0xCE).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -10,9 +17,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [command_steps/](command_steps) | Steps of the commands of computer-run characters | 40 |
-| [commands/](commands) | Command states of computer-run characters | 99 |
-| [scripted_jobs/](scripted_jobs) | Scripted jobs of computer-run characters | 53 |
+| [command_steps/](command_steps) | The steps a computer-run character goes through to carry out each command | 40 |
+| [commands/](commands) | What the computer-run characters are told to do, and the state each command is in | 99 |
+| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 53 |
 
 ## Files here
 
@@ -74,11 +81,11 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 | `func_00712FA0` | File 2: state 5 of the second kind of NPC: it goes back to its saved place, and nothing can hit it meanwhile |
 | `func_00712FD0` | File 2: state 7 of the second kind of NPC: it only takes its turn in the conversation |
 | `func_007131A0` | File 2: moves the second kind of NPC's scene on to its next step: adds one to its scene step (byte 0x1168) and clears the three bytes of the step's own progress |
-| `func_007131C0` | File 2: a step of the second kind of NPC's scene (func_00713080, still in assembly, runs its steps every frame): it stands (way 0) and looks for the player it ... |
-| `func_00713260` | File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way 2) to a set first point (2447, 0, 500; ... |
-| `func_007133F0` | File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it picks the next point of its route |
-| `func_007134E0` | File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way 2) to the present point of its route (its ... |
-| `func_007135B0` | File 2: a step of the second kind of NPC's scene (run every frame by func_00713080, still in assembly): it runs (way 2) to its last, set place (8160, 9.2, ... |
+| `func_007131C0` | File 2: a step of the second kind of NPC's scene (Npc_RunPhaseHandler, still in assembly, runs its steps every frame): it stands (way 0) and looks for the ... |
+| `func_00713260` | File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it runs (way 2) to a set first point (2447, 0, ... |
+| `func_007133F0` | File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it picks the next point of its route |
+| `func_007134E0` | File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it runs (way 2) to the present point of its route ... |
+| `func_007135B0` | File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it runs (way 2) to its last, set place (8160, ... |
 | `Npc_EnterIdle` | Makes an NPC stand still (its pose state 0) |
 | `func_00713C90` | File 2: state 1 of the third kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the conversation |
 | `func_00713CC0` | File 2: state 6 of the third kind of NPC: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |

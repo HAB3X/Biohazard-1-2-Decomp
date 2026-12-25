@@ -2,7 +2,13 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [other characters](..) > **command steps**
 
-**This folder:** Steps of the commands of computer-run characters.
+**This folder:** The steps a computer-run character goes through to carry out each command.
+
+## How it works
+
+- **In the game:** the steps a computer-run character goes through to carry out each command, such as the scenes in rooms 8 and 11 of File 1.
+- **How:** state 0 sets the character up (`command_steps.c`, both games); later states run its scene phase by phase. One scene plays scripted motion 0x64D over and over (`start_command.c`).
+- **Not worked out yet:** which people NPC models 0x0C and 0x26 are.
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

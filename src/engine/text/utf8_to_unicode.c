@@ -20,6 +20,8 @@
    does not handle). The steps: a byte under 128 (0x80) is the letter itself. A first byte of 192 to 223 (0xC0 to 0xDF)
    has one follow-on byte; the letter's number is built from the last 5 of the first byte's 8 on/off digits (bits) and
    the last 6 of the second's. A first byte of 224 to 239 (0xE0 to 0xEF) has two: 4 bits, then 6, then 6.
+   classify_font_char_span and File 2's text measuring call it for each letter of UTF-8 text, when a screen with such a
+   font draws or centres its text.
    Name: from Street Fighter III 3rd Strike's decomp.
 
    Games: Both games.

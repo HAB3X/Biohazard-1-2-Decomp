@@ -4,6 +4,11 @@
 
 **This folder:** Getting pages: addresses, the request queue, the history and the cache, the browser's memory.
 
+## How it works
+
+- Web addresses and loading: what kind of address a link is, refusing kinds the browser does not open, and comparing addresses with lists.
+- It also keeps the request queue, the history of pages and the cache, and hands out the browser's own memory.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

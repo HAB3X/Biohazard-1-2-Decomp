@@ -36,7 +36,8 @@ u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
    Steps: no for no monster or character, a monster in action 2, a character with any of status bits 0x8DC8 (the
    dying, dead and down bits and others), one being shoved or knocked over (motion kind 0x90), dying (0xA0), held by an
    enemy (0xB0), in motion kind 0xD or 0x2B (not named yet), out of the game (Char_IsOutOfGame), or in motion kind 0x41
-   (Char2_IsInMotion41), or a view angle of 0. Then p must be within reach; and once the view test (func_0057B240, not
+   (Char2_IsInMotion41), or a view angle of 0. Then p must be within reach; and once the view test
+   (Char_GetSideOfRange, not
    turned into C yet) passes, the monster notices p when p is within 300 game units and has status bit 0x800 (not
    known yet in File 2), or when nothing stands between them (Enemy_IsHiddenFromPlayer).
    Name: worked out from what it does. The name says "Npc" and "interact", but a monster is deciding whether it
@@ -89,7 +90,7 @@ s32 Npc_MayInteractWith(Thing *t, DrawObjFull *p, u32 range, s32 a, f32 far) {
     if (far < d) {
         return 0;
     }
-    if (func_0057B240(t, p, range) == 0) {
+    if (Char_GetSideOfRange(t, p, range) == 0) {
         if (!(300.0f < d) && (p->status & 0x800)) {
             return 1;
         }

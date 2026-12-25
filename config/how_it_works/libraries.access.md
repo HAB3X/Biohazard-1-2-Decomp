@@ -1,0 +1,3 @@
+- ACCESS's code for Japanese typing, used in the online lobby's chat, names and mail.
+- Its one library, ASK, turns typed kana into kanji (libraries/access/ask_kana_kanji). The game's side is in src/online/lobby/japanese_typing.
+- Built into NETWK, the online lobby program.

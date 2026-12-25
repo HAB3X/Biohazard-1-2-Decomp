@@ -49,7 +49,8 @@
 #include "game_enemies_crow_decls.h"
 
 /* Attack step 0 of the crow, the dive and peck: runs the piece it is in. The six pieces: set up the climb
-   (Crow_AttackSetUp), climb toward the target (func_005B7A30), tip over and dive (func_005B7B10 and func_005B7C80,
+   (Crow_AttackSetUp), climb toward the target (func_005B7A30), tip over and dive (Crow_StartDiveAtTarget and
+   Crow_CheckDiveEnd,
    still machine code), tumble after the dive (Crow_AttackSpinFall), and fly off to come round again
    (Crow_AttackTurnAway).
    Runs once a frame while File 2's crow is in this step; you see it rise, dive at someone and pull away.
@@ -66,10 +67,10 @@ void Crow_AttackStep0(Thing *t) {
         func_005B7A30(t);
         break;
     case 2:
-        func_005B7B10(t);
+        Crow_StartDiveAtTarget(t);
         break;
     case 3:
-        func_005B7C80(t);
+        Crow_CheckDiveEnd(t);
         break;
     case 4:
         Crow_AttackSpinFall(t);
@@ -135,7 +136,8 @@ void func_005B7DE0(ActorF2 *a) {
 }
 
 /* Attack step 1 of the crow, the dive that clings on: runs the piece it is in, the same six pieces as step 0. How it
-   differs in the game is in the dive pieces themselves (func_005B7B10 and func_005B7C80, still machine code); in File
+   differs in the game is in the dive pieces themselves (Crow_StartDiveAtTarget and Crow_CheckDiveEnd, still machine
+   code); in File
    1 the clinging dive aims lower and holds on when it touches (Crow_DiveLatchStep).
    Runs once a frame while File 2's crow is in this step; you see it dive at someone.
    Where it sits: action 2, step 1 in File 2's crow tables (step_tables_f2.c).
@@ -151,10 +153,10 @@ void Crow_AttackStep1(Thing *t) {
         func_005B7A30(t);
         break;
     case 2:
-        func_005B7B10(t);
+        Crow_StartDiveAtTarget(t);
         break;
     case 3:
-        func_005B7C80(t);
+        Crow_CheckDiveEnd(t);
         break;
     case 4:
         Crow_AttackSpinFall(t);
@@ -389,7 +391,7 @@ void TentacleTip_Update(Thing *t) {
     }
     D_0071A2C0[t->act[0]](t); /* File 2 does not check the pool floor or hide it */
     if (t->skipRootMotion == 0) {
-        func_005BCAF0(t);
+        TentacleTip_MoveByRoot(t);
     } else {
         memset(t->pad0C0, 0, 0xC);
     }

@@ -1,0 +1,2 @@
+- Moving the pointer or the focus (the field or link that is chosen) on a page, the back and forward history, and the values the account pages hand back.
+- Going back with nowhere to go shows the same page again.

@@ -4,6 +4,14 @@
 
 **This folder:** Setting up the screen and sending things to be drawn, the in-game scene among them.
 
+## How it works
+
+- Sets up the 640 by 448 screen and sends everything that is drawn to the graphics chip (the GS).
+- Each frame the game fills one list of drawing commands while the chip draws the other; at the end of the frame the two lists swap and the new one is sent.
+- The TV signals 60 times a second when it has finished a picture.
+- It also draws the full-screen fades (the picture fading to a colour and back) and the brightness option, one see-through rectangle over the whole screen.
+- Words such as DMA, GS and VIF are explained in libraries/README.md.
+
 Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

@@ -4,6 +4,12 @@
 
 **This folder:** Sony: the PlayStation 2 libraries and online services.
 
+## How it works
+
+- Sony's PlayStation 2 libraries: the kernel, the disc drive, controllers, memory cards, graphics, DMA, the vector units, USB keyboards, and the online parts (web pages, DNAS, network settings, Medius).
+- Most ask the second processor (IOP) to do the work, by a request (RPC) to a driver running there.
+- The game's side of each is in src/engine and src/online. The words are in the word list in libraries/README.md.
+
 Built into the main executable, NETWK.BIN, NETHTTP.BIN, NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

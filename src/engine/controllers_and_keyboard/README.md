@@ -4,6 +4,15 @@
 
 **This folder:** Controllers, vibration and USB keyboards.
 
+## How it works
+
+- Reads the controllers once a frame (30 a second), and drives their vibration and the USB keyboard.
+- For each button it keeps last frame's state, this frame's, the ones just pressed, the ones just let go, and how many frames each of the 24 buttons has been held (up to 255 frames, about 8.5 seconds).
+- The sticks send 0 to 255 (128 the middle); the game turns that into -127 to 127, takes off a dead zone near the middle, and works out the stick's angle and how far it is pushed.
+- A stick can also act as the d-pad: its direction is turned into the same button codes.
+- The menus read player 1's controls through their own copy (gMenuPad), with three frames of history.
+- The button names are in docs/VALUES.md, Buttons.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

@@ -89,11 +89,11 @@ SSL *s;
     EVP_CIPHER *c;
     EVP_MD *hash;
     int num, exp;
-
+    /* Already made: nothing to do. */
     if (s->s3->tmp.key_block_length != 0) {
         return (1);
     }
-
+    /* Find the agreed cipher's scrambling and checksum methods and keep them for the switch to the new keys. */
     if (!ssl_cipher_get_evp(s->session->cipher, &c, &hash)) {
         /* error note: ssl3_setup_key_block, "cipher or hash unavailable" */
         SSLerr(158, SSL_R_CIPHER_OR_HASH_UNAVAILABLE);
@@ -104,22 +104,22 @@ SSL *s;
     s->s3->tmp.new_hash = hash;
 
     exp = (s->session->cipher->algorithms & SSL_EXPORT) ? 1 : 0;
-
+    /* Bytes needed: scrambling key, check key and starting value, once per side, plus 1 spare byte. */
     num = EVP_CIPHER_key_length(c) + EVP_MD_size(hash) + EVP_CIPHER_iv_length(c);
     num *= 2;
     num++;
-
+    /* Free any old block and make room for the new one. */
     ssl3_cleanup_key_block(s);
 
     if ((p = (unsigned char *)Malloc(num)) == NULL) {
         goto err;
     }
 
+    /* Keep it and fill it from the master secret. */
     s->s3->tmp.key_block_length = num;
     s->s3->tmp.key_block = p;
 
     ssl3_generate_key_block(s, p, num);
-
     return (1);
 err:
     SSLerr(158, ERR_R_MALLOC_FAILURE); /* error note: ssl3_setup_key_block, "out of memory" */

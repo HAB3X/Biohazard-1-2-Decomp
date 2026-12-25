@@ -35,10 +35,13 @@ s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing 
 s32 get_first_room_owner(s32 room);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 
-/* Starts motion 8 and turns the actor towards its route's goal (its target where the room has no route nodes) while its
-   wait runs; picks its next response when the wait ends or the target is within unkBBC. Steps 0xA and 0xB play motion
-   6 first.
-   Name: from a community label, not checked against the game.
+/* Action 1 (moving about), step 6: the scissortail walks after its target. You see it crawl toward you (its walking
+   motion, 8), heading for the next point of its chase route (points the game lays between it and the target; straight
+   at the target where the room has no route nodes), turning at most its turn speed a frame. When its time (timer1)
+   runs out or the target is nearer than its chase range (chaseRange) it reacts to the target again. Each frame it
+   also runs func_0062A8A0 (still in machine code; not known yet). Pieces 10 and 11 first play its getting-ready
+   motion (6).
+   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
    Games: File 1 only.
    Versions: Japanese. */
 void chase_target_using_motion8_route_goal(Thing *o) {
@@ -73,7 +76,8 @@ void chase_target_using_motion8_route_goal(Thing *o) {
             }
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
+        /* Play the animation on at its walking speed (the first number of its gEnemySpeeds row). */
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
         break;
     case 0xA:
     case 0xB:
@@ -82,8 +86,10 @@ void chase_target_using_motion8_route_goal(Thing *o) {
     }
 }
 
-/* As chase_target_using_motion8_route_goal, with motion 9 and its turn and animation speeds.
-   Name: from a community label, not checked against the game.
+/* Action 1 (moving about), step 7: the scissortail runs after its target. As the walking chase (step 6,
+   chase_target_using_motion8_route_goal): it heads along its chase route until its time runs out or the target is
+   within its chase range, but in its running motion (9), with its running turn speed (turnSpeed2) and running speed.
+   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
    Games: File 1 only.
    Versions: Japanese. */
 void chase_target_using_motion9_route_goal(Thing *o) {
@@ -118,7 +124,8 @@ void chase_target_using_motion9_route_goal(Thing *o) {
             }
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1); /* move the animation on by one frame */
+        /* Play the animation on at its running speed (the second number of its gEnemySpeeds row). */
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
         break;
     case 0xA:
     case 0xB:
@@ -127,8 +134,11 @@ void chase_target_using_motion9_route_goal(Thing *o) {
     }
 }
 
-/* Starts motion 8, turns the actor away from its target while its wait runs, then picks its next response.
-   Name: from a community label, not checked against the game.
+/* Action 1 (moving about), step 10: the scissortail walks away from its target. You see it crawl (its walking motion,
+   8) turning so the target stays behind it (0x8000: half a turn), at most its turn speed a frame, until its time
+   (timer1) runs out; then it reacts to the target again. Each frame it also runs func_0062A8A0 (still in machine
+   code). Piece 10 starts the step again at piece 0.
+   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
    Games: File 1 only.
    Versions: Japanese. */
 void retreat_with_motion8_opposite_target(Thing *o) {
@@ -149,7 +159,8 @@ void retreat_with_motion8_opposite_target(Thing *o) {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed);
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
+        /* Play the animation on at its walking speed (the first number of its gEnemySpeeds row). */
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
         break;
     case 0xA:
         o->act[2] = 0;
@@ -157,8 +168,9 @@ void retreat_with_motion8_opposite_target(Thing *o) {
     }
 }
 
-/* Starts motion 9, turns the actor away from its target while its wait runs, then picks its next response.
-   Name: from a community label, not checked against the game.
+/* Action 1 (moving about), step 11: the scissortail runs away from its target: as step 10
+   (retreat_with_motion8_opposite_target), in its running motion (9), with its running turn speed and running speed.
+   Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
    Games: File 1 only.
    Versions: Japanese. */
 void retreat_with_motion9_opposite_target(Thing *o) {
@@ -179,7 +191,8 @@ void retreat_with_motion9_opposite_target(Thing *o) {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed2);
             func_0062A8A0(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1); /* move the animation on by one frame */
+        /* Play the animation on at its running speed (the second number of its gEnemySpeeds row). */
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
         break;
     case 0xA:
         o->act[2] = 0;
@@ -187,9 +200,12 @@ void retreat_with_motion9_opposite_target(Thing *o) {
     }
 }
 
-/* Keeps an enemy with byte 0xC37 set hidden, outside action 1, step 13; in our own room it tries every 10 seconds,
-   with one chance in two, to go to step 14.
-   Name: from a community label, not checked against the game.
+/* Keeps a hiding scissortail hidden: Scissortail_Update runs it every frame. While its hiding mark (unkC37, its byte
+   at 0xC37) is on, outside its going-into-hiding step (action 1, step 13), it is not drawn and nothing can hit it. On
+   the console that runs the room, each time its 10-second timer (timer3: 600 60ths, halved by gFrameStep) runs out,
+   one time in two it comes out of hiding (step 14), but only when nothing waits to be sent online (tellOthers 0);
+   otherwise the timer starts again.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Scissortail_KeepHidden(Thing *t) {
@@ -214,8 +230,11 @@ void Scissortail_KeepHidden(Thing *t) {
     }
 }
 
-/* Looks for a target for an enemy in our own room whose set is triggered; returns 1 when it has one.
-   Name: from a community label, not checked against the game.
+/* Looks for a target, for its waiting and coming-back steps. Only the console that runs the room looks, and only once
+   the room's script has released its enemy set (the group of enemies it was placed with). Someone holding at least
+   250 interest (a score that builds while it senses them; 4000 is strong) becomes its target. Returns 1 when it has
+   one, else 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 Scissortail_FindTarget(Thing *t) {

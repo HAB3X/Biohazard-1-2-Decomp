@@ -32,7 +32,7 @@ void start_motion_on_unmarked_tracks(Thing *t, s16 motion, u32 blend, f32 start)
 void QueenLeech_ChooseStep(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/queen_leech/queen_leech_helpers_f2.c. */
-/* Starts one of the Queen Leech's animations from its beginning.
+/* Starts one of the Queen Leech's animations, from the frame given.
 
    When the game runs it: whenever one of its steps changes animation.
    In: t, the Queen Leech; motion, the animation's row in its table; blend, over how many frames to fade into it;
@@ -40,6 +40,7 @@ void QueenLeech_ChooseStep(Thing *t);
    alone (start_motion_on_unmarked_tracks). The empty loop at the top is the original's and does nothing.
 
    This file builds into both games, but File 2 leaves this one function out (the NOT USED note above).
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy (queen_leech_helpers_f2.c) plays the animation on if it is the one playing.
 
@@ -56,6 +57,7 @@ void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, f32 start) {
 
    When the game runs it: when a waiting, attacking or hurt step is over.
    In: t, the Queen Leech; mode, 1 to also move the animation on by one frame. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -77,8 +79,9 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     t->target = &((Character *)gPlayers)[t->targetIndex];
     gQueenLeechTarget = t->target;
     QueenLeech_ChooseStep(t); /* choose the next step */
-    /* Stop touching anyone (bit 1 of parts[33]), and put back its shadow (D_0023AFF8), the shapes attacks can hit, and
-       its body sphere (copied into postureQuat and its two copies). */
+    /* Stop touching anyone (mark 1 of parts[33]), and put back its shadow (D_0023AFF8), the shapes attacks can hit, and
+       its body sphere (the ball round its body that hits and walls test: four numbers kept in
+       postureQuat, sphere and prevSphere). */
     t->parts[33] |= 1;
     t->shadowDef = D_0023AFF8[0];
     t->hitShape = VER(D_0023B000, D_24A000)[0];
@@ -96,6 +99,7 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
    In: t, the Queen Leech. Out: nothing; one of the 16 action-and-step pairs in D_006FB920 is started, at piece 0xFF
    (just started). On a machine that does not run the Queen Leech, it is put to rest instead. A Queen Leech whose unk4
    is 1 (set from its room's set-up; what it marks is not known yet) always takes the wind-up strike.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -120,6 +124,7 @@ void QueenLeech_PickRandomAction(Thing *t) {
    the pair before, so a wave runs down the body.
    When the game runs it: once, when the Queen Leech is set up.
    In: t, the Queen Leech (not read). Out: nothing; the 16 entries of gQueenLeechSwings are set.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -167,6 +172,7 @@ void QueenLeech_InitJointSwings(Enemy *t) {
         3  swing back down to 0x9F4 (14 degrees)
         4  swing back to 0x666 (9 degrees); then start again at phase 1
         5  wait, then phase 1 (nothing in the decompiled code sets phase 5)
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -182,6 +188,7 @@ void QueenLeech_StepJointSwing(Enemy *t, u8 index) {
         gQueenLeechSwings[index].angles.v[2] += gQueenLeechSwings[index].speed.v[2];
         if (gQueenLeechSwings[index].angles.v[2] > 0x71C) {
             gQueenLeechSwings[index].phase++;
+            /* Slow the swing: 20 angle units (0x10000 a full turn) a 60th of a second, times gFrameStep. */
             gQueenLeechSwings[index].acceleration.v[2] = -20;
             gQueenLeechSwings[index].acceleration.v[2] *= gFrameStep;
         }

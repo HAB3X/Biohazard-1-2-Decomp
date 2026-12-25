@@ -20,8 +20,9 @@ extern u8 gBestTargetIndex;
 extern f32 D_0023BEE8;
 extern u32 D_006FB4C0[];
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle parameter is
-   declared s16 here (the definition takes s32), which gives the original's argument order. */
+/* Code note: the angle is declared as a two-byte number here (the definition takes a full-size one), which passes it
+   as the original does (match: the angle parameter is declared s16 here, which gives the original's argument
+   order). */
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
 s32 Char_IsOutOfGame(void *o, s32 a);
 f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
@@ -29,7 +30,8 @@ f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
 /* Returns the angle, seen from above, between the way an actor faces and the direction of a point.
 
    In: a, the actor; x and z, the point on the floor. Out: the angle (0x10000 is a full turn): small one way round, near
-   0x10000 the other way.
+   0x10000 the other way. No decompiled code calls it yet.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -72,7 +74,11 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
 
    In: t, the enemy; range, how much interest a partner must hold. Out: nothing; the pick is left in gBestTargetKind (1:
    a partner), gBestTargetIndex and gBestTargetDist. The first partner with enough interest is taken. A nearer one
-   replaces it only if it is within 170 units of the enemy's height, or the enemy has flag 0x40.
+   replaces it only if it is within 170 game units of the enemy's height, or the enemy has flag 0x40 (it skips the
+   height test). D_0023BEE4 and D_0023BEE8 are shared scratch numbers: the distance and the height gap. The partner's
+   height is its place's second number (at 0x3C of its data).
+   When the game runs it: as an enemy picks a target (Enemy_PickTarget).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -111,10 +117,14 @@ void Enemy_PickNpcTarget(Thing *t, s16 range) {
 /* Lets an enemy's interest in one player or partner fade.
 
    In: t, the enemy; unused; divisorIdx picks one of eight speeds (D_006FB4C0); group 0 is players, 1 partners; slot is
-   which one. Out: nothing; the interest drops by 2500 divided by the speed number, plus 1, and never leaves 0 to
-   0x1FFF.
+   which one. Out: nothing; the interest drops by 2500 divided by the speed number, plus 1. If that takes it below 0,
+   or it was 0x2000 (8192) or more, it is put back to 0.
+   When the game runs it: as an enemy updates its interest, for each player or partner it does not sense (no decompiled
+   caller found yet).
 
-   Not matched yet (see the note above).
+   Code note: this C does what the original does, but does not yet rebuild the same machine code (the line above),
+   so the build uses the original's code here.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

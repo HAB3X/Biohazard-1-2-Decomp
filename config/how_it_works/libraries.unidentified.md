@@ -1,0 +1,2 @@
+- Library functions whose maker is not known yet, filed by the program they are built into (copy_in_netdnas, copy_in_insdnas).
+- Each moves to its company's folder once someone finds where it comes from.

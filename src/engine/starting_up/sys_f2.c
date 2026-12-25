@@ -5,9 +5,9 @@
    Versions: Japanese. */
 #include "system.h"
 
-/* Gs_FinishInitPhaseF2: notes that the graphics have finished being set up: File 2's copy of File 1's
-   flInitPhaseFinished. It stores 2 in the graphics state (bufState), which is "set-up done"; the drawing code checks
-   it before drawing. Gs_InitRenderState calls it.
+/* Marks the drawing system's set-up as done: File 2's copy of File 1's flInitPhaseFinished. It stores 2 in the drawing
+   state (bufState: 0 being set up, 1 a frame being drawn, 2 finished); the drawing code checks it before drawing.
+   Gs_InitRenderState calls it once at start-up (flInitialize sets up the display).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

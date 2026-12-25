@@ -1,0 +1,6 @@
+- Reads the game's files from the DVD, or from the hard disk when the game is installed there.
+- Almost every file sits inside an AFS archive: one big file that holds many smaller ones, found by number or by name.
+- At start-up the game opens the three big NETBIO files: NETBIO00.DAT (the game's data), NETBIO01.DAT (the sound) and, in File 1, NETBIO02.DAT (the movies). Archives inside them are opened as numbered partitions.
+- ROMDATA.AFS holds the files every scenario uses (1344 names in File 1, 1397 in File 2); each scenario has its own rNNN.afs. Music is in BGM.AFS (96 files), voices in PL00_VO.AFS (1024 files), sound effects in ADXSND.AFS.
+- During an online game, waiting for a file keeps the network connection alive.
+- The archive layout is in docs/FORMATS.md, Where the files are.

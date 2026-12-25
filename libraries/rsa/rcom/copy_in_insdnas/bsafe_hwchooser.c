@@ -1,17 +1,23 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > bsafe_hwchooser.c */
-/* INSDNAS.BIN: RSA RCOM 1.1.0 (BSAFE), the crypto component (bsafe_hwchooser.c).
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: RSA's RCOM 1.1.0 crypto library (its BSAFE part), the hardware chooser. A
+   chooser is the list of versions (implementations) of each algorithm a caller allows; a hardware chooser is such a
+   list in which an add-on device (a chip that does the sums faster) puts its own versions in place of the software
+   ones. The console has no such device, so the game never fills one. The DNAS check (Sony's disc and network check,
+   run before File 2 goes online) uses this library to scramble, unscramble and check its data; the player sees only
+   the check's progress. Names are RSA's, from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB
+   Navigator). Words such as function table and record are explained in libraries/README.md. A hardware list: the
+   caller's entries, each device entry followed by the device's own version; then the software list; then a closing
+   entry (marked AM_FAUX_AIT) that leads to the device; then an end mark (0). A table of marks kept with the list
+   says, for each place, whether the device put that version in (1).
+   Built into the game: InstallNewAM, SetDeviceName and B_GetDevice. The others are not (each says why).
+   Games: File 2 only.
+   Versions: Japanese. */
 
 // src: OPENBN ref/rcom-1.1.0/bsafe_hwchooser.c
 /* This overlay's C already defines these under their address names. */
 #define B_InfoCacheAddInfo func_006BC940
 
-/*
- * The hardware chooser of BSAFE: an array of algorithm methods where a device (a chooser object) can
- * install its own implementations, closed by an AM_FAUX_AIT entry that points to the device.
- */
 
 #include "rcom/bsafe.h"
 #include "rcom/bsafe_amtype.h"
@@ -49,8 +55,14 @@ typedef struct HwDevice {
 	void *handle;                  /* 0x20 */
 } HwDevice; /* size = 0x24 */
 
-/* Puts one implementation into the list being built for a hardware device: the device's own version when it offers
-   one, otherwise the ordinary software one. (The library can hand sums to an add-on chip; the game has none.)
+/* Puts one version into the hardware list being built, after a device entry: the device's own version when it offers
+   one, otherwise the matching software version. In: amList, the list being built; index, its full length; outIndex,
+   the place to fill; src, the device entry; nextStatus, the device's answer when asked for its versions (0: it has
+   them); searchList, the software list; chooserFn, chooserArg and chooserObj, the device's chooser (unused here);
+   pAdded, the mark to set when the device's version went in. Out: 0, nextStatus when no software version matches, or
+   an error when memory runs out. Runs during the DNAS check only if a hardware chooser is built; the game builds
+   none.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn, chooserArg, chooserObj, pAdded)
@@ -73,11 +85,13 @@ int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn
 	B_AlgorithmInfoType *id;
 	int status;
 
+	/* The closing entry sits second from the end (the end mark is last); it leads to the device. */
 	parent = amList[index - 2];
 	meth = ((BsafeAmDesc *)src->am.alga)->meth;
 	device = parent->link.device;
 	id = meth->id;
 
+	/* The device has no versions: use the software version for the same algorithm, if there is one. */
 	if (nextStatus != 0) {
 		int i;
 
@@ -93,6 +107,8 @@ int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn
 		return nextStatus;
 	}
 
+	/* The device has one: make a new 24-byte entry like the device entry, with a copy of the device's function
+	   table. */
 	if ((status = B_MemoryPoolAlloc(&device->pool, (void **)&node, 24)) != 0)
 		return status;
 	node->am.encryptFlag = src->am.encryptFlag;
@@ -104,6 +120,7 @@ int InstallNewAM(amList, index, outIndex, src, nextStatus, searchList, chooserFn
 	if ((status = B_MemoryPoolAlloc(&device->pool, &node->am.alga, len)) != 0)
 		return status;
 	T_memcpy(node->am.alga, ((BsafeAmDesc *)src->am.alga)->buf, len);
+	/* Link the new entry to the closing entry, put it in its place and set its mark. */
 	node->link.faux = parent;
 	amList[outIndex] = node;
 	*pAdded = 1;
@@ -130,7 +147,11 @@ extern B_AlgorithmInfoType AM_FAUX_AIT;
 extern char bsafe_hwchooser_deviceNameSoftware[];
 extern int DEVICE_NAME_FLAG;
 
-/* Fills in the table of marks kept with a hardware list, which says which implementations the device supplied.
+/* Fills in the table of marks kept with a new hardware list. Both end places get -1 (the table's end). Then it finds
+   the closing entry of the template list and copies that list's marks across, where each 1 is a version the device
+   put in. Out: 0.
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 static int PrepareAmEntry(entry, n, templateList, obj)
@@ -144,8 +165,10 @@ static int PrepareAmEntry(entry, n, templateList, obj)
 	int i, j, k;
 
 	flags = entry->link.device->addedFlags;
+	/* Mark the table's last two places with -1, its end mark. */
 	flags[n - 2] = -1;
 	flags[n - 1] = -1;
+	/* Find the template's closing entry; without one there are no marks to copy. */
 	for (i = 0; ; i++) {
 		HwAlgorithmMethod *e = templateList[i];
 		if (e == 0)
@@ -154,6 +177,7 @@ static int PrepareAmEntry(entry, n, templateList, obj)
 			goto found;
 	}
 found:
+	/* Copy the template's marks across, one per entry, up to its -1 end mark. */
 	src = templateList[i]->link.device->addedFlags;
 	j = 0;
 	k = 0;
@@ -163,14 +187,19 @@ found:
 		j++;
 		templateList++;
 		k++;
+		/* After each device entry the new list has one extra place (the device's version), so skip one more mark. */
 		if ((*templateList)->am.algorithmInfoType == (B_AlgorithmInfoType *)obj)
 			k++;
 	}
 	return 0;
 }
 
-/* Takes the memory for a hardware list: the list itself, its closing entry and its table of marks. Out: 0, or an
-   error when memory runs out.
+/* Takes the memory for a hardware list: a 36-byte device record, one block holding the closing entry (24 bytes) and
+   the table of marks, and the list itself (n places of 4 bytes, all set to 0xFF until filled). It then puts the
+   closing entry second from the end and the end mark (0) last. In: where to put the list, n (its places), the
+   device, its open handle and its name. Out: 0, or BE_ALLOC when memory runs out.
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 static int BuildAmArray(pOut, n, obj, handle, deviceName)
@@ -185,12 +214,15 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	HwAlgorithmMethod *ent;
 	unsigned int size;
 
+	/* The device record (36 bytes), cleared, with its own memory pool. */
 	device = T_malloc(36);
 	if (device == 0)
 		return BE_ALLOC;
 	T_memset(device, 0, 36);
 	B_MemoryPoolConstructor(&device->pool);
 	size = n * 4;
+	/* One block for the closing entry and the marks: n marks of 4 bytes, plus 32 bytes for the 24-byte entry and
+	   lining up. */
 	mem = T_malloc(size + 32);
 	if (mem == 0) {
 		T_free(device);
@@ -198,8 +230,11 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	}
 	T_memset(mem, 0, size + 32);
 	ent = (HwAlgorithmMethod *)mem;
+	/* The marks start after the entry, moved up to the next multiple of 8 bytes (always at least 1 byte on). */
 	mem += 24;
 	mem += 8 - ((unsigned int)mem & 7);
+	/* The closing entry: marked AM_FAUX_AIT, leading to the device, which keeps the open handle, the chooser and its
+	   name. */
 	ent->link.device = device;
 	ent->am.algorithmInfoType = &AM_FAUX_AIT;
 	ent->unk_14 = 0;
@@ -210,6 +245,7 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
 		device->name.data = deviceName->data;
 		device->name.len = deviceName->len;
 	}
+	/* The list itself, owned by the device's pool; every byte 0xFF (255) until it is filled. */
 	if (B_MemoryPoolAlloc(&device->pool, (void **)pOut, size) != 0) {
 		T_free(ent->link.device);
 		T_free(ent);
@@ -222,7 +258,13 @@ static int BuildAmArray(pOut, n, obj, handle, deviceName)
 	return 0;
 }
 
-/* Counts how many places a hardware list needs; 0 when the device has nothing to add.
+/* Counts how many places a hardware list needs. It walks the template list up to its closing entry and counts the
+   device entries. Out: 0 when there are none (the device has nothing to add), and also 0 when the software list
+   already ends with a closing entry (it is itself a hardware list, which cannot be nested). Otherwise: the
+   template's entries, plus one place for each device version, plus 2 (the closing entry and the end mark); *pCount
+   gets the number of software entries.
+   Not built into the game: INSDNAS uses its own copy, func_006C3280, in hwchooser_f2.c.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 static int CountAmList(templateList, softwareList, obj, pCount)
@@ -237,6 +279,7 @@ static int CountAmList(templateList, softwareList, obj, pCount)
 
 	i = 0;
 	n = 0;
+	/* Count the device entries (n) and the template's entries before its closing entry (i). */
 	while ((e = templateList[i]) != 0) {
 		if (e->am.algorithmInfoType == (B_AlgorithmInfoType *)obj)
 			n++;
@@ -246,9 +289,11 @@ static int CountAmList(templateList, softwareList, obj, pCount)
 	}
 	if (n == 0)
 		return 0;
+	/* Places: template entries + device versions + the closing entry and the end mark. */
 	n += i + 2;
 
 	i = 0;
+	/* Count the software entries; a software list that ends with a closing entry gives 0. */
 	if (softwareList != 0) {
 		while (softwareList[i] != 0)
 			i++;
@@ -260,8 +305,19 @@ static int CountAmList(templateList, softwareList, obj, pCount)
 	return n;
 }
 
-/* Builds a list of implementations in which a hardware device's own versions replace the software ones where it has
-   them. Out: 0, or an error.
+/* Builds a hardware list (a chooser in which a device's own versions stand next to the software ones). In: the
+   template list (the caller's entries, device entries among them), where to put the new list (it must be empty), the
+   software list, the function that hands back the device, and a value for the device. Out: 0, BE_INPUT_DATA when
+   there is no place for the list or it is not empty, BE_ALG_OPERATION_UNKNOWN when the device function does not
+   answer 2 (its "I am a device" answer), BE_METHOD_NOT_IN_CHOOSER when there is nothing to add, or the device's or
+   memory's error.
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
+
+   Step map: 1 get the device; 2 start it, open it and ask its name and versions; 3 count the places needed (close
+   the device and stop on any error); 4 take the memory; 5 copy the marks; 6 copy the template's entries, putting
+   each device version after its device entry; 7 add the software entries; on an error, free it all.
+
    Games: File 2 only.
    Versions: Japanese. */
 int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserArg)
@@ -289,20 +345,25 @@ int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserAr
 	handle = 0;
 	obj = 0;
 	deviceName = 0;
+	/* Check the place for the list: it must exist and be empty. */
 	if (pOut == 0)
 		return BE_INPUT_DATA;
 	if (*pOut != 0)
 		return BE_INPUT_DATA;
+	/* Step 1: the device function must answer 2 and hand back the device. */
 	if ((*chooser)((void **)&obj) != 2)
 		return BE_ALG_OPERATION_UNKNOWN;
 
 	do {
+		/* Step 2: start the device, then open it. */
 		status = (*obj->ops->init)(obj, 0, chooserArg);
 		if (status != 0)
 			break;
 		status = (*obj->open)(&handle, chooserArg);
 		if (status != 0)
 			break;
+		/* Ask the device for its name and versions; a hardware fault stops here, any other answer is kept for
+		   InstallNewAM. */
 		nextStatus = (*obj->next)(handle, &deviceName);
 		if (nextStatus != 0) {
 			status = nextStatus;
@@ -310,26 +371,32 @@ int B_CreateHardwareChooser(templateList, pOut, softwareList, chooser, chooserAr
 				goto opened;
 		}
 		status = BE_METHOD_NOT_IN_CHOOSER;
+		/* Step 3: count the places; nothing to add is an error. */
 		templateSlots = CountAmList(templateList, softwareList, obj, &softwareCount);
 		if (templateSlots != 0)
 			status = 0;
 	} while (0);
 opened:
+	/* Any error so far: close the device and stop. */
 	if (status != 0) {
 		(*obj->close)(handle);
 		return status;
 	}
 
 	do {
+		/* Step 4: take the memory for the list. */
 		status = BuildAmArray(pOut, templateSlots + softwareCount, obj, handle, deviceName);
 		if (status != 0)
 			break;
 		entry = (*pOut)[templateSlots + softwareCount - 2];
+		/* Step 5: fill in the table of marks. */
 		status = PrepareAmEntry(entry, templateSlots + softwareCount, templateList, obj);
 		if (status != 0)
 			goto destroy;
 		j = 0;
 		flags = entry->link.device->addedFlags;
+		/* Step 6: copy the template's entries; after each device entry, put in the device's version (or the software
+		   one). */
 		for (i = 0; templateList[i] != 0 && (e = templateList[i])->am.algorithmInfoType != &AM_FAUX_AIT; i++) {
 			(*pOut)[j] = templateList[i];
 			j++;
@@ -344,19 +411,25 @@ opened:
 			}
 		}
 		if (status == 0) {
+			/* Step 7: add the software entries at the end. */
 			for (i = 0; i < softwareCount; i++, j++)
 				(*pOut)[j] = softwareList[i];
 		}
 	} while (0);
 	if (status == 0)
 		return 0;
+/* On an error after the memory was taken: free the list and leave the caller's place empty. */
 destroy:
 	B_DestroyHardwareChooser(pOut);
 	*pOut = 0;
 	return status;
 }
 
-/* Frees a hardware list: finds its closing entry, closes the device, and frees the memory.
+/* Frees a hardware list: finds its last entry; when that is the closing entry, frees the device's pool, closes the
+   device, and frees the device record and the closing entry's block. A list whose last entry is not a closing entry
+   (an ordinary chooser) is left alone and nothing is freed.
+   Not built into the game: INSDNAS has no function tied to this name yet.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
@@ -367,12 +440,14 @@ void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
         HwAlgorithmMethod **p = obj;
         HwAlgorithmMethod *entry = *p;
         if (entry != 0) {
+            /* Walk to the end mark (0), counting the entries. */
             do {
                 p++;
                 idx++;
             } while (*p != 0);
         }
         {
+            /* Only a list that ends with a closing entry is a hardware list to free. */
             entry = obj[idx - 1];
             if (entry->am.algorithmInfoType == &AM_FAUX_AIT) {
                 HwDevice *device = entry->link.device;
@@ -389,8 +464,11 @@ void B_DestroyHardwareChooser(HwAlgorithmMethod ***pObj)
     }
 }
 
-/* Notes in an algorithm record the name of the hardware device whose implementation was chosen, if one was. Out: 0,
-   or an error.
+/* After a version has been picked for an algorithm record, notes the name of the device that supplied it, if a
+   device did. In: the record, the algorithm's descriptor, its direction (scramble or unscramble), its function
+   table, and the chooser list. Out: 0, or an error when memory runs out. Runs during the DNAS check, when a
+   scrambler starts; with the game's ordinary lists it finds no device and notes nothing.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, int encryptFlag, void *alga,
@@ -401,6 +479,7 @@ int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, i
     int *flags;
     HwDevice *device;
 
+    /* Find the picked version's place in the list, and the closing entry; a list without one is not a hardware list. */
     for (i = 0; ; i++) {
         if (array[i] == 0)
             return 0;
@@ -413,15 +492,19 @@ int SetDeviceName(BsafeAlgorithmObj *algorithm, B_AlgorithmInfoType *infoType, i
     if (found == -1)
         return 0;
 
+    /* Look up that place's mark: 0, the version is software. */
     flags = array[i]->link.device->addedFlags;
     if (flags[found] == 0)
         return 0;
 
+    /* The device put it in: note its name in the record's settings. */
     device = array[found]->link.faux->link.device;
     return B_InfoCacheAddInfo(&algorithm->cache, &DEVICE_NAME_FLAG, &device->name);
 }
 
-/* Gives the name of the device an algorithm record is using; "software" when it uses none. Out: 0.
+/* Gives the name of the device an algorithm record is using: "software" (9 bytes with the closing zero) when it uses
+   none. Out: 0. Runs during the DNAS check when a caller asks which device a scrambler uses.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 int B_GetDevice(ITEM *outInfo, BsafeInfoCache *cache)

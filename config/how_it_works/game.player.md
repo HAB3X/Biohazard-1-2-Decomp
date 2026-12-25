@@ -1,0 +1,4 @@
+- **In the game:** the players' characters: standing, walking, running, aiming, getting hurt, being grabbed and breaking free, pushing things, dying.
+- **How:** each frame a character's work runs: head and eye turning, looking for things in view, movement, the hit shapes, bleeding, poison and breathing (`player.c`). Like an enemy, a character keeps its action and its step; action 1 is normal moving about, action 3 being hurt, action 5 being held by an enemy.
+- **Not worked out yet:** several large files here (`player_26_f2.c`, `player_28_f2.c`, `player_34_f2.c`) still hold steps of monsters and pieces not sorted into their folders.
+- **Read more:** the character record in [FIELDS.md](../../../docs/FIELDS.md), the player actions in [VALUES.md](../../../docs/VALUES.md).

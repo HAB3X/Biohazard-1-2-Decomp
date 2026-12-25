@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-void func_005A8F20(void);
+void Light_StepTwoFrameFlash();
 extern s8 D_3134E4[];
 extern u8 D_3134E8[];
 extern u8 D_3134A0[];

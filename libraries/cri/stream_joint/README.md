@@ -4,6 +4,11 @@
 
 **This folder:** CRI's stream joints: the buffers that pass data between its parts.
 
+## How it works
+
+- Stream joints (SJ), CRI's pipes: holders for data on its way from one part to another. One part puts data in, the next takes it out.
+- ADX and Sofdec use them between the file reading and the decoders.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

@@ -1,0 +1,4 @@
+- The on-screen keyboard and the USB keyboard, for names, chat and passwords.
+- The on-screen keyboard is placed in pixels of the 640-wide layout and runs and draws once a frame while it is open.
+- The line being typed scrolls to keep the cursor in view (44 characters wide), and a password is masked.
+- While converting to kanji it shows a box of three candidates (online/lobby/japanese_typing).

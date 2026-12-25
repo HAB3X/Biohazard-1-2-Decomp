@@ -1,0 +1,2 @@
+- Lays a page out: places text, pictures and tables in rows and cells.
+- Cells that reach across columns (COLSPAN) or down rows (ROWSPAN) fill the cells they cover; the layout keeps a table whole when a page leaves out closing tags.

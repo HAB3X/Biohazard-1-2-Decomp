@@ -6,7 +6,10 @@
    Games: Both games. Versions: Japanese. */
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 
-/* Notes in the jump record whether the movie has pictures and sound, the first time this is known.
+/* Notes in the jump record whether the movie has pictures and sound, the first time this is known. Each of the two
+   marks starts at -1 ("not known yet"), and only a mark still below 0 takes the new value.
+   Runs once a movie has got ready (sfply_FixAvPlay), but does nothing in either game: neither gives a jump record.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c SFSEE_FixAvPlay
@@ -15,11 +18,11 @@ void SFSEE_FixAvPlay(void *sfd, int video, int audio) {
     SfdRec *record = hn->see.rec;
 
     if (record != 0) {
-        if (record->id3512 < 0) {
-            record->id3512 = video;
+        if (record->hasVideo < 0) {
+            record->hasVideo = video;
         }
-        if (record->id3516 < 0) {
-            record->id3516 = audio;
+        if (record->hasAudio < 0) {
+            record->hasAudio = audio;
         }
     }
 }

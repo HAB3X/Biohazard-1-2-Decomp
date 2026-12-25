@@ -1,9 +1,18 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
 /* FILE 2 ONLY | libraries > rsa > rcom > copy in insdnas > rcom_extra_plain_f2.c */
-/* insdnas: functions of the RSA RCOM library that the library list does not link. The bodies are the library's own;
-   the #defines below stand for this overlay's names.
-   The words these comments use are explained in libraries/README.md.
-   Games: File 2 only. Versions: Japanese. */
+/* INSDNAS.BIN, File 2's DNAS installer: functions of RSA's RCOM library that the library list does not link here:
+   the game's own copies (the bodies are the library's own; the #defines below stand for this program's address
+   names). They cover starting and finishing RSA, picking a scrambler's version, records and keys, packing and
+   unpacking data, and the power sum. The DNAS check (Sony's disc and network check, run before File 2 goes online)
+   uses them to scramble, unscramble and check its data; the player sees only the check's progress. Names are RSA's,
+   from the RCOM 1.1.0 source in open-bn (the published source of Sony's BB Navigator). Words such as descriptor,
+   record, RSA, packed item, power sum and error code are explained in libraries/README.md. Packing words used here:
+   a template is a list that says, item by item, what packed data holds and where each value goes; a packing job is
+   the record that builds packed data item by item; an input source is a reader function that hands out the packed
+   bytes a piece at a time. Kind 48 (0x30) is a container (a SEQUENCE); kind 256 marks bytes that are already fully
+   packed.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #define AHChooseEncryptEncryptFinal func_006B3A38
 #define AHChooseEncryptEncryptUpdate func_006B39A8
@@ -99,7 +108,11 @@ int ber_time_apply_offset(BerTime *t);
 /* The tag KeyWrapCheck checks in a key object. */
 extern void *bsafe_key_bsafeKeyObjTag;
 
-/* Starts an RSA scrambler for scrambling with a key. The chosen implementation may bring its own filling function.
+/* Starts an RSA scrambler for scrambling with a key. The version picked (from the caller's allowed list) may bring
+   its own filling function; the record's place for one is cleared first and read back after. Then the common RSA
+   set-up runs with 1 (scrambling). Out: 0, or an error. Runs during the DNAS check, when it starts scrambling with
+   an RSA key.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionEncryptInit
@@ -108,6 +121,8 @@ int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *choose
     int status;
     int (*overrideFn)();
 
+    /* Clear the place for a version's own filling function, start the picked version, then use its filling function
+       if it left one. */
     this_->base.base.base.extError->methodOverride = 0;
     status = AHChooseEncryptEncryptInit(&this_->base, key, chooser, surrender);
     if (status != 0)
@@ -115,11 +130,15 @@ int AH_RSAEncryptionEncryptInit(AH_RSAEncryption *this_, void *key, void *choose
     overrideFn = this_->base.base.base.extError->methodOverride;
     if (overrideFn != 0)
         this_->rsaMethods->pad = overrideFn;
+    /* The common set-up; 1 is scrambling. */
     return AH_RSAEncryptionInitCommon(this_, 1);
 }
 
-/* Starts an RSA scrambler for unscrambling with a key. The chosen implementation may bring its own function for
-   taking the filling off.
+/* Starts an RSA scrambler for unscrambling with a key. The version picked may bring its own function for taking the
+   filling off; the record's place for one is cleared first and read back after. Then the common RSA set-up runs with
+   0 (unscrambling). Out: 0, or an error. Runs during the DNAS check, when it starts unscrambling or checking a
+   signature with an RSA key.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionDecryptInit
@@ -128,6 +147,7 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
     int status;
     int (*overrideFn)();
 
+    /* Clear the place for a version's own function, start the picked version, then use its function if it left one. */
     this_->base.base.base.extError->methodOverride = 0;
     status = AHChooseEncryptDecryptInit(&this_->base, key, chooser, surrender);
     if (status != 0)
@@ -135,11 +155,14 @@ int AH_RSAEncryptionDecryptInit(AH_RSAEncryption *this_, void *key, void *choose
     overrideFn = this_->base.base.base.extError->methodOverride;
     if (overrideFn != 0)
         this_->rsaMethods->unpad = overrideFn;
+    /* The common set-up; 0 is unscrambling. */
     return AH_RSAEncryptionInitCommon(this_, 0);
 }
 
-/* Finishes RSA scrambling: fills the collected data out to a full block and scrambles it as one. Out: 0, or an
-   error.
+/* Finishes RSA scrambling: fills the collected data out to a full block with the standard filling, scrambles it as
+   one block, finishes the picked version and empties the collected block. Out: 0, or an error. Runs during the DNAS
+   check, at the end of a message scrambled with RSA.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AH_RSAEncryptionEncryptFinal
@@ -150,10 +173,12 @@ int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     int status;
     unsigned int scratch;
 
+    /* Fill the collected data out to a full block (with random bytes from the random record, if one is given). */
     prepFn = this_->rsaMethods->pad;
     status = prepFn(this_, randomAlg, surrender);
     if (status != 0)
         return status;
+    /* Scramble the block, finish the picked version, and empty the collected block. */
     status = AHChooseEncryptEncryptUpdate(&this_->base, output, outLen, maxOutLen,
                                             this_->accumBuffer, this_->accumAllocSize, 0, surrender);
     if (status != 0)
@@ -165,11 +190,12 @@ int AH_RSAEncryptionEncryptFinal(AH_RSAEncryption *this_, void *output, unsigned
     return 0;
 }
 
-// src: OPENBN ref/rcom-1.1.0 AlgaChoiceChoose
-/* Picks the implementation an algorithm will use. It goes through the list of candidates the caller allows; for each
-   one that fits the algorithm and the direction (scramble or unscramble) it fetches the key in the form that
-   candidate wants and tries to start it. The first that starts is installed. Out: 0, or the last error when none
-   fits.
+/* Picks the version (implementation) an algorithm will use. It goes through the list of versions the caller allows;
+   for each one that fits the algorithm and the direction (scramble or unscramble) it fetches the key in the form
+   that version wants and tries to start it. The first that starts is kept. Running out of memory, a hardware fault
+   or a cancel stops the search at once. Out: 0, that stopping error, or the last error when none fits
+   (BE_METHOD_NOT_IN_CHOOSER when none was tried). Runs during the DNAS check, each time a scrambler starts.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 AlgaChoiceChoose
@@ -183,6 +209,7 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
         void *info;
         int rc;
 
+        /* A version for this algorithm and direction: fetch the key in its form (some need none). */
         if ((*chooser)->tag == slot->tag && (*chooser)->mode == mode) {
             if ((*chooser)->infoType != 0) {
                 rc = B_KeyGetInfo(key, &info, (*chooser)->infoType);
@@ -195,6 +222,7 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
             } else {
                 info = 0;
             }
+            /* Try to start it; the first that starts is kept. */
             rc = slot->instantiate(slot, info, initArg, *chooser,
                                    ((void **)this_)[1], surrender);
             if (rc != 0) {
@@ -210,7 +238,10 @@ int AlgaChoiceChoose(void *this_, void *methodsSlot, int mode, void *key, int in
     return status;
 }
 
-/* Frees an algorithm record and sets the caller's pointer to nothing. A record that is not valid is left alone.
+/* Frees an algorithm record and sets the caller's pointer (the value that held the record's place) to nothing. A
+   record that fails AlgorithmWrapCheck is not freed; only the pointer is cleared. Runs during the DNAS check, when a
+   scrambler is no longer needed.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_DestroyAlgorithmObject
@@ -222,14 +253,18 @@ void B_DestroyAlgorithmObject(BsafeAlgorithmObj **pObj)
         *pObj = 0;
         return;
     }
+    /* Clear the record's address of itself, so a stale pointer to it fails the check. */
     obj->selfCheck = 0;
     B_AlgorithmDestructor(obj);
     T_free(obj);
     *pObj = 0;
 }
 
-/* Gives an algorithm record its algorithm and settings, named by a descriptor function. Out: 0, or an error for an
-   invalid record or descriptor.
+/* Gives an algorithm record its algorithm and settings. In: the record, a descriptor function (a small function that
+   hands back a descriptor; the algorithm ones answer 0 on success), and the settings. Out: 0, the record check's
+   error, BE_KEY_OPERATION_UNKNOWN when the descriptor function fails, or B_AlgorithmSetInfo's answer. Runs during
+   the DNAS check, when it sets up a scrambler.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_SetAlgorithmInfo
@@ -244,7 +279,10 @@ int B_SetAlgorithmInfo(BsafeAlgorithmObj *obj, BsafeInfoChooser infoType, void *
     return B_AlgorithmSetInfo(obj, typeId, info);
 }
 
-/* Gives back an algorithm record's settings in the form a descriptor names. Out: 0, or an error.
+/* Gives back an algorithm record's settings of the kind a descriptor function names. Out: 0, the record check's
+   error, BE_KEY_OPERATION_UNKNOWN when the descriptor function fails, or B_AlgorithmGetInfo's answer. Runs during
+   the DNAS check, when a step needs a scrambler's settings.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_GetAlgorithmInfo
@@ -259,11 +297,14 @@ int B_GetAlgorithmInfo(void *info, BsafeAlgorithmObj *obj, BsafeInfoChooser info
     return B_AlgorithmGetInfo(obj, info, typeId);
 }
 
-// src: OPENBN ref/rcom-1.1.0 ASN_GetSubTemplate
-/* Finds the first top-level entry of a template with a given kind number; gives the entry, or nothing.
+/* Finds the first top-level entry of a template that fills a given place of the value list (its value place number;
+   the code calls the number valueIndex). Out (through the last value): the entry, or nothing. Runs during the DNAS
+   check, when it packs or unpacks one part of a template.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
-void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
+// src: OPENBN ref/rcom-1.1.0 ASN_GetSubTemplate
+void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int valueIndex, AsnTemplateEntry **out)
 {
     int count;
     unsigned int i;
@@ -273,7 +314,7 @@ void ASN_GetSubTemplate(AsnTemplateEntry *tmpl, int tag, AsnTemplateEntry **out)
     if (count == 0)
         goto notfound;
     do {
-        if (tmpl[i].valueIndex == tag) {
+        if (tmpl[i].valueIndex == valueIndex) {
             *out = &tmpl[i];
             return;
         }
@@ -283,10 +324,12 @@ notfound:
     *out = 0;
 }
 
-// src: OPENBN ref/rcom-1.1.0 DEREncodeItem
-/* Packs a value given as plain bytes. Nothing is written when no value is given.
+/* Packs a value given as plain bytes, as one item of the given kind. Nothing is written when no value is given. Out:
+   0, or the packing's error. Runs during the DNAS check, when it packs data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 DEREncodeItem
 int DEREncodeItem(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in)
 {
     if (in == 0 || in->data == 0)
@@ -294,7 +337,10 @@ int DEREncodeItem(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in
     return ASN_AddElement(ctx, tag, tagBytes, in->data, in->len);
 }
 
-/* Reads a packed whole number that fits in 32 bits. Out: 0, or an error.
+/* Reads a packed whole number (its bytes highest first, at most 4) into a 32-bit number. Out: 0, or
+   BER_ERR_INPUT_DATA (2049, the "badly packed" error) when it is badly packed or too big. Runs during the DNAS
+   check, when it reads packed data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeUint
@@ -316,7 +362,9 @@ int BERDecodeUint(BER_ELEMENT *item, unsigned int *out)
     return 0;
 }
 
-/* Packs a 32-bit number as a whole number. Nothing is written when no value is given.
+/* Packs a 32-bit number as a whole number: its 4 bytes, highest byte first, go to DEREncodeUnsignedInt. Nothing is
+   written when no value is given. Out: 0, or the packing's error. Runs during the DNAS check, when it packs data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeUint
@@ -336,7 +384,9 @@ int DEREncodeUint(void *ctx, unsigned int tag, unsigned char *tagBytes, unsigned
     return DEREncodeUnsignedInt(ctx, tag, tagBytes, &octets);
 }
 
-/* Reads a packed date and time in the short form with a two-digit year, as used in certificates.
+/* Reads a packed date and time in the short form with a two-digit year (UTCTime, as certificates use). Out: 0, or an
+   error for a badly written time. Runs during the DNAS check, when it reads the dates in a certificate.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeUTCTime
@@ -345,7 +395,10 @@ int BERDecodeUTCTime(BER_ELEMENT *item, void *out)
     return ber_decode_utctime_body((int *)out, item->data, item->len);
 }
 
-/* Packs a date and time in the short form with a two-digit year. Nothing is written when no value is given.
+/* Packs a date and time in the short form with a two-digit year. The time arrives as one number held in the value's
+   "data" place (not as bytes). Nothing is written when no value is given. Out: 0, or an error. Runs during the DNAS
+   check, when it packs a date.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeUTCTime
@@ -362,7 +415,9 @@ int DEREncodeUTCTime(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM 
     return ASN_AddElement(ctx, tag, tagBytes, buf, len);
 }
 
-/* Reads a packed date and time in the long form with a four-digit year. Out: 0, or an error for an empty value.
+/* Reads a packed date and time in the long form with a four-digit year (GeneralizedTime). Out: 0, BER_ERR_DATA
+   (2052) for an empty value, or an error for a badly written time. Runs during the DNAS check, when it reads a date.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeGeneralizedTime
@@ -374,7 +429,9 @@ int BERDecodeGeneralizedTime(BER_ELEMENT *item, void *out)
                                    item->len);
 }
 
-/* Packs a date and time in the long form with a four-digit year. Nothing is written when no value is given.
+/* Packs a date and time in the long form with a four-digit year. Nothing is written when no value is given. Out: 0,
+   or an error. Runs during the DNAS check, when it packs a date.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeGeneralizedTime
@@ -391,7 +448,9 @@ int DEREncodeGeneralizedTime(void *ctx, unsigned int tag, unsigned char *tagByte
     return ASN_AddElement(ctx, tag, tagBytes, buf, len);
 }
 
-/* Adds bytes that are already fully packed, header and all, to a packing job as they are.
+/* Adds bytes that are already fully packed, header and all, to a packing job as they are (kind 256 tells the job not
+   to add a header). Out: 0, or the packing's error. Runs during the DNAS check, when it packs data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeFull
@@ -400,7 +459,9 @@ int DEREncodeFull(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM *in
     return ASN_AddElement(ctx, 256, tagBytes, in->data, in->len);
 }
 
-/* Reads a packed container and gives it back whole, with its header put on again, in freshly taken memory.
+/* Reads a packed container (kind 48, 0x30) and gives it back whole, with its header put on again, in newly taken
+   memory. Out: 0, or an error. Runs during the DNAS check, when it reads packed data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 BERDecodeSequence
@@ -409,8 +470,10 @@ int BERDecodeSequence(BER_ELEMENT *item, ITEM *out)
     return ASN_EncodeAnyAlloc(48, item->data, item->len, &out->data, &out->len);
 }
 
-/* Adds a container that is already packed to a packing job, without its outer header (the job writes that). Nothing
-   is written when no value is given.
+/* Adds a container (kind 48, 0x30) that is already packed to a packing job, without its outer header (the job writes
+   that). Nothing is written when no value is given. Out: 0, or an error when it is not a container. Runs during the
+   DNAS check, when it packs data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeSequence
@@ -426,7 +489,9 @@ int DEREncodeSequence(void *ctx, unsigned int tag, unsigned char *tagBytes, ITEM
     return ASN_AddElement(ctx, tag, tagBytes, local.data, local.len);
 }
 
-/* Packs one character. Nothing is written when none is given.
+/* Packs one character. Nothing is written when none is given, or when the character is 0. Out: 0, or the packing's
+   error. Runs during the DNAS check, when it packs data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeChar
@@ -437,7 +502,9 @@ int DEREncodeChar(void *ctx, unsigned int tag, unsigned char *tagBytes, char *da
     return ASN_AddElement(ctx, tag, tagBytes, data, 1);
 }
 
-/* Packs a yes-or-no value as one byte (0xFF for yes, 0 for no). Nothing is written when no value is given.
+/* Packs a yes-or-no value as one byte (0xFF for yes, 0 for no). Nothing is written when no value is given. Out: 0,
+   or the packing's error. Runs during the DNAS check, when it packs data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 DEREncodeBool
@@ -453,21 +520,27 @@ int DEREncodeBool(void *ctx, unsigned int tag, unsigned char *tagBytes, int *dat
     return ASN_AddElement(ctx, tag, tagBytes, &b, 1);
 }
 
-// src: OPENBN ref/rcom-1.1.0 der_encode_gentime_body
-/* Writes a date and time as the text "YYYYMMDDhhmmss" with an optional fraction of a second and a closing "Z";
-   trailing zeros of the fraction are left off. Out: 0, or an error.
+/* Writes a date and time as the text "YYYYMMDDhhmmss", with a fraction of a second when there is one (up to six
+   digits, trailing zeros left off) and a closing "Z" (world time). It first applies the time's time-zone offset,
+   which changes the caller's time to world time. Out: 0, or the offset's error. Runs during the DNAS check, when it
+   packs a date.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 der_encode_gentime_body
 int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
                                    BerTime *in)
 {
     int status;
     unsigned int len;
 
+    /* Clear the 26-byte text space (14 digits, a point, 6 digits, "Z" and spare), then turn the time into world
+       time. */
     T_memset(buf, 0, 26);
     status = ber_time_apply_offset(in);
     if (status != 0)
         return status;
+    /* The year, month, day, hour, minute and second, two digits each (four for the year). */
     buf[0] = in->year / 1000 + '0';
     buf[1] = in->year % 1000 / 100 + '0';
     buf[2] = in->year % 100 / 10 + '0';
@@ -483,6 +556,7 @@ int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
     buf[12] = in->sec / 10 + '0';
     buf[13] = in->sec % 10 + '0';
     len = 14;
+    /* A fraction of a second: a point and six digits, then drop the trailing zeros. */
     if (in->usec != 0) {
         buf[14] = '.';
         buf[15] = in->usec / 100000 + '0';
@@ -500,10 +574,10 @@ int der_encode_gentime_body(unsigned char *buf, unsigned int *outlen,
     return 0;
 }
 
-// src: OPENBN ref/rcom-1.1.0 ASN_Decode
-/* Unpacks bytes by a template: a list that says which items to expect, in what order, and where to put each. In: the
-   template; the bytes; where to put the values. `outVal`, when given, receives the number of bytes used. Out: 0, or
-   an error code.
+/* Unpacks bytes by a template. In: the template; info (settings for the unpacking steps, passed on); the bytes;
+   where to put the number of bytes used (optional); and the value list the template's entries fill. Out: 0, or an
+   error. Runs during the DNAS check, whenever it reads packed data (keys, certificates).
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ASN_Decode
@@ -525,10 +599,13 @@ int ASN_Decode(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned in
     return 0;
 }
 
-// src: OPENBN ref/rcom-1.1.0 ASN_DecodeX
-/* Unpacks bytes by a template, and on failure also gives the name of the item that failed.
+/* Unpacks bytes by a template, as ASN_Decode does, and on failure also gives the name of the item that failed (in
+   newly taken memory, for the caller to free). Out: 0, or an error. Runs during the DNAS check, when it reads packed
+   data.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 ASN_DecodeX
 int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned int len, void *outVal,
                 void *values, char **out)
 {
@@ -543,10 +620,13 @@ int ASN_DecodeX(AsnTemplateEntry *e, void *info, unsigned char *data, unsigned i
     return 0;
 }
 
-// src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStream
-/* Unpacks values by a template from an input source, fetching more as needed. Out: 0, or an error.
+/* Unpacks values by a template from an input source (a reader function that hands out the bytes a piece at a time),
+   fetching more as needed. Out: 0, or an error. Runs during the DNAS check, when it reads packed data that arrives
+   in pieces.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStream
 int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *source, void *values)
 {
     AsnStream ctx;
@@ -564,6 +644,8 @@ int ASN_DecodeFromStream(AsnTemplateEntry *e, void *info, AsnStreamSource *sourc
 }
 
 /* Unpacks values by a template from an input source, and on failure also gives the name of the item that failed.
+   Out: 0, or an error. Runs during the DNAS check, when it reads packed data that arrives in pieces.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ASN_DecodeFromStreamX
@@ -580,7 +662,11 @@ int ASN_DecodeFromStreamX(AsnTemplateEntry *e, void *info, AsnStreamSource *sour
 }
 
 /* Checks that an algorithm record has its algorithm set and that it is of the expected class (scrambler,
-   random-number maker and so on). Out: 0, or an error.
+   random-number maker and so on). Each class has its own "destroy" function, so the record's destroy function shows
+   the class: the caller passes the class's destroy function as the mark to compare. Out: 0, BE_ALGORITHM_NOT_SET
+   when there is no algorithm, or BE_ALG_OPERATION_UNKNOWN for another class. Runs during the DNAS check, before each
+   scrambling step.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_AlgorithmCheckType
@@ -592,7 +678,10 @@ int B_AlgorithmCheckType(BsafeAlgorithmObj *obj, void *expectedTag)
     return ((void *)sub->base.destroy == expectedTag) ? 0 : BE_ALG_OPERATION_UNKNOWN;
 }
 
-/* Checks that an algorithm record has an algorithm of the expected class and has been started. Out: 0, or an error.
+/* Checks that an algorithm record has an algorithm of the expected class and has been started (its mark 1,
+   "started"). Out: 0, the class check's error, or BE_ALGORITHM_NOT_INITIALIZED. Runs during the DNAS check, before
+   each scrambling step after the start.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_AlgorithmCheckTypeAndInitFlag
@@ -604,11 +693,12 @@ int B_AlgorithmCheckTypeAndInitFlag(BsafeAlgorithmObj *obj, void *expectedTag)
     return (obj->flags & 1) ? 0 : BE_ALGORITHM_NOT_INITIALIZED;
 }
 
-// src: OPENBN ref/rcom-1.1.0 CMP_ModExp
-/* The power sum RSA is built on: `out` becomes `base` to the power `e`, remainder taken by `mod`. Small powers take
-   a shortcut; otherwise the Montgomery speed-up is prepared, the power is cut into groups of bits (windows), and the
-   work is handed on. The table of groups is wiped and freed. Out: 0, or an error (also when the base is not smaller
-   than the modulus).
+/* The power sum: out becomes base to the power e, remainder taken by mod. Powers of 0 or 1 (under 2 bits) take a
+   shortcut; otherwise it works out the Montgomery helper number, cuts the power into windows, and hands on to
+   CMP_ModExpPrecomp1. The table of windows is wiped and freed at the end. Out: 0, 0x108 (264) when the base is not
+   smaller than the modulus, the cancel check's answer, or another error. Runs during the DNAS check, for every RSA
+   block.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExp
@@ -629,13 +719,16 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
     do {
         if ((rc = CheckSurrender(ctx)) != 0)
             break;
+        /* The base must already be below the modulus. */
         if (CMP_Compare(base, mod) >= 0) {
             rc = 0x108;
             break;
         }
+        /* A power of 0 or 1: the shortcut. */
         ebits = CMP_BitLengthOfCMPInt(e);
         if (ebits < 2)
             return CMP_ModExpSpecialExponent(base, e, mod, out, ebits, ctx);
+        /* The Montgomery helper number for this modulus, then the windows of the power, then the sum. */
         if ((rc = CMP_ComputeMontCoeff(mod, &n0)) != 0)
             break;
         if ((rc = CMP_ComputeWindowTable(e, &wbits, (unsigned int **)&table,
@@ -652,13 +745,16 @@ int CMP_ModExp(CMPInt *base, CMPInt *e, CMPInt *mod, CMPInt *out, void *ctx)
     return rc;
 }
 
-// src: OPENBN ref/rcom-1.1.0 CMP_ModExpCRT
-/* The fast power sum for a private key with its two secret primes: does the sum for each prime and joins the
-   answers, about four times quicker than the plain way. Out: 0, or an error.
+/* The fast power sum for a private key with two secret primes (p and q): passes the message, the primes, their two
+   powers (dp, dq) and the joining number to CMP_ModExpMultiPrimeCRT. In: base (the message), p, q, dp, dq, the
+   joining number, out (the answer) and the cancel check. Out: 0, or an error. Runs during the DNAS check, when it
+   uses an RSA private key.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
-int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
-                  CMPInt *coeff, CMPInt *base, void *ctx)
+// src: OPENBN ref/rcom-1.1.0 CMP_ModExpCRT
+int CMP_ModExpCRT(CMPInt *base, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
+                  CMPInt *coeff, CMPInt *out, void *ctx)
 {
     CMPInt primes[2];
     CMPInt exps[2];
@@ -667,12 +763,21 @@ int CMP_ModExpCRT(CMPInt *out, CMPInt *p, CMPInt *q, CMPInt *dp, CMPInt *dq,
     primes[1] = *q;
     exps[0] = *dp;
     exps[1] = *dq;
-    return CMP_ModExpMultiPrimeCRT(out, 2, primes, exps, coeff, base, ctx);
+    return CMP_ModExpMultiPrimeCRT(base, 2, primes, exps, coeff, out, ctx);
 }
 
-// src: OPENBN ref/rcom-1.1.0 CMP_ModExpMultiPrimeCRT
 /* The fast power sum for a private key with two or more secret primes: one smaller power sum for each prime, then
-   the answers are joined step by step. Out: 0, or an error.
+   the answers are joined one prime at a time (each joining number is the inverse of a prime; there is one fewer than
+   the primes). Out: 0, 0x100 (256) when memory runs out, or an error. Runs during the DNAS check, when it uses an
+   RSA private key.
+   Name: RSA's, from the RCOM source in open-bn.
+
+   Step map: 1 swap the first two primes and their powers (the key's first joining number is the inverse of the
+   second prime, so the joining must start from it); 2 one power sum for each prime, of the message's remainder by
+   that prime; 3 join: for each further prime, take the answers' difference into range, multiply by the joining
+   number, and add that many times the product of the primes so far; 4 swap the first two back, so the caller's lists
+   are as they were.
+
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ModExpMultiPrimeCRT
@@ -688,6 +793,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
 
     CMP_Constructor(&A);
     CMP_Constructor(&B);
+    /* Step 1: swap the first two primes and their powers. */
     CMP_SwapContents(primes, primes + 1);
     r = 0;
     CMP_SwapContents(exps, exps + 1);
@@ -695,6 +801,8 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
     do {
         if ((rc = CheckSurrender(ctx)) != 0)
             break;
+        /* Step 2: one answer per prime (the first in out), each the power sum of the message's remainder by that
+           prime. */
         r = (CMPInt **)T_malloc(nprimes * 4);
         if (r == 0) {
             rc = 0x100;
@@ -719,10 +827,12 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
         }
         if (rc != 0)
             break;
+        /* Step 3: B is the product of the primes joined so far. */
         if ((rc = CMP_Move(primes, &B)) != 0)
             break;
         i = 1;
         for (;;) {
+            /* The difference of this answer and the joined one, brought into the range 0 to this prime. */
             if ((rc = CMP_SubtractSigned(r[i], 1, r[0], 1, &A, &sign)) != 0)
                 break;
             if (sign < 0) {
@@ -739,6 +849,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
             } else {
                 CMP_SwapContents(&A, r[i]);
             }
+            /* Times the joining number, remainder by this prime; then the joined answer grows by that times B. */
             if ((rc = CMP_Multiply(r[i], &coeff[i - 1], &A)) != 0)
                 break;
             if ((rc = CMP_ModularReduce(&A, &primes[i], r[i])) != 0)
@@ -749,6 +860,7 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
                 break;
             if (i >= nprimes - 1)
                 break;
+            /* B takes in this prime, and on to the next. */
             if ((rc = CMP_Multiply(&B, &primes[i], &A)) != 0)
                 break;
             if ((rc = CMP_SwapContents(&B, &A)) != 0)
@@ -768,14 +880,22 @@ int CMP_ModExpMultiPrimeCRT(CMPInt *base, int nprimes, CMPInt *primes,
     }
     CMP_Destructor(&A);
     CMP_Destructor(&B);
+    /* Step 4: swap the first two primes and their powers back. */
     CMP_SwapContents(primes, primes + 1);
     CMP_SwapContents(exps, exps + 1);
     return rc;
 }
 
-// src: OPENBN ref/rcom-1.1.0 CMP_ComputeGCD
-/* Finds the largest number that divides two big numbers exactly, by Euclid's method: keep replacing the larger by
-   its remainder on division by the smaller. Out: 0, or an error.
+/* Finds the greatest common divisor of two big numbers (the largest number that divides both exactly), by Euclid's
+   method: keep replacing the larger by its remainder on division by the smaller, until a remainder is 0. Out: 0,
+   0x10A (266) when both numbers are 0, or 0x100 (256) when memory runs out. Runs during the DNAS check, inside the
+   RSA sums.
+   Name: RSA's, from the RCOM source in open-bn.
+
+   The three working numbers (A, B and the answer) take turns; state says which holds the last remainder that was not
+   0 when the loop stops: 0 the answer already; 1 A; 2 B; 3 the loop never ran (the smaller number was 0: the answer
+   is the larger one, unless it is 0 too).
+
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 CMP_ComputeGCD
@@ -801,6 +921,7 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
             if ((rc = CMP_Move(a, out)) != 0)
                 break;
         }
+        /* Euclid's rounds, three remainders a round, so the numbers need not be copied around. */
         state = 3;
         while (out->value[out->length - 1] != 0) {
             if ((rc = CMP_ModularReduce(&A, out, &B)) != 0)
@@ -819,6 +940,7 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
         }
         if (rc != 0)
             break;
+        /* Move the last remainder that was not 0 into the answer. */
         switch (state) {
         case 1:
             rc = CMP_Move(&A, out);
@@ -840,7 +962,10 @@ int CMP_ComputeGCD(CMPInt *a, CMPInt *b, CMPInt *out)
     return rc;
 }
 
-/* Frees a key record and sets the caller's pointer to nothing. A record that is not valid is left alone.
+/* Frees a key record and sets the caller's pointer (the value that held the record's place) to nothing. A record
+   that fails KeyWrapCheck is not freed; only the pointer is cleared. Runs during the DNAS check, when a key is no
+   longer needed.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_DestroyKeyObject
@@ -861,8 +986,12 @@ void B_DestroyKeyObject(BsafeKeyObj **pKey)
     }
 }
 
-/* Gives a key record its key, in the form a descriptor function names. Out: 0, or an error for an invalid record or
-   descriptor.
+/* Gives a key record its key. In: the record, a key descriptor function (a small function that hands back a
+   descriptor), and the key in that descriptor's form. Key descriptor functions answer 1 on success, unlike the
+   algorithm ones (B_SetAlgorithmInfo above), which answer 0; so here 0 is the error. Out: 0, the record check's
+   error, BE_ALG_OPERATION_UNKNOWN when the descriptor function answers 0, or B_KeySetInfo's answer. Runs during the
+   DNAS check, when it gives a scrambler a key.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_SetKeyInfo
@@ -877,7 +1006,10 @@ int B_SetKeyInfo(BsafeKeyObj *key, BsafeInfoChooser chooser, void *info)
     return B_KeySetInfo(key, typeId, info);
 }
 
-/* Gives back a key record's key in the form a descriptor names. Out: 0, or an error.
+/* Gives back a key record's key in the form a key descriptor function names (which answers 1 on success, so 0 is the
+   error). Out: 0, the record check's error, BE_ALG_OPERATION_UNKNOWN, or B_KeyGetInfo's answer. Runs during the DNAS
+   check, when a step needs a key in a given form.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 B_GetKeyInfo
@@ -892,8 +1024,10 @@ int B_GetKeyInfo(void *info, BsafeKeyObj *key, BsafeInfoChooser chooser)
     return B_KeyGetInfo(key, info, typeId);
 }
 
-/* Checks that a pointer really is a key record, by its mark and its pointer to itself; no pointer at all is allowed.
-   Out: 0, or an error.
+/* Checks that a pointer really leads to a key record: its mark must be the library's key mark, and its address of
+   itself its own address (B_CreateKeyObject stamps both). No record at all (0) is allowed. Out: 0, or BE_KEY_OBJ.
+   Runs during the DNAS check, at the start of every key step.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 KeyWrapCheck
@@ -913,11 +1047,14 @@ done:
     return status;
 }
 
-// src: OPENBN ref/rcom-1.1.0 ALG_RSAInit
-/* Sets the RSA working record up from a key: turns the modulus and the exponent into big numbers and takes memory
-   for one block. An exponent of 1 is refused. Out: 0, or an error.
+/* Sets the RSA working record up from a key: turns the modulus (the huge number remainders are taken by) and the
+   power (exponent) into big numbers and takes memory for one block, the modulus's size in bytes. A power of 1 is
+   refused, as it would not scramble. Out: 0, or ALG_ErrorCode's error for 17 (the power is 1) or 16 (out of memory),
+   the inner numbers listed in libraries/README.md. Runs during the DNAS check, when an RSA scrambler starts.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
+// src: OPENBN ref/rcom-1.1.0 ALG_RSAInit
 int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 {
 	CMPInt one;
@@ -929,18 +1066,21 @@ int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 	ctx->buf = 0;
 
 	do {
+		/* The modulus and the power, from bytes to big numbers. */
 		if ((status = CMP_OctetStringToCMPInt
 		     (key->modulus.data, key->modulus.len, &ctx->modulus)) != 0)
 			break;
 		if ((status = CMP_OctetStringToCMPInt
 		     (key->exponent.data, key->exponent.len, &ctx->exponent)) != 0)
 			break;
+		/* A power of 1 is refused. */
 		if ((status = CMP_CMPWordToCMPInt(1, &one)) != 0)
 			break;
 		if (CMP_Compare(&ctx->exponent, &one) == 0) {
 			status = 17;
 			break;
 		}
+		/* One block's memory: the modulus's size in bytes. */
 		ctx->bufSize = (CMP_BitLengthOfCMPInt(&ctx->modulus) + 7) / 8;
 		if ((ctx->buf = T_malloc(ctx->bufSize)) == 0) {
 			status = 16;
@@ -955,10 +1095,10 @@ int ALG_RSAInit(ALG_RSAContext *ctx, A_RSA_KEY *key)
 	return ALG_ErrorCode(status);
 }
 
-// src: OPENBN ref/rcom-1.1.0 ALG_RSAUpdate
-/* Feeds data to RSA in blocks the size of the key: a piece that does not fill a block is only held; otherwise the
-   held block is completed and put through the power sum, then whole blocks, and the rest is held. Out: 0, or an
-   error.
+/* Feeds data to RSA in blocks the size of the key. Data that does not complete a block is only held. Otherwise the
+   held block is completed and put through the power sum, then each whole block, and the rest is held for next time.
+   Out: 0, or an error. Runs during the DNAS check, when it scrambles or checks data with RSA.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ALG_RSAUpdate
@@ -972,12 +1112,14 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 
 	*outlen = 0;
 
+	/* Not enough for a block yet: hold it. */
 	if (ctx->bufSize > ctx->used + inlen) {
 		T_memcpy((unsigned char *)ctx->buf + ctx->used, in, inlen);
 		ctx->used = ctx->used + inlen;
 		return 0;
 	}
 
+	/* Complete the held block and put it through. */
 	if (ctx->used != 0) {
 		avail = ctx->bufSize - ctx->used;
 		T_memcpy((unsigned char *)ctx->buf + ctx->used, in, avail);
@@ -992,6 +1134,7 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 		*outlen = *outlen + produced;
 	}
 
+	/* Each whole block of the new data. */
 	while (inlen >= ctx->bufSize) {
 		r = alg_rsa_block(ctx, out, &produced, outmax, in, surrender);
 		if (r != 0)
@@ -1004,6 +1147,7 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 	}
 
 	{
+		/* Hold what is left for next time. */
 		void *dst = ctx->buf;
 
 		ctx->used = inlen;
@@ -1012,7 +1156,9 @@ int ALG_RSAUpdate(ALG_RSAContext *ctx, unsigned char *out,
 	return 0;
 }
 
-/* Finishes RSA. Data left over that never filled a block is an error. Out: 0, or 6.
+/* Finishes RSA: data held over that never filled a block is an error. Out: 0, or 6 (the inner "wrong input length"
+   error). Runs during the DNAS check, at the end of an RSA message.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ALG_RSAFinal
@@ -1024,9 +1170,11 @@ int ALG_RSAFinal(ALG_RSAContext *ctx)
 	return 0;
 }
 
-// src: OPENBN ref/rcom-1.1.0 alg_rsa_block
-/* Puts one block through RSA: the bytes become a big number, it is raised to the key's exponent with the remainder
-   taken by the key's modulus, and the answer is written back as bytes the size of the modulus. Out: 0, or an error.
+/* Puts one block through RSA: the bytes become a big number, it goes through the record's power sum (modOps[0], the
+   first of its seven big-number sums: CMP_ModExp unless a caller gave another) with the key's power and modulus, and
+   the answer is written back as bytes the size of the modulus. Out: 0, or an error (10, "output room too small",
+   when the room is smaller than a block). Runs during the DNAS check, for each RSA block.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 alg_rsa_block
@@ -1065,7 +1213,9 @@ int alg_rsa_block(ALG_RSAContext *ctx, unsigned char *out,
 	return ALG_ErrorCode(status);
 }
 
-/* Cleans an RSA working record up: wipes and frees its modulus, exponent and block memory.
+/* Cleans an RSA working record up: wipes and frees its modulus, its power and its block memory. Runs during the DNAS
+   check, when an RSA scrambler is destroyed.
+   Name: RSA's, from the RCOM source in open-bn.
    Games: File 2 only.
    Versions: Japanese. */
 // src: OPENBN ref/rcom-1.1.0 ALG_RSAContextDestroy

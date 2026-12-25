@@ -79,6 +79,7 @@ int send;
     unsigned long l;
     int bs;
 
+    /* Pick the writing or reading scrambler and the record's length. */
     if (send) {
         ds = s->enc_write_ctx;
         l = s->s2->wlength;
@@ -87,18 +88,18 @@ int send;
         l = s->s2->rlength;
     }
 
-    /* check for NULL cipher */
+    /* No scrambler set (before the keys are agreed): leave the record as it is. */
     if (ds == NULL) {
         return;
     }
 
-    /* SSL-C: EVP_CIPHER_CTX_block_size is a function. */
+    /* Ciphers that work on 8-byte blocks need the length rounded up to a whole number of blocks (the original
+     * writers wrote 7 and 8 here instead of using the block size). */
     bs = EVP_CIPHER_CTX_block_size(ds);
-    /* This should be using (bs-1) and bs instead of 7 and 8, but
-     * what the hell. */
     if (bs == 8) {
         l = (l + 7) / 8 * 8;
     }
 
+    /* Scramble or unscramble the record where it lies. */
     EVP_Cipher(ds, s->s2->mac_data, s->s2->mac_data, l);
 }

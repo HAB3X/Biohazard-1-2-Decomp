@@ -1,0 +1,4 @@
+- An online game in progress: who is the host, which player is in which room, and the messages the consoles send each other.
+- The host's console decides things all players share (items, the time, places, flags); the others send it requests and apply its answers.
+- Each player has a user id (8 bytes) and a handle, the name they go by online (16 bytes). Up to 4 players are numbered 0 to 3.
+- The server never reads the game messages; it copies them to everyone in the game (docs/NETWORK.md).

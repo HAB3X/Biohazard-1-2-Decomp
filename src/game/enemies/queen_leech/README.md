@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **queen leech**
 
-**This folder:** Queen leech (type 19).
+**This folder:** The Queen Leech (enemy type 19), a boss: its moves, the tables it picks them from, and the bursts of its death.
+
+## How it works
+
+- **In the game:** a boss that stays in one place in the water, rears up to watch the players, strikes with its mouth, spits, and calls rusted rods down.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. It picks its next move from tables, staggers from a hard hit and glides back to its saved place; its death sets off bursts at set places.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -42,7 +49,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `QueenLeech_StartMotion` | Starts one of the Queen Leech's animations from its beginning |
+| `QueenLeech_StartMotion` | Starts one of the Queen Leech's animations, from the frame given |
 | `QueenLeech_ChooseNext` | Ends a step: picks the nearest player as the target and chooses the next step |
 | `QueenLeech_PickRandomAction` | Picks an attack at random for a player who came near |
 | `QueenLeech_InitJointSwings` | Starts the swaying of the Queen Leech's 16 side joints |

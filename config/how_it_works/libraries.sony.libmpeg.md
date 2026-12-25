@@ -1,0 +1,1 @@
+- Sony's MPEG video library: reads a video's pictures piece by piece (slices) with the IPU, then turns their colours into plain pixels (colour space conversion) and copies them out by DMA.

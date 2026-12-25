@@ -25,6 +25,7 @@
    What the player sees: the standing rods move with the Queen Leech; when it is no longer drawn, the rods vanish too.
    When the game runs it: once a frame while the rods are in action 1.
    In: o, the rods. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy is in rusted_rods.c.
 
@@ -39,9 +40,10 @@ void RustedRods_FollowQueenLeech(DrawObjFull *o) {
     }
 }
 
-/* Action 5: the rods are not drawn.
+/* Action 5: the rods are not drawn: you no longer see them.
 
    When the game runs it: once a frame while the rods are in action 5. In: a, the rods. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy is in rusted_rods.c.
 
@@ -56,6 +58,7 @@ void RustedRods_Hide(ActorF2 *a) {
 
    When the game runs it: once a frame while the rods are in action 2.
    In: o, the rods. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy is in rusted_rods.c.
 

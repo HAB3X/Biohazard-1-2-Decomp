@@ -18,6 +18,7 @@
    What the player sees: the arms take hold of a character, hold, and let go (see the pieces in step_tables_f1.c).
    When the game runs it: once a frame in action 2, step 1.
    In: t, the arms. Out: nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 2's is SeveredArms_HoldStep.
 
@@ -40,6 +41,8 @@ void SeveredArms_GrabStep(Thing *t) {
 /* Piece 1 of the grab: wait for the victim to go into its "being held" state.
 
    In: t, the arms. Out: nothing.
+   When the game runs it: every frame of piece 1 of the grab (the grab step's table of pieces).
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2's is SeveredArms_WaitForHoldStep.
 
@@ -70,8 +73,11 @@ void SeveredArms_WaitForHold(Thing *t) {
 
 /* Does nothing in the game: it only reads the arms' piece number. It is left over from code the game no longer has.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: it must be a static function
-   written above its caller, or the caller's numbers are kept in other places.
+   When the game runs it: from SeveredArms_SetStepTimers, which reads its answer for nothing.
+   Code note: it is written as a small private function above its caller, as the original has it, so the rebuilt code
+   is the same (match: it must be a static function written above its caller, or the caller's numbers are kept in
+   other places).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -90,7 +96,9 @@ static void SeveredArms_UnusedStepRead(Thing *t) {
 
    When the game runs it: each time the arms start an action or step.
    In: t, the arms. Out: nothing. The arms' wait (timer1) is a random wait for action 1 step 0 (Enemy_RandomWaitFrames)
-   and 90 frames for action 1 step 1; 0 for everything else. timer0 is cleared too.
+   and 90 frames (three seconds at 30 a second, counted once a frame) for action 1 step 1; 0 for everything else.
+   timer0 is cleared too.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -98,7 +106,7 @@ void SeveredArms_SetStepTimers(Thing *t) {
     u8 action;
 
     t->timer1 = 0;
-    *(s16 *)t->unkC = 0; /* timer0 */
+    *(s16 *)t->unkC = 0; /* timer0 (its place, 0xC, written by number) */
     action = t->act[0];
     switch (action) {
     case SEVERED_ARMS_ACT_RUN_WAIT_ACTION:

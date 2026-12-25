@@ -1,0 +1,4 @@
+- **In the game:** the enemies you meet when you come into a room, and the ones still there when you come back.
+- **Data:** `placement_enemy_list.c` reads the scenario's enemy list into the scenario's enemy sets (`gEnemySets`, 256 rows of 0x60 bytes). The list is the `.emd` file: 96-byte records with the type, the variant, the place, the group, the pattern bits (one of four patterns, A to D, is picked when a scenario starts) and the difficulty bits; a record is kept only when both match (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)).
+- **How:** when players come into a room, the enemies of that room are made from its sets (`placement_create_f2.c`); each frame each enemy's update runs from a table by type (`update_slots_f2.c`). When the players leave, the enemies are written back into the sets (`placement_save_room.c`).
+- **Read more:** the `EnemySet` record in [FIELDS.md](../../../../docs/FIELDS.md).

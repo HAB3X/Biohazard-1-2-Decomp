@@ -1,0 +1,4 @@
+- **In the game:** everything that happens while you play a scenario: the characters, the enemies, items, rooms, doors, scripts, speech and effects.
+- **How:** the game runs in phases (`game_flow/room_change/game_task.c` runs the phase in `gGame.state` once a frame).
+- **Numbers:** the game runs 30 frames a second, so 30 frames is one second. Most of this code is built into GAME.BIN; the offline partners' code is in SINGLE.BIN.
+- **Read more:** [follow one enemy](../../docs/FOLLOW_ONE_ENEMY.md), [VALUES.md](../../docs/VALUES.md) for the game's numbers, [FIELDS.md](../../docs/FIELDS.md) for its records, [FORMATS.md](../../docs/FORMATS.md) for its data files.

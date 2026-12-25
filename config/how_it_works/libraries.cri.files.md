@@ -1,0 +1,2 @@
+- CRI's file system: opens, reads and closes files through devices added to it, such as the disc or the developers' PC (the host), for ADX and Sofdec.
+- It reports errors through a function the game sets, and reads AFS archives, the big files holding the game's many small ones (docs/FORMATS.md, Where the files are).

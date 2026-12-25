@@ -4,6 +4,10 @@
 
 **This folder:** Loading modules.
 
+## How it works
+
+- Two functions that set up the processor's memory map (TLB), the table of which addresses lead to real memory.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

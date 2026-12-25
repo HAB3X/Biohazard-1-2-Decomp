@@ -4,6 +4,12 @@
 
 **This folder:** The browser's steps: starting, each frame, waiting for a page, leaving.
 
+## How it works
+
+- The browser's steps: what it does next, one step a frame, in numbered modes (mode 1 asks for a page, then fetches it).
+- Following a link, sending a form or going back sends the browser to the fetch step again.
+- Empty steps keep running every frame once the browser or a dialog has finished.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

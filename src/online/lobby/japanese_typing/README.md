@@ -4,6 +4,12 @@
 
 **This folder:** Turning typed letters into Japanese.
 
+## How it works
+
+- Turns letters a player types into Japanese writing (kana into kanji).
+- The typed text is split into clauses; for each, the player picks one of the candidates, and the clause is settled before moving on.
+- The work is done by ACCESS's kana-kanji library (libraries/access/ask_kana_kanji).
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

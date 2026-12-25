@@ -16,7 +16,7 @@ void Scissortail_PickNextStep(ActorD *a);
 s32 func_0063E650(RoomObjRec *rec, f32 *pos, f32 *out);
 extern Npc gNpcPool[];
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
-void func_0065A670(ActorF2 *a, s32 x);
+void Enemy_ChangeShape(ActorF2 *o, u8 shape);
 extern NpcRecord gNpcRecords[];
 extern ActorFlagsF2 *gNpcList;
 void Thanatos_PickAttackSecondCopy(ActorF2 *a);
@@ -27,7 +27,7 @@ extern ActorF2 *gEnemyList;
 void Npc_StartConversation(ActorF2 *t);
 void func_007038F0(ActorF2 *t);
 void func_00703A00(ActorF2 *t);
-s32 func_00704D90(ActorF2 *a, s32 x, f32 y);
+s32 Enemy_NoticeBrainTargetB(ActorF2 *a, s32 x, f32 y);
 void func_007086A0(ActorF2 *a);
 /* match: func_006F6F10 reads the answer as an int (as the crow's Crow_ChooseActionF2 does). */
 s32 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);

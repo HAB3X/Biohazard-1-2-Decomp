@@ -35,7 +35,7 @@ extern u8 D_00760669[];
 extern s8 D_007530B0[][16];
 extern Vec3 D_0071C3B0[];
 extern s16 D_249AC8[4];
-void func_0065CA90(s32 frame, void *t, f32 scale, f32 speed);
+void Enemy_SpawnStepDustAtFrame(s32 frame, ActorF2 *o, f32 scale, f32 speed);
 extern f32 D_00726F9C[][17]; /* per attack: [0] the chance of double damage */
 void Enemy_SetFullColour();
 void Enemy_PickNextAction();
@@ -87,7 +87,7 @@ extern void *D_24B2EC;
 extern s16 D_0071A140[];
 extern s16 D_0071A146[];
 extern Vec3 D_0074FD70[];
-s16 *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
+struct Shot *Shot_CreateAt();
 void func_007039B0(void *t);
 extern f32 D_24918C;
 extern s32 D_24AFC8;

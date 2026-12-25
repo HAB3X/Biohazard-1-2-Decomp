@@ -55,10 +55,11 @@ int DeviceModuleInitialize_blocking(void) {
 
 /* CngNetMcsP2PInit: gets the link between the players' consoles ready for a new online game: three empty message
    stores of 8 KB each (received, to send, and received for the game), state 0, and "which player am I" not yet known
-   (-1). In: p, the link's notes.
+   (-1). In: p, the link's notes. File 2 first calls mcsls_preinit, which does nothing.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Runs when the game readies its online message queues (CngNetAQInit), before an online game starts.
    Games: Both games.
-   Versions: Japanese. File 2 first runs mcsls_preinit. */
+   Versions: Japanese. */
 // src: MH1 0x0022E2D0
 void CngNetMcsP2PInit(CNGP2P *p) {
 #ifdef VERSION_F2
@@ -73,7 +74,8 @@ void CngNetMcsP2PInit(CNGP2P *p) {
     p->x17C = 0;
 }
 
-/* match: common subexpressions off: with them on, InetGame's two bytes are read once and kept in registers. */
+/* match: (kept this way to rebuild the original exactly) the compiler's reuse of values read earlier is switched off
+   here, so InetGame's two bytes are read again each time. */
 #pragma push
 #pragma opt_common_subs off
 /* CngSessionStart_online: starts the online game's session once the lobby server has put the players together (Cng:
@@ -83,6 +85,7 @@ void CngNetMcsP2PInit(CNGP2P *p) {
    and which one this console is (InetGame's two bytes), sets the order of play, makes this console the host if it is
    player 0, starts the session on the game's connection and marks the link as running (state 3).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Runs once, when the online game's message queues start their session (CngNetAQSessionInit_online).
 
    Games: Both games.
    Versions: Japanese. */

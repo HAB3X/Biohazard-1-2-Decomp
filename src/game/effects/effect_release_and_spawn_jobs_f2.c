@@ -18,7 +18,7 @@ typedef struct {
 
 extern Vec3 D_0074E580[];
 void Job_Clear(void *j);
-Obj250L *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
+struct Shot *Shot_CreateAt();
 void func_005B14E0(Vec3 *pos, s32 a, s32 b);
 
 /* Ends an effect: frees its parts' records and gives its slot back to the effect pool. Many effects' end steps use
@@ -67,7 +67,7 @@ void EffectJob_SpawnEffectsAtList(EffectJob *job) {
     list = D_0074E570[job->w[0]];
     flmatInit(m);
     for (i = 0; i < D_24A3E0[job->w[0]]; i++) {
-        func_005521C0(0, m, &list[i], 5);
+        Shot_CreateAt(0, m, &list[i], 5);
     }
     Job_Clear(job);
 }
@@ -86,7 +86,7 @@ void EffectJob_SpawnTwoDelayedEffects(EffectJob *job) {
 
     flmatInit(m);
     for (i = 0; i < 2; i++) {
-        e = func_005521C0(0, m, &D_0074E580[i], 7);
+        e = (Obj250L *)Shot_CreateAt(0, m, &D_0074E580[i], 7);
         if (e != NULL) {
             e->timer0 = job->w[1];
         }

@@ -43,7 +43,7 @@ void Light_SpawnWhiteAt(f32 *pos) {
         return;
     }
     *(Vec3 *)l.pos = *(Vec3 *)pos;
-    if ((task = create_callback_task(0, func_005A8F20)) != NULL) {
+    if ((task = create_callback_task(0, Light_StepTwoFrameFlash)) != NULL) {
         /* the group: the floor's sub-kind under pos; the task keeps the two lights at bytes 0x28 and 0x24 */
         Coll_GetFloorSubKind(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);

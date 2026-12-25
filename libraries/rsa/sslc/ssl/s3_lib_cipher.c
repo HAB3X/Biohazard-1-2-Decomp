@@ -107,7 +107,8 @@ unsigned char *p;
 
     alg = s->s3->tmp.new_cipher->algorithms;
 
-    /* SSL-C: the NO_DH / NO_DSA compile guards are runtime guards on SSL_feature_test. */
+    /* Diffie-Hellman kinds only when that part is switched on (feature 1), DSA only with feature 2 (SSL-C tests
+       these while running, where OpenSSL leaves the parts out when building). */
     if (SSL_feature_test(1)) {
         if (alg & (SSL_kDHr | SSL_kEDH)) {
             p[ret++] = SSL3_CT_RSA_FIXED_DH;
@@ -138,42 +139,43 @@ SSL *s;
 {
     int ret;
 
-    /* Don't do anything much if we have not done the handshake or
-     * we don't want to send messages :-) */
+    /* Two of SSL-C's own option bits (not in ssl.h) skip the polite close and mark it done: 0x20000 always,
+     * 0x40000 when the opening exchange never started. */
     if ((SSL_ctrl(s, SSL_CTRL_OPTIONS, 0, NULL) & 0x00020000L) ||
         ((s->state == SSL_ST_BEFORE) && (SSL_ctrl(s, SSL_CTRL_OPTIONS, 0, NULL) & 0x00040000L))) {
         s->shutdown = (SSL_SENT_SHUTDOWN | SSL_RECEIVED_SHUTDOWN);
         return (1);
     }
 
+    /* Send our "close notify" warning alert once; if it could not all go last time, send the rest now. */
     if (!(s->shutdown & SSL_SENT_SHUTDOWN)) {
         s->shutdown |= SSL_SENT_SHUTDOWN;
         ret = ssl3_send_alert(s, SSL3_AL_WARNING, SSL_AD_CLOSE_NOTIFY);
         if (ret <= 0) {
             return (ret);
         }
-        /* our shutdown alert has been sent now, and if it still needs
-         * to be written, s->s3->alert_dispatch will be true */
+        /* Sent, or waiting to go: alert_dispatch stays set while part of it is still to be written. */
     } else if (s->s3->alert_dispatch) {
-        /* resend it if not sent */
         ret = ssl3_dispatch_alert(s);
         if (ret <= 0) {
             return (ret);
         }
     }
 
+    /* With option 0x40000, ours being sent is enough: do not wait for the other side's. */
     if ((s->shutdown & SSL_SENT_SHUTDOWN) && (SSL_ctrl(s, SSL_CTRL_OPTIONS, 0, NULL) & 0x00040000L)) {
         return (1);
     }
 
     if (!(s->shutdown & SSL_RECEIVED_SHUTDOWN)) {
-        /* If we are waiting for a close from our peer, we are closed */
+        /* Wait for the other side's close alert: reading stops when it comes. */
         ret = ssl3_read_bytes(s, 0, NULL, 0);
         if (ret <= 0) {
             return (ret);
         }
     }
 
+    /* 1 once both alerts have gone and ours is fully written; else 0 (call again later). */
     if ((s->shutdown == (SSL_SENT_SHUTDOWN | SSL_RECEIVED_SHUTDOWN)) && !s->s3->alert_dispatch) {
         return (1);
     } else {

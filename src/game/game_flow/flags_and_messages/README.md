@@ -4,6 +4,12 @@
 
 **This folder:** Event flags, and asking for a line of text.
 
+## How it works
+
+- **In the game:** the game's memory of what has happened (doors unlocked, switches pressed) and the short lines of text at the bottom of the screen, such as lock-pick messages.
+- **How:** event flags are bits the scripts set and test (`event_flags.c`); rooms and doors have their own flag words (`door_flags.c`). A timed line of text is taken from the game's text file and shown at x 64, y 380 for a number of frames (`timed_text.c`).
+- **Numbers:** each of 128 rooms has 24 countdowns (`gRoomCounters`, in frames). How far a lock-pick gets depends on the difficulty (`Lockpick_RollProgress`).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

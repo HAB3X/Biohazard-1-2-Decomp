@@ -4,6 +4,12 @@
 
 **This folder:** Reading a page's HTML: the parser, the attributes of a tag, the characters written by name.
 
+## How it works
+
+- Reads a page's HTML text tag by tag, ready for the tags and the layout.
+- Turns the codes for special characters back into letters, and reads quoted values up to a set length.
+- The reading can be stopped part-way when the player leaves the page.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

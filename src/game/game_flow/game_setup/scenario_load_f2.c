@@ -41,7 +41,7 @@ void Scenario_LoadAllResources(void) {
         obj->kind = i;
     }
     Effects_LoadTextureLists();
-    func_005BEF00();
+    Scenario_LoadCharacterModels();
     for (obj = gPlayers, i = 0; i < (s32)gCharacterCount; i++, obj++) {
         WeaponSound_LoadBank(obj);
         load_character_voice_bank(obj);
@@ -62,7 +62,7 @@ void Scenario_LoadAllResources(void) {
     release_assets_by_key_range(0x2600, 2);
     load_cockpit_pictures();
     flCompact();
-    func_006BA8C0();
+    load_screen_data_packs();
     load_door_records_f2();
     clear_position_records_f2();
     for (obj = gPlayers, i = 0; i < (s32)gCharacterCount; i++, obj++) {

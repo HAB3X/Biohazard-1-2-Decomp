@@ -99,7 +99,7 @@ int *ok;
     unsigned long l;
     long n, tot;
     int i, al;
-
+    /* The last message was put back to be read again: hand it out once more, if it is of the kind expected. */
     if (s->s3->tmp.reuse_message) {
         s->s3->tmp.reuse_message = 0;
         if ((mt >= 0) && (s->s3->tmp.message_type != mt)) {
@@ -110,9 +110,9 @@ int *ok;
         *ok = 1;
         return (s->s3->tmp.message_size);
     }
-
+    /* First step (st1): read the 4-byte head, calling again on a part read; a part read with nothing new returns
+       and this step runs again later. */
     p = (unsigned char *)s->init_buf->data;
-
     if (s->state == st1) {
     again:
         i = ssl3_read_bytes(s, SSL3_RT_HANDSHAKE, (char *)&(p[s->init_num]), 4 - s->init_num);
@@ -124,32 +124,33 @@ int *ok;
             *ok = 0;
             return (ssl3_part_read(s, i));
         }
-
+        /* The head's first byte is the message kind: it must be the one expected (unless any kind will do). */
         if ((mt >= 0) && (*p != mt)) {
             al = SSL_AD_UNEXPECTED_MESSAGE;
             SSLerr(SSL_F_SSL3_GET_MESSAGE, 244); /* error note: ssl3_get_message, "unexpected message" */
             goto f_err;
         }
         s->s3->tmp.message_type = *(p++);
-
+        /* The next 3 bytes are the body's length: at most `max`. */
         n2l3p(p, l);
         if (l > (unsigned long)max) {
             al = SSL_AD_ILLEGAL_PARAMETER;
             SSLerr(SSL_F_SSL3_GET_MESSAGE, 152); /* error note: ssl3_get_message, "excessive message size" */
             goto f_err;
         }
-        if (l && !BUF_MEM_grow(s->init_buf, (int)l)) {
+        if (l && !BUF_MEM_grow(s->init_buf, (int)l)) { /* make room for the body */
             /* error note: ssl3_get_message, "the memory-block part failed" */
             SSLerr(SSL_F_SSL3_GET_MESSAGE, ERR_R_BUF_LIB);
             goto err;
         }
+        /* Remember the kind and length, and go on to the body step. */
         s->s3->tmp.message_size = l;
         s->state = stn;
 
         s->init_num = 0;
     }
 
-    /* next state (stn) */
+    /* Second step (stn): read the body until all of it is in. Out: its length with `ok` set. */
     p = (unsigned char *)s->init_buf->data;
     tot = n = s->s3->tmp.message_size;
     if (n > 0) {
@@ -168,6 +169,7 @@ int *ok;
     *ok = 1;
     return (tot);
 f_err:
+    /* A broken message: tell the other side with a fatal alert (the reason in `al`), then fail. */
     ssl3_send_alert(s, SSL3_AL_FATAL, al);
 err:
     *ok = 0;

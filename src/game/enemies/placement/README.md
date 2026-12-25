@@ -4,6 +4,13 @@
 
 **This folder:** Placing the room's enemies, and running them every frame.
 
+## How it works
+
+- **In the game:** the enemies you meet when you come into a room, and the ones still there when you come back.
+- **Data:** `placement_enemy_list.c` reads the scenario's enemy list into the scenario's enemy sets (`gEnemySets`, 256 rows of 0x60 bytes). The list is the `.emd` file: 96-byte records with the type, the variant, the place, the group, the pattern bits (one of four patterns, A to D, is picked when a scenario starts) and the difficulty bits; a record is kept only when both match (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)).
+- **How:** when players come into a room, the enemies of that room are made from its sets (`placement_create_f2.c`); each frame each enemy's update runs from a table by type (`update_slots_f2.c`). When the players leave, the enemies are written back into the sets (`placement_save_room.c`).
+- **Read more:** the `EnemySet` record in [FIELDS.md](../../../../docs/FIELDS.md).
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -22,7 +29,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_LoadAssets` | Loads what one enemy needs to be drawn: its textures, its model and its animations, each only if the enemy type has one |
 | `Session_IsOfflineGame` | Returns 1 when the game is being played offline, 0 when online |
 | `Placement_CreateRoomEnemies` | Creates the enemies of the room the players have just come into |
-| `Enemy_LoadTargetPriorities` | Gives an enemy the order in which it tries the four players as targets, from the table D_006FB4E0 |
+| `Enemy_LoadTargetPriorities` | Gives an enemy the order in which it tries the four players as targets, from the target-order table D_006FB4E0 |
 | `Enemy_SetUpFromSet` | Sets an enemy up from its row in the room's record |
 
 Drafts that do not match the game yet: `Enemy_UpdateAll`.
@@ -41,7 +48,7 @@ Drafts that do not match the game yet: `Enemy_UpdateAll`.
 
 | Function | What it does |
 |---|---|
-| `is_set_wanted` | Returns not 0 when flag n of the room's record is set: the enemy with that flag takes part |
+| `is_set_wanted` | Returns not 0 when set flag n is set (gWorldState.setFlags: one yes/no mark per enemy set, kept by the story): the row with that flag takes part |
 | `Placement_CreateRoomEnemies` | Creates the enemies of the room the players have just come into |
 
 ### [placement_draw_f1.c](placement_draw_f1.c)
@@ -64,7 +71,7 @@ Drafts that do not match the game yet: `Enemy_UpdateAll`.
 
 | Function | What it does |
 |---|---|
-| `Enemy_FindRouteIndex` | Finds where an enemy's own room comes in the list of rooms of its route, and keeps the answer in its row (unk40); -1 when it has no route or the room is not on ... |
+| `Enemy_FindRouteIndex` | Finds where an enemy's own room comes in the list of rooms of its route (the rooms an enemy that follows the players walks through), and keeps the answer in ... |
 
 Drafts that do not match the game yet: `Placement_LoadEnemyList`.
 
@@ -75,9 +82,9 @@ Drafts that do not match the game yet: `Placement_LoadEnemyList`.
 | Function | What it does |
 |---|---|
 | `Enemy_EmptyPool` | Empties the enemy pool: clears all 50 enemies, lists them all as free, and leaves none in use |
-| `Placement_SetUpRoomEnemies` | Sets up the room's enemies once the room has loaded: creates them from the room's record, then makes the list of those in use |
+| `Placement_SetUpRoomEnemies` | Sets up the room's enemies once the room has loaded (Room_FinishLoading calls it): creates them from the room's record, then makes the list of those in use |
 | `Enemy_MarkBeatenSets` | Notes which groups of enemies have been beaten |
-| `Enemy_GetBitMask` | Returns a number with only bit n set |
+| `Enemy_GetBitMask` | Returns a number with only one yes/no mark set: mark n (1, 2, 4, 8 and so on: 1 doubled n times) |
 
 ### [placement_pool.c](placement_pool.c)
 
@@ -97,7 +104,7 @@ Drafts that do not match the game yet: `Placement_LoadEnemyList`.
 | Function | What it does |
 |---|---|
 | `Room_ApplyScriptFlagRow` | Switches up to eight flags, as one row of the table at the start of the room's message file says |
-| `set_or_clear_auxiliary_spk_bit` | Switches flag n on (on not 0) or off |
+| `set_or_clear_auxiliary_spk_bit` | Switches timer flag n (gTimerRunningBits, set while scenario timer n runs) on (on not 0) or off |
 
 ### [sight_and_turning.c](sight_and_turning.c)
 

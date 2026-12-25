@@ -24,8 +24,9 @@ typedef struct {
 extern ErrorState *func_006DD668(void); /* returns the address of the error library's state */
 extern char D_00776038[];               /* "./err/../err/err.c" */
 
-/* Frees the error library's table of message texts, with the error lock held. Most likely SSL-C's ERR_free_strings: it
-   takes the same lock, frees and clears as open-bn's version, though its line numbers differ.
+/* Frees the error library's table of message texts, with the error lock held. SSL-C's ERR_free_strings: the disc
+   check's list of names it shares with the secure web program (netdnas.lib.txt) gives ERR_free_strings this address.
+   That list already holds the name, so the C keeps the address name.
    Runs during the DNAS check.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

@@ -114,7 +114,9 @@ s32 dnasnet_RecvAllSsl(s32 fd, u8 *buf, s32 len) {
     s32 rem = len;
     s32 n;
 
-    /* Keep reading until the count is reached or the connection ends. */
+    /* Keep reading until the count is reached or the connection ends. On a failure, network error 113 (0x71) is
+       turned into the disc check's own number by a routine still named by its address (func_006CB868); any other
+       failure of the secure layer gives -610 (-0x262). */
     while (rem > 0) {
         n = func_006FDCB8(fd, buf, rem);
         if (n < 0) {
@@ -166,7 +168,9 @@ s32 dnasnet_Send(u8 *buf, s32 len) {
     s32 timer = dnasnet_StartTimeout();
     s32 result;
 
-    /* Send, and turn any network failure into one of the disc check's own error numbers. */
+    /* Send, and turn any network failure into one of the disc check's own error numbers: as in
+       dnasnet_RecvAllSsl, error 113 (0x71) goes through func_006CB868 and any other secure-layer failure gives -610
+       (-0x262); a plain connection's failures all go through func_006CB868. */
     if (D_00754908 != 0) {
         result = func_006FDCF8(D_00754910, buf, len, 0);
         if (result < 0) {

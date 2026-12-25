@@ -1,0 +1,3 @@
+- CRI Middleware's libraries for sound and video: ADX for music, voices and sound streams, Sofdec for the movies, and the parts they share.
+- Data goes from the disc (CRI's file reading) through pipes (stream joints) into a decoder, which gives plain sound or pictures.
+- The game's side is in src/engine/movies and src/engine/sound. The words CRI uses (pipe, unpacker, decoder, player) are in the word list in libraries/README.md.

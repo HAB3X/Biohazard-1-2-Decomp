@@ -10,6 +10,6 @@ extern KnockDef D_007267B8[2];
 
 void Zombie_SendEventOnceF2();
 
-void func_00688440(Thing *t, s32 a);
+void Zombie_PickHeadTurn();
 
 #endif

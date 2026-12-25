@@ -27,14 +27,17 @@ s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, u32 mask, s32 a, u8 *out);
 
    In: t, the enemy; o, the one it might notice; range, how wide the enemy's view is (0: it notices nobody); b is not
    read; farLimit, how far it can notice. Out: 1 when noticed; 0 when not.
+   When the game runs it: from File 2's enemies' target checks (Npc_MayInteractWith and others).
 
-   A player is never noticed when out of the game, when one of two status flags is on (0x400, and 8, which other code
-   counts as one of the two "dying" flags), while playing animation 0x41 (Char2_IsInMotion41; which animation that is
+   A player is never noticed when out of the game, when one of two status marks is on (0x400, not known yet, and 8,
+   which other code counts as one of the two "dying" marks), while playing animation 0x41 (Char2_IsInMotion41; which
+   animation that is
    is not known yet), or when fully see-through. Otherwise o is noticed when within farLimit, inside the view, and:
-        a player within 300 units with status flag 0x800 on: always, hidden or not (File 1 tests status flag
+        a player within 300 game units with status flag 0x800 on: always, hidden or not (File 1 tests status flag
         0x20000000 here; what either flag marks is not known yet)
         any other player: when not hidden from the enemy
         a partner or enemy: when no wall stands between the two
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy is in targeting.c.
 
@@ -85,6 +88,8 @@ s8 Enemy_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
             case ACTOR_TYPE_PLAYER:
                 return Enemy_IsHiddenFromPlayer(&t->actor, o->kind) == 0;
             }
+            /* No wall between them: the line test with collision mask 0x4FFFF (which kinds of surface block it; the
+               usual mask with one more kind, 0x40000) does not answer 1, "blocked". */
             return Coll_IsBlockedOnGrid0(t->pos, o->pos, 0x4FFFF, 0, (u8 *)&blocked) != 1;
         }
     }

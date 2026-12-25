@@ -381,7 +381,8 @@ void nudge_actor_by_surface_offset(DrawObjFull *p);
      3. Its face, its controls (online, another machine's player gets none here), its held-still check and its step
         (Player_Step); then its movement (an online slide, Char_StepNetPush's copy func_00638990, or its own move),
         its collision sphere and drawing.
-     4. Standing on a room object (a box, a lift: f2_func_0068B150 finds it): its height is added, walls do not stop
+     4. Standing on a room object (a box, a lift: Grid_FindOccupantUnder finds it): its height is added, walls do not
+     stop
         it; on stepping off (or at once with status bit 0x100, which keeps it hidden as well; not named yet), players
         the object lists send the server notice kind 6 (clear_answer_and_send_item_message).
      5. Its colour fade; the item events of the frame are sent to the others (update kind 7).
@@ -476,7 +477,7 @@ void Players_Update(void) {
         }
         nudge_actor_by_surface_offset(p);
         /* 4. On a room object: its height, and the notice when the player steps off. */
-        if (f2_func_0068B150(&area, p->pos) != 0) {
+        if (Grid_FindOccupantUnder(&area, p->pos) != 0) {
             p->floorY += func_0068B270(p->unkCB0);
             p->moveFlags |= 1; /* for this frame: walls do not stop it */
             if (p->status & 0x100) {

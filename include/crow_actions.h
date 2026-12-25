@@ -54,7 +54,6 @@ s32 Enemy_ApplyHitDamage(Thing *t, void *src, s16 cap);
 #endif
 void Player_ClearFrameCounterD2C(DrawObjFull *o);
 /* match: the function returns s16; its callers here were built against this declaration. */
-s32 Enemy_BearingFromTarget(Thing *t, Thing *target);
 void Crow_StartHurt(Thing *t, u8 k);
 void func_005B45C0(Thing *t);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);

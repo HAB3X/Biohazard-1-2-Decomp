@@ -4827,13 +4827,12 @@ m2vhdec_ParseSj = 0x00150980; // type:func
 resetQuantiserMatrix = 0x00150B40; // type:func
 // src: MH1-SYM 0x001C57F8
 calcHvSize = 0x00150B48; // type:func
-// MH1's table has calcDarSar at the paired place (0x001C58C0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 // src: MH1-SYM 0x001C5A60
 calcNumberOfFrameCentreOffsets = 0x00150DB0; // type:func
 // src: MH1-SYM 0x001C5AB0
 calcPictureCodingExt = 0x00150E00; // type:func
-// MH1's table has calcQuantMatrix at the paired place (0x001C5B20); not shown to be ours: another library build's name; ours comes from the library C this builds from.
-calcDarSar = 0x00150E70; // type:func
+// src: MH1-SYM 0x001C5B20
+calcQuantMatrix = 0x00150E70; // type:func
 // src: MH1-SYM 0x001C5B28
 parseShc = 0x00150E78; // type:func
 // src: MH1-SYM 0x001C6268
@@ -10878,16 +10877,16 @@ configure_idle_ADX_predictor_mono_input_count_and_output_candidate = 0x00134CE0;
 ps2rna_sndcbf = 0x0013DD40; // type:func
 // src: MH1-SYM 0x002103D8 (the same place in CRI's ps2_rna.c, between PS2RNA_RestoreIopSnd and PS2RNA_FinishIopSnd; it sends request 12, FinishIopSnd 13)
 PS2RNA_InitIopSnd = 0x0013E2D8; // type:func
-// src: COMMUNITY unverified community label (probable)
-set_PS2RNA_volume_clamped = 0x0013ED78; // type:func
+// src: MH1-SYM 0x00210EB0
+PS2RNA_SetOutVol = 0x0013ED78; // type:func
 // src: COMMUNITY unverified community label (probable)
 set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate = 0x0013ED98; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 get_PS2RNA_sampling_frequency = 0x0013EE20; // type:func
 // src: COMMUNITY unverified community label (probable)
 get_PS2RNA_volume = 0x0013EE28; // type:func
-// src: COMMUNITY unverified community label (probable)
-get_PS2RNA_channel_pan = 0x0013EE30; // type:func
+// src: MH1-SYM 0x00210FD8
+PS2RNA_GetOutPan = 0x0013EE30; // type:func
 // src: MH1-SYM 0x001BDC20 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CallYcc420plnToYuv422 calls it when there is no table, the UserTable one otherwise)
 CFT_Ycc420plnToYcc422pix2 = 0x00148FC0; // type:func
 // src: MH1-SYM 0x001BDC28 (MH1's CFT functions sit 0x74C60 above ours, as CFT_GetMaxAlpha and CFT_Ycc420mbToYcc422pix2 show; sfxcnv_CnvOpeqYcc420plnToY84C44 calls it)
@@ -10906,16 +10905,16 @@ mpvhook_Destroy = 0x00150030; // type:func
 mpvhook_MbCbFn = 0x00150058; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 mpvhook_SetCond = 0x00150080; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-copy_M2V_pic_attributes_checked = 0x001504F8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_M2V_user_data_callback_unchecked = 0x00150808; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-set_M2V_user_data_buffer = 0x00150830; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-get_M2V_user_data_buffer = 0x00150848; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-derive_M2V_aspect_ratios = 0x00150C10; // type:func
+// src: MH1-SYM 0x001C5158
+m2v_GetPicAtr = 0x001504F8; // type:func
+// src: MH1-SYM 0x001C5488
+m2v_SetUsrSj = 0x00150808; // type:func
+// src: MH1-SYM 0x001C54B0
+m2v_SetPicUsrBuf = 0x00150830; // type:func
+// src: MH1-SYM 0x001C54C8
+m2v_GetPicUsr = 0x00150848; // type:func
+// src: MH1-SYM 0x001C58C0
+calcDarSar = 0x00150C10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 MPV_copy_error_record = 0x00158BF8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10950,8 +10949,8 @@ Sofdec_publish_audio_child_interface_pointer_under_property6_candidate = 0x00166
 Sofdec_try_dequeue_value_and_latest_shared_rate_candidate = 0x00167D00; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_peek_selected_backend_SJ_channel_zero_candidate = 0x00169CA0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_increment_picture_count = 0x0016ADF0; // type:func
+// src: DW4 (CRI's name, from recvx-decomp-cri by order and size)
+sfmps_Concat = 0x0016ADF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_latch_first_timecode = 0x0016DD78; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10962,12 +10961,12 @@ Sofdec_repack_timecode_words = 0x0016DF30; // type:func
 sfmpv_SetFrmPara = 0x0016EC58; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_latch_first_picture_offset = 0x0016EF70; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate = 0x0016F078; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate = 0x0016F178; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate = 0x00170370; // type:func
+// src: DW4 (CRI's name, from recvx-decomp-cri by order)
+sfmpv_SetFrmTime = 0x0016F078; // type:func
+// src: DW4 (named by what it does)
+sfmpv_SetFrmPicUsr = 0x0016F178; // type:func
+// src: DW4 (CRI's name, from recvx-decomp-cri)
+SFMPVF_AllocFrm = 0x00170370; // type:func
 // src: MH1-SYM 0x001EA580 (the same size there)
 SFTIM_InitHn = 0x00175790; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -13837,3 +13836,9 @@ gZombieWalkAfterTargetPieces = 0x0023ADF0; // guess
 gZombieReachGrabPieces = 0x0023AE08; // guess
 gZombieSwipePieces = 0x0023AE10; // guess
 gZombieDoorDelayPieces = 0x0023AE20; // guess
+// src: BEHAVIOUR the clock smoother's column headings for its developers' record (sftst_DebInit)
+sftst_debout_columns = 0x002227E0;
+// src: BEHAVIOUR the "SofdecStream" text a movie header begins with (SFH_IsSfdHeader)
+sfh_sofdec_stream_str = 0x00222A68;
+// src: BEHAVIOUR the "Ver." text before a tool's version (getToolVer)
+sfh_ver_str = 0x00222A88;

@@ -18,8 +18,15 @@ void func_0062FA30(Thing *t);
 #define func_0062A8A0 func_0062FA30
 #endif
 
-/* Walks along the scissortail's route in motion 8, steering toward the next route node or switching to step 3 on a wall
-   when routes are absent, until its timer expires or it spots a target.
+/* Action 1 (moving about), step 2: one of the scissortail's idle steps. You see it crawl about the room (its walking
+   motion, 8) along its route: a chain of route nodes (points on the paths enemies walk) from its route group. It
+   turns toward the next node, at most 0xB6 a frame (0x10000 is a full turn: about 1 degree). With no route nodes in
+   the room, touching a wall makes it turn on the spot (step 3). It stops when its time (timer1) runs out (another
+   idle) or someone holds at least 250 interest (it reacts to them). Each frame of the walk it also runs
+   func_0062A8A0 (still in machine code; what it does is not known yet). Pieces 10 and 11 first play its getting-ready
+   motion (6).
+   How the games differ: File 2 uses its own routines here: its own target check (Enemy_LookForTarget), its own idle
+   pick (reroll_actor_step) and its own copy of func_0062A8A0 (func_0062FA30).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -57,7 +64,7 @@ void Scissortail_WalkRoute(Thing *t) {
             }
             func_0062A8A0(t);
         }
-        /* move the animation on by one frame */
+        /* Play the animation on at its walking speed (its gEnemySpeeds row); the animation moves it. */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:

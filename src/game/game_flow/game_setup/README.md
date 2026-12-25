@@ -4,6 +4,13 @@
 
 **This folder:** Starting a game, loading and releasing models, messages.
 
+## How it works
+
+- **In the game:** what happens between choosing a scenario and seeing the first room, and each time players enter a room.
+- **How:** a new game clears everything, then loads the scenario's data and the room's resources; models of the characters, NPCs, enemies and room are loaded and released (`model_loading.c`). Event messages (the scenes and text boxes the scripts ask for) wait in a queue and play in turn.
+- **Data:** a room is picked by three numbers: the scenario, the room and the variant. The scenario's files: `rSSS.evb` scripts, `eNNN.emd` enemies, `rSSS.npc` people, `rSS.rtp` routes, `rSS.epp` respawn points, `doorSSS.dat` doors. The `.npc` file holds one 128-byte record per person with the room, the model, the place, the angle and the health (from caprado's notes, not checked against our code).
+- **Read more:** [FORMATS.md](../../../../docs/FORMATS.md), "A room's files".
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -111,6 +118,14 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 | `Players_SetUpFromBootInfo` | Sets up the characters of a new game from what the player chose in the menus (gBootInfo): the scenario, the players' and then the computer-run partners' ... |
 | `Game_InitSession` |  |
 | `Scenario_LoadData` | Loads a scenario's data as it starts or a saved game resumes (GamePhase_Start, GamePhase_ScenarioIntro): first func_001AB970 (not named yet) with the scenario ... |
+
+### [load_characters_f2.c](load_characters_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Scenario_LoadCharacterModels` | Loads the models of the characters and what they share: the players' motions, the scenario's own motions, effects, textures and object models |
 
 ### [model_loading.c](model_loading.c)
 

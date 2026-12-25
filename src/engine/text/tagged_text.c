@@ -37,15 +37,17 @@ char *copy_angle_tag_contents(char *s, char *tag);
 char *copy_font_char_run(char *s, char *out);
 void apply_color_tag_palette(u8 *tag);
 
-/* Shows the lines of entry id of the message pack gMsgPack as on-screen messages, one under another from (80, 380), 28
-   pixels apart, at size 24; answers the entry's table of lines. Runs when the item use question shows its text
-   (item_use_prompt.c).
+/* Shows the lines of entry id of the message pack gMsgPack (a file of numbered entries, each a list of text lines) as
+   on-screen messages, one under another from (80, 380) in screen pixels, 28 pixels apart, at size 24. Each line is
+   shown for 1 frame only, so the caller calls it every frame it wants the text on screen. Answers the entry's list of
+   lines. Runs while the item use question shows its text (item_use_prompt.c).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 *create_resource_message_lines(s32 id) {
     u8 *pack = gMsgPack[0];
-    /* match: integer arithmetic; (PackEntry *)(pack + 4) + id folds the 4 into the loads */
+    /* The entry list starts 4 bytes into the pack; each entry is 8 bytes. Code note: written as whole-number sums, as
+       in the original. */
     PackEntry *e = (PackEntry *)((s32)(pack + 4) + id * 8);
     s32 *lines = (s32 *)(pack + e->offset);
     s32 i = 0;
@@ -58,7 +60,8 @@ s32 *create_resource_message_lines(s32 id) {
 }
 
 /* Answers one of the two texts that say why an item cannot be used here (gItemUseRejectionTexts): 0 "no need to use it
-   now", 1 "no more can be put in this room"; i is not checked.
+   now", 1 "no more can be put in this room". Any other number reads past the list (it is not checked).
+   Item_CopyRejectionText calls it when the player tries such an item; you see the text in the message box.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -66,7 +69,8 @@ s32 get_item_use_rejection_text_unchecked(s32 i) {
     return gItemUseRejectionTexts[i];
 }
 
-/* Answers the group of message lines with this id for the memory card screens (save_screens.c).
+/* Answers the group of message lines with this id for the memory card screens (save_screens.c): the lines they show
+   while loading, saving or asking a question. The card screens call it each frame they draw a message.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -76,8 +80,9 @@ char **get_card_message_group(s32 id) {
 
 #ifdef VERSION_F2
 
-/* Answers the status message lines with this id, in the language the player chose. The title screen shows them
-   (title.c).
+/* Answers the hard disk status message lines with this id ("finished", "no hard disk drive connected", "not formatted",
+   "not enough free space" and more), in the language the player chose. File 2's table is named gCardMessagesByLanguage,
+   but it holds these same hard disk messages. The hard disk install page (HddInstall_RunPage) shows them.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -85,7 +90,8 @@ u32 *get_hdd_status_msg_group(s32 id) {
     return gCardMessagesByLanguage[gOptionsLanguage[0]][id];
 }
 #else
-/* Answers the status message lines with this id. The title screen shows them (title.c).
+/* Answers the hard disk status message lines with this id ("finished", "no hard disk drive connected", "not formatted",
+   "not enough free space" and more). The hard disk install page (HddInstall_RunPage) shows them.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -143,8 +149,8 @@ s32 draw_color_tagged_text(s32 x, s32 y, char *s, s32 max) {
     return 0;
 }
 
-/* As draw_color_tagged_text, but in front of everything (draw order -2) and without the shadow. The memory card screens
-   use it for their mode 4 messages.
+/* As draw_color_tagged_text, but at draw order -2 (the main text list's starting depth) and without the shadow. The
+   memory card screens use it for their messages in their message mode 4 (draw_card_message, draw_card_screen_message).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -161,11 +167,13 @@ s32 draw_tagged_text_front(s32 x, s32 y, char *s, s32 max) {
     set_active_font_draw_order(-2);
     set_active_font_cursor_xy(x, y);
     while (*s != 0) {
+        /* Plain text up to the next tag: all of it at once, or letter by letter up to max. */
         if ((p = copy_angle_tag_contents(s, text)) == NULL) {
             s = copy_font_char_run(s, text);
             if (max == 0) {
                 draw_text_no_shadow(text);
             } else {
+                /* Letter by letter (one letter is one to three bytes), stopping after max letters. */
                 p = text;
                 q = one;
                 while ((u8)*p != 0) {
@@ -183,6 +191,7 @@ s32 draw_tagged_text_front(s32 x, s32 y, char *s, s32 max) {
                 }
             }
         } else {
+            /* A tag: switch colour. */
             apply_color_tag_palette((u8 *)text);
             s = p;
         }
@@ -191,7 +200,8 @@ s32 draw_tagged_text_front(s32 x, s32 y, char *s, s32 max) {
 }
 
 /* When s starts with a tag ("<C3>"), copies the name inside it (C3) to tag and answers where the text goes on after the
-   ">"; NULL when s does not start with "<" or the tag is not closed. The tagged text drawers use it.
+   ">". It answers nothing (NULL, no place) when s does not start with "<" or the tag is not closed. The tagged text
+   drawers use it as they step through a line.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -216,8 +226,8 @@ char *copy_angle_tag_contents(char *s, char *tag) {
     return s;
 }
 
-/* Copies text up to the next tag into out, whole letters at a time (one or two bytes), and answers where it stopped.
-   The tagged text drawers use it.
+/* Copies text up to the next tag into out, whole letters at a time (one to three bytes each, as classify_font_char_span
+   counts them), and answers where it stopped. The tagged text drawers use it as they step through a line.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -239,8 +249,8 @@ char *copy_font_char_run(char *s, char *out) {
     return s;
 }
 
-/* Reads a colour tag (C and a digit 0 to 7) and switches the font to that colour of gTagColours; other tags change
-   nothing. The tagged text drawers use it.
+/* Reads a colour tag (C and a digit 0 to 7) and switches the font to that colour of the tag colour list (gTagColours, 8
+   colours), at full brightness; other tags change nothing. The tagged text drawers use it when they reach a tag.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -259,7 +269,8 @@ void apply_color_tag_palette(u8 *tag) {
     }
 }
 
-/* Writes n (0 to 999) as three full-width digits (two bytes each), with leading zeros. The memory card screens use it.
+/* Writes n (0 to 999) as three full-width digits (two bytes each), with leading zeros. It writes no end mark after
+   them; the caller adds one. The memory card screens use it to show numbers.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -278,9 +289,10 @@ void copy_three_digit_glyphs(char *buf, s32 n) {
     } while (i < 3);
 }
 
-/* Draws the lines of a message at (x, y), 20 pixels apart, at size 20: "%a" becomes the save's size SAVE_KB (1,024 in
-   File 1, 1,152 in File 2) in colour 2, in full-width digits when the language is Japanese; a line ends at "%r" (the
-   rest is dropped). The title screen and the hard disk install (hdd_install.c) use it.
+/* Draws the lines of a message at (x, y), 20 pixels apart, at size 20: "%a" becomes the save's size (SAVE_KB, in KB:
+   1,024 in File 1, 1,152 in File 2) in colour 2, in full-width digits when gOptions.unk3 is 0 (start_session_options
+   sets it to 0; the code treats 0 as Japanese text); a line ends at "%r" (the rest is dropped). The title screen and
+   the hard disk install (hdd_install.c) use it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

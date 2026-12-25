@@ -19,7 +19,7 @@ extern u8 *D_24B230;
 extern u8 D_00755090[];
 extern u8 D_00755098[];
 extern u8 D_00755088[];
-s32 func_006BCF00(void);
+s32 Menu_GetOpenPageNumber(void);
 void unregister_menu_draw(void);
 s32 scenario_silences_map_close(void);
 extern u8 *D_0076A6FC[];
@@ -45,7 +45,7 @@ extern s32 D_0076A710[];
 extern s32 D_0076A714[];
 extern s32 D_0076A718[];
 extern u8 *D_0023BFD0;
-s32 f2_func_006B5440(void);
+s32 Item_ReservePictureBuffers(void);
 s32 func_006B5E40(u8 *map);
 extern s32 D_0076A6EC[];
 

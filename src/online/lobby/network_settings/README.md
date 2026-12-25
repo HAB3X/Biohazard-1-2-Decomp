@@ -4,6 +4,13 @@
 
 **This folder:** Setting up the network connection.
 
+## How it works
+
+- Setting up the network connection, and the network front end that leads to the lobby.
+- The front end runs in numbered modes, one task each, one frame at a time; when a task finishes, the next mode starts. Mode 0x27 is "done".
+- Leaving fades out over 20 frames (two thirds of a second) and stops the small background movie.
+- Some marks come from a saved byte of the network settings file, 3,198 bytes in.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

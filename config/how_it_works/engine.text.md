@@ -1,0 +1,5 @@
+- Fonts and writing text on the screen.
+- A font file is loaded into memory, and a draw list is set up over it; each letter becomes a small picture from the font.
+- Lines waiting to be shown go in a queue of 32. Each line has a place, size, colour, how long it stays (in frames, 30 a second) and a priority number: a line is not added where a line with a smaller number overlaps it.
+- Up to 8 functions can be called each frame to draw text.
+- Japanese text is in Shift-JIS, where a letter takes one or two bytes.

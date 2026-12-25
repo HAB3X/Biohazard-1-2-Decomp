@@ -1,0 +1,4 @@
+- The network connection itself: opening internet connections, looking up names and sending bytes.
+- The work is done by AVE, a network program on the console's second processor; the game reaches it through remote calls and waits for each to finish.
+- Numbers sent over the network are turned round byte by byte (the network's byte order) and some are written as fixed-length text with zeros in front.
+- docs/NETWORK.md has the servers' names and ports.

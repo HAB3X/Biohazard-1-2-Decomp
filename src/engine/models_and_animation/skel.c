@@ -24,7 +24,7 @@ void Actor_PoseSkeleton(void *o);
 void Char_PlaceHandItem(void *o, u8 item, s32 bone);
 #ifdef VERSION_F2
 void func_005A39E0(void *o);        /* (File 2, GAME.BIN) */
-void func_00709FE0(void);           /* (File 2, GAME.BIN) */
+void Effect_FollowTargetBone();         /* (File 2, GAME.BIN) */
 /* File 2's Thing is 0x18 longer from 0xB1C (include/object.h, OBJ_F2_B1C); include/thing.h doesn't carry
    that yet, so def is reached at its File 2 offset here. */
 typedef struct {
@@ -113,7 +113,8 @@ void Npcs_PoseSkeletons(void) {
    message scene; you see the enemies move.
    Name: worked out from what it does.
 
-   How the games differ: File 2 also runs a GAME.BIN function not identified yet (func_00709FE0) for its kinds 15
+   How the games differ: File 2 also runs a GAME.BIN function not identified yet (Effect_FollowTargetBone) for its
+   kinds 15
    (0x0F) and 42 (0x2A), File 2 enemies not identified yet, and reads the enemy's definition at File 2's place in the
    thing.
 
@@ -147,7 +148,7 @@ void Enemies_PoseSkeletons(void) {
 #ifdef VERSION_F2
         case 0x0F:
         case 0x2A:
-            func_00709FE0();
+            Effect_FollowTargetBone();
             break;
 #endif
         }

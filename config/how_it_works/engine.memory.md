@@ -1,0 +1,5 @@
+- Hands out blocks of the console's memory to the parts of the game that ask for them, and takes them back.
+- Each heap (an area of memory shared out this way) keeps a list of its blocks in address order. A heap can grow up from its start or down from its end.
+- A new block goes where the next one fits, or in the first gap big enough; every block starts on the heap's alignment (an address that is a multiple of a set number).
+- A part may also borrow scratch space at the far end of the free space for a moment, without making a block.
+- The flPS2 copy and fill functions move memory 4, 16, 32 or 64 bytes at a time.

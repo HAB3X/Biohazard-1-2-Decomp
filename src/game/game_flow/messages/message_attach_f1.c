@@ -4,7 +4,8 @@
    Msg_RunActorMoves (message_frame.c) takes for a thing move of kind 3. It sits among the player code at 0x005417C0,
    away from the other message functions.
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese.
+   Includes enemy code matched by zm2283145. */
 
 #include "common.h"
 #include "message.h"
@@ -12,26 +13,30 @@
 #include "alpha_hunter_actions.h"
 
 
-#ifdef NON_MATCHING /* right length, 10 of 129 words differ: the three angle conversions use f2 and f3 the
-                       other way round (the game keeps 65536 in f2 and kTwoPi in f3) and multiply in the
-                       other order. Only MW 3.0.3 gives the game's length and hazard nops; 3.0b38 and b52
-                       come out 2 words short */
-/* Turns an angle counted with 65536 to a full turn (the game's own angle unit) into radians, the unit the maths
-   functions take (two pi, about 6.28, to a full turn), for Msg_AttachActor.
+/* Adds an offset to a position's coordinate, for Msg_AttachActor.
+   Name: first given by zm's fork.
+   Code note (match): a one-line add of its own puts the base first in the add, as the game does.
+   Games: File 1 only.
+   Versions: Japanese. */
+static inline f32 Msg_AddFloat(f32 a, f32 b) {
+    return a + b;
+}
+
+/* Turns an angle in 16-bit units (65536 a full turn) into radians (two pi a full turn) for Msg_AttachActor.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline f32 Msg_AngleToRadians(f32 a) {
-    return a * kTwoPi / 65536.0f;
+    f32 full = 65536.0f;
+    return kTwoPi * a / full;
 }
 
+#pragma push
+#pragma opt_propagation off /* match: loads 65536.0f into $f2 before kTwoPi in $f3 */
 /* Fixes a message's thing (a prop in a cutscene) to bone n of what it attaches to, a set's or another thing's model,
-   so the prop moves with it. The thing takes the bone's matrix (a grid of numbers that holds its turn and place), is
-   moved by the move's offset (scaled by the target's size) and turned by the move's angles (0x10000 a full turn).
-   Models of category 10 (a kind of model, not named yet) keep their bone matrices in another list. Msg_RunActorMoves
-   calls it for a thing move of kind 3 (attach); you see a prop held in a character's hand in a cutscene.
-   Code note: an unfinished draft that does not yet rebuild the original exactly, so the game uses the original's
-   code.
+   so the prop moves with it. The thing takes the bone's matrix (its turn and place), is moved by the move's offset
+   (scaled by the target's size) and turned by the move's angles (0x10000 a full turn). Model category 10 keeps its
+   bone matrices in another list. Msg_RunActorMoves calls it for a thing move of kind 3.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -67,8 +72,8 @@ void Msg_AttachActor(MsgThing *t, s32 to, MsgThingMove *m, s32 n) {
     v.z *= ((f32 *)(o + 0xB4))[2];
     flvecApplyMat33(&w, &v, p + 0x30);
     ((f32 *)(p + 0x20))[0] = ((f32 *)(p + 0x20))[0] + w.x;
-    ((f32 *)(p + 0x20))[1] = w.y + ((f32 *)(p + 0x20))[1];
-    ((f32 *)(p + 0x20))[2] = w.z + ((f32 *)(p + 0x20))[2];
+    ((f32 *)(p + 0x20))[1] = Msg_AddFloat(((f32 *)(p + 0x20))[1], w.y);
+    ((f32 *)(p + 0x20))[2] = Msg_AddFloat(((f32 *)(p + 0x20))[2], w.z);
     flmatInit(rot);
     rx = Msg_AngleToRadians((s32)ang[0]);
     ry = Msg_AngleToRadians((s32)ang[1]);
@@ -76,4 +81,4 @@ void Msg_AttachActor(MsgThing *t, s32 to, MsgThingMove *m, s32 n) {
     flmatRotXYZ33(rot, rx, ry, rz);
     flmatMul33(p + 0x30, rot, p + 0x30);
 }
-#endif
+#pragma pop

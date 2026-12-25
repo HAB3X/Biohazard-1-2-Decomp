@@ -1,0 +1,3 @@
+- **In the game:** every visual effect on screen comes out of this pool.
+- **How:** the pool keeps two lists of effects. Starting an effect takes a free one and fills it from its definition; each frame the game reads each part's place from its animation tracks, builds the part's turn and place, and queues the parts for drawing. A finished effect goes back to the pool (`pool_reset_free_and_queue.c`).
+- **Files:** File 1 and File 2 keep their own copies of the part placing (`pool_f1.c`, `pool_f2.c`, `pool_place_part_f2.c`).

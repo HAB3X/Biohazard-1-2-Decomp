@@ -124,7 +124,10 @@ s8 Route_FindRoom(s8 room, s8 *list);
                        other locals are in shifted registers and the stores are in another order */
 /* Loads the scenario's list of enemies and fills the room's record from it.
 
-   When the game runs it: when a scenario starts.
+   When the game runs it: when a scenario starts (Scenario_LoadAllResources, Scenario_LoadData).
+   Name: worked out from what it does (first given by a fan's label list).
+   Code note: this C does what the original does, but does not yet rebuild the same machine code (the line above
+   counts the differences), so the build uses the original's code here.
    Out: nothing; gEnemySets holds one row for each enemy that takes part, and two tables say where each room's rows
    start (D_007200B0) and how many each room has (D_00720030).
 
@@ -165,6 +168,8 @@ void Placement_LoadEnemyList(void) {
     } else {
         sprintf(name, D_0070BFE0, gOptions.scenario);
     }
+    /* gfx_decode_image_dispatch loads a file from the disc into memory (0x10001: how to load it; the name is old and
+       says images, but it loads any file); 0 is a failure. */
     if (gfx_decode_image_dispatch(name, r, 0x10001, 0) == 0) {
         return;
     }
@@ -199,6 +204,8 @@ void Placement_LoadEnemyList(void) {
         ((s32 *)s->pos)[0] = (s32)(f32)r->pos[0];
         ((s32 *)s->pos)[1] = (s32)(f32)r->pos[1];
         ((s32 *)s->pos)[2] = (s32)(f32)r->pos[2];
+        /* The file's numbers go to the row as they are; most are unk names, values whose use is not known yet (enemy.h
+           names the ones that are known). */
         s->unk8 = r->unk8;
         s->unkC = r->unkC;
         s->unk3 = r->unk3;
@@ -253,6 +260,7 @@ void Placement_LoadEnemyList(void) {
         s->unk57[0] = r->unk45[0];
         s->unk57[1] = r->unk45[1];
         s->unk57[2] = r->unk45[2];
+        /* Its size, in percent, for each direction (0: the type's own size): the file holds it less 49 (0x31). */
         if (s->unk57[0] != 0) {
             s->unk57[0] += 0x31;
         }
@@ -264,7 +272,7 @@ void Placement_LoadEnemyList(void) {
         }
         s->unk5A = r->unk48;
         s->unk5B = r->difficulties;
-        s->unk5C = D_0023AFD0[r->unk4A];
+        s->unk5C = D_0023AFD0[r->unk4A]; /* the file's number turned into a row number by the table D_0023AFD0 */
         s->unk5D = r->unk4B;
         /* The first enemy of a new room: note where that room's rows start. */
         if (r->room != room) {
@@ -272,7 +280,7 @@ void Placement_LoadEnemyList(void) {
             D_007200B0[room] = n;
         }
         s->index = n;
-        if (s->unk26 != 0) {
+        if (s->unk26 != 0) { /* unk26 set: it follows the players between rooms */
             Room_RegisterActor(2, n);
         }
         n++;
@@ -286,13 +294,15 @@ void Placement_LoadEnemyList(void) {
         }
         r++;
     }
-    D_0048C01E[0] = n;
+    D_0048C01E[0] = n; /* the number of rows: gGame.enemySetCount, by its address */
     clear_scene_resource_trackers();
 }
 #endif
 
-/* Finds where an enemy's own room comes in the list of rooms of its route, and keeps the answer in its row (unk40); -1
-   when it has no route or the room is not on it.
+/* Finds where an enemy's own room comes in the list of rooms of its route (the rooms an enemy that follows the
+   players walks through), and keeps the answer in its row (unk40, its routeNode); -1 when it has no route or the
+   room is not on it. Placement_LoadEnemyList calls it for each enemy that follows the players.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

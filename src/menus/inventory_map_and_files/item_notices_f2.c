@@ -62,7 +62,8 @@ extern u8 gItemModelShown[];
 /* Shows the two-line notice of a character asking for an item, centred near the bottom of the screen (y 380 and 402,
    letter size 20, for 90 frames), after taking away the last one: with isGuest 0, "<name>'s request" and "wants <item>"
    (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
-   24). Only online (session mode 1), and not while the game's screen mode (func_006BCF00, not named yet) is 5 or 6.
+   24). Only online (session mode 1), and not while the game's screen mode (Menu_GetOpenPageNumber, not named yet) is 5
+   or 6.
    Runs when such a request comes in.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -160,7 +161,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
     }
     /* The request wording, with the character's voice. */
     if (isGuest == 0) {
-        screenMode = func_006BCF00();
+        screenMode = Menu_GetOpenPageNumber();
         if ((u32)(screenMode - 5) > 1) {
             strcpy((char *)labelBuf, get_inventory_action_help_text_unchecked(0x19));
             split_text_at_tag(labelBuf, fitBuf, D_00755098);
@@ -176,7 +177,7 @@ void show_item_notice_lines(s32 itemId, u8 slot, u8 isGuest) {
         Char_PlayVoiceStream(&gPlayers[slot]);
     } else {
         /* The instruction wording. */
-        screenMode = func_006BCF00();
+        screenMode = Menu_GetOpenPageNumber();
         if (screenMode == 5 || screenMode == 6) {
             return;
         }

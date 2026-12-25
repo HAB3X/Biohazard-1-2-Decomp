@@ -1,5 +1,6 @@
 /* FILE 1 ONLY | game > enemies > licker > licker_sent_pose_f1.c */
-/* Licker (type 0).
+/* Licker (type 0), File 1: gliding to the place another player sent online, and the walk to a goal that event flags
+   start in one Hellfire room.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
@@ -31,14 +32,16 @@ void Licker_SetMotion(Thing *t, s32 id, f32 blend);
 
 void Licker_ChangeAction(DrawObjFull *o, s32 act, s32 step);
 
-/* Glides an enemy to the pose another player sent over 20 frames, walking with motion 6 (7 when it is more than 200
-   away), then takes over the action and timers sent with it.
-   Name: from a community label, not checked against the game.
+/* Action 1 (moving about), step 21: online, the licker glides to the place and heading another player's console sent
+   for it, so it looks the same on every screen. It runs every frame of the step. Over 20 frames (two thirds of a
+   second at 30 a second) it moves an equal part of the way each frame in its walking motion (6), or its running
+   motion (7) when the message says to run (slideRun). Then it takes the sent place, heading, action and timers.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Licker_GlideToSentPose(Thing *t) {
 
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1), nothing can hit it (4) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     switch (t->act[2]) {
     case 0:
@@ -74,8 +77,11 @@ void Licker_GlideToSentPose(Thing *t) {
     }
 }
 
-/* In scenario 2, room 0x23, event flag 0x85, 0x86 or 0x87 puts an actor in action 1, substate 0x12 with the flag's
-   number in act[3], unless it is busy (act[1] 0xF or 0x12 and up); returns 1 when it did.
+/* In Hellfire (scenario 2), room 0x23 only: when the story sets event flag 0x85, 0x86 or 0x87, the licker walks to
+   that flag's goal point (action 1, step 18, Licker_WalkToGoalStep; the flag's number goes in act[3]). Its idle and
+   next-move code ask it first (Licker_ChooseNextAction, Licker_PickIdleStep, Licker_ReactToTarget). It only does so
+   on the floor, and not while it changes surface (step 15) or is already on a goal step (18 and up).
+   Returns 1 when it started the walk, else 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -83,8 +89,9 @@ s32 Licker_StartEventAction(DrawObjFull *o) {
     if (gOptionsScenario[0] != 2 || gOptionsRoom[0] != 0x23) {
         return 0;
     }
-    if (((u8 *)&o->status)[3] == 0) {
+    if (((u8 *)&o->status)[3] == 0) { /* the byte at 0xBA3, an enemy's posture: 0 on the floor */
         if (o->act[1] != 0xF && o->act[1] < 0x12) {
+            /* Event flags 0x85 to 0x87: bank 6 (the story's event flags), word 4, marks 0x20, 0x40 and 0x80. */
             if ((gWorldState.flagBanks[6][4] & 0x20) || (gWorldState.flagBanks[6][4] & 0x40) ||
                 (gWorldState.flagBanks[6][4] & 0x80)) {
                 Licker_ChangeAction(o, 1, 0x12);

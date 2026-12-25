@@ -78,27 +78,28 @@
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_verify.c ssl_verify_cert_chain
 #line 72
-
 int ssl_verify_cert_chain(s, sk)
 SSL *s;
 STACK *sk;
 {
     int i = 0;
-
+    /* No certificates: nothing holds. */
     if ((sk == NULL) || (sk_num(sk) == 0)) {
         return (0);
     }
-
+    /* Check with the program's own checking function when it set one, else with the standard check against the
+       trusted store; either way the reason goes into verify_result. */
     if (s->ctx->app_verify_callback != NULL) {
         i = SSLCERT_do_application_cb(s, sk, s->ctx->app_verify_callback, s->ctx->app_verify_arg, &s->verify_result);
     } else {
         i = SSLCERT_do_verify_cb(s, sk, s->ctx->cert_store, s->ctx->verify_cb, s->ctx->verify_cb_arg,
                                  &s->verify_result);
     }
-
+    /* Reason 50: the check needed a function that was not set ("no verify callback"). */
     if (s->verify_result == 50) {
         SSLerr(208, 194); /* error note: ssl_verify_cert_chain, "no verify callback" */
     }
+    /* The chain holds: clear errors noted on the way. */
     if (i) {
         ERR_clear_error();
     }

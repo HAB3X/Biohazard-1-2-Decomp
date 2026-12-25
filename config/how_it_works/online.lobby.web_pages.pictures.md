@@ -1,0 +1,2 @@
+- Fetches a page's pictures: one request each, 20 at most (PAGE_IMG_MAX); any more fail.
+- Each picture that arrives is unpacked (PNG or BMP; PNG uses zlib, libraries/open_source/zlib) and given a place in the list of textures.

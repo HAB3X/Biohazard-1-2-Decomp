@@ -355,7 +355,7 @@ void Enemy_RaiseEventFlagWhenTimeUp(Thing *t) {
 
 /* Gives every enemy of type 11 or 14 (0xB or 0xE; neither is named in the type list yet) in the room's pool (50
    places) a delay of one second (60 divided by gFrameStep: 30 frames in normal play). What the delay holds back is
-   not worked out yet. A File 2 routine not yet turned into C (func_005511F0) calls it.
+   not worked out yet. A File 2 routine not yet turned into C (Enemy_TakeHitAndMarkDead) calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

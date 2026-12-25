@@ -1,0 +1,1 @@
+- The graphics synthesiser (GS), the chip that draws the picture: setting the screen mode, the display and the drawing area. src/engine/drawing sets the 640 by 448 screen through it.

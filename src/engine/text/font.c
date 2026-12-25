@@ -50,8 +50,10 @@ s32 ascii2sjis_sce(u32 c);
 void draw_text_no_shadow(char *s);
 s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp);
 
-/* set_up_font_over_vram: set up font over graphics memory. Sets the font up over the VRAM block gOptionsFontTbp
-   holds, 0 when there is none.
+/* Gets the second draw list (gFontDrawList, used for text drawn from ready-made letter pictures) ready over the font
+   file at b, as font number a, with its pictures in graphics memory (VRAM) at the place gOptionsFontTbp holds. With no
+   place set it marks that list not ready (D_003065BA 0) and answers 0; else it answers the font file's place. The game
+   program's func_006ABD70 calls it to set up the message subtitles' font.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -63,8 +65,8 @@ s32 set_up_font_over_vram(s32 a, s32 b) {
     return set_up_picture_font_list(a, (u8 *)b, 0x80, gOptionsFontTbp[0]);
 }
 
-/* Sets the width of the characters, their height and the step to the next line to size, on the list that text goes
-   to now.
+/* Sets the letter size (width, also used as the step to the next line) and the letter height to the same number size,
+   in screen pixels, on the draw list text goes to now. The menus call it before they draw their text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -73,7 +75,8 @@ void set_font_square_size(s32 size) {
     gTextDrawList->height = size;
 }
 
-/* Sets the active font's text position.
+/* Sets where the next letter is drawn: x pixels from the left and y pixels down a 640-wide screen. The menus call it
+   before each line of text.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -82,7 +85,8 @@ void set_active_font_cursor_xy(s32 x, s32 y) {
     gTextDrawList->y = y;
 }
 
-/* Sets the active font's draw depth.
+/* Sets the depth the next letters are drawn at (z): a larger number is drawn in front (each letter's shadow uses one
+   less, so it sits behind its letter). The menus call it so their text sits in front of their pictures.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -90,7 +94,8 @@ void set_active_font_draw_order(s32 z) {
     gTextDrawList->z = z;
 }
 
-/* Sets whether the active font draws without its black shadow (0 draws the shadow).
+/* Sets whether the next letters are drawn without their black shadow (1 no shadow, 0 with it). The records screen and
+   the title's scenario wheel call it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -98,7 +103,9 @@ void set_active_font_no_shadow(s32 v) {
     gTextDrawList->noShadow = v;
 }
 
-/* Sets the flag that switches render state 0x6C on when the main list is sent.
+/* Sets whether the text list writes its depth when it is drawn (unkA0, 1 yes): with it on, the drawing settings get
+   render state 0x6C (RS_ZWRITE) on, so things drawn later behind the text stay hidden. Screens that set up their font
+   call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -106,7 +113,8 @@ void set_active_font_render_flag(s32 v) {
     gTextDrawList->unkA0 = v;
 }
 
-/* Sets the active font's palette (CLUT) index.
+/* Picks which of the font's colour lists (palettes, CLUTs: each one the 16 colours a letter's dots are painted with)
+   the next letters use, by its number. The menus call it before their text.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -114,7 +122,8 @@ void set_active_font_palette_index(s32 clut) {
     gTextDrawList->clutIndex = clut;
 }
 
-/* Sets the active font's colour (packed RGBA).
+/* Sets the colour of the next letters. color holds red, green, blue and see-through amount (alpha) as one byte each
+   (0x80808080 is the normal full colour). The menus call it before their text.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -122,14 +131,15 @@ void set_active_font_packed_rgba(u32 color) {
     gTextDrawList->color = color;
 }
 
-/* Writes, at p, an order for the graphics chip (GS) to copy a w x h picture from main memory (src) into its own video
-   memory at (dx, dy) in the area at dbp. The font, map and COLLECTION picture code use it to send pictures and colour
-   tables. Answers the place after the order. The picture's format (psm) sets how many half-bytes each pixel takes (8
-   for full colour, down to 1 for 16 colours), and so the copy's size.
-   Code note: every pixel format gets its own test, format 0 too (it repeats the default of 8), as in the same Capcom
-   routine in Street Fighter III 3rd Strike (make_img_pkt, read for its shape only); without it the compiler moves the
-   default to a different place.
+/* Writes, at p, an order for the graphics chip (GS) to copy a w by h picture from main memory (src) into its own video
+   memory at (dx, dy) in the picture area that starts at dbp (dbw wide, in units of 64 pixels). The font, map and
+   COLLECTION picture code use it to send pictures and colour lists each frame they draw them. Answers the place after
+   the order. The picture's format (psm) sets how many half-bytes each pixel takes (8 for full colour, down to 1 for 16
+   colours), and so the copy's size.
    Name: worked out from what it does (first given by a fan's label list).
+
+   Code note: every pixel format gets its own test, format 0 too, as in the same Capcom routine in Street Fighter III
+   3rd Strike (make_img_pkt, read for its shape only).
    Games: Both games.
    Versions: Japanese. */
 u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
@@ -184,8 +194,9 @@ u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 ps
     return p + 36;
 }
 
-/* GS packet at the start of a list: sets the blend mode (register 0x42) and clamps texture coordinates to the glyph
-   size (register 0x08).
+/* Writes the first order of a text list for the graphics chip: how see-through letters mix with what is behind them
+   (the chip's setting 0x42, its blend) and a limit that keeps each letter's picture to one letter's size, so the
+   letters next to it in memory do not show (setting 0x08). The text lists call it when they are set up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -205,7 +216,9 @@ u32 *append_font_blend_and_clamp_packet(u32 *p, s32 size) {
     return p + 16;
 }
 
-/* The same as append_font_blend_and_clamp_packet's packet, then the Z buffer register with writes masked.
+/* Writes the same first order as append_font_blend_and_clamp_packet, then one more setting: the depth buffer (the
+   graphics chip's record of how near each dot is) stays as it is, so the letters do not hide what is drawn later.
+   set_up_picture_font_list uses it for the second text list.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -229,7 +242,8 @@ u32 *append_font_gs_state_packet(u32 *p, s32 size) {
     return p + 20;
 }
 
-/* Adds the orders that send the font's palettes (its colours) to the graphics chip.
+/* Adds the orders that send the font's colour lists (palettes, 16 colours each) to the graphics chip. The text lists
+   call it when they start each frame's orders.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -242,11 +256,13 @@ u32 *append_font_palette_uploads(DrawList *dl, u32 *p) {
     return p;
 }
 
-/* Sets up the main text list for font `mode` loaded at `font`: its two glyph buffers and palettes are placed after
-   the file, and both packet buffers get their first packets.
+/* Sets up the main text list for font `mode` loaded at `font`: two areas for the letter pictures sent each frame and
+   the colour lists are placed after the file, and both areas of orders to the graphics chip (one filled while the other
+   is drawn) get their first orders. load_font_and_start_text_list runs it when a screen picks its font.
+   Name: worked out from what it does.
+   Code note: `font` itself walks the space after the file, as in the original.
    Games: Both games.
    Versions: Japanese. */
-/* match: `font` itself walks the space after the file, so the cursor takes the parameter's register */
 void set_up_main_list_for_font(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     DrawList *dl = &gDrawList;
     s32 j;
@@ -308,8 +324,9 @@ void set_up_main_list_for_font(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     select_draw_list(0);
 }
 
-/* Sets the second draw list up for font mode over the font file at font, with no glyph buffers of its own, and
-   returns the font file's address.
+/* Sets the second draw list up for font mode over the font file at font, with no letter-picture areas of its own (its
+   pictures are already made), and returns the font file's place. It also marks that list ready (D_003065BA 1) and sets
+   the main list's unk88 to -1. set_up_font_over_vram runs it for the message subtitles.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -371,13 +388,14 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     return (s32)dl->font;
 }
 
-/* Gets the main text list ready to draw letters from font file `font` (font number mode, up to maxGlyphs letters,
-   its pictures in video memory at tbp). Unlike set_up_main_list_for_font, it keeps the list's orders to the graphics
-   chip in the memory just after the letter pictures, not in the fixed areas. load_eighth_font_into_own_block and the
-   start-up's load_font_file run it when they load a font.
-   Code note: written in the shape of the same Capcom routine in Street Fighter III 3rd Strike (KnjInit, read for its
-   shape only): both loops share one counter, and each area's place is stored before its orders are built.
+/* Gets the main text list ready to draw letters from font file `font` (font number mode, up to maxGlyphs letters, its
+   pictures in video memory at tbp). Unlike set_up_main_list_for_font, it keeps the list's orders to the graphics chip
+   in the memory just after the letter pictures, not in the fixed areas. load_eighth_font_into_own_block and the
+   start-up's load_font_file run it when they load a font; the text on those screens then uses it.
    Name: worked out from what it does.
+
+   Code note: written in the shape of the same Capcom routine in Street Fighter III 3rd Strike (KnjInit, read for its
+   shape only).
    Games: Both games.
    Versions: Japanese. */
 void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
@@ -446,7 +464,9 @@ void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) 
 
 #ifdef VERSION_F2
 
-/* Loads the eighth font file into its own 2.5 MB block and sets the main draw list up over it.
+/* Loads font file 7 (the eighth of the font list, D_0021C4E0) into its own 2.5 MB block and sets the main draw list up
+   over it, for up to 1,536 (0x600) letters. File 2's network screens (FrontEnd_LoadAssets, Screen_GfxReset and the
+   lobby) run it when they start; their text uses that font.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -470,13 +490,13 @@ void load_eighth_font_into_own_block(void) {
 }
 #endif
 
-/* match: opt_propagation off masks the mode once, into its own register */
+/* match: opt_propagation off keeps the original's single masking of the mode. */
 #pragma push
 #pragma opt_propagation off
 /* Loads font file `mode`, sets the main draw list up over it and starts the text. The screens call it when they open,
-   to pick their font. The file is not read again when it is already the font in use. With the top bit of mode set
-   (0x80000000) the caller asks to reuse the font in use only: when it is not the one in use, the function stops at
-   once and sets nothing up, leaving the text off (fontReady 0).
+   to pick their font. The file is not read again when it is already the font in use. With the highest bit of mode set
+   (0x80000000) the caller asks to reuse the font in use only: when it is not the one in use, the function stops at once
+   and sets nothing up, leaving the text off (fontReady 0).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -502,7 +522,8 @@ void load_font_and_start_text_list(u32 mode) {
 }
 #pragma pop
 
-/* Adds a function to the per-frame draw callbacks (at most 8) unless it is already there.
+/* Adds a function to the jobs run each frame while drawing (at most 8; a "callback" is a function given to other code
+   to run later) unless it is already there. The screens call it to have their text or pictures drawn every frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -520,7 +541,8 @@ void register_unique_render_callback_up(void (*fn)(void)) {
     }
 }
 
-/* Removes a per-frame callback.
+/* Takes a function off the jobs run each frame while drawing (see register_unique_render_callback_up). The screens call
+   it when they close.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -543,8 +565,9 @@ void unregister_render_callback(void (*fn)(void)) {
     gFrameCallbackCount--;
 }
 
-/* Tells whether a line of size at y can be added: no when a line of a smaller priority number overlaps it on the
-   screen or all 32 lines are in use.
+/* Says whether a line of size pixels at y can be put up: no (0) when a line with a smaller priority number (a smaller
+   number wins; the spoken lines use 1) overlaps it on the screen or all 32 lines are in use, else yes (1).
+   create_queued_text_record asks it first.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -567,7 +590,8 @@ static s32 admit_text_priority_span(s32 prio, s32 x, s32 y, s32 size) {
     return 0;
 }
 
-/* Returns 0 when a line with the same text is already shown at y, else 1.
+/* Says whether a line is new: 0 when a line with the same text is already shown at y, else 1. create_queued_text_record
+   asks it so the same line is not put up twice.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -583,7 +607,10 @@ s32 is_message_new(s32 x, s32 y, u8 *text) {
     return 1;
 }
 
-/* Puts up a line of text (fade 0: at once, else fading in) if nothing above prio is in its way; its alpha, or NULL.
+/* Puts up a line of text for timer frames (30 a second), at once (fade 0) or fading in. It answers the place of the
+   line's brightness byte so the caller can change it, or nothing (NULL) when the line is not put up: a line with a
+   smaller priority number is in its way, the same text is already shown at y, or all 32 lines are in use. The two
+   create_ functions below call it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -622,8 +649,9 @@ u8 *create_queued_text_record(s32 prio, s32 x, s32 y, s32 timer, s32 size, u8 *t
     return &l->color;
 }
 
-/* Shows a line of text with no fade, except that a line of priority below 6 is dropped while the game shows the text
-   itself (an overlay is loaded and the game's own check says so).
+/* Shows a line of text with no fade, for timer frames (30 a second). During play (GAME.BIN loaded, a game running) a
+   line with priority below 6 is dropped while a menu page is open (func_006AC490), so it does not show over the menu.
+   The COLLECTION and the menus call it for their captions.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -634,7 +662,8 @@ void create_text_message_unless_suppressed(s32 prio, s32 x, s32 y, s32 timer, s3
     create_queued_text_record(prio, x, y, timer, size, text, 0);
 }
 
-/* Shows text at x, y for timer frames (prio 1, no fade) at alpha.
+/* Shows text at x, y for timer frames (30 a second), priority 1, no fade, at brightness alpha (128, 0x80, is full).
+   Speech_Update calls it for the lines the characters say.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -648,7 +677,8 @@ void create_priority1_text_message_alpha(s32 x, s32 y, s32 timer, s32 size, u8 *
 
 
 
-/* Drops the text of every line in use that is timed and has a priority.
+/* Takes away every line that is timed and has a priority, and with it every other line showing the same text (through
+   deactivate_queued_messages_by_text). The game program's func_006AE420 calls it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -663,7 +693,8 @@ void clear_timed_messages(void) {
     }
 }
 
-/* Takes away the lines showing text t.
+/* Takes away the lines showing text t. Speech_Update, the item notices and the speech history call it when a line is
+   finished or replaced.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -680,7 +711,8 @@ void deactivate_queued_messages_by_text(u8 *t) {
     } while (i < 32);
 }
 
-/* Clears every line.
+/* Clears every line of text from the screen's list of 32. The COLLECTION, the movie subtitles and the game phases call
+   it when the screen changes.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -688,7 +720,8 @@ void clear_message_queue(void) {
     memset(&gTextLines, 0, sizeof(TextLines));
 }
 
-/* Clears the 32 queued text lines and registers the callback that draws them.
+/* Clears the 32 lines of text and adds draw_queued_messages to the jobs run each frame while drawing, so new lines
+   show. The COLLECTION, the movie subtitles and the message screens call it when they start.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -697,19 +730,20 @@ void start_message_queue(void) {
     register_unique_render_callback_up(draw_queued_messages);
 }
 
-/* Does nothing.
+/* Does nothing (left empty in the release). The script command script_op_file1_return_only calls it.
    Games: File 1 only.
    Versions: Japanese. */
 void func_001B2C70(void) {
 }
 
-/* Does nothing.
+/* Does nothing (left empty in the release). The script command script_op_call_1b3c40 calls it.
    Games: File 1 only.
    Versions: Japanese. */
 void func_001B2C80(void) {
 }
 
-/* Selects font 6, then clears the queued text lines and registers their draw callback.
+/* Loads font 6 (load_font_and_start_text_list), then clears the lines of text and starts their drawing. The game phases
+   (a room change, a message, waiting for players) and the boot screens call it before they show text.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -718,7 +752,9 @@ void select_font6_reset_text_workspace(void) {
     start_message_queue();
 }
 
-/* Clears the queue of text lines and takes their drawing off the frame's jobs.
+/* Clears the lines of text and takes their drawing off the jobs run each frame. A room being left, a scene ending and
+   the scene's memory being freed call it. The test of gOptions.unk2A at the end changes nothing: both ways the function
+   ends there.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -731,10 +767,11 @@ void clear_text_queue_and_unregister(void) {
 }
 
 /* Hides the lines of text covered by a line of higher priority (a smaller number), so two messages never sit on top
-   of each other.
+   of each other. draw_queued_messages runs it each frame before it draws.
+   Name: worked out from what it does.
+   Code note: the order of the locals follows the original.
    Games: Both games.
    Versions: Japanese. */
-/* match: b is set between y and end, and prio declared before them: the original's registers. */
 void suppress_overlapping_text(void) {
     TextLines *t = &gTextLines;
     TextLine *a = gTextLines.line;
@@ -762,8 +799,9 @@ void suppress_overlapping_text(void) {
     }
 }
 
-/* Each frame, when messages are switched on, draws every used line of the text queue at its position, size and
-   colour.
+/* Each frame, while the font is ready and messages are not switched off (D_48C024 0), first hides lines covered by a
+   line of higher priority (suppress_overlapping_text), then draws every used line of the text list at its place, size
+   and colour. start_message_queue adds it to the jobs run each frame while drawing; you see the lines on screen.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -786,11 +824,13 @@ void draw_queued_messages(void) {
     }
 }
 
-/* Once a frame: counts down each line's timer, fades lines in and out, and removes finished ones. It does nothing
-   while the map is open, and clears the queue when the font is not loaded. For a line of priority 0, during play while
-   program part 2 is loaded (is_overlay_loaded(2, 0)), it also closes the status menu (close_status_menu). Fade-in adds
-   5 brightness a frame below 100 and 3 above, up to 128 (full); fade-out starts when a line has under 31 frames (about
-   1 second at 30 a second) left and takes 4 a frame.
+/* Once a frame (30 a second): counts down each line's timer, fades lines in and out, and removes finished ones. It does
+   nothing while the map is open, and clears the list when the font is not loaded. For a line of priority 0, during play
+   while GAME.BIN is loaded (is_overlay_loaded(2, 0)), it also closes the status menu (close_status_menu) and clears
+   gGame.unkBC (a game-state byte it sets to 1 each frame of play; its use is not known yet). Brightness runs from 0 to
+   128 (full): fade-in adds 5 a frame below 100 and 3 above, so it takes about a second; fade-out starts when a line has
+   under 31 frames (about 1 second) left and takes away 4 a frame. GameTask_RunPhase runs it each frame of play, the
+   movie subtitles each frame of a movie.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -855,7 +895,8 @@ void advance_queued_text_lifetimes(void) {
     }
 }
 
-/* Reads the tag that starts with `c` ("<p >", "<c >") into tag; s is the text after `c`.
+/* Reads a tag (a short command written inside the text, such as "<c 3>" for colour 3) that starts with `c` into tag; s
+   is the text after `c`. measure_first_line_half_width uses it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -879,8 +920,8 @@ static inline void read_tag(char *tag, u8 *s, u32 c) {
     tag[i] = 0;
 }
 
-/* Out: the width of a text's first line, counted in half-width letters (a Japanese character counts 2; tags count
-   nothing).
+/* Gives the width of a text's first line, counted in half-width letters (a Japanese character counts 2; tags count
+   nothing). draw_tagged_text_runs uses it to centre lines.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -922,8 +963,9 @@ s32 measure_first_line_half_width(u8 *s) {
     return n;
 }
 
-/* Draw a string at (x, y); \n starts a new line at x. The tags: "<p n>" centres the following lines when n is not 0
-   and "<c n>" picks colour n.
+/* Draws one queued line of text at (x, y), in letters size pixels high; a new-line mark starts a new line at x. It
+   starts in colour 7 of the colour list (D_0021699C is that entry). The tags: "<p n>" centres the following lines when
+   n is not 0 and "<c n>" picks colour n. draw_queued_messages calls it for each line on screen.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1044,8 +1086,10 @@ void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
     }
 }
 
-/* Gives the font code of a half-width character for fonts that are not Shift JIS: shifts the code into the font's
-   range, with 0xA5 special.
+/* Gives the font's number for a one-byte letter (plain letters, digits and signs) in fonts that are not Shift JIS (the
+   Japanese text code). It moves the letter into the part of the font where those letters sit: codes below 0x60 one way,
+   0x60 to 0x7F one place further, the rest another. 0xA5 (a dot in the middle of the line) has its own entry, 0x85A3.
+   remap_single_byte_font_code uses it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1063,8 +1107,8 @@ s32 remap_byte_to_extended_pair(s32 c) {
     return c + 0x7FFF + 0x4FF;
 }
 
-/* Maps a one-byte character to a font code: Sony's ASCII-to-Shift-JIS table for encoding 0, else
-   remap_byte_to_extended_pair.
+/* Gives the font's number for a one-byte letter: for Shift JIS fonts (encoding 0) Sony's ASCII-to-Shift-JIS table, else
+   remap_byte_to_extended_pair. Each text drawing function asks it for every one-byte letter.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1075,8 +1119,8 @@ s32 remap_single_byte_font_code(u32 c, s32 encoding) {
     return remap_byte_to_extended_pair(c);
 }
 
-/* Out: the cell of a character in its row of the JIS character table (the second half of its code). With the row, it
-   gives the glyph's number.
+/* Gives the place of a character in its row of the JIS character table (JIS: Japan's standard table of characters, 94
+   rows of 94): the second byte of its code, less 0x21. With the row, it gives the letter picture's number.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1084,7 +1128,9 @@ static inline s32 JisCell(u32 v) {
     return (v & 0xFF) - 0x21;
 }
 
-/* The character's glyph number in the font: row * 94 + cell of its JIS code.
+/* Gives a character's letter-picture number in the font: row x 94 + place of its JIS code. Encoding 0 turns the Shift
+   JIS code into JIS with Sony's converter, the other encodings with NEC's. The text drawing functions call it for every
+   character.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1101,7 +1147,9 @@ u32 map_char_pair_to_glyph_index(u32 c, s32 encoding) {
     return r;
 }
 
-/* The glyph's pixels, expanded into this frame's upload buffer when the font is packed
+/* Gives the dots of letter picture glyph, ready to send to the graphics chip. When the font is packed (its dots stored
+   at 2 bits each, 4 shades) it unpacks them into this frame's sending area first; otherwise it gives the font's own
+   dots, or a plain copy of them. The text drawing functions call it for every letter.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1131,8 +1179,10 @@ u8 *expand_glyph_pixels_for_frame(DrawList *dl, s32 glyph) {
     return start;
 }
 
-/* Expands glyph g's 2-bit pixels to 4-bit ones at dst, turned a quarter when the list's turned member is set;
-   returns the end. It reads the font and glyph size of the main list, not of dl.
+/* Unpacks letter picture g from 2 bits a dot (4 shades) to 4 bits a dot (the 16-colour format the graphics chip draws)
+   at dst, turned a quarter when the list's turned mark is set (for letters written down the screen); returns the end.
+   It reads the font and letter size of the main list, not of dl. expand_glyph_pictures uses it for the message
+   subtitles.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1186,7 +1236,8 @@ u8 *expand_glyph_2bit_to_4bit(DrawList *dl, u32 g, u8 *dst) {
     return end + m->uploadBytes;
 }
 
-/* GS packet: upload the glyph and draw it as a sprite at the list's position
+/* Writes the orders for one letter: send its picture to the graphics chip and draw it as a flat picture (a sprite) at
+   the list's place, half width when half is set. The text drawing functions call it for every letter.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1251,13 +1302,15 @@ u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half)
     return p + 36;
 }
 
-/* Adds a string's characters to the main list, each with a black shadow unless the list's noShadow is set, the
-   online mode is 3 or a disabled-feature query for 0x50 says so.
+/* Adds a text's letters to the main list at the list's place, each with a black shadow unless the list's noShadow is
+   set, the session mode is 3 (no code we know sets it) or debug switch 80 (0x50) is on (it is always off). It draws
+   nothing while the font is not ready. The menus call it for every line they draw; you see the text on the next
+   picture.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_text_at_cursor(char *s) {
-    /* match: the declaration order decides which locals get which saved registers */
+    /* Code note: the order of the locals follows the original. */
     s32 x0;
     u8 *glyph;
     u8 c2;
@@ -1331,8 +1384,10 @@ void draw_text_at_cursor(char *s) {
 }
 
 
-/* Expands the glyph pictures of s, one after another, into the buffer at p, and returns its new end. Dashes and
-   brackets are turned a quarter (the list's turned member).
+/* Unpacks the letter pictures of text s, one after another, into the area at p, and returns its new end. Five marks are
+   turned a quarter (the list's turned mark), so they stand the right way in text written down the screen: the long
+   vowel dash (0x815B), the dash (0x815C), the wave dash (0x8160) and the two Japanese quote brackets (0x8175, 0x8176).
+   The game program's func_006ABD70 calls it for the message subtitles.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1376,8 +1431,10 @@ u8 *expand_glyph_pictures(char *s, u8 *p) {
 
 u32 *end_font_packet_segment(u32 *p, u32 n);
 
-/* Draws s at the main list's pen without a shadow, as its own packet chain that is queued at once (the send-now
-   mode), if the buffer has room. A newline goes back to the starting x; single-byte characters advance half a cell.
+/* Draws text s at the main list's place without a shadow, as its own set of orders sent to the graphics chip at once
+   ("send-now" mode, used for text drawn outside the normal list), when there is room left: 368 bytes (0x170) for the
+   start and 304 bytes (0x130) for each letter. A new-line mark goes back to the starting x; one-byte letters advance
+   half a letter. draw_text_no_shadow calls it in send-now mode.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1438,8 +1495,9 @@ void draw_text_immediately(char *s) {
     dl->ptr = p;
 }
 
-/* The glyph for a Unicode character: a 256-entry page table at the start of the font, then pages of 256 u16 glyph
-   numbers (+1, 0 = none). Missing ones become '?' when the font has all of Unicode.
+/* Gives the letter picture for a Unicode character (Unicode: the world-wide numbering of characters). The font starts
+   with a table of 256 places, one per block of 256 characters; each block lists the picture number + 1 of each
+   character (0: none). Missing ones become '?' when the font has all of Unicode. File 2's text measuring uses it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1462,7 +1520,8 @@ s32 lookup_font_codepoint(DrawList *dl, u32 c) {
     return lookup_font_codepoint(dl, '?');
 }
 
-/* Tells whether a glyph number is below the draw list's glyph count.
+/* Says whether a letter picture number is below the font's picture count: 1 yes, 0 no. The text measuring code asks it
+   before it counts a letter.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1470,8 +1529,11 @@ s32 is_glyph_in_range(DrawList *dl, u32 glyph) {
     return glyph < dl->glyphCount;
 }
 
-/* Returns the number of bytes in the character at s (0 at the end), plus 0x10 when it takes two cells: every two-
-   byte Shift JIS character, a control character, or a UTF-8 character whose glyph is not below the glyph count.
+/* Gives how many bytes the character at s takes (0 at the end of the text), plus 16 (0x10) when it is drawn full width
+   (two half-width places). For Shift JIS fonts: any byte from 0x80 to 0xBF or 0xE0 up counts as a two-byte, full-width
+   character (this also takes in 0xA1 to 0xDF, the one-byte half-width katakana). For UTF-8 fonts (UTF-8: a way of
+   writing Unicode in 1 to 3 bytes): a control character (below 16) or a character with no picture in the font. The
+   tagged text drawing functions use it to step through their text.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1523,49 +1585,51 @@ s32 func_001B5ED0(void) {
     return 1;
 }
 
-/* Does nothing.
+/* Does nothing (left empty in the release). File 2's draw_net_screens calls it.
    Games: Both games.
    Versions: Japanese. */
 void func_001B5EE0(void) {
 }
 
-/* Does nothing. The lobby's web pages call it (Browser_InitTextColors) with their text colours, which this font code
-   ignores.
+/* Does nothing. The lobby's web pages call it (Browser_InitTextColors, Browser_ColorSlot) with their text colours,
+   which this font code ignores.
    Name: worked out from where it is called (the web pages pass it text colours), not from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Font_SetSlotColours(void) {
 }
 
-/* Does nothing. The lobby's web pages call it with 1 before they draw half-width letters (Page_DrawTextLine), and this
-   font code ignores it.
+/* Does nothing. The lobby's web pages and dialog boxes call it with 1 before they draw half-width letters
+   (Page_DrawTextLine, BrowserDlg_DrawMsgBox), and this font code ignores it.
    Name: worked out from where it is called (just before half-width letters), not from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Font_SetHalfType(void) {
 }
 
-/* Does nothing.
+/* Does nothing. The lobby's dialog boxes call it (BrowserDlg_DrawMsgBox, BrowserDlg_DrawOk and others).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Font_DoNothing(void) {
 }
 
-/* Does nothing. The lobby's web pages call it after they draw a line of text (Page_DrawTextLine).
+/* Does nothing. The lobby's web pages and dialog boxes call it after they draw a line of text (Page_DrawTextLine,
+   BrowserDlg_DrawMsgBox).
    Name: worked out from where it is called (at the end of each line of text), not from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Font_EndText(void) {
 }
 
-/* Does nothing.
+/* Does nothing (left empty in the release). File 2's set_yn_font (the yes/no box's font) calls it.
    Games: Both games.
    Versions: Japanese. */
 void func_001B5F30(void) {
 }
 
-/* Sets the width of the characters and their height separately, on the list that text goes to now.
+/* Sets the letter width and the letter height separately, in screen pixels, on the draw list text goes to now. The
+   lobby, the on-screen keyboard and the countdown call it before their text.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1574,7 +1638,8 @@ void set_font_glyph_sizes(u32 size, u32 height) {
     gTextDrawList->height = height;
 }
 
-/* Same as set_active_font_cursor_xy; the lobby code calls this copy.
+/* Sets where the next letter is drawn (x, y in screen pixels): the same as set_active_font_cursor_xy, a second copy at
+   another place in the program ("second entry"); the lobby code calls this copy.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1583,7 +1648,8 @@ void set_active_font_cursor_xy_second_entry(s32 x, s32 y) {
     gTextDrawList->y = y;
 }
 
-/* Same as set_active_font_draw_order; the lobby code calls this copy.
+/* Sets the depth of the next letters (a larger number in front): the same as set_active_font_draw_order, a second copy
+   at another place in the program ("second entry"); the lobby code calls this copy.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1591,7 +1657,9 @@ void set_active_font_draw_order_second_entry(s32 z) {
     gTextDrawList->z = z;
 }
 
-/* Same as set_active_font_palette_index; the lobby code calls this copy.
+/* Picks the colour list (CLUT, the palette: 16 colours a letter's dots are painted with) of the next letters on the
+   list text goes to now: the same as set_active_font_palette_index. The name's "second font" is Monster Hunter's; it is
+   a second copy, not a second font. The lobby code calls this copy.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -1599,7 +1667,8 @@ void set_second_font_clut(s32 clut) {
     gTextDrawList->clutIndex = clut;
 }
 
-/* Same as set_active_font_packed_rgba; the lobby code calls this copy.
+/* Sets the colour of the next letters on the list text goes to now: the same as set_active_font_packed_rgba. "Second"
+   is a second copy, not a second font. The lobby code calls this copy.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1607,8 +1676,11 @@ void set_second_font_color(u32 color) {
     gTextDrawList->color = color;
 }
 
-/* Draws s at the main list's pen without a shadow. When the list is in send-now mode it hands the text to
-   draw_text_immediately; otherwise it adds each glyph to the list while there is room.
+/* Draws text s at the main list's place without a shadow. In send-now mode (text sent to the graphics chip at once) it
+   first sets the drawing settings: letters with no colour are not drawn (alpha test), and the depth is written only
+   when the list's depth mark is on (set_active_font_render_flag); then it hands the text to draw_text_immediately.
+   Otherwise it adds each letter to the list while there is room. The lobby screens and draw_formatted_default_font_text
+   call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1672,7 +1744,8 @@ void draw_text_no_shadow(char *s) {
     dl->ptr = p;
 }
 
-/* Draws a text made from a format and values (as printf does) with draw_text_no_shadow.
+/* Draws a text built from a pattern and values (for example "%d" in the pattern becomes a number) with
+   draw_text_no_shadow. The lobby, the on-screen keyboard and the countdown call it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1688,7 +1761,8 @@ void draw_formatted_default_font_text(const char *fmt, ...) {
     draw_text_no_shadow(buf);
 }
 
-/* Puts the main list into send-now mode: starts again from its first buffer with all of its packet space free.
+/* Puts the main list into send-now mode (each text is sent to the graphics chip at once): it starts again from its
+   first area with all of its order space free. The start-up's font load and the network front end call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1698,7 +1772,9 @@ void begin_immediate_text_list(void) {
     gDrawList.bytesLeft = gDrawList.bufferBytes;
 }
 
-/* Ends the packet at p with an end tag, queues n for the VIF1 channel, and gives where the next one goes.
+/* Ends the set of orders at p with an end mark, adds the set (from n to here) to the queue of transfers to vector unit
+   1 (VU1, the chip that passes drawing orders to the graphics chip), and gives where the next orders go.
+   draw_text_immediately calls it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1711,9 +1787,10 @@ u32 *end_font_packet_segment(u32 *p, u32 n) {
     return p + 4;
 }
 
-/* Draws s from glyph pictures already expanded one after another in buf: each glyph twice, first as a shadow (offset
-   2,2, one layer back, colour reduced to its top bit). Lines run across, or down the screen when vertical (a newline
-   then moves one column left). Gives the end of the glyphs used.
+/* Draws text s from letter pictures already unpacked one after another in buf: each letter twice, first as a black
+   shadow 2 pixels right and 2 down, one depth step behind (its colour cut to black with full alpha). Lines run across,
+   or down the screen when vertical (a new-line mark then moves one column left). Gives the end of the pictures used.
+   draw_message_subtitle calls it for the message subtitles.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1765,8 +1842,7 @@ s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical) {
                 dl->x += dl->size >> 1;
                 dl->y -= dl->size >> 1;
             }
-            /* match: set after the test, so the end of this branch is a block of its own (the original's
-               separate `b`, with the next block's first instruction in its delay slot) */
+            /* Code note: set after the test, as in the original. */
             half = 0;
         } else {
             remap_single_byte_font_code((u8)c, dl->encoding);
@@ -1809,7 +1885,9 @@ s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical) {
 
 u64 *append_atlas_glyph_sprite(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h);
 
-/* Prints a string at the cursor, wrapping at 640 and stopping below 448.
+/* Prints a text at the debug text cursor, one 8 by 8 pixel letter at a time, moving to a new line at the screen's right
+   edge (640 pixels) and stopping below its bottom (448 pixels). format_debug_text calls it for the developers' debug
+   text (none of it shows in the released game unless a debug switch is on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1860,8 +1938,9 @@ void draw_debug_text(const char *str) {
     f->packet = p;
 }
 
-/* A glyph sprite of the 8x8 font sheet (16 per row) at pixels (x, y), w by h: colour, then the two corners' UV and
-   XYZ. Returns the next packet slot.
+/* Writes the order for one letter of the 8 by 8 debug letter sheet (16 letters per row) as a flat picture at screen
+   pixels (x, y), w by h: its colour, then its two corners' places on the sheet and on the screen. Returns where the
+   next order goes. draw_debug_text calls it for each letter.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

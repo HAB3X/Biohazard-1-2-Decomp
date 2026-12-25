@@ -28,7 +28,10 @@ void Licker_LeaveRestingPoseStep(Thing *t);
 s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
-/* Starts motion 0x2A and clears the actor's counters, then picks its next action when the animation ends.
+/* Action 4 (down), step 1: the licker gets back up after lying on the floor (step 3). It runs every frame of the
+   step; you see it rise (its getting-up motion, 0x2A), then go on to its next move. Nothing can hit it meanwhile. As
+   it starts it is made whole again: full health if it had none, its knock-down count back to 0, the get-up timer of
+   its enemy set stopped, and its set no longer marked dead.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -38,7 +41,7 @@ void Licker_ReviveA(Thing *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x2A, 0.0f);
-        gEnemySetTimer[o->set] = 0xFF;
+        gEnemySetTimer[o->set] = 0xFF; /* its set's get-up timer off (0xFF) */
         if (o->hp <= 0) {
             o->hp = o->maxHp;
         }
@@ -53,7 +56,8 @@ void Licker_ReviveA(Thing *o) {
     }
 }
 
-/* Starts motion 0x2E and clears the actor's counters, then picks its next action when the animation ends.
+/* Action 4 (down), step 5: as Licker_ReviveA, for a licker lying on its other side (step 7): its getting-up motion
+   is 0x2E.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -63,7 +67,7 @@ void Licker_ReviveB(Thing *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 0x2E, 0.0f);
-        gEnemySetTimer[o->set] = 0xFF;
+        gEnemySetTimer[o->set] = 0xFF; /* its set's get-up timer off (0xFF) */
         if (o->hp <= 0) {
             o->hp = o->maxHp;
         }
@@ -78,7 +82,9 @@ void Licker_ReviveB(Thing *o) {
     }
 }
 
-/* Starts motion 0x2B, then moves the actor to action 4, substate 8 or 3 by a saved flag when the animation ends.
+/* Action 4 (down), step 2: the licker collapses dead (it fell with no health left). It runs every frame of the
+   step; you see it slump (its dying motion, 0x2B) and nothing can hit or aim at it. When the motion ends: a licker
+   whose enemy set comes back elsewhere later (respawn 1) fades away (step 8); any other lies there (step 3).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -103,7 +109,8 @@ void Licker_CollapseA(Thing *o) {
     }
 }
 
-/* Starts motion 0x2F, then moves the actor to action 4, substate 8 or 7 by a saved flag when the animation ends.
+/* Action 4 (down), step 6: as Licker_CollapseA, for a licker falling on its other side: its dying motion is 0x2F,
+   and a licker that does not come back lies on its other side (step 7).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -128,8 +135,11 @@ void Licker_CollapseB(Thing *o) {
     }
 }
 
-/* Starts motion 6 and chases the target while its wait runs, steering away from walls, then chooses its next
-   action.
+/* Action 1 (moving about), step 5: the licker walks after its target. It runs every frame of the step; you see it
+   crawl toward you in its walking motion (6). It heads for the next point of its chase route (points the game lays
+   between it and the target), steering clear of edges and walls, until its time (timer1) runs out or the target is
+   nearer than 130 game units. Then it picks its next move. Pieces 10 and 11 first stand it up from its resting crouch
+   (Licker_LeaveRestingPoseStep).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -141,6 +151,7 @@ void Licker_ChaseWithMotion6(Thing *o) {
         o->act[2]++; /* on to the next piece */
         Licker_SetMotion(o, 6, 0.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+        /* A fresh chase starts a new route; one that carries on from this step keeps its route. */
         if (o->prevAct[0] != 1 || o->prevAct[1] != 5) {
             Enemy_UpdateChaseGoal(o, 0);
         } else {
@@ -155,12 +166,15 @@ void Licker_ChaseWithMotion6(Thing *o) {
         } else if (o->targetDist < 130.0f) {
             Licker_ChooseNextAction(o);
         } else {
+            /* Not steered round an edge or wall (Licker_SteerOffSurface answers 0): turn toward the route point, at
+               most turnSpeed a frame, and move the route on. */
             if (Licker_SteerOffSurface(o) == 0) {
                 o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed);
                 Enemy_UpdateChaseGoal(o, 1);
             }
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0); /* move the animation on by one frame */
+        /* Play the animation on at its walking speed (its row of gEnemySpeeds); the animation moves it. */
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
         break;
     case 0xA:
     case 0xB:
@@ -169,8 +183,8 @@ void Licker_ChaseWithMotion6(Thing *o) {
     }
 }
 
-/* Starts motion 7 and chases the target while its wait runs, steering away from walls, then chooses its next
-   action.
+/* Action 1 (moving about), step 6: the licker runs after its target. As the walking chase (step 5), with its running
+   motion (7), its running turn speed (turnSpeed2) and its running speed.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -196,6 +210,7 @@ void Licker_ChaseWithMotion7(Thing *o) {
         } else if (o->targetDist < 130.0f) {
             Licker_ChooseNextAction(o);
         } else {
+            /* Not steered round an edge or wall: turn toward the route point. */
             if (Licker_SteerOffSurface(o) == 0) {
                 o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->goalPos) - o->rot[1], o->turnSpeed2);
                 Enemy_UpdateChaseGoal(o, 1);

@@ -4,6 +4,11 @@
 
 **This folder:** Unpacking a page's PNG and BMP pictures and making textures of them.
 
+## How it works
+
+- Fetches a page's pictures: one request each, 20 at most (PAGE_IMG_MAX); any more fail.
+- Each picture that arrives is unpacked (PNG or BMP; PNG uses zlib, libraries/open_source/zlib) and given a place in the list of textures.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

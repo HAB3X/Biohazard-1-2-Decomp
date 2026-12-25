@@ -4,6 +4,13 @@
 
 **This folder:** The results and stats screens, and the collected text pages (offline).
 
+## How it works
+
+- The results and stats screens after a game, and the collected text pages, offline.
+- The pictures come from result.tex, a pack whose head gives the number of pictures and where each one starts.
+- On opening it clears its work, loads the chapters' lines and notes from two message files; it also has an item list page.
+- The score is the points, 10 for each file read and 500 for a clear, scaled by the difficulty and the partners (see menus/character_select).
+
 Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

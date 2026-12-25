@@ -1,0 +1,2 @@
+- Free software built into the games: the C library (newlib), the compiler's helpers (libgcc) and zlib.
+- These are well known, so their published source helps check our C.

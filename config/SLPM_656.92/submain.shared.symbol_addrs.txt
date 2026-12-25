@@ -396,7 +396,7 @@ D_00389696 = 0x0038AE16;
 // src: BEHAVIOUR the same test with range 3 taken as 4 when `alive` is 0
 Camera_IsPointInRangeLongReach = 0x00596B10; // type:func guess
 func_005A39E0 = 0x005A39E0; // type:func
-func_00709FE0 = 0x00709FE0; // type:func
+Effect_FollowTargetBone = 0x00709FE0; // type:func
 D_0024B004 = 0x0024B004;
 D_0023BCCC = 0x0024AFF8;
 // src: BEHAVIOUR every declaration says 2 pi; used as the turn in radians

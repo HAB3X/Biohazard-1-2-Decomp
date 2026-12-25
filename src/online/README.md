@@ -4,6 +4,13 @@
 
 **This folder:** Everything for playing online: the lobby, the game session, the connection, the secure web and disc check.
 
+## How it works
+
+- Everything for playing online in the Japanese games: the disc check, the connection, the secure web pages, the lobby and the game itself.
+- In order: Sony's DNAS check proves the disc is real; the login web pages (HTTPS) give a session number and the lobby's address; the lobby (plain TCP) lets players chat and form a game; then the game relay copies every game message to the other players.
+- File 1 uses lobby port 8300 and game port 8690, File 2 8200 and 8590. The lobby is sent a heartbeat every 30 seconds.
+- Today the servers are run by the fan project Obsrv. The whole sequence is in docs/NETWORK.md.
+
 Built into GAME.BIN, the main executable, NETWK.BIN, SUBMAIN.BIN, NETAQ.BIN, NETHTTP.BIN, NETDNAS.BIN, the disc check installer (File 2). A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 See also:

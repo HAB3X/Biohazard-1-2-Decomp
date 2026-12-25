@@ -4,6 +4,11 @@
 
 **This folder:** Starting, refusing and cancelling a character's actions.
 
+## How it works
+
+- **In the game:** a character starting an action, being refused one, or having it cancelled, and helping a hurt friend along.
+- **How:** reactions come from a table that `Char_StartReaction` runs by number; the room's other people (NPCs) take turns in the room's talk. `pair_steering.c` is what the carrying character does when the player moves the stick and presses buttons.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

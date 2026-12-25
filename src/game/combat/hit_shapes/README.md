@@ -2,7 +2,13 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [combat](..) > **hit shapes**
 
-**This folder:** Hit shapes: overlaps and pushing apart.
+**This folder:** The shapes used to test hits: whether two of them overlap, and pushing them apart.
+
+## How it works
+
+- **In the game:** characters and enemies bump into each other and cannot walk through each other; a hit lands only where it touches the body.
+- **How:** each character has a sphere or a capsule round it, built every frame from its shadow definition (`hit_shape_building.c`). Once a frame the game tests the shapes that can be hit against each other: sphere against sphere, capsule against sphere, capsule against capsule; where two overlap, it pushes them apart (`overlap_tests.c`, `actor_pushing.c`).
+- **Also here:** the blob shadow under each character, and the wall that keeps the players behind the Queen Leech (`push_walls.c`).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

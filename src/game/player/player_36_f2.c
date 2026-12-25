@@ -84,7 +84,7 @@ typedef struct {
 extern void (*D_00750160[])(ActorF2 *a);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Enemy_StartMotionBlended(ActorF2 *a, s32 motion);
-void func_00708430(ActorF2 *a);
+void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Player_OwnsActorRoom(ActorF2 *a);
 s32 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
 void Job_Clear(void *j);
@@ -550,7 +550,8 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
 /* Action 1 of one File 2 monster family (entry 1 of its action table D_00720110): its moving about. Once a frame it
    counts how often it came near each player (Enemy_UpdatePlayerInterest), looks for a target in steps 3 to 6, 0xB and
    0xC, runs the current step from f2_D_00720130, and in steps below 7 may head for an item lying on the floor
-   (Enemy_GoToNearestItem). On a step's first frame (piece 0) it shows the monster, runs func_0065A670 (not named yet)
+   (Enemy_GoToNearestItem). On a step's first frame (piece 0) it shows the monster, runs Enemy_ChangeShape (not named
+   yet)
    and sets its size from its type in steps below 0xA, offline its push weight, and for variant 0 its shadow
    (D_00720940).
    In: a, the monster. Out: nothing.
@@ -571,9 +572,9 @@ void Enemy_Update(ActorF2 *a) {
         a->unkCE7 = 0xFF;
         if (a->unk5 != 2 && a->act[1] < 0xA) {
             if (((ActorAltF2 *)a)->unkBBB >= a->unkBC4 + 1) {
-                func_0065A670(a, 1);
+                Enemy_ChangeShape(a, 1);
             } else {
-                func_0065A670(a, 0);
+                Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
@@ -828,7 +829,7 @@ void Job_SpawnFourEffects(EffectJob *job) {
 
     flmatInit(m);
     for (i = 0; i < 4; i++) {
-        e = func_005521C0(0, m, &D_0074FD70[i], 12);
+        e = (s16 *)Shot_CreateAt(0, m, &D_0074FD70[i], 12);
         if (e != NULL) {
             e[6] = job->w[0];
             e[7] = job->w[1];
@@ -971,7 +972,7 @@ void func_007037C0(ActorF2 *t) {
 /* Action 5 of the monster whose action table is D_00750110 (one that walks between rooms; its steps are D_00750150).
    Once a frame it runs the current step, but first, while it is free to pick (unkD6B 0) and finds a target
    (Enemy_PickTarget, interest 250), it attacks (Thanatos_PickAttackSecondCopy) when the target is within 150 game units
-   and half a turn of its view (func_00704D90), else picks one of its random moves (func_007086A0).
+   and half a turn of its view (Enemy_NoticeBrainTargetB), else picks one of its random moves (func_007086A0).
    In: a, the monster. Out: nothing.
    Name: worked out from what it does (the name says NPC; it is a monster's).
 
@@ -979,7 +980,7 @@ void func_007037C0(ActorF2 *t) {
    Versions: Japanese. */
 void Npc_UpdateBrainA(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
-        if (func_00704D90(a, 0x8000, 150.0f) != 0) {
+        if (Enemy_NoticeBrainTargetB(a, 0x8000, 150.0f) != 0) {
             Thanatos_PickAttackSecondCopy(a);
             return;
         }
@@ -989,7 +990,8 @@ void Npc_UpdateBrainA(ActorF2 *a) {
     D_00750150[a->act[1]](a);
 }
 
-/* Action 6 of the same monster (D_00750110, steps D_00750160), once a frame: with no target it runs func_00708430 (not
+/* Action 6 of the same monster (D_00750110, steps D_00750160), once a frame: with no target it runs
+   Enemy_ResetShapesAndDecide (not
    named yet). When this machine runs the room, the monster is not in either of two animations (D_0071A140, D_0071A146)
    and it notices its target within 100 game units, it attacks (Thanatos_PickAttackSecondCopy); else it runs the current
    step.
@@ -1003,7 +1005,7 @@ void Npc_UpdateBrainB(ActorF2 *a) {
 
     D_24B2EC = target;
     if (target == NULL) {
-        func_00708430(a);
+        Enemy_ResetShapesAndDecide(a);
         return;
     }
     if (Player_OwnsActorRoom(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]

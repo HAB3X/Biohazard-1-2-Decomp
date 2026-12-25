@@ -24,6 +24,7 @@ extern Speed12 gEnemySpeeds[];
    rears up.
    When the game runs it: once a frame in action 3, step 2.
    In: t, the Queen Leech. Out: nothing; at the end it chooses its next step.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -68,11 +69,13 @@ void QueenLeech_StaggerStep(Thing *t) {
 
 /* Action 5: the Queen Leech glides back to its saved place.
 
-   What the player sees: online, over 20 frames it slides to where another player's machine has it and turns to how it
+   What the player sees: online, over 20 frames (two thirds of a second at 30 a second) it slides to where another
+   player's machine has it and turns to how it
    faces there, playing row 5 of its animations (or row 6 when slideRun says the place is over 200 units away).
    When the game runs it: once a frame in action 5.
    In: t, the Queen Leech. Out: nothing; at the end it is exactly at the saved place, and back in the action, step and
    timers it had when the place was saved.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

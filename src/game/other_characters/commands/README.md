@@ -2,7 +2,13 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [other characters](..) > **commands**
 
-**This folder:** Command states of computer-run characters.
+**This folder:** What the computer-run characters are told to do, and the state each command is in.
+
+## How it works
+
+- **In the game:** what the computer-run characters are told to do in their scenes, such as walking from room 1 to room 2.
+- **How:** each kind of NPC has an update with its own states; a command starts a scene, and the scene's steps walk the character, wait, and move it on to the next room.
+- **Not worked out yet:** which people NPC models 0xCE, 0xCB, 0x65 and 0x67 are.
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

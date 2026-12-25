@@ -95,7 +95,9 @@ extern int R_locked_add(int *reference, int amount, int lock, char *file, int li
 extern char D_0071FAC0[];
 
 /* Builds a certificate's public-key part from a key record: names the method, adds a DSA key's shared numbers when
-   they are to be written, and packs the key bits. Out: 1, or 0 with an error noted.
+   they are to be written (a DSA key works with three public numbers shared by a group of keys), and packs the key
+   bits. The numbers in the code: 6 is RSA (NID_rsaEncryption), 116 is DSA (NID_dsa), 5 is the "empty" value kind
+   (V_ASN1_NULL), 16 the "list of values" kind (V_ASN1_SEQUENCE). Out: 1, or 0 with an error noted.
    Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
    with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
    nothing in the game calls it.
@@ -110,6 +112,7 @@ int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     unsigned char *buffer, *p;
     int length;
 
+    /* Make the new record and name the key's method (RSA or DSA) in it. */
     if (!out) {
         return 0;
     }
@@ -125,6 +128,9 @@ int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     ASN1_OBJECT_free(algorithm->algorithm);
     algorithm->algorithm = object;
 
+    /* The method's extra values: none for RSA or when the shared numbers are not to be written (an "empty"
+       value, kind 5); for DSA the shared numbers packed as a list (kind 16). Any other method is an error
+       (part 11, X.509 certificates; step 210, reason 153). */
     if (!key->save_parameters || key->type == 6) {
         if (!algorithm->parameter || algorithm->parameter->type != 5) {
             ASN1_TYPE_free(algorithm->parameter);
@@ -149,6 +155,7 @@ int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
         ERR_put_error(11, 210, 153, 0, 0);
         goto error;
     }
+    /* Pack the key bits (first asking their length) and store them. */
     length = i2d_PublicKey(key, 0);
     buffer = R_malloc(length + 1);
     if (!buffer) {
@@ -161,6 +168,7 @@ int X509_PUBKEY_set(X509_PUBKEY **out, EVP_PKEY *key) {
     }
     R_free(buffer);
 
+    /* Keep the key (one more holder, under lock 10) and hand out the record, freeing any old one. */
     R_locked_add(&key->references, 1, 10, D_0071FAC0 /* "./crypto/asn1/../../crypto/asn1/x_pubkey.c" */, 150);
     pk->pkey = key;
     if (*out) {

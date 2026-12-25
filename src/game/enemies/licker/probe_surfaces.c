@@ -18,15 +18,20 @@ extern CardinalPts D_006DBCF0;
 extern CardinalPts D_006DBD20;
 #endif
 
-/* Looks for a wall to hold on to: casts four lines out from the licker, one on each side along x and z, keeps the
-   nearest wall hit, writes its normal and point when asked, and returns how far the licker must turn to face it. The
-   scissortail's wall probe is the same code.
+/* Looks for a wall near the licker to climb, when it turns to a surface (Licker_TurnToSurface calls it). It tests four
+   straight lines through the licker, one each way along the room's two flat directions (east-west and north-south,
+   x and z): each from 100 game units on one side to 1000 on the other. Of the walls they meet that it may climb, it
+   keeps the nearest. It returns how far the licker must turn (0x10000 a full turn) to face it, and when asked writes
+   the wall's out direction (normal: the direction straight out of its face) and the point met. The scissortail's wall
+   probe is the same code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s16 Licker_ProbeSurfaces(Thing *t, Vec3 *outNormal, Vec3 *outHit) {
     Vec3 normal;
     Vec3 bestNormal;
+    /* The ends of the four lines, around the licker: 1000 game units out each way (toPts) and 100 the other way
+       (fromPts). */
 #ifdef VERSION_F2
     CardinalPts toPts = D_0071D960;
     CardinalPts fromPts = D_0071D990;
@@ -45,7 +50,7 @@ s16 Licker_ProbeSurfaces(Thing *t, Vec3 *outNormal, Vec3 *outHit) {
     s8 i;
 
     (void)zeroVec;
-    bestDist = (f32)10000;
+    bestDist = (f32)10000; /* nothing found yet: farther than any line reaches (10,000 game units) */
     bestIdx = -1;
     yawDiff = 0;
     for (i = 0; i < 4; i++) {
@@ -53,7 +58,7 @@ s16 Licker_ProbeSurfaces(Thing *t, Vec3 *outNormal, Vec3 *outHit) {
         Vec3_Add(fromPts.p[i], fromPts.p[i], t->pos);
         if (Grid_ShortenSegment(
                 fromPts.p[i], toPts.p[i], hitPts[i], &normal.x, -1, 0, &hitFlags) != 0 &&
-            (hitFlags & 1) && (hitFlags & 0x100000)) {
+            (hitFlags & 1) && (hitFlags & 0x100000)) { /* marks of the surface met: solid (1), climbable (0x100000) */
             dist = flvecCalcDistance(t->pos, hitPts[i]);
             if (dist < bestDist) {
                 bestIdx = i;

@@ -4,6 +4,11 @@
 
 **This folder:** Drawing the page and what is around it: shapes, the page's items, scroll bars, the menu, the pointer.
 
+## How it works
+
+- Builds and draws a web page: starts an empty page, then keeps what the tags ask for, such as the background colour (BODY BGCOLOR), the base address (BASE HREF) and a page that moves on by itself after some seconds (META refresh).
+- The text, tables and pictures are drawn each frame from what the reader kept.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

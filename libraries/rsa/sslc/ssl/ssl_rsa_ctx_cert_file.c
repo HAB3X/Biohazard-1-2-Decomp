@@ -89,12 +89,12 @@ int type;
     BIO *in = NULL;
     int ret = 0;
     X509 *x = NULL;
-
+    /* Only when the certificate part's switch 1 is on. */
     if (!SSLCERT_get_flag(1)) {
         SSLerr(173, 14); /* error note: ssl_ctx_use_certificate_file, reason 14 (not in ssl.h) */
         goto end;
     }
-
+    /* Open the file through a file channel. */
     in = BIO_new(BIO_s_file_internal());
     if (in == NULL) {
         SSLerr(173, ERR_R_BUF_LIB); /* error note: ssl_ctx_use_certificate_file, "the memory-block part failed" */
@@ -105,7 +105,7 @@ int type;
         SSLerr(173, ERR_R_SYS_LIB); /* error note: ssl_ctx_use_certificate_file, "sys lib" */
         goto end;
     }
-    if (type == SSL_FILETYPE_ASN1) {
+    if (type == SSL_FILETYPE_ASN1) { /* read it as plain packed bytes (ASN.1), or as text-armoured (PEM) */
         j = ERR_R_ASN1_LIB;
         x = SSLCERT_from_binary_bio(in, NULL);
     } else if (type == SSL_FILETYPE_PEM) {
@@ -115,12 +115,12 @@ int type;
         SSLerr(173, SSL_R_BAD_SSL_FILETYPE); /* error note: ssl_ctx_use_certificate_file, "bad ssl filetype" */
         goto end;
     }
-
+    /* Not read: note the failing part (the ASN.1 or PEM reader). */
     if (x == NULL) {
-        SSLerr(173, j); /* error note: ssl_ctx_use_certificate_file, reason j (not in ssl.h) */
+        SSLerr(173, j); /* error note: ssl_ctx_use_certificate_file, the ASN.1 or PEM part failed */
         goto end;
     }
-
+    /* Give it to the settings record (which keeps its own hold), then free ours and close the file. */
     ret = SSL_CTX_use_certificate(ctx, x);
 end:
     if (x != NULL) {

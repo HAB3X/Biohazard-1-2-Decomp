@@ -4,6 +4,13 @@
 
 **This folder:** Accounts, players' records and results.
 
+## How it works
+
+- The player's online accounts and their records.
+- The account screens build a list of up to ten accounts to choose from; the chosen one's settings are used to log in.
+- Lobby servers that failed are kept in a tried list, so the next try picks another.
+- Leaving asks "leave?" with Yes and No (the game's ready-made message 33).
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

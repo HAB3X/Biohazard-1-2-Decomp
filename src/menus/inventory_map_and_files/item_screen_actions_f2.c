@@ -95,7 +95,8 @@ void remember_far_player_position(s32 p) {
 }
 
 /* The item screen's confirm question, kind A (giving an item to the chosen player). Confirm hands the
-   item over when it is still there (func_00660390, last argument 0), with the yes sound, and closes the item screen;
+   item over when it is still there (ItemNotice_SendOrShow, last argument 0), with the yes sound, and closes the item
+   screen;
    the other player's notice and this character's voice follow. Cancel (pad bit 0x10) closes only the question. Runs
    every frame while the question is up; answers 0 on cancel, else 1.
    Name: worked out from what it does.
@@ -106,7 +107,7 @@ s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
     /* Confirm: hand the item over if it is still in the room's table, else the "no" sound. */
     if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
+            ItemNotice_SendOrShow(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
             request_bank_zero_sound_event_zero();
         } else {
             request_bank_zero_sound_event_one();
@@ -114,7 +115,7 @@ s32 run_item_confirm_screen_a(Menu *menu, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            func_006BCD40(&gPlayers[gUiScreen->sel], 0);
+            ItemNotice_ShowCharacterLine(&gPlayers[gUiScreen->sel], 0);
             Char_PlayVoiceStream(&gPlayers[gGamePlayerNo[0]]);
         }
         close_status_menu();
@@ -141,7 +142,7 @@ s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
     /* Confirm: hand the item over if it is still there, else the "no" sound. */
     if (menu->pressed & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
+            ItemNotice_SendOrShow(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
             request_bank_zero_sound_event_zero();
         } else {
             request_bank_zero_sound_event_one();
@@ -149,7 +150,7 @@ s32 run_item_confirm_screen_b(Menu *menu, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            func_006BCD40(&gPlayers[gUiScreen->sel], 1);
+            ItemNotice_ShowCharacterLine(&gPlayers[gUiScreen->sel], 1);
         }
         close_status_menu();
     }

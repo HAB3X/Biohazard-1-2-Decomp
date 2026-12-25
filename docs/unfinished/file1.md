@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-255 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+248 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -17,7 +17,7 @@ The camera: the room's fixed cameras, rails and paths, which one is in use, and 
 
 ## Game: combat
 
-Hit shapes and damage.
+Fighting: whether an attack touches someone, and how much damage it does.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
@@ -28,12 +28,11 @@ Hit shapes and damage.
 
 ## Game: effects
 
-Smoke, sparks, blood and other effects.
+Smoke, sparks, blood and the other short-lived things drawn on top of a room.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `Effect_UpdateParentBoundFadeAndEmit` | `game` 00622140 | 213 | [effect_texture_offsets_and_spinners.c](../../src/game/effects/effect_texture_offsets_and_spinners.c) | Its name says: Effect UpdateParentBoundFadeAndEmit |
-| `Effect_SampleTrackPose` | `game` 00560080 | 223 | [draft](../../src/game/effects/effect_part_track_readers_f1.c#L37) | Reads where an effect's part is at the effect's frame |
 | `func_005B9E50` | `game` 005B9E50 | 254 | [effect_on_floor_81_and_heights.c](../../src/game/effects/effect_on_floor_81_and_heights.c) | Calls Effect\_Free, Coll\_GetFloorHeight, Effect\_Spawn |
 | `Effect_SpawnCharacterSplashes` | `game` 005B99B0 | 294 | [draft](../../src/game/effects/effects.c#L178) | The splashes a character makes: for each of its bones in the table of splash bones (the effect's kind picks the set), one splash where the bone is in the water's band and one where it crosses the ... |
 | `update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate` | `game` 00622F00 | 390 | [effect_sampled_updates.c](../../src/game/effects/effect_sampled_updates.c) | Its name says: update resource bound render work parent identity child sampling and fade lifecycle |
@@ -44,23 +43,23 @@ One folder or file per enemy, and what they share.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Enemy_DecayInterest` | `game` 006054B0 | 34 | [draft](../../src/game/enemies/targeting/targeting_f1.c#L121) | Lets an enemy's interest in one player or partner fade |
-| `Angle_TurnStepToward` | `game` 00603530 | 36 | [draft](../../src/game/enemies/targeting/targeting_angles.c#L64) | Works out one frame's turn from one angle toward another |
-| `Neptune_PickStartPosition` | `game` 0069A6E0 | 52 | [draft](../../src/game/enemies/neptune_shark/neptune_shark_hit_f1.c#L45) | Puts the hidden shark where its leap starts |
+| `Enemy_DecayInterest` | `game` 006054B0 | 34 | [draft](../../src/game/enemies/targeting/targeting_f1.c#L131) | Lets an enemy's interest in one player or partner fade |
+| `Angle_TurnStepToward` | `game` 00603530 | 36 | [draft](../../src/game/enemies/targeting/targeting_angles.c#L71) | Works out one frame's turn from one angle toward another (0x10000 a full turn) |
+| `Neptune_PickStartPosition` | `game` 0069A6E0 | 52 | [draft](../../src/game/enemies/neptune_shark/neptune_shark_hit_f1.c#L47) | Puts the hidden shark where its leap starts |
 | `Zombie_ChooseStepByHomeDistance` | `game` 00676E30 | 53 | [draft](../../src/game/enemies/zombie/zombie_choose_by_home_f1.c#L46) | Picks its next step by how far it is from home (its home circle, D\_006E5380, by its variant: a centre and a radius): idling (action 1, step 0) when it is within its circle, going back home (step 20, ... |
-| `Enemy_RollWaitByDifficulty` | `game` 00603260 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L70) | Returns a random wait after a hit, in frames of game time (at least 1) |
+| `Enemy_RollWaitByDifficulty` | `game` 00603260 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L81) | Returns a random wait, such as how long an enemy lies down after a hit, in frames (at least 1) |
 | `Thanatos_CompareFloorWithDoor` | `game` 006C0BE0 | 89 | [draft](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c#L189) | After a wait, should Thanatos head for a door? It finds the next door on its route (Enemy\_FindNextRouteDoorPose fills in where to stand, standPos at 0xABC, and two more numbers at 0xAC8 and 0xAD0) ... |
 | `Crowd_Update` | `game` 00662EB0 | 105 | [draft](../../src/game/enemies/crowd/crowd_update_f1.c#L36) | Runs one crowd for one frame |
-| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L533) | Runs every enemy in the room for one frame |
+| `Enemy_UpdateAll` | `game` 006897A0 | 117 | [draft](../../src/game/enemies/placement/placement.c#L568) | Runs every enemy in the room for one frame |
 | `func_00663560` | `game` 00663560 | 125 | [low_detail_zombie.c](../../src/game/enemies/low_detail_zombie.c) | Called by Room\_UpdateDoorsAndSwitches |
 | `Route_FindNearestPoint` | `game` 005CD380 | 128 | [zombie.c](../../src/game/enemies/zombie/zombie.c) | Its name says: Route FindNearestPoint |
 | `Zombie_WalkRouteToNextDoor` | `game` 0066A080 | 173 | [zombie_hidden_waits_f1.c](../../src/game/enemies/zombie/zombie_hidden_waits_f1.c) | Its name says: Zombie WalkRouteToNextDoor |
 | `GiantBee_SetStepTimers` | `game` 006979D0 | 174 | [draft](../../src/game/enemies/giant_bee/giant_bee_actions.c#L77) | Sets the timers a step of action 1 starts with: timer1, its wait, and timer0, the flight heading or side to keep |
 | `Licker_SteerOffSurface` | `game` 005F1D90 | 176 | [licker_follow_surface.c](../../src/game/enemies/licker/licker_follow_surface.c) | Its name says: Licker SteerOffSurface |
-| `Zombie_WaitForEventThenLeave` | `game` 00672060 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L1208) | Action 5, step 24: the zombie stands in its waiting motion (0x58, from a random frame 0 to 79) at its own speed until the event flag its set-up names (params[5]) is set; then it plays motion 0x25 or ... |
+| `Zombie_WaitForEventThenLeave` | `game` 00672060 | 179 | [draft](../../src/game/enemies/zombie/zombie.c#L1209) | Action 5, step 24: the zombie stands in its waiting motion (0x58, from a random frame 0 to 79) at its own speed until the event flag its set-up names (params[5]) is set; then it plays motion 0x25 or ... |
 | `GiantSpider_Init` | `game` 0069CE00 | 186 | [giant_spider_update_f1.c](../../src/game/enemies/giant_spider/giant_spider_update_f1.c) | Its name says: GiantSpider Init |
-| `Char_FindAimTarget` | `game` 0062D3B0 | 188 | [draft](../../src/game/enemies/scissortail/aim_target_f1.c#L24) | Aims at the nearest enemy o can see within range, ahead of it and at about its height, and returns it (0: none) |
-| `Licker_KnockedOffSurfaceStep` | `game` 005EE5B0 | 191 | [draft](../../src/game/enemies/licker/licker_steps_f1.c#L418) | Action 3, step 3 |
+| `Char_FindAimTarget` | `game` 0062D3B0 | 188 | [draft](../../src/game/enemies/scissortail/aim_target_f1.c#L31) | Picks the enemy a character aims at when it raises its weapon (Char\_PickAimTarget calls it), and returns it (0: none) |
+| `Licker_KnockedOffSurfaceStep` | `game` 005EE5B0 | 191 | [draft](../../src/game/enemies/licker/licker_steps_f1.c#L447) | Action 3 (hurt), step 3: a hit knocks the licker off the wall or ceiling it holds on to |
 | `func_0062A8A0` | `game` 0062A8A0 | 192 | [scissortail_follow_surface.c](../../src/game/enemies/scissortail/scissortail_follow_surface.c) | Called by Scissortail\_WalkRoute, chase\_target\_using\_motion8\_route\_goal, chase\_target\_using\_motion9\_route\_goal. Calls Grid\_ShortenSegment, heading\_to\_target\_aligned, S16\_ClampAbs |
 | `Moth_StayOutsideWalls` | `game` 005CCA50 | 195 | [draft](../../src/game/enemies/giant_moth/moth_f1.c#L1990) | Keeps the moth from flying through three extra walls of the pit room: it stays on the room's side of them |
 | `Enemy_PackInterestRows` | `game` 0060EB40 | 196 | [common_update.c](../../src/game/enemies/common_update/common_update.c) | Its name says: Enemy PackInterestRows |
@@ -80,7 +79,7 @@ One folder or file per enemy, and what they share.
 | `Dog_ChooseNextAction` | `game` 005D8060 | 315 | [actions_f1.c](../../src/game/enemies/dog/actions_f1.c) | Its name says: Dog ChooseNextAction |
 | `Thanatos_ChaseWalkStep` | `game` 006C15C0 | 320 | [thanatos_count_apart_frames.c](../../src/game/enemies/thanatos/thanatos_count_apart_frames.c) | Its name says: Thanatos ChaseWalkStep |
 | `Enemy_ShowHitEffect` | `game` 006039D0 | 368 | [targeting.c](../../src/game/enemies/targeting/targeting.c) | As in the other game: Shows the effect of a hit on an enemy, where the hit landed |
-| `Placement_LoadEnemyList` | `game` 00688640 | 369 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L140) | Loads the scenario's list of enemies and fills the room's record from it |
+| `Placement_LoadEnemyList` | `game` 00688640 | 369 | [draft](../../src/game/enemies/placement/placement_enemy_list.c#L143) | Loads the scenario's list of enemies and fills the room's record from it |
 | `func_006C0220` | `game` 006C0220 | 391 | [thanatos_turn_and_wait_f1.c](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c) | Calls Coll\_IsBlockedOnGrid0, Nav\_NextPoint, Thanatos\_ChooseNext |
 | `Thanatos_ChaseRunStep` | `game` 006C1AC0 | 456 | [thanatos_count_apart_frames.c](../../src/game/enemies/thanatos/thanatos_count_apart_frames.c) | Its name says: Thanatos ChaseRunStep |
 
@@ -94,11 +93,11 @@ Starting a game, changing rooms, event flags, record points, the results.
 | `MsgSet_LoadMoves` | `game` 005BFE90 | 42 | [draft](../../src/game/game_flow/game_setup/event_message_scene_end.c#L119) | 20 of 42 words differ, registers and address order only: the original keeps the entry pointer in $t2 and reuses the slot offset for the output base Copies up to 15 (value, extra) entries of a ... |
 | `Msg_RunSetMoves` | `game` 005BDEA0 | 84 | [draft](../../src/game/game_flow/messages/message_frame.c#L108) | Runs the moves of a message's character sets (the characters it places): for each set, each of its 7 move lists hands the move whose time has come to Msg\_ApplyActorCommand |
 | `configure_scene_actor` | `game` 005C0720 | 102 | [draft](../../src/game/game_flow/game_setup/event_message_scene_end.c#L152) | Fills a scene actor from the roster entry whose character matches (copying the whole actor but keeping its kind), or sets it up fresh when none does, and starts it in action 6; an entry taken over ... |
-| `Msg_AttachActor` | `game` 005417C0 | 129 | [draft](../../src/game/game_flow/messages/message_attach_f1.c#L38) | Fixes a message's thing (a prop in a cutscene) to bone n of what it attaches to, a set's or another thing's model, so the prop moves with it |
 | `admit_collision_proxy_by_actor_class_policy_and_local_identity_candidate` | `game` 005924E0 | 141 | [door_zones.c](../../src/game/game_flow/door_zones.c) | Its name says: admit collision proxy by actor class policy and local identity |
 | `GamePhase_Playing` | `game` 005CDB90 | 171 | [draft](../../src/game/game_flow/room_change/game_phase_playing_f1.c#L38) | Phase 2, play: runs once a frame while you play (GameTask\_RunPhase) |
 | `Msg_BeginNext` | `game` 005BC140 | 185 | [draft](../../src/game/game_flow/messages/message_play.c#L257) | Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all), loads it and starts the fade |
 | `Msg_RunActorMoves` | `game` 005BE4C0 | 248 | [draft](../../src/game/game_flow/messages/message_frame.c#L164) | Runs the moves of a message's things (models it places, 0x11A0 bytes each): for each thing, each of its 7 move lists does the move whose time has come |
+| `create_traced_surface_mark_with_forward_and_downward_fallback_candidate` | `game` 005419D0 | 255 | [message_attach_f1.c](../../src/game/game_flow/messages/message_attach_f1.c) | Its name says: create traced surface mark with forward and downward fallback |
 | `func_005BC7D0` | `game` 005BC7D0 | 264 | [message_data.c](../../src/game/game_flow/messages/message_data.c) | Called by MsgPlay\_End, Msg\_PlayQueued. Calls Effect\_FreeAllInList, Msg\_ClearActors, Npcs\_ReleaseModels |
 | `Msg_ReserveCharacters` | `game` 005C00E0 | 308 | [draft](../../src/game/game_flow/messages/message_actors_f1.c#L62) | Chooses the characters of a message (cutscene) as it starts (func\_005BF950, not named yet and still in the original machine code, calls it): each set entry of kind 0 (a fixed character) gets the ... |
 | `func_005BF950` | `game` 005BF950 | 336 | [event_messages.c](../../src/game/game_flow/game_setup/event_messages.c) | Called by Msg\_LoadResources. Calls Msg\_ReserveCharacters, Msg\_ReleasePlayerModels, Char\_SetFormAndCostume |
@@ -153,7 +152,6 @@ Code whose place nobody has worked out yet.
 | `Item_SelectUseAction` | `game` 005562F0 | 197 | [weapon_load_and_gun_elevation.c](../../src/game/not_sorted_yet/weapon_load_and_gun_elevation.c) | Its name says: Item SelectUseAction |
 | `Zone_StartDoorWalkFromKind1` | `game` 005921B0 | 202 | [draft](../../src/game/not_sorted_yet/not_sorted_yet_f1.c#L775) | Zone kind 1, run when a character stands in a door's zone (trigger\_zones.c): hands it its door: the door's id, the move for the zone's kind (D\_006D6D70), its facing and where to start |
 | `tick_actor_category_eight_four_digit_code_entry_candidate` | `game` 006C9530 | 203 | [place_actor_from_scene_record.c](../../src/game/not_sorted_yet/place_actor_from_scene_record.c) | Its name says: tick actor category eight four digit code entry |
-| `Char_GetStrideFrame` | `game` 005A6FF0 | 204 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1283) | The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's phase from the current one; else Char\_MapFrameToMotion's |
 | `Zone_ShowMessageOnEntry` | `game` 00593FE0 | 205 | [draft](../../src/game/not_sorted_yet/trigger_zones.c#L777) | The step of a message zone (kind 5): when our own player steps in, shows the zone's message for 60 frames (2 seconds) |
 | `ColorProg_TickGlobal` | `game` 00547680 | 207 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Its name says: ColorProg TickGlobal |
 | `func_00547AA0` | `game` 00547AA0 | 208 | [item_use_and_interaction_jobs.c](../../src/game/not_sorted_yet/item_use_and_interaction_jobs.c) | Called by Effect\_StartWithNoMotion. Calls Effect\_SampleTrackPose, Eff\_SamplePieceChannels, func\_00547E10 |
@@ -172,14 +170,14 @@ Code whose place nobody has worked out yet.
 | `Char_StepReadyWeapon` | `game` 00555210 | 256 | [draft](../../src/game/not_sorted_yet/not_sorted_yet_f1.c#L315) | A player's ready-weapon check, every frame while they hold a weapon ready |
 | `spawn_category_selected_effect8f_and_seeded90_cloud_candidate` | `game` 005AF890 | 256 | [motions_shots_and_room_part_tasks.c](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c) | Its name says: spawn category selected effect8f and seeded90 cloud |
 | `Job_AskThreeChoicesThenReply` | `game` 00545050 | 266 | [draft](../../src/game/not_sorted_yet/room_jobs_f1.c#L204) | The Hive (job 3 of its list, D\_006D52D0): asks a question with three answers (message msg), with the room shown from the job's camera, while our player stands still |
-| `Zone_Trigger` | `game` 005ABBE0 | 268 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1460) | Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its order number, within 200 units below to its bottom); r is the reach for the round zones |
+| `Zone_Trigger` | `game` 005ABBE0 | 268 | [draft](../../src/game/not_sorted_yet/collision_and_npc_movement.c#L1474) | Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its order number, within 200 units below to its bottom); r is the reach for the round zones |
 | `query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate` | `game` 0054DB30 | 271 | [collision_and_npc_movement.c](../../src/game/not_sorted_yet/collision_and_npc_movement.c) | Its name says: query grid a radius contact with fixed two by two neighborhood |
 | `tick_channel_gated_actor_pose_action_with_retained_cleanup_phase_candidate` | `game` 00589320 | 275 | [prompt_jobs_and_helpers.c](../../src/game/not_sorted_yet/prompt_jobs_and_helpers.c) | Its name says: tick channel gated actor pose action with retained cleanup phase |
 | `func_005508A0` | `game` 005508A0 | 276 | [not_sorted_yet_f1.c](../../src/game/not_sorted_yet/not_sorted_yet_f1.c) | Called by Char\_StartDoorOrPose, Switch\_PlaceById. Calls Actor\_QueueReaction |
 | `construct_two_link_constraint_frames` | `game` 005A5740 | 279 | [draft](../../src/game/not_sorted_yet/model_bones_and_leg_chains.c#L299) | Sets up a two-bone chain (a leg) on bones b0, b1 and b2 (hip, knee and foot) from how the model stands now: the two bone lengths, how each bone sits against the line from hip to foot (so the bend ... |
 | `select_actor_resource_pose_motion_and_secondary_channel_pair_candidate` | `game` 005A69B0 | 286 | [collision_and_npc_movement.c](../../src/game/not_sorted_yet/collision_and_npc_movement.c) | Its name says: select actor resource pose motion and secondary channel pair |
 | `Contact_SweepCone` | `game` 005AB3C0 | 286 | [contact_sweep_tracked_point.c](../../src/game/not_sorted_yet/contact_sweep_tracked_point.c) | Its name says: Contact SweepCone |
-| `Char_ApplyMotionRef` | `game` 005A4890 | 289 | [draft](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c#L1705) | Starts motion reference `m` on a character from animation frame `a`, blending over `b` frames |
+| `Char_ApplyMotionRef` | `game` 005A4890 | 289 | [draft](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c#L1706) | Starts motion reference `m` on a character from animation frame `a`, blending over `b` frames |
 | `func_005539F0` | `game` 005539F0 | 290 | [item_and_owner_effects.c](../../src/game/not_sorted_yet/item_and_owner_effects.c) | Called by Shot\_Update. Calls Coll\_GetFloorHeight, create\_shot, construct\_actor\_surface\_tagged\_orange |
 | `Zone_StartReactionOnTouch` | `game` 00594320 | 294 | [trigger_zones.c](../../src/game/not_sorted_yet/trigger_zones.c) | Its name says: Zone StartReactionOnTouch |
 | `func_005534E0` | `game` 005534E0 | 299 | [pose_works_rise_and_fall.c](../../src/game/not_sorted_yet/pose_works_rise_and_fall.c) | Called by Shot\_Update. Calls Sound\_StartFromBank, Actor\_AddRotatedVelocity, Coll\_GetFloorHeight |
@@ -194,7 +192,7 @@ Code whose place nobody has worked out yet.
 
 ## Game: other characters
 
-Characters the computer plays.
+The characters the computer plays in a scenario, and the commands it gives them.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
@@ -206,7 +204,6 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `admit_item_action_24_and_put_away_hand` | `game` 00637740 | 52 | [draft](../../src/game/player/player_11.c#L145) | Starts the "use item" pose (action 1, step 0x24, motion kind 0x15) with the room item in slot: the character puts the item away first if it holds it, and the server gets the notice (kind 2, ... |
 | `advance_motion_with_temp_track_ids` | `game` 005A1AD0 | 59 | [draft](../../src/game/player/player_25_f1.c#L180) | Code note: 3 of its 59 machine words still differ |
 | `Motion_IsLayoutCompatible` | `game` 005A1550 | 74 | [draft](../../src/game/player/player_25_f1.c#L137) | A near miss kept for later work (see the file top) |
 | `lookup_first_nonzero_motion_entry` | `game` 0055CEF0 | 87 | [draft](../../src/game/player/effect_release_copies_f1.c#L49) | Picks the variant of animation `id` from a motion set's table: the first of its `count` variants that is not 0 (or the last one read) |
@@ -219,7 +216,6 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `Char_GetStepTo` | `game` 00631F60 | 118 | [draft](../../src/game/player/player.c#L1593) | Works out the step a frame that brings a character to a place over a number of frames |
 | `Char_DoZoneAction` | `game` 0061D7A0 | 126 | [draft](../../src/game/player/movement/action_checks.c#L539) | Does the action of a door or zone the character asked for (doorPending, doorAction): starts the step that the game's table of zone actions gives for that action and for b |
 | `Claim_SendChanges` | `game` 0064F8C0 | 129 | [draft](../../src/game/player/player_4.c#L1061) | Once a frame: keeps the room marks in step with the other players' machines |
-| `align_states8e_8f` | `game` 005FAD10 | 130 | [draft](../../src/game/player/push_and_scripted/push_and_scripted_tilt_and_turn.c#L378) | Steps 0x8E and 0x8F of action 1 (File 1): the character walks to a door's spot, plays an animation there, then goes on to step 0x90 (from 0x8E) or 0x91 (from 0x8F), where it finishes its work at the ... |
 | `compose_related_actor_pair_node0d_pose_correction_from_timer_candidate` | `game` 006012C0 | 153 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Its name says: compose related actor pair node0d pose correction from timer |
 | `Char_UpdateFace` | `game` 005E9390 | 155 | [draft](../../src/game/player/player.c#L1423) | Moves a character's face for the frame: picks the face list that fits its look (character, costume, zombie form or worn model), moves Cindy's hanging bones where they apply, turns the eyes and joins ... |
 | `initialize_actor_animation_channel_in_selected_node_bank_candidate` | `game` 0055CB90 | 160 | [player_start_action_steps.c](../../src/game/player/player_start_action_steps.c) | Its name says: initialize actor animation channel in selected node bank |
@@ -239,11 +235,9 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `TentacleTip_PlayMotionEvents` | `game` 005EA8B0 | 233 | [player.c](../../src/game/player/player.c) | Its name says: TentacleTip PlayMotionEvents |
 | `Licker_Update` | `game` 005EAF10 | 252 | [player_3.c](../../src/game/player/player_3.c) | Its name says: Licker Update |
 | `actor_action_one_states43_66_offset_motion2021_recovery_candidate` | `game` 006407B0 | 253 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | Its name says: actor action one states43 66 offset motion2021 recovery |
-| `create_traced_surface_mark_with_forward_and_downward_fallback_candidate` | `game` 005419D0 | 255 | [player_15.c](../../src/game/player/player_15.c) | Its name says: create traced surface mark with forward and downward fallback |
 | `Net_RecvFlagMsg` | `game` 0064C130 | 258 | [draft](../../src/game/player/player_action_one_steps.c#L1724) | Takes a message about the game's shared state from another player's machine (online only) and applies it here |
 | `actor_action_one_state3a_contact_bounded_root_compensation_candidate` | `game` 00646150 | 261 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | Its name says: actor action one state3a contact bounded root compensation |
 | `Char_UpdateHangingBones` | `game` 005EA470 | 269 | [draft](../../src/game/player/player.c#L1302) | Moves Cindy's hanging bones (character 7, first costume, her own model): two pairs of bones that hang between two other bones and move with them (which part of her model they are is not known yet; ... |
-| `func_00601530` | `game` 00601530 | 275 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Called by Player\_StepPairedAction. Calls Char\_GetLinked |
 | `actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate` | `game` 0063D300 | 290 | [player_action_one_steps.c](../../src/game/player/player_action_one_steps.c) | Its name says: actor action one state5f anchor motion and model root compensation |
 | `tick_work_four_digit_flag_selected_code_confirmation_candidate` | `game` 00544BC0 | 291 | [recovery_prompt_f1.c](../../src/game/player/recovery_prompt_f1.c) | Its name says: tick work four digit flag selected code confirmation |
 | `Npc_WalkRouteToNextRoom` | `game` 005F46A0 | 292 | [draft](../../src/game/player/commands/commands_f1.c#L53) | Walks an NPC to the end of its route and on through the link to the next room; you see a survivor walk off and leave |
@@ -278,12 +272,11 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 | `Coll_SweepCrossesPlane` | `game` 005E55D0 | 133 | [draft](../../src/game/rooms/collision/collision.c#L650) | Whether moving ball s goes through the flat of a wall (the plane through point p facing n), and where |
 | `Route_PickPointNearby` | `game` 005CD130 | 143 | [rooms_route_search.c](../../src/game/rooms/rooms_route_search.c) | Its name says: Route PickPointNearby |
 | `Coll_PushOutVector` | `game` 005E8180 | 163 | [draft](../../src/game/rooms/collision/collision.c#L938) | The push that moves ball s off wall touch number k: out gets it; 1 when there is one, 0 when not |
-| `set_door_slot_pose_from_first_key` | `game` 00682CC0 | 192 | [draft](../../src/game/rooms/door_slot_motion_f1.c#L347) | Puts a door slot's model where the first part of its curve puts it at the slot's time, without moving the slot on: the model is turned, slid or lifted by the curve's value, as the slot's mode says |
-| `task_slide_door_slot_along_z` | `game` 006841A0 | 211 | [draft](../../src/game/rooms/door_slot_motion_f1.c#L165) | A task that slides the door's model forwards (along its own z) by the curve the character's motion group picks, playing the curve's sounds as the frames pass; at the end it lets go of the slot |
+| `task_slide_door_slot_along_z` | `game` 006841A0 | 211 | [draft](../../src/game/rooms/door_slot_motion_f1.c#L166) | A task that slides the door's model forwards (along its own z) by the curve the character's motion group picks, playing the curve's sounds as the frames pass; at the end it lets go of the slot |
 | `Crow_Init` | `game` 005B0060 | 233 | [rooms_2.c](../../src/game/rooms/rooms_2.c) | Its name says: Crow Init |
 | `Grid_IsPushPathFree` | `game` 0067D190 | 256 | [draft](../../src/game/rooms/objects/grid_counts_f1.c#L108) | Says whether the room object in slot id can be pushed one square (50 game units) towards dir: 1 towards +y (the grid's y runs along the room's z, front to back), 2 towards +x (across), 4 towards -y, ... |
 | `service_record_route_substates_waits_point_progress_and_pose_transitions` | `game` 005A07C0 | 257 | [rooms_2.c](../../src/game/rooms/rooms_2.c) | Its name says: service record route substates waits point progress and pose transitions |
-| `start_door_slot_program_for_character` | `game` 00682FC0 | 257 | [draft](../../src/game/rooms/door_slot_motion_f1.c#L60) | Claims the slot of the door model for the character going through it and starts the program the character's door action asks for |
+| `start_door_slot_program_for_character` | `game` 00682FC0 | 257 | [draft](../../src/game/rooms/door_slot_motion_f1.c#L61) | Claims the slot of the door model for the character going through it and starts the program the character's door action asks for |
 | `select_top_two_eligible_lights` | `game` 00680EF0 | 274 | [draft](../../src/game/rooms/lights/lights.c#L804) | Picks the two strongest lights of the second set (D\_007123A0) at point p and makes them the renderer's second and third lights (b[1] and b[2]), then sends those two (render states 0x5B and 0x5C) when ... |
 | `advance_record_route_work_phase_and_select_next_segment_candidate` | `game` 006A23D0 | 289 | [rooms_route_lists.c](../../src/game/rooms/rooms_route_lists.c) | Its name says: advance record route work phase and select next segment |
 | `Switch_RunAnimation` | `game` 00682810 | 297 | [draft](../../src/game/rooms/rooms_route_cursor.c#L423) | Moves one of the room's switches (a door, a lift) a frame along its curve |
@@ -293,7 +286,7 @@ Rooms: collision, objects, lighting, door slot motion, enemy sets walking betwee
 
 ## Game: scripts
 
-The scripts that run a room's events.
+The scripts that run a room's events: what happens, and when, as players move through it.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
@@ -310,7 +303,7 @@ The scripts that run a room's events.
 
 ## Game: talk
 
-Spoken lines and when they are said.
+The lines characters say out loud, and what decides when each one is said.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|

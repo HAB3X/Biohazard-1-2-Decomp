@@ -4,6 +4,12 @@
 
 **This folder:** Code whose place nobody has worked out yet.
 
+## How it works
+
+- Functions whose place is not settled yet. They will move into the right folder once what they do is clear.
+- Among them: drop shadows (up to 16 a frame), angles between two characters, the scores after a game (points, 10 for each file read, 500 for a clear) and clearing the suspended game (30 KB).
+- Nothing here should be read as final; check the function's own comment.
+
 Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

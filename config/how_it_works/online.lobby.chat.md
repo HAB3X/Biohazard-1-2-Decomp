@@ -1,0 +1,4 @@
+- Typing and showing chat between players in the lobby's screens (the plaza menu, a room's member list, the member screen).
+- Chat is sent through the lobby server; each message in the window is at most 66 letters on a line, and the log holds 3,912 bytes.
+- Japanese letters take two bytes (Shift-JIS); the code checks a byte's value to tell the first half of a two-byte letter.
+- Down on the pad or the down arrow key scrolls the list.

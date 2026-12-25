@@ -1,0 +1,5 @@
+- Sets up the 640 by 448 screen and sends everything that is drawn to the graphics chip (the GS).
+- Each frame the game fills one list of drawing commands while the chip draws the other; at the end of the frame the two lists swap and the new one is sent.
+- The TV signals 60 times a second when it has finished a picture.
+- It also draws the full-screen fades (the picture fading to a colour and back) and the brightness option, one see-through rectangle over the whole screen.
+- Words such as DMA, GS and VIF are explained in libraries/README.md.

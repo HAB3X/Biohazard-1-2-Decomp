@@ -56,8 +56,10 @@ extern void *D_0023BAD4;    /* malloc() for the engine */
 void mflInit(u32 base, u32 size, s32 align);
 void flPS2SystemTmpBuffFlush(void);
 
-/* Loads and starts IOP module index from the boot archive DRIVE.DAT (already copied to IOP memory), trying again until
-   the load works, and answers the module's result. reset_iop_and_init_usb runs it for each module.
+/* Loads and starts one program for the second processor (the IOP, which runs the disc, sound and controllers; its
+   programs are "modules") from the boot archive DRIVE.DAT, already copied to IOP memory. It tries again until the load
+   works and answers the number the module's own start-up gives back (no caller checks it). reset_iop_and_init_usb runs
+   it for each module at start-up.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -70,9 +72,9 @@ s32 start_embedded_iop_module(DriveDat *archive, s32 index, s32 argLen, char *ar
     return result;
 }
 
-/* reset_iop_and_init_usb: iop stands for second processor (IOP).
-   Restarts the IOP, loads its modules from the boot archive DRIVE.DAT and starts the hard disk and USB drivers. Runs
-   once at start-up (init_iop_and_graphics_hardware).
+/* Restarts the second processor (the IOP, which runs the disc, sound and controllers), loads its programs ("modules")
+   from the boot archive DRIVE.DAT and starts the hard disk, USB and USB keyboard drivers. Runs once at start-up
+   (init_iop_and_graphics_hardware), while the screen is still black.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -101,7 +103,7 @@ void reset_iop_and_init_usb(void) {
     sceCdInit(0);
     sceCdMmode(2);
 
-    /* Read DRIVE.DAT, copy it to IOP memory, and turn its places into IOP addresses. */
+    /* Read DRIVE.DAT, copy it to IOP memory, and make each module's place point into that copy. */
     while ((fd = sceOpen(D_00231A70, 1)) < 0) {
     }
     size = sceLseek(fd, 0, 2);
@@ -124,18 +126,20 @@ void reset_iop_and_init_usb(void) {
         entry->offset += (s32)iop;
         entry++;
     }
-    /* Start each module in the list's order; before the sound module (9) set the sound voices. */
+    /* Start each module in the list's order; before the sound module (9) tell CRI's library how many sound streams
+       to make ready (stereo ones and mono ones). */
     for (m = D_00216380; m->index != -1; m++) {
         if (m->index == 9) {
 #ifdef VERSION_F2
-            ADXPS2_SetupVoice(1, 2);   /* 1 stereo, 2 mono voices */
+            ADXPS2_SetupVoice(1, 2);   /* 1 stereo stream, 2 mono */
 #else
-            ADXPS2_SetupVoice(2, 1);   /* 2 stereo, 1 mono voices */
+            ADXPS2_SetupVoice(2, 1);   /* 2 stereo streams, 1 mono */
 #endif
         }
         start_embedded_iop_module(drive, m->index, m->argLen, m->args);
     }
-    /* Free the copy, then the hard disk drivers and the two last modules. */
+    /* Free the copy, then start the hard disk drivers and the USB driver (USBD.IRX) and USB keyboard driver
+       (USBKB.IRX, with "keybd=1"). */
     sceSifFreeIopHeap(iop);
     set_up_hdd_driver_stack();
     flPS2IopModuleLoad(D_00231A90, 0, NULL, 0);
@@ -143,7 +147,8 @@ void reset_iop_and_init_usb(void) {
 }
 
 /* flPS2VramInit: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
-   Clears the graphics memory's table of blocks (6) and the texture records (512). system_work_init runs it at start-up.
+   Clears the records of what is in graphics memory (the memory pictures are drawn from): the 6 blocks it is split into
+   and the 512 picture records. system_work_init runs it once at start-up, before any picture is loaded.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -162,9 +167,10 @@ void flPS2VramInit(void) {
     }
 }
 
-/* Clears the engine's work area and takes its memory: a 22 MiB heap from malloc, 14 MiB of it run by the block
-   allocator; sets the engine's malloc and free and the drawing's first state. Answers 0 when there is not enough
-   memory, else 1. Runs once at start-up.
+/* Clears the engine's work area and takes its memory: 22 MB (0x01600000 bytes) from the program's memory store, 14 MB
+   of it handed to a second memory keeper that gives out blocks; it points the engine's "take memory" and "give memory
+   back" at them and sets the drawing's first settings (two fixed numbers, 0x202 and 0x0138B032, whose parts are not
+   worked out yet). Answers 0 when there is not enough memory, else 1. Runs once at start-up.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -198,8 +204,8 @@ s32 system_work_init(void) {
     return 1;
 }
 
-/* Takes the two drawing-order buffers of 512 KiB (one filled while the other is drawn) and points at the first. Runs
-   once at start-up (flInitialize).
+/* Takes the two 512 KB areas that hold each frame's drawing orders (one is filled while the other is drawn) and points
+   at the first. Runs once at start-up (flInitialize), before the first picture.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -212,8 +218,8 @@ void flPS2SystemTmpBuffInit(void) {
     flPS2SystemTmpBuffFlush();
 }
 
-/* Points the drawing-order buffer at this frame's block and rewinds it to its start. Runs every frame when the screens
-   swap (flFlip) and when the DMA queue ends.
+/* Points the drawing-order area (512 KB, see flPS2SystemTmpBuffInit) at this frame's half and rewinds it to its start.
+   Runs every frame when the pictures swap (flFlip) and when the list of transfers to the graphics chip has been sent.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -230,9 +236,11 @@ void flPS2SystemTmpBuffFlush(void) {
     }
 }
 
-/* Restarts the IOP with its modules, sets up the engine's memory, resets the GS's paths and the DMA, notes the ten DMA
-   channels, resets the vector unit VU0 and starts the DMA queue to the vector unit VU1 (4,096 entries). Answers 0 on a
-   failure, else 1. Runs once at start-up (flInitialize).
+/* Restarts the second processor (the IOP) with its programs, sets up the engine's memory, resets the graphics chip's
+   input paths and the transfer unit (DMA: it copies data to the graphics chip without the processor), notes the ten
+   transfer channels, resets vector unit 0 (VU0, a maths helper chip) and starts the transfer queue to vector unit 1
+   (VU1, which turns models into screen shapes; 4,096 entries). Answers 0 on a failure, else 1. Runs once at start-up
+   (flInitialize).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
@@ -256,10 +264,11 @@ s32 init_iop_and_graphics_hardware(void) {
 }
 
 /* flInitialize: fl stands for Capcom's low-level library.
-   Starts the whole system: the IOP and hardware, the drawing buffers, the graphics memory, the display, the pads, and
-   the frame timer (the console's timer 1, counting the processor bus's clock ticks). The caller passes the screen's
-   width and height (640 by 448 dots), but this code never uses them. Answers 0 on a failure, else 1. Runs once at
-   start-up; the start-up loop (frame.c) tries again until it works.
+   Starts the whole system: the second processor and hardware, the drawing-order areas, the graphics memory, the
+   display, the controllers, and the frame timer (one of the console's counters, set to count the processor's clock
+   ticks). The caller passes the screen's width and height (640 by 448 dots), but this code never uses them. Answers 0
+   on a failure, else 1. Runs once at start-up, while the screen is black; the start-up loop calls it again until it
+   works.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -283,8 +292,9 @@ s32 flInitialize(s32 width, s32 height) {
 }
 
 /* flInitPhaseStarted: fl stands for Capcom's low-level library.
-   Marks the start of the loading phase of the graphics system (buffer state 0). Gs_InitRenderState runs it
-   before it sets up the drawing state.
+   Marks the drawing system as being set up (bufState 0: not ready to draw; 1 is a frame being drawn, 2 a frame
+   finished). Gs_InitRenderState runs it before it sets up the drawing state, once at start-up (flInitialize sets up the
+   display).
    Name: from Street Fighter III 3rd Strike's decomp, which has the same library.
    Games: Both games.
    Versions: Japanese. */
@@ -293,8 +303,8 @@ void flInitPhaseStarted(void) {
 }
 
 /* flInitPhaseFinished: fl stands for Capcom's low-level library.
-   Marks the end of the loading phase of the graphics system (buffer state 2). Gs_InitRenderState runs it when the
-   drawing state is set up.
+   Marks the drawing system's set-up as done (bufState 2, the same mark as a finished frame). Gs_InitRenderState runs it
+   when the drawing state is set up, once at start-up (flInitialize sets up the display).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
@@ -303,9 +313,9 @@ void flInitPhaseFinished(void) {
     flPs2State.bufState = 2;
 }
 
-/* Sets the frame rate from the next frame on. The TV refreshes the screen 60 times a second (each refresh is a
-   v-blank); the picture changes only after more refreshes than wait, so 0 is 60 frames a second, 1 is 30 and 2 is 20.
-   Start-up (gameinit.c) sets 1, so the game runs at 30 a second.
+/* Sets the frame rate from the next frame on. The TV redraws its screen 60 times a second; the picture changes only
+   after more redraws than wait, so 0 is 60 frames a second, 1 is 30 and 2 is 20. Start-up (gameinit.c) sets 1, so the
+   game runs at 30 a second.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese. */
@@ -314,8 +324,9 @@ void flSetFPS(s32 wait) {
     flPs2State.nextSwapWait = wait;
 }
 
-/* Stores the start of the 0x3C000-byte area taken at start-up in gClays. Runs once at
-   start-up (gameinit.c).
+/* Stores where the model entries live (gClays: 640 "clays", Capcom's word for one model being drawn, 384 bytes each, in
+   a 240 KB, 0x3C000-byte, area taken at start-up). Runs once at start-up (gameinit.c); the model drawing
+   (mesh_packets.c) then finds a free entry there for each model.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

@@ -31,7 +31,9 @@ void Licker_PickIdleStep(Thing *t);
 void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChooseNextAction(Thing *t);
 
-/* Action 1, step 14. Walks on (motion 7) until it has reached the ceiling, then idles.
+/* Action 1 (moving about), step 14: the licker crawls up onto the ceiling. It runs every frame of the step; you see it
+   crawl on in its running motion (7) until it clings to the ceiling (posture 2), then it starts an idle step. Pieces
+   10 and 11 first stand it up from its resting crouch (Licker_LeaveRestingPoseStep).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -46,7 +48,8 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
         if (t->posture == 2) {
             Licker_PickIdleStep(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x); /* move the animation on by one frame */
+        /* Play the animation on at its running speed (its row of the speed table); the animation moves it. */
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x);
         break;
     case 0xA:
     case 0xB:
@@ -55,7 +58,8 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
     }
 }
 
-/* Action 3, step 2. Plays the falling recoil (motion 0x23), then goes down (action 4).
+/* Action 3 (hurt), step 2: after a hard hit on the floor. It runs every frame of the step; you see the licker reel
+   back and fall over (motion 0x23), then it is down (action 4, step 0).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -73,8 +77,8 @@ void Licker_RecoilFallStep(Thing *t) {
     }
 }
 
-/* Action 4, step 4. Plays motion 0x2D (settling on the floor), then lies there (step 7) or is dead (step 6), by its
-   health.
+/* Action 4 (down), step 4: runs every frame while the licker settles on the floor (motion 0x2D). Then with health
+   left it lies on its other side (step 7), else it collapses dead (step 6).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -96,8 +100,10 @@ void Licker_LieDownStep(Thing *t) {
     }
 }
 
-/* Goes on after a hit. Without health, or when the knock-down is 1000, it goes down (action 4, step 4); after
-   motion 0x21 it crouches (action 1, step 10); else it picks its next action.
+/* Goes on after a hit, when the flinch or recoil animation ends (Licker_Flinch, Licker_RecoilStep call it). With no
+   health left, or when its knock-down count (it builds with each hit; 1000 knocks it down) has reached 1000, it goes
+   down (action 4, step 4). After the flinch whose motion is 0x21 (its flinches are motions 0x1F on) it crouches and
+   waits (action 1, step 10). Else it picks its next move.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -114,8 +120,9 @@ void Licker_AfterHitStep(Thing *t) {
     }
 }
 
-/* Starts the motion of a licker that has just been set up: lying down in action 4 (0x2C in step 3, else 0x30), else
-   motion 0.
+/* Starts the first animation of a licker the room has just placed, so you see it in the right pose: one placed down
+   (action 4) lies in motion 0x2C (lying, step 3) or 0x30 (lying on its other side, other steps); any other stands in
+   motion 0, its idle. Who calls it: not found in the decompiled code yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -134,8 +141,15 @@ void Licker_StartFirstMotion(Thing *t) {
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
 
-/* Goes back to the motion of the given step after the licker has changed to another surface (File 2's step numbers:
-   File 1's 11 and 17 are 14 here, and 12 is gone).
+/* After the licker has crawled onto another surface, starts again the animation of the step it was in (kind, an
+   action 1 step), so you see it carry on as before. Licker_ChangeSurfaceStep calls it.
+   - route walk and walking chase (steps 1 and 5): the walk (motion 6);
+   - running chase and walk onto the ceiling (6 and 14): the run (motion 7);
+   - the side-steps (7 and 9): the sideways crawl that matches the one it had (motion 10 after 14 or 16, 11 after 15
+     or 17);
+   - any other: the idle (motion 0; 1 on the ceiling).
+   File 2 numbers its steps its own way: File 1's back-away (11) and walk onto the ceiling (17) are 14 here, and its
+   step 12 is gone.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

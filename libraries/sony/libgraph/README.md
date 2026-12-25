@@ -4,6 +4,10 @@
 
 **This folder:** The graphics synthesiser.
 
+## How it works
+
+- The graphics synthesiser (GS), the chip that draws the picture: setting the screen mode, the display and the drawing area. src/engine/drawing sets the 640 by 448 screen through it.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

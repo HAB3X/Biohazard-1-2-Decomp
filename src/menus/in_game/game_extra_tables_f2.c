@@ -47,11 +47,13 @@ u32 D_006DDA80[48] = {
     (u32)Npc_StartAction1AtSelectedStep,
     (u32)Npc_StartAction1AtSelectedStep, (u32)func_006017F0,
     (u32)Npc_CancelAndStartAction1Step6F, (u32)func_00601780,
-    (u32)set_actor_secondary8c_or8d, (u32)func_0055B7C0, (u32)func_0055B810, (u32)func_0055B860,
+    (u32)set_actor_secondary8c_or8d, (u32)func_0055B7C0, (u32)func_0055B810,
+    (u32)func_0055B860,
     (u32)Reaction16_EnterStepDC, (u32)Char_StartStepD9F2, (u32)func_006A3EF0, (u32)Char_StartStepDFSyncedF2,
             (u32)Char_StartStepCFAndTell,
     (u32)func_00558140, (u32)Npc_StartAction1StepE0From6D,
-    (u32)func_00601860, (u32)func_00601940, (u32)func_00601990, (u32)func_006019E0, (u32)func_006A3F40,
+    (u32)func_00601860, (u32)func_00601940, (u32)func_00601990, (u32)func_006019E0,
+    (u32)func_006A3F40,
     (u32)Char_ResetToStart, (u32)Reaction23_EnterStepDA, (u32)Reaction24_SetCommandFlag,
             (u32)initialize_actor_zero_health_flags,
     (u32)restore_actor_saved_transform, (u32)set_actor_action_one_secondary_0, (u32)Reaction28_SetCommandFlagAndMark,
@@ -82,8 +84,10 @@ u32 D_0074DEA0[24] = {
 u32 D_006D5CD0[20] = {
     (u32)func_006E6180, (u32)func_006E6310, (u32)func_006E63C0,
     (u32)func_006E65C0, (u32)tick_record_selected_transition_channel,
-    (u32)func_006E6C00, (u32)func_006E6D20, (u32)EffectJob_EndAtOnce, (u32)func_006E6F20, (u32)func_006E7130,
-    (u32)ItemJob_TakeItemAndSetFlag, (u32)func_006E7250, (u32)func_006E72F0, (u32)func_006E7510, (u32)func_006E75A0,
+    (u32)func_006E6C00, (u32)func_006E6D20, (u32)EffectJob_EndAtOnce, (u32)func_006E6F20,
+    (u32)func_006E7130,
+    (u32)ItemJob_TakeItemAndSetFlag, (u32)func_006E7250, (u32)func_006E72F0,
+    (u32)func_006E7510, (u32)func_006E75A0,
     (u32)func_006E78B0, (u32)func_006E7AA0, (u32)Job_Clear, (u32)Job_Clear, 0x00000000U,
 };
 

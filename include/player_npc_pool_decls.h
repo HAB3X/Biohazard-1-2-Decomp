@@ -28,7 +28,7 @@ void Character_TurnSphereCentre();
 extern s16 D_0023BF0C;
 void func_0068AF40(s8 enter, s8 leave, s32 who);
 /* File 2's twins of these keep their address names */
-s32 f2_func_0068B150(s8 *area, f32 *pos);
+s32 Grid_FindOccupantUnder(s8 *area, f32 *pos);
 f32 func_0068B270(u8 floor);
 #endif
 typedef struct {

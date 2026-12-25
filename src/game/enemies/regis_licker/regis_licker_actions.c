@@ -17,6 +17,9 @@
 
    In: t, the licker; act, the action; step, the step. Out: nothing; the action it was in is kept in prevAct, the new
    step's wait is set, and (online) the other players are told.
+   When the game runs it: whenever one of its steps hands over to the next (its idle, attack, snare and after-hit
+   steps).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -38,6 +41,10 @@ void RegisLicker_SetAction(Thing *t, s32 act, s32 step) {
    In: t, the licker; motion, the animation's number; start, the frame to start at. Out: nothing. The holding animation
    (6) starts 16 frames back; while idling (action 1) a new animation blends in over 10 frames; otherwise it starts at
    once.
+   When the game runs it: each frame of its steps that play an animation. Blending mixes the old and new animation over
+   a number of frames so the change looks smooth; the -16 the game passes for the holding animation starts it 16 frames
+   back instead (how the game reads a negative blend is not checked yet).
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in regis_licker_actions_f2.c.
 
@@ -61,6 +68,8 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
 
 /* Sets what a new step starts with: a wait of one second when the licker goes from the aimed slash back to idling, and
    one of three variants at random for the first hurt step.
+   When the game runs it: as a step starts (RegisLicker_SetAction, the set-up and its next-action choice).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -76,6 +85,8 @@ void RegisLicker_SetStepTimers(Thing *t) {
 
 /* Sends the Regis Licker on after a hit: with no health left it starts to die (action 4, step 0); otherwise it chooses
    its next action.
+   When the game runs it: when one of its flinch or recoil animations ends.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -93,6 +104,8 @@ void RegisLicker_AfterHitStep(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/regis_licker/regis_licker_actions_f2.c. */
 /* Starts the first animation of a Regis Licker that has just been set up: lying dead (0x11) if it starts dead (action
    4), else its resting animation (0).
+   When the game runs it: once, when the room sets it up (RegisLicker_Init).
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in regis_licker_actions_f2.c.
 
@@ -114,8 +127,9 @@ void RegisLicker_StartFirstMotion(Thing *t) {
    When the game runs it: once a frame while it is in action 2, step 3.
    In: t, the licker. Out: nothing; after the last slash it chooses its next action. Nothing can hit it meanwhile.
 
-   The pieces, by the number in act[2]: 0 and 1 the wind-up; 2 and 3 the first slashes, which can hurt (sounds 0x58 and
-   0x84 play); 4 and 5 the last slash (sounds 0x59 and 0x85).
+   The pieces, by the number in act[2]: 0 and 1 the wind-up; 2 and 3 the first slashes, which can hurt (its slash
+   sounds 0x58 and 0x84, numbers in its sound bank, play); 4 and 5 the last slash (sounds 0x59 and 0x85).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

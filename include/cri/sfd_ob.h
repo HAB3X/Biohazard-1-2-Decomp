@@ -56,7 +56,7 @@ typedef struct SfdTst {
     int tstflg;                /* 0: the stabiliser is on */
     unsigned int pastat;
     unsigned int adjmode;
-    int paused;
+    int adjflg;                /* 1: keep the smoothed time in step with the sound's (name from SFTST_SetAdjFlg) */
     int count;
     int pos;
     int values[60];
@@ -455,7 +455,7 @@ typedef struct SfdMpsPrm {
     int audioBound;                         /* 8: the most audio streams a system header announced */
     int startPts;                           /* 12: one word in Outbreak (SFMPS_Seek) */
     int firstPts;                           /* 16: the least time stamp seen (sfmps_CopyAudio) */
-    int nPics;                              /* 20 */
+    int concatCnt;                          /* 20: files joined end to end so far (name from SFMPS_GetConcatCnt) */
     int lastVid;                            /* 36: the last video stream id seen; INT_MAX when reset */
     int lastAud;                            /* 40: the last audio stream id seen */
     int firstVid;                           /* 44: the first video stream id seen; -1 when reset */
@@ -693,10 +693,10 @@ int SFD_SetSupplySj(void *sfd, struct SfdBufInf *inf);
 /* SFSEE: seeking and the stream record */
 void SFSEE_InitHn(struct SfdRecSlot *slot);
 int SFD_EntrySeek(void *sfd, struct SfdRec *rec);
-void SFSEE_FixAvPlay(void *sfd, int id3512, int id3516);
+void SFSEE_FixAvPlay(void *sfd, int video, int audio);
 void SFSEE_ExecServer(void *sfd);
 int SFD_SetFileSize(void *sfd, int value);
-int SFD_SetTotTime(void *sfd, int divisor, int scale);
+int SFD_SetTotTime(void *sfd, int time, int unit);
 int SFD_SetByteRate(void *sfd, int value);
 void SFD_SetSeekPos(void *sfd, int offset);
 
@@ -750,7 +750,7 @@ void SFTST_SetAdjStart(SfdTst *tst, SfdRatio *ratio);
 long SFTST_SetAdjPoff(SfdTst *tst, SfdRatio *ratio);
 void SFTST_SetMovaveRange(SfdTst *tst, int count);
 void SFTST_Pause(SfdTst *tst, unsigned int pastat);
-void SFTST_SetAdjFlg(SfdTst *tst, int paused);
+void SFTST_SetAdjFlg(SfdTst *tst, int on);
 void SFTST_GoNextFrame(SfdTst *tst, SfdRatio *ratio);
 void SFTST_Calc(SfdTst *tst, SfdRatio *mt, SfdRatio *hlp, SfdRatio *out);
 

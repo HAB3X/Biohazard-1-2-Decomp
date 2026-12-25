@@ -46,7 +46,7 @@
 
 void func_00562600(ActorF2 *a);
 void func_0056A380(ActorF2 *a);
-void func_0058D640(Thing *t);
+void Enemy16_SetStepTimer();
 void Enemy_RollStepTimer(Actor *a);
 void Scissortail_BuildMatrixAndMove(Actor6c *a);
 void *Npc_FindInUseByModel(s32 n, s32 a);
@@ -249,7 +249,8 @@ void func_0058C3C0(DrawObjFull *o) {
     }
 }
 
-/* The same as func_005625B0 for the water monster (its waits from func_0058D640, not named yet; message 1 marked for
+/* The same as func_005625B0 for the water monster (its waits from Enemy16_SetStepTimer, not named yet; message 1
+   marked for
    the other machines). Its step func_0058D080 calls it.
    In: a, the monster; act, step: the new action and step. Out: nothing.
 
@@ -262,7 +263,7 @@ void func_0058D5F0(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_0058D640((Thing *)a);
+    Enemy16_SetStepTimer((Thing *)a);
     a->unkC54 = 1;
 }
 
@@ -1065,7 +1066,8 @@ void func_006F4D00(Thing *t) {
 }
 
 /* The crow's take-off (step 0xE of its table D_0074EC50), once a frame, by piece: 0 the start (func_006F4DE0), 1 the
-   climb (func_006F4E50), 2 and 3 the next two parts (func_006F4F30, func_006F50A0; not named yet), 4 its flight by its
+   climb (func_006F4E50), 2 and 3 the next two parts (Enemy_StartDiveAtTarget, Enemy_CheckDiveEnd; not named yet), 4
+   its flight by its
    speed, tipping forward (Enemy_StepThrown), 5 its flight on until it turns round and goes on its way
    (Enemy_StepKnockedBack). The player sees the crow lift off and fly.
    In: t, the crow. Out: nothing.
@@ -1081,10 +1083,10 @@ void func_006F4D40(Thing *t) {
         func_006F4E50(t);
         break;
     case 2:
-        func_006F4F30(t);
+        Enemy_StartDiveAtTarget(t);
         break;
     case 3:
-        func_006F50A0(t);
+        Enemy_CheckDiveEnd(t);
         break;
     case 4:
         Enemy_StepThrown(t);
@@ -1110,10 +1112,10 @@ void func_006F5500(Thing *t) {
         func_006F4E50(t);
         break;
     case 2:
-        func_006F4F30(t);
+        Enemy_StartDiveAtTarget(t);
         break;
     case 3:
-        func_006F50A0(t);
+        Enemy_CheckDiveEnd(t);
         break;
     case 4:
         Enemy_StepThrown(t);

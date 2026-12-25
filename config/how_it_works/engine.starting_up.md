@@ -1,0 +1,5 @@
+- Starts the game, keeps the options, and runs each frame.
+- Start-up shows the boot picture on the 640 by 448 screen, then one step a frame (30 a second): the controller check, the hard disk check, the memory card check and the opening.
+- It loads the title and select pictures (demo_com.tex, select.tex) into a texture cache of 256 slots, and unpacks the online update patch (up to 32 KB of fixes) when there is one.
+- It also loads each room's .rdt file (roomdata.c), which holds the room's fixed cameras, sound banks, lights and trigger areas: from caprado's notes, not checked against our code (docs/FORMATS.md).
+- Many pictures are packed with the game's own LZ scheme and unpacked here.

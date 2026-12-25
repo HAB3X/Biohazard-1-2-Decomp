@@ -18,6 +18,8 @@ void RegisLicker_StartMotion(DrawObjFull *o, s32 motion, f32 start);
 
 /* Hurt, step 1: the Regis Licker recoils (animation 0xE); when the animation ends it goes on by its health
    (RegisLicker_AfterHitStep).
+   When the game runs it: every frame of hurt step 1.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -36,6 +38,8 @@ void RegisLicker_RecoilA(DrawObjFull *o) {
 }
 
 /* Hurt, step 2: the Regis Licker recoils harder (animation 0xF); when the animation ends it goes on by its health.
+   When the game runs it: every frame of hurt step 2.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -55,6 +59,8 @@ void RegisLicker_RecoilB(DrawObjFull *o) {
 
 /* Sends the Regis Licker on after a hit: to the three slashes (action 2, step 3) when its timer0 is running, else to
    idling (action 1, step 0) with the step's wait set. (Online) the other players are told.
+   When the game runs it: from its next-action choice (RegisLicker_ChooseNextAction).
+   Name: worked out from what it does.
 
    How the games differ: File 2's is RegisLicker_ChooseAttackOrMove.
 
@@ -70,7 +76,7 @@ void RegisLicker_ResumeAfterHit(Thing *o) {
         o->act[1] = 3;
     } else {
         o->act[0] = REGIS_LICKER_ACT_RUN_IDLE_ACTION;
-        o->nextStep = 0;
+        o->nextStep = 0; /* the step its wait leads to: step 0 */
         o->act[1] = 0;
         RegisLicker_SetStepTimers(o);
     }

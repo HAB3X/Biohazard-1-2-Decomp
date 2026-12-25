@@ -58,13 +58,16 @@ void decode_npc_set_file_to_spawns(void);
 void rescache_alloc_load_variantA(s32 tex, s32 addr);
 void refresh_spk_spm_resource_tables(void);
 
-/* Does nothing (left empty in the release).
+/* Does nothing (left empty in the release). Scenario_LoadData calls it while a scenario loads; the call stays because
+   the original makes it.
    Games: Both games.
    Versions: Japanese. */
 void func_001AB970(u16 scenario) {
 }
 
-/* Loads the scenario's common sound bank into slot 1.
+/* Loads the scenario's shared sound bank (the file "s<scenario>_com": the sound effects every room of the scenario
+   uses) into sound bank place 1. It ignores its argument and uses the running scenario (gOptions.scenario).
+   Scenario_LoadData runs it while a scenario loads.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -75,7 +78,10 @@ void load_scenario_common_sound_bank_slot1(u16 scenario) {
     read_snd_file_and_install_bank(name, 1);
 }
 
-/* Loads the room's lighting: its light sets, then its lights, from loose files or the archive; then applies them.
+/* Loads the room's lights and fog, from loose files or the archive: the .lig file (its lights), handed to the game
+   program's RoomLightSet_Load (func_67FB70), then the .fog file, handed to RoomLight_Load (func_680090); then it sets
+   up the default lights (func_6814A0, instantiate_default_lighting_handles). Msg_LoadResources runs it when a message
+   or scene reloads the room; you see the room lit as it should be.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -115,7 +121,9 @@ void load_room_lighting(void) {
     func_6814A0();
 }
 
-/* Opens the scenario's environment archive.
+/* Opens the scenario's environment archive ("s<scenario>env.afs": one big file holding many of the scenario's files) as
+   part 4 of the disc's archives, so later loads can read files from it by name. Scenario_LoadData runs it while a
+   scenario loads; the demo scenes too.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -128,10 +136,10 @@ void load_scenario_env_archive(s32 scenario) {
 
 #pragma push
 #pragma opt_propagation off
-/* Loads voice set `kind` (one character's spoken lines) from the sound archive into player's own voice area and waits
-   until it is in: 1 when loaded, 0 when the file is not in the archive. The sound library loads it as part player + 5
-   of its list of loaded parts (one part per player). load_voice_archive_slot runs it when a character's voices are
-   needed.
+/* Loads voice set `kind` (one character's spoken lines, the file "vo001<kind>.afs") from the sound archive into
+   player's own voice area and waits until it is in: 1 when loaded, 0 when the file is not in the archive. The sound
+   library loads it as part player + 5 of its list of loaded parts (one part per player; a part is one file the library
+   keeps open). load_voice_archive_slot runs it when a scenario loads its characters' voices.
    Name: worked out from what it does.
    match: the size kept in a local, with opt_propagation off, keeps the original's multiply for the area's place.
    Games: Both games.
@@ -159,7 +167,9 @@ s32 request_voice_archive_member(s32 player, s32 kind) {
 #ifdef VERSION_F2
 s32 func_34E4B0(u16 scenario);
 
-/* Opens the scenario's movie archive (partition 2, one of five).
+/* Opens the scenario's movie archive "BIN/<n>.dat" (the file holding the scenario's movies) as part 2 of the disc's
+   archives and waits until it is open. n is the scenario's place in File 2's scenario list (func_34E4B0), 1 to 5;
+   nothing happens for any other number. Scenario_LoadData and the demo scenes run it while a scenario loads.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -176,7 +186,8 @@ void load_scenario_movie_archive(void) {
     }
 }
 #else
-/* Opens the scenario's movie archive.
+/* Opens the scenario's movie archive ("movie<scenario>.afs", the file holding the scenario's movies) as part 2 of the
+   disc's archives. Scenario_LoadData and the demo scenes run it while a scenario loads.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -188,7 +199,10 @@ void load_scenario_movie_archive(void) {
 }
 #endif
 
-/* Loads the room's script (its events), from loose files or the archive.
+/* Loads the scenario's script (the file "r<scenario>.evb": the events its rooms run), from loose files or the archive.
+   The file name holds only the scenario's number, so it is one script for every room. When the file is found the game
+   program's Script_LoadRoomScript (func_0065A370) takes it in; when it is missing Script_ResetRunner (func_0065A2B0)
+   clears the script runner. Scenario_LoadData and Scenario_LoadAllResources run it while a scenario loads.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
@@ -215,7 +229,10 @@ void load_room_script(void) {
     }
 }
 
-/* Loads the scenario's script for offline play.
+/* Loads the scenario's offline script (the file "r<scenario>.sgl", read only when offline) into the offline program's
+   memory, then hands it to two of SINGLE.BIN's functions (func_008263B0, then func_00825E30 with 2; what they do is not
+   known yet). With no file it marks the area empty (first word 0). Scenario_LoadData and Scenario_LoadAllResources run
+   it while a scenario loads.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -249,12 +266,14 @@ typedef struct {
     f32 x, y, z;
 } NpcPos;
 
-/* Reads the scenario's NPC file (r%03d.npc: where each computer-run character stands and what it does) into the 64 NPC
-   records, gNpcRecords. The file holds groups of entries; each entry fills one record, with the fields of its mode.
+/* Reads the scenario's NPC file ("r<scenario>.npc": where each computer-run character stands and what it does) into the
+   64 NPC records, gNpcRecords. The file holds groups of entries; each entry fills one record, with the fields of its
+   mode. Scenario_LoadData and Scenario_LoadAllResources run it while a scenario loads; you then see those characters in
+   the rooms.
    Name: worked out from what it does (first given by a fan's label list).
 
-   match: the record is written through gNpcRecords[k] and only the per-mode fields through s (a pointer to the same
-   record); with s for every field the compiler loads -1 first and the temporaries swap (33 words off).
+   Code note: the record is written by its number, and only the per-mode fields through s (a second name for the same
+   record), as the original does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -385,7 +404,9 @@ void queue_actor_weapon_sound_bank(DrawObjFull *obj) {
     }
 }
 
-/* Loads the actor's voice sound bank (named by its voice number) into bank slot 4 plus the actor's kind.
+/* Loads a character's voice sound bank (the file "pl<character>_voi": the grunts and cries the character makes) into
+   sound bank place 4 + the character's slot number (kind), so each character has its own. Scenario_LoadAllResources
+   runs it while a scenario loads.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -396,7 +417,9 @@ void load_actor_voice_bank_slot4_plus(DrawObjFull *obj) {
     read_snd_file_and_install_bank(name, obj->kind + 4);
 }
 
-/* Loads the room's messages (the text shown on screen).
+/* Loads the scenario's messages (the text shown on screen) from the file named by the scenario: "r<scenario>.bin" for
+   language 0, "r<scenario>u.bin" for the others. With no file it marks the messages empty (first word 0).
+   Scenario_LoadAllResources runs it while a scenario loads.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -426,7 +449,8 @@ void load_scenario_message_binary(void) {
     }
 }
 
-/* Loads the room's route file (r%02d.rtp: the paths characters walk).
+/* Loads the scenario's route file ("r<scenario>.rtp": the paths characters walk) into its memory area (gOptions.rtp).
+   Scenario_LoadAllResources runs it while a scenario loads.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -441,7 +465,8 @@ void load_scenario_rtp_route_buffer(void) {
     gfx_decode_image_dispatch(name, gOptions.rtp, 0x10001, 0);
 }
 
-/* Loads the room's enemy placements (where enemies start).
+/* Loads the scenario's enemy placements (the file "r<scenario>.epp": where enemies start). With no file it marks the
+   list empty (first byte -1, no enemies). Scenario_LoadAllResources runs it while a scenario loads.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -462,7 +487,10 @@ void load_scenario_enemy_placement_epp(void) {
 #define FILE_PICS 16
 #endif
 
-/* Loads the files gLobbyPictureFiles names into the resource cache (0x4000..) when they aren't there.
+/* Loads the online lobby's pictures (16 in File 1, 24 in File 2; gLobbyPictureFiles names them) into the picture store
+   (the cache of loaded pictures; the lobby's pictures are numbers 0x4000 on, 16,384 on) when they are not there yet. It
+   first loads one other resource (func_5998C0, load_single_resource). The lobby runs it as it starts; you then see the
+   lobby's pictures.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -481,8 +509,9 @@ void load_missing_lobby_textures(void) {
     }
 }
 
-/* Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what
-   is there.
+/* Loads the picture of the lobby room the player picked ("lobby_r<number>.tm2"; the number comes from the scenario
+   list, func_34B0C0 of c) into the picture store's place right after the lobby's own pictures, replacing the one there.
+   The arguments a and b are not used. load_lobby_scene_files runs it when the lobby's scene loads.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -501,8 +530,9 @@ void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
     }
 }
 
-/* Loads the pictures of up to four entries of gLobbyPlayerPictureFiles listed in list (-1: none) into the entries
-   after that.
+/* Loads the pictures of up to four players (list holds four numbers into gLobbyPlayerPictureFiles; -1 for none) into
+   the picture store's places after the lobby room picture, one place per player. The arguments a and b are not used.
+   take_match_characters runs it when the players of an online game are known; you see their faces.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -520,7 +550,9 @@ void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
     }
 }
 
-/* The status screen's textures (the "cockpit") and the room's item pictures.
+/* Loads the status screen's pictures: it reads the packed file "cockpit.tex", unpacks it, and puts its 4 pictures into
+   the picture store from place 0x2600 (9,728) on. Then it loads the scenario's item pictures ("sii_<scenario>") into
+   the places after them. Scenario_LoadAllResources runs it while a scenario loads.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -752,7 +784,9 @@ void load_named_assets_pair(void) {
     read_snd_file_and_install_bank(D_00238D48, 0xC);
 }
 
-/* Loads the selected lobby sound bank into slot 12, then starts the reverb effect with the 0x2500 setting.
+/* Loads the chosen lobby's sound bank ("s<number>_lobby"; the number comes from the scenario list, func_34B0C0) into
+   sound bank place 12, then sets the echo (reverb) to depth 0x2500, the same depth the shop, results and download
+   screens use. select_lobby_song runs it when the lobby's music is chosen.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

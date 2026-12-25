@@ -2,7 +2,14 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **caterpillar**
 
-**This folder:** Giant caterpillar (type 10).
+**This folder:** The giant caterpillar (enemy type 10): its moves, and the tables it picks its next move from at random.
+
+## How it works
+
+- **In the game:** the giant caterpillar idles, crawls at a target and spits, drops in from hiding, flinches and dies.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. It picks its next move from tables with a random number from 0 to 15, so each entry is a 1 in 16 chance. File 2's caterpillar has nine actions where File 1's has eight.
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Read more:** [docs/enemies/caterpillar.md](../../../../docs/enemies/caterpillar.md), [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 

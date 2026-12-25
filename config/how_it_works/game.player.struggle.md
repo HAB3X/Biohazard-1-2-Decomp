@@ -1,0 +1,5 @@
+- **In the game:** breaking free of a grab by mashing buttons.
+- **How:** a character held by an enemy is in action 5. Each held step has a control check that loads, lowers and tests the character's mash count: how many button presses are still needed to break free. Each hold's table gives one count for each of the eight characters.
+- **Numbers:** a character with only 1 health left when the hold began cannot break free. Which enemy holds in each step: 0 the licker, 1 the zombie, 3 Neptune, 8 the dog, 11 the Leech Man, 19 and 20 the gamma hunter.
+- **Not worked out yet:** which enemy holds in the other steps.
+- **Also here:** the control checks of action 3 (being hurt).

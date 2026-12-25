@@ -4,6 +4,10 @@
 
 **This folder:** CRI's shared helpers.
 
+## How it works
+
+- CRI's shared helpers, used by its other libraries: timers (turning the timer's count into milliseconds or microseconds), multiplying and dividing without losing digits, and the data transfer records (DTR, DTX).
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

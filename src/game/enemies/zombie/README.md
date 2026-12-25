@@ -2,7 +2,15 @@
 
 **You are in:** [start](../../../README.md) > [src](../../..) > [game](../..) > [enemies](..) > **zombie**
 
-**This folder:** Zombie (type 1).
+**This folder:** The zombie (enemy type 1): how it walks about, goes for a player, grabs and bites, falls when hit and gets up again.
+
+## How it works
+
+- **In the game:** the zombie, the most common enemy: it wanders or waits, goes for a player, grabs and bites, falls when hit and gets up again, and can follow players through doors.
+- **How:** Like every enemy, it keeps its action in `act[0]` and the step of that action in `act[1]`; once a frame (30 frames a second in play) its update runs the step it is in, and the step decides when to move on. Every zombie also has a kind, copied from its enemy set, that picks how it moves; it can lie, sit, knock on a door or break through a window before it starts (the starting states are from caprado's notes, not checked against our code).
+- **Data:** It comes into the room from a 96-byte record of the scenario's `.emd` file: its type, place, group, health row and how far it sees (from caprado's notes, not checked against our code; [FORMATS.md](../../../../docs/FORMATS.md)). Its hit points come from a table by type and difficulty (`game/weapons/damage_tables_f1.c`, `_f2.c`).
+- **Not worked out yet:** File 2's `zombie_f2.c` also holds enemy type 45 up to func_005EA0C0; which enemy that is, is not known yet.
+- **Read more:** [docs/enemies/zombie.md](../../../../docs/enemies/zombie.md), [FOLLOW_ONE_ENEMY.md](../../../../docs/FOLLOW_ONE_ENEMY.md), the enemy types in [VALUES.md](../../../../docs/VALUES.md), the enemy record in [FIELDS.md](../../../../docs/FIELDS.md).
 
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
@@ -406,7 +414,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Enemy45_OpenDoorStart` | Type 45 at a door, first piece: for this frame walls do not stop it, it keeps its floor, nothing can hit it and its move is not scaled (move marks 0xF); ... |
 | `Enemy45_LeaveByDoor` | Type 45 at a door: waits its wait (timer1, the field at 0xE) at the door it uses (doorId), then goes on by what the door's link says (read_zone_link_endpoint): ... |
 | `Zombie_StartDoorScript` | The first piece of a door's own program: for this frame walls do not stop it, it keeps its floor, nothing can hit it and its move is not scaled; the players' ... |
-| `Enemy45_WalkToDoorStart` | Type 45 walks to a door: its attack is switched on (mark 1 of parts[33] off), it starts motion 5 (func_005E94F0), and it moves 5 game units toward its door ... |
+| `Enemy45_WalkToDoorStart` | Type 45 walks to a door: its attack is switched on (mark 1 of parts[33] off), it starts motion 5 (Enemy45_GoOnWithMotion), and it moves 5 game units toward its ... |
 | `Zombie_GoToPointWalk` | The zombie walks to a point: each frame its motion moves on; unless it finds a target to act on (f2_func_00687AD0, File 2, still in machine code), it turns ... |
 | `Zombie_LeaveByDoor` | The zombie's copy of Enemy45_LeaveByDoor: it waits its wait (timer1) at the door it uses (doorId), then by the door's link: no link, it waits at the door ... |
 | `Zombie_ChooseIdleOrWalk` | Chooses, at random, between idling (action 1, step 0) and walking its route (step 1, Zombie_WalkRoute); the choice is kept in nextStep |
@@ -463,7 +471,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_WaitHiddenThenLieStill` | A File 2 zombie hidden until its enemy set is released |
 | `Zombie_LieThenStart` | A File 2 zombie shown lying, held still in motion 0x13 (speed 0), until its enemy set is released (a room script lets the set in); it waits the set's seconds ... |
 | `Zombie_LieThenStartOtherPose` | The same as Zombie_LieThenStart in its other lying motion, 0x12: held still until its enemy set is released, then the set's seconds, then action 1, step 0x23 ... |
-| `func_006829C0` | A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a per-frame test (func_00688440, still in assembly) on ... |
+| `func_006829C0` | A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a per-frame test (Zombie_PickHeadTurn, still in ... |
 | `Zombie_WalkToDoorSpot` | A File 2 zombie going through a door turns to face the door's way (standHeading), at most 1/32 of a turn a frame, and steps 5 units a frame toward its spot in ... |
 | `Zombie_DoorWaitStart` | A File 2 zombie at a door starts standing (motion 0) while it waits for the door; nothing can hit it |
 | `Zombie_WaitForDoorB` | A File 2 zombie stands at a door and checks it each frame: opened by the room's flags or a kind 2 door, it goes to piece 3 (Zombie_OpenDoorWalkStart); an ... |

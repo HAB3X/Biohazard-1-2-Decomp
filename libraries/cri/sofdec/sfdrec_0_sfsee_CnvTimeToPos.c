@@ -7,17 +7,20 @@
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/uty.h"
 
-void sfsee_SearchTimeToPos(int delegate, int scale, int divisor, int *out);
+void sfsee_SearchTimeToPos(int table, int scale, int divisor, int *out);
 
-/* Works out the file position that belongs to a time: by the game's table if there is one, otherwise by multiplying
-   by the data rate.
+/* Works out the place in the file (bytes from its start) that belongs to a time given as `scale` counts of which
+   `divisor` make a second: by the game's table if there is one, otherwise by multiplying by the data rate (bytes a
+   second).
+   Runs from SFD_CnvTimeToPos, which nothing in either game calls.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfdrec.c sfsee_CnvTimeToPos
 void sfsee_CnvTimeToPos(SfdRec *record, int scale, int divisor, int *out) {
-    int delegate = record->delegate;
-    if (delegate != 0) {
-        sfsee_SearchTimeToPos(delegate, scale, divisor, out);
+    int table = record->posTable;
+    if (table != 0) {
+        sfsee_SearchTimeToPos(table, scale, divisor, out);
         return;
     }
     *out = UTY_MulDiv(record->derived, scale, divisor);

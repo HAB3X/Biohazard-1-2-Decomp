@@ -9,7 +9,7 @@ void Crow_ChooseNextMoveStep(Thing *t);
 void Vec3_Scale(f32 *out, const f32 *v, f32 scale);
 
 extern void (*D_0071A2C0[])(Thing *t);  /* File 2's */
-void func_005BCAF0(Thing *t);
+void TentacleTip_MoveByRoot();
 
 extern void *D_0023ABF8[];
 

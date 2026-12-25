@@ -4,6 +4,11 @@
 
 **This folder:** CRI's MPEG video decoder.
 
+## How it works
+
+- CRI's MPEG video decoder: turns the movies' packed pictures into plain ones, frame by frame.
+- Sofdec (libraries/cri/sofdec) feeds it, and the game's movie code (src/engine/movies) draws what comes out.
+
 Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
@@ -24,10 +29,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [m2verr.c](m2verr.c) | Both games | `M2VERR_Init`, `M2VERR_InitErrInf`, `m2v_SetErrFunc`, `m2v_GetErrInf`, `M2VERR_SetCode` and 1 more |
 | [m2verr_f2.c](m2verr_f2.c) | File 2 only | `m2v_SetErrFunc`, `m2v_GetErrInf` |
 | [m2verr_1.c](m2verr_1.c) | Both games | `MPVERR_Init`, `MPVERR_InitErrInf` |
-| [m2vget.c](m2vget.c) | Both games | `m2v_GetBitRate`, `m2v_GetVbvBufSiz`, `m2v_GetLinkFlg`, `copy_M2V_pic_attributes_checked` |
-| [m2vhdec.c](m2vhdec.c) | Both games | `calcNumberOfFrameCentreOffsets`, `calcDarSar` |
+| [m2vget.c](m2vget.c) | Both games | `m2v_GetBitRate`, `m2v_GetVbvBufSiz`, `m2v_GetLinkFlg`, `m2v_GetPicAtr` |
+| [m2vhdec.c](m2vhdec.c) | Both games | `calcNumberOfFrameCentreOffsets`, `calcQuantMatrix` |
 | [m2vhdec_scan.c](m2vhdec_scan.c) | Both games | `resetQuantiserMatrix`, `calcHvSize`, `calcPictureCodingExt`, `m2vhdec_SetPicAtr`, `m2vhdec_ParseSj` and 9 more |
-| [m2vhdec_scan3.c](m2vhdec_scan3.c) | Both games | `M2VHDEC_InitHn`, `set_M2V_user_data_callback_unchecked`, `set_M2V_user_data_buffer`, `get_M2V_user_data_buffer` |
+| [m2vhdec_scan3.c](m2vhdec_scan3.c) | Both games | `M2VHDEC_InitHn`, `m2v_SetUsrSj`, `m2v_SetPicUsrBuf`, `m2v_GetPicUsr` |
 | [m2vlib.c](m2vlib.c) | Both games | `M2V_GetVersionStr`, `m2v_Init`, `m2vlib_InitWork`, `M2V_Finish`, `M2V_Create` and 6 more |
 | [m2vlib_f2.c](m2vlib_f2.c) | File 2 only | `m2vlib_SearchFreeHn` |
 | [m2vlib_2_f2.c](m2vlib_2_f2.c) | File 2 only | `m2v_Destroy`, `m2v_SetCond` |

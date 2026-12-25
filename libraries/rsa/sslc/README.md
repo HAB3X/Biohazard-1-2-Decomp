@@ -4,6 +4,12 @@
 
 **This folder:** RSA SSL-C: secure connections, derived from SSLeay and OpenSSL.
 
+## How it works
+
+- SSL-C, RSA's secure connections library, derived from SSLeay and OpenSSL. It makes the encrypted HTTPS link to the login servers.
+- crypto/ holds the ciphers, digests, big-number sums and certificates; ssl/ the protocol (the handshake and the connection).
+- The servers need very old settings, such as EDH-RSA-DES-CBC3-SHA (docs/NETWORK.md).
+
 Built into NETHTTP.BIN, NETDNAS.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Folders here

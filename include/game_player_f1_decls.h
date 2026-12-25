@@ -35,7 +35,6 @@ s32 func_006511E0(Thing *t);
 void Npc_WaitForCharacterWithin300(Thing *t);
 void recompute_near_fixed_position_motion_e_state_and_stage_second_point_candidate(Thing *t);
 extern u16 D_48C074[];
-void initialize_scalar_frame_record_bind(f32 frame, s32 *model, void *track, u16 id, u32 sub);
 void flCalcTransSI();
 u8 Item_FindPairAction(DrawObjFull *o, u8 *first, u8 *second);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);

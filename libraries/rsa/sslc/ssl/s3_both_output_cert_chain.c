@@ -98,22 +98,22 @@ X509 *x;
     BUF_MEM *buf;
     X509_STORE_CTX *xs_ctx = NULL;
     X509_OBJECT obj;
-
-    /* TLSv1 sends a chain with nothing in it, instead of an alert */
+    /* Make the message area 2,048 bytes to start. The list starts 7 bytes in (`l`), after room for the head. With
+       no certificate the list stays empty (TLS sends an empty list rather than an alert). */
     buf = s->init_buf;
     if (!BUF_MEM_grow(buf, (int)(2048))) {
         SSLerr(148, ERR_R_BUF_LIB); /* error note: ssl3_output_cert_chain, "the memory-block part failed" */
         return (0);
     }
     if (x != NULL) {
-        if (s->ctx->cert_store != NULL) {
+        if (s->ctx->cert_store != NULL) { /* a store of trusted certificates to look issuers up in */
             xs_ctx = SSLCERT_STORE_CTX_new();
             if (xs_ctx == NULL) {
                 return (0);
             }
             SSLCERT_STORE_CTX_init(xs_ctx, s->ctx->cert_store, NULL, NULL);
         }
-
+        /* Add the certificate, then the one that signed it (its issuer) from the store, and so on up. */
         for (;;) /* match: a loop, entered at its body */
         {
             n = SSLCERT_to_binary(x, NULL);
@@ -121,10 +121,11 @@ X509 *x;
                 SSLerr(148, ERR_R_BUF_LIB); /* error note: ssl3_output_cert_chain, "the memory-block part failed" */
                 return (0);
             }
-            p = (char *)&(buf->data[l]);
+            p = (char *)&(buf->data[l]); /* add it: a 3-byte length, then its bytes */
             l2n3c(n, p);
             SSLCERT_to_binary(x, (unsigned char **)&p);
             l += 3 + n;
+            /* Stop at a certificate that signed itself (the top), with no store, or when extras are set. */
             if (SSLCERT_NAME_cmp(SSLCERT_get_subject_name(x), SSLCERT_get_issuer_name(x)) == 0) {
                 break;
             }
@@ -134,14 +135,13 @@ X509 *x;
             if (s->extra_certs != NULL) {
                 break;
             }
-
             i = SSLCERT_STORE_get_by_subject(xs_ctx, X509_LU_X509, SSLCERT_get_issuer_name(x), &obj);
             if (i <= 0) {
                 break;
             }
             x = obj.data.x509;
-        /* Count is one too high since the X509_STORE_get uped the
-         * ref count */
+            /* The store lookup added a hold on the certificate; let that go (the store still keeps it).
+             * (Original note: "Count is one too high".) */
             SSLCERT_free(x);
         }
         if (s->ctx->cert_store != NULL) {
@@ -150,8 +150,8 @@ X509 *x;
         }
     }
 
-    /* SSL-C: the extra certificates of the SSL come before those of the CTX. */
-
+    /* Then add the extra certificates set on this connection,
+       then those set on the shared setup (SSL-C puts the connection's first). */
     if (s->extra_certs != NULL) {
         for (i = 0; i < sk_num(s->extra_certs); i++) {
             x = (X509 *)s->extra_certs->data[i];
@@ -167,8 +167,8 @@ X509 *x;
         }
     }
 
-    /* Thawte special :-) */
-
+    /* Then the shared setup's extra certificates
+       (the original writers added these for Thawte, a certificate seller). */
     if (s->ctx->extra_certs != NULL) {
         for (i = 0; i < sk_num(s->ctx->extra_certs); i++) {
             x = (X509 *)s->ctx->extra_certs->data[i];
@@ -184,6 +184,8 @@ X509 *x;
         }
     }
 
+    /* Fill in the head: kind "certificate" and the message length, then the list's own length. Out: the whole
+       message's size. */
     l -= 7;
     p = (char *)&(buf->data[4]);
     l2n3c(l, p);

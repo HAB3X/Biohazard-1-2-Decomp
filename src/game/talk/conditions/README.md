@@ -4,6 +4,11 @@
 
 **This folder:** Conditions that decide which line or event is allowed.
 
+## How it works
+
+- **In the game:** why a character says one line and not another: their health, the items they hold, the room, timers, how near other players are.
+- **How:** each line names a condition; a switch runs it (`TalkCond_Check` in File 1). Examples: another player within 800 or 200 game units, the character's own health as a percentage, how many enemies are shown.
+
 Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

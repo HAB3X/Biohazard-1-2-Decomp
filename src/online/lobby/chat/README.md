@@ -4,6 +4,13 @@
 
 **This folder:** Chat.
 
+## How it works
+
+- Typing and showing chat between players in the lobby's screens (the plaza menu, a room's member list, the member screen).
+- Chat is sent through the lobby server; each message in the window is at most 66 letters on a line, and the log holds 3,912 bytes.
+- Japanese letters take two bytes (Shift-JIS); the code checks a byte's value to tell the first half of a two-byte letter.
+- Down on the pad or the down arrow key scrolls the list.
+
 Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here

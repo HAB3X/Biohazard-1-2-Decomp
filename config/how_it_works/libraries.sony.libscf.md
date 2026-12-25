@@ -1,0 +1,2 @@
+- The console's own settings: the language, the time zone, summer time, how dates and times are written, the screen shape (aspect) and the clock, read in BCD (each half of a byte one digit).
+- The game reads the clock when it stamps a save (src/engine/memory_cards).

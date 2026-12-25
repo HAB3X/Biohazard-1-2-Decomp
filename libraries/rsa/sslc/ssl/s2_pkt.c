@@ -97,6 +97,7 @@ int len;
 {
     int ret;
 
+    /* Read as usual, then step back so the same bytes are handed out again next time. */
     ret = ssl2_read(s, buf, len);
     if (ret > 0) {
         s->s2->ract_data_length += ret;
@@ -129,10 +130,12 @@ int len;
     void (*cb)() = NULL;
     void *cbarg = NULL;
 
+    /* Make the read area the first time. */
     if ((s->s2->rbuf == NULL) && !ssl2_setup_buffers(s)) {
         return (-1);
     }
 
+    /* The opening exchange is not finished: run it first (unless it is what called us). */
     if (SSL_state(s) & SSL_ST_INIT) {
         if (!s->in_handshake) {
             if (s->handshake_func == NULL) {
@@ -150,13 +153,14 @@ int len;
             }
         }
     }
-
+    /* Asked for nothing: done. */
     clear_sys_error();
     s->rwstate = SSL_NOTHING;
     if (len <= 0) {
         return (len);
     }
-
+    /* Bytes are left from the last record: hand out up to `len` of them; once none are left, the next call
+       reads a new record's head. */
     if (s->s2->ract_data_length != 0) /* read from buffer */
     {
         if (len > s->s2->ract_data_length) {
@@ -164,7 +168,6 @@ int len;
         } else {
             n = len;
         }
-
         memcpy(buf, s->s2->ract_data, (unsigned int)n);
         s->s2->ract_data_length -= n;
         s->s2->ract_data += n;
@@ -173,7 +176,8 @@ int len;
         }
         return (n);
     }
-
+    /* Read a record's head. The very first record is read 5 bytes at a time and must be an SSL 2 greeting (top bit
+       set and a hello type); later records read their 2-byte head. */
     if (s->rstate == SSL_ST_READ_HEADER) {
         if (s->first_packet) {
             if ((s->s2->rbuf == NULL) && !ssl2_alloc_read_buf(s, s->rbuf_size)) {
@@ -184,7 +188,6 @@ int len;
                 return (n); /* error or non-blocking */
             }
             s->first_packet = 0;
-
             p = s->packet;
             if (!((p[0] & 0x80) && ((p[2] == SSL2_MT_CLIENT_HELLO) || (p[2] == SSL2_MT_SERVER_HELLO)))) {
                 SSLerr(125, 175); /* error note: ssl2_read, "non sslv2 initial packet" */
@@ -196,12 +199,13 @@ int len;
                 return (n); /* error or non-blocking */
             }
         }
-        /* part read stuff */
+        /* The head is in; read the body next. */
 
         s->rstate = SSL_ST_READ_BODY;
 
         p = s->packet;
-        /* Do header */
+        /* Take the length from the head. With the top bit set the head is 2 bytes and the length 15 bits; else
+           it is 3 bytes, the length is 14 bits and the next bit marks an "escape" record. */
         /*s->s2->padding=0;*/
         s->s2->escape = 0;
         s->s2->rlength = (((unsigned int)p[0]) << 8) | ((unsigned int)p[1]);
@@ -212,12 +216,11 @@ int len;
         } else {
             s->s2->three_byte_header = 1;
             s->s2->rlength &= THREE_BYTE_MASK;
-
             /* security >s2->escape */
             s->s2->escape = ((p[0] & SEC_ESC_BIT)) ? 1 : 0;
         }
     }
-
+    /* Read the body: grow the read area if the whole record does not fit, then read until all of it is in. */
     if (s->rstate == SSL_ST_READ_BODY) {
         n = s->s2->rlength + 2 + s->s2->three_byte_header;
         if (s->rbuf_size < n) {
@@ -232,7 +235,7 @@ int len;
                 return (i); /* ERROR */
             }
         }
-
+        /* A 3-byte head's third byte is the count of filling bytes at the end. */
         p = &(s->packet[2]);
         s->rstate = SSL_ST_READ_HEADER;
         if (s->s2->three_byte_header) {
@@ -240,8 +243,8 @@ int len;
         } else {
             s->s2->padding = 0;
         }
-
-        /* Data portion */
+        /* Before scrambling starts the body is all data. After, it is: fingerprint (MAC, a checksum made with a
+           secret key), data, filling. */
         if (s->s2->clear_text) {
             s->s2->mac_data = p;
             s->s2->ract_data = p;
@@ -252,10 +255,10 @@ int len;
             s->s2->ract_data = &p[mac_size];
             s->s2->pad_data = &p[mac_size + s->s2->rlength - s->s2->padding];
         }
-
         s->s2->ract_data_length = s->s2->rlength;
-        /* added a check for length > max_size in case
-         * encryption was not turned on yet due to an error */
+        /* Scrambled: unscramble the body, work out its fingerprint and compare. A wrong fingerprint, or a length
+         * that is not a whole number of cipher blocks, is an error ("bad mac decode"). The length test keeps a
+         * too-short record out. */
         if ((!s->s2->clear_text) && (s->s2->rlength >= mac_size)) {
             ssl2_enc(s, 0);
             s->s2->ract_data_length -= mac_size;
@@ -268,12 +271,12 @@ int len;
             }
         }
         INC32(s->s2->read_sequence); /* expect next number */
-        /* s->s2->ract_data is now available for processing */
+        /* The record's data is now ready to hand out. */
 
-        /* If a 0 byte packet was sent, return 0, otherwise
-         * we play havoc with people using select with
-         * blocking sockets.  Let them handle a packet at a time,
-         * they should really be using non-blocking sockets. */
+        /* An empty record gives 0.
+         * Else hand out its data by calling this function again (it now takes the "bytes left" path),
+         * and tell the program's data watcher (4: data arrived) when not in the opening exchange.
+         * (Original note: returning 0 for an empty record keeps programs that wait on the channel working.) */
         if (s->s2->ract_data_length == 0) {
             return (0);
         }
@@ -291,7 +294,7 @@ int len;
             }
         }
         return (n);
-    } else {
+    } else { /* neither reading a head nor a body */
         SSLerr(125, 126); /* error note: ssl2_read, "bad state" */
         return (-1);
     }
@@ -316,8 +319,8 @@ unsigned int extend;
 {
     int i, off, newb;
 
-    /* if there is stuff still in the buffer from a previous read,
-     * and there is more than we want, take some. */
+    /* Enough bytes already wait in the read area from an earlier read: take `n` of them (added to the record
+     * when `extend` is set, else as a new record). */
     if (s->s2->rbuf_left >= (int)n) {
         if (extend) {
             s->packet_length += n;
@@ -330,17 +333,18 @@ unsigned int extend;
         return (n);
     }
 
+    /* Read at most `max` bytes: only `n` unless reading ahead is on, */
     if (!s->read_ahead) {
         max = n;
     }
-    /* SSL-C: the limit is the configured read buffer size, not the protocol constant. */
+    /* and never more than the read area holds (SSL-C: its set size, not the protocol's fixed limit). */
 
     if (max > (unsigned int)s->rbuf_size) {
         max = s->rbuf_size;
     }
 
-    /* Else we want more than we have.
-     * First, if there is some left or we want to extend */
+    /* Not enough yet: first move what is left (and, with `extend`, the record so far) to the start of the read
+     * area. */
     off = 0;
     if ((s->s2->rbuf_left != 0) || ((s->packet_length != 0) && extend)) {
         newb = s->s2->rbuf_left;
@@ -358,9 +362,8 @@ unsigned int extend;
         newb = 0;
     }
 
-    /* off is the offset to start writing too.
-     * r->s2->rbuf_offs is the 'unread data', now 0.
-     * newb is the number of new bytes so far
+    /* Read from the channel (`rbio`) until `n` bytes are in. `off` is where new bytes go, `newb` counts them.
+     * A part read returns the channel's answer and keeps the bytes for next time.
      */
     s->packet = s->s2->rbuf;
     while (newb < (int)n) {
@@ -384,7 +387,7 @@ unsigned int extend;
         newb += i;
     }
 
-    /* record unread data */
+    /* Note any bytes read beyond `n` as waiting for the next call, and the record's new length. */
     if (newb > (int)n) {
         s->s2->rbuf_offs = n + off;
         s->s2->rbuf_left = newb - n;
@@ -419,15 +422,15 @@ unsigned int len;
 {
     int i;
 
-    /* s->s2->wpend_len != 0 MUST be true. */
+    /* Only called while part of a record is still waiting to go (wpend_len is not 0). */
 
-    /* check that they have given us the same buffer to
-     * write */
+    /* The caller must hand back the same data as last time (or more);
+     * anything else is a "bad write retry". */
     if ((s->s2->wpend_tot > (int)len) || (s->s2->wpend_buf != buf)) {
         SSLerr(SSL_F_WRITE_PENDING, SSL_R_BAD_WRITE_RETRY); /* error note: write_pending, "bad write retry" */
         return (-1);
     }
-
+    /* Write what is left to the channel (`wbio`) until all of it has gone or the channel takes no more. */
     for (;;) {
         clear_sys_error();
         if (s->wbio != NULL) {
@@ -473,26 +476,23 @@ unsigned int len;
 
     olen = len;
 
-    /* first check if there is data from an encryption waiting to
-     * be sent - it must be sent because the other end is waiting.
-     * This will happen with non-blocking IO.  We print it and then
-     * return.
+    /* A record from last time has not all gone yet: finish sending it first (the other side is waiting for it).
      */
     if (s->s2->wpend_len != 0) {
         return (write_pending(s, buf, len));
     }
 
-    /* set mac_size to mac size */
+    /* Fingerprint size: 0 before scrambling starts. */
     if (s->s2->clear_text) {
         mac_size = 0;
     } else {
         mac_size = s->write_hash_size;
     }
 
-    /* lets set the pad p */
-    /* RCOM: the record limits come from the size of the write buffer
-     * (s->wbuf_size), not from the SSL2_MAX_RECORD_LENGTH_*
-     * constants */
+    /* Choose how much data this record carries (`len`), the filling bytes (`p`) and the head size. The limits
+     * come from the write area's size (RCOM's change; standard SSL 2 uses fixed limits). Unscrambled: up to the
+     * area less a 2-byte head. Scrambled and too big: cut to whole cipher blocks with a 2-byte head. Ciphers
+     * without blocks: no filling. Else fill to a whole block, which needs the 3-byte head. */
     if (s->s2->clear_text) {
         if (len > s->wbuf_size - 2) {
             len = s->wbuf_size - 2;
@@ -507,10 +507,8 @@ unsigned int len;
             if (j > s->wbuf_size - 2) {
                 j = s->wbuf_size - 2;
             }
-            /* set k to the max number of bytes with 2
-             * byte header */
+            /* `k`: the most bytes in whole blocks; the data is that less the fingerprint. */
             k = j - (j % bs);
-            /* how many data bytes? */
             len = k - mac_size;
             s->s2->three_byte_header = 0;
             p = 0;
@@ -530,12 +528,7 @@ unsigned int len;
             }
         }
     }
-    /* mac_size is the number of MAC bytes
-     * len is the number of data bytes we are going to send
-     * p is the number of padding bytes
-     * if p == 0, it is a 2 byte header */
-
-    /* RCOM: the data start right after the header actually used */
+    /* The data start right after the head actually used (RCOM's change). */
     hlen = 2;
     if (s->s2->three_byte_header == 1) {
         hlen = 3;
@@ -545,7 +538,7 @@ unsigned int len;
     s->s2->padding = p;
     s->s2->mac_data = &(s->s2->wbuf[hlen]);
     s->s2->wact_data = &(s->s2->wbuf[hlen + mac_size]);
-    /* we copy the data into s->s2->wbuf */
+    /* Copy the data in after the room for the fingerprint. */
     memcpy(s->s2->wact_data, buf, len);
 #ifdef PURIFY
     if (p) {
@@ -553,6 +546,7 @@ unsigned int len;
     }
 #endif
 
+    /* Scrambled: work out the fingerprint, then scramble fingerprint, data and filling together. */
     if (!s->s2->clear_text) {
         s->s2->wact_data_length = len + p;
         ssl2_mac(s, s->s2->mac_data, 1);
@@ -560,7 +554,8 @@ unsigned int len;
         ssl2_enc(s, 1);
     }
 
-    /* package up the header */
+    /* Write the head in front: the length, with the 2-byte form's top bit or the 3-byte form's escape bit and
+       filling count. */
     s->s2->wpend_len = s->s2->wlength;
     if (s->s2->three_byte_header) /* 3 byte header */
     {
@@ -584,7 +579,7 @@ unsigned int len;
 
     INC32(s->s2->write_sequence); /* expect next number */
 
-    /* lets try to actually write the data */
+    /* Remember what is being sent (so a part send can be finished later) and send it. */
     s->s2->wpend_tot = olen;
     s->s2->wpend_buf = (char *)buf;
 
@@ -608,6 +603,7 @@ unsigned int len;
 void ssl2_return_error(s, err) SSL *s;
 int err;
 {
+    /* Only when no error is waiting already: note the 3 bytes to send and the error number, and send them. */
     if (!s->error) {
         s->error = 3;
         s->error_code = err;
@@ -629,16 +625,20 @@ void ssl2_write_error(s) SSL *s;
     void (*cb)() = NULL;
     char *arg = NULL;
 
+    /* The message: type "error" and the 2-byte error number. */
     buf[0] = SSL2_MT_ERROR;
     buf[1] = (s->error_code >> 8) & 0xff;
     buf[2] = (s->error_code) & 0xff;
 
 /*  state=s->rwstate;*/
+    /* Send the part not yet sent (`s->error` counts the bytes still to go). */
     error = s->error;
     s->error = 0;
     i = ssl2_write(s, &(buf[3 - error]), error);
 /*  if (i == error) s->rwstate=state; */
 
+    /* Failed: keep it all for next time. Else keep what is left, push the channel when debugging, and tell the
+       alert watcher an alert was written. */
     if (i < 0) {
         s->error = error;
     } else if (i != s->error) {

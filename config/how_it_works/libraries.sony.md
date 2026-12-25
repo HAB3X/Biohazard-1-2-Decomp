@@ -1,0 +1,3 @@
+- Sony's PlayStation 2 libraries: the kernel, the disc drive, controllers, memory cards, graphics, DMA, the vector units, USB keyboards, and the online parts (web pages, DNAS, network settings, Medius).
+- Most ask the second processor (IOP) to do the work, by a request (RPC) to a driver running there.
+- The game's side of each is in src/engine and src/online. The words are in the word list in libraries/README.md.
