@@ -20,7 +20,7 @@ EnemyStep D_0074C830[12] = {
 
 /* Roaming. */
 EnemyStep jtbl_0074C860[5] = {
-    Thanatos_WanderStep, Thanatos_StepTurnAround, func_006CFE00, func_006CFE00, func_006D01E0,
+    Thanatos_WanderStep, Thanatos_StepTurnAround, Thanatos_StepWalkAbout, Thanatos_StepWalkAbout, Thanatos_StepGoToSpot,
 };
 
 /* Attacks. */

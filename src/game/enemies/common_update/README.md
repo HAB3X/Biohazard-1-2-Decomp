@@ -173,6 +173,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_WriteInterestStepMsg44` | Message 44, write: message 43 with the interest in two groups of characters |
 | `Enemy_ApplyGrabStepMsg46` | Message 46, apply: gives the enemy the place, actions and timers of the message, and the character it goes for as the one it holds |
 
+### [enemy_message_dispatch_f2.c](enemy_message_dispatch_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_ApplyMessage` | Applies the message `msg` to its enemy set, by its kind; one that we sent ourselves is left alone |
+| `Enemy_WriteMessage` | Writes the message of kind `kind` about an enemy, by its kind, and counts it; not for one that is only ours, or that is in another room than its set |
+
 ### [enemy_packed_place_messages_f2.c](enemy_packed_place_messages_f2.c)
 
 **File 2 only.**

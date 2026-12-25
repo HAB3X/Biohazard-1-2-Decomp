@@ -98,12 +98,8 @@ GiantSpider_FallDownStep = 0x006AEC20; // type:func
 Npc_InitActor = 0x006F2010; // type:func
 // src: BEHAVIOUR Keeps the actor hidden until its record is active, then shows it, starts motion 7 and turns it each frame (blind reading round 4)
 Enemy_AppearAndSpin = 0x006F6850; // type:func
-func_006FA250 = 0x006FA250; // type:func
-func_006FE8B0 = 0x006FE8B0; // type:func
 // src: BEHAVIOUR Action handler: step 0 finds the pose for the door (0xAD0) and picks the next step: 1 when the actor is within (blind reading round 4)
 Enemy_FindDoorPlace = 0x007001B0; // type:func
-func_007046E0 = 0x007046E0; // type:func
-func_00713EE0 = 0x00713EE0; // type:func
 // src: BEHAVIOUR plays motion 0x10 and from frame 18 sinks to the floor, or waits and plays motion 0xE when there is no floor
 GiantBee_SinkToFloor = 0x006A8750; // type:func
 // src: BEHAVIOUR chooses move or one of two attacks once the target is in reach
@@ -121,13 +117,10 @@ Caterpillar_WaitThenAppear = 0x00698D70; // type:func
 // src: BEHAVIOUR While this machine owns the room and the step is 0, counts down a wait. When it ends, it picks a target: with one found it starts action 2, otherwise it waits another 180 frames (scaled by the frame rate).
 Enemy_WaitForTarget = 0x006B2F50; // type:func guess
 func_006B3030 = 0x006B3030; // type:func
-func_006CED00 = 0x006CED00; // type:func
 func_006D2F20 = 0x006D2F20; // type:func
 // src: BEHAVIOUR Step that starts motion 2 in its first phase and keeps the animation going in its second.
 Enemy_PlayMotion2Step = 0x006F1A40; // type:func guess
 func_006F6C00 = 0x006F6C00; // type:func
-func_006FE190 = 0x006FE190; // type:func
-func_00703EF0 = 0x00703EF0; // type:func
 // src: BEHAVIOUR function: The G-Mutant flinches from a hit with one of eight motions taken in turn for the side it was hit on. (C name func_00656F60; table 6E0530[0]; src/file1_only/game/enemies/g_mutant/g_mutant_2.c
 GMutant_Flinch = 0x00668430; // type:func
 // src: BEHAVIOUR function: File 2: an empty hurt step. (C name func_0069DA20; table 73C660[0]; src/file2_only/game/enemies/caterpillar/caterpillar.c:446)
@@ -3462,3 +3455,145 @@ Enemy35_StepIdle = 0x005798A0; // type:func
 Item_UsePickedSlot = 0x005C6DD0; // type:func
 // src: BEHAVIOUR runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise
 RoomLight_SetColours = 0x00547040; // type:func
+// src: BEHAVIOUR until a flag is set, walks the actor along six fixed points, to the nearest one when its way is blocked
+Npc_WalkFixedRoute = 0x006F8DF0; // type:func
+// src: BEHAVIOUR updates the second kind once a frame: its target and how far it is, a hit, its action, then how it moves and turns its head
+Enemy41_UpdateB = 0x00703AB0; // type:func
+// src: BEHAVIOUR starts the first kind as its set says: standing, hidden, waiting to come in, or dead where it died
+Enemy41_Start = 0x006FE190; // type:func
+// src: BEHAVIOUR enemy41_Start for the second kind; two of its variants begin without a target
+Enemy41_StartB = 0x00703EF0; // type:func
+// src: BEHAVIOUR walks from nav point to nav point until its time is up; a target it notices is attacked when it is near
+Enemy41_StepWander = 0x006FE8B0; // type:func
+// src: BEHAVIOUR enemy41_StepWander for the second kind
+Enemy41_StepWanderB = 0x007046E0; // type:func
+// src: BEHAVIOUR walks to its target, along the nav points while something is between them, and attacks in reach
+Enemy41_StepStalk = 0x006FF7F0; // type:func
+// src: BEHAVIOUR enemy41_StepStalk for the second kind, which only counts the frames far from its target
+Enemy41_StepStalkB = 0x007056D0; // type:func
+// src: BEHAVIOUR goes to the saved point and turns to the heading it is to have there, on the way when that is near; then goes on with step 3
+Enemy41_StepGoToSpot = 0x00700430; // type:func
+// src: BEHAVIOUR enemy41_StepGoToSpot at a door: it goes on with step 6
+Enemy41_StepGoToDoorSpot = 0x00700D00; // type:func
+// src: BEHAVIOUR enemy41_StepGoToSpot for the second kind
+Enemy41_StepGoToSpotB = 0x007062D0; // type:func
+// src: BEHAVIOUR enemy41_StepGoToDoorSpot for the second kind
+Enemy41_StepGoToDoorSpotB = 0x00706EC0; // type:func
+// src: BEHAVIOUR opens the door it stands at and goes through it, or on in this room when the door leads nowhere; it waits while someone else uses the door
+Enemy41_StepOpenDoorB = 0x00706A10; // type:func
+// src: BEHAVIOUR comes in through the door that its set names, and waits when that one is in use; a number from 16 on is a zone it appears at
+Enemy41_StepComeThroughDoorB = 0x00707A70; // type:func
+// src: BEHAVIOUR works out how its front and its rear are to lean from the floor `ahead` of it and `behind` it; `back` when it goes backwards
+Enemy41_TiltToFloor = 0x00702C10; // type:func
+// src: BEHAVIOUR runs the motions of its two arms, and swings one at the nearest player within 300 units at that side, then not again for 240 frames
+Enemy44_SwingSideArms = 0x0070EC30; // type:func
+// src: BEHAVIOUR takes the hit that waits: one part only makes it glow, another hurts it, and the rest hurts what holds a player
+Enemy44_TakeHit = 0x0070E070; // type:func
+// src: BEHAVIOUR turns to the nearest player it can go for and starts the step that fits how far it has to turn
+Enemy44_AnswerNearestPlayer = 0x0070EFD0; // type:func
+// src: BEHAVIOUR watches a player, wakes the three actors that wait for it, then sends its six parts one by one
+Enemy44_StepSendParts = 0x0070CD70; // type:func
+// src: BEHAVIOUR runs the motions of its body and its mouth; while it stands or walks the next motion follows by itself
+Enemy44_AdvanceMotions = 0x0070E890; // type:func
+// src: BEHAVIOUR runs a step of an action in which nothing touches its body
+Enemy44_RunUntouchableAction = 0x0070C740; // type:func
+// src: BEHAVIOUR plays the motion with which it appears, then begins to watch
+Enemy44_StepAppear = 0x0070C7D0; // type:func
+// src: BEHAVIOUR has it change to the glow it is to have, in as many frames as that is far
+Enemy44_StartGlowChange = 0x0070F800; // type:func
+// src: BEHAVIOUR changes its glow a step, tells the others when it has gone, and sizes and lights its body by it; dead, it goes dark
+Enemy44_UpdateGlow = 0x0070F340; // type:func
+// src: BEHAVIOUR how fast something has to go up (`out`) to rise `height` units, in whole frames, which it returns
+Enemy44_AimThrow = 0x0070AC80; // type:func
+// src: BEHAVIOUR a part that is thrown at a target: it flies there, turned the way it goes, splashes on the floor and fades out
+Enemy44_StepThrownPart = 0x0070A2C0; // type:func
+// src: BEHAVIOUR starts him as his set says: in the room, waiting to drop in, to come in, or hidden
+Thanatos_StartF2 = 0x006CED00; // type:func
+// src: BEHAVIOUR waits, leaps down into the room, lands and begins to choose what to do; the door's flag is set as he comes
+Thanatos_StepDropIn = 0x006CF0E0; // type:func
+// src: BEHAVIOUR walks from nav point to nav point until his time is up, then chooses anew
+Thanatos_StepWalkAbout = 0x006CFE00; // type:func
+// src: BEHAVIOUR goes to the spot he keeps; a player within 170 units on the way becomes his target
+Thanatos_StepGoToSpot = 0x006D01E0; // type:func
+// src: BEHAVIOUR goes after his target, along the nav points while something is between them, and attacks in reach
+Thanatos_StepGoAfterTarget = 0x006D16C0; // type:func
+// src: BEHAVIOUR runs after his target, or whoever comes near; he stops, or leaps, when his target is as far as his random number asks
+Thanatos_StepRunAfterTarget = 0x006D1C90; // type:func
+// src: BEHAVIOUR picks his next action from a table, by chance, by his variant and by whether his target is within 300 units
+Thanatos_PickActionFromTable = 0x006DE090; // type:func
+// src: BEHAVIOUR walks from nav point to nav point; every 30 frames he looks for a target, and picks an action when there is one
+Thanatos_StepWalkAboutB = 0x006DA660; // type:func
+// src: BEHAVIOUR runs from nav point to nav point until his time is up
+Thanatos_StepRunAboutB = 0x006DB080; // type:func
+// src: BEHAVIOUR goes after his target, along the nav points while something is between them, and strikes in reach
+Thanatos_StepGoAfterTargetB = 0x006DC560; // type:func
+// src: BEHAVIOUR runs after his target for 240 frames, or until he is close to it
+Thanatos_StepRunAfterTargetB = 0x006DC9D0; // type:func
+// src: BEHAVIOUR flies about its target, or where it lost it, away from walls and between two heights, leaning as it turns
+Crow_StepFlyAtTarget = 0x006F3B10; // type:func
+// src: BEHAVIOUR flies from nav point to nav point in the same way until it finds a target
+Crow_StepFlyRoute = 0x006F45C0; // type:func
+// src: BEHAVIOUR flies to a spot of the room, along the nav points while something is in between, and turns wider and wider at each
+Enemy48_StepFlyToSpot = 0x006F1020; // type:func
+// src: BEHAVIOUR flies from nav point to nav point, and turns wider and wider at each
+Enemy48_StepFlyRoute = 0x006F1500; // type:func
+// src: BEHAVIOUR a lock with three digits: asks, lets the player set them, and sets a flag when they are those of the counter
+Job_RunThreeDigitLock = 0x006E65C0; // type:func
+// src: BEHAVIOUR a lock with four digits: one of 16 codes, by chance, is right
+Job_RunFourDigitLockB = 0x006FA250; // type:func
+// src: BEHAVIOUR a lock with four signs, digits or letters: one of 16 codes, by chance, is right
+Job_RunLetterLock = 0x006DF8C0; // type:func
+// src: BEHAVIOUR a lock with four letters, or four digits: one of 16 codes, by chance, is right
+Job_RunSignLock = 0x00711470; // type:func
+// src: BEHAVIOUR lets the player move plates to the one free place, along the ways that a table allows, until each is in its own
+Job_RunPlatePuzzle = 0x007120E0; // type:func
+// src: BEHAVIOUR moves or turns a model of the room by its keys each time its job is switched on, with a sound
+ModelTask_MoveWhenSwitched = 0x006FD9D0; // type:func
+// src: BEHAVIOUR picks one of four patterns, by the difficulty, and sets the flags of its lamps for step `k`; alone, also the variants of the rooms it changes
+Job_SetLampPattern = 0x006FC580; // type:func
+// src: BEHAVIOUR makes the tasks of nine models, shows the lamps whose flags are set, and breaks those that are on when its flag comes
+Job_RunSwitchedLamps = 0x006FBAE0; // type:func
+// src: BEHAVIOUR asks once event flag 35 and one of two more are set; before that it only says that nothing happens
+Job_AskWhenTwoFlagsAreUp = 0x006E3B50; // type:func
+// src: BEHAVIOUR asks once event flag 35 is set; before that it shows line 37
+Job_AskWhenFlag35IsUp = 0x006E46F0; // type:func
+// src: BEHAVIOUR asks once event flag 35 is set; before that it shows line 27
+Job_AskWhenFlag35IsUpB = 0x006E0C20; // type:func
+// src: BEHAVIOUR asks once event flag 35 is set; before that it shows line 12
+Job_AskWhenFlag35IsUpC = 0x006E0340; // type:func
+// src: BEHAVIOUR asks, then waits a second and sets its flag, or only says no while flag 4 of the player is not set
+Job_AskThenTryToOpen = 0x006DF220; // type:func
+// src: BEHAVIOUR asks, and for yes sets its flag with a sound
+Job_AskThenSetFlagWithSound = 0x0055A110; // type:func
+// src: BEHAVIOUR asks whether to use the first of four items that the character has and that was not used yet, uses it up and sets its flag
+Job_OfferOneOfFourItems = 0x006FB410; // type:func
+// src: BEHAVIOUR asks whether to use an item that our character left at a spot, uses it up and sets a flag
+Job_OfferItemLeftAtSpot = 0x007111F0; // type:func
+// src: BEHAVIOUR whether step `step` of what the players are guided through is done: an item, a partner, a flag or the zombies
+Job_CheckGuideStep = 0x00715040; // type:func
+// src: BEHAVIOUR watches the health of a door: makes a sound and an effect at each blow, sets a flag at half of it and another when it breaks
+Job_WatchDoorDamage = 0x006E4B50; // type:func
+// src: BEHAVIOUR sets the flag of player 1 or 2 when he is below 30 units in one of three rooms, and ends when both are set
+Job_FlagPlayersLowInRooms = 0x006E7AA0; // type:func
+// src: BEHAVIOUR counts the enemy sets of the kinds that count: `all` of them and those that are `gone`
+EnemySets_CountListed = 0x00713FD0; // type:func
+// src: BEHAVIOUR sets as many flags as there are players, and one more when no enemy that counts is left
+Job_SetFlagsWhenListedGone = 0x00713EE0; // type:func
+// src: BEHAVIOUR works out how many frames of the half hour are left and keeps them; the last three minutes set a flag
+Job_CountTimeLeft = 0x00714650; // type:func
+// src: BEHAVIOUR turns on zones of this room, one of each eight by chance, by the difficulty
+Job_EnableZonesOfRoom = 0x007119D0; // type:func
+// src: BEHAVIOUR starts the sounds that go with the room, then ends
+Task_StartRoomSounds = 0x0070B170; // type:func
+// src: BEHAVIOUR goes through the list that its argument names, and does nothing with it
+Job_WalkThroughList = 0x00714410; // type:func
+// src: BEHAVIOUR has the player climb at a zone that no one else has claimed: he goes to the spot, climbs, and the zone's flag is set
+Job_RunClimb = 0x0058E240; // type:func
+// src: BEHAVIOUR shows lines one after another, with a sound for each, and waits for the button after every one; then it sets its flag
+Job_RunPressAlong = 0x00714800; // type:func
+// src: BEHAVIOUR shows how many are left of what an enemy set counts and asks whether to count one off
+Job_AskToResetSetCounter = 0x0058FA30; // type:func
+// src: BEHAVIOUR shows the zone's line when a player comes in: one of two by a flag, the character's own, or the next one each time
+Zone_ShowMessageOnEntryF2 = 0x0059A800; // type:func
+gGamePlayFrames = 0x004912B8; // submain's name of the same data
+get_yaw_between_points = 0x00343140; // submain's name of the same function

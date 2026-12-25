@@ -580,7 +580,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 **File 2 only.**
 
-Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereOnTargets`, `record_volume_hit`, `Hit_SweepAngularVolume`, `Zone_StartReactionOnTouch`.
+Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereOnTargets`, `record_volume_hit`, `Hit_SweepAngularVolume`.
 
 ### [item_and_owner_effects.c](item_and_owner_effects.c)
 

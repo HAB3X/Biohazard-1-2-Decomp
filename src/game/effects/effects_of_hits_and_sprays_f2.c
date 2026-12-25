@@ -6,15 +6,6 @@
 #include "enums/actor_type.h"
 #include "effects_of_hits_and_sprays_f2.h"
 
-/* Makes an effect as big as the enemy, when that is not of the usual size.
-   File 2 only. */
-static inline void Effect_CopyScale(Obj250L *e, ActorF2 *o) {
-    if (e != NULL && (1.0 != o->scaleX || 1.0 != o->scaleY || 1.0 != o->scaleZ)) {
-        *(Vec3 *)e->velocity = *(Vec3 *)&o->scaleX;
-        e->unk23E = 4;
-    }
-}
-
 /* Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it.
    File 2 only. */
 void Effect_SpawnHitContact(ActorF2 *o) {
@@ -138,51 +129,6 @@ void Effect_SpawnFloorHit(DrawObjFull *o, Mat44 *m, Vec3 *ofs, s32 row) {
         at.z += ofs->z;
     }
     request_bank8_sound_at_pos(o->kind, &at, 0x13);
-}
-
-/* Spawns an effect of what spills from something: one at a spot, three that follow each other, or one on the floor, as
-   big as the thing is.
-   File 2 only. */
-void Effect_SpawnSpill(ActorF2 *o, Vec3 *at, s32 kind) {
-    Obj250L *e;
-    Vec3 pos;
-    s32 i;
-
-    if (o == NULL) {
-        return;
-    }
-    switch (kind) {
-    case 0:
-        Effect_Spawn(NULL, at, D_0071F5D3[0], 0x93, 0, 0x1A193, Effect_UpdateStandard);
-        break;
-    case 1:
-        for (i = 0; i < 3; i++) {
-            e = Effect_Spawn(NULL, at, D_0071F5D4[0], 0x94, 0, 0x1A193, func_0055FC40);
-            if (e != NULL) {
-                e->unk5 = i;
-                e->target = o;
-                *(Vec3 *)&e->pos = *at;
-                *(Vec3 *)&e->unk_C0 = *(Vec3 *)o->velocity;
-                *(Vec3 *)&e->unkCC = *(Vec3 *)&o->unkCC;
-                e->timer0 = i * 3;
-                Effect_CopyScale(e, o);
-            }
-        }
-        break;
-    case 2:
-        pos = *at;
-        pos.y = o->floorY;
-        e = Effect_Spawn(NULL, &pos, D_0071F5D5[0], 0x95, 0, 0x1A193, Effect_UpdateSimple);
-        if (e != NULL) {
-            e->unk23E = 0x20;
-            e->unkEC = 20.0f;
-            if (1.0 != o->scaleX || 1.0 != o->scaleY || 1.0 != o->scaleZ) {
-                *(Vec3 *)e->velocity = *(Vec3 *)&o->scaleX;
-                e->unk23E |= 4;
-            }
-        }
-        break;
-    }
 }
 
 /* Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than

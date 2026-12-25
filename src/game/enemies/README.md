@@ -14,8 +14,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 79 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
-| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 148 |
-| [crow/](crow) | Crow (type 5) | 88 |
+| [common_update/](common_update) | Turning, timers and which machine runs an enemy online | 150 |
+| [crow/](crow) | Crow (type 5) | 93 |
 | [crowd/](crowd) | Flat zombies that fill out crowds (type 17) | 3 |
 | [dog/](dog) | Cerberus, the zombie dog (type 2) | 101 |
 | [g_mutant/](g_mutant) | G-Mutant (type 29) | 68 |
@@ -34,7 +34,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 50 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 64 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 75 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 20 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
@@ -454,6 +454,29 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy41_StepDie` | Falls down dead with a splash, throws those near it back as it lands, and splashes once more when an event flag asks for it |
 | `Enemy41_StepDieB` | As Enemy41_StepDie, for the other one, without throwing anyone back |
 
+### [enemy_type_41_doors_f2.c](enemy_type_41_doors_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_CopyScale` | Makes an effect as big as the enemy, when that is not of the usual size |
+| `Effect_SpawnSpill` | Spawns an effect of what spills from something: one at a spot, three that follow each other, or one on the floor, as big as the thing is |
+| `Enemy41_StepGoToSpot` | Goes to the saved point and turns to the heading it is to have there, on the way when that is near; then goes on with step 3 |
+| `Enemy41_StepGoToDoorSpot` | Enemy41_StepGoToSpot at a door: it goes on with step 6 |
+| `Enemy41_StepGoToSpotB` | Enemy41_StepGoToSpot for the second kind |
+| `Enemy41_StepGoToDoorSpotB` | Enemy41_StepGoToDoorSpot for the second kind |
+| `Enemy41_StepOpenDoorB` | Opens the door it stands at and goes through it, or on in this room when the door leads nowhere; it waits while someone else uses the door |
+| `Enemy41_StepComeThroughDoorB` | Comes in through the door that its set names, and waits when that one is in use; a number from 16 on is a zone it appears at |
+
+### [enemy_type_41_slope_f2.c](enemy_type_41_slope_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy41_TiltToFloor` | Works out how its front and its rear are to lean from the floor `ahead` of it and `behind` it; `back` when it goes backwards |
+
 ### [enemy_type_41_take_hit_f2.c](enemy_type_41_take_hit_f2.c)
 
 **File 2 only.**
@@ -462,6 +485,42 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy41_TakeHit` | Takes a hit: who did it, from which of eight sides, its effect and the damage |
 | `Enemy41_TakeHitB` | Enemy41_TakeHit of the other copy, which sets one of two event flags when it dies, by its kind |
+
+### [enemy_type_41_update_and_start_f2.c](enemy_type_41_update_and_start_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `last_scenarios` | Whether this is one of the last three scenarios |
+| `Enemy41_UpdateB` | Updates the second kind once a frame: its target and how far it is, a hit, its action, then how it moves and turns its head |
+| `Enemy41_Start` | Starts the first kind as its set says: standing, hidden, waiting to come in, or dead where it died |
+| `Enemy41_StartB` | Enemy41_Start for the second kind; two of its variants begin without a target |
+
+### [enemy_type_41_wander_and_stalk_f2.c](enemy_type_41_wander_and_stalk_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy41_StepWander` | Walks from nav point to nav point until its time is up; a target it notices is attacked when it is near |
+| `Enemy41_StepWanderB` | Enemy41_StepWander for the second kind |
+| `Enemy41_StepStalk` | Walks to its target, along the nav points while something is between them, and attacks in reach |
+| `Enemy41_StepStalkB` | Enemy41_StepStalk for the second kind, which only counts the frames far from its target |
+
+### [enemy_type_44_answer_and_glow_f2.c](enemy_type_44_answer_and_glow_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy44_AnswerNearestPlayer` | Turns to the nearest player it can go for and starts the step that fits how far it has to turn |
+| `Enemy44_StepSendParts` | Watches a player, wakes the three actors that wait for it, then sends its six parts one by one |
+| `Enemy44_AdvanceMotions` | Runs the motions of its body and its mouth; while it stands or walks the next motion follows by itself |
+| `Enemy44_RunUntouchableAction` | Runs a step of an action in which nothing touches its body |
+| `Enemy44_StepAppear` | Plays the motion with which it appears, then begins to watch |
+| `Enemy44_StartGlowChange` | Has it change to the glow it is to have, in as many frames as that is far |
+| `Enemy44_UpdateGlow` | Changes its glow a step, tells the others when it has gone, and sizes and lights its body by it; dead, it goes dark |
 
 ### [enemy_type_44_hold_and_hurt_f2.c](enemy_type_44_hold_and_hurt_f2.c)
 
@@ -498,6 +557,36 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy44_StartMotions` | Starts the motions of all six tracks: standing, or lying (two ways) when it is dying |
 | `Enemy44_SetStepTimer` | Sets how long the step of its action lasts, from a random number and, when it lies, from the difficulty |
 | `Enemy44_SendPart` | Sends one of its six parts (type 62) to the player it watches, or to a point 700 units ahead of it when it watches none; a player behind it is gone to ... |
+
+### [enemy_type_44_swing_and_hit_f2.c](enemy_type_44_swing_and_hit_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy44_SwingSideArms` | Runs the motions of its two arms, and swings one at the nearest player within 300 units at that side, then not again for 240 frames |
+| `Enemy44_TakeHit` | Takes the hit that waits: one part only makes it glow, another hurts it, and the rest hurts what holds a player |
+
+### [enemy_type_44_thrown_part_f2.c](enemy_type_44_thrown_part_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Angle_FromRadians` | An angle in radians as the game keeps it, 0x10000 for a whole turn |
+| `Enemy44_AimThrow` | How fast something has to go up (`out`) to rise `height` units, in whole frames, which it returns |
+| `Enemy44_StepThrownPart` | A part that is thrown at a target: it flies there, turned the way it goes, splashes on the floor and fades out |
+
+### [enemy_type_48_flight_steps_f2.c](enemy_type_48_flight_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `FlyAhead` | Moves it a step ahead, the way it faces; `step` is that step |
+| `TurnWider` | Turns it more each frame; at 45 degrees it turns only as far as its next point, and chooses its next step |
+| `Enemy48_StepFlyToSpot` | Flies to a spot of the room, along the nav points while something is in between, and turns wider and wider at each |
+| `Enemy48_StepFlyRoute` | Flies from nav point to nav point, and turns wider and wider at each |
 
 ### [enemy_type_updates_f2.c](enemy_type_updates_f2.c)
 

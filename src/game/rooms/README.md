@@ -16,6 +16,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [ask_and_answer_jobs_f2.c](ask_and_answer_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_AskWhenTwoFlagsAreUp` | Asks once event flag 35 and one of two more are set; before that it only says that nothing happens |
+| `Job_AskWhenFlag35IsUp` | Asks once event flag 35 is set; before that it shows line 37 |
+| `Job_AskWhenFlag35IsUpB` | Asks once event flag 35 is set; before that it shows line 27 |
+| `Job_AskWhenFlag35IsUpC` | Asks once event flag 35 is set; before that it shows line 12 |
+| `Job_AskThenTryToOpen` | Asks, then waits a second and sets its flag, or only says no while flag 4 of the player is not set |
+| `Job_AskThenSetFlagWithSound` | Asks, and for yes sets its flag with a sound |
+| `Job_OfferOneOfFourItems` | Asks whether to use the first of four items that the character has and that was not used yet, uses it up and sets its flag |
+| `Job_OfferItemLeftAtSpot` | Asks whether to use an item that our character left at a spot, uses it up and sets a flag |
+
 ### [ask_to_use_item_jobs_f2.c](ask_to_use_item_jobs_f2.c)
 
 **File 2 only.**
@@ -34,6 +50,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Nav_NearestVisibleNode` | The route node nearest pos (in group, unless negative) that can be seen from pos: Nav_NearestNodeFiltered with flags 2 |
 | `Nav_NearestNodeFacing` | The route node nearest pos (in group, unless negative), preferring one within 45 degrees of heading ang: Nav_NearestNodeFiltered with flags 1 |
+
+### [climb_and_press_jobs_f2.c](climb_and_press_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RunClimb` | Has the player climb at a zone that no one else has claimed: he goes to the spot, climbs, and the zone's flag is set |
+| `Job_RunPressAlong` | Shows lines one after another, with a sound for each, and waits for the button after every one; then it sets its flag |
+| `Job_AskToResetSetCounter` | Shows how many are left of what an enemy set counts and asks whether to count one off |
 
 ### [door_damage_and_zone_test_f2.c](door_damage_and_zone_test_f2.c)
 
@@ -130,6 +156,37 @@ Drafts that do not match the game yet: `Door_PlaceModelByFirstKeys`, `start_door
 | `run_underbelly_enemy_set_operation` | The enemy set operation of Underbelly (scenario 10): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1) and ... |
 | `run_desperate_times_enemy_set_operation` | The enemy set operation of Desperate Times (scenario 15): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1), ... |
 
+### [guide_and_count_jobs_f2.c](guide_and_count_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `IsWorldFlagUp` | Whether flag n of all the world's flags is set |
+| `OwnRow` | Which row of a table by player is ours: our number alone, 0 when we play together |
+| `Job_CheckGuideStep` | Whether step `step` of what the players are guided through is done: an item, a partner, a flag or the zombies |
+| `Job_WatchDoorDamage` | Watches the health of a door: makes a sound and an effect at each blow, sets a flag at half of it and another when it breaks |
+| `Job_FlagPlayersLowInRooms` | Sets the flag of player 1 or 2 when he is below 30 units in one of three rooms, and ends when both are set |
+| `EnemySets_CountListed` | Counts the enemy sets of the kinds that count: `all` of them and those that are `gone`. Returns 1 while one is alive |
+| `Job_SetFlagsWhenListedGone` | Sets as many flags as there are players, and one more when no enemy that counts is left |
+| `Job_CountTimeLeft` | Works out how many frames of the half hour are left and keeps them; the last three minutes set a flag |
+| `Job_EnableZonesOfRoom` | Turns on zones of this room, one of each eight by chance, by the difficulty |
+| `Task_StartRoomSounds` | Starts the sounds that go with the room, then ends |
+| `Job_WalkThroughList` | Goes through the list that its argument names, and does nothing with it |
+
+### [lock_puzzle_jobs_f2.c](lock_puzzle_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_RunThreeDigitLock` | A lock with three digits: asks, lets the player set them, and sets a flag when they are those of the counter |
+| `Job_RunFourDigitLockB` | A lock with four digits: one of 16 codes, by chance, is right |
+| `Job_RunLetterLock` | A lock with four signs, digits or letters: one of 16 codes, by chance, is right |
+| `Job_RunSignLock` | A lock with four letters, or four digits: one of 16 codes, by chance, is right |
+
 ### [model_curve_while_room_f2.c](model_curve_while_room_f2.c)
 
 **File 2 only.**
@@ -145,6 +202,15 @@ Drafts that do not match the game yet: `Door_PlaceModelByFirstKeys`, `start_door
 ### [model_keys_f2.c](model_keys_f2.c)
 
 **File 2 only.**
+
+### [plate_puzzle_job_f2.c](plate_puzzle_job_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Job_RunPlatePuzzle` | Lets the player move plates to the one free place, along the ways that a table allows, until each is in its own |
 
 ### [player_zone_actions_f2.c](player_zone_actions_f2.c)
 
@@ -237,7 +303,7 @@ Drafts that do not match the game yet: `Door_PlaceModelByFirstKeys`, `start_door
 | `Job_StartThreeEffects` | Calls Shot_CreateAt with effect 5 at three set places, then ends the job |
 | `RoomPart_TurnByTimer` | Turns a part of the room about the upright axis by its timer, and leaves it where the room has it |
 | `Job_SendToListedSpot` | Gives the character the place and heading that the list has for this scenario and the job's number, and has it walk there (reaction 0x18) |
-| `Job_RunFirstUnsetStep` | Runs the first of ten steps whose event flag is not set yet, and sets the flag once func_00715040 says it is done |
+| `Job_RunFirstUnsetStep` | Runs the first of ten steps whose event flag is not set yet, and sets the flag once Job_CheckGuideStep says it is done |
 
 ### [room_lock_and_prompt_jobs_f2.c](room_lock_and_prompt_jobs_f2.c)
 
@@ -450,6 +516,16 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 | `EnemySet_SetReleased` | Sets `released` (a waiting enemy may start) of the first enemy set whose scene flag is `id` and whose group number is `variant` to `value` |
 | `hold_flag_job_while_character_flagged` | Job: while the character has flag 0x40 set in `flags`, the global byte D_0048BF50 is 0 and (for a partner) the character is in the room the game goes to next, ... |
 
+### [switched_lamps_jobs_f2.c](switched_lamps_jobs_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ModelTask_MoveWhenSwitched` | Moves or turns a model of the room by its keys each time its job is switched on, with a sound |
+| `Job_SetLampPattern` | Picks one of four patterns, by the difficulty, and sets the flags of its lamps for step `k`; alone, also the variants of the rooms it changes |
+| `Job_RunSwitchedLamps` | Makes the tasks of nine models, shows the lamps whose flags are set, and breaks those that are on when its flag comes |
+
 ### [table_copy.c](table_copy.c)
 
 | Function | What it does |
@@ -471,5 +547,15 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 ### [variant_yaw_tables_f2.c](variant_yaw_tables_f2.c)
 
 **File 2 only.**
+
+### [zone_flag_and_reaction_f2.c](zone_flag_and_reaction_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zone_SetFlagOnEntry` | Sets the zone's flag when a player it is for comes in, and shows its line when it has one |
+| `Zone_StartReactionOnTouch` | Has a character that touches the zone react: climb on it, off it or past it, when it faces it |
+| `Zone_ShowMessageOnEntryF2` | Shows the zone's line when a player comes in: one of two by a flag, the character's own, or the next one each time |
 
 Made by `tools/signs.py`.

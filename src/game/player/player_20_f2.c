@@ -130,7 +130,8 @@ void func_0070D990(ActorF2 *a) {
         a->unkBFC = a->act[0];
         a->unkBFD = a->act[1];
         local = gGamePlayerNo[0];
-        if (local != get_first_room_owner(a->room) || ((ActorAltF2 *)a)->unkD24 > 0 || func_0070EFD0(a) == 0) {
+        if (local != get_first_room_owner(a->room) || ((ActorAltF2 *)a)->unkD24 > 0 ||
+            Enemy44_AnswerNearestPlayer(a) == 0) {
             a->act[0] = 1;
             a->act[1] = Pick_Step(random_number(1));
             a->act[2] = 0;

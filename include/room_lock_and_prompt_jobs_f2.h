@@ -77,7 +77,7 @@ s32 is_session_offline();
 void Claim_RequestOrRelease();
 s32 classify_timed_claim_slot_against_local();
 void *create_callback_task();
-u8 resolve_resource_byte_id_table32();
+u8 resolve_resource_byte_id_table32(u8 id);
 void send_item_operation_if_held(DrawObjFull *o, u16 id);
 void Char_ConsumeItemById(DrawObjFull *o, u16 item);
 s32 Zone_Contains();

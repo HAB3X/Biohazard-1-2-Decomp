@@ -68,6 +68,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_006F8C00` | Once the actor's first pose has finished it returns to state 0 and sends a new transition |
 | `func_006F8C80` | Counts the timer down; when it runs out, sets event flag 0x5D, starts pose 0x65C in state 8 and sends a new transition |
 | `func_006F8D40` | Starts pose 0x654 in state 8 at a fixed spot while the first pose is not running |
+| `Npc_WalkFixedRoute` | Until the global flag 0x10 is set, walks the actor along six fixed points, to the nearest one when its way is blocked, and on to action 0xD at the end; with ... |
 | `func_006F91F0` | Waits for the global flag 0x10 (set once the actor passes z 6300), then plays its scripted step 0xAD and sends a new transition 0xA |
 | `func_006F92F0` | The same wait for global flag 0x10 without the transition: it returns the actor to state 0 |
 | `func_006F93C0` | Starts a fresh transition and sends it when the actor is more than 40 units from the point it saved |

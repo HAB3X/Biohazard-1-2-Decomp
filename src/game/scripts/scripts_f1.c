@@ -73,7 +73,7 @@ extern void (*D_0023B3A0[2])(Thing *t);
 extern Thing *D_0023C028;
 extern void (*D_00709240[])(Thing *t);
 void Enemy_RecoverFromHit(void);
-s32 func_006D3B60(Thing *t);
+void Thanatos_PickActionFromTable();
 extern u8 D_007092B0[][4];
 s8 Actor_FindPlayerBehind(Thing *t);
 
@@ -607,12 +607,12 @@ s32 script_op_set_partner_action(s32 *args) {
     return 0;
 }
 
-/* Picks the actor's target and, when found, runs func_006D3B60 on it; otherwise sets the stop bit and runs the handler
-   for the actor's substate.
+/* Picks the actor's target and, when found, runs Thanatos_PickActionFromTable on it; otherwise sets the stop bit and
+   runs the handler for the actor's substate.
    File 1 only. */
 void func_006D1150(Thing *t) {
     if (Enemy_PickTarget(t, 0xFA) != 0) {
-        func_006D3B60(t);
+        Thanatos_PickActionFromTable(t);
         return;
     }
     t->parts[33] |= 1;

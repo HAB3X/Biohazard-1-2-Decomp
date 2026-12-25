@@ -3,6 +3,7 @@
 #define ROOM_FLAG_AND_CLAIM_JOBS_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "game.h"
 #include "job.h"
 #include "thing.h"
@@ -26,12 +27,6 @@ typedef struct {
     u8 v;
     u8 unk1[0x197];
 } CameraRowUse;
-
-/* The room's models: 0x80 hides one. */
-typedef struct {
-    u8 unk0[0x8A0];
-    u8 shown[1];
-} RoomModelsShown;
 
 extern DrawObjFull gPlayers[];
 extern u16 gOptionsScenario[];
@@ -59,7 +54,7 @@ void Camera_ForceRoomCamera(u8 n, u16 v);
 void Actor_QueueReaction();
 void set_control_gate_4bae8d();
 void reset_screen_load_flags_and_reload();
-u8 resolve_resource_byte_id_table32();
+u8 resolve_resource_byte_id_table32(u8 id);
 void *create_callback_task();
 void Task_StepModelRiseB();
 void install_job();

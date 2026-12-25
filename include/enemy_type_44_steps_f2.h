@@ -26,7 +26,7 @@ s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 s16 S16_ClampAbs(s16 v, s16 lim);
 void Enemy_UpdateChaseGoal();
 s16 Enemy44_GetTurnTo();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 s32 func_0070F8F0();
 void Enemy44_ChooseStep();
 void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start);

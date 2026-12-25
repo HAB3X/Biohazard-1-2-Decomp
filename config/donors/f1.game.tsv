@@ -3768,20 +3768,20 @@ f1	game	func_006D2C90	417	twin	1	f1:game:Thanatos_ScriptedLeapAlongRoute	0.61	sh
 f1	game	func_006D2C90	417	twin	2	f1:game:Thanatos_JumpInRoomStep	0.28	shape 0.40 (217 instructions); calls 0.39
 f1	game	func_006D2C90	417	twin	3	f1:game:Thanatos_WanderStep	0.15	shape 0.20 (347 instructions); calls 0.26
 f1	game	func_006D2C90	417	other game	1	f2:game:func_006DD160 (not C)	0.77	shape 1.00 (418 instructions); calls 0.86; consts 1.00
-f1	game	func_006D3B60	155	MH	1	MH2 mh2-decomp/src/lobby/browser_draw.c:Page_DrawTextLine	0.06	shape 0.12 (88/93 instructions)
-f1	game	func_006D3B60	155	MH	2	MH2 mh2-decomp/src/sub_main/area_anim.c:AreaAnim_SpinScroll	0.06	shape 0.11 (78/84 instructions)
-f1	game	func_006D3B60	155	MH	3	MH1 mh1-xbox/src/game/set/set09.c:set09_t07	0.06	shape 0.11 (103/113 instructions)
-f1	game	func_006D3B60	155	MH	4	MH1 mh1-xbox/src/main/menu/menu_gunmes.c:disp_cannon	0.06	shape 0.11 (131/140 instructions)
-f1	game	func_006D3B60	155	MH	5	MH2 mh2-decomp/src/game/ambient_life.c:AmbientLife_RunSpinner	0.05	shape 0.11 (94/103 instructions)
-f1	game	func_006D3B60	155	Capcom	1	DMC3 dmc3-decomp/src/game/enemy/Em014.c:func_0038F490	0.07	shape 0.13 (44 instructions)
-f1	game	func_006D3B60	155	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00488730.c:func_0048B150	0.07	shape 0.13 (44 instructions)
-f1	game	func_006D3B60	155	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em029.c:func_00376CF0	0.05	shape 0.10 (81 instructions)
-f1	game	func_006D3B60	155	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_001F87B0.c:func_001F9890	0.04	shape 0.09 (118/119 instructions)
-f1	game	func_006D3B60	155	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em010.c:func_003EDEF0	0.04	shape 0.09 (80 instructions)
-f1	game	func_006D3B60	155	twin	1	f1:game:Thanatos_WanderStep	0.29	shape 0.18 (347 instructions); calls 1.00
-f1	game	func_006D3B60	155	twin	2	f1:game:Scr_PickRangeAction	0.27	shape 0.36 (106 instructions); calls 0.45
-f1	game	func_006D3B60	155	twin	3	f2:game:Scr_PickRangeAction	0.27	shape 0.36 (106 instructions); calls 0.45
-f1	game	func_006D3B60	155	other game	1	f2:game:func_006D3B60 (not C)	0.70	shape 1.00 (155 instructions); calls 1.00
+f1	game	Thanatos_PickActionFromTable	155	MH	1	MH2 mh2-decomp/src/lobby/browser_draw.c:Page_DrawTextLine	0.06	shape 0.12 (88/93 instructions)
+f1	game	Thanatos_PickActionFromTable	155	MH	2	MH2 mh2-decomp/src/sub_main/area_anim.c:AreaAnim_SpinScroll	0.06	shape 0.11 (78/84 instructions)
+f1	game	Thanatos_PickActionFromTable	155	MH	3	MH1 mh1-xbox/src/game/set/set09.c:set09_t07	0.06	shape 0.11 (103/113 instructions)
+f1	game	Thanatos_PickActionFromTable	155	MH	4	MH1 mh1-xbox/src/main/menu/menu_gunmes.c:disp_cannon	0.06	shape 0.11 (131/140 instructions)
+f1	game	Thanatos_PickActionFromTable	155	MH	5	MH2 mh2-decomp/src/game/ambient_life.c:AmbientLife_RunSpinner	0.05	shape 0.11 (94/103 instructions)
+f1	game	Thanatos_PickActionFromTable	155	Capcom	1	DMC3 dmc3-decomp/src/game/enemy/Em014.c:func_0038F490	0.07	shape 0.13 (44 instructions)
+f1	game	Thanatos_PickActionFromTable	155	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00488730.c:func_0048B150	0.07	shape 0.13 (44 instructions)
+f1	game	Thanatos_PickActionFromTable	155	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em029.c:func_00376CF0	0.05	shape 0.10 (81 instructions)
+f1	game	Thanatos_PickActionFromTable	155	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_001F87B0.c:func_001F9890	0.04	shape 0.09 (118/119 instructions)
+f1	game	Thanatos_PickActionFromTable	155	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em010.c:func_003EDEF0	0.04	shape 0.09 (80 instructions)
+f1	game	Thanatos_PickActionFromTable	155	twin	1	f1:game:Thanatos_WanderStep	0.29	shape 0.18 (347 instructions); calls 1.00
+f1	game	Thanatos_PickActionFromTable	155	twin	2	f1:game:Scr_PickRangeAction	0.27	shape 0.36 (106 instructions); calls 0.45
+f1	game	Thanatos_PickActionFromTable	155	twin	3	f2:game:Scr_PickRangeAction	0.27	shape 0.36 (106 instructions); calls 0.45
+f1	game	Thanatos_PickActionFromTable	155	other game	1	f2:game:Thanatos_PickActionFromTable (not C)	0.70	shape 1.00 (155 instructions); calls 1.00
 f1	game	gameplay_ui_update_dispatch	175	MH	1	MH2 mh2-decomp/src/sub_main/scene.c:Scene_QuestTask	0.13	shape 0.27 (87/92 instructions)
 f1	game	gameplay_ui_update_dispatch	175	MH	2	MH2 mh2-decomp/src/lobby/workshop_menu.c:Workshop_Update	0.11	shape 0.21 (232/239 instructions); calls 0.02
 f1	game	gameplay_ui_update_dispatch	175	MH	3	MH2 mh2-decomp/src/lobby/net_setup.c:NetMode_RunSetup	0.11	shape 0.21 (229/235 instructions)

@@ -93,6 +93,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Crow_DropToFloorF2` | Falls from the air after a hit, to the floor or far below it, and goes to action 4 there |
 | `Crow_DropToFloorCopyF2` | As Crow_DropToFloorF2, for the second kind of crow |
 
+### [crow_flight_steps_f2.c](crow_flight_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Crow_TurnFromWall` | Turns it away from a wall, to the side of `turn` |
+| `Crow_TurnFromWallFast` | Crow_TurnFromWall, by a third more |
+| `Crow_Bank` | Leans it into its turn: `way` 1 to one side, else to the other |
+| `Crow_StepFlyAtTarget` | Flies about its target, or where it lost it, away from walls and between two heights, leaning as it turns |
+| `Crow_StepFlyRoute` | Flies from nav point to nav point in the same way until it finds a target |
+
 ### [crow_forward_probe_f2.c](crow_forward_probe_f2.c)
 
 **File 2 only.**

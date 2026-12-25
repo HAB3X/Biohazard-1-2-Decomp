@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-148 bugs are marked so far.
+149 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -43,6 +43,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/enemies/common_update/enemy_place_messages_f2.c:246`](../src/game/enemies/common_update/enemy_place_messages_f2.c#L246) | `Enemy_WriteTargetActionMsg87` | File 2 | overwritten at once by the next line. |
 | [`game/enemies/crow/crow.c:276`](../src/game/enemies/crow/crow.c#L276) | `Crow_ClimbAwayStep` | both | the limit is tested against 0 and not against the height, so it never levels out before the end. |
 | [`game/enemies/crow/crow_idle_and_take_off_f2.c:274`](../src/game/enemies/crow/crow_idle_and_take_off_f2.c#L274) | `Crow_ClimbAwayStepF2` | File 2 | the sum of the limit 0x6A4 and the height offset is tested for non-zero, so it is always true and the else branch never runs; a comparison of the crow's height with that sum was probably meant. match: the implicit test gives the compare operand order of the original. |
+| [`game/enemies/enemy_type_41_slope_f2.c:10`](../src/game/enemies/enemy_type_41_slope_f2.c#L10) | `Enemy41_TiltToFloor` | File 2 | both leans go a step towards where they are to be and are then set to it at once, so `step` changes nothing. File 2 only. |
 | [`game/enemies/enemy_type_44_spot_and_turn_f2.c:160`](../src/game/enemies/enemy_type_44_spot_and_turn_f2.c#L160) | `Enemy44_GetTurnTo` | File 2 | reads o before it looks whether there is one |
 | [`game/enemies/g_mutant/g_mutant.c:330`](../src/game/enemies/g_mutant/g_mutant.c#L330) | `GMutant_StepPatternCursor` | both | the test is the wrong way round: a cursor below 5 goes back to 0, so it never reaches 5. |
 | [`game/enemies/g_mutant/g_mutant_hurt_and_glide_f1.c:117`](../src/game/enemies/g_mutant/g_mutant_hurt_and_glide_f1.c#L117) | `GMutant_StartFollowPattern` | File 1 | the test is the wrong way round: a step below 6 goes back to 0, so a pattern is not played through. |
@@ -70,7 +71,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/not_sorted_yet/trigger_zones.c:828`](../src/game/not_sorted_yet/trigger_zones.c#L828) | `Zone_PlaceActorAtLift` | both | called elsewhere with an unmasked s32 while taking u8 arg here (K&R promotion). Both games. |
 | [`game/not_sorted_yet/trigger_zones.c:885`](../src/game/not_sorted_yet/trigger_zones.c#L885) | `Zone_PlaceActorAtSide` | both | called elsewhere with a pointer argument while taking u8 side here. Both games. |
 | [`game/other_characters/commands/commands_approach_and_relocate_f1.c:69`](../src/game/other_characters/commands/commands_approach_and_relocate_f1.c#L69) | `approach_fixed_exit_then_deactivate` | File 1 | called without the actor it takes. |
-| [`game/other_characters/scripted_jobs/scripted_jobs_f2.c:251`](../src/game/other_characters/scripted_jobs/scripted_jobs_f2.c#L251) | `func_006F9940` | File 2 | it tests bit 0x800 of a byte, which is never set. File 2 only. |
+| [`game/other_characters/scripted_jobs/scripted_jobs_f2.c:337`](../src/game/other_characters/scripted_jobs/scripted_jobs_f2.c#L337) | `func_006F9940` | File 2 | it tests bit 0x800 of a byte, which is never set. File 2 only. |
 | [`game/partner_ai/finding_the_way.c:17`](../src/game/partner_ai/finding_the_way.c#L17) | `collect_sorted_room_links` | both | collect_sorted_room_links writes u16s; File 1 reads them back as bytes |
 | [`game/partner_ai/following_and_waiting.c:273`](../src/game/partner_ai/following_and_waiting.c#L273) | `run_reference_offset_follow_goal` | both | mask is not set when unk1000[0] has just run out; test_single_actor_goal_interruption_mask gets what the register held. Both games. |
 | [`game/partner_ai/helping_the_player_f2.c:173`](../src/game/partner_ai/helping_the_player_f2.c#L173) | `pick_partner_item_for_request` | File 2 | tests the first slot instead of slot i. |

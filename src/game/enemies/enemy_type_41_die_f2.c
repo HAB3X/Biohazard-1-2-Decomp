@@ -63,7 +63,7 @@ void Enemy41_StepDie(ActorF2 *o) {
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         if (!(o->motionTracks < 270.0f)) {
-            func_00702C10(o, 1, 100, 80.0f, -85.0f);
+            Enemy41_TiltToFloor(o, 1, 100, 80.0f, -85.0f);
         }
         if (o->unk1F1 & 0x40) {
             o->act[2]++;

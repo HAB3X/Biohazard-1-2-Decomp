@@ -73,7 +73,7 @@ void Char_RotatedDisplacement();
 void enqueue_work_pointer_with_tags2_7();
 void Enemy44_PickMotion();
 s32 Enemy44_HurtSecondPart();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void func_0070DE40();
 void Enemy_ForgetTargets();
 s32 Enemy_CheckDeathOrHit();

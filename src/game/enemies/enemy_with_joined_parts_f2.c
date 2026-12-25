@@ -22,7 +22,7 @@ void Enemy44_Update(ActorF2 *o) {
     o->enemyFlags &= ~0x2100;
     Enemy_UpdateTargetRelation(o, o->target);
     if ((u8)o->hitPending != 0) {
-        r = func_0070E070(o);
+        r = Enemy44_TakeHit(o);
         if (r != 0) {
             if (r == 1) {
                 Enemy44_SetStepTimer(o);
@@ -43,8 +43,8 @@ void Enemy44_Update(ActorF2 *o) {
     }
     enqueue_work_pointer_with_tags2_7(o);
     Enemy_RunKnockbacks(o, D_00750840, &o->unkCF0);
-    func_0070F340(o);
-    func_0070EC30(o);
+    Enemy44_UpdateGlow(o);
+    Enemy44_SwingSideArms(o);
     Enemy_SendChangedMessage(o, (s8)o->unkC54);
 }
 
@@ -79,7 +79,7 @@ s32 Enemy44_CheckScriptedDeath(ActorF2 *o) {
         o->act[3] = 1;
         o->timer1 = 600 / gFrameStep;
         Enemy_SendChangedMessage(o, 3);
-        func_0070E890((Thing *)o, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         return 1;
     }
     return 0;
@@ -176,7 +176,7 @@ void Enemy44_StepGrabMotion(ActorF2 *o) {
         }
         break;
     case 1:
-        if (func_0070E890((Thing *)o, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             o->contactFlags |= 1;
             Enemy44_ChooseStep(o);
         } else if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {

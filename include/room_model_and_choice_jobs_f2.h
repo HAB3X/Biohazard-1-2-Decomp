@@ -81,7 +81,7 @@ void Job_Clear();
 void Camera_ForceRoomCamera(u8 n, u16 v);
 void Prompt_ShowMessage();
 void *create_callback_task();
-u8 resolve_resource_byte_id_table32();
+u8 resolve_resource_byte_id_table32(u8 id);
 void Prompt_StartChoice();
 s8 Prompt_StepChoice();
 void Prompt_ShowMessageAndConfirm();

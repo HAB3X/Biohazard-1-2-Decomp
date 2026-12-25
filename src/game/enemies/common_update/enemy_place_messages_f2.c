@@ -212,7 +212,7 @@ ActorF2 *Enemy_ApplyTimerStepMsg74(NetRecord *rec, PosMsg *msg) {
 /* Does what Enemy_ApplySetHealthMsg78 does and also clears one set byte when the set is of type 1 and its next byte is
    1.
    File 2 only. */
-s32 Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
+ActorF2 *Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
 
@@ -226,7 +226,7 @@ s32 Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
     if (rec->type == 1 && rec->unk46 == 1) {
         rec->unk39 = 0;
     }
-    return 0;
+    return NULL;
 }
 
 /* Message 87, write: puts the enemy's position, heading and action bytes in its set and the message, then writes the

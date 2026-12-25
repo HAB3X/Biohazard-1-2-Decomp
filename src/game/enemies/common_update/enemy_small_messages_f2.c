@@ -73,7 +73,7 @@ ActorF2 *Enemy_ApplyActionTimersMsg55(EnemySet *set, ActionMsg *msg) {
 
 /* Message 73, apply: sets the timer of the set to the value of the message.
    File 2 only. */
-s32 Enemy_ApplySetTimerMsg73(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetTimerMsg73(EnemySet *set, u8 *msg) {
     gEnemySetTimer[set->index] = *msg;
-    return 0;
+    return NULL;
 }

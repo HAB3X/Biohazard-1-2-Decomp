@@ -122,11 +122,32 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Thanatos_PickRoomNode` | Picks the nav node Thanatos goes to in rooms 4, 0x50 and 0x56, by the floor it is on, once its wait is over |
 
+### [thanatos_second_kind_steps_f2.c](thanatos_second_kind_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_PickActionFromTable` | Picks his next action from a table, by chance, by his variant and by whether his target is within 300 units |
+| `Thanatos_StepWalkAboutB` | Walks from nav point to nav point; every 30 frames he looks for a target, and picks an action when there is one |
+| `Thanatos_StepRunAboutB` | Runs from nav point to nav point until his time is up |
+| `Thanatos_StepGoAfterTargetB` | Goes after his target, along the nav points while something is between them, and strikes in reach |
+| `Thanatos_StepRunAfterTargetB` | Runs after his target for 240 frames, or until he is close to it |
+
 ### [thanatos_set_motion.c](thanatos_set_motion.c)
 
 | Function | What it does |
 |---|---|
 | `Thanatos_SetMotion` | Starts motion from frame start, blending by blend, with each layer's motion bank as variation set has it |
+
+### [thanatos_start_and_drop_in_f2.c](thanatos_start_and_drop_in_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_StartF2` | Starts him as his set says: in the room, waiting to drop in, to come in, or hidden |
+| `Thanatos_StepDropIn` | Waits, leaps down into the room, lands and begins to choose what to do; the door's flag is set as he comes |
 
 ### [thanatos_strike_and_die_f2.c](thanatos_strike_and_die_f2.c)
 
@@ -181,6 +202,17 @@ Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 | Function | What it does |
 |---|---|
 | `Thanatos_UpdateB` | Runs one frame: its target and how far it is, a hit it takes, the action, its movement, its sounds and its head, and what the others are told |
+
+### [thanatos_walk_steps_f2.c](thanatos_walk_steps_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_StepWalkAbout` | Walks from nav point to nav point until his time is up, then chooses anew |
+| `Thanatos_StepGoToSpot` | Goes to the spot he keeps; a player within 170 units on the way becomes his target |
+| `Thanatos_StepGoAfterTarget` | Goes after his target, along the nav points while something is between them, and attacks in reach |
+| `Thanatos_StepRunAfterTarget` | Runs after his target, or whoever comes near; he stops, or leaps, when his target is as far as his random number asks |
 
 ### [thanatos_walk_to_door.c](thanatos_walk_to_door.c)
 

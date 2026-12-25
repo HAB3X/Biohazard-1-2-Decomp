@@ -28,7 +28,7 @@
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
 void func_005D8CF0(Thing *t);
 void Enemy44_PickMotion();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 
 /* A character's start position: whole-unit coordinates and heading. */
 
@@ -960,7 +960,7 @@ void Enemy_PlayThenFinish(Thing *t) {
         if (--t->timer1 < 0) {
             Enemy44_ChooseStep(t);
         }
-        func_0070E890(t, 1.0f);
+        Enemy44_AdvanceMotions(t, 1.0f);
         break;
     }
 }

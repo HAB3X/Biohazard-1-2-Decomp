@@ -204,7 +204,7 @@ Code whose place nobody has worked out yet.
 | `query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate` | `game` 005AB3C0 | 286 | [contact_sweep_tracked_point.c](../../src/game/not_sorted_yet/contact_sweep_tracked_point.c) | Its name says: query owner bound angular contact volume with scene length clipping |
 | `Char_ApplyMotionRef` | `game` 005A4890 | 289 | [draft](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c#L1530) | Starts motion reference m on a character: sets its move per frame and the motions of its tracks |
 | `func_005539F0` | `game` 005539F0 | 290 | [item_and_owner_effects.c](../../src/game/not_sorted_yet/item_and_owner_effects.c) | Called by Shot\_Update. Calls Coll\_GetFloorHeight, create\_shot, construct\_actor\_surface\_tagged\_orange |
-| `Zone_StartReactionOnTouch` | `game` 00594320 | 294 | [trigger_zones.c](../../src/game/not_sorted_yet/trigger_zones.c) | Its name says: Zone StartReactionOnTouch |
+| `Zone_StartReactionOnTouch` | `game` 00594320 | 294 | [trigger_zones.c](../../src/game/not_sorted_yet/trigger_zones.c) | As in the other game: Has a character that touches the zone react: climb on it, off it or past it, when it faces it |
 | `func_005534E0` | `game` 005534E0 | 299 | [pose_works_rise_and_fall.c](../../src/game/not_sorted_yet/pose_works_rise_and_fall.c) | Called by Shot\_Update. Calls Sound\_StartFromBank, Actor\_AddRotatedVelocity, Coll\_GetFloorHeight |
 | `integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound` | `game` 0055E580 | 309 | [owned_effects_and_particles_f1.c](../../src/game/not_sorted_yet/owned_effects_and_particles_f1.c) | Its name says: integrate type7 local displacement apply two contact queries and throttle sound |
 | `update_child_resource65_delay_follow_and_detach_work_candidate` | `game` 0054FBF0 | 312 | [effect_and_shot_tasks_f1.c](../../src/game/not_sorted_yet/effect_and_shot_tasks_f1.c) | Its name says: update child resource65 delay follow and detach work |
@@ -347,14 +347,14 @@ The scripts that run a room's events.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `func_006D0840` | `game` 006D0840 | 141 | [scripts_2.c](../../src/game/scripts/scripts_2.c) | Called by func\_006D03B0, func\_006D11C0, func\_006D2160. Calls Enemy\_IsRunByThisMachine, Enemy\_CanTargetPlayer |
-| `func_006D3B60` | `game` 006D3B60 | 155 | [scripts_f1.c](../../src/game/scripts/scripts_f1.c) | Called by func\_006D03B0, func\_006D1150. Calls or\_primary\_motion\_track\_flags\_82, Enemy\_StartMotionForSet, func\_006D4380 |
+| `Thanatos_PickActionFromTable` | `game` 006D3B60 | 155 | [scripts_f1.c](../../src/game/scripts/scripts_f1.c) | As in the other game: Picks his next action from a table, by chance, by his variant and by whether his target is within 300 units |
 | `Script_RunForAllPlayers` | `game` 006CCEE0 | 179 | [draft](../../src/game/scripts/scripts_room_script_online.c#L122) | Runs the room script for thread t: thread 1 once per active player, from that player's room and with the event flags as they were before, then merges the flags each run set and cleared; any other ... |
 | `ScriptOp_MoveEnemySetToPlayer` | `game` 006626A0 | 185 | [draft](../../src/game/scripts/script_ops_pair_flag_and_room_pick_f1.c#L51) | In scenario 0x1C, moves the type 0x1B enemy set named by the script op to the room a living player is in, unless two such sets already stand there, and marks the players that are out of game for that ... |
 | `func_006CFD10` | `game` 006CFD10 | 197 | [scripts_give_partner_item_f1.c](../../src/game/scripts/scripts_give_partner_item_f1.c) | Called by Thanatos\_Update. Calls Enemy\_GetPlayerDistance, Enemy\_UpdatePlayerInterest, Thanatos\_TakeHitB |
 | `render_registered_timer_digits_or_pulsing_status_glyph_candidate` | `game` 00589FB0 | 232 | [room_script_instructions.c](../../src/game/scripts/room_script_instructions.c) | Its name says: render registered timer digits or pulsing status glyph |
 | `func_006D0D40` | `game` 006D0D40 | 260 | [scripts_11_f1.c](../../src/game/scripts/scripts_11_f1.c) | Calls Enemy\_PickTarget, Nav\_NeighbourToward, Enemy\_StartMotionForSet |
 | `func_006D2160` | `game` 006D2160 | 269 | [scripts_f1.c](../../src/game/scripts/scripts_f1.c) | Calls Enemy\_IsInView, Enemy\_StartMotionForSet, Actor\_ClearTrackRestartMarks |
-| `func_006D03B0` | `game` 006D03B0 | 289 | [scripts_2.c](../../src/game/scripts/scripts_2.c) | Calls Enemy\_PickTarget, or\_primary\_motion\_track\_flags\_82, Enemy\_StartMotionForSet |
+| `func_006D03B0` | `game` 006D03B0 | 289 | [scripts_2.c](../../src/game/scripts/scripts_2.c) | Calls Enemy\_PickTarget, Thanatos\_PickActionFromTable, or\_primary\_motion\_track\_flags\_82 |
 | `func_006D25A0` | `game` 006D25A0 | 354 | [scripts_f1.c](../../src/game/scripts/scripts_f1.c) | Calls Enemy\_IsInView, Enemy\_StartMotionForSet, Actor\_ClearTrackRestartMarks |
 | `func_006D2C90` | `game` 006D2C90 | 417 | [scripts_2.c](../../src/game/scripts/scripts_2.c) | Calls Enemy\_StartMotionForSet, Actor\_AdvanceMotionTracks, Enemy\_PlayVariedSoundAtFrame |
 

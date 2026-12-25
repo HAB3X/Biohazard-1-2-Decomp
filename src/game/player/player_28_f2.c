@@ -82,7 +82,7 @@ void Scissortail_ReactToHit(ActorD *a);
 void func_00701FE0(ActorF2 *a);
 void Enemy_ResetShapesAndDecide(Thing *t);
 void Enemy44_PickMotion();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void func_0070D990(Thing *t);
 
 void func_0058D5F0(Thing *t, s32 a, s32 b);
@@ -1634,7 +1634,7 @@ void func_0070BA50(Thing *t) {
         Enemy44_PickMotion(t, 0, 0);
         break;
     case 1:
-        if (func_0070E890(t, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions(t, 1.0f) > 0) {
             func_0070D990(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
             Enemy44_ChooseStep(t);
@@ -1657,7 +1657,7 @@ void func_0070C2B0(Thing *t) {
         Enemy44_StartTrackMotion((DrawObjFull *)t, 0x29, 5, 0.0f);
         break;
     case 1:
-        if (func_0070E890(t, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions(t, 1.0f) > 0) {
             t->act[2]++;
         }
         break;

@@ -147,7 +147,7 @@ void Enemy_StepGoBackToSpot(ActorF2 *o) {
         } else if (o->motion == 2 || o->motion == 3) {
             o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, &D_00750850[0].x) - o->rot[1], o->unkBF6);
         }
-        func_0070E890((Thing *)o, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
     }
 }

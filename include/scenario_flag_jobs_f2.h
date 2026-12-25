@@ -77,7 +77,7 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Camera_ForceRoomCamera(u8 n, u16 v);
 void Claim_RequestOrRelease();
 s32 classify_timed_claim_slot_against_local();
-u8 resolve_resource_byte_id_table32();
+u8 resolve_resource_byte_id_table32(u8 id);
 s32 Task_Free();
 void Prompt_StartChoice();
 void Prompt_ShowMessageAndConfirm();

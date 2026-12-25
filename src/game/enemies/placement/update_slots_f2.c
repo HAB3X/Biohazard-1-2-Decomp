@@ -81,7 +81,7 @@ EnemyStep D_00719220[47] = {
     /* Type 34 */ Enemy_RunFrameByAction,
     /* Type 35 */ Enemy35_Update,
     /* Scissortail */ Scissortail_Update,
-    /* Type 41 */ func_00703AB0,
+    /* Type 41 */ Enemy41_UpdateB,
     /* Type 42 */ Enemy_RunFrameUnhittable,
     /* Thanatos */ Thanatos_Update,
     /* Type 44 */ Enemy44_Update,

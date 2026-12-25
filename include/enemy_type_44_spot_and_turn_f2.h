@@ -23,7 +23,7 @@ f32 Math_SafeSqrt(f32 x);
 void func_0070DE40();
 s16 Enemy44_GetTurnTo();
 s32 Enemy_CheckDeathOrHit();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy44_PickMotion();
 s32 Actor_StartMotionTrack(DrawObjFull *, MotionSet *, s32, u16, f32, f32);
 s32 advance_track_and_extract_motion(DrawObjFull *, u16, f32);

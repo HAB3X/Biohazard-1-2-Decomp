@@ -12,7 +12,7 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start);
 slot in a1), so they are declared without a prototype. */
 void Enemy_SendChangedMessage();
 s32 Enemy_CheckDeathOrHit(ActorF2*);
-s8 func_0070EFD0(ActorF2 *a);
+s8 Enemy44_AnswerNearestPlayer(ActorF2 *a);
 void Enemy44_SetStepTimer(ActorF2 *a);
 s32 get_first_room_owner(s32 room);
 

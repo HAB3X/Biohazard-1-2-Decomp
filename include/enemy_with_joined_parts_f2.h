@@ -16,18 +16,18 @@ extern u8 D_00750840[];    /* by knockback */
 extern EnemyRowShort D_0076064E[];
 
 void Enemy_UpdateTargetRelation();
-u8 func_0070E070();
+u8 Enemy44_TakeHit();
 void Enemy44_SetStepTimer();
 void Enemy_SendChangedMessage();
 void Char_RotatedDisplacement();
 void enqueue_work_pointer_with_tags2_7();
 void Enemy_RunKnockbacks();
-void func_0070F340();
-void func_0070EC30();
+void Enemy44_UpdateGlow();
+void Enemy44_SwingSideArms();
 s32 get_first_room_owner(s32 room);
 void EvFlag_PutAsOurs();
 void Net_ReportHit();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Sound_StartFromBank();
 void Enemy44_PickMotion();
 s32 func_0070FA20();

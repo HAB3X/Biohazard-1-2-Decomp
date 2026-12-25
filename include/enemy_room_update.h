@@ -65,7 +65,7 @@ void func_006985B0(Thing *t);
 void Enemy_RunFrameByAction(Thing *t);
 void Enemy35_Update();
 void Scissortail_Update(Thing *t);
-void func_00703AB0(Thing *t);
+void Enemy41_UpdateB();
 void Thanatos_Update(Thing *t);
 void Enemy44_Update();
 void Enemy45_Update();

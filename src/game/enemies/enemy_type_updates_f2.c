@@ -323,7 +323,7 @@ void Enemy_StepGetUpAgain(ActorF2 *o) {
         gEnemySetsDead[o->set].v = 0;
         break;
     case 1:
-        if (func_0070E890((Thing *)o, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             if ((s8)Enemy_CheckDeathOrHit(o) == 0) {
                 func_0070DE40(o, 1, 0);
             }

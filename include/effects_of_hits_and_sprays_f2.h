@@ -45,9 +45,6 @@ extern u16 gOptionsRoom[];
 extern u8 gEffectMasks[];
 extern EnemyRowByte D_0071A052[];
 extern HitBone D_00728F80[][4];
-extern u8 D_0071F5D3[];
-extern u8 D_0071F5D4[];
-extern u8 D_0071F5D5[];
 extern u8 D_006DE4B7[];
 extern s8 D_006D7BD0[][2];
 extern SplashingBone D_0074EDA0[];    /* the five bones */
@@ -62,14 +59,12 @@ void Effect_SpawnContactByKind();
 Obj250L *Effect_Spawn();
 void Effect_UpdateStandard(Obj250L *e);
 void Effect_UpdateSimple();
-void func_0055FC40();
 Obj250L *Effect_SpawnStandard();
 void *Effect_PlaceAtHeldMuzzle(ActorF2 *o);
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
 void Effect_SpawnHitContact(ActorF2 *o);
 void Effect_SpawnFloorHit(DrawObjFull *o, Mat44 *m, Vec3 *ofs, s32 row);
-void Effect_SpawnSpill(ActorF2 *o, Vec3 *at, s32 kind);
 void Effect_UpdateStepSplashes(Obj250L *e);
 void Effect_UpdateHeldSpray(Obj250L *e);
 

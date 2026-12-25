@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|---|
 | [command_steps/](command_steps) | Steps of the commands of computer-run characters | 40 |
 | [commands/](commands) | Command states of computer-run characters | 99 |
-| [scripted_jobs/](scripted_jobs) | Scripted jobs of computer-run characters | 53 |
+| [scripted_jobs/](scripted_jobs) | Scripted jobs of computer-run characters | 54 |
 
 ## Files here
 

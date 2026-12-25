@@ -279,10 +279,8 @@ Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 
 | Function | What it does |
 |---|---|
-| `Effect_CopyScale` | Makes an effect as big as the enemy, when that is not of the usual size |
 | `Effect_SpawnHitContact` | Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it |
 | `Effect_SpawnFloorHit` | Spawns the effect of a row of a table at a spot, some with a tint or a random size, and tells the sound where it was |
-| `Effect_SpawnSpill` | Spawns an effect of what spills from something: one at a spot, three that follow each other, or one on the floor, as big as the thing is |
 | `Effect_UpdateStepSplashes` | Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than every half second |
 | `Effect_UpdateHeldSpray` | Keeps a spray at the muzzle of what a character holds, in four turns, and ends when the character stops |
 

@@ -58,7 +58,7 @@ void Enemy_WritePlaceMsg53(ActorF2 *a, NetRecord *rec) {
 
 /* Message 78, apply: gives a set the packed position, health and two bytes of the message.
    File 2 only. */
-s32 Enemy_ApplySetHealthMsg78(NetRecord *rec, u8 *src) {
+ActorF2 *Enemy_ApplySetHealthMsg78(NetRecord *rec, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
 
@@ -69,12 +69,12 @@ s32 Enemy_ApplySetHealthMsg78(NetRecord *rec, u8 *src) {
     rec->unk1C = *(s16 *)(src + 8);
     rec->unk45 = src[0xA];
     rec->unk40 = src[7];
-    return 0;
+    return NULL;
 }
 
 /* Message 79, apply: gives a set the packed position and two bytes of the message.
    File 2 only. */
-s32 Enemy_ApplySetBytesMsg79(NetRecord *rec, u8 *src) {
+ActorF2 *Enemy_ApplySetBytesMsg79(NetRecord *rec, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
 
@@ -84,5 +84,5 @@ s32 Enemy_ApplySetBytesMsg79(NetRecord *rec, u8 *src) {
     rec->posZ = pos[2];
     rec->unk2A = src[7];
     rec->unk40 = src[8];
-    return 0;
+    return NULL;
 }

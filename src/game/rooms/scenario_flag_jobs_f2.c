@@ -68,7 +68,7 @@ void Job_TurnToNextFlag(Job *j) {
         }
     }
     if (found) {
-        func_006FC580(j, k);
+        Job_SetLampPattern(j, k);
     } else if (D_00491278[0] <= 0) {
         s32 last = -1;
         for (i = 0; i < n; i++) {
@@ -85,7 +85,7 @@ void Job_TurnToNextFlag(Job *j) {
             EvFlag_PutAsOurs(base + last, 0);
         }
         EvFlag_PutAsOurs(base + k, 1);
-        func_006FC580(j, k);
+        Job_SetLampPattern(j, k);
     }
     Job_Clear(j);
 }

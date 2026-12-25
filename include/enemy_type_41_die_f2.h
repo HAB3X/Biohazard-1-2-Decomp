@@ -32,7 +32,7 @@ void EvFlag_PutAsOurs();
 void Actor_ClearTrackRestartMarks();
 void spawn_scaled_effect_by_table(f32 *, s32, f32);
 void request_spatial_actor_sound_bank12();
-void func_00702C10(ActorF2 *, s32, s32, f32, f32);
+void Enemy41_TiltToFloor(ActorF2 *o, s8 back, s16 step, f32 ahead, f32 behind);
 
 void Enemy41_StepDie(ActorF2 *o);
 void Enemy41_StepDieB(ActorF2 *o);

@@ -15,7 +15,7 @@ s32 run_desperate_times_enemy_set_operation(void *set, void *work, u8 x, u8 y);
 s32 get_enemy_type_route_value(EnemySet *set);
 void EnemySet_MoveToRoomOnline(EnemySet *set, s32 room, s32 kind);
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
-s32 EnemySet_InitRouteWorkPhase(void *set, void *work);
+s32 EnemySet_InitRouteWorkPhase();
 s32 func_006B2460(void *set, void *work);
 /* The route's next rooms both ways: from `from` toward `to` into *fwd and back into *back; < 0 when there is none. */
 s8 Room_FindRouteStep(s8 from, s8 to, s8 *a, s8 *b);
@@ -104,7 +104,7 @@ extern u8 gNetMsg[];
 extern u8 gEnemyPool[][0xDB0];      /* the room's enemies, 0xDB0 bytes each */
 extern s8 D_0070E650[];     /* the rooms the route search has passed, so that none is entered twice (128 of them) */
 s32 is_session_submode_1_or_2();
-u8 *encode_float_xyz(f32 *xyz, u8 *out, s32 a, u8 *b);
+u8 *encode_float_xyz();
 void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 void EnemySet_ApplyToEnemy();
 s8 *Route_FindNodeList(s8 id, s8 *tbl);

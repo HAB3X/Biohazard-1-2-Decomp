@@ -34,14 +34,14 @@ void Enemy44_StepWalkToSpot(ActorF2 *o) {
             o->rot[1] +=
                 S16_ClampAbs((s16)((s16)Geom_HeadingTo(o->pos, &D_00750850.x) - o->rot[1]) + 0x7FFF + 1, o->unkBF8);
         }
-        func_0070E890((Thing *)o, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
     case 2:
         o->act[2]++;
         Enemy44_PickMotion(o, 0, 6);
         break;
     case 3:
-        if (func_0070E890((Thing *)o, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             func_0070D990(o);
         }
         break;
@@ -73,7 +73,7 @@ void Enemy44_StepTurnToPlayer(ActorF2 *o) {
         } else if (motion == 2 || motion == 3) {
             o->rot[1] += S16_ClampAbs((s16)turn + 0x7FFF + 1, o->unkBF6);
         }
-        func_0070E890((Thing *)o, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
     case 10:
         o->act[2]++;
@@ -83,7 +83,7 @@ void Enemy44_StepTurnToPlayer(ActorF2 *o) {
         o->unkC56 = o->act[3];
         break;
     case 11:
-        if (func_0070E890((Thing *)o, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             o->act[2]++;
         }
         break;

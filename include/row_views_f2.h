@@ -172,4 +172,28 @@ typedef struct {
     u8 unk8[4];
 } DoorBits;
 
+/* A character, as far as how far the blend into its second motion is. */
+typedef struct {
+    u8 unk0[0x204];
+    f32 blend;          /* 0x204 */
+    f32 full;           /* 0x208 */
+} TrackBlend;
+
+/* An enemy of type 41, as far as its kind and its counters. */
+typedef struct {
+    u8 unk0[0xBBC];
+    u8 unkBBC;
+    u8 unkBBD[0xD60 - 0xBBD];
+    s16 unkD60;
+    s16 unkD62;
+    s16 unkD64;
+    s16 unkD66;
+} Enemy41Counters;
+
+/* The room's models, as far as whether they are drawn: 0x80 hides one. */
+typedef struct {
+    u8 unk0[0x8A0];
+    u8 shown[64];
+} RoomModelsShown;
+
 #endif

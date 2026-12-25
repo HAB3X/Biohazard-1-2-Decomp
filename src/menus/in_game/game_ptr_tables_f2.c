@@ -26,7 +26,7 @@ void (*D_006D5680[4])() = {
 void (*D_00717830[16])() = {
     set_room_offset_from_camera, Job_HoldCameraForTime, Job_HoldCameraFlag26, Job_HoldCameraFlag27,
     Job_ShowTwoCamerasAndPrompt,
-    Job_HoldCameraFlag29, Job_ShowCameraAndPrompt, func_0055A110, func_0055A470, Job_AskThenUseUpItem,
+    Job_HoldCameraFlag29, Job_ShowCameraAndPrompt, Job_AskThenSetFlagWithSound, func_0055A470, Job_AskThenUseUpItem,
     Job_ShowDoorBlows, Job_StartCallbackAndRelease, Job_RaiseModelWithPrompt, NULL, NULL, NULL,
 };
 
@@ -85,7 +85,7 @@ void (*D_006D66F0[44])() = {
 };
 
 void (*D_006D67A0[4])() = {
-    Job_EndAtOnceA, Job_EndAtOnceB, Job_ClearViaTableEntryF2, func_0058E240,
+    Job_EndAtOnceA, Job_EndAtOnceB, Job_ClearViaTableEntryF2, Job_RunClimb,
 };
 
 void (*gZoneKind3Jobs[4])() = {
@@ -94,7 +94,7 @@ void (*gZoneKind3Jobs[4])() = {
 };
 
 void (*D_00718820[4])() = {
-    Item_RunTextTask, func_0058FA30, Job_RunClaimSteps, Job_ShowObtainedFile,
+    Item_RunTextTask, Job_AskToResetSetCounter, Job_RunClaimSteps, Job_ShowObtainedFile,
 };
 
 void (*D_006D67D0[12])() = {
@@ -137,7 +137,7 @@ void (*D_006D6D00[16])() = {
     Zone_StepDoor, func_00598990, Zone_OnDoorTouched,
     Zone_SetFlagOnEntry,
     collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate,
-    func_0059A800, Zone_StartReactionOnTouch,
+    Zone_ShowMessageOnEntryF2, Zone_StartReactionOnTouch,
     Zone_StartInteractionForCharacter, Zone_SetRoomBitOnEntry,
     Zone_PlayCenterSound, CollisionProxy_DoNothingForType10,
     Zone_SetOrClearRoomBit, CollisionProxy_ClearTouch,
@@ -1411,7 +1411,7 @@ void (*D_0074DA60[8])() = {
 };
 
 void (*D_00709230[4])() = {
-    func_006DA660, Enemy_StepTurnAround, Enemy_StepTurnToPoint, func_006DB080,
+    Thanatos_StepWalkAboutB, Enemy_StepTurnAround, Enemy_StepTurnToPoint, Thanatos_StepRunAboutB,
 };
 
 void (*D_0074DA90[4])() = {
@@ -1419,7 +1419,7 @@ void (*D_0074DA90[4])() = {
 };
 
 void (*D_0074DAA0[4])() = {
-    func_006DC560, func_006DC9D0, func_006DCF50, NULL,
+    Thanatos_StepGoAfterTargetB, Thanatos_StepRunAfterTargetB, func_006DCF50, NULL,
 };
 
 void (*D_00709250[8])() = {
@@ -1438,28 +1438,28 @@ void (*D_0074DAD0[4])() = {
 };
 
 void (*D_0074DE40[24])() = {
-    func_006DF220,
+    Job_AskThenTryToOpen,
     Job_ShowCameraWithTwoSounds,
-    func_006DF8C0,
+    Job_RunLetterLock,
     Job_AskThenSetFlag,
-    func_006E0340,
+    Job_AskWhenFlag35IsUpC,
     Job_RaiseModelWithCamera,
     Job_ShowCameraForASecond,
-    func_006E0C20,
+    Job_AskWhenFlag35IsUpB,
     Job_SwapRoomModels,
     Job_HoldPlayerWithCamera,
     Job_ShowModelsTurnAndMove,
     Job_RunCountdownPuzzle,
     Job_RaiseModelAsEventRuns,
     Job_ShowDoorBlowsB,
-    func_006E3B50,
+    Job_AskWhenTwoFlagsAreUp,
     Job_TurnTwoModelsUntilRoll,
     func_006E4290,
     Job_SpawnEffectListThenSound,
     EffectJob_SpawnAtPosition,
     Job_ShowCameraAndPromptB,
-    func_006E46F0,
-    func_006E4B50,
+    Job_AskWhenFlag35IsUp,
+    Job_WatchDoorDamage,
     Job_RollSoundAndFlag,
     Job_StartRoomModelLift,
 };
@@ -1482,11 +1482,11 @@ u32 D_0074EC50[24] = {
     (u32)Enemy_IdleRandomMotion,
     (u32)Enemy_IdleLookout3,
     (u32)func_006F3A70,
-    (u32)func_006F3B10,
+    (u32)Crow_StepFlyAtTarget,
     (u32)Crow_DescendAndLand2,
     (u32)Enemy_FloatUp,
     (u32)Enemy_RunFallAction,
-    (u32)func_006F45C0,
+    (u32)Crow_StepFlyRoute,
     (u32)Enemy_SlideToSavedPos20B,
     (u32)func_006F4D40,
     (u32)func_006F5500,
@@ -1510,8 +1510,8 @@ void (*D_0074ECD0[4])() = {
 };
 
 void (*D_0074EE20[20])() = {
-    func_006FA250, Job_AskWithCameraOnce, Job_ShowCameraUntilFlag, func_006FADD0, func_006FB020,
-    Job_AskToUseItemHere, func_006FB410, Job_AskWithCameraAndLine, func_006FB9F0, func_006FBAE0,
+    Job_RunFourDigitLockB, Job_AskWithCameraOnce, Job_ShowCameraUntilFlag, func_006FADD0, func_006FB020,
+    Job_AskToUseItemHere, Job_OfferOneOfFourItems, Job_AskWithCameraAndLine, func_006FB9F0, Job_RunSwitchedLamps,
     Job_PlayTwoChanceSounds, PoseJob_Run, Job_TurnToNextFlag, Job_AskWithCamera,
     Job_FlickerModelByFlag, Job_RunFourDigitLock, Job_AlternateTwoSounds, func_006FCFF0, tick_message64_then_flag60,
     Job_SpawnFourEffects,
@@ -1680,7 +1680,7 @@ void (*D_0074FF30[12])() = {
 };
 
 void (*D_0074FF60[4])() = {
-    func_006FE8B0, Enemy_TurnAroundAndReturn, Enemy_TurnToward, NULL,
+    Enemy41_StepWander, Enemy_TurnAroundAndReturn, Enemy_TurnToward, NULL,
 };
 
 void (*D_0074FF70[4])() = {
@@ -1688,7 +1688,7 @@ void (*D_0074FF70[4])() = {
 };
 
 void (*D_0074FF80[4])() = {
-    func_006FF7F0, Enemy41_StepChase, func_007000E0, NULL,
+    Enemy41_StepStalk, Enemy41_StepChase, func_007000E0, NULL,
 };
 
 void (*D_0074FF90[8])() = {
@@ -1697,8 +1697,8 @@ void (*D_0074FF90[8])() = {
 };
 
 void (*D_0074FFB0[8])() = {
-    Enemy_FindDoorPlace, Enemy_WalkToSavedPoint, func_00700430, Enemy_StepGoThroughDoor, Enemy_WalkToSavedPoint,
-    func_00700D00, Enemy_LeaveByDoor, NULL,
+    Enemy_FindDoorPlace, Enemy_WalkToSavedPoint, Enemy41_StepGoToSpot, Enemy_StepGoThroughDoor, Enemy_WalkToSavedPoint,
+    Enemy41_StepGoToDoorSpot, Enemy_LeaveByDoor, NULL,
 };
 
 void (*D_0074FFD0[4])() = {
@@ -1707,12 +1707,12 @@ void (*D_0074FFD0[4])() = {
 
 void (*D_00750110[12])() = {
     func_00703ED0, func_007046C0, func_00705060, func_00707EC0, func_00708010,
-    Npc_UpdateBrainA, Npc_UpdateBrainB, Enemy_StepAction, func_00707A70, func_007046A0,
+    Npc_UpdateBrainA, Npc_UpdateBrainB, Enemy_StepAction, Enemy41_StepComeThroughDoorB, func_007046A0,
     Enemy_SlideToSavedPos10C, func_007043D0,
 };
 
 void (*D_00750140[4])() = {
-    func_007046E0, Enemy_TurnAroundAndWait, Enemy_TurnTowardB, NULL,
+    Enemy41_StepWanderB, Enemy_TurnAroundAndWait, Enemy_TurnTowardB, NULL,
 };
 
 void (*D_00750150[4])() = {
@@ -1720,7 +1720,7 @@ void (*D_00750150[4])() = {
 };
 
 void (*D_00750160[4])() = {
-    func_007056D0, Enemy41_StepChaseB, Enemy41_StepChaseB, NULL,
+    Enemy41_StepStalkB, Enemy41_StepChaseB, Enemy41_StepChaseB, NULL,
 };
 
 void (*D_00750170[8])() = {
@@ -1729,8 +1729,8 @@ void (*D_00750170[8])() = {
 };
 
 void (*D_00750190[8])() = {
-    Enemy_FindDoorPlaceB, Enemy_StepWalkNavToDoor, func_007062D0, func_00706A10, Enemy_StepWalkNavToDoor,
-    func_00706EC0, Enemy_LeaveByDoorB, NULL,
+    Enemy_FindDoorPlaceB, Enemy_StepWalkNavToDoor, Enemy41_StepGoToSpotB, Enemy41_StepOpenDoorB,
+    Enemy_StepWalkNavToDoor, Enemy41_StepGoToDoorSpotB, Enemy_LeaveByDoorB, NULL,
 };
 
 void (*D_007501B0[4])() = {
@@ -1743,12 +1743,12 @@ void (*D_007502E0[8])() = {
 };
 
 void (*D_00750340[8])() = {
-    Enemy_LinkToKind44, Enemy_HideAtStart, func_0070A2C0, Enemy_StepGrowOnType44, Enemy_Hide,
+    Enemy_LinkToKind44, Enemy_HideAtStart, Enemy44_StepThrownPart, Enemy_StepGrowOnType44, Enemy_Hide,
     NULL, NULL, NULL,
 };
 
 void (*D_007507D0[8])() = {
-    Enemy44_Start, Enemy_RunStepAndCountDown, func_0070C740, func_0070D200, Enemy44_RunHurtAction,
+    Enemy44_Start, Enemy_RunStepAndCountDown, Enemy44_RunUntouchableAction, func_0070D200, Enemy44_RunHurtAction,
     NULL, NULL, NULL,
 };
 
@@ -1759,7 +1759,7 @@ void (*D_007507F0[12])() = {
 };
 
 u32 D_00750820[4] = {
-    0x0070C7D0U, (u32)Enemy44_StepGrabMotion, (u32)Enemy44_StepHoldTarget, (u32)func_0070CD70,
+    0x0070C7D0U, (u32)Enemy44_StepGrabMotion, (u32)Enemy44_StepHoldTarget, (u32)Enemy44_StepSendParts,
 };
 
 u32 D_00750830[4] = {
@@ -1767,14 +1767,14 @@ u32 D_00750830[4] = {
 };
 
 void (*D_00750AF0[16])() = {
-    Job_RollFlagByDifficulty, Job_ClaimSpot, func_007111F0, func_00711470, func_007119D0,
-    Job_RollOneOfThree, Job_AskThenToggleFlag, Job_EndAtOnceD, func_007120E0, Job_EndAtOnceE,
+    Job_RollFlagByDifficulty, Job_ClaimSpot, Job_OfferItemLeftAtSpot, Job_RunSignLock, Job_EnableZonesOfRoom,
+    Job_RollOneOfThree, Job_AskThenToggleFlag, Job_EndAtOnceD, Job_RunPlatePuzzle, Job_EndAtOnceE,
     Job_AskThenShowTwoCameras, Job_RepeatEffectWhileFlags, Job_SetFlagIfPlayerInZone, Job_StartThreeEffects, NULL,
     NULL,
 };
 
 void (*D_00750F80[8])() = {
-    func_00713EE0, func_00714160, func_00714410, func_007144D0, func_00714650,
+    Job_SetFlagsWhenListedGone, func_00714160, Job_WalkThroughList, func_007144D0, Job_CountTimeLeft,
     NULL, NULL, NULL,
 };
 
@@ -1784,7 +1784,7 @@ void (*D_00750FA0[4])() = {
 };
 
 void (*D_00751090[8])() = {
-    Job_DoNothing, func_00714800, Job_RunFirstUnsetStep, Job_EndPlayerByScript, Job_KeepDoorWhole,
+    Job_DoNothing, Job_RunPressAlong, Job_RunFirstUnsetStep, Job_EndPlayerByScript, Job_KeepDoorWhole,
     Job_CreateResourceCallback, NULL, NULL,
 };
 
@@ -1831,17 +1831,8 @@ u32 D_00751770[8] = {
     0x00589C5CU, 0x00589CECU, 0x00589D7CU, 0x00589E44U, 0x00589F04U, 0x00589FC4U, 0x00589FD8U, 0x0058A068U,
 };
 
-u32 D_00751830[12] = {
-    0x0058E32CU, 0x0058E364U, 0x0058E3B0U, 0x0058E440U, 0x0058E470U, 0x0058E4B8U, 0x0058E570U, 0x0058E5FCU,
-    0x0058E63CU, 0x0058E5BCU, 0x00000000U, 0x00000000U,
-};
-
 u32 D_00751860[8] = {
     0x0058E734U, 0x0058E76CU, 0x0058E7E4U, 0x0058E878U, 0x0058E980U, 0x0058E964U, 0x0058E924U, 0x00000000U,
-};
-
-u32 D_007518C0[8] = {
-    0x0058FA84U, 0x0058FC00U, 0x0058FB34U, 0x0058FC44U, 0x0058FC8CU, 0x0058FCA8U, 0x0058FCB8U, 0x00000000U,
 };
 
 u32 D_00751A00[8] = {
@@ -2008,54 +1999,7 @@ u32 D_007550D0[8] = {
     0x006BDFB0U, 0x006BE094U, 0x006BE114U, 0x006BE13CU, 0x006BE21CU, 0x006BE2B0U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00755330[8] = {
-    0x006CF138U, 0x006CF220U, 0x006CF270U, 0x006CF368U, 0x006CF408U, 0x006CF4A8U, 0x006CF4C4U, 0x006CF508U,
-};
-
 /* The table at 0x00755350 is the jump table of Thanatos_OpenAndCrossDoor, built from C. */
 
 /* The table at 0x00755390 is the jump table of Actor_PlaceFromScenarioRecord, built from C. */
-
-u32 D_007553B0[8] = {
-    0x006DF3F0U, 0x006DF484U, 0x006DF4A8U, 0x006DF50CU, 0x006DF52CU, 0x006DF54CU, 0x006DF5D4U, 0x00000000U,
-};
-
-u32 D_007553D0[8] = {
-    0x006DF954U, 0x006DFA40U, 0x006DFAACU, 0x006DFACCU, 0x006DFB7CU, 0x006DFC14U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00755460[8] = {
-    0x006E6660U, 0x006E66FCU, 0x006E6764U, 0x006E68C4U, 0x006E6984U, 0x006E69A0U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00755480[92] = {
-    0x006E8508U, 0x006E8518U, 0x006E8528U, 0x006E8538U, 0x006E8548U, 0x006E8924U, 0x006E8558U, 0x006E8568U,
-    0x006E8578U, 0x006E8588U, 0x006E8598U, 0x006E8924U, 0x006E8924U, 0x006E8924U, 0x006E85A8U, 0x006E8924U,
-    0x006E8924U, 0x006E85B8U, 0x006E85C8U, 0x006E85D8U, 0x006E85E8U, 0x006E8924U, 0x006E8924U, 0x006E8924U,
-    0x006E85F8U, 0x006E8608U, 0x006E8924U, 0x006E8924U, 0x006E8618U, 0x006E8628U, 0x006E8638U, 0x006E8648U,
-    0x006E8658U, 0x006E8668U, 0x006E8678U, 0x006E8688U, 0x006E8924U, 0x006E8924U, 0x006E8924U, 0x006E8924U,
-    0x006E8698U, 0x006E86A8U, 0x006E86B8U, 0x006E86C8U, 0x006E86D8U, 0x006E86E8U, 0x006E86F8U, 0x006E8708U,
-    0x006E8924U, 0x006E8924U, 0x006E8718U, 0x006E8728U, 0x006E8738U, 0x006E8748U, 0x006E8758U, 0x006E8768U,
-    0x006E8778U, 0x006E8788U, 0x006E8798U, 0x006E87A8U, 0x006E87B8U, 0x006E87C8U, 0x006E87D8U, 0x006E87E8U,
-    0x006E87F8U, 0x006E8808U, 0x006E8818U, 0x006E8828U, 0x006E8838U, 0x006E8848U, 0x006E8858U, 0x006E8868U,
-    0x006E8878U, 0x006E8888U, 0x006E8898U, 0x006E8924U, 0x006E88A8U, 0x006E88B8U, 0x006E88C8U, 0x006E88D8U,
-    0x006E8924U, 0x006E8924U, 0x006E8924U, 0x006E8924U, 0x006E8924U, 0x006E8924U, 0x006E8924U, 0x006E88E8U,
-    0x006E88F8U, 0x006E8908U, 0x006E8918U, 0x00000000U,
-};
-
-u32 D_00755690[8] = {
-    0x006FA2E8U, 0x006FA3DCU, 0x006FA44CU, 0x006FA46CU, 0x006FA530U, 0x006FA5B8U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_007556D0[8] = {
-    0x006FB4B0U, 0x006FB5E8U, 0x006FB638U, 0x006FB660U, 0x006FB6D8U, 0x006FB6ECU, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00755710[8] = {
-    0x00707D78U, 0x00707D18U, 0x00707C9CU, 0x00707C9CU, 0x00707C9CU, 0x00707CD8U, 0x00707CD8U, 0x00000000U,
-};
-
-u32 D_00755810[8] = {
-    0x00712194U, 0x007122F4U, 0x0071237CU, 0x007124E0U, 0x00712670U, 0x007126A0U, 0x007126BCU, 0x00000000U,
-};
 

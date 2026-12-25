@@ -339,14 +339,14 @@ void Enemy_WriteSetTimerMsg9(ActorD *a, EnemySet *set) {
 
 /* Message 9, apply: sets the set's timer to the sender's plus one (at most 254) and takes the set byte.
    File 2 only. */
-s32 Enemy_ApplySetTimerMsg9(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetTimerMsg9(EnemySet *set, u8 *msg) {
     gEnemySetTimer[set->index] = msg[0];
     gEnemySetTimer[set->index]++;
     if (gEnemySetTimer[set->index] == 0xFF) {
         gEnemySetTimer[set->index] = 0xFE;
     }
     set->unk21 = msg[1];
-    return 0;
+    return NULL;
 }
 
 /* Writes the enemy's whole state: its position, heading and health go to its set, and with its action and timers to
@@ -384,7 +384,7 @@ void Enemy_WriteAllFieldsMsg(ActorF2 *a, EnemySet *set) {
 
 /* Message 20, apply: moves a set's enemy to the x position in the message and puts it in action 2, step 3.
    File 2 only. */
-void Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
+ActorF2 *Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
     ActorF2 *a = Enemy_FindActiveOfSet(set);
 
     if (a != NULL) {
@@ -396,6 +396,7 @@ void Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
         a->unkC55 = 1;
         a->contactFlags |= 1;
     }
+    return a;
 }
 
 /* Message 28, write: puts the enemy's position and heading in its set, and its step, timer and one byte in the
@@ -459,7 +460,7 @@ ActorF2 *Enemy_ApplyHurtStartMsg29(EnemySet *set, PlaceMsg *msg) {
 
 /* Message 30, apply: gives a set the packed position of the message and its hidden step.
    File 2 only. */
-s32 Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
     s32 v[3];
     u8 flag = 0;
 
@@ -468,7 +469,7 @@ s32 Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
     set->pos[1] = v[1];
     set->pos[2] = v[2];
     set->hiddenStep = src[7];
-    return 0;
+    return NULL;
 }
 
 /* Writes the enemy's whole state as Enemy_WriteAllFieldsMsg does, with byte 0xD93 in the set's byte 0x39 in place of
@@ -597,14 +598,14 @@ void Enemy_WriteSetByteMsg52(ActorD *a, EnemySet *set) {
 
 /* Message 52, apply: gives the set the byte of the message.
    File 2 only. */
-s32 Enemy_ApplySetByteMsg52(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetByteMsg52(EnemySet *set, u8 *msg) {
     set->unk39 = msg[1];
-    return 0;
+    return NULL;
 }
 
 /* Message 53, apply: gives a set the packed position of the message and clears its byte.
    File 2 only. */
-s32 Enemy_ApplyPlaceMsg53(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyPlaceMsg53(EnemySet *set, u8 *src) {
     s32 pos[3];
     u8 flag = 0;
 
@@ -613,7 +614,7 @@ s32 Enemy_ApplyPlaceMsg53(EnemySet *set, u8 *src) {
     set->pos[1] = pos[1];
     set->pos[2] = pos[2];
     set->unk39 = 0;
-    return 0;
+    return NULL;
 }
 
 /* Message 54, apply: puts a set's enemy in action 2 with no health left (health -1, the set's too). Other death
@@ -664,9 +665,9 @@ void Enemy_WriteSetFlagsMsg57(ActorF2 *a) {
 
 /* Message 57, apply: gives the set the byte of the message.
    File 2 only. */
-s32 Enemy_ApplySetFlagsMsg57(EnemySet *set, u8 *msg) {
+ActorF2 *Enemy_ApplySetFlagsMsg57(EnemySet *set, u8 *msg) {
     set->unk3B[5] = *msg;
-    return 0;
+    return NULL;
 }
 
 /* Message 63, apply: gives a set and its enemy the health of the message, and the enemy the bytes of the hit. Returns
@@ -786,7 +787,7 @@ ActorF2 *Enemy_ApplyDeadStartToSet(EnemySet *set, u8 *msg) {
 /* Message 76, apply: gives a set the packed position of the message and its hidden step; byte for byte the same as
    Enemy_ApplyGoalMsg30.
    File 2 only. */
-s32 Enemy_ApplyGoalMsg76(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyGoalMsg76(EnemySet *set, u8 *src) {
     s32 v[3];
     u8 flag = 0;
 
@@ -795,7 +796,7 @@ s32 Enemy_ApplyGoalMsg76(EnemySet *set, u8 *src) {
     set->pos[1] = v[1];
     set->pos[2] = v[2];
     set->hiddenStep = src[7];
-    return 0;
+    return NULL;
 }
 
 /* Message 89, write: writes what Enemy_WriteDeadStartBytes writes, the place, step and hit bytes of a dead enemy.
@@ -807,7 +808,7 @@ void Enemy_WriteDeadStartMsg89(ActorF2 *a, EnemySet *set) {
 /* Message 90, apply: gives a set the packed position of the message and its hidden step; byte for byte the same as
    Enemy_ApplyGoalMsg30.
    File 2 only. */
-s32 Enemy_ApplyGoalStepMsg90(EnemySet *set, u8 *src) {
+ActorF2 *Enemy_ApplyGoalStepMsg90(EnemySet *set, u8 *src) {
     s32 v[3];
     u8 flag = 0;
 
@@ -816,7 +817,7 @@ s32 Enemy_ApplyGoalStepMsg90(EnemySet *set, u8 *src) {
     set->pos[1] = v[1];
     set->pos[2] = v[2];
     set->hiddenStep = src[7];
-    return 0;
+    return NULL;
 }
 
 /* Packs rows of the enemy's interest table, a given number of 13-bit values, into the bit stream and returns where the

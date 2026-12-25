@@ -249,7 +249,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Script_InvalidateRegistryOwnership` | Script command: clears the local player's ownership in the registry |
 | `script_op_warp_partner_to_room` | Script op 0x1A2: moves a player character to a room and place, restarts its state and binds the route to it (or refreshes its room transition) |
 | `script_op_set_partner_action` | Script op 0x1A3: sets a player character's scripted action and heading, restarts its state and, for another room's character, plays the reaction when the ... |
-| `func_006D1150` | Picks the actor's target and, when found, runs func_006D3B60 on it; otherwise sets the stop bit and runs the handler for the actor's substate |
+| `func_006D1150` | Picks the actor's target and, when found, runs Thanatos_PickActionFromTable on it; otherwise sets the stop bit and runs the handler for the actor's substate |
 | `func_006D20F0` | Copies the target's position into the actor's route and runs the handler for its substate; without a target runs Enemy_RecoverFromHit instead |
 | `func_006D3A80` | Picks a new action for the 0x6D3A80 actor from the table row the dice choose, after the actor's own set-up, and arms its wait |
 
@@ -538,7 +538,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_RemoveNpc`, `fun
 | `Script_SetPlayerFlag1050` | Script op: for each computer-controlled partner sets the word at 0x1050 to 1 when args[0] is 1, else to 0 |
 | `Scr_RemovePartner` | Script command: takes partner args[0] out of the game, leaving behind what it holds; nothing for a person's character |
 | `Enemy_StepWaitThenAct` | Waits out the actor's timer in its current motion, then runs Enemy_RecoverFromHit |
-| `func_006DB4C0` | Once past its first phase, an actor with unkD65 clear that finds a target goes on to func_006D3B60; otherwise sets bit 0 of the byte at 0x115 and runs the ... |
+| `func_006DB4C0` | Once past its first phase, an actor with unkD65 clear that finds a target goes on to Thanatos_PickActionFromTable; otherwise sets bit 0 of the byte at 0x115 ... |
 | `func_006D1360` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the motion now playing and act[1], waits for the animation and the view check, then hands ... |
 | `func_006DCF50` | Starts motion 5 on the actor and ticks it until its animation ends, then runs the next step |
 | `func_006DDFB0` | Picks a new four-step action for the actor from the table row the dice choose and arms its wait, unless the actor's state check refuses |

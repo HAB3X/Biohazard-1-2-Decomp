@@ -1,0 +1,161 @@
+// cc: mwcps2-3.0b38-030307 -O4 -str readonly
+/* FILE 2 ONLY | game > rooms > plate_puzzle_job_f2.c */
+/* File 2's puzzle with four plates and five places. */
+
+#include "common.h"
+#include "plate_puzzle_job_f2.h"
+
+/* Whether event flag n is set.
+   File 2 only. */
+static inline s32 EvFlag_IsSet(u32 n) {
+    u32 word = gEventFlags[n >> 5];
+    return word & (1 << (n & 0x1F));
+}
+
+/* Lets the player move plates to the one free place, along the ways that a table allows, until each is in its own.
+   File 2 only. */
+void Job_RunPlatePuzzle(Job *j) {
+    PlatePuzzleWork *w = (PlatePuzzleWork *)j;
+    s32 i;
+    PuzzlePlate **plates;
+    u8 *pick;
+    s16 *held;
+    PuzzlePlate *p;
+    s32 n;
+    s32 at;
+    s32 cam;
+
+    if (Player_IsBusyOrFlagged() != 0) {
+        w->step = 6;
+    } else {
+        D_00491359[0] = 3;
+    }
+    if (EvFlag_IsSet(j->args[0]) && w->step != 5) {
+        w->step = 6;
+    }
+    plates = w->plates;
+    switch (w->step) {
+    case 0:
+        w->step = 1;
+        pick = D_00750D90[gGameDifficulty[0] * 2 + (random_number(1) & 1)];
+        for (i = 0; i < 5; i++) {
+            held = &w->held[i];
+            *held = pick[i];
+            if (*held != 0xFF) {
+                p = (PuzzlePlate *)Effect_FindByKind((u8)*held);
+                plates[*held] = p;
+                if (p != NULL) {
+                    gScriptGlobalMask[0] |= 1 << *held;
+                    p->base = D_00750DC0[i];
+                    p->pos = p->base;
+                    p->alpha = 1.0f;
+                }
+            } else {
+                plates[*held] = NULL;
+            }
+        }
+        Actor_QueueReaction(&gPlayers[gGame.playerNo], 5);
+        Camera_ForceRoomCamera(j->args[2], 0xFFFF);
+        Prompt_StartChoice(j, 1);
+        Prompt_ShowMessageAndConfirm(j->args[3], 1);
+        break;
+    case 1:
+        Prompt_StepChoice(j, 2, 5);
+        Prompt_ShowMessageAndConfirm(j->args[3], 1);
+        if (w->step == 2) {
+            w->at = 0;
+            p = (PuzzlePlate *)Effect_FindByKind(6);
+            plates[8] = p;
+            p->base = D_00750E00[0];
+            p->pos = p->base;
+            gScriptGlobalMask[0] |= 0x40;
+        }
+        break;
+    case 2:
+        at = w->at;
+        if (gMenuPad.pressed & 0xC) {
+            request_bank2_sound_remapped(0, 0x8B);
+        }
+        if (gMenuPad.pressed & 4) {
+            w->at = 0 >= at ? 4 : at - 1;
+        } else if (gMenuPad.pressed & 8) {
+            w->at = at >= 4 ? 0 : at + 1;
+        } else if (D_00491360[0] & 0x20) {
+            request_bank2_sound_remapped(0, 0x8A);
+            for (i = 0; i < 5; i++) {
+                n = D_00750E40[w->at][i];
+                if (n != 0xFF && w->held[n] == 0xFF) {
+                    w->step = 3;
+                    w->sub = 0;
+                    w->slot = n;
+                }
+            }
+        } else if (D_00491360[0] & 0x10) {
+            w->step = 6;
+        }
+        p = plates[8];
+        p->base = D_00750E00[w->at];
+        p->pos = p->base;
+        Prompt_ShowMessage(j->args[4], 1);
+        break;
+    case 3:
+        switch (w->sub) {
+        case 0:
+            w->sub = 1;
+            w->held[w->slot] = w->held[w->at];
+            w->held[w->at] = 0xFF;
+        case 1:
+            p = plates[w->held[w->slot]];
+            p->alpha -= 0.06666667f;
+            if (p->alpha <= 0.0f) {
+                p->alpha = 0.0f;
+                w->sub = 2;
+                p->pos = D_00750DC0[w->slot];
+            }
+            break;
+        case 2:
+            p = plates[w->held[w->slot]];
+            p->alpha += 0.06666667f;
+            if (!(p->alpha < 1.0f)) {
+                p->alpha = 1.0f;
+                w->sub = 3;
+            }
+            break;
+        case 3:
+            n = 0;
+            for (i = 0; i < 5; i++) {
+                if (w->held[i] == i) {
+                    n++;
+                }
+            }
+            if (n >= 4) {
+                w->step = 4;
+            } else {
+                w->step = 2;
+            }
+            break;
+        }
+        Prompt_ShowMessage(j->args[4], 1);
+        break;
+    case 4:
+        w->step = 5;
+        w->at = 30;
+        EvFlag_PutAsOurs(j->args[0], 1);
+        set_or_clear_auxiliary_spk_bit(0x92, 1);
+        break;
+    case 5:
+        if (--w->at > 0) {
+            break;
+        }
+    case 6:
+        gWorldState.flagBanks[0][(u32)j->args[1] >> 5] &= ~(1 << (j->args[1] & 31));
+        cam = gRoomCamerasCurrent[0];
+        if (cam == j->args[2]) {
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[cam].v = 0;
+        }
+        Actor_QueueReaction(&gPlayers[gGame.playerNo], 0);
+        Job_Clear(j);
+        break;
+    }
+}

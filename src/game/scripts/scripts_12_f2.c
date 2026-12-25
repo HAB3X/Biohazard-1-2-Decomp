@@ -48,7 +48,7 @@ s32 Enemy_PickTarget(Thing *t, s32 a);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_RecoverFromHit(Thing *t);
-void func_006D3B60(Thing *t);
+void Thanatos_PickActionFromTable();
 
 extern void (*D_0074DA90[])(Thing *);
 extern void (*D_0074C878[])(Thing *);
@@ -510,12 +510,12 @@ void Enemy_StepWaitThenAct(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
-/* Once past its first phase, an actor with unkD65 clear that finds a target goes on to func_006D3B60; otherwise sets
-   bit 0 of the byte at 0x115 and runs the handler for its substate.
+/* Once past its first phase, an actor with unkD65 clear that finds a target goes on to Thanatos_PickActionFromTable;
+   otherwise sets bit 0 of the byte at 0x115 and runs the handler for its substate.
    File 2 only. */
 void func_006DB4C0(Thing *t) {
     if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
-        func_006D3B60(t);
+        Thanatos_PickActionFromTable(t);
         return;
     }
     t->parts[33] |= 1;

@@ -66,7 +66,7 @@ void Npc_RunRoomStep(ActorF2 *o) {
             func_006F8DE0(o);
             break;
         case 10:
-            func_006F8DF0(o);
+            Npc_WalkFixedRoute(o);
             break;
         case 11:
             func_006F91F0(o);

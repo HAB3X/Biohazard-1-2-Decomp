@@ -58,7 +58,7 @@ u16 random_number(s32 n);
 void Enemy44_PickMotion();
 s32 func_0070F8F0();
 void func_0070D990();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy_ForgetTargets();
 f32 Math_SafeSqrt(f32 x);
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);

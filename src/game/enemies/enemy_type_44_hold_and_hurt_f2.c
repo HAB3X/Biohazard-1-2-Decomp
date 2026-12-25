@@ -20,7 +20,7 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
         if (gGame.playerNo != get_first_room_owner(o->room) && (o->motion == 14 || o->motion == 15)) {
             o->act[2] = 2;
             o->timer1 = 4;
-            func_0070E890(o, 1.0f);
+            Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         } else {
             o->act[2]++;
             o->unkB36 = 0;
@@ -34,7 +34,7 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
             Enemy44_PickMotion(o, 2, 14);
             o->timer1 = 4;
         } else {
-            func_0070E890(o, 1.0f);
+            Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         }
         break;
     case 2:
@@ -45,7 +45,7 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
         } else if (o->unkB36 == 4 || who->motionKind != 0xB0) {
             o->act[2] = 4;
             Enemy44_PickMotion(o, 2, 16);
-        } else if ((s8)func_0070E890(o, 1.0f) == 2) {
+        } else if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) == 2) {
             if (--o->timer1 <= 0) {
                 o->act[2] = 3;
                 who->unkB36 = 99;
@@ -61,7 +61,7 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
             o->act[2] = 4;
             Enemy44_PickMotion(o, 2, 16);
         } else {
-            func_0070E890(o, 1.0f);
+            Enemy44_AdvanceMotions((Thing *)o, 1.0f);
             if (--o->timer2 < 0) {
                 o->act[2] = 4;
                 Enemy44_PickMotion(o, 2, 16);
@@ -69,13 +69,13 @@ void Enemy44_StepHoldTarget(ActorF2 *o) {
         }
         break;
     case 4:
-        if ((s8)func_0070E890(o, 1.0f) > 0) {
+        if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
             Enemy44_ChooseStep(o);
         }
         break;
     case 5:
         o->noHitTimer = 0xFF;
-        if ((s8)func_0070E890(o, 1.0f) > 0 && (s8)Enemy_CheckDeathOrHit(o) == 0) {
+        if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0 && (s8)Enemy_CheckDeathOrHit(o) == 0) {
             func_0070DE40(o, 1, 2);
         }
         break;
@@ -118,7 +118,7 @@ void Enemy44_StepHurt(ActorF2 *o) {
             Vec3_Add(&at, &at, ((PartsModel *)o->model)->part[45]->m[3]);
             spawn_scaled_effect_by_table((f32 *)&at, 2, D_00249154);
             o->unkD30 = Enemy44_HurtFirstPart(o, 0);
-            func_0070F800(o);
+            Enemy44_StartGlowChange(o);
             o->timer0 = 120 / gFrameStep;
             Enemy44_StartTrackMotion((DrawObjFull *)o, 31, 2, 0.0f);
             request_spatial_actor_sound_bank12(o, (random_number(1) & 1) + 48, 0);
@@ -130,7 +130,7 @@ void Enemy44_StepHurt(ActorF2 *o) {
         } else if (o->unk1F2 != 108 && o->unk1F2 != 109) {
             Enemy44_PickMotion(o, 0, 24);
         } else {
-            func_0070E890(o, 1.0f);
+            Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         }
         break;
     case 5:
@@ -157,7 +157,7 @@ void Enemy44_ChooseStep(ActorF2 *o) {
     o->unkBFD = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
-    if (gGame.playerNo == get_first_room_owner(o->room) && o->unkBCA > 0 && func_0070EFD0(o) != 0) {
+    if (gGame.playerNo == get_first_room_owner(o->room) && o->unkBCA > 0 && Enemy44_AnswerNearestPlayer(o) != 0) {
         return;
     }
     if (((InterestRow *)&((ActorAltF2 *)o)->unkC00)[o->unkC42][o->targetIndex] < 250) {
@@ -180,7 +180,7 @@ void Enemy44_ChooseStep(ActorF2 *o) {
             o->act[1] = 0;
         }
     } else if (((ActorAltF2 *)o)->unkD24 <= 0) {
-        if (func_0070EFD0(o) == 0) {
+        if (Enemy44_AnswerNearestPlayer(o) == 0) {
             o->act[0] = 1;
             o->act[1] = 2;
         }
@@ -226,7 +226,7 @@ void Enemy44_StepDie(ActorF2 *o) {
         if ((o->motion == 24 || o->motion == 25) && !(o->motionTracks < o->unk1EC)) {
             o->act[2] = 2;
             o->timer0 = o->timer1 = 60 / gFrameStep;
-            func_0070E890(o, 1.0f);
+            Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         } else {
             Enemy44_PickMotion(o, 0, 24);
         }
@@ -236,7 +236,7 @@ void Enemy44_StepDie(ActorF2 *o) {
         ((FadeTimers *)o)->a = ((FadeTimers *)o)->b = 60 / gFrameStep;
         break;
     case 1:
-        func_0070E890(o, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         if (!(o->motionTracks <= o->unk1EC)) {
             o->act[2]++;
         }
@@ -250,7 +250,7 @@ void Enemy44_StepDie(ActorF2 *o) {
         Enemy44_StartTrackMotion((DrawObjFull *)o, 40, 5, 0.0f);
         break;
     case 3:
-        func_0070E890(o, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)o, 1.0f);
         break;
     case 5:
         o->act[2] = 2;

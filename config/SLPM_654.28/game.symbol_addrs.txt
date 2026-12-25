@@ -9547,3 +9547,5 @@ Enemy_ScoreAll = 0x00604870; // type:func
 Door_PlaceModelByFirstKeys = 0x00682CC0; // type:func
 // src: TWIN f2 RoomLight_SetColours
 RoomLight_SetColours = 0x00547680; // type:func
+// src: TWIN f2 Thanatos_PickActionFromTable
+Thanatos_PickActionFromTable = 0x006D3B60; // type:func

@@ -3154,7 +3154,6 @@ Enemy_StartMotionForSet = 0x006DDBE0; // type:func
 Enemy_StartMotionsFromTable = 0x006DDDA0; // type:func
 // src: BEHAVIOUR Thanatos_ChooseNext for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp since unk (blind reading round 4)
 Enemy_RecoverFromHit = 0x006DDEA0; // type:func
-func_006D3B60 = 0x006DE090; // type:func
 // src: BEHAVIOUR picks near or far action triple from D_007093F0 and random wait
 Scr_PickRangeAction = 0x006DE300; // type:func
 func_006D4040 = 0x006DE570; // type:func
