@@ -10,12 +10,16 @@ typedef struct InvCell {
     u8 id;              /* 0x01: the item */
     u16 content;        /* 0x02: what the item holds (its ammo or a file's number) */
     s16 count;          /* 0x04: the quantity */
-    u8 pad6[0x48 - 6];
+    s16 unk6;
+    char name[0x40];    /* 0x08 */
     s32 flags;          /* 0x48: item_shows_count reads them */
     u8 itemId;          /* 0x4C: the item's type */
-    u8 unk4D[2];
+    u8 fromScene;       /* 0x4D: a room's own item, named by the room's scene record */
+    u8 unk4E;
     s8 unk4F;           /* 0x4F */
-    u8 unk50[0x98 - 0x50];
+    u8 unk50[4];
+    char text[0x40];    /* 0x54: what the item is */
+    u8 *icon;           /* 0x94: its icon's record (draw_item_icon_entry) */
 } InvCell;
 
 /* The in-game menu's state, reached through gUiScreen (File 2's own files call it gUiScreen; the game's code addresses
@@ -77,7 +81,8 @@ typedef struct UiScreen {
     u8 unk3108;             /* 0x3108 */
     u8 itemCursor[4];       /* 0x3109: per player, the item cursor */
     u8 unk310D;             /* 0x310D */
-    u8 unk310E[0x32C0 - 0x310E];
+    char names[4][10];      /* 0x310E: per player, the name shown over the pockets */
+    u8 unk3136[0x32C0 - 0x3136];
     u16 pad;                /* 0x32C0: buttons pressed */
     u16 held;               /* 0x32C2 */
     u16 repeat;             /* 0x32C4 */

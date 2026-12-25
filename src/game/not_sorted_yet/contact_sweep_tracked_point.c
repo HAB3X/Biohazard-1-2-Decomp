@@ -239,7 +239,7 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
             o->unk188 = 1;
         }
     }
-    if (VER(Hit_SweepLine, func_0054A040)((f32)(u32)s->margin, (HitSweep *)h, &from, &to, &stop) != 0) {
+    if (Hit_SweepLine((f32)(u32)s->margin, (HitSweep *)h, &from, &to, &stop) != 0) {
         h->result = 0;
         r = 0;
         *done = 1;

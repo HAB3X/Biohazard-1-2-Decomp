@@ -240,7 +240,7 @@ void Char_CheckAimStep(DrawObjFull *o) {
         func_00554C10(o);
         break;
     case 50:
-        func_00556720(o);
+        Char_CheckWalkWithWeapon(o);
         break;
     case 51:
         func_00554C10(o);

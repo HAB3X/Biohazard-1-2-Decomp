@@ -3,6 +3,7 @@
 #define DOOR_DAMAGE_AND_ZONE_TEST_F2_H
 
 #include "common.h"
+#include "vu0.h"
 #include "row_views_f2.h"
 #include "enemy_f2_steps.h"
 
@@ -49,5 +50,9 @@ void *Zone_FindDoor(u8 id);
 
 void Door_TakeDamage(u8 room, u8 slot, s32 amount);
 s32 Zone_ContainsCharacter(ActorF2 *o, DoorZoneModels *z, Vec3 *at, f32 height);
+
+void PointToPoint(f32 *out, const f32 *a, const f32 *b);
+s32 Ground_IntersectLines(f32 *out, const f32 *p, const f32 *d, const f32 *q, const f32 *e);
+void Zone_GetCentre(s32 (*in)[2], f32 *out);
 
 #endif

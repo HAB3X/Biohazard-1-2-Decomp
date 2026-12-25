@@ -81,6 +81,55 @@ s16 Attack_CalcEnemyDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
     }
     return r;
 }
+
+/* Attack_CalcEnemyDamage for a target that is no enemy: the percentage depends on the weapon and the distance alone,
+   and rule bit 8 doubles the damage.
+   File 2 only. */
+s16 Attack_CalcPlainDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult) {
+    f32 f;
+    f32 dist;
+    s16 band;
+    s32 v;
+    s16 d;
+    s16 r;
+    s16 *e;
+    s16 t;
+
+    if (rec[0x13] >= 0xC8) {
+        *out = rec[0x11];
+        return *(s16 *)(rec + 2);
+    }
+    if (rec[0x13] > 0x8F) {
+        *out = 0;
+        return 0;
+    }
+    dist = flvecCalcDistance(a->pos, b->pos);
+    if (dist < 140.0f) {
+        band = 0;
+    } else if (dist < 600.0f) {
+        band = 1;
+    } else {
+        band = 2;
+    }
+    e = D_0074C050[band + rec[0x13] * 3];
+    v = e[0];
+    *out = e[1];
+    t = D_00740E90[rec[0x13]];
+    d = t * v / 100;
+    f = (f32)d * b->damageScale;
+    f = f * mult;
+    if (gRuleBits[0] & 8) {
+        f = f * 2.0f;
+    }
+    f = f < -32767.0f ? -32767.0f : (f > 32767.0f ? 32767.0f : f);
+    r = f;
+    if (!(mult <= 1.0f)) {
+        if (*out < 2) {
+            (*out)++;
+        }
+    }
+    return r;
+}
 #ifdef NON_MATCHING /* registers: the original masks the id into a2 and keeps a1 for the call; 14 words off */
 
 /* Handles an item pickup by the kind of the item (the half word at 0x3967D6 + 0x3C a row): kind 0x193 runs

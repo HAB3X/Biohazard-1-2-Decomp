@@ -26,7 +26,7 @@
 #include "enums/actor_type.h"
 
 void Actor_ChangeMotionSlow(DrawObjFull *o, s32 motion, f32 start);
-void func_005D8CF0(DrawObjFull *o);
+void Enemy32_ChooseNextAction(DrawObjFull *o);
 s32 Char_StepReadyWeapon(DrawObjFull *o);
 
 #define ENTER_ACTION_ONE(o, kind) \
@@ -343,7 +343,7 @@ void func_005D5510(DrawObjFull *o) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
         }
         break;
     }

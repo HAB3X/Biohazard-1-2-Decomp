@@ -50,4 +50,16 @@ s32 Enemy_PickTarget();
 void Dog_ChooseByDistance();
 void Dog_StepWalkRoute(ActorF2 *o);
 
+typedef struct {
+    u8 unk0[0xD18];
+    s8 runFrame;
+} DogRun;
+
+extern SpeedRow gEnemySpeedsColumn1[];
+
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+void Dog_StartTurnToTarget();
+void Dog_StartTurnToTargetSide();
+void Dog_StepRunToTarget(ActorF2 *o);
+
 #endif

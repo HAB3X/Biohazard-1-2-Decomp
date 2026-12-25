@@ -175,7 +175,7 @@ s32 Caterpillar_ShouldDropTarget(ActorF2 *a) {
 /* The opposite of Caterpillar_ShouldDropTarget for a player or NPC: 1 while the target is in the game and none of that
    holds. With any other target, the enemy's own flag.
    File 2 only. */
-u8 Caterpillar_CanKeepTarget(ActorF2 *a) {
+s32 Caterpillar_CanKeepTarget(ActorF2 *a) {
     ActorF2 *player;
 
     player = gCaterpillarTarget;

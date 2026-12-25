@@ -120,7 +120,7 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 | `find_next_listed_player` | Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping empty entries) after the selected one, or -1 when ... |
 | `draw_item_screen_item_model` | When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local player's byte 0x54F is not 9), and if its first ... |
 
-Drafts that do not match the game yet: `func_006AAE20`.
+Drafts that do not match the game yet: `Menu_DrawVirusPicture`.
 
 ### [files_and_map_f2.c](files_and_map_f2.c)
 

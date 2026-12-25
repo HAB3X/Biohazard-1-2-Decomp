@@ -3,6 +3,7 @@
 #define NPC_FOLLOW_PLAYER_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "enemy_f2_steps.h"
 #include "effect.h"
 
@@ -17,5 +18,11 @@ s32 Npc_FollowThroughDoor();
 void Npc_FindWayToPlayer();
 
 void Npc_StepFollowPlayer(Npc *n);
+
+extern EnemyRowByte gEnemySetsDead[];
+
+void Npc_FindWantedTarget(Npc *n);
+void Npc_SendActionToOthers(Npc *o, u8 kind);
+void Npc_WaitForCharacterWithin300(Npc *n);
 
 #endif

@@ -7,6 +7,7 @@
 #include "object.h"
 #include "alpha_hunter_actions.h"
 #include "dog_f1.h"
+#include "vu0.h"
 #include "game_enemies_licker_decls.h"
 
 #ifdef VERSION_F2
@@ -30,7 +31,9 @@ typedef struct {
     f32 dropHeight;
     u8 padC44[VER(0xD00, 0xD18) - VER(0xC44, 0xC60)];
     f32 refVec[3];
-    u8 padD0C[VER(0xD2C, 0xD44) - VER(0xD0C, 0xD24)];
+    u8 padD0C[VER(0xD18, 0xD30) - VER(0xD0C, 0xD24)];
+    f32 alignQuat[4];
+    u8 padD28[VER(0xD2C, 0xD44) - VER(0xD28, 0xD40)];
     f32 surfaceOfs;
 } HopView;
 
@@ -74,6 +77,69 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
         o->pos[1] += v->fallSpeed;
         if (--o->timer1 < 0 || o->pos[1] <= D_00239E80 + v->surfaceOfs) {
             o->pos[1] = D_00239E80 + v->surfaceOfs;
+            Licker_ChangeAction(o, 4, 0);
+        }
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        break;
+    }
+}
+
+/* Action 3, step 3. Is knocked off the wall or ceiling it holds on to: plays motion 0x24, is pushed away from the
+   surface, falls and lands.
+   Both games. */
+void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
+    HopView *v = (HopView *)o;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        Licker_SetMotion(o, 0x24, 0.0f);
+        break;
+    case 1:
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        if (!(o->motionTracks[0].frame < 8.0f)) {
+            o->act[2]++;
+            o->timer0 = 16 / gFrameStep;
+            Vec3_Scale(o->forward, v->refVec, 5.0f * gFrameStep);
+            v->fallSpeed = 0.0f;
+            v->gravity = gFrameStep;
+        }
+        break;
+    case 2:
+        v->fallSpeed -= v->gravity;
+        Vec3_Add(o->pos, o->pos, o->forward);
+        if (--o->timer0 > 0) {
+            v->refVec[1] -= 0.3f;
+            flvecNormalize(v->refVec);
+            Quat_AlignToAxis(v->alignQuat, v->refVec, 1);
+        } else if (o->timer0 == 0) {
+            o->forward[0] = o->forward[2] = 0.0f;
+            v->refVec[1] = -2.0f;
+            flvecNormalize(v->refVec);
+            Quat_AlignToAxis(v->alignQuat, v->refVec, 1);
+        }
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            f32 height;
+
+            o->act[2]++;
+            v->unkBA5 = 1;
+            Licker_SetMotion(o, 0x25, 0.0f);
+            Actor_SetTrackRestartMarks(o);
+            height = o->pos[1] - (31.3f + v->surfaceOfs);
+            v->dropHeight = height;
+            if (height == 0.0f) {
+                v->dropHeight = 0.001f;
+            }
+            v->posture = 0;
+            Char_BounceHeadingOffWall((Actor *)o, v->refVec);
+            Licker_StartFall(o, v->dropHeight, v->fallSpeed);
+        }
+        break;
+    case 3:
+        v->unkBA5 = 1;
+        v->fallSpeed -= v->gravity;
+        o->pos[1] += v->fallSpeed;
+        if (--o->timer1 < 0 || o->pos[1] <= 31.3f + v->surfaceOfs) {
             Licker_ChangeAction(o, 4, 0);
         }
         Actor_AdvanceMotionTracks(o, 1.0f);

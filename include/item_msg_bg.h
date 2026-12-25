@@ -52,7 +52,7 @@ extern u8 gOpenMenuPage[];
 extern u32 flPs2VIF1Control[];
 
 s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q);
-void func_006AAE20(void);
+void Menu_DrawVirusPicture(void);
 void append_background_sprite(FileBgSprite *p);
 void func_006AA210(s32 onlySpark);
 void draw_screen_tab_strip(void);

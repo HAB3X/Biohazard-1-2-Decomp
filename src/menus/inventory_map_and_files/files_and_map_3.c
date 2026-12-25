@@ -135,8 +135,9 @@ s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
     return 1;
 }
 
+#ifdef VERSION_F1
 /* Writes the drawing packet of an item message sprite from its geometry and returns the end of the packet.
-   Both games. */
+   File 1 only. */
 void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
     ((u64 *)p)[0] = 0x8001 | ((u64)0x64000000 << 32);
     ((u64 *)p)[1] = 0x535310;
@@ -151,6 +152,7 @@ void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
     ((u64 *)p)[7] = ((u64)(u32)s[8] << 32) | (s[2] | ((s64)s[3] << 16));
     return p + 0x40;
 }
+#endif
 
 /* Finds the index-th marker group. With countOut it returns the group's entries and stores how many there are;
    without, it marks every entry of the group and returns NULL.
@@ -1280,6 +1282,81 @@ void SuspendScreen_Run(void) {
             break;
         }
         gHasSuspendedGame[0] = 0;
+        menu->step = 0;
+        break;
+    case 3:
+        break;
+    }
+}
+#else
+/* Runs one frame of the suspend question (menu screen 5): asks whether to suspend the game; on yes, saves it to the
+   memory card, clears it and closes the menu, on no, only closes the menu.
+   File 2 only. */
+void SuspendScreen_Run(void) {
+    SuspendMenu *menu;
+    Ctrl *pad;
+    u16 action;
+    u32 buttons;
+
+    pad = &gMenuPad;
+    menu = (SuspendMenu *)gMenu;
+    action = gGame.unk_C0;
+    switch (gMenu->step) {
+    case 0:
+        pause_ADXT_channel(0);
+        pause_ADXT_channel(0);
+        hide_virus_meter();
+        register_menu_draw();
+        capture_game_state();
+        build_save_summary_text();
+        menu->choice = 1;
+        menu->step++;
+        register_unique_render_callback_up(draw_yes_no_question);
+    case 1:
+        buttons = pad->pressed | pad->repeat;
+        if ((buttons & 8) && menu->choice == 0) {
+            request_bank_zero_sound_event_two();
+            menu->choice = 1;
+        } else if ((buttons & 4) && menu->choice == 1) {
+            request_bank_zero_sound_event_two();
+            menu->choice = 0;
+        } else if (action & 0x20) {
+            if (menu->choice == 1) {
+                SuspendedGame_Clear();
+                clear_extra_save_block();
+                EnemySet_StepCounter(1);
+                restore_channel_level_and_unpause(0);
+                restore_channel_level_and_unpause(0);
+                request_bank_zero_sound_event_one();
+                unregister_render_callback(draw_yes_no_question);
+                gGame.unk_C7 = 0;
+                gGame.mapOpen = 0;
+                close_status_menu();
+                load_item_message_files(0);
+            } else {
+                request_bank_zero_sound_event_zero();
+                menu->autosave = gAutosaveOn[0];
+                Card_SetUpScreenF2(3, 1);
+                unregister_render_callback(draw_yes_no_question);
+                menu->step++;
+            }
+        }
+        break;
+    case 2:
+        if (SaveScreen_RunF2() != 0) {
+            break;
+        }
+        if (McActResult() >= 0) {
+            SuspendedGame_Clear();
+            clear_extra_save_block();
+            restore_channel_level_and_unpause(0);
+            restore_channel_level_and_unpause(0);
+            gGame.unk_C7 = 0;
+            gGame.mapOpen = 0;
+            close_status_menu();
+            load_item_message_files(0);
+            break;
+        }
         menu->step = 0;
         break;
     case 3:

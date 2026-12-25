@@ -48,7 +48,7 @@ extern u8 D_0074FEE0[];
 extern u8 D_0074FEEC[];
 extern u32 D_00718200[];
 void Char_RunKindStep(DrawObjFull *o);
-s32 func_0054A860(f32 r, ContactRec *rec, f32 *prev, f32 *cur);
+s32 Hit_SweepBall(f32 r, ContactRec *rec, f32 *prev, f32 *cur);
 extern u8 D_007173A0[];
 void Enemy_ForgetTargets();
 void spawn_linked_effects_72_73_74(DrawObjFull *o);

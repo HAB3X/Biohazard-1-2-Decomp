@@ -56,4 +56,21 @@ extern s32 D_0076712C[];
 extern s32 D_00767154[];
 extern s32 D_0076A6EC[];
 
+/* An entry of the item list: its in-use byte, the flag at 0x4D and the pointer at 0x94 to the icon record. */
+typedef struct {
+    u8 used; /* 0x00 */
+    u8 pad01[0x4C];
+    u8 alternate; /* 0x4D */
+    u8 pad4E[0x94 - 0x4E];
+    u8 *icon; /* 0x94 */
+} IconEntry;
+
+/* The cell the item screen's cursor is on, and the one picked before. */
+typedef struct {
+    s16 on;
+    s16 who;            /* whose items */
+    u8 unk4[4];
+    InvCell *cell;
+} PickedCell;
+
 #endif

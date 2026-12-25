@@ -80,7 +80,7 @@ void Scissortail_Update(Thing *t) {
         t->act[2] != 0) {
         switch (t->posture) {
         case 0:
-            VER(func_00629C30, func_0062EDA0)(t);
+            VER(func_00629C30, Scissortail_TurnOntoWallAhead)(t);
             break;
         case 1:
             Scissortail_FollowSurfaceEdge(t);

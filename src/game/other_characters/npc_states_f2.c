@@ -85,7 +85,7 @@ void func_006A0A00(void) {
    clear.
    Draft, 4 words: the switch value and the constant 1 sit in each other's registers (a1 and v1 in the original).
    File 2 only. */
-void func_006A0AB0(Actor *a) {
+void Npc_WaitForCharacterWithin300(Actor *a) {
     ActorF2 *target;
 
     switch (a->unkFEE) {

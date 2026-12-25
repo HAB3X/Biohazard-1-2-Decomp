@@ -199,11 +199,15 @@ typedef struct {
 /* One layer of motion. */
 typedef struct {
     f32 frame;          /* 0x00 */
-    u8 unk4[0xC];
+    f32 unk4;
+    f32 unk8;           /* 0x08 */
+    u8 unkC[4];
     s32 unk10;
     f32 weight;         /* 0x14 */
     s16 unk18;
-    u8 unk1A[6];
+    u8 unk1A;
+    u8 unk1B;           /* 0x1B */
+    u8 unk1C[4];
 } MotionTrackF2;
 
 /* A character, as far as its motion layers. */

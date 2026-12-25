@@ -417,11 +417,9 @@ void Grid_ReleaseMover(u8 idx, u8 bit) {
         }
     }
 }
-#ifdef NON_MATCHING
 
 /* Tells how a room object record can be used by the given actor: 1 when it is free or flagged 0x10, 2 to 6 by its
    flags, the side the actor faces and the slot tests, 0 when usable.
-   Draft, 14 words off: registers at the start and the layout of the side test.
    File 2 only. */
 s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     s32 result;
@@ -429,8 +427,8 @@ s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     s32 heading;
     u8 sides;
 
-    rec = &gRoomObjects[(u8)id & 0x1F];
     result = 1;
+    rec = &gRoomObjects[(u8)id & 0x1F];
     if (rec->used == 0) {
         return result;
     }
@@ -446,13 +444,10 @@ s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     heading = (u16)a->rot[1] + 0x2000;
     sides = (1 << (heading / 0x4000 & 3)) & rec->unk18;
     if (Grid_IsSideFree(id, sides) != 0) {
-        result = 0;
-        if (rec->unk27 != 0) {
-            if (rec->unk1B == 0 || rec->unk1B == sides) {
-                result = 0;
-            } else {
-                return 2;
-            }
+        if (rec->unk27 == 0 || rec->unk1B == 0 || rec->unk1B == sides) {
+            result = 0;
+        } else {
+            return 2;
         }
         if (Grid_PusherCountWithinMax(rec, (s8)a->kind) == 0) {
             return 6;
@@ -463,7 +458,6 @@ s32 Grid_GetPushStatus(s32 id, ActorF2 *a) {
     }
     return result;
 }
-#endif
 
 /* Records the direction an actor faces toward the room object with the given id: keeps the facing quarter, if the
    object allows it, as its push direction (0x1B) and sets the actor's bit in its mask (0x27), unless others already

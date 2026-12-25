@@ -278,7 +278,7 @@ enum ScriptOpcode {
        f2_func_00671430 */
     SCR_OP_SET_RENDER_MASK_BIT = 241,
     /* room counter [w0][w1] = entry w2 of the difficulty's table (below 100) or of the script's own table; handler
-       File 1 Scr_SetCounterByDifficulty, File 2 func_00671450; agrees with caprado's notes */
+       File 1 Scr_SetCounterByDifficulty, File 2 Scr_SetCounterByDifficulty; agrees with caprado's notes */
     SCR_OP_SET_ROOM_COUNTER = 242,
     /* sets bit w1 in column 5 of flag row w0 (gRoomState); handler File 1 script_op_set_strided_halfword_bank, File
        2 script_op_set_strided_halfword_bank; agrees with caprado's notes */

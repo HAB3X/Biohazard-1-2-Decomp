@@ -39,7 +39,7 @@ s32 Scissortail_TakeHit(Thing *t);
 void Scissortail_SetStepTimersF2();
 void Scissortail_LeanWithFloor();
 void func_00630260();
-void func_0062EDA0(Thing *t);
+void Scissortail_TurnOntoWallAhead(Thing *t);
 extern f32 D_00239E34;
 #endif
 

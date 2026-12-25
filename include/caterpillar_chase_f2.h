@@ -40,7 +40,7 @@ s32 Caterpillar_WaitIfNotRoomOwner();
 s32 Caterpillar_ChooseMoveFromTable2(ActorF2 *a);
 s32 Caterpillar_ShouldDropTarget(ActorF2 *a);
 s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame);
-u8 Caterpillar_CanKeepTarget(ActorF2 *a);
+s32 Caterpillar_CanKeepTarget(ActorF2 *a);
 s32 Caterpillar_IsPathBlocked();
 void Caterpillar_ChooseNextF2(ActorF2 *a, s32 x);
 s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);

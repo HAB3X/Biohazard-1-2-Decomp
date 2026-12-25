@@ -30,7 +30,7 @@ void Enemy_ForgetTargets();
 void Actor_ChangeMotionSlow(ActorD *, s32, f32);
 s32 func_005DA710();
 s8 Nav_NextPoint();
-void func_005D8CF0();
+void Enemy32_ChooseNextAction();
 s16 Geom_HeadingTo();
 s16 S16_ClampAbs(s16 v, s16 lim);
 void Actor_SetAction();

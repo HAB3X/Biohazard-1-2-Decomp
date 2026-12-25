@@ -80,7 +80,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_00713CD0` | State 3 of an NPC (dying): looks for a change of its command |
 | `func_00713CF0` | Empty function |
 
-Drafts that do not match the game yet: `func_006A0AB0`.
+Drafts that do not match the game yet: `Npc_WaitForCharacterWithin300`.
 
 ### [npc_table_and_talk_f2.c](npc_table_and_talk_f2.c)
 
@@ -112,7 +112,7 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 | `func_006A07D0` | Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it |
 | `func_006A09A0` | Shows the actor, sets its state to 2 and steps its conversation turn |
 | `func_006A09F0` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
-| `func_006A0A90` | Sets flag 0x10000000 on the actor and runs func_006A0AB0 |
+| `func_006A0A90` | Sets flag 0x10000000 on the actor and runs Npc_WaitForCharacterWithin300 |
 | `func_00712E00` | Flags the actor's slot record, clears its counters and puts it in action 0 |
 | `func_00712EB0` | State 1 of this NPC kind: on to state 2 (in the network modes once Room_ActorIsOurs allows it and the NPC's record byte 3 is clear) |
 | `func_00712FA0` | Sets unk32 to 0xFF and steps its saved-position restore sequence |

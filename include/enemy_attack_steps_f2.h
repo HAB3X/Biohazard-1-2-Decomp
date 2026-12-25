@@ -72,7 +72,7 @@ s32 Zombie_CanAttackTarget();
 void Zombie_SetWait();
 void Enemy_SetEventCode();
 void Actor_ChangeMotionSlow(ActorD *, s32, f32);
-void func_005D8CF0();
+void Enemy32_ChooseNextAction();
 
 void Enemy16_StepHoldTarget(ActorF2 *o);
 void Enemy18_PickStepByDistance(ActorF2 *o, ActorF2 *who);

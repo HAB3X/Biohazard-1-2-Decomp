@@ -65,7 +65,8 @@ typedef struct ActorF2 {
     u8 touch2Index; /* 0x11A */
     u8 pad11B;
     s32 unk11C; /* 0x11C */
-    u8 pad120[0x138 - 0x120];
+    u8 pad120[0x12C - 0x120];
+    f32 hitDir[3]; /* 0x12C: where it was hit from */
     s32 damage; /* 0x138 */
     u8 pad13C[0x13E - 0x13C];
     u8 hitMotion; /* 0x13E */
@@ -295,6 +296,8 @@ typedef struct ActorF2 {
             u8 unkD20_bytes[4];
             u8 unkD24; /* 0xD24: the low halves of these two bytes choose a step */
             u8 unkD25; /* 0xD25 */
+            s16 unkD26; /* 0xD26 */
+            s16 unkD28; /* 0xD28 */
         };
     };
     s16 unkD2C; /* 0xD2C */

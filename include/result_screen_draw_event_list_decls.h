@@ -37,6 +37,21 @@
 extern ResultWork *gResultWork;
 void ResultScreen_DrawFrame(void);
 #ifdef VERSION_F2
+extern ScreenSprite D_006D98A8[];   /* the picture behind it all */
+extern ScreenSprite D_006D9580[];
+extern ScreenSprite D_006D9688[];
+extern ScreenSprite D_006D96A0[];
+extern s16 D_0023AAA0[4];           /* where the two lines of text go */
+extern s16 D_00249AAC[2];           /* where the page's name goes */
+extern s32 D_00249AB0;              /* and its colour */
+extern char D_007525A8[];
+extern u32 gResultHeadingColor[];
+void ScreenSprites_Draw();
+void draw_menu_backdrop_and_border(void);
+char *func_001C1EC0(s32 page);
+char *func_001C1EF0(s32 page);
+#endif
+#ifdef VERSION_F2
 extern char D_00752640[];
 extern char D_00752650[];
 extern u8 gOptionsLanguage[];char **get_results_heading_group();

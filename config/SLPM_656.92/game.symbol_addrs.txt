@@ -89,7 +89,6 @@ Zombie_FadeOutAfterMotions = 0x00681470; // type:func
 Zombie_OpenDoorStart = 0x00683480; // type:func
 // src: BEHAVIOUR function: Hides the zombie, resets it and soon sends it back in through a door. (C name func_006761F0; table 6E4C60[0]; src/file1_only/game/enemies/zombie/zombie_6.c:225; File 2: C name func_00684530;
 Zombie_ReturnToRoomStart = 0x00684530; // type:func
-func_006994C0 = 0x006994C0; // type:func
 // src: BEHAVIOUR function: File 2: one caterpillar attack, cut short when a player is close part way through. (C name func_0069CA20; table 73C630[0] 73C630[1]; src/file2_only/game/enemies/caterpillar/caterpillar.c:300
 Caterpillar_AttackSingle = 0x0069CA20; // type:func
 // src: BEHAVIOUR function: The giant spider goes down and then lies there or is dead. (C name func_0069EA80; table 6FD130[0]; src/file1_only/game/enemies/giant_spider/giant_spider.c:151; File 2: C name func_006AEC20; 
@@ -111,7 +110,6 @@ Zombie_StartMotion13B = 0x00679180; // type:func
 func_00683880 = 0x00683880; // type:func
 // src: BEHAVIOUR function: File 2: shows the zombie coming out of a door. (C name func_00684390; table 249DDC[3]; src/file2_only/game/enemies/zombie/zombie_3.c:947)
 Zombie_AppearAtDoorStart = 0x00684390; // type:func
-func_00698940 = 0x00698940; // type:func
 // src: BEHAVIOUR function: File 2: the hidden caterpillar waits for its cue, then makes its entrance. (C name func_00698D70; table 249FB0[2]; src/file2_only/game/enemies/caterpillar/caterpillar.c:102)
 Caterpillar_WaitThenAppear = 0x00698D70; // type:func
 // src: BEHAVIOUR While this machine owns the room and the step is 0, counts down a wait. When it ends, it picks a target: with one found it starts action 2, otherwise it waits another 180 frames (scaled by the frame rate).
@@ -3712,3 +3710,111 @@ Char_StepSingleShot = 0x006502D0; // type:func
 // src: BEHAVIOUR step 0x32: walks with the weapon drawn, follows the target with it, and fires, again and again with a weapon that can
 Char_StepAimWhileWalking = 0x00651A50; // type:func
 D_0023AB4C = 0x00249B50; // File 1's name of the same data
+// src: BEHAVIOUR step 0x32, walking with the weapon drawn: what the character does next, by its buttons and what is near
+Char_CheckWalkWithWeapon = 0x00556720; // type:func
+// src: BEHAVIOUR chooses its attack on a target within reach, by how near that one is, on which side, and how much health it has left
+Enemy32_ChooseAttack = 0x005D8FC0; // type:func
+// src: BEHAVIOUR chooses what it does next: goes on with an attack, steps to an edge, attacks, or a step by where it is; without a target it idles
+Enemy32_ChooseNextAction = 0x005D8CF0; // type:func
+// src: BEHAVIOUR steps sideways along the edge until it is level with its target
+Enemy32_StepAlongEdge = 0x005D6840; // type:func
+// src: BEHAVIOUR takes a hit: twice the damage at the open moments of its attacks, a third of it where it is hard
+Enemy32_TakeHit = 0x005D99E0; // type:func
+// src: BEHAVIOUR walks to its perch and turns there until a target comes near
+Enemy32_StepWalkToPerch = 0x005D5920; // type:func
+// src: BEHAVIOUR sets it up: its health and motions, where it stands and its first action, by the room and the event flags
+Enemy32_Init = 0x005D4860; // type:func
+// src: BEHAVIOUR holds its target and bites it until it is pushed off or the target is dead
+Enemy12_StepHoldAndBite = 0x00569EB0; // type:func
+// src: BEHAVIOUR runs at its target; when it has run past it, it turns to it and runs on
+Dog_StepRunToTarget = 0x005DB5B0; // type:func
+// src: BEHAVIOUR where the lines between the opposite corners of a zone cross, at the zone's height
+Zone_GetCentre = 0x005440F0; // type:func
+// src: TWIN f1 Npc_WaitForCharacterWithin300
+Npc_WaitForCharacterWithin300 = 0x006A0AB0; // type:func
+// src: TWIN f1 Script_LoadSceneTables
+Script_LoadSceneTables = 0x0066B860; // type:func
+// src: BEHAVIOUR starts a room's script: threads 0 and 4 begin at its routines 0 and 4, the offsets in its head become addresses, and its tables are loaded
+Script_StartRoomScript = 0x0066B720; // type:func
+// src: TWIN f1 Scr_SetCounterByDifficulty
+Scr_SetCounterByDifficulty = 0x00671450; // type:func
+// src: TWIN f1 Scr_GiveCindyExtraItems
+Scr_GiveCindyExtraItems = 0x00673FC0; // type:func
+// src: BEHAVIOUR which demo stream of the scenario belongs to a message key (its first five letters): its place in the list, or -1
+Msg_FindDemoStreamIndex = 0x006B4BC0; // type:func
+// src: BEHAVIOUR runs a frame of the suspend question (menu screen 5): on yes, saves the suspended game and closes the menu, on no, only closes it
+SuspendScreen_Run = 0x006CA2D0; // type:func
+// src: BEHAVIOUR turns the scissortail onto the wall it walks into, by an eighth to one side first when it meets it at a slant
+Scissortail_TurnOntoWallAhead = 0x0062EDA0; // type:func
+// src: BEHAVIOUR fades the first effect of each of eleven kinds in or out over half a second, or at once, and frees itself
+Task_FadeKindEffects = 0x006F7A10; // type:func
+// src: BEHAVIOUR Attack_CalcEnemyDamage for a target that is no enemy: the percentage depends on the weapon and the distance alone
+Attack_CalcPlainDamage = 0x0057D080; // type:func
+// src: BEHAVIOUR lets the 32 sparks of the virus picture drift for a frame, inside its box
+Menu_MoveVirusSparks = 0x006BA450; // type:func
+// src: BEHAVIOUR draws the virus picture: its background, the colour of the virus level, its sparks and its frame
+Menu_DrawVirusPicture = 0x006BA710; // type:func
+// src: TWIN f1 Hit_SweepLine
+Hit_SweepLine = 0x0054A040; // type:func
+// src: TWIN f1 Hit_SweepBall
+Hit_SweepBall = 0x0054A860; // type:func
+// src: TWIN f1 Hit_SweepAngle
+Hit_SweepAngle = 0x0054ADF0; // type:func
+// src: BEHAVIOUR adds an attack's damage to what a target takes this frame, by what the two are to each other, and returns the bonus rolled for the weapon
+Hit_AddDamage = 0x0054C600; // type:func
+// src: TWIN f1 Contact_SweepSegment
+Contact_SweepSegment = 0x005AC8E0; // type:func
+// src: BEHAVIOUR draws the open file's text page: the title, the page counter, the text with its colour tags, and the arrows
+FileReader_DrawTextPageF2 = 0x006C5F60; // type:func
+// src: BEHAVIOUR does what another player's message about the room says: flags, claims, doors, enemy sets, items
+Net_RecvRoomMessage = 0x0065CCD0; // type:func
+// src: BEHAVIOUR draws a player's items in a column of the item screen, under that player's name
+ItemScreen_DrawPlayerItems = 0x006C3FF0; // type:func
+// src: BEHAVIOUR sets the caterpillar up: its first target, its nav nodes for the room, and the action it starts with
+Caterpillar_InitF2 = 0x00698940; // type:func
+// src: BEHAVIOUR runs the caterpillar for a frame: its target, a hit, its action, how it moves, bleeds, turns its head and tilts to the floor, and tells the others when its step changed
+Caterpillar_UpdateF2 = 0x006985B0; // type:func
+// src: BEHAVIOUR lets the part of its body that was hit give way to the blow, then come back over some frames
+Caterpillar_TurnHitPart = 0x0069FB20; // type:func
+// src: TWIN f1 Caterpillar_CrawlAlongRoute
+Caterpillar_CrawlAlongRoute = 0x006994C0; // type:func
+// src: BEHAVIOUR goes after its target, round what is in the way
+Caterpillar_CrawlAfterTarget = 0x00699BD0; // type:func
+// src: BEHAVIOUR runs to a spot by the nav nodes
+Caterpillar_RunToSpot = 0x0069B530; // type:func
+// src: BEHAVIOUR turns round on the spot, to one side in step 7 and to the other in step 8
+Caterpillar_TurnRound = 0x0069CDF0; // type:func
+// src: BEHAVIOUR dives into the floor where it stands, then comes up ahead, turning towards its goal on the way
+Caterpillar_DiveAndComeUp = 0x0069B1C0; // type:func
+// src: BEHAVIOUR hides until its set is let out and its wait is over, then comes out into the room
+Caterpillar_WaitThenComeOut = 0x00699010; // type:func
+// src: BEHAVIOUR rises before its target and throws itself at it
+Caterpillar_RiseAndLunge = 0x0069D0D0; // type:func
+// src: BEHAVIOUR sets it up: its motions, health and first action, by its set and the scenario
+Enemy18_Init = 0x006544C0; // type:func
+// src: BEHAVIOUR runs it for a frame: its target, a hit, its action, how it moves and lies on the floor, and what it tells the others
+Enemy18_Update = 0x006541C0; // type:func
+// src: BEHAVIOUR the second kind takes a hit: the effect and sound, the damage, and the hurt step or death that follows
+Enemy18_TakeHitSecondKind = 0x00659990; // type:func
+// src: BEHAVIOUR jumps toward the nearest item, to one of four sides, and picks it as its goal when it lands
+Enemy18_StepJumpToNearItem = 0x006555E0; // type:func
+// src: BEHAVIOUR falls out of its place or flies across the room, one after another, by the step of its action
+Enemy18_StepFallOutInTurn = 0x00653900; // type:func
+// src: BEHAVIOUR waits out of the room, then jumps in again at one of its spots
+Enemy18_StepComeBackIn = 0x00658700; // type:func
+// src: BEHAVIOUR clings to its target and hurts it until it is shaken off or lets go
+Enemy18_StepClingToTarget = 0x006567C0; // type:func
+// src: BEHAVIOUR loads the room of the suspended game, puts back what was saved of it, fades in and goes on to phase 2
+GamePhase_ResumeSuspendedGame = 0x005CEB70; // type:func
+Ground_IntersectLines = 0x00344340; // type:func
+restore_saved_world = 0x003529A0; // type:func
+SuspendedGame_Restore = 0x00352E50; // type:func
+SuspendedGame_Clear = 0x00351EF0; // type:func
+capture_game_state = 0x00351F10; // type:func
+func_001C1EC0 = 0x001C1EC0; // type:func
+func_001C1EF0 = 0x001C1EF0; // type:func
+D_006D98A8 = 0x0071B8A8; // File 1's name of the same data
+D_0023AAA0 = 0x00249AA0; // File 1's name of the same data
+D_00249AAC = 0x00249AAC;
+D_00249AB0 = 0x00249AB0;
+D_002491B4 = 0x002491B4;

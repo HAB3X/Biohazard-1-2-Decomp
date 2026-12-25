@@ -95,33 +95,6 @@ void set_actor_visible_b(ActorF2 *a) {
     a->visible = 1;
 }
 
-
-#ifdef NON_MATCHING   /* draw_screen_tab_strip: 75 instructions against 66; the work pointer sits in one register */
-
-/* Draws the strip of three tab pieces across the top of the item message window, then the piece of the current tab
-   (D_00723F9E) with its background scrolling.
-   File 2 only. */
-void draw_screen_tab_strip(void) {
-    ItemMsgWork *work = gFilesBackground;
-    ItemMsgPiece piece;
-    s32 i;
-
-    piece = D_006FFAA4;
-    for (i = 0; i < 3; i++) {
-        piece.x = D_0023B208[i] + 7;
-        piece.y = 0x1C;
-        append_background_sprite((FileBgSprite *)&piece);
-    }
-    piece = D_006FFAC8;
-    piece.data = work->table;
-    piece.x = D_0023B208[D_00723F9E] + 7;
-    piece.y = 0x1C;
-    append_background_sprite((FileBgSprite *)&piece);
-    write_background_scroll_uv((FilesBackground *)work, work->table[work->selected]);
-}
-#endif
-
-
 /* Copies the first string of a message table entry into a buffer (an empty one when there is none) and returns the
    buffer.
    File 2 only. */

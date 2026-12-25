@@ -123,7 +123,7 @@ void Enemy32_StepGoToOpenSpot(Walker32 *o) {
             }
             break;
         default:
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
             return;
         }
         o->goal = D_0071C4B0[o->side];
@@ -133,11 +133,11 @@ void Enemy32_StepGoToOpenSpot(Walker32 *o) {
     case 1:
         Actor_AdvanceMotionTracks((ActorF2 *)o, gEnemySpeeds[o->speed].speed);
         if (--o->timer1 < 0) {
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
             break;
         }
         if (!(gEventFlags[1] & 0x40000000) && !(gEventFlags[1] & 0x80000000)) {
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
             break;
         }
         dist = Enemy32_SteerAlongNav(o, &o->goal, 1);

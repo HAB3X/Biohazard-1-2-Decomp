@@ -66,4 +66,16 @@ extern u16 gOptionsRoom[];
 
 s32 Player_GetVirusLevel(s32 player);
 
+#ifdef VERSION_F2
+s32 SaveScreen_RunF2(void);
+void Card_SetUpScreenF2(s32 a, s32 b);
+void SuspendedGame_Clear(void);
+void clear_extra_save_block(void);
+void EnemySet_StepCounter(s32 n);
+void register_unique_render_callback_up(void (*draw)());
+void unregister_render_callback(void (*draw)());
+void draw_yes_no_question();
+void build_save_summary_text(void);
+#endif
+
 #endif

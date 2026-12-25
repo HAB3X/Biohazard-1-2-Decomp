@@ -7,7 +7,7 @@
 #include "thing.h"
 #include "actor_f2.h"
 
-s32 Enemy_GoToNearestItem(ActorF2 *a);
+s8 Enemy_GoToNearestItem(ActorF2 *a);
 void Enemy_WakeHiddenEnemy(ActorF2 *a);
 void start_bank_sound_unless_action_3_or_4(s32 frame, Thing *t, s32 sound, f32 speed);
 

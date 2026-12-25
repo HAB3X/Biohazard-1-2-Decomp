@@ -569,7 +569,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         prev = *(Vec3 *)rec->last;
     }
     *(Vec3 *)rec->last = cur;
-    if (func_0054A860((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
+    if (Hit_SweepBall((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
         if (rec->flags & 0x50) {
             found = 0;
             if (!(rec->info[22] & 8)) {

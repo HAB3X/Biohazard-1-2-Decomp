@@ -301,69 +301,6 @@ void Licker_RestWhileFlagStep(Thing *t) {
 
 #pragma pop
 
-/* Action 3, step 3. Is knocked off the wall or ceiling it holds on to: plays motion 0x24, is pushed away from the
-   surface, falls and lands.
-   File 1 only. */
-#ifdef NON_MATCHING /* 192 instructions, not 191: the original loads 5.0 before it counts act[2] up */
-void Licker_KnockedOffSurfaceStep(Thing *t) {
-    Licker *licker = (Licker *)t;
-
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++;
-        Licker_SetMotion(t, 0x24, 0.0f);
-        break;
-    case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        if (!(t->layers[0].frame < 8.0f)) {
-            t->act[2]++;
-            *(s16 *)t->unkC = 16 / gFrameStep;
-            Vec3_Scale(licker->fall, licker->normal, 5.0f * (f32)(u32)gFrameStep);
-            licker->fall[1] = 0.0f;
-            t->unkD0 = (f32)(u32)gFrameStep;
-        }
-        break;
-    case 2:
-        licker->fall[1] -= t->unkD0;
-        Vec3_Add(t->pos, t->pos, licker->fall);
-        if (--*(s16 *)t->unkC > 0) {
-            licker->normal[1] -= D_00239CF0;
-            flvecNormalize(licker->normal);
-            Quat_AlignToAxis(licker->tilt, licker->normal, 1);
-        } else if (*(s16 *)t->unkC == 0) {
-            licker->fall[2] = 0;
-            licker->fall[0] = 0;
-            licker->normal[1] = -2.0f;
-            flvecNormalize(licker->normal);
-            Quat_AlignToAxis(licker->tilt, licker->normal, 1);
-        }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->act[2]++;
-            t->noFloor = 1;
-            Licker_SetMotion(t, 0x25, 0.0f);
-            Actor_SetTrackRestartMarks(t);
-            t->unkC40 = t->pos[1] - (D_00239E80 + licker->floorY);
-            if (t->unkC40 == 0.0f) {
-                t->unkC40 = D_00239E14;
-            }
-            t->posture = 0;
-            Char_BounceHeadingOffWall(&t->actor, licker->normal);
-            Licker_StartFall(t, t->unkC40, -10.0f);
-        }
-        break;
-    case 3:
-        t->noFloor = 1;
-        licker->fall[1] -= t->unkD0;
-        t->pos[1] += licker->fall[1];
-        if (--t->timer1 < 0 || t->pos[1] <= D_00239E80 + licker->floorY) {
-            Licker_ChangeAction(t, 4, 0);
-        }
-        Actor_AdvanceMotionTracks(t, 1.0f);
-        break;
-    }
-}
-#endif
-
 /* Action 5, step 1. Stays hidden after it died, with its health back, until its set's timer has run out. Then it
    comes back: at the room's place for it (step 3) or 400 above the floor it died on (step 2).
    File 1 only. */

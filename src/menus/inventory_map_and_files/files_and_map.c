@@ -255,8 +255,8 @@ void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
         bg->ang[i] = (u16)((random_number(1) & 0xFFFF) % 16 << 12);
         bg->unk42C[i] = 0;
         bg->unk4AC[i] = 0;
-        bg->unk22C[i][0] = 0;
-        bg->unk22C[i][1] = 0;
+        bg->step[i].x = 0;
+        bg->step[i].y = 0;
         bg->unk56C[i] = (random_number(1) & 0xFFFF) % 2;
         bg->vel[i].x = 0.5f * flSin(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);
         bg->vel[i].y = 0.5f * flCos(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);

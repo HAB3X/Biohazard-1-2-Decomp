@@ -220,3 +220,6 @@ Char_FindEnemyInView  # File 2's is 216 instructions; not decompiled yet
 Talk_StartSpeech  # File 2 builds its own copy, in talk_start_and_choose_f2.c
 Talk_CheckInput  # File 2 builds its own copy, in talk_start_and_choose_f2.c
 Talk_UpdateChar  # File 2 builds its own copy, in talk_start_and_choose_f2.c
+Script_LoadSceneTables  # File 2 builds its own copy, in scripts_f2.c
+Scr_SetCounterByDifficulty  # File 2 builds its own copy, in scripts_f2.c
+Scr_GiveCindyExtraItems  # File 2 builds its own copy, in scripts_f2.c

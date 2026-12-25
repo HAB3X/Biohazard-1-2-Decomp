@@ -30,15 +30,6 @@ extern u8 *gMapDefinition;
 extern u8 *D_0023BFC0;
 s32 start_files_background(void);
 
-/* An entry of the item list: its in-use byte, the flag at 0x4D and the pointer at 0x94 to the icon record. */
-typedef struct {
-    u8 used; /* 0x00 */
-    u8 pad01[0x4C];
-    u8 alternate; /* 0x4D */
-    u8 pad4E[0x94 - 0x4E];
-    u8 *icon; /* 0x94 */
-} IconEntry;
-
 /* The item screen's current and previous sub-page. */
 
 extern SubpageView gMenu;

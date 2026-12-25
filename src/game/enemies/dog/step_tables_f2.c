@@ -18,7 +18,7 @@ EnemyStep D_0071C590[9] = {
     Dog_StepWalkRoute,
     Dog_MoveStep3,
     Dog_StepChase,
-    func_005DB5B0,
+    Dog_StepRunToTarget,
     Dog_MoveStep6,
     Dog_IdleWaitStepF2,
     Dog_StepTurnRound,

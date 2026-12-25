@@ -24,4 +24,7 @@ extern f32 D_00397218[];
 extern s16 D_0039721C[];
 extern s16 D_0039721E[];
 
+/* match: declared here with a whole result, as the original's caller saw it. */
+s32 Grid_IsSideFree(s32 id, s32 sides);
+
 #endif

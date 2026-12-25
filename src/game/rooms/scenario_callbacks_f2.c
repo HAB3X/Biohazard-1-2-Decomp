@@ -4,7 +4,7 @@
 
 /* End of the Road */
 ScenarioTask D_0074ECF0[4] = {
-    func_006F7A10,
+    Task_FadeKindEffects,
     ModelTask_MoveByCurvesHere,
     func_006F7F80,
     Task_StartRoomSoundA,

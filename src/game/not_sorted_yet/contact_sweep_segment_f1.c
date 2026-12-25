@@ -29,15 +29,6 @@
 #include "contact_sweep_types.h"
 #include "hit_sweep_f1.h"
 
-typedef struct {
-    s32 kind;           /* 0x00 */
-    SegDef *seg;        /* 0x04 */
-} SegHitDefHolder;
-typedef struct {
-    Vec3 v0;
-    Vec3 v1;
-    u32 color[2];
-} SegLine;
 s32 Grid_FirstTriangleHit(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, u8 *kind);
 s32 Grid_ShortenSegment(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 

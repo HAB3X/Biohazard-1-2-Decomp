@@ -3348,34 +3348,34 @@ f1	game	func_006AA210	417	twin	1	f1:game:queue_menu_background	0.14	shape 0.06 (
 f1	game	func_006AA210	417	twin	2	f2:game:queue_menu_background	0.12	shape 0.06 (127 instructions); calls 0.47
 f1	game	func_006AA210	417	twin	3	f1:game:draw_inventory_screen	0.12	shape 0.08 (146 instructions); strings 0.51
 f1	game	func_006AA210	417	other game	1	f2:game:func_006AA210 (not C)	0.79	shape 0.98 (415 instructions); calls 1.00; consts 1.00
-f1	game	func_006AAB60	175	MH	1	MH1 mh1-xbox/src/main/sound/snd_nm.c:se_req2	0.16	shape 0.03 (207/218 instructions); calls 0.24; consts 1.00
-f1	game	func_006AAB60	175	MH	2	MH2 mh2-decomp/src/game/em_helpers.c:Em_TurnStep	0.15	shape 0.09 (233/241 instructions); consts 1.00
-f1	game	func_006AAB60	175	MH	3	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_DrawChain	0.15	shape 0.09 (426/449 instructions); consts 1.00
-f1	game	func_006AAB60	175	MH	4	MH2 mh2-decomp/src/sub_main/area_draw.c:Area_DrawProp	0.13	shape 0.06 (1290/1383 instructions); consts 1.00
-f1	game	func_006AAB60	175	MH	5	MH1 mh1-xbox/src/lobby/f/lb_e25.c:eft25_t	0.13	shape 0.06 (591/622 instructions); consts 1.00
-f1	game	func_006AAB60	175	Capcom	1	DMC3 dmc3-decomp/src/game/motion/Motion_2.c:func_001FB670	0.12	shape 0.05 (195/208 instructions); consts 1.00
-f1	game	func_006AAB60	175	Capcom	2	DMC3 dmc3-decomp/src/game/SpreadBone.c:func_002CF590	0.06	shape 0.11 (38/42 instructions)
-f1	game	func_006AAB60	175	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_2.c:func_001975A0	0.05	shape 0.11 (34 instructions)
-f1	game	func_006AAB60	175	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDCustomGun.c:func_0047EB80	0.05	shape 0.11 (161/173 instructions)
-f1	game	func_006AAB60	175	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_00215B10	0.05	shape 0.09 (23/29 instructions)
-f1	game	func_006AAB60	175	twin	1	f2:demo:move_wheel_entries	0.13	shape 0.17 (145 instructions); calls 0.23
-f1	game	func_006AAB60	175	twin	2	f1:demo:step_character_wheel_turn	0.13	shape 0.16 (148 instructions); calls 0.23
-f1	game	func_006AAB60	175	twin	3	f1:demo:draw_press_start	0.12	shape 0.16 (76 instructions); calls 0.23
-f1	game	func_006AAB60	175	other game	1	f2:game:func_006BA450 (not C)	0.79	shape 0.98 (173 instructions); calls 1.00; consts 1.00
-f1	game	func_006AAE20	103	MH	1	MH2 mh2-decomp/src/sub_main/net_devices.c:NetDev_Refresh	0.09	shape 0.17 (76/87 instructions)
-f1	game	func_006AAE20	103	MH	2	MH2 mh2-decomp/src/lobby/bird_flock.c:BirdFlock_Draw	0.09	shape 0.17 (112/128 instructions)
-f1	game	func_006AAE20	103	MH	3	MH2 mh2-decomp/src/yn/yn_main.c:Yn_DrawBackground	0.08	shape 0.16 (104/109 instructions)
-f1	game	func_006AAE20	103	MH	4	MH2 mh2-decomp/src/lobby/html_parse.c:Lbs_Sort	0.08	shape 0.16 (206/269 instructions)
-f1	game	func_006AAE20	103	MH	5	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_DrawPicture	0.08	shape 0.16 (169/190 instructions)
-f1	game	func_006AAE20	103	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0024BEE0.c:func_0024F130	0.08	shape 0.17 (45/47 instructions)
-f1	game	func_006AAE20	103	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0024BEE0.c:func_0024F050	0.08	shape 0.16 (54/55 instructions)
-f1	game	func_006AAE20	103	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em025Shl00.c:func_00322D00	0.08	shape 0.15 (45/47 instructions)
-f1	game	func_006AAE20	103	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em026.c:func_0039D4C0	0.08	shape 0.15 (48 instructions)
-f1	game	func_006AAE20	103	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0028C110.c:func_0028C940	0.07	shape 0.15 (24/25 instructions)
-f1	game	func_006AAE20	103	twin	1	f1:game:queue_menu_background	0.33	shape 0.07 (127 instructions); strings 0.63; calls 1.00
-f1	game	func_006AAE20	103	twin	2	f2:game:queue_menu_background	0.24	shape 0.07 (127 instructions); calls 1.00
-f1	game	func_006AAE20	103	twin	3	f1:game:draw_inventory_screen	0.13	shape 0.16 (146 instructions); strings 0.37
-f1	game	func_006AAE20	103	other game	1	f2:game:func_006AAE20 (not C)	0.68	shape 0.97 (101 instructions); calls 1.00
+f1	game	Menu_MoveVirusSparks	175	MH	1	MH1 mh1-xbox/src/main/sound/snd_nm.c:se_req2	0.16	shape 0.03 (207/218 instructions); calls 0.24; consts 1.00
+f1	game	Menu_MoveVirusSparks	175	MH	2	MH2 mh2-decomp/src/game/em_helpers.c:Em_TurnStep	0.15	shape 0.09 (233/241 instructions); consts 1.00
+f1	game	Menu_MoveVirusSparks	175	MH	3	MH2 mh2-decomp/src/game/monster_effects.c:MonsterFx_DrawChain	0.15	shape 0.09 (426/449 instructions); consts 1.00
+f1	game	Menu_MoveVirusSparks	175	MH	4	MH2 mh2-decomp/src/sub_main/area_draw.c:Area_DrawProp	0.13	shape 0.06 (1290/1383 instructions); consts 1.00
+f1	game	Menu_MoveVirusSparks	175	MH	5	MH1 mh1-xbox/src/lobby/f/lb_e25.c:eft25_t	0.13	shape 0.06 (591/622 instructions); consts 1.00
+f1	game	Menu_MoveVirusSparks	175	Capcom	1	DMC3 dmc3-decomp/src/game/motion/Motion_2.c:func_001FB670	0.12	shape 0.05 (195/208 instructions); consts 1.00
+f1	game	Menu_MoveVirusSparks	175	Capcom	2	DMC3 dmc3-decomp/src/game/SpreadBone.c:func_002CF590	0.06	shape 0.11 (38/42 instructions)
+f1	game	Menu_MoveVirusSparks	175	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_2.c:func_001975A0	0.05	shape 0.11 (34 instructions)
+f1	game	Menu_MoveVirusSparks	175	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDCustomGun.c:func_0047EB80	0.05	shape 0.11 (161/173 instructions)
+f1	game	Menu_MoveVirusSparks	175	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_00215B10	0.05	shape 0.09 (23/29 instructions)
+f1	game	Menu_MoveVirusSparks	175	twin	1	f2:demo:move_wheel_entries	0.13	shape 0.17 (145 instructions); calls 0.23
+f1	game	Menu_MoveVirusSparks	175	twin	2	f1:demo:step_character_wheel_turn	0.13	shape 0.16 (148 instructions); calls 0.23
+f1	game	Menu_MoveVirusSparks	175	twin	3	f1:demo:draw_press_start	0.12	shape 0.16 (76 instructions); calls 0.23
+f1	game	Menu_MoveVirusSparks	175	other game	1	f2:game:func_006BA450 (not C)	0.79	shape 0.98 (173 instructions); calls 1.00; consts 1.00
+f1	game	Menu_DrawVirusPicture	103	MH	1	MH2 mh2-decomp/src/sub_main/net_devices.c:NetDev_Refresh	0.09	shape 0.17 (76/87 instructions)
+f1	game	Menu_DrawVirusPicture	103	MH	2	MH2 mh2-decomp/src/lobby/bird_flock.c:BirdFlock_Draw	0.09	shape 0.17 (112/128 instructions)
+f1	game	Menu_DrawVirusPicture	103	MH	3	MH2 mh2-decomp/src/yn/yn_main.c:Yn_DrawBackground	0.08	shape 0.16 (104/109 instructions)
+f1	game	Menu_DrawVirusPicture	103	MH	4	MH2 mh2-decomp/src/lobby/html_parse.c:Lbs_Sort	0.08	shape 0.16 (206/269 instructions)
+f1	game	Menu_DrawVirusPicture	103	MH	5	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_DrawPicture	0.08	shape 0.16 (169/190 instructions)
+f1	game	Menu_DrawVirusPicture	103	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0024BEE0.c:func_0024F130	0.08	shape 0.17 (45/47 instructions)
+f1	game	Menu_DrawVirusPicture	103	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0024BEE0.c:func_0024F050	0.08	shape 0.16 (54/55 instructions)
+f1	game	Menu_DrawVirusPicture	103	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em025Shl00.c:func_00322D00	0.08	shape 0.15 (45/47 instructions)
+f1	game	Menu_DrawVirusPicture	103	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em026.c:func_0039D4C0	0.08	shape 0.15 (48 instructions)
+f1	game	Menu_DrawVirusPicture	103	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0028C110.c:func_0028C940	0.07	shape 0.15 (24/25 instructions)
+f1	game	Menu_DrawVirusPicture	103	twin	1	f1:game:queue_menu_background	0.33	shape 0.07 (127 instructions); strings 0.63; calls 1.00
+f1	game	Menu_DrawVirusPicture	103	twin	2	f2:game:queue_menu_background	0.24	shape 0.07 (127 instructions); calls 1.00
+f1	game	Menu_DrawVirusPicture	103	twin	3	f1:game:draw_inventory_screen	0.13	shape 0.16 (146 instructions); strings 0.37
+f1	game	Menu_DrawVirusPicture	103	other game	1	f2:game:Menu_DrawVirusPicture (not C)	0.68	shape 0.97 (101 instructions); calls 1.00
 f1	game	LoadingText_Show	165	MH	1	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_DrawRecords	0.05	shape 0.11 (106/124 instructions)
 f1	game	LoadingText_Show	165	MH	2	MH2 mh2-decomp/src/sub_main/font.c:Font_SetPalette	0.05	shape 0.10 (38/43 instructions)
 f1	game	LoadingText_Show	165	MH	3	MH2 mh2-decomp/src/main/save_helpers.c:QuestRecord_Fill	0.05	shape 0.09 (76/98 instructions)

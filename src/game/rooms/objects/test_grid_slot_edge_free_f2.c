@@ -6,7 +6,6 @@
 #include "script.h"
 #include "gamedecl.h"
 #include "game_rooms_objects_decls.h"
-#include "game_rooms_objects_f2_decls.h"
 extern RoomObjRec gRoomObjects[];
 
 /* Tests the grid edge next to a room object in the direction the mask picks (1, 2, 4 or 8, of the sides the object

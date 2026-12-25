@@ -43,7 +43,7 @@ void reroll_actor_step(ActorD *a);
 s32 Enemy_LookForTarget(ActorD *a);
 void Scissortail_PlayMotion6(ActorD *a);
 void Scissortail_ReactToTarget(ActorD *a);
-void func_005D8CF0(ActorD *a);
+void Enemy32_ChooseNextAction(ActorD *a);
 void or_primary_motion_track_flags_82(ActorD *a);
 void Enemy_SendChangedMessage(ActorD *a, s32 x, s32 slot, s32 y);
 
@@ -123,7 +123,7 @@ extern void (*jtbl_24A570)(Thing *t);
 
 /* Idle step handler: step 0 starts motion 0 and, right after action 0, arms a wait of 60 ticks; a variant 4 enemy goes
    to step 2. Step 1 hands over to func_005D8C20 after the timer at 0xE has counted that many passes of the animation,
-   or to func_005D8CF0 once the wait is over and it has a target. Step 2 plays the motion out and goes to action 2, step
+   or to Enemy32_ChooseNextAction once the wait is over and it has a target. Step 2 plays the motion out and goes to action 2, step
    4.
    File 2 only. */
 void Enemy_StepIdle(ActorD *a) {
@@ -156,7 +156,7 @@ void Enemy_StepIdle(ActorD *a) {
             if (wait > 0) {
                 a->timer0 = wait - 1;
             } else if (Enemy_PickTarget(a, 0xFA) != 0) {
-                func_005D8CF0(a);
+                Enemy32_ChooseNextAction(a);
             }
         }
         break;
@@ -170,7 +170,7 @@ void Enemy_StepIdle(ActorD *a) {
 
 /* Walk step handler: step 0 starts motion 3 and, when the room has route points, refreshes the route goal (keeping the
    old one when the previous action was the same step). Step 1 hands over to func_005D8C20 when the timer at 0xE runs
-   out or to func_005D8CF0 once a target is picked, and otherwise turns toward the goal at 0xC60.
+   out or to Enemy32_ChooseNextAction once a target is picked, and otherwise turns toward the goal at 0xC60.
    File 2 only. */
 void Enemy_StepFollowRoute(ActorD *a) {
     s16 left;
@@ -194,7 +194,7 @@ void Enemy_StepFollowRoute(ActorD *a) {
         if (left < 0) {
             func_005D8C20(a);
         } else if (Enemy_PickTarget(a, 0xFA) != 0) {
-            func_005D8CF0(a);
+            Enemy32_ChooseNextAction(a);
         } else if (gNavNodeCount > 0) {
             Enemy_UpdateRouteGoal(a, 1, a->unkBB5);
             a->rot[1] += S16_ClampAbs(Geom_HeadingTo(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
@@ -244,7 +244,7 @@ void func_0058BB30(ActorD *a) {
 }
 
 /* Turn step handler: step 0 picks motion 8 or 7 and a turn rate by the side its target is on (the bearing at 0xBF4);
-   step 1 turns the actor each frame and hands over to func_005D8CF0 when the animation ends or the target is within
+   step 1 turns the actor each frame and hands over to Enemy32_ChooseNextAction when the animation ends or the target is within
    0x800 of straight ahead.
    File 2 only. */
 void Enemy_StepTurnToFace(ActorD *a) {
@@ -263,7 +263,7 @@ void Enemy_StepTurnToFace(ActorD *a) {
     case 1:
         a->rot[1] += a->unk9A;
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0 || (a->unkBF4 < 0x800 && a->unkBF4 > -0x800)) {
-            func_005D8CF0(a);
+            Enemy32_ChooseNextAction(a);
         }
         break;
     }
@@ -1301,7 +1301,7 @@ void reset_player_frame_and_step(ActorD *a) {
 /* Whether player `id` cannot be caught: not in the game or down, failing the id's flag test, in state 0x1A, 0xA0 or
    0xB0 (byte 0x54B), in state 0x90 with byte 0x140 at 2, or in state 0x41 as character 2, 6 or 7.
    File 2 only. */
-s32 func_0065A490(s32 id, ActorF2 *a) {
+s8 func_0065A490(s32 id, ActorF2 *a) {
     if (Char_CannotBeDisturbed(a) & 0xFF) {
         return 1;
     }

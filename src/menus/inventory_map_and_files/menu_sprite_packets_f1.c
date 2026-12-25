@@ -9,6 +9,7 @@
 #include "model.h"
 #include "uiscreen.h"
 #include "vu0.h"
+#include "files_background.h"
 #include "item_msg_bg.h"
 #include "effect_parts.h"
 #include "engine_maths_decls.h"
@@ -66,13 +67,6 @@ void func_005C3950(DrawObjFull *o, s32 a);
 #ifdef NON_MATCHING /* append_background_sprite: 1 word (the two operands of the add that forms the texture base are
                        swapped). To link it
                        the four builders must move here as statics. */
-/* What the sprite drawn before it left behind. */
-typedef struct {
-    u8 pad0[0x1E];
-    u8 blend;           /* 0x1E */
-    u8 mode;            /* 0x1F */
-} FileBgPrev;
-
 /* The files screen background as the sprite drawer sees it (the files screen background block). */
 typedef struct {
     u8 pad0[0x30];

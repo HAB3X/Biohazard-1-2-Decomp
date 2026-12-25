@@ -22,7 +22,7 @@
 #include "game_game_flow_game_setup_f2_decls.h"
 
 extern s8 D_00755BA0[];
-s32 func_006B4BC0(u16 id, char *name);
+s32 Msg_FindDemoStreamIndex(s32 unused, char *key);
 
 #ifdef NON_MATCHING
 typedef struct Rec24 {
@@ -145,7 +145,7 @@ void Msg_MarkPlayerAcknowledged(s32 player, u16 *rec) {
         return;
     }
     sprintf(name, D_00751F90, rec[1], rec[2]);
-    slot = func_006B4BC0(rec[0], name);
+    slot = Msg_FindDemoStreamIndex(rec[0], name);
     if (slot >= 0) {
         if ((player & 0xFF) == gGamePlayerNo[0]) {
             D_00755BA0[slot] |= 1;

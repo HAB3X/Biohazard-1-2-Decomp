@@ -134,3 +134,24 @@ s32 Zone_ContainsCharacter(ActorF2 *o, DoorZoneModels *z, Vec3 *at, f32 height) 
     }
     return 1;
 }
+
+/* Where the lines between the opposite corners of a zone cross, at the zone's height.
+   File 2 only. */
+void Zone_GetCentre(s32 (*in)[2], f32 *out) {
+    f32 cross[4];
+    f32 p[4][3];
+    f32 d[2][3];
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        p[i][0] = in[i][0];
+        p[i][1] = in[i][1];
+        p[i][2] = 0.0f;
+    }
+    PointToPoint(d[0], p[2], p[0]);
+    PointToPoint(d[1], p[3], p[1]);
+    Ground_IntersectLines(cross, p[2], d[0], p[3], (f32 *)d[1]);
+    out[0] = cross[0];
+    out[1] = in[4][0];
+    out[2] = cross[1];
+}

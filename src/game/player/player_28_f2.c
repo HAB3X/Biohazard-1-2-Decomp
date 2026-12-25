@@ -32,7 +32,7 @@
 s32 Grid_FindOccupantUnder(u8 *area, f32 *pos);
 
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
-void func_005D8CF0(Thing *t);
+void Enemy32_ChooseNextAction(Thing *t);
 void Actor_StartMotionIfNew(Thing *t, s32 motion);
 void func_005625B0(Thing *t, s32 a, s32 b);
 void func_0057A6E0(Thing *t, s32 motion);
@@ -680,7 +680,7 @@ void func_005D6F60(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }
@@ -707,7 +707,7 @@ void func_005D7060(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }
@@ -725,7 +725,7 @@ void func_005D7900(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }

@@ -3,6 +3,7 @@
 #define ENEMY_STEPS_AND_TIMERS_F2_H
 
 #include "common.h"
+#include "object.h"
 #include "actord.h"
 #include "vu0.h"
 #include "enemy_f2_steps.h"
@@ -70,5 +71,16 @@ void Scissortail_StepCallOut(ActorF2 *o);
 void Caterpillar_StepStunned(ActorF2 *o);
 void Thanatos_StepStand(ActorF2 *o);
 void Licker_SetStepTimers(ActorF2 *o);
+
+typedef struct { f32 v[8]; } __attribute__((aligned(16))) BiteSizes;
+
+extern BiteSizes D_00717D70;
+
+void Actor_PlayMotionOnAllTracks();
+void func_0056A330(ActorF2 *a, u8 act, u8 step);
+void *create_callback_task();
+void func_0054CF20();
+void request_spatial_actor_sound_bank12();
+void Enemy12_StepHoldAndBite(ActorF2 *o);
 
 #endif

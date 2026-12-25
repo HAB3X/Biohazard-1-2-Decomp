@@ -416,3 +416,100 @@ s32 service_struggle_table_006E78E0(DrawObjFull *o) {
     }
     return 0;
 }
+
+/* Breaking free while held from the front or from behind (steps 1 and 2 of action 5): counts the mashing down and goes
+   on to getting free, or to dying when the count row has bit 0x80. Steps 30 to 38 are the same for one who is held on
+   the floor. Returns 1 when the action has ended.
+   Both games. */
+s32 service_action_five_secondary_one_two_metric_and_extended_recovery_states(DrawObjFull *o) {
+    switch (o->act[2]) {
+    case 0:
+        o->struggle = ((s8 (*)[8])D_006E7840)[(u8)(o->act[1] == 1 ? 1 : 2)][o->character];
+        if (o->hp == 1) {
+            o->flags |= 0x200;
+        } else {
+            o->flags &= ~0x200;
+        }
+        break;
+    case 2:
+        Player_ReduceMashCount(o);
+        break;
+    case 3:
+        if (o->hitFlags & 1) {
+            o->act[2] = 10;
+            Char_SendUpdate(o, 1);
+            break;
+        }
+    case 4:
+    case 5:
+    case 6:
+        if (Player_ReduceMashCount(o) <= 0) {
+            switch (o->act[1]) {
+            case 1:
+                if ((s8)o->struggle & 0x80) {
+                    o->act[2] = 20;
+                    Char_SendUpdate(o, 1);
+                    break;
+                }
+                switch (o->act[2]) {
+                case 5:
+                case 6:
+                    if (o->hp > 1) {
+                        o->act[2] = 10;
+                        Char_SendUpdate(o, 1);
+                    }
+                    break;
+                }
+                break;
+            case 2:
+                if (o->act[2] == 5) {
+                    o->act[2] = 10;
+                    Char_SendUpdate(o, 1);
+                }
+                break;
+            }
+        }
+        break;
+    case 30:
+        o->struggle = ((s8 (*)[8])D_006E7840)[(u8)(o->act[1] == 1 ? 1 : 2)][o->character];
+        break;
+    case 31:
+    case 32:
+        Player_ReduceMashCount(o);
+        break;
+    case 33:
+    case 34:
+        if (!(o->flags & 0x200)) {
+            if (Player_ReduceMashCount(o) <= 0 && o->act[2] >= 0x20) {
+                if ((s8)o->struggle & 0x80) {
+                    o->act[2] = 0x25;
+                    Char_SendUpdate(o, 1);
+                } else if (o->hp > 0) {
+                    o->act[2] = 0x23;
+                    Char_SendUpdate(o, 1);
+                }
+            }
+        }
+        break;
+    case 0x34:
+        o->hp = 0;
+        break;
+    case 11:
+    case 21:
+    case 36:
+    case 38:
+        if ((o->motionPassed & 0x80) && (o->motionPassed & 0x40)) {
+            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            o->motionPassed |= 0x20;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_RunAction(o);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}

@@ -69,3 +69,46 @@ void Npc_StepFollowPlayer(Npc *n) {
         n->followWait = 0;
     }
 }
+
+/* Starts a way to go, from its first step.
+   File 2 only. */
+static inline void start_way(Npc *n, s32 way) {
+    if (n->way != way) {
+        n->act[0] = 2;
+        n->act[1] = 0;
+        n->act[2] = 0;
+        n->act[3] = 0;
+        n->wayStep[0] = 0;
+    }
+    n->visible = 1;
+    n->way = way;
+}
+
+/* Waits in way 9 until a character who is not dead is within 300 units, then goes to it in way 0xC, and waits again when that
+   ends.
+   File 2 only. */
+void Npc_WaitForCharacterWithin300(Npc *n) {
+    DrawObjFull *p;
+
+    switch (n->scriptStep[2]) {
+    case 0:
+        start_way(n, 9);
+        n->findKind = 8;
+        Npc_FindWantedTarget(n);
+        p = (DrawObjFull *)n->found;
+        if (p != NULL && 300.0f > Char_GetDistance(n, p->pos) && !(gEnemySetsDead[p->character].v & 1)) {
+            *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
+            n->unk113C = 1;
+            start_way(n, 0xC);
+            n->scriptStep[2] = 1;
+            n->scriptKind = 1;
+        }
+        break;
+    case 1:
+        if (n->scriptKind == 0) {
+            Npc_SendActionToOthers(n, 1);
+            n->scriptStep[2] = 0;
+        }
+        break;
+    }
+}

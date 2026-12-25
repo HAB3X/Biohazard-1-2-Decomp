@@ -42,8 +42,9 @@ void Actor_CountDownMoveDistance(Thing *t, s32 step) {
     }
 }
 
+#ifdef VERSION_F1
 /* Gives each part of t's model (0x24, or 0x49 with unk54D at 1) its word from D_006D7330.
-   Both games. */
+   File 1 only. */
 void Model_RestoreTrackIds(Thing *t) {
     u32 i;
     u32 n = 0x24;
@@ -61,10 +62,12 @@ void Model_RestoreTrackIds(Thing *t) {
         }
     }
 }
+#endif
 
+#ifdef VERSION_F1
 /* Clears the word at 0xC6 of the model parts that motion n (set n / 100, number n % 100 of
    t's motion file) lists.
-   Both games. */
+   File 1 only. */
 void func_005A1680(Thing *t, s16 n) {
     u8 *m = t->motions[0];
     s32 k = ((n / 100) * 200 + (n % 100) * m[1] - m[0]) * 2;
@@ -76,6 +79,7 @@ void func_005A1680(Thing *t, s16 n) {
         FIELD(parts[i], s16, 0xC6) = 0;
     }
 }
+#endif
 
 /* Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds
    another, else advances the motion a frame.

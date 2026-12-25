@@ -42,7 +42,7 @@ typedef struct NpcCycle NpcCycle;
 
 void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
 void Npc_StepRestoreSavedPose(Thing *t);
-void func_006A0AB0(Actor *o);
+void Npc_WaitForCharacterWithin300(Actor *o);
 void func_00600A70(void);
 
 extern SlotRecord gNpcRecords[];
@@ -157,11 +157,11 @@ void func_006A09F0(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Sets flag 0x10000000 on the actor and runs func_006A0AB0.
+/* Sets flag 0x10000000 on the actor and runs Npc_WaitForCharacterWithin300.
    File 2 only. */
 void func_006A0A90(Person *o) {
     o->status |= 0x10000000;
-    func_006A0AB0(&o->actor);
+    Npc_WaitForCharacterWithin300(&o->actor);
 }
 
 /* Flags the actor's slot record, clears its counters and puts it in action 0.

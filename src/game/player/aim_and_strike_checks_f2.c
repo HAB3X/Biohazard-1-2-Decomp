@@ -51,7 +51,7 @@ s32 Char_CheckReadyWeapon(DrawObjFull *o) {
             o->act[3] = 0;
             Char_SaveStart(o);
             o->act[3] = kept;
-            func_00556720(o);
+            Char_CheckWalkWithWeapon(o);
             return 1;
         }
     }
@@ -91,7 +91,7 @@ s32 Char_CheckAimTurnLeft(DrawObjFull *o) {
     }
     if (D_006E5945[(u16)o->weaponKind].kind != 0xC && (o->ctrl.cur & CTRL_USE_ITEM) && (o->ctrl.cur & 0xF)) {
         start_step(o, 2, 0x32);
-        func_00556720(o);
+        Char_CheckWalkWithWeapon(o);
         return 1;
     }
     ((ActorF2 *)o)->unkCE4 = 0xFF;
@@ -131,7 +131,7 @@ s32 Char_CheckAimTurnRight(DrawObjFull *o) {
     }
     if (D_006E5945[(u16)o->weaponKind].kind != 0xC && (o->ctrl.cur & CTRL_USE_ITEM) && (o->ctrl.cur & 0xF)) {
         start_step(o, 2, 0x32);
-        func_00556720(o);
+        Char_CheckWalkWithWeapon(o);
         return 1;
     }
     ((ActorF2 *)o)->unkCE4 = 0xFF;
@@ -191,5 +191,245 @@ s32 Char_CheckNextStrike(DrawObjFull *o) {
             return 1;
         }
     }
+    return 0;
+}
+
+/* !! check_hand_item
+   File 2 only. */
+/* Whether the room's item list still has an item.
+   File 2 only. */
+static inline s32 item_held(u8 item) {
+    return gRoomItems[item][0];
+}
+
+static inline void check_hand_item(DrawObjFull *o) {
+    s32 item = o->handItem;
+
+    if (item != 0 && !item_held(item)) {
+        Char_TakeOutItem(o, item);
+        o->handItem = 0;
+    }
+    o->weaponKind = Char_GetHeldWeaponKind(o);
+}
+
+/* !! aim_at_target
+   File 2 only. */
+static inline void aim_at_target(DrawObjFull *o) {
+    if (o->aimedAt == 0xFF) {
+        o->target = (void *)Char_PickAimTarget(o);
+    }
+    if (Actor_IsTargetGoneOrDisabled(o)) {
+        o->aimedAt = 0xFF;
+    }
+    if (o->aimedAt != 0xFF) {
+        Vec3 at;
+        s16 heading;
+        DrawObjFull *to = Actor_FindByNumber(o->aimedAt);
+        Mat44 **bones;
+        if (to->model == NULL || (bones = ((BonesOfModel *)to->model)->bones, bones[0] == NULL)) {
+            at = *(Vec3 *)to->pos;
+        } else {
+            at = *(Vec3 *)bones[to->unk551]->m[3];
+        }
+        heading = Geom_HeadingTo(o->pos, &at);
+        Angle_Ease(&o->rot[1], &o->rot[1], &heading, 1.0f, 4.0f);
+    }
+}
+
+/* !! raise_gun
+   File 2 only. */
+static inline void raise_gun(DrawObjFull *o) {
+    if (gWeapons[(u16)o->weaponKind].flags & 2) {
+        Player_UpdateGunElevation(o, 1);
+    } else {
+        Player_UpdateGunElevation(o, 0);
+    }
+}
+
+/* The weapon is ready: what the character does next, by its buttons and what is near.
+   File 2 only. */
+s32 Char_StepReadyWeapon(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
+        return 1;
+    }
+    if (!(o->ctrl.cur & CTRL_AIM_ANY)) {
+        start_step(o, 2, 7);
+        return 1;
+    }
+    check_hand_item(o);
+    if ((o->ctrl.pressed & CTRL_CONFIRM) &&
+        select_resource_use_action_from_quantity_class_template_and_character_flags(o) != 0) {
+        return 1;
+    }
+    if ((o->ctrl.pressed & CTRL_RUN) && Char_StartOwnSpecialStep(o) != 0) {
+        return 1;
+    }
+    if ((o->ctrl.cur & CTRL_AIM) && (o->ctrl.pressed & CTRL_USE_ITEM)) {
+        o->target = (void *)Char_PickAimTarget(o);
+        if (o->aimedAt != 0xFF) {
+            start_step(o, 2, 10);
+            return 1;
+        }
+    }
+    if ((o->ctrl.cur & CTRL_USE_ITEM) && D_006E5945[(u16)o->weaponKind].kind != 0xC) {
+        if (o->ctrl.cur & 0xF) {
+            start_step(o, 2, 0x32);
+            Char_CheckWalkWithWeapon(o);
+            return 1;
+        }
+        if (!(o->ctrl.cur & CTRL_AIM)) {
+            return 0;
+        }
+        aim_at_target(o);
+        raise_gun(o);
+        return 0;
+    }
+    if (o->act[1] == 1) {
+        switch (o->character) {
+        case 0:
+        case 1:
+        case 5:
+            switch (o->act[2]) {
+            case 0:
+                o->timer2 = gOptions.halfRate ? D_00717600[o->character] / 2.0f : D_00717600[o->character];
+                break;
+            case 11:
+            case 13:
+                if (o->character == 1) {
+                    if (!(gWeapons[(u16)o->weaponKind].flags & 0x10000)) {
+                        break;
+                    }
+                } else {
+                    if (o->unkBCA[3] != 1) {
+                        break;
+                    }
+                    if (!(gWeapons[(u16)o->weaponKind].flags & 0x800)) {
+                        break;
+                    }
+                    if (gRoomItemCount[o->handItem][0] == 0) {
+                        break;
+                    }
+                }
+                if (o->timer2 <= 0) {
+                    if (!(o->flags & 0x800)) {
+                        o->act[2] = 14;
+                    }
+                } else {
+                    o->timer2--;
+                }
+                break;
+            }
+            break;
+        }
+    }
+    if (o->ctrl.cur & 8) {
+        start_step(o, 2, 5);
+        return 1;
+    }
+    if (o->ctrl.cur & 4) {
+        start_step(o, 2, 6);
+        return 1;
+    }
+    if (D_006E5945[(u16)o->weaponKind].kind == 0xC) {
+        return 0;
+    }
+    raise_gun(o);
+    return 0;
+}
+
+/* Step 0x32, walking with the weapon drawn: what the character does next, by its buttons and what is near.
+   File 2 only. */
+s32 Char_CheckWalkWithWeapon(DrawObjFull *o) {
+    u32 flags;
+    u8 kept;
+
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
+        return 1;
+    }
+    check_hand_item(o);
+    flags = gWeapons[(u16)o->weaponKind].flags;
+    o->stickHeading = Player_GetStickHeading(o);
+    if (o->act[2] > 0x14) {
+        if (flags & 8) {
+            if (o->act[2] >= 0x15 && o->timer0 == 0) {
+                if ((o->ctrl.cur & CTRL_CONFIRM) && gRoomItemCount[o->handItem][0] != 0) {
+                    goto hold;
+                }
+                o->motionSpeed = 1.0f;
+                o->act[0] = 2;
+                o->act[1] = 0x32;
+                o->act[2] = 10;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                Char_SendUpdate(o, 1);
+                return 1;
+            }
+        }
+        if (!(flags & 2)) {
+            return 1;
+        }
+        if (flags & 8) {
+            return 1;
+        }
+        if (o->act[2] >= 0x16) {
+            return 1;
+        }
+        if (o->ctrl.released & 0xF) {
+            o->act[0] = 2;
+            o->act[1] = 0x32;
+            o->act[2] = 0x16;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            return 1;
+        }
+        return 1;
+    }
+hold:
+    if (!(o->ctrl.cur & CTRL_AIM_ANY)) {
+        start_step(o, 2, 7);
+        return 1;
+    }
+    if (!(o->ctrl.cur & CTRL_USE_ITEM)) {
+        start_step(o, 2, 1);
+        Char_SendUpdate(o, 1);
+        return 1;
+    }
+    if (o->act[2] < 0x14) {
+        func_00631CE0(o);
+        if ((o->ctrl.pressed & CTRL_CONFIRM) &&
+            select_resource_use_action_from_quantity_class_template_and_character_flags(o) != 0) {
+            return 1;
+        }
+        if ((o->ctrl.pressed & CTRL_RUN) && Char_StartOwnSpecialStep(o) != 0) {
+            return 1;
+        }
+        if (!(o->ctrl.cur & 0xF)) {
+            start_step(o, 2, 1);
+            return 1;
+        }
+    } else {
+        if (!(o->ctrl.cur & 0xF)) {
+            if ((o->ctrl.cur & CTRL_CONFIRM) && (flags & 8)) {
+                kept = o->act[3];
+                o->act[0] = 2;
+                o->act[1] = 2;
+                o->act[2] = 0x1E;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                o->act[3] = kept;
+                return 1;
+            }
+            start_step(o, 2, 1);
+            return 1;
+        }
+        if (o->timer0 != 0) {
+            return 1;
+        }
+    }
+    if (!(o->ctrl.cur & CTRL_AIM)) {
+        return 0;
+    }
+    aim_at_target(o);
+    raise_gun(o);
     return 0;
 }

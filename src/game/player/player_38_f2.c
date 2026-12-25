@@ -62,7 +62,7 @@ typedef struct {
 void or_primary_motion_track_flags_82(Thing *t);
 void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
 void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
-void func_005D8CF0(Thing *t);
+void Enemy32_ChooseNextAction(Thing *t);
 void Actor_ChangeMotionSlow(Thing *t, f32 start, s32 motion);
 /* Returns its argument as an unsigned 16-bit value.
    File 2 only. */
@@ -303,7 +303,7 @@ void Actor_RunStrike(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
             return;
         }
         if (t->parts[39] & 1) {

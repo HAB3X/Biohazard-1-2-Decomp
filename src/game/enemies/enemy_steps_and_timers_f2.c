@@ -291,3 +291,65 @@ void Licker_SetStepTimers(ActorF2 *o) {
     }
     Licker_PickStepVariant(o);
 }
+
+/* Holds its target and bites it until it is pushed off or the target is dead.
+   File 2 only. */
+void Enemy12_StepHoldAndBite(ActorF2 *o) {
+    BiteSizes sizes = D_00717D70;
+    ActorF2 *who = o->target;
+    ActorF2 *t;
+    f32 all;
+
+    if (who == NULL) {
+        return;
+    }
+    o->enemyFlags |= 0x2000;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        Actor_PlayMotionOnAllTracks(o, 0x15F);
+        Actor_SetTrackRestartMarks(o);
+        Enemy12_ReachForHead(o, 0, 0.0f, 50.0f / gFrameStep);
+        Enemy12_ReachForHead(o, 1, 0.0f, 50.0f / gFrameStep);
+        o->unkC5C = o->timer0 / 100.0f;
+        flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[3])->local, 1.0f, o->unkC5C, 1.0f);
+        o->timer1 = 3;
+        o->timer0 = 50.0f / gFrameStep;
+        request_spatial_actor_sound_bank12(o, 5, 0);
+        break;
+    case 1:
+        if (o->motionTracks == 12.0f) {
+            t = create_callback_task(o, func_0054CF20);
+            if (t != NULL) {
+                o->unkC55 = 0;
+                t->kind = 0x15;
+            }
+        }
+        if (o->unkB36 == 4 || who->motionKind != 0xB0) {
+            o->act[2]++;
+            o->unkC55 = 1;
+            Actor_PlayMotionOnAllTracks(o, 0x160);
+        } else if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) == 2 && --o->timer1 < 0) {
+            o->act[2]++;
+            o->unkC55 = 1;
+            who->unkB36 = 0x63;
+            Actor_PlayMotionOnAllTracks(o, 0x160);
+        }
+        Enemy12_ReachForHead(o, 1, 0.0f, 50.0f / gFrameStep);
+        if (--o->timer0 > 0) {
+            all = 50.0f / gFrameStep;
+            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[3])->local, 1.0f, o->unkC5C - (o->unkC5C - 1.0f) / all * (all - o->timer0), 1.0f);
+        }
+        if (sizes.v[who->set] != 1.0f) {
+            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[2])->local, 1.0f, sizes.v[who->set], 1.0f);
+            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[3])->local, 1.0f, 1.0f / sizes.v[who->set], 1.0f);
+        }
+        break;
+    case 2:
+        if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            who->unkB36 = 0x63;
+            func_0056A330(o, 1, 0);
+        }
+        break;
+    }
+}

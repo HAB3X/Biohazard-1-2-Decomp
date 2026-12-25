@@ -310,3 +310,74 @@ void Dog_StepWalkRoute(ActorF2 *o) {
     }
     select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(o, 0);
 }
+
+/* Runs at its target; when it has run past it, it turns to it and runs on.
+   File 2 only. */
+void Dog_StepRunToTarget(ActorF2 *o) {
+    ActorF2 *who = o->target;
+    s32 hit;
+    s32 blocked;
+
+    if (who == NULL) {
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        if (o->motion == 13 || o->motion == 12) {
+            o->rot[1] += -0x8000;
+        }
+        Dog_ChangeMotion((Thing *)o, 7, 0.0f);
+        Actor_SetTrackRestartMarks(o);
+        ((DogRun *)o)->runFrame = (u32)((TrackedCharF2 *)o)->track[0].unk8;
+        if (o->unkBFC != 1 || o->unkBFD != 4) {
+            Enemy_UpdateChaseGoal(o, 0);
+        } else {
+            Enemy_UpdateChaseGoal(o, 1);
+        }
+        break;
+    case 1:
+        Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((ActorAltF2 *)o)->unkBB9].speed);
+        blocked = Coll_IsBlockedOnGrid0(o->pos, who->pos, 0x24FFFF, 0, &hit);
+        if (--o->timer1 < 0) {
+            Dog_ChooseNextStep(o);
+        } else if (blocked == 0 && o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000 && o->targetDist < 300.0f) {
+            Dog_ChooseNextStep(o);
+        } else if (blocked == 0 && flAbs(o->pos[1] - who->pos[1]) < 100.0f && (o->unkBF4 > 0x4000 || o->unkBF4 < -0x4000) &&
+                   o->targetDist > 300.0f) {
+            if (o->unkBF4 > 0x6000 || o->unkBF4 < -0x6000) {
+                o->act[2] = 4;
+                Dog_StartTurnToTarget(o);
+            } else {
+                o->act[2] = 3;
+                Dog_StartTurnToTargetSide(o);
+            }
+        } else if (gNavNodeCount > 0) {
+            o->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(o->pos, o->unkC60) - o->rot[1], o->unkBF8);
+            Enemy_UpdateChaseGoal(o, 1);
+        } else {
+            o->rot[1] += S16_ClampAbs(o->unkBF4, o->unkBF8);
+        }
+        break;
+    case 3:
+        o->rot[1] += o->unk9A;
+        if (o->unkBF4 < 0x2000 && o->unkBF4 > -0x2000) {
+            o->act[2] = 1;
+            Dog_ChangeMotion((Thing *)o, 7, ((DogRun *)o)->runFrame);
+            Actor_SetTrackRestartMarks(o);
+        } else {
+            Actor_AdvanceMotionTracks(o, 1.0f);
+        }
+        break;
+    case 4:
+        if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((ActorAltF2 *)o)->unkBB9].speed) > 0) {
+            o->act[2] = 1;
+            o->rot[1] += -0x8000;
+            o->unkC9E = 1;
+            Dog_ChangeMotion((Thing *)o, 7, ((DogRun *)o)->runFrame);
+            Actor_SetTrackRestartMarks(o);
+        }
+        break;
+    }
+    select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(o, 1);
+}

@@ -132,7 +132,7 @@ void Enemy32_StepWindUpAttack(ActorF2 *o) {
     case 5:
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->contactFlags |= 1;
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
         }
         break;
     }

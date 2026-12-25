@@ -246,3 +246,55 @@ s32 Enemy_IsNearSavedPlaceB(Thing *t) {
     }
     return r;
 }
+
+/* Fades the first effect of each of eleven kinds in or out over half a second, or at once, and frees itself when all
+   are done.
+   File 2 only. */
+void Task_FadeKindEffects(FadeJob *job) {
+    FadedEffect **list = (FadedEffect **)job->effects;
+    FadedEffect *e;
+    f32 *alpha;
+    s32 i;
+    s32 full;
+
+    switch (job->step) {
+    case 0:
+        job->step = 1;
+        job->timer = 30;
+        job->fade = -0.06666667f;
+        if (job->atOnce == 1) {
+            job->timer = 0;
+            job->fade = -1.0f;
+        }
+        if (job->fadeIn == 1) {
+            job->fade = -job->fade;
+        }
+        for (i = 0; i < 11; i++) {
+            list[i] = (FadedEffect *)Effect_FindByKind(i);
+        }
+    case 1:
+        full = 0;
+        for (i = 0; i < 11; i++) {
+            e = list[i];
+            if (e != NULL) {
+                if ((1 << i) & 0x61E) {
+                    e->unk214 = 1.0f;
+                }
+                alpha = &e->alpha;
+                e->alpha += job->fade;
+                if (*alpha < 0.0f) {
+                    *alpha = 0.0f;
+                    full--;
+                }
+                if (*alpha > 1.0f) {
+                    *alpha = 1.0f;
+                    full++;
+                }
+            }
+        }
+        if (--job->timer < 0 || full * full == 121) {
+            Task_Free(job);
+        }
+        break;
+    }
+}

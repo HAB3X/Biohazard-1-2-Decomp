@@ -17,13 +17,13 @@ EnemyStep D_0073C5D0[9] = {
 
 /* Movement. */
 EnemyStep jtbl_0073C600[9] = {
-    func_006994C0,
-    func_00699BD0,
+    Caterpillar_CrawlAlongRoute,
+    Caterpillar_CrawlAfterTarget,
     Caterpillar_ChaseTarget,
     (EnemyStep)Caterpillar_ClimbAway,
     (EnemyStep)Caterpillar_ClimbAway,
-    func_0069B1C0,
-    func_0069B530,
+    Caterpillar_DiveAndComeUp,
+    Caterpillar_RunToSpot,
     (EnemyStep)Caterpillar_WaitThenRaise,
     Caterpillar_CrawlFarAlongRoute,
 };
@@ -32,13 +32,13 @@ EnemyStep jtbl_0073C600[9] = {
 EnemyStep jtbl_0073C630[9] = {
     (EnemyStep)Caterpillar_AttackSingle,
     (EnemyStep)Caterpillar_AttackSingle,
-    func_0069D0D0,
+    Caterpillar_RiseAndLunge,
     Caterpillar_StepRise,
     (EnemyStep)Caterpillar_LungeAttack,
     (EnemyStep)Caterpillar_AttackDouble,
     (EnemyStep)Caterpillar_AttackDouble,
-    func_0069CDF0,
-    func_0069CDF0,
+    Caterpillar_TurnRound,
+    Caterpillar_TurnRound,
 };
 
 /* After a hit. */

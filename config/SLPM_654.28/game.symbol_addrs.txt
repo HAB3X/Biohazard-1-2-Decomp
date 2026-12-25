@@ -9549,3 +9549,7 @@ Char_StepWalkOnThroughDoor = 0x006407B0; // type:func
 Char_StepHoldMotionUntilTold = 0x00640E80; // type:func
 // src: TWIN f2 Char_StepWalkInUpToObstacle
 Char_StepWalkInUpToObstacle = 0x00646150; // type:func
+// src: TWIN f2 Menu_MoveVirusSparks
+Menu_MoveVirusSparks = 0x006AAB60; // type:func
+// src: TWIN f2 Menu_DrawVirusPicture
+Menu_DrawVirusPicture = 0x006AAE20; // type:func

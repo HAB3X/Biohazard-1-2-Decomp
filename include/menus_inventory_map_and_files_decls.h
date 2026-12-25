@@ -196,7 +196,7 @@ void Camera_SetFixedView(void);
 void RoomItem_DrawF2(void *obj);
 void ItemNotice_SendOrShow();
 void ItemNotice_ShowCharacterLine();
-void func_006C5F60(void);
+void FileReader_DrawTextPageF2(void);
 void ItemScreen_SetUpItemModel();
 s32 update_item_prompt(DrawObjFull *o, s32 a);
 extern u8 D_0038AE31[];

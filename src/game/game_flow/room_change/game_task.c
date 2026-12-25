@@ -28,7 +28,7 @@ s32 func_1AC0A0(void);
 void func_1AC0F0(void);
 void GamePhase_RunPlay(void);
 void GamePhase_PlayMessage(void);
-void func_005CEB70(void);
+void GamePhase_ResumeSuspendedGame(void);
 void func_005CFFF0(void);
 void GamePhase_ShowResults(void);
 void GamePhase_ScenarioIntro(void);
@@ -83,7 +83,7 @@ void GameTask_RunPhase(void) {
         break;
     case GAME_PHASE_RETURN_TO_ROOM:
 #ifdef VERSION_F2
-            func_005CEB70();
+            GamePhase_ResumeSuspendedGame();
 #else
         GamePhase_ReturnToRoom();
 #endif

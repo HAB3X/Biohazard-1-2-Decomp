@@ -58,7 +58,7 @@ void queue_menu_background(s32 onlySpark) {
                 }
             }
             if (onlySpark == 1) {
-                func_006AAE20();
+                Menu_DrawVirusPicture();
             } else {
                 bg->scroll -= 2;
                 if (bg->scroll < 0) {
@@ -82,7 +82,7 @@ void queue_menu_background(s32 onlySpark) {
                     switch (D_00723F9E[0]) {
                     case 0:
                         func_006AA210(onlySpark);
-                        func_006AAE20();
+                        Menu_DrawVirusPicture();
                         break;
                     case 1:
                     case 2:

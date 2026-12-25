@@ -7,6 +7,11 @@
 extern Vec3 D_006EC0C8; /* the direction lights point at angle 0 */
 extern u8 Character_DrawBlobShadow[]; /* (SUBMAIN.BIN) the blob shadow's draw callback */
 extern f32 D_00239CE0;
+/* Which two lights were chosen, as one half-word. */
+typedef struct {
+    s16 both;
+} LightPair;
+
 extern s16 D_0023AE8C; /* -1, -1 */
 void Vec3_Sub(); /* SUBMAIN.BIN */
 s32 queue_drop_shadow(void *obj);

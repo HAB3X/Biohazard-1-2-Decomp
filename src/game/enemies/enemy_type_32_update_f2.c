@@ -32,7 +32,7 @@ void Enemy32_Update(ActorF2 *o) {
     Enemy_UpdateTargetRelation(o, o->target);
     Enemy_DecayKnockDown(o);
     if ((u8)o->hitPending != 0) {
-        u8 hit = func_005D99E0(o);
+        u8 hit = Enemy32_TakeHit(o);
 
         if (hit != 0) {
             if (hit == 1) {

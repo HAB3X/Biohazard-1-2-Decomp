@@ -12,7 +12,7 @@ extern void (*D_0071C3E0[])(ActorF2 *);
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 void Enemy_UpdateTargetRelation();
 void Enemy_DecayKnockDown();
-u8 func_005D99E0();
+u8 Enemy32_TakeHit();
 void Enemy_RollStepTimer();
 void Enemy_SendChangedMessage();
 void Char_RotatedDisplacement();

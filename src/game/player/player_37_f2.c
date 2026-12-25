@@ -26,7 +26,7 @@
 #include "player_37_f2_decls.h"
 
 void Actor_ChangeMotionSlow(Thing *t, s32 motion, f32 start);
-void func_005D8CF0(Thing *t);
+void Enemy32_ChooseNextAction(Thing *t);
 void Enemy44_PickMotion();
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 
@@ -86,7 +86,7 @@ void Enemy_WaitThenFinish(Thing *t) {
         break;
     case 1:
         if (--t->timer1 < 0) {
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         Actor_AdvanceMotionTracks(t, 1.0f);
         break;
@@ -121,7 +121,7 @@ void Enemy_GetUpFromKnockdown(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            func_005D8CF0(t);
+            Enemy32_ChooseNextAction(t);
         }
         break;
     }

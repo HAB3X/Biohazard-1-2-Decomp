@@ -318,7 +318,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `func_006DE5A0` | Whether this player owns the actor's room, where the session asks for an owner |
 | `func_006DEF60` | Returns 0 |
 
-Drafts that do not match the game yet: `func_0066B860`, `Script_RemoveNpc`, `func_00671450`.
+Drafts that do not match the game yet: `Script_LoadSceneTables`, `Script_RemoveNpc`, `Scr_SetCounterByDifficulty`.
 
 ### [scripts_2.c](scripts_2.c)
 

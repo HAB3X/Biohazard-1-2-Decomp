@@ -86,3 +86,45 @@ void ResultScreen_DrawEventList(void) {
     }
     flSetRenderState(0x6C, 1);
 }
+#ifdef VERSION_F2
+
+/* match: without copy propagation the place of the page's name stays in a register. */
+#pragma push
+#pragma opt_propagation off
+/* Draws the results screen: its background and border, its sprites, two lines of text, and the name of the page.
+   File 2 only. */
+void ResultScreen_DrawFrame(void) {
+    s16 *at;
+    s32 width;
+
+    flSetRenderState(0x6C, 0);
+    ScreenSprites_Draw(D_006D98A8, 1, 0x30000060, 0);
+    draw_menu_backdrop_and_border();
+    flSetRenderState(0x6C, 0);
+    ScreenSprites_Draw(D_006D98A8, 1, 0, 0);
+    ScreenSprites_Draw(D_006D9580, 0x16, -1, 0);
+    ScreenSprites_Draw(D_006D9688, 2, 0xFFB712FF, 0);
+    ScreenSprites_Draw(D_006D96A0, 0xA, -1, 0);
+    set_active_font_draw_order(-2);
+    set_font_square_size(0x12);
+    set_active_font_palette_index(0);
+    set_active_font_packed_rgba(gResultHeadingColor[0]);
+    set_active_font_cursor_xy(D_0023AAA0[0], D_0023AAA0[1]);
+    draw_text_at_cursor(gResultWork->lineA);
+    set_active_font_cursor_xy(D_0023AAA0[2], D_0023AAA0[3]);
+    draw_text_at_cursor(gResultWork->lineB);
+    at = D_00249AAC;
+    if (gResultWork->page >= 0 && gResultWork->page < 12) {
+        set_font_square_size(0x20);
+        set_active_font_packed_rgba(D_00249AB0);
+        set_active_font_cursor_xy(at[0], at[1]);
+        draw_text_at_cursor(func_001C1EC0(gResultWork->page));
+        draw_text_at_cursor(D_007525A8);
+        set_font_square_size(0x14);
+        width = measure_text_width((u8 *)func_001C1EC0(gResultWork->page));
+        set_active_font_cursor_xy(at[0] + width * 16 + 10, at[1] + 8);
+        draw_text_at_cursor(func_001C1EF0(gResultWork->page));
+    }
+}
+#pragma pop
+#endif

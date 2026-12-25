@@ -1029,7 +1029,7 @@ void hit_cap_pk(Capsule *c, CapsuleInfo *out) {
 /* Whether spheres (a, ra) and (b, rb) touch.
    Both games. */
 // src: MH1-SYM 0x0028CE50
-u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
+static u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
     f32 r = ra + rb;
     f32 dx = a[0] - b[0];
     f32 dy = a[1] - b[1];
@@ -1044,12 +1044,14 @@ u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
 /* Whether a sphere at center of radius sphereRadius touches capsule cap; if so out is where the center is pushed out
    to (the capsule's radius from its axis, or from the end it is past).
    Both games. */
+/* match: level 4, and the test of the two spheres has to be static. */
+#pragma push
+#pragma optimization_level 4
 // src: MH2 0x003C0230
 /* Coll_SphereCapsule: collision, sphere capsule.
    Whether a sphere at p of radius r touches capsule c; if so out is where p is pushed out to
    (c's radius from its axis, or from the end it is past).
    Both games. */
-#ifdef NON_MATCHING   /* 2 words under 3.0b52 -O4,s (the file's 3.0b38 -O3 is much further off): prologue order */
 s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     f32 dist;
     f32 n[3];
@@ -1155,7 +1157,7 @@ s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     out[2] = q[2] + t[2];
     return 1;
 }
-#endif
+#pragma pop
 /* Cindy's hanging bones (kind 7 in her first costume): two pairs, each hung from two points on
    bones 0 and 2 toward the matching points on the other one, and kept out of the capsules
    between bones 0-1 and 2-3.

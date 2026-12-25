@@ -280,13 +280,13 @@ void bounce_spark_in_box(s32 i) {
 #ifdef NON_MATCHING
 extern FileBgSprite D_006FFB70[4];
 extern s32 D_006FFC10[8];
-void func_006AAB60(void);
+void Menu_MoveVirusSparks(void);
 
-/* Queues the files screen's four background sprites (D_006FFB70) after func_006AAB60, unless D_0048C00E is clear or
+/* Queues the files screen's four background sprites (D_006FFB70) after Menu_MoveVirusSparks, unless D_0048C00E is clear or
    this player's flag 0x1000 is set: the second with the picture for the virus level (D_006FFC10), the third once at
    each of the first tintSteps sparks, the others as they are.
    File 1 only. */
-void func_006AAE20(void) {
+void Menu_DrawVirusPicture(void) {
     FilesBackground *bg = gFilesBackground;
     FileBgSprite *t;
     FileBgSprite spr;
@@ -299,7 +299,7 @@ void func_006AAE20(void) {
     if (D_00477974[gGamePlayerNo[0]].flags & 0x1000) {
         return;
     }
-    func_006AAB60();
+    Menu_MoveVirusSparks();
     for (i = 0, t = D_006FFB70; i < 4; i++, t++) {
         switch (i) {
         case 1:

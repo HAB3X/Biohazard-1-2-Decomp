@@ -112,7 +112,7 @@ void Enemy32_StepLieInWait(ActorF2 *o) {
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed) > 0) {
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
         }
         break;
     }
@@ -157,7 +157,7 @@ void Enemy32_StepLieInWaitForFlag(ActorF2 *o) {
         break;
     case 3:
         if ((s8)Actor_AdvanceMotionTracks(o, gEnemySpeedsColumn1[((u8 *)&o->unkBB8)[1]].speed) > 0) {
-            func_005D8CF0(o);
+            Enemy32_ChooseNextAction(o);
         }
         break;
     }

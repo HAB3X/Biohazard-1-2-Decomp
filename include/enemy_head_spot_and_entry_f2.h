@@ -74,7 +74,7 @@ void Thanatos_ChooseNext();
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 void Enemy_ForgetTargets();
 void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start);
-void func_005D8CF0();
+void Enemy32_ChooseNextAction();
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Actor_SetAction();
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);

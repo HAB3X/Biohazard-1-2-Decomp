@@ -20,7 +20,7 @@
    200 units away, step 8 when more than 50, step 9 when closer. Returns 1 when it found an item. Enemies of any other
    variant, and enemies whose unk4 is 1, do not look.
    File 2 only. */
-s32 Enemy_GoToNearestItem(ActorF2 *a) {
+s8 Enemy_GoToNearestItem(ActorF2 *a) {
     f32 dist;
 
     if (a->unk5 != 0) {
