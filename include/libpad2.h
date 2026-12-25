@@ -6,13 +6,7 @@
 
 /* Sony controller library 2 (libpad2) and the DualShock/device manager (libdbc). */
 
-typedef struct {
-    s32 flag;
-    s32 port;
-    s32 slot;
-    s32 number;
-    u8 reserved[16];
-} scePad2SocketParam;
+#include "sdk/pad2_socket_param.h" /* scePad2SocketParam */
 
 s32 scePad2Init(s32 mode);
 s32 scePad2End(void);

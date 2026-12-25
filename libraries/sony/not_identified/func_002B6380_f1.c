@@ -11,8 +11,9 @@ extern char *strchr(const char *, int);
 extern char *strrchr(const char *, int);
 extern unsigned int strlen(const char *);
 
-/* Checks that a file name is short enough for a memory card: the part after the last "/" must be under 32 characters.
-   Out: 1 when fine, 0 when too long.
+/* Checks that a file name is short enough for a memory card ("is the name size correct"): the part after the last "/"
+   must be under 32 (0x20) characters, the most a card's folder entry holds. The card library checks every name it is
+   given. Out: 1 when fine, 0 when too long.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6380.c isCorrNameSize

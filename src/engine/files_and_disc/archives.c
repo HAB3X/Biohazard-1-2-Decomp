@@ -5376,7 +5376,7 @@ void start_default_room_archive(void) {
         }
     }
     gRoomPartition->ptinfo = D_00306618[0];
-    gRoomPartition->room = 0;
+    gRoomPartition->scenario = 0;
     gRoomPartition->names = gRoomPartNames;
     gRoomPartition->base = 0;
 #ifdef VERSION_F2

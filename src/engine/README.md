@@ -10,7 +10,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [controllers_and_keyboard/](controllers_and_keyboard) | Controllers, vibration and USB keyboards | 51 |
+| [controllers_and_keyboard/](controllers_and_keyboard) | Controllers, vibration and USB keyboards | 56 |
 | [drawing/](drawing) | Setting up the screen and sending things to be drawn, the in-game scene among them | 178 |
 | [files_and_disc/](files_and_disc) | Reading files from the disc and the hard drive | 83 |
 | [maths/](maths) | Angles, vectors and matrices | 116 |

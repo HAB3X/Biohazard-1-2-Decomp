@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > not identified > sfadx_scan2.c */
-/* CRI Sofdec audio element (ADX): the ended marks, pausing and the header values.
+/* CRI Sofdec audio element (ADX): the ended marks, pausing and the header values. Sofdec is CRI's film player: it
+   plays the game's films (the opening and the cut-scenes), and this part looks after a film's sound track. The
+   player calls these while a film plays.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
@@ -9,8 +11,10 @@
 
 void sfadxt_WtPause(AdxtObj *adxt, SfdTst *blk, int value);
 
-/* Once the sound decoder has read the sound's header, notes the sound's total length and sampling rate for the movie's
-   clock, if no length is noted yet.
+/* Once the sound decoder has read the sound's header, notes the sound's total length (in sound values) and its
+   sampling rate (sound values a second) for the film's clock, which keeps picture and sound together. In: `h`, the
+   film player.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_HeadDecCallBack
@@ -19,6 +23,8 @@ void sfadxt_HeadDecCallBack(SfdPly *h) {
     AdxtObj *adxt = h->trn[3].hn.adxt->adxt;
     int nsmpl;
     int sfreq;
+    /* Only when no length is noted yet: the clock's queue of lengths is empty (read place = write place). Both values
+       must be above 0, else nothing is noted. */
     if (tim->queue.wr == tim->queue.rd) {
         nsmpl = ADXT_GetNumSmpl(adxt);
         sfreq = ADXT_GetSfreq(adxt);
@@ -29,7 +35,8 @@ void sfadxt_HeadDecCallBack(SfdPly *h) {
     }
 }
 
-/* Says whether a movie's sound input has ended.
+/* Says whether all of a film's sound data has come in (the input's "ended" mark). Out: the mark (0: not ended).
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermSrc
@@ -37,7 +44,8 @@ int sfadxt_GetTermSrc(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufIn);
 }
 
-/* Says whether a movie's sound output is marked as ended.
+/* Says whether a film's sound output is marked as ended (all of it played). Out: the mark (0: not ended).
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetTermDst
@@ -45,7 +53,8 @@ int sfadxt_GetTermDst(SfdPly *h) {
     return SFBUF_GetTermFlg(h, h->trn[3].bufOut[0]);
 }
 
-/* Marks whether a movie's sound output has ended.
+/* Sets or clears the "ended" mark of a film's sound output. In: `value`, 1 ended, 0 not.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_SetTermDst
@@ -53,7 +62,9 @@ void sfadxt_SetTermDst(SfdPly *h, int value) {
     SFBUF_SetTermFlg(h, h->trn[3].bufOut[0], value);
 }
 
-/* Pauses a movie's sound or lets it carry on. Sound being held back for the start of the movie stays held.
+/* Pauses a film's sound or lets it carry on, as the film is paused or carries on. In: `value`, 1 pause, 0 carry on.
+   Sound being held back for the start of the film stays held.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_DoPause
@@ -61,12 +72,16 @@ void sfadxt_DoPause(SfdPly *h, int value) {
     SfdAdxCtx *ctx = h->trn[3].hn.adxt;
     SfdTst *blk = &h->tim.tst;
     AdxtObj *adxt = ctx->adxt;
+    /* Pausing always goes through. Carrying on goes through only when the sound is not held back for the start (its
+       own pause mark is not 1). */
     if (value != 0 || ctx->pause != 1) {
         sfadxt_WtPause(adxt, blk, value);
     }
 }
 
-/* Gives the sound part of a movie's saved header record; 0 when there is no record or the sound has no header.
+/* Gives the sound part of a film's saved header record (the settings read from the start of the film's file); 0 when
+   there is no record or the sound has no header.
+   Name: CRI's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sfadx.c sfadxt_GetHd

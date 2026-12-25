@@ -28,7 +28,7 @@
 
 s32 Item_CanTake(u16 who, s32 item);
 void ItemSlot_RemoveActor(s32 i);
-s8 consume_item_by_type_flags(DrawObjFull *o, s32 slot);
+s8 ItemSlot_UseOnceByKind(DrawObjFull *o, s32 slot);
 void Item_SendOperation(u16 a, u8 b, u8 c);
 u8 Char_FindItemSlot(DrawObjFull *o, u16 id);
 s32 Item_UseOnce(DrawObjFull *o, u16 slot);
@@ -138,7 +138,7 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
 }
 #else
 /* A script uses an item the character carries (in its four hand slots): it is used once
-   (consume_item_by_type_flags) and the other players' machines are told (operation 1).
+   (ItemSlot_UseOnceByKind) and the other players' machines are told (operation 1).
 
    In: o, the character; id, the item number. Out: nothing.
 
@@ -159,7 +159,7 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
                 it = &gRoomItems[s];
                 if (it->itemId == id) {
                     slot = s;
-                    if (consume_item_by_type_flags(o, slot) != 0) {
+                    if (ItemSlot_UseOnceByKind(o, slot) != 0) {
                         Item_SendOperation(slot, o->kind, 1);
                         return;
                     }
@@ -188,13 +188,14 @@ void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot) {
     }
 }
 
-/* Online: tells the other players' machines that an item operation happened (message 9; the receiving
-   function in inventory.c lists the operations). Nothing is sent outside an online game.
+/* Online: tells the other players' machines that an item operation happened (message 9; Item_RunRemoteOperation, the
+   receiving function, lists the operations). Nothing is sent outside an online game.
 
    In: a, the item slot; b, the player; c, the operation. Out: nothing.
 
    Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
    bytes of locals (the message is the first 8).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

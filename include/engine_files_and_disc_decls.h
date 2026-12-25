@@ -38,7 +38,7 @@ s32 read_room_file_by_number(s32 n, void *buf);
 void reset_host_file_system(const char *host, const char *prefix);
 s32 run_hdd_check_screen(Task *t);
 s32 run_hdd_install_step(f32 *out);
-void select_room_archive(u32 room);
+void select_room_archive(u32 scenario);
 s32 service_resource_root_switch(void);
 void set_up_files_and_sound(void);
 void set_up_hdd_driver_stack(void);

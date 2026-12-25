@@ -5,16 +5,20 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
+/* The blocks waiting to be written (flush_libmc2_cluster_cache writes them): `a`, the first one's place on the card;
+   `c`, how many; `d`, their bytes, 1,024 each. */
 typedef struct { int a; int b; int s; int c; char d[0x2000]; } R;
+/* The card's header record; `base` is where the files' blocks start on the card. */
 typedef struct { char pad0[0x2A]; unsigned short m; unsigned short n; char pad2E[6]; int base; char pad38[0x14C]; } Info;
 extern R D_00278800[];
 extern Info D_00216018[];
 extern void *memcpy(void *, const void *, unsigned int);
-extern int func_00186DC8(int, char *, int, int);
+extern int func_00186DC8(int, char *, int, int); /* reads blocks from the card */
 
-/* Reads one block (1,024 bytes) from a memory card: from the copy held in memory when the block is among those waiting
-   to be written, otherwise from the card. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or
-   the card read's result.
+/* Reads one block (1,024 bytes) of a file area from a memory card: from the copy held in memory when the block is among
+   those waiting to be written, otherwise from the card. A block's place on the card is its number plus the header's
+   `base`, where the file area starts. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or the
+   card read's result. Its own name is still its place in memory.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00187250.c func_00187250

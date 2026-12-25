@@ -28,13 +28,13 @@ int scePad2CreateSocket(scePad2SocketParam *p, void *buf) {
         scePrintf(D_00223220 /* "libpad2: buffer addr is not 64 byte align. %08x\n" */, buf);
         return -1;
     }
-    /* Step 2. Copy the caller's choices, or use blanks. The 16 spare bytes of the game's record are the name. */
+    /* Step 2. Copy the caller's choices, the 16-letter name too, or use blanks. */
     if (p) {
         s.flag = p->flag;
         s.port = p->port;
         s.slot = p->slot;
         s.number = p->number;
-        s.name = *(DbcName *)p->reserved;
+        s.name = *(DbcName *)p->name;
     } else {
         s.flag = 0;
         s.port = 0;

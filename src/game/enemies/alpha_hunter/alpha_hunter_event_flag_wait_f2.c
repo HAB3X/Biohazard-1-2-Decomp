@@ -1,5 +1,11 @@
 /* FILE 2 ONLY | game > enemies > alpha hunter > alpha_hunter_event_flag_wait_f2.c */
-/* The alpha hunter, MA-124 (enemy type 22): waiting for its set and a scene flag before it arrives. */
+/* The alpha hunter, MA-124 (enemy type 22): waiting for its set and a scene flag before it arrives.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -17,6 +23,7 @@ s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
 
 /* Whether flag `bit` of a word is set. Written this way so it rebuilds the original exactly; the game plays the
    same. match: passing the table word through a parameter keeps the operand order. File 2 only.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s32 IsBitSet(u32 word, s32 bit) {
@@ -25,6 +32,7 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
 
 /* Action 10, step 3. Waits until its set starts, then until the scene flag in its parameters is set (0: none), then as
    many seconds as the set says, and chooses to idle or roam.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void AlphaHunter_WaitForEventFlag(ActorM *a) {
@@ -74,6 +82,7 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
 /* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
    motion 4, leaps forward along its facing direction, and lands with motion 5.
    File 2 also hides it while it waits out the delay, and lands with no blend (straight into the new pose).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void AlphaHunter_RiseAndDropIn(Thing *t) {

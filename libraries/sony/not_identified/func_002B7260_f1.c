@@ -9,7 +9,9 @@
    Games: File 1 only. Versions: Japanese. */
 extern int _sceMcFatGetNextClust(int ctx, int id, int* status);
 
-/* Counts how many blocks a file's chain has. In: `ctx`, the card; `id`, the chain's first block. Out: the count (0 for
+/* Counts how many blocks a file's chain has ("FAT chain trace": the card's chain table, its file allocation table,
+   says which 1,024-byte block of the card follows which). The card library uses it to work out a file's size on the
+   card. In: `ctx`, the card; `id`, the chain's first block. Out: the count (0 for
    a file with no block); 0x81019002 when the chain is broken; another error code from the card.
    Games: File 1 only.
    Versions: Japanese. */
@@ -18,7 +20,8 @@ int _fat_chain_trace(int ctx, int id) {
     int status; int depth = 1; int cl; int more;
     if (id == -1) return 0;
     cl = id;
-    /* Follow the chain. The end mark finishes the count. A link without its "in use" bit is damage. */
+    /* Follow the chain. The end mark (-1) finishes the count. Every other link must have its top bit (0x80000000)
+       set, the "in use" mark; one without it is damage. & 0x7FFFFFFF takes the mark off to leave the block's number. */
     for (;;) {
         cl = _sceMcFatGetNextClust(ctx, cl, &status);
         if (status) return status;

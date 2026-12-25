@@ -10,29 +10,30 @@
 void AlphaHunter_EaseAimBack(ActorD *a);
 s16 AlphaHunter_GetTurnToTarget(ActorD *a, void *target);
 
-extern void (*jtbl_006DAEB0[])(Thing *t);
-extern void (*jtbl_006DAEE0[])(Thing *t);
-extern void (*jtbl_006DAE90[])(Thing *t);
-extern void (*jtbl_006DAF30[])(Thing *t);
+/* The step tables. File 2's (F2) are typed by its own enemy record. */
+extern void (*gAlphaHunterAttackStepsF2[])(ActorD *a);
+extern void (*gAlphaHunterHurtStepsF2[])(ActorD *a);
+extern void (*gAlphaHunterHiddenStepsF2[])(ActorD *a);
+extern void (*gAlphaHunterDownStepsF2[])(ActorD *a);
+extern void (*gAlphaHunterHurtSteps[])(Thing *t);
+extern void (*gAlphaHunterDownSteps[])(Thing *t);
+extern void (*gAlphaHunterAttackSteps[])(Thing *t);
+extern void (*gAlphaHunterEntranceSteps[])(Thing *t);
+extern void (*gAlphaHunterHiddenSteps[])(Thing *t);
 void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step);
 extern u8 D_0071A04E[];
 extern void (*jtbl_23AB48)(Thing *t);
-extern void (*jtbl_006DAF00[])(Thing *t);
 void Effect_SpawnCeilingDebris();
 void AlphaHunter_SetStepTimers(Thing *t);
 void AlphaHunter_ChangeMotionNoBlendF2();
 extern f32 kTwoPi;
 void func_005F1A50(ActorD *a, s32 x, s32 y);
 extern u8 gEnemySetsStartDelay[];
-extern void (*jtbl_0071CEE0[])(ActorD *a);
-extern void (*jtbl_0071CF00[])(ActorD *a);
-extern void (*jtbl_0071CF70[])(ActorD *a);
 extern void (*jtbl_249B48[2])(ActorD *a);
-extern void (*D_006DAE50[])(Thing *t);  /* the steps of action 1 */
-extern void (*D_0071CEB0[])(Thing *t);
-extern void (*jtbl_0071CF50[])(ActorD *a);
+extern void (*gAlphaHunterMoveSteps[])(Thing *t);  /* the steps of action 1 */
+extern void (*gAlphaHunterMoveSteps[])(Thing *t);
 extern s16 D_0071CFD0[];
-extern void (*D_006DAE20[])(Thing *t);  /* its actions */
+extern void (*gAlphaHunterActions[])(Thing *t);  /* its actions */
 extern u8 D_006DAE10[];
 s32 AlphaHunter_TakeHit(Thing *t);
 void Enemy_SendScenarioMessageOnce(Thing *t, s32 n);

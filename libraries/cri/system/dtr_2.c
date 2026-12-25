@@ -35,40 +35,42 @@ const char D_0021E538[] = "E0101701 DTR_ExecHndl: can't use DMA\n";
 
 /* Does one round of work for a transfer: finishes the copy in flight if it has ended, and starts the next. Each copy
    takes the next stretch of sound data from the source pipe and sends it across to the second processor with the
-   console's fast memory copier.
+   console's fast memory copier (DMA: a copier that moves memory without the processor).
    In: `dtr`, the transfer.
+   Name: CRI's, from Monster Hunter's symbol list.
+   DTR_ExecServer calls it for every transfer in use, each time the sound library does its regular work.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_ExecHndl
 void DTR_ExecHndl(DTR dtr)  {
     SJCK cks;
-    SJCK sp10;
+    SJCK rest_s;                /* the part of the source stretch not used this round */
     SJCK ckd;
-    SJCK sp30;
+    SJCK rest_d;                /* the part of the destination room not used this round */
     Sint32 nbyte;
-    Uint8 var_v1;
+    Uint8 busy;                 /* 1 while a copy is still in flight */
 
     /* Step 1. Nothing to do unless the transfer is switched on. */
-    if (dtr->unk1 != 1) {
+    if (dtr->stat != 1) {
         return;
     }
 
-    var_v1 = dtr->unk2;
+    busy = dtr->transfer;
 
     /* Step 2. A copy is in flight. If it has finished, hand the source memory back as free room and the destination
        memory as data. If not, come back later. */
-    if (dtr->unk2 == dtr->unk1) {
-        if (sceSifDmaStat(dtr->unk2C) < 0) {
-            SJ_PutChunk(dtr->unk4, 0, &dtr->unkC);
-            dtr->unkC.data = NULL;
-            dtr->unkC.len = 0;
-            SJ_PutChunk(dtr->unk8, 1, &dtr->unk14);
-            dtr->unk14.data = NULL;
-            dtr->unk14.len = 0;
-            dtr->unk2 = 0;
-            dtr->unk3C += dtr->unkC.len;
+    if (dtr->transfer == dtr->stat) {
+        if (sceSifDmaStat(dtr->dmaid) < 0) {
+            SJ_PutChunk(dtr->sjs, 0, &dtr->cks);
+            dtr->cks.data = NULL;
+            dtr->cks.len = 0;
+            SJ_PutChunk(dtr->sjd, 1, &dtr->ckd);
+            dtr->ckd.data = NULL;
+            dtr->ckd.len = 0;
+            dtr->transfer = 0;
+            dtr->total += dtr->cks.len;
 
-            if (dtr->unkC.len != 0) {
+            if (dtr->cks.len != 0) {
                 scePrintf(D_0021E470 /* "DTR_ExecHndl: Internal Error\n" */);
 
                 while (1) {
@@ -76,33 +78,33 @@ void DTR_ExecHndl(DTR dtr)  {
                 }
             }
 
-            var_v1 = 0;
+            busy = 0;
         } else {
-            var_v1 = dtr->unk2;
+            busy = dtr->transfer;
         }
     }
 
-    if (var_v1 != 0) {
+    if (busy != 0) {
         return;
     }
 
     /* Step 3. Take what the source pipe has to give and the room the destination has, and use the smaller, cut down to
        whole blocks. Hand back what is not used. */
-    SJ_GetChunk(dtr->unk4, 1, SJCK_LEN_MAX, &cks);
-    SJ_GetChunk(dtr->unk8, 0, SJCK_LEN_MAX, &ckd);
+    SJ_GetChunk(dtr->sjs, 1, SJCK_LEN_MAX, &cks);
+    SJ_GetChunk(dtr->sjd, 0, SJCK_LEN_MAX, &ckd);
     nbyte = MIN(cks.len, ckd.len);
-    nbyte = nbyte / dtr->unk38 * dtr->unk38;
-    SJ_SplitChunk(&cks, nbyte, &cks, &sp10);
-    SJ_UngetChunk(dtr->unk4, 1, &sp10);
-    SJ_SplitChunk(&ckd, nbyte, &ckd, &sp30);
-    SJ_UngetChunk(dtr->unk8, 0, &sp30);
+    nbyte = nbyte / dtr->unit * dtr->unit;
+    SJ_SplitChunk(&cks, nbyte, &cks, &rest_s);
+    SJ_UngetChunk(dtr->sjs, 1, &rest_s);
+    SJ_SplitChunk(&ckd, nbyte, &ckd, &rest_d);
+    SJ_UngetChunk(dtr->sjd, 0, &rest_d);
 
     if (nbyte <= 0) {
         return;
     }
 
-    /* Step 4. Safety checks for developers: the length and both addresses must be on 64-byte boundaries. A failure
-       prints a message and halts. */
+    /* Step 4. Safety checks for developers: the length and both addresses must be whole multiples of 64 bytes (the
+       low six bits, 0x3F, all 0). A failure prints a message and halts the game for good. */
     if (cks.len & 0x3F) {
         scePrintf(D_0021E490 /* "DTR_ExecHndl: Internal Error len\n" */);
         scePrintf(D_0021E4B8 /* "cks.data=%08x, ckd.data=%08x, cks.len=%d\n" */, cks.data, ckd.data, cks.len);
@@ -136,22 +138,23 @@ void DTR_ExecHndl(DTR dtr)  {
     dtr->dma_data.addr = (u32)(uintptr_t)ckd.data;
     dtr->dma_data.size = cks.len;
     dtr->dma_data.mode = 0;
-    dtr->unk2C = sceSifSetDma(&dtr->dma_data, 1);
+    dtr->dmaid = sceSifSetDma(&dtr->dma_data, 1);
 
     /* Step 6. The copier would not take it: hand everything back. Otherwise note the two pieces as in flight. */
-    if (dtr->unk2C == 0) {
+    if (dtr->dmaid == 0) {
         scePrintf(D_0021E538 /* "E0101701 DTR_ExecHndl: can't use DMA\n" */);
-        SJ_UngetChunk(dtr->unk4, 1, &cks);
-        SJ_UngetChunk(dtr->unk8, 0, &ckd);
+        SJ_UngetChunk(dtr->sjs, 1, &cks);
+        SJ_UngetChunk(dtr->sjd, 0, &ckd);
     } else {
-        dtr->unkC = cks;
-        dtr->unk14 = ckd;
-        dtr->unk2 = 1;
+        dtr->cks = cks;
+        dtr->ckd = ckd;
+        dtr->transfer = 1;
     }
 }
 
-/* Does one round of work for every transfer in use, then for the message links. The library calls it regularly, many
-   times a second.
+/* Does one round of work for every transfer in use, then for the message links (DTX). The sound output's regular
+   work (PS2RNA_ExecServer) calls it, many times a second.
+   Name: CRI's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/dtr.c DTR_ExecServer
@@ -159,7 +162,7 @@ void DTR_ExecServer()  {
     Sint32 i;
 
     for (i = 0; i < DTR_MAX_OBJ; i++) {
-        if (dtr_obj[i].unk0 == 1) {
+        if (dtr_obj[i].used == 1) {
             DTR_ExecHndl(&dtr_obj[i]);
         }
     }

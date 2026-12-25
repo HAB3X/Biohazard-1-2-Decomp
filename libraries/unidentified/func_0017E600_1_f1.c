@@ -12,8 +12,9 @@ M2C_UNK release_global_motion_stores();
 M2C_UNK release_motion_store_pairs();
 M2C_UNK release_scene_motion_resources();
 
-/* Frees the stored animation data of every kind (shared, for each character, extra, for the scene) by calling each
-   store's own clean-up in turn.
+/* Frees the stored animation data of every kind (shared, for each character, extra, the paired stores, for the
+   scene) by calling each store's own clean-up in turn. The name ends in "_candidate" because it is our guess; the
+   game's own name is not known.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/game/filesystem/unit_0017E110/func_0017E600.c func_0017E600

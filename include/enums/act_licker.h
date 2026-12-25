@@ -8,20 +8,20 @@
    --actions from the tables in its step_tables files: an action is named after the function in its row, so a better
    function name gives a better action name. Rows whose function has no proper name yet are not listed. */
 enum LickerAction {
-    /* step_tables_f1.c: entry 1 of the action table D_006DBBA0 is Licker_RunMovingAction; File 2: step_tables_f2.c:
-       entry 1 of the action table D_0071D860 is Licker_RunMovingAction */
+    /* step_tables_f1.c: entry 1 of the action table gLickerActions is Licker_RunMovingAction; File 2: step_tables_f2.c:
+       entry 1 of the action table gLickerActions is Licker_RunMovingAction */
     LICKER_ACT_RUN_MOVING_ACTION = 1,
-    /* step_tables_f1.c: entry 2 of the action table D_006DBBA0 is Licker_RunAttackAction; File 2: step_tables_f2.c:
-       entry 2 of the action table D_0071D860 is Licker_RunAttackAction */
+    /* step_tables_f1.c: entry 2 of the action table gLickerActions is Licker_RunAttackAction; File 2: step_tables_f2.c:
+       entry 2 of the action table gLickerActions is Licker_RunAttackAction */
     LICKER_ACT_RUN_ATTACK_ACTION = 2,
-    /* step_tables_f1.c: entry 3 of the action table D_006DBBA0 is Licker_RunHurtAction; File 2: step_tables_f2.c:
-       entry 3 of the action table D_0071D860 is Licker_RunHurtAction */
+    /* step_tables_f1.c: entry 3 of the action table gLickerActions is Licker_RunHurtAction; File 2: step_tables_f2.c:
+       entry 3 of the action table gLickerActions is Licker_RunHurtAction */
     LICKER_ACT_RUN_HURT_ACTION = 3,
-    /* step_tables_f1.c: entry 4 of the action table D_006DBBA0 is Licker_RunDownAction; File 2: step_tables_f2.c:
-       entry 4 of the action table D_0071D860 is Licker_RunDownAction */
+    /* step_tables_f1.c: entry 4 of the action table gLickerActions is Licker_RunDownAction; File 2: step_tables_f2.c:
+       entry 4 of the action table gLickerActions is Licker_RunDownAction */
     LICKER_ACT_RUN_DOWN_ACTION = 4,
-    /* step_tables_f1.c: entry 5 of the action table D_006DBBA0 is Licker_RunHiddenAction; File 2: step_tables_f2.c:
-       entry 5 of the action table D_0071D860 is Licker_RunHiddenAction */
+    /* step_tables_f1.c: entry 5 of the action table gLickerActions is Licker_RunHiddenAction; File 2: step_tables_f2.c:
+       entry 5 of the action table gLickerActions is Licker_RunHiddenAction */
     LICKER_ACT_RUN_HIDDEN_ACTION = 5
 };
 

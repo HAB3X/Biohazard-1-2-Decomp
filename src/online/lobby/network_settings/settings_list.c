@@ -1,6 +1,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > network settings > settings_list.c */
-/* NETWK.BIN: the list of saved network settings: reading it from the memory card, going from
-   one settings screen to another, and drawing the parts of the current screen. */
+/* NETWK.BIN: the network settings screens' list of saved settings (Sony's network configuration, kept in files on the
+   memory card: each entry joins a connection, such as a cable or a modem, to a provider's details). This file reads the
+   list from the card, offers last time's settings, moves from one settings screen to another and draws the parts of the
+   current screen (the yn_ pictures: frames, cursor bars and buttons; offsets in screen dots). The work is
+   gNetSettingsWork.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_yn.h"
@@ -24,15 +29,19 @@ s64 yn_netcnf_get_num(YnNetcnf *n);
 #define YN_U8(field) (*(u8 *)&gNetSettingsWork->field)
 #define W gNetSettingsWork
 
-/* Leaves the settings screens: resets their step and unloads the network configuration modules.
-   File 1 JP/US + File 2 only. */
+/* Leaves the network settings screens: sets the font back and unloads the network configuration work. Name: worked out
+   from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void end_settings_screens(void) {
     set_yn_font(0);
     yn_netcnf_exit((YnNetcnf *)gNetSettingsWork->unk1180);
 }
 
-/* Goes to settings screen step `v`, remembering the step it came from, with the confirm sound.
-   File 1 JP/US + File 2 only. */
+/* Goes to settings screen v, remembering the screen it came from (for going back), clears the answer, shows message 1
+   and plays the confirm sound. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void go_to_settings_screen(s8 v) {
     gNetSettingsWork->backStep = gNetSettingsWork->step;
     gNetSettingsWork->step = v;
@@ -41,8 +50,10 @@ void go_to_settings_screen(s8 v) {
     request_network_menu_sound_event_one();
 }
 
-/* 1 when the memory card being read is no longer in its slot.
-   File 1 JP/US + File 2 only. */
+/* Answers 1 when the memory card being read has been taken out of its slot, else 0. The settings screens check it while
+   they read or write the card. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 is_card_slot_lost(void) {
     s32 seen = 0;
     u8 *mc;
@@ -57,8 +68,10 @@ s32 is_card_slot_lost(void) {
     return 0;
 }
 
-/* Draws the picture of the current screen's button set.
-   File 1 JP/US + File 2 only. */
+/* Draws the picture of the current screen's button set (the buttons shown at the bottom: set 1 to 5, 0 none). Name:
+   worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void draw_step_part(void) {
     s8 set = gNetSettingsWork->buttonSet;
 
@@ -79,11 +92,13 @@ void draw_step_part(void) {
     }
 }
 
-/* Looks on the memory card for the settings used last time and, when found, applies them without asking and waits
-   for confirm; returns 1 then. Otherwise -1 when none matches, -2 with no memory card, -3 when the matching
-   setting's device cannot be used, -4 when the proxy settings differ from last time and -5 when the card's first
-   setting has the wrong magic number. 0 while working.
-   File 1 JP/US + File 2 only. */
+/* Looks on the memory card for the settings used last time and, when it finds them, sets them up without asking, then
+   waits for confirm (0x20) and answers 1. Otherwise it answers -1 when none matches, -2 with no memory card, -3 when
+   the matching setting's device cannot be used, -4 when the proxy settings (a go-between server some providers need)
+   differ from last time, and -5 when the card's settings file has the wrong magic number (its first bytes, which mark
+   the kind of file). 0 while it works, once a frame. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 offer_stored_settings(void) {
     s32 i;
     s32 r;
@@ -92,10 +107,12 @@ s32 offer_stored_settings(void) {
 
     switch (gNetSettingsWork->step) {
     case 0:
+        /* Step 0: start (runs on into step 1). */
         gNetSettingsWork->step++;
         gNetSettingsWork->slot = 0;
         gNetSettingsWork->triedSlots = 0;
     case 1:
+        /* Step 1: the proxy settings must be last time's. */
         if (yn_netcnf_pastproxy_check((u8 *)&gNetSettingsWork->proxyUse, (u8 *)D_0035F920) < 0) {
             return -4;
         }
@@ -103,6 +120,8 @@ s32 offer_stored_settings(void) {
         gNetSettingsWork->scanStep = 0;
         break;
     case 2:
+        /* Step 2: read the list; find last time's setting in it; check its device can be used; set it up and show
+           message 0x34. */
         r = read_settings_list();
         if (r == 1) {
             i = yn_netcnf_pastdata_check((YnConfig *)D_0035EF00, (YnCombo *)gNetSettingsWork->entries,
@@ -141,6 +160,7 @@ s32 offer_stored_settings(void) {
         gNetSettingsWork->msg = 0;
         return -1;
     case 4:
+        /* Steps 4 and 5: wait for confirm, then answer 1. */
         if (gMenuPad.pressed & 0x20) {
             gNetSettingsWork->step = 0;
             gNetSettingsWork->msg = 0;
@@ -160,9 +180,12 @@ s32 offer_stored_settings(void) {
     return 0;
 }
 
-/* One frame of reading the settings list: finds a memory card, reads its settings files and fills the entries.
-   Returns 0 while busy, 1 when the list is ready, -2 with no card, -1 or -3 when reading fails.
-   File 1 JP/US + File 2 only. */
+/* Reads the list of saved settings from the memory card, one step a frame: finds the cards in the two slots, picks one,
+   checks it has a settings file and reads its three lists. Answers 0 while busy, 1 when the list is ready, -2 with no
+   card, -1 when no slot has a file or a list is empty, -3 when the file's magic number is wrong. Name: worked out from
+   what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 read_settings_list(void) {
     s32 found;
     u8 slot;
@@ -171,6 +194,7 @@ s32 read_settings_list(void) {
     /* The original loads the state and the slot unsigned in this function; ObYnWork declares them signed. */
     switch (YN_U8(scanStep)) {
     case 0:
+        /* Step 0: clear the list and the card check (runs on into step 1). */
         YN_U8(scanStep)++;
         gNetSettingsWork->cardSlots = 0;
         gNetSettingsWork->entryCount = 0;
@@ -180,6 +204,7 @@ s32 read_settings_list(void) {
         memset(gNetSettingsWork->unk1180, 0, 0x19D40);
         memset(gNetSettingsWork->entries, 0, 0x258);
     case 1:
+        /* Step 1: see which slots hold a card; none: answer -2. */
         if (yn_mc_device_check_all(&gNetSettingsWork->cardCheck) >= 0) {
             u8 *mc = (u8 *)gNetSettingsWork + 0x10D8;
             gNetSettingsWork->cardSlots |= ((mc[2] | mc[3]) >> 1) & 3;
@@ -192,6 +217,8 @@ s32 read_settings_list(void) {
         }
         break;
     case 2:
+        /* Steps 2 and 3: the next slot with a card, starting from the chosen one (slot 0 or 1). Step 3 back at the
+           chosen slot: no file anywhere, answer -1. */
     case 3:
         do {
             slot = gNetSettingsWork->scanSlot;
@@ -212,6 +239,8 @@ s32 read_settings_list(void) {
         yn_mc_set_current((u8 *)gNetSettingsWork + 0x10D8, gNetSettingsWork->scanSlot);
         break;
     case 4:
+        /* Step 4: check the card's settings file (-2: still checking; -1: go on and read it; anything else: answer -1).
+           */
         found = yn_mc_ynfile_check((u8 *)gNetSettingsWork + 0x10D8);
         if (found == -2) {
             break;
@@ -222,6 +251,8 @@ s32 read_settings_list(void) {
         }
         return -1;
     case 5:
+        /* Step 5: read the file and its three lists (the combinations, then lists 2 and 1). With none empty, load every
+           entry and set the devices up, answer 1. */
         yn_netcnf_get_filename((YnNetcnf *)gNetSettingsWork->unk1180,
                                yn_mc_get_current((u8 *)gNetSettingsWork + 0x10D8));
         gNetSettingsWork->entryCount = 0;
@@ -258,11 +289,16 @@ s32 read_settings_list(void) {
     return 0;
 }
 
-/* Draws the parts of the screen that the current screen number shows.
-   File 1 JP/US + File 2 only. */
+/* Draws the parts the current settings screen shows (W->drawnParts), once a frame: its frame pictures, the cursor bar
+   at the chosen row (rows 26, 28 or 56 dots apart, by the screen), the scroll arrows when the list is longer than the
+   screen, and on the screens where you type the "done" button only when what is needed is filled in. Every screen then
+   gets pictures 4 and 6. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void draw_settings_screen(void) {
     switch (W->drawnParts) {
     case 1:
+        /* Screen 1: the list of saved settings (scroll arrows past two entries) and its cursor. */
         yn_sprite_draw_sub(5, 0, 0);
         if (W->entryCount > 2) {
             yn_sprite_draw_sub(0x1F, 0, 0);
@@ -326,6 +362,7 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x16, 0, (s16)(W->proxyCursor * 0x38));
         break;
     case 8:
+        /* Screens 8 and 10: number entry (addresses): the cursor on the row, or on the digit being typed. */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         if (Yn_IsAddressSet(&W->addrs[0]) != 0 && Yn_IsAddressSet(&W->addrs[4]) != 0 &&
@@ -389,6 +426,7 @@ void draw_settings_screen(void) {
         yn_sprite_draw_sub(0x14, 0, (s16)(W->proxyCursor * 0x38));
         break;
     case 16:
+        /* Screen 16: the proxy server and port; the "done" button when both are filled in. */
         yn_sprite_draw_sub(0xB, 0, 0);
         yn_sprite_draw_sub(0xC, 0, 0);
         if (W->proxyHttp != 0 && W->proxyHttpPort != 0) {

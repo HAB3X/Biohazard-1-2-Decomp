@@ -30,14 +30,7 @@ typedef struct DbcSocket {
 
 extern DbcSocket D_0027D048[2];
 
-/* What sceMc2CreateSocket is given (its first 16 bytes): which memory card slot to open. The order is the one of the
-   game's scePad2SocketParam (include/libpad2.h). */
-typedef struct Mc2SocketParam {
-    s32 flag;   /* 0x00: the caller's options */
-    s32 port;   /* 0x04: the memory card port, 2 or 3 */
-    s32 slot;   /* 0x08: the slot of that port; only 0 is allowed */
-    s32 number; /* 0x0C: not known yet */
-} Mc2SocketParam;
+#include "sdk/mc2_socket_param.h" /* sceMc2SocketParam: what sceMc2CreateSocket is given */
 
 /* Two words, copied whole. */
 typedef struct Mc2Pair {

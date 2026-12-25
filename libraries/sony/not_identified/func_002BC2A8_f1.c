@@ -8,11 +8,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 typedef struct { int v; int pad[6]; } EC2A8;
-extern EC2A8 D_0026DDDC[];
+extern EC2A8 D_0026DDDC[]; /* one word in each card connection's record (0x1C bytes each): the read option */
 extern void _sceMcCoreReadPage2(int i, int a, int b, int c, int v);
 
-/* Reads pages from a card, passing along the option number kept in the card connection's record. In: the card
-   connection, where to put the data, the first page, how many.
+/* Reads pages (a card's smallest pieces) from a memory card, passing along the read option kept in the card
+   connection's record; what the option switches is not known yet. Its own name is still its place in memory (Sony's
+   name is not known). In: `i`, the card connection; `a`, where to put the data; `b`, the first page; `c`, how many.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00187E68.c func_00187E68

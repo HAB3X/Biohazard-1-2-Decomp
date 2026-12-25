@@ -6,8 +6,8 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 typedef struct { unsigned short mode; char pad[0x3E]; char name[0x20]; char rest[0x1A0]; } MC2Dirent;
-extern char D_00223430[];
-extern char D_00223438[];
+extern char D_00223430[]; /* the text "." */
+extern char D_00223438[]; /* the text ".." */
 extern int strcmp(const char *, const char *);
 extern unsigned int strlen(const char *);
 extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int, void *, int, int);
@@ -25,8 +25,13 @@ extern int _sceMcFatGetNextClust(int, int, int *);
    what Sony wrote there, and a loop that only wraps a return is a trick unless a real macro is shown. Ten more
    plain forms tried here (a result variable, the chain's end as a break / a do-while test / the loop's own test,
    both returns inside the loop after a continue, one tail on a condition): 14 to 58 words by aligned count; levels
-   and pass switches: no gain. docs/KNOWN_GAPS.md. */
-/* Looks for a name in one folder of a memory card, reading the folder a block at a time.
+   and pass switches: no gain. docs/KNOWN_GAPS.md. 
+In plain words: the draft below does not yet rebuild the game's exact bytes, so the game's own compiled copy is
+   used meanwhile. The rest of this note is for programmers. */
+/* Looks for a name in one folder of a memory card, reading the folder a block (1,024 bytes, two entries) at a time.
+   The card library uses it to find a save or folder by name. The folder's first block must start with its "." (this
+   folder) and ".." (the folder above) entries; otherwise the folder counts as damaged. An entry whose mode has bit
+   0x8000 set is in use.
    In: `idx`, the card; `out`, where to put the entry found; `pos`, where to put its place in the folder; `name`; `cl`,
    the folder's first block; `n`, how many entries the folder has.
    Out: 0 when found. 0x81010002 when it is not there. 0x81019002 when the folder is damaged. 0x8101006F on a card
@@ -45,6 +50,7 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
     for (;;) {
         if (!delegate_libmc2_single_cluster_read_through_bulk_cache(idx, buf, cl, 1)) return 0x8101006F;
         e = buf;
+        /* The first block: check its "." and ".." entries, then search it from the start. */
         if (first) {
             first = 0;
             if (strlen(e->name) >= 0x20) break;
@@ -65,6 +71,7 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
             }
             if (n > 0) n--;
         }
+        /* Follow the chain to the next block: -1 is its end; & 0x7FFFFFFF takes off the "in use" mark. */
         cl = _sceMcFatGetNextClust(idx, cl, &err);
         if (err) return err;
         if (cl == -1) return 0x81010002;

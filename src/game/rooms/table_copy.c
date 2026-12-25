@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > rooms > table_copy.c */
-/* Two tables of eight-byte entries followed by one of four-byte entries. */
+/* Two tables of eight-byte entries followed by one of four-byte entries.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "sce.h"
@@ -19,7 +22,9 @@ typedef struct {
 } RoomBlkRef;
 
 /* Copies the room block as one piece, then points at the three tables in the copy.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 void RoomData_CopyThreeTables(RoomBlk *src, void *output, u8 *dst) {
     s32 n0 = src->n0;
     s32 n1 = src->n1;

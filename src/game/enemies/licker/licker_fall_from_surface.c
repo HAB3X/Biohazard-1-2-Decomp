@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > licker > licker_fall_from_surface.c */
 /* Licker (type 0): action 3, the step in which it falls from the surface it was knocked off
-   (Licker_FallFromSurfaceStep). */
+   (Licker_FallFromSurfaceStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -42,6 +48,7 @@ void Char_BounceHeadingOffWall(Actor *o, f32 *v);
 void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 /* Action 3, step 4. Falls from the surface it was knocked off (motion 0x26, then 0x27 while it falls) until its
    timer ends or it reaches the floor, then goes down (action 4).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_FallFromSurfaceStep(DrawObjFull *o) {

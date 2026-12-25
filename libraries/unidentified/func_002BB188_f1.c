@@ -5,19 +5,24 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
+/* The blocks waiting to be written (flush_libmc2_cluster_cache writes them): `a`, the first one's place on the card;
+   `c`, how many; `d`, their bytes, 1,024 each. */
 typedef struct { int a; int b; int s; int c; char d[0x2000]; } R;
+/* The card's header record; `base` is where the files' blocks start on the card. */
 typedef struct { char pad0[0x2A]; unsigned short m; unsigned short n; char pad2E[6]; int base; char pad38[0x14C]; } Info;
 extern R D_00269580[];
 extern Info D_00211F98[];
 extern void *memcpy(void *, const void *, unsigned int);
 extern int scale_libmc2_cluster_read_to_pages(int, char *, int, int);
 
-/* Reads one block (1,024 bytes) from a memory card: from the copy held in memory when the block is among those waiting
-   to be written, otherwise from the card. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or
-   the card read's result.
+/* Reads one block (1,024 bytes) of a file area from a memory card: from the copy held in memory when the block is among
+   those waiting to be written, otherwise from the card. A block's place on the card is its number plus the header's
+   `base`, where the file area starts. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or the
+   card read's result.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/read_libmc2_cluster_from_bulk_cache_or_scaled_backend.c read_libmc2_cluster_from_bulk_cache_or_scaled_backend
+/* (The long name is our guess at what it does: read a cluster, a block, from the waiting copies or else the card.) */
 int read_libmc2_cluster_from_bulk_cache_or_scaled_backend(int i, char *dst, int blk) {
     int sec = blk + D_00211F98[i].base;
     if (sec >= D_00269580[i].a && sec < D_00269580[i].a + D_00269580[i].c) {

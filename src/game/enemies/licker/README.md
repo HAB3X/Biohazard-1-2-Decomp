@@ -99,7 +99,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `start_surface_turn` | Remembers what the licker was doing and starts turning onto another surface, at the given sub-step |
+| `start_surface_turn` | Remembers what the licker was doing and starts turning onto another surface, at the given piece |
 | `face_along` | Turns the licker along the line between two points; when it crawls sideways, a quarter turn off it |
 | `Licker_FollowSurfaceEdge` | Written this way so it rebuilds the original exactly; the game plays the same |
 
@@ -162,13 +162,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Identity_F32` | Returns v unchanged |
-| `FlagTest` | Is event flag n set? (The word is read into a local first: that is the original's operand order.) |
+| `FlagTest` | Is event flag n set? (The word is read into a local first: that is the original's operand order.) Name: worked out from what it does |
 | `Licker_RunMovingAction` | Action 1 (moving): looks for players and enemies (all round when it is on the ceiling), picks a target in steps 4 to 11, shows the licker on a step's first ... |
 | `Licker_ChaseWalkStep` | Action 1, step 5 |
 | `Licker_ChaseRunStep` | Action 1, step 6 |
 | `Licker_RecoilStep` | Action 3, step 1 |
 | `Licker_ApplyMotionMovement` | Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the wall or ceiling it holds on to |
-| `Licker_SnapToSurface` | Keeps the licker on its surface: looks 50 units out from it and 100 into it and moves the licker onto the point hit, when that is a floor, wall or ceiling that ... |
+| `Licker_SnapToSurface` | Keeps the licker on its surface: looks 50 game units out from it and 100 into it and moves the licker onto the point hit, when that is a floor, wall or ceiling ... |
 | `Licker_PitchToSlopeF2` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
 | `Licker_HideInFlaggedRooms` | Hides the licker in scenarios 0x15 to 0x17 while the event flag with the number of the room we see is set |
 | `Licker_GetFacingAngle` | Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt |
@@ -262,7 +262,7 @@ Drafts that do not match the game yet: `Licker_KnockedOffSurfaceStep`.
 | Function | What it does |
 |---|---|
 | `Licker_SideStepTurnStep` | Action 1, step 7 |
-| `Licker_SideStepTurnRepeatStep` | Action 1, step 9 |
+| `Licker_SideStepTurnRepeatStep` | Action 1, step 9 in File 2's table (File 1's copy is its step 12) |
 | `Licker_GlideToSavedPointStep` | Action 1, step 15 |
 | `Licker_RunAttackAction` | Action 2 (attacking): on the first frame shows the licker at full colour, then runs the step in act[1] |
 | `Licker_MeleeAttackStep` | Action 2, step 0 |

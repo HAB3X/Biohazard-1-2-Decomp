@@ -44,11 +44,11 @@ void AlphaHunter_HopForward(Thing *t);
 void AlphaHunter_TurnInPlaceStep(Thing *t);
 
 /* Turning. */
-void AlphaHunter_AttackStep0(Thing *t);
-void AlphaHunter_AttackStep1(Thing *t);
-void AlphaHunter_AttackStep2(Thing *t);
-void AlphaHunter_AttackStep3(Thing *t);
-void AlphaHunter_AttackStep5(Thing *t);
+void AlphaHunter_AttackWeakTarget(Thing *t);
+void AlphaHunter_MidRangeAttack(Thing *t);
+void AlphaHunter_TrackingAttack(Thing *t);
+void AlphaHunter_AttackUnarmedTarget(Thing *t);
+void AlphaHunter_CloseAttack(Thing *t);
 
 /* After a hit. */
 void AlphaHunter_Flinch(Thing *t);
@@ -99,13 +99,13 @@ void AlphaHunter_RunAfterTargetF2(Thing *t);
 void func_005EAFE0(Thing *t);
 void func_005EB2D0(Thing *t);
 
-/* Turning. */
-void AlphaHunter_AttackStep0F2(ActorD *a);
-void AlphaHunter_AttackStep1(ActorD *a);
-void AlphaHunter_AttackStep2F2(ActorD *a);
-void AlphaHunter_AttackStep3(ActorD *a);
+/* Attacking. */
+void AlphaHunter_AttackWeakTargetF2(ActorD *a);
+void AlphaHunter_MidRangeAttack(ActorD *a);
+void AlphaHunter_TrackingAttackF2(ActorD *a);
+void AlphaHunter_AttackUnarmedTarget(ActorD *a);
 void func_005EBF50(ActorD *a);
-void AlphaHunter_AttackStep5(ActorD *a);
+void AlphaHunter_CloseAttack(ActorD *a);
 
 /* After a hit. */
 void AlphaHunter_FlinchF2(ActorD *a);

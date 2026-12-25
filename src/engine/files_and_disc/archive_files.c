@@ -156,31 +156,35 @@ void read_partition_file(RoomPart *pt, s32 fid, void *buf) {
 
 #pragma push
 #pragma optimization_level 4 /* match: only level 4 gives this function's code */
-/* Make `room`'s archive the room partition (0xFFFF: the common room).
-   Both games. */
-void select_room_archive(u32 room) {
+/* Makes the scenario's archive (r%03d/r%03d.afs in the scenario folder, with its R%03d_H.BIN list of names) the one the
+   room files are read from (gRoomArchive); 0xFFFF is the common archive. Nothing happens when that scenario's archive
+   is already in. The callers pass gOptions.scenario. With no buffer for it the game stops here for good (an endless
+   loop). Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+void select_room_archive(u32 scenario) {
     char path[256];
     s32 fid;
     s32 *h;
 
-    if (gRoomArchive != NULL && (gRoomArchive->ptinfo == NULL || gRoomArchive->room != room)) {
+    if (gRoomArchive != NULL && (gRoomArchive->ptinfo == NULL || gRoomArchive->scenario != scenario)) {
         if (gOptions.roomBuf == NULL) {
             while (1) {
             }
         }
         gRoomArchive->ptinfo = gOptions.roomBuf;
         gRoomArchive->names = gOptions.roomBuf + 0x6000;
-        if (room == 0xFFFF) {
+        if (scenario == 0xFFFF) {
             strcpy(path, gRfffAfsPath);
         } else {
-            sprintf(path, gRoomAfsPathFmt, gScenarioFolder, room, room);
+            sprintf(path, gRoomAfsPathFmt, gScenarioFolder, scenario, scenario);
         }
         load_room_part_partition(path, gRoomArchive, 0x6000);
-        gRoomArchive->room = room;
-        if (room == 0xFFFF) {
-            sprintf(path, gRfffHeaderName, room);
+        gRoomArchive->scenario = scenario;
+        if (scenario == 0xFFFF) {
+            sprintf(path, gRfffHeaderName, scenario);
         } else {
-            sprintf(path, gRoomHeaderNameFmt, room);
+            sprintf(path, gRoomHeaderNameFmt, scenario);
         }
         fid = find_data_archive_member(path);
         if (fid >= 0) {
@@ -204,7 +208,7 @@ void select_room_archive(u32 room) {
 void empty_room_archive_hook(void) {
 }
 
-/* Reads file number n of the current room's archive into buf and returns its length.
+/* Reads file number n of the current scenario's archive (the room files) into buf and returns its length.
    Both games. */
 s32 read_room_file_by_number(s32 n, void *buf) {
     select_room_archive(gOptions.scenario);
@@ -212,7 +216,7 @@ s32 read_room_file_by_number(s32 n, void *buf) {
 }
 #pragma pop
 
-/* Reads the named file of the room's archive into buf and returns its length.
+/* Reads the named file of the current scenario's archive (the room files) into buf and returns its length.
    Both games. */
 s32 read_room_file(const char *name, void *buf) {
     select_room_archive(gOptions.scenario);

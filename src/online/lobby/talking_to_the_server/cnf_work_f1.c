@@ -1,8 +1,14 @@
 // cc: mwcps2-3.0b38-030307 -O3
 /* FILE 1 JP/US ONLY | online > lobby > talking to the server > cnf_work_f1.c */
-/* NETWK.BIN, File 1: small functions of the work at net_common_w (File 2 keeps the same work behind a pointer, in its
- * cnf_work_f2.c; netwk_cnfwork.h has the layout).
- * Each function stands alone; read them in any order. */
+/* NETWK.BIN, File 1 (the online part of the game, loaded when you choose Network Play): three screens of the network
+   start, run from the front end's mode list (D_005E6AC0: mode 1 the first notice, mode 2 the settings file screen) and
+   from the connect step (the error message). Their work is net_common_w (File 2 keeps the same work behind a pointer,
+   in its cnf_work_f2.c; netwk_cnfwork.h has the layout): step is the screen's step, sub a step inside it, wait and
+   timer count frames down. The texts are the network front end's messages by
+   number (Ncm_mssage_disp_req); message 0x35 is drawn on every step. Each function stands alone; read them in any
+   order.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 #include "capcom/types_4.h"
 #include "common.h"
 #include "system.h"
@@ -14,14 +20,17 @@
 #include "netwk_cnfwork.h"
 #include "cnf_work_f1_externs.h"
 
-/* One frame of a notice dialogue over the title picture: after 10 frames it waits for the player to accept it
-   (is_confirm_pressed) or to cancel it. Returns 0 while it runs, 1 once accepted and -1 once cancelled.
-   File 1 JP/US only. */
+/* The first notice when you choose Network Play, over the title picture: it fades in over 10 frames, waits 10 more,
+   then asks you to accept (confirm button) or go back (cancel button). Runs once a frame as the front end's mode 1.
+   Answers 0 while it runs, 1 once accepted and -1 once cancelled. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 TitleNotice_Run(void) {
     s32 r = 0;
 
     switch (net_common_w.step) {
     case 0:
+        /* Step 0: fade in and put up the background, title and dialogue box pictures. */
         AreaFade_Start(0xA);
         net_common_w.step++;
         Ncm_spr_BG_set();
@@ -31,6 +40,7 @@ s32 TitleNotice_Run(void) {
         Net_McWorkInit();
         break;
     case 1:
+        /* Step 1: after the wait, show the question (messages 0x35 and 1, menu 3) and wait for a button. */
         if (net_common_w.wait > 0) {
             net_common_w.wait--;
             if (net_common_w.wait == 0) {
@@ -53,6 +63,7 @@ s32 TitleNotice_Run(void) {
         }
         break;
     case 3:
+        /* Step 3: accepted (runs on into step 4, which answers 1). */
         Ncm_mssage_disp_req(0x35);
         if (net_common_w.timer > 0) {
             net_common_w.timer--;
@@ -62,6 +73,7 @@ s32 TitleNotice_Run(void) {
         r = 1;
         break;
     case 10:
+        /* Step 10: cancelled (runs on into step 11, which answers -1). */
         net_common_w.step++;
     case 11:
         r = -1;
@@ -70,11 +82,21 @@ s32 TitleNotice_Run(void) {
     return r;
 }
 
-/* The settings file screen of File 1's network start, one step a frame: looks for the network settings file on the
-   memory card; when it is there, asks whether to load it and loads it (NetFile_Load), else asks whether to make one
-   (NetFile_Create); a cancelled or failed card job asks again. Returns 1 once the settings are in, -1 when the player
-   gave up, 0 while it runs. Monster Hunter's ms_network_net_file has the same steps.
-   File 1 JP/US only. */
+/* The network settings file screen of File 1's network start, one step a frame (the front end's mode 2). It looks for
+   the settings file on the memory card. When it is there, it asks whether to load it and loads it (NetFile_Load); when
+   it is not, it asks whether to make one (NetFile_Create). When you say no, or the card job fails, it says what
+   happened and asks whether to stop; no starts again from step 0. Answers 1 once the settings are in, -1 when you
+   stopped, 0 while it runs. Monster Hunter's ms_network_net_file has the same steps. Name: worked out from what it
+   does.
+
+     Step map: 0 wait, then 1 check the card (0 found -> 3; no card -> 10; else -> 20).
+     3, 4 "load the file?": yes -> 6, 7 load -> 8, 100 done; no -> 10.
+     20, 21 "make a file?": yes -> 22, 23 make -> 24, 25, 8, 100 done; no -> 10.
+     10, 200 check the card again -> 11 "stop?": yes -> 13 stop; no -> 12, back to 0.
+     2, 5, 6 count down, then the next step. 0x5A to 0x5C show message 6, wait for confirm, back to 0.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 NetFile_RunScreen(void) {
     s8 *file;
     s32 result;
@@ -84,6 +106,7 @@ s32 NetFile_RunScreen(void) {
     result = 0;
     switch (net_common_w.step) {
     case 0:
+        /* Step 0: wait for the timer, then check the card after 10 frames. */
         Ncm_mssage_disp_req(0x35);
         if (net_common_w.timer == 0) {
             net_common_w.sub = 0;
@@ -94,6 +117,8 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 2:
+        /* Steps 2, 5 and 6: count the timer down, then go to the next step. Step 2 shows message 2 first and runs on
+           into the count. */
         Ncm_mssage_disp_req(0x35);
         Ncm_mssage_disp_req(2);
     case 5:
@@ -105,6 +130,8 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 1:
+        /* Step 1: message 2 while the card is checked (sub 0 starts the card job, sub 1 waits for its answer, sub 3
+           picks the next step). */
         Ncm_mssage_disp_req(0x35);
         Ncm_mssage_disp_req(2);
         if (--net_common_w.wait <= 0) {
@@ -120,6 +147,7 @@ s32 NetFile_RunScreen(void) {
                 net_common_w.unkD = 0;
                 break;
             case 1:
+                /* The card's answer: MC_BAD_SAVE (-251, a save of the wrong size) counts as 0, found. */
                 r = run_card_job();
                 if (r != -1) {
                     if (r == -251) {
@@ -142,6 +170,7 @@ s32 NetFile_RunScreen(void) {
                 net_common_w.sub = 0;
                 break;
             case 3:
+                /* No card (MC_NO_CARD, -255): straight to "stop?". Anything else: offer to make a file. */
                 if (net_common_w.cursor == -255) {
                     net_common_w.sub = 0;
                     net_common_w.step = 10;
@@ -156,6 +185,7 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 3:
+        /* Step 3: after 5 frames, start the card check and put up the yes/no box. */
         Ncm_mssage_disp_req(0x35);
         if (--net_common_w.wait == 0) {
             start_card_check();
@@ -166,6 +196,8 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 4:
+        /* Step 4: "load the file?" (message 3). Yes: load it. No: go to "stop?". While no choice is made the card check
+           runs on; when it answers 0 the screen goes to "stop?" as for no card. */
         Ncm_mssage_disp_req(0x35);
         Ncm_mssage_disp_req(3);
         Ncm_menu_disp_req(4);
@@ -206,9 +238,12 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 6:
+        /* Step 6: wait as step 5 does. */
         /* match: step 6 waits as step 5 does, through a jump (its own copy of the wait does not match) */
         goto count_down;
     case 7:
+        /* Step 7: load the file. Done: keep its byte 0xC76 and its 5 bytes from 0xC77 in the work. Failed: answer -1.
+           */
         Ncm_mssage_disp_req(0x35);
         switch (NetFile_Load()) {
         case 0:
@@ -225,10 +260,12 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 8:
+        /* Step 8: the settings are in: finish after 10 frames. */
         net_common_w.step = 100;
         net_common_w.timer = 10;
         break;
     case 10:
+        /* Step 10: after the wait, check the card again (step 200 waits for the answer). */
         Ncm_mssage_disp_req(0x35);
         Ncm_mssage_disp_req(2);
         if (--net_common_w.wait == 0) {
@@ -238,6 +275,8 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 11:
+        /* Step 11: say what happened (message 0x98 for a card that was fine, 4 for no card, 0x97 for anything else) and
+           ask whether to stop. Yes: step 13. No: step 12. */
         Ncm_mssage_disp_req(0x35);
         switch (net_common_w.cursor) {
         case 0:
@@ -279,17 +318,20 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 12:
+        /* Step 12: after the wait, start again from step 0. */
         if (--net_common_w.wait == 0) {
             net_common_w.step = 0;
         }
         break;
     case 13:
+        /* Step 13: after the wait, answer -1 (stopped). */
         if (--net_common_w.wait == 0) {
             result = -1;
             net_common_w.step = 0;
         }
         break;
     case 20:
+        /* Step 20: after 5 frames, put up the yes/no box. */
         Ncm_mssage_disp_req(0x35);
         if (--net_common_w.wait == 0) {
             net_common_w.step++;
@@ -299,6 +341,7 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 21:
+        /* Step 21: "make a file?" (message 5). Yes: step 22. No: go to "stop?". */
         Ncm_mssage_disp_req(5);
         Ncm_menu_disp_req(4);
         Ncm_mssage_disp_req(0x35);
@@ -324,11 +367,14 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 22:
+        /* Step 22: clear the card work. */
         Ncm_mssage_disp_req(0x35);
         net_common_w.step++;
         Net_McWorkInit();
         break;
     case 23:
+        /* Step 23: make the file. Done: keep its settings bytes, as step 7 does. Failed: sub 0x2F answers -1; otherwise
+           go to "stop?". */
         Ncm_mssage_disp_req(0x35);
         switch (NetFile_Create()) {
         case 0:
@@ -356,12 +402,14 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 24:
+        /* Steps 24 and 25: on to step 8. */
         net_common_w.step++;
         break;
     case 25:
         net_common_w.step = 8;
         break;
     case 0x5A:
+        /* Steps 0x5A to 0x5C: show message 6, wait for confirm, then start again from step 0. */
         Ncm_mssage_disp_req(0x35);
         net_common_w.step++;
         net_common_w.wait = 5;
@@ -387,6 +435,7 @@ s32 NetFile_RunScreen(void) {
     case 100:
     case 101:
     case 102:
+        /* Steps 100 to 102: done: clear the work and the pictures and answer 1. */
         Ncm_mssage_disp_req(0x35);
         net_common_w.step = 0;
         result = 1;
@@ -395,6 +444,7 @@ s32 NetFile_RunScreen(void) {
         Ncm_spr_kill_all();
         break;
     case 200:
+        /* Step 200: the card's answer, then step 11. */
         Ncm_mssage_disp_req(0x35);
         Ncm_mssage_disp_req(2);
         r = run_card_job();
@@ -413,20 +463,24 @@ s32 NetFile_RunScreen(void) {
     return result;
 }
 
-/* One frame of the connection error message: after 20 frames it puts up the dialogue box and shows the message for the
-   error code in gConnErrorKind (-2, -3, -5 and -81 to -86 each have their own). It closes after 600 frames, or when the
-   player accepts it once 120 frames have passed; returns 1 when it has closed.
-   File 1 JP/US only. */
+/* The connection error message, one frame at a time: after 20 frames it puts up the dialogue box and shows the message
+   for the network library's error code (gConnErrorKind: -2, -3, -5 and -81 to -86 each have their own). It closes after
+   600 frames, or when you press confirm once the first 120 frames have passed. Runs while the connect step
+   has failed. Answers 1 when it has closed. Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 ConnError_Show(void) {
     s32 r = 0;
 
     switch (net_common_w.sub) {
     case 0:
+        /* Step 0: clear every picture but the background and wait 20 frames. */
         net_common_w.sub++;
         net_common_w.timer = 0x14;
         Ncm_spr_kill_all_ex_BG();
         break;
     case 1:
+        /* Step 1: put up the dialogue box, with 600 frames to show it. */
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x258;
@@ -434,6 +488,7 @@ s32 ConnError_Show(void) {
         }
         break;
     case 2:
+        /* Step 2: the message for the error code; close after 600 frames, or on confirm after the first 120. */
         switch (gConnErrorKind[0]) {
         case -2:
             Ncm_err_mssage_disp_req(3);
@@ -470,6 +525,7 @@ s32 ConnError_Show(void) {
         }
         break;
     case 3:
+        /* Step 3: closed (runs on into step 4, which answers 1). */
         net_common_w.sub++;
     case 4:
         r = 1;

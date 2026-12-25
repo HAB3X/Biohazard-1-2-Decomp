@@ -102,12 +102,12 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 | Function | What it does |
 |---|---|
-| `RoomObjects_Reset` | Clears the room object records, the room's grid data (gRoomGrid) and the five counters that go with them |
-| `Grid_LoadPlacementsF2` | Loads the room's placements (r%03d.sto, format 3: {3, n, n spots of 0x14 bytes}) and makes a room object of each, up to the 15 the table holds |
-| `Grid_MakeActor` | Makes room object r's thing, turned and set up |
-| `Grid_EnoughPushersWeighted` | Whether the players pushing the room object (its mask at 0x27 plus the given player), character 1 counting as two, are at least as many as it needs (0x25) |
-| `Grid_PusherCountWithinMax` | Whether the room object has room for the players pushing it (its mask at 0x27 plus the given player, at most 0x26) |
-| `Grid_CountStandingPlayers` | Counts the players on the room object (its mask at 0x19 plus the given player) |
+| `RoomObjects_Reset` | Empties every room object record (16) and the room's grid, and clears the five bytes that go with them (objects on, placed, and three counts) |
+| `Grid_LoadPlacementsF2` | Loads the scenario's room objects from its placement file and fills in one record for each, until the 16 records are used up |
+| `Grid_MakeActor` | Makes room object r's model in the room, turned the way it faces, and puts it where it stands |
+| `Grid_EnoughPushersWeighted` | Is there enough pushing on room object rec when player slot joins in? The players pushing it (bits of byte 0x27, plus slot) are added up, Mark counting as two; ... |
+| `Grid_PusherCountWithinMax` | Is there room for player slot to help push room object rec? Out: 1 when the players pushing it (bits of byte 0x27, plus slot) are no more than byte 0x26 ... |
+| `Grid_CountStandingPlayers` | How many players stand on room object rec, counting player slot too (bits of byte 0x19) |
 
 ### [grid_position_record.c](grid_position_record.c)
 
@@ -199,24 +199,24 @@ Drafts that do not match the game yet: `Grid_RebuildOccupancy`.
 
 | Function | What it does |
 |---|---|
-| `Grid_Alloc` | Claims the first free record of the room object table (slot 0 is never used) for the given room; returns it, or NULL when 15 are already in use |
-| `func_00688950` | Updates a room object record: gets its position (Grid_GetPos), copies it into the record and into the record's slot, queries the floor under it and refreshes ... |
-| `func_00688AE0` | Puts the room objects of the current room in place: clears the links and counters of every record in use, makes the object and collision of those that belong ... |
-| `Grid_CreateActor` | Takes a free item object and sets it up with the given item id and model, the update function for its kind, no turn, scale 1 and position 0; NULL when none is ... |
-| `RoomGrid_Rebuild` | Rebuilds the table of blocked grid cells: copies the base table, then sets the cells under every room object of the current room that has flag 1 |
-| `Grid_AddStander` | Sets one of the low four bits of unk19 in a room object that is in use |
-| `func_0068AA90` | Clears one of the low four bits of unk19 in a room object that is in use |
-| `Grid_CanStepOn` | Whether a player can step on the room object: it is in use, not flagged 2 or 0x40, has 0 at 0x1C and 0x28 and holds no more players than its limit (0x24) |
-| `Grid_GetHalfValue` | Returns half of the room object's value at 0x1E when it is in use, not flagged 2 or 0x40 and can take the player too (limit at 0x24), otherwise 0 |
-| `func_0068AF40` | Moves a character's bit in the room objects' masks (0x19): sets it on the object it enters and clears it on the one it leaves, when they differ and are in use |
-| `func_0068B270` | Returns 50 units times a room object's value, or 0 when the object is not in use or has flag 4 |
-| `Grid_IsRightFree` | Returns 1 when the grid column after the room object is inside the grid and free in every row it covers, otherwise 0 |
-| `Grid_IsLeftFree` | Returns 1 when the grid column before the room object is inside the grid and free in every row it covers, otherwise 0 |
-| `Grid_IsFrontFree` | Returns 1 when the grid row after the room object is inside the grid and free in every column it covers, otherwise 0 |
-| `Grid_IsBackFree` | Returns 1 when the grid row before the room object is inside the grid and free in every column it covers, otherwise 0 |
-| `Grid_ReleaseMover` | Clears a bit of unk28 in a room object that is in use, and its unk1C once no bit is left |
-| `Grid_StartPush` | Records the direction an actor faces toward the room object with the given id: keeps the facing quarter, if the object allows it, as its push direction (0x1B) ... |
-| `Grid_PushWeightOk` | Whether the right number of players push the room object (its mask at 0x27): at least unk25, with character 1 counting as two, and at most unk26 heads |
+| `Grid_Alloc` | A new room object record for room: the first free one of records 1 to 15 (record 0 is never used), emptied, marked in use and numbered |
+| `func_00688950` | Moves room object o's model to where the object stands: works out its middle (Grid_GetPos), keeps it in the record and the model, reads the floor sub-kind ... |
+| `func_00688AE0` | Sets up the room objects as the player's room loads: every record forgets its model, areas and push; each placed object (flag 1) of this room gets its model ... |
+| `Grid_CreateActor` | A new model for a room object: a free item object with id, the update function of its kind, model number model, at (0, 0, 0), not turned, full size |
+| `RoomGrid_Rebuild` | Rebuilds the grid of taken squares (D_007586C0, 96 rows of 96 bits): the room's own (D_00395EB0), then the squares under every placed object (flag 1) of the ... |
+| `Grid_AddStander` | Player bit (0 to 3) now stands on room object idx: its bit in the standers (byte 0x19) is set |
+| `func_0068AA90` | Player bit (0 to 3) no longer stands on room object idx: its bit in the standers (byte 0x19) is cleared |
+| `Grid_CanStepOn` | May player who climb onto room object id? Out: 1 when the object is in use, is not moving (flag 2) or held still (flag 0x40), is not being moved by anyone ... |
+| `Grid_GetHalfValue` | How far player a climbs to get onto room object id: half the object's height (byte 0x1E, in steps of 50 game units) |
+| `func_0068AF40` | Player who has moved from room object leave to room object enter (-1: none): its standers bit (byte 0x19) is set on the new one and cleared on the old |
+| `func_0068B270` | The height of room object idx's top, in game units (byte 0x1E times 50) |
+| `Grid_IsRightFree` | Can room object r be pushed one square towards +x? Out: 1 when the column of squares just past its +x side is on the grid and free along its whole depth, else 0 |
+| `Grid_IsLeftFree` | The same towards -x: the column just past its -x side |
+| `Grid_IsFrontFree` | The same towards +z: the row of squares just past its +z side, along its whole width |
+| `Grid_IsBackFree` | The same towards -z: the row just past its -z side |
+| `Grid_ReleaseMover` | Player bit lets go of moving room object idx: its bit in byte 0x28 is cleared, and once no bit is left byte 0x1C (the side being moved) is cleared too |
+| `Grid_StartPush` | Player a starts pushing room object id: the side it faces (rounded to a quarter turn, only a side the object can be pushed from) becomes the push direction ... |
+| `Grid_PushWeightOk` | Are the right players pushing room object id for it to move? Out: 1 when the pushers (bits of byte 0x27) add up to its need (byte 0x25; Mark counts as two) and ... |
 
 Drafts that do not match the game yet: `Grid_GetPushStatus`.
 

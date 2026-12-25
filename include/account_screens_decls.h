@@ -1,6 +1,6 @@
-/* BOTH GAMES | include > mail_account_screens_decls.h */
-#ifndef MAIL_ACCOUNT_SCREENS_DECLS_H
-#define MAIL_ACCOUNT_SCREENS_DECLS_H
+/* BOTH GAMES | include > account_screens_decls.h */
+#ifndef ACCOUNT_SCREENS_DECLS_H
+#define ACCOUNT_SCREENS_DECLS_H
 
 #include "common.h"
 

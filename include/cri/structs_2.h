@@ -225,19 +225,19 @@ typedef PS2PSJ_OBJ* PS2PSJ;
 // DTR
 
 typedef struct {
-    /* 0x00 */ Sint8 unk0;
-    /* 0x01 */ Sint8 unk1;
-    /* 0x02 */ Sint8 unk2;
-    /* 0x04 */ SJ unk4;
-    /* 0x08 */ SJ unk8;
-    /* 0x0C */ SJCK unkC;
-    /* 0x14 */ SJCK unk14;
+    /* 0x00 */ Sint8 used;
+    /* 0x01 */ Sint8 stat;
+    /* 0x02 */ Sint8 transfer;
+    /* 0x04 */ SJ sjs;
+    /* 0x08 */ SJ sjd;
+    /* 0x0C */ SJCK cks;
+    /* 0x14 */ SJCK ckd;
     /* 0x1C */ sceSifDmaData dma_data;
-    /* 0x2C */ Sint32 unk2C;
-    /* 0x30 */ Sint32 unk30;
-    /* 0x34 */ Sint32 unk34;
-    /* 0x38 */ Sint32 unk38;
-    /* 0x3C */ Sint32 unk3C;
+    /* 0x2C */ Sint32 dmaid;
+    /* 0x30 */ Sint32 srclin;
+    /* 0x34 */ Sint32 dstlin;
+    /* 0x38 */ Sint32 unit;
+    /* 0x3C */ Sint32 total;
 } DTR_OBJ;
 
 typedef DTR_OBJ* DTR;
@@ -284,23 +284,23 @@ typedef void (*SndCbf)(void*, void*, Sint32);
 
 typedef struct {
     // total size: 0x44
-    Sint8 unk0; // used or state
-    Sint8 unk1;
-    Sint8 unk2;
-    Sint8 unk3;
-    void* unk4;
-    Sint32 unk8;
-    void* unkC;
-    Sint32 unk10;
-    Sint32* unk14;
-    void* unk18;
-    Sint32 unk1C;
+    Sint8 used; // used or state
+    Sint8 state;
+    Sint8 flag;
+    Sint8 rsv;
+    void* server;
+    Sint32 count;
+    void* eewk;
+    Sint32 size;
+    Sint32* peer;
+    void* iopwk;
+    Sint32 wklen;
     RcvCbf rcvcbf;
     void* rcvcbf_obj;
     SndCbf sndcbf;
     void* sndcbf_obj;
     sceSifDmaData dma_data;
-    Sint32 unk40;
+    Sint32 dmaid;
 } DTX_OBJ;
 
 typedef DTX_OBJ* DTX;

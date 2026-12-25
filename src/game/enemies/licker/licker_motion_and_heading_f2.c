@@ -1,7 +1,10 @@
 /* FILE 2 ONLY | game > enemies > licker > licker_motion_and_heading_f2.c */
 /* Licker (type 0), File 2: starting a motion
    (Licker_SetMotionF2) and finding the heading to a
-   point. */
+   point.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -20,6 +23,7 @@ void flQuatMul(f32 *a, f32 *b, f32 *out);
 
 /* Starts a motion from a frame, blending -6 into motions 0x15 to 0x17 and 10 frames in action 1 (not from a few
    motions); a motion that is playing already plays on.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_SetMotionF2(Thing *t, s32 motion, f32 start) {
@@ -41,6 +45,7 @@ void Licker_SetMotionF2(Thing *t, s32 motion, f32 start) {
 
 /* Returns the heading from the actor to a point, by what it stands on (byte 0xBBB): the ordinary heading for 0, or for
    1 and 2 the heading in a frame turned by its up vector.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s16 Licker_GetHeadingToPoint(ActorD *t, f32 *target) {

@@ -10,8 +10,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | File | Game | Functions |
 |---|---|---|
-| [func_001407B0_f2.c](func_001407B0_f2.c) | File 2 only | `SJRBF_CreateRmt` |
-| [func_00140808_f2.c](func_00140808_f2.c) | File 2 only | `SJMEM_CreateRmt` |
 | [sj_mem_f2.c](sj_mem_f2.c) | File 2 only | `SJMEM_EntryErrFunc`, `func_0013E920` |
 | [sj_mem_0_SJMEM_Create.c](sj_mem_0_SJMEM_Create.c) | Both games | `SJMEM_Create` |
 | [sj_mem_0_SJMEM_Destroy.c](sj_mem_0_SJMEM_Destroy.c) | Both games | `SJMEM_Destroy` |

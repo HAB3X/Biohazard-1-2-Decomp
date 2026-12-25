@@ -19,12 +19,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [sceNetcnfifAddEntry_f2.c](sceNetcnfifAddEntry_f2.c) | File 2 only | `sceNetcnfifAddEntry` |
 | [sceNetcnfifCheckAdditionalAT_f1.c](sceNetcnfifCheckAdditionalAT_f1.c) | File 1 only | `sceNetcnfifCheckAdditionalAT` |
 | [sceNetcnfifCheckAdditionalAT_f2.c](sceNetcnfifCheckAdditionalAT_f2.c) | File 2 only | `sceNetcnfifCheckAdditionalAT` |
-| [sceNetcnfifCheckAdditionalAT_2_f1.c](sceNetcnfifCheckAdditionalAT_2_f1.c) | File 1 only | `sceNetcnfifCheckAdditionalAT` |
-| [sceNetcnfifCheckAdditionalAT_2_f2.c](sceNetcnfifCheckAdditionalAT_2_f2.c) | File 2 only | `sceNetcnfifCheckAdditionalAT` |
-| [sceNetcnfifCheckAdditionalAT_3_f1.c](sceNetcnfifCheckAdditionalAT_3_f1.c) | File 1 only | `sceNetcnfifCheckAdditionalAT` |
-| [sceNetcnfifCheckAdditionalAT_3_f2.c](sceNetcnfifCheckAdditionalAT_3_f2.c) | File 2 only | `sceNetcnfifCheckAdditionalAT` |
+| [sceNetcnfifCheckCapacity_f1.c](sceNetcnfifCheckCapacity_f1.c) | File 1 only | `sceNetcnfifCheckCapacity` |
+| [sceNetcnfifCheckCapacity_f2.c](sceNetcnfifCheckCapacity_f2.c) | File 2 only | `sceNetcnfifCheckCapacity` |
 | [sceNetcnfifCheckSpecialProvider_f2.c](sceNetcnfifCheckSpecialProvider_f2.c) | File 2 only | `sceNetcnfifCheckSpecialProvider` |
 | [sceNetcnfifCreateMc2Thread.c](sceNetcnfifCreateMc2Thread.c) | Both games | `sceNetcnfifCreateMc2Thread` |
+| [sceNetcnfifDeleteAll_f1.c](sceNetcnfifDeleteAll_f1.c) | File 1 only | `sceNetcnfifDeleteAll` |
+| [sceNetcnfifDeleteAll_f2.c](sceNetcnfifDeleteAll_f2.c) | File 2 only | `sceNetcnfifDeleteAll` |
 | [sceNetcnfifFreeWorkarea.c](sceNetcnfifFreeWorkarea.c) | Both games | `sceNetcnfifFreeWorkarea` |
 | [sceNetcnfifGetAddr_f1.c](sceNetcnfifGetAddr_f1.c) | File 1 only | `sceNetcnfifGetAddr` |
 | [sceNetcnfifGetAddr_f2.c](sceNetcnfifGetAddr_f2.c) | File 2 only | `sceNetcnfifGetAddr` |

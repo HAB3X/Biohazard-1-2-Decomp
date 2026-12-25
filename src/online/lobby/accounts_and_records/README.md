@@ -8,6 +8,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 ## Files here
 
+### [account_list_marker_f1.c](account_list_marker_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `switch_account_marker` | switch_account_marker: picks the picture for the marker beside the chosen account in the lobby's account lists |
+
 ### [account_page_f2.c](account_page_f2.c)
 
 **File 2 only.**
@@ -15,6 +23,36 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `AccountPage_Draw` | AccountPage_Draw: draws the page that shows one of the player's online accounts |
+
+### [account_screens.c](account_screens.c)
+
+| Function | What it does |
+|---|---|
+| `cnLbc_Init_NgServerId` | Forgets which accounts have been tried already: clears the tried list and its count |
+| `AccountList_Build` | Builds the list of up to ten accounts |
+| `AccountList_ChooseCurrent` | Makes the account the list's cursor (D_008B90A4) is on the chosen one, with its settings text, and returns 1 |
+| `AccountScreens_Restart` | Starts the account screens again from their first state |
+| `arm_screen_state1_mode7` | Starts the account screens again at state 1 (the next account) |
+| `AccountPage_StartSecondMode` | Starts the account web page in its second mode (the support page, gBrowserKeepAccount 2) |
+| `set_substate5_with_val` | Sends the account screens to state 5 (leave), with v as the reason: 0 the connection failed, 1 the player did nothing for too long, 2 no account is left |
+| `AccountScreens_FirstState` | State 0 of the account screens |
+| `MailScreen_NextAccount` | State 1 of the account screens: moves on to the next account after one failed, by why the screens opened: tries the next account, opens the account menu when ... |
+| `AccountScreens_NextAndWait` | State 2 of the account screens: moves to state 3 and starts the count of frames the player may do nothing |
+| `AccountScreens_RunMenu` | State 3 of the account screens: runs the account menu |
+| `AccountScreens_OpenPage` | State 4 of the account screens: once the fade has ended it stops the film and the music, clears the widgets (the small screen parts) and starts the account web ... |
+| `AccountScreens_Leave` | State 5 of the account screens: leaves them |
+| `AccountFolder_RunMenu` | The account menu's list: up and down move the cursor through the accounts; confirm (0x20) opens the chosen one when its total is not 0 (else a refusal sound); ... |
+| `confirm_leave_account_menu` | The question "leave?" with Yes and No, before leaving the account menu: Yes leaves (the list then answers -2), No or cancel goes back to the list |
+| `build_menu_node_list` | Makes the account menu's widgets (the small screen parts that draw and run it) from their table, then the screen header and the black backdrop |
+| `register_render_callback` | Makes the widget that draws the account page (AccountPage_Draw) |
+| `AccountPage_Draw` | Draws the page of the account the menu's cursor is on: its text (by the account's column in the menu), its name centred at the top, and its two numbers (used ... |
+| `AccountPage_Start` | Starts the account web page: sends the lobby to the page screen (6) and clears the page's steps |
+| `AccountPage_Run` | Runs the account web page each frame: starts the built-in web browser on the sign-in page (mode 1), the support page (mode 2) or the default page, runs it, and ... |
+| `run_account_screens_frame` | Runs one frame of the account screens by their state (see the top of the file), then runs the widgets |
+| `run_account_menu_step` | Runs the account menu's current step: 0 starts it, 1 builds it, 2 the list, 3 the wait for a notice and 4 the leave question |
+| `wait_for_account_notice` | Shows a notice (message -0x65) for about five seconds (316 frames); the confirm button closes it after the first half second |
+| `AccountMenu_BuildStep` | Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on to the list (or to the notice when one is asked for) |
+| `AccountMenu_Start` | Starts the account menu: makes its widgets and the account page's widget |
 
 ### [front_prefs.c](front_prefs.c)
 
@@ -49,44 +87,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Match_TakeRoomMembers` | Match_TakeRoomMembers: hands the list of players in a lobby room over to the game about to start |
 | `func_005BE100` | func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not |
 | `func_005BE130` | func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address name |
-
-### [mail_account_screens.c](mail_account_screens.c)
-
-| Function | What it does |
-|---|---|
-| `cnLbc_Init_NgServerId` | Forgets which accounts have been tried already: clears the tried list and its count |
-| `AccountList_Build` | Builds the list of up to ten accounts |
-| `AccountList_ChooseCurrent` | Makes the account the list's cursor (D_008B90A4) is on the chosen one, with its settings text, and returns 1 |
-| `AccountScreens_Restart` | Starts the account screens again from their first state |
-| `arm_screen_state1_mode7` | Starts the account screens again at state 1 (the next account) |
-| `AccountPage_StartSecondMode` | Starts the account web page in its second mode (the support page, gBrowserKeepAccount 2) |
-| `set_substate5_with_val` | Sends the account screens to state 5 (leave), with v as the reason: 0 the connection failed, 1 the player did nothing for too long, 2 no account is left |
-| `AccountScreens_FirstState` | State 0 of the account screens |
-| `MailScreen_NextAccount` | State 1 of the account screens: moves on to the next account after one failed, by why the screens opened: tries the next account, opens the account menu when ... |
-| `AccountScreens_NextAndWait` | State 2 of the account screens: moves to state 3 and starts the count of frames the player may do nothing |
-| `AccountScreens_RunMenu` | State 3 of the account screens: runs the account menu |
-| `AccountScreens_OpenPage` | State 4 of the account screens: once the fade has ended it stops the film and the music, clears the widgets (the small screen parts) and starts the account web ... |
-| `AccountScreens_Leave` | State 5 of the account screens: leaves them |
-| `AccountFolder_RunMenu` | The account menu's list: up and down move the cursor through the accounts; confirm (0x20) opens the chosen one when its total is not 0 (else a refusal sound); ... |
-| `confirm_leave_account_menu` | The question "leave?" with Yes and No, before leaving the account menu: Yes leaves (the list then answers -2), No or cancel goes back to the list |
-| `build_menu_node_list` | Makes the account menu's widgets (the small screen parts that draw and run it) from their table, then the screen header and the black backdrop |
-| `register_render_callback` | Makes the widget that draws the account page (AccountPage_Draw) |
-| `AccountPage_Draw` | Draws the page of the account the menu's cursor is on: its text (by the account's column in the menu), its name centred at the top, and its two numbers (used ... |
-| `AccountPage_Start` | Starts the account web page: sends the lobby to the page screen (6) and clears the page's steps |
-| `AccountPage_Run` | Runs the account web page each frame: starts the built-in web browser on the sign-in page (mode 1), the support page (mode 2) or the default page, runs it, and ... |
-| `run_account_screens_frame` | Runs one frame of the account screens by their state (see the top of the file), then runs the widgets |
-| `run_account_menu_step` | Runs the account menu's current step: 0 starts it, 1 builds it, 2 the list, 3 the wait for a notice and 4 the leave question |
-| `wait_for_account_notice` | Shows a notice (message -0x65) for about five seconds (316 frames); the confirm button closes it after the first half second |
-| `AccountMenu_BuildStep` | Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on to the list (or to the notice when one is asked for) |
-| `AccountMenu_Start` | Starts the account menu: makes its widgets and the account page's widget |
-
-### [mail_account_screens_f1.c](mail_account_screens_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `switch_account_marker` | switch_account_marker: picks the picture for the marker beside the chosen account in the lobby's account lists |
 
 ### [name_entry_f2.c](name_entry_f2.c)
 

@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > alpha hunter > hops.c */
-/* Alpha Hunter (type 22): backward hop, turn-and-pounce leap, and ceiling drop-in arrival. */
+/* Alpha Hunter (type 22): backward hop, turn-and-pounce leap, and ceiling drop-in arrival.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "ver.h"
 #include "alpha_hunter.h"
@@ -31,9 +37,10 @@ void Char_RotatedDisplacement(Thing *o);
 
 
 /* Runs the alpha hunter for one frame: points gHunterWork at its work block, remembers where it was, answers a hit,
-   sets its collision sphere, runs its action (D_006DAE20), lets zones see it, moves it by its motion and tells the
-   other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
+   sets its collision sphere, runs its action (gAlphaHunterActions), lets zones see it, moves it by its motion and
+   tells the other players what changed. An active hunter whose enemy set is not in our room hides (action 5, step 1).
    Both games: File 2 also shows it each frame, lets zones of kind 4 see it and turns its aim.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_Update(Thing *t) {
@@ -63,7 +70,7 @@ void AlphaHunter_Update(Thing *t) {
         t->enemyFlags &= ~0x201;
     }
     AlphaHunter_CountDownCooldowns(t);
-    D_006DAE20[t->act[0]](t);
+    gAlphaHunterActions[t->act[0]](t);
     if (t->visible == 1) {
         Zone_Trigger(50.0f, t->pos, t, VER(1, 4));
     }
@@ -94,6 +101,7 @@ void AlphaHunter_Update(Thing *t) {
 #ifndef VERSION_F2
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the room test reads the
    enemy set rows as bytes, as gEnemySetsDead does.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_Init(Thing *t) {
@@ -175,6 +183,7 @@ void AlphaHunter_Init(Thing *t) {
 #ifndef VERSION_F2
 /* Hops backward (action 1, step 7) at frame 18 with speed 20 opposite its facing direction and 32 upward, falls to the
    floor, plays landing motion 5, and chooses its next target action.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_BackHop(Thing *t) {
@@ -236,6 +245,7 @@ void AlphaHunter_BackHop(Thing *t) {
 #ifndef VERSION_F2
 /* Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and
    motion finish, plays recovery motion 0x17, and picks its next action.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_TurnAndPounce(Thing *t) {
@@ -305,6 +315,7 @@ void AlphaHunter_TurnAndPounce(Thing *t) {
 #ifndef VERSION_F2
 /* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
    motion 4, leaps forward along its facing direction, and lands with motion 5.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_RiseAndDropIn(Thing *t) {

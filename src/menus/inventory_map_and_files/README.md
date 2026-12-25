@@ -136,27 +136,27 @@ Drafts that do not match the game yet: `func_006AAE20`.
 
 | Function | What it does |
 |---|---|
-| `MenuPage_SetShown` | Marks the menu page as shown (1, when its draw hook is registered) or gone (0, when the menu closes) in gMapScreen.shown; it stays 0 when the item icon buffer ... |
-| `find_npc_floor` | Looks up the floor that shows the NPC's room at its height |
-| `find_next_map_view` | Returns the index of the next map view that is set and differs from the current one, or -1 |
-| `write_background_scroll_uv` | Writes the scrolling texture coordinates of the item message background |
-| `advance_background_scroll` | Scrolls the item message background by 16 and wraps it at 0x200 |
-| `build_file_icon_packet` | Builds the packet that uploads a file icon's 128 by 128 texture and draws it; clutIndex picks the palette |
-| `write_dma_tag` | Fills in a DMA header for n quadwords: a cnt tag and a DIRECT command |
-| `update_files_background_tint` | Sets the tint for the local player's virus level and recolours the palette only when the tint steps changed |
-| `reset_files_background_tint` | Sets the background's tint steps and colour for the local player's virus level and restarts the sparks' count |
-| `load_door_records` | Loads the scenario's door file (door%03d.dat, by gOptions.scenario) into gOptions.door and makes its offsets pointers |
-| `reset_item_screen_marks` | Clears three bytes and three halfwords of the screen state; when `reset` is 0 it first turns byte 0x303B of gUiScreen from 3 into 2 and anything else into 0 |
-| `show_obtained_file` | Calls func_006AE420 in mode 3 for our player, with the argument in the upper half |
-| `reset_item_screen_state` | Resets the inventory screen's state and plays a menu sound |
-| `draw_local_extra_storage_icon` | Draws the icon of the first extra storage cell when the character is ours and no selection is being made |
-| `is_item_page_ready` | Tells whether the inventory screen is in its main mode with all its flags set |
-| `is_countable_item` | Whether a content id is one of the numeric ones the detail view takes (ranges and singles) |
-| `draw_item_message` | Draws the inventory screen's temporary message and clears it when its time runs out |
-| `draw_menu_page_five` | Draws the interface's sprites and solid rectangles from a table and sets the render mode for what follows |
+| `MenuPage_SetShown` | Marks the menu page as shown (v 1, when its draw hook is set up) or gone (0, when the menu closes) in gMapScreen.shown; it stays 0 when the item icon area ... |
+| `find_npc_floor` | Answers the map floor that holds the character's room at its height (n->pos[1], game units); the map screen calls it, with your character, to show your floor |
+| `find_next_map_view` | Answers the map's next floor after the one shown (of its 16 slots, going round past the last) that exists (not 0xFF) and is not the one shown, or -1 when there ... |
+| `write_background_scroll_uv` | Writes the picture places (texture coordinates, in the picture's dots) of the item message window's scrolling backdrop: across from scrollU to 512 dots ... |
+| `advance_background_scroll` | Moves the item message window's backdrop on by 16 dots, going back round once past 512 (its width) |
+| `build_file_icon_packet` | Builds the drawing packet for a file's icon on the files page: it copies the 128 by 128 dot picture at src into the graphics chip's memory (at icon->fileTbp), ... |
+| `write_dma_tag` | Writes the 4-word header of a block of n quadwords (16-byte pieces) for the graphics chip: a "copy n" tag for the DMA (the chip's copier) and a "pass straight ... |
+| `update_files_background_tint` | Keeps the menu's backdrop tinted for your virus level (0 to 3): it sets the tint's steps (4, 16, 24 or 32) and recolours the backdrop only when the steps ... |
+| `reset_files_background_tint` | Sets the menu's backdrop tint for your virus level (as update_files_background_tint does, but always recolours) and starts the sparks' frame count again |
+| `load_door_records` | Loads the scenario's door file (door%03d.dat, numbered by gOptions.scenario) into gOptions.door when a scenario starts, and turns the file's offsets (places ... |
+| `reset_item_screen_marks` | Clears three bytes of the menu's state (gMenu.ui.step and the two after it) and three halfwords (from unk3044) |
+| `show_obtained_file` | Opens the menu through its opener (func_006AE420) in mode 3 for your player, with a in the upper half |
+| `reset_item_screen_state` | Resets the item page's cursor, choices and pop-ups to their start, and plays a menu sound |
+| `draw_local_extra_storage_icon` | Draws the icon of the first extra storage cell (at D_0023B218, D_0023B21A) when o is your character and no choice is being made |
+| `is_item_page_ready` | Answers 1 when four of the item page's state bytes hold 1, 1, 1 and 0x10 (D_00720BE1, D_00720BE2, D_00389744 and D_00720BE5; what each is not known yet), else 0 |
+| `is_countable_item` | Answers 1 for these items: pesticide spray, flame spray, firebomb, the coloured bottles (File 2 also the empty bottle), recovery medicine, hemostat, antidote, ... |
+| `draw_item_message` | Draws the item page's short message (20-dot letters, at 154, 370) while its time lasts, and takes one frame off the time; when it runs out the message is ... |
+| `draw_menu_page_five` | Draws the menu's sprite table (D_006FF560: pictures and plain boxes) for page 5, then turns depth writing (the record of what is in front) back on and sets the ... |
 | `draw_item_file_pages` | draw_item_file_pages: draws whichever page of the in-game menu is showing |
-| `unregister_menu_draw` | Removes the interface page's draw callback when it is registered and clears the flag |
-| `remove_first_position_record_id` | Removes the first position record with the given id from the list of 64 and shifts the rest up |
+| `unregister_menu_draw` | Takes the menu page's draw hook (draw_menu_page) off the frame's draw list when it is on, so the page stops being drawn; the menu calls it when it closes |
+| `remove_first_position_record_id` | Takes an item's mark off the map: finds the first in-use place record (of 64) with this id (the item's slot), marks it free and moves every record after it up ... |
 
 ### [files_and_map_3.c](files_and_map_3.c)
 
@@ -379,12 +379,12 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 | Function | What it does |
 |---|---|
 | `load_screen_data_packs` | load_screen_data_packs: loads what the in-game menu needs to show items, files and the map |
-| `select_loading_message_pack` | Chooses the pack entry stored in D_0023BFC8 (what reads it is not known) and clears a 0xE8-byte block and sets D_0023BFCC. Mode 0 reads the packs with ... |
-| `cycle_ui_subpage` | Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2: remembers the old page, resets the state of the page it leaves, ... |
-| `draw_item_icon_entry` | For an entry in use whose record names an icon (its byte 1 is not 0xFF): draws that icon with append_consecutive_item_icon_uploads, or with ... |
-| `setup_image_packet_buffers` | Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload the picture's colour tables, whose alpha ... |
+| `select_loading_message_pack` | Picks the data the loading message reads (D_0023BFC8; what reads it is not known yet), clears a 0xE8-byte block and sets D_0023BFCC to 0x16000 bytes past the ... |
+| `cycle_ui_subpage` | Turns the menu page when you press the page buttons: one way (D_00723FA0 1) steps on, the other (2) steps back, going round the three pages (items, special ... |
+| `draw_item_icon_entry` | Draws an item's icon at x, y (dots) for an entry in use whose icon record names a picture (its byte 1 is not 0xFF): from the item icon pictures ... |
+| `setup_image_packet_buffers` | Lays out the map page's picture in memory and builds its two drawing packets, one for each of the two screen images the game draws in turn |
 | `start_screen_data_load` | start_screen_data_load: makes sure the right data is in memory for the menu page about to open |
-| `reload_map_if_loaded` | Reloads the map when a map definition is set: points the loader at the file buffer and runs it |
+| `reload_map_if_loaded` | Loads the map again when the scenario has one: points the loader back at the map's place in memory (D_0076A708) and runs it |
 
 Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image_packet_buffers`.
 
@@ -428,7 +428,7 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 | Function | What it does |
 |---|---|
 | `update_item_prompt` | update_item_prompt: the question "pick this item up?" that comes up when the player's bag is open on an item lying in the room |
-| `setup_item_preview_model` | Sets up the model slot that shows an item: its bone matrices, scale, tilt and turn from the item's properties |
+| `setup_item_preview_model` | Sets up the model slot that shows an item in the menu: its bones' matrices from the room model, its scale, its tilt and the spin you turn it by (itemSpin; ... |
 
 Drafts that do not match the game yet: `append_sprite_blend_state`, `append_sprite_texture_setup`, `append_sprite_geometry`, `write_dma_tag`, `append_background_sprite`.
 

@@ -84,37 +84,37 @@ DTX DTX_Create(Sint32 id, void* eewk, void* iopwk, Sint32 wklen)  {
 
     dtx = &dtx_clnt[id];
 
-    if (dtx->unk0 != 0) {
+    if (dtx->used != 0) {
         return NULL;
     }
 
     /* Step 2. Ask the second processor to make its half. */
-    dtx->unk4 = dtx_create_rmt(id, eewk, iopwk, wklen);
+    dtx->server = dtx_create_rmt(id, eewk, iopwk, wklen);
 
-    if (dtx->unk4 == NULL) {
+    if (dtx->server == NULL) {
         scePrintf(D_0021E658 /* "DTX_Create: can't create DTX of server\n" */);
         return NULL;
     }
 
     /* Step 3. Fill in the record: the sizes, the two memories, nothing sent yet. */
-    dtx->unk10 = wklen - 0x40;
-    dtx->unk1C = wklen;
-    dtx->unk18 = iopwk;
-    dtx->unk14 = ((uintptr_t)eewk + dtx->unk10) | 0x20000000;
-    dtx->unk8 = 0;
-    dtx->unkC = eewk;
-    dtx->unk1 = 0;
+    dtx->size = wklen - 0x40;
+    dtx->wklen = wklen;
+    dtx->iopwk = iopwk;
+    dtx->peer = ((uintptr_t)eewk + dtx->size) | 0x20000000;
+    dtx->count = 0;
+    dtx->eewk = eewk;
+    dtx->state = 0;
     /* Step 4. Clear this side's memory and make sure the processor's fast copy of it holds nothing stale. */
-    memset(eewk, 0, dtx->unk10);
-    SyncDCache(dtx->unkC, dtx->unkC + dtx->unk10 + 0x3F);
-    InvalidDCache(dtx->unkC, dtx->unkC + dtx->unk10 + 0x3F);
+    memset(eewk, 0, dtx->size);
+    SyncDCache(dtx->eewk, dtx->eewk + dtx->size + 0x3F);
+    InvalidDCache(dtx->eewk, dtx->eewk + dtx->size + 0x3F);
     /* Step 5. Start with the stand-in functions, and mark the link as in use. */
     dtx->rcvcbf = dtx_def_rcvcbf;
     dtx->sndcbf = dtx_def_sndcbf;
     dtx->rcvcbf_obj = NULL;
     dtx->sndcbf_obj = NULL;
-    dtx->unk2 = 1;
-    dtx->unk0 = 1;
+    dtx->flag = 1;
+    dtx->used = 1;
 
     return dtx;
 }
@@ -192,7 +192,7 @@ void DTX_Finish()  {
     for (i = 0; i < DTX_MAX_OBJ; i++) {
         dtx = &dtx_clnt[i];
 
-        if (dtx->unk0 == 1) {
+        if (dtx->used == 1) {
             DTX_Destroy(dtx);
         }
     }
@@ -246,7 +246,7 @@ void DTX_ExecServer()  {
     for (i = 0; i < DTX_MAX_OBJ; i++) {
         dtx = &dtx_clnt[i];
 
-        if (dtx->unk0 == 1) {
+        if (dtx->used == 1) {
             DTX_ExecHndl(dtx);
         }
     }

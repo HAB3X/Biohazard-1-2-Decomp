@@ -1,6 +1,12 @@
 /* FILE 1 ONLY | game > player > motion events > motion_event_sets_f1.c */
-/* GAME.BIN (File 1): the motion events of motion sets 5, 6 and 8 (motion_events.c picks the set; File 2's are in
-   game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c). */
+/* File 1's motion-event lists of motion sets 5, 6 and 8. File 1's sets 3, 4 and 9 are in game/not_sorted_yet; File 2's
+   sets are in motion_event_sets_f2.c.
+
+   The lists follow motion_events.c's file top (an animation is a "motion"; an event fires on the game frame the
+   animation passes its animation frame; the comment over each case counts what fires).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -34,17 +40,25 @@ void MotEvent_Footstep(s32 frame, MotionActor *t, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, MotionActor *t, s32 n, s32 base, f32 speed);
 void request_sound_on_frame_crossing(s32 frame, MotionActor *t, s32 unused, s32 se, f32 speed);
 
-/* Plays the footsteps, sounds, effects and attack events of the motions in motion set 6 as their listed frames
-   pass.
-   File 1 only. */
+/* File 1's motion events of motion set 6: footsteps, sounds, effects and attack events of the layer-1 animations (0x65
+   to 0x68, 0x12C to 0x12F, 0x172, 0x174 and others), then footsteps of the layer-0 animations.
+   When the game runs it: once a frame for a character on motion set 6 (MotionEvents_Dispatch, motion_events.c).
+   In: the character; speed, animation frames this frame. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void MotionEvents_Set6(MotionActor *t, f32 speed) {
+    /* the events of the animation now on layer 1 */
     switch ((u16)t->layers[1].motion) {
+    /* 2 footsteps, 2 effects. */
     case 0x65:
         MotEvent_Footstep(0x2E, t, 0, speed);
         MotEvent_Footstep(0x66, t, 0, speed);
         MotEvent_Effect(0x2E, t, 6, 0x81, 0, speed);
         MotEvent_Effect(0x66, t, 6, 0x82, 0, speed);
         break;
+    /* 4 footsteps, 4 effects. */
     case 0x66:
         MotEvent_Footstep(0x1C, t, 0, speed);
         MotEvent_Footstep(0x46, t, 0, speed);
@@ -55,6 +69,7 @@ void MotionEvents_Set6(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x72, t, 6, 0x41, 0, speed);
         MotEvent_Effect(0xA0, t, 6, 0x42, 0, speed);
         break;
+    /* 2 footsteps, 1 sound, 2 effects. */
     case 0x67:
         MotEvent_Footstep(0x14, t, 1, speed);
         MotEvent_Footstep(0x2A, t, 1, speed);
@@ -62,32 +77,39 @@ void MotionEvents_Set6(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x14, t, 6, 0x81, 0, speed);
         MotEvent_Effect(0x2A, t, 6, 0x82, 0, speed);
         break;
+    /* 2 footsteps. */
     case 0x68:
         MotEvent_Footstep(8, t, 0, speed);
         MotEvent_Footstep(0x18, t, 0, speed);
         break;
+    /* 1 footstep. */
     case 0x172:
         MotEvent_Footstep(0x14, t, 0, speed);
         break;
+    /* 1 footstep. */
     case 0x174:
         MotEvent_Footstep(0x10, t, 0, speed);
         break;
+    /* 1 footstep, 1 sound. */
     case 0x12C:
         MotEvent_Footstep(0xE, t, 0, speed);
         MotEvent_Sound(0x10, t, 2, 3, speed);
         break;
+    /* 2 sounds, 2 attack events. */
     case 0x12D:
         request_sound_on_frame_crossing(0xE, t, 0, 1, speed);
         MotEvent_Sound(0xE, t, 2, 3, speed);
         MotEvent_Attack(0xA, t, 2, 0, speed);
         MotEvent_Attack(0x12, t, 3, 0, speed);
         break;
+    /* 2 sounds, 2 attack events. */
     case 0x12E:
         request_sound_on_frame_crossing(0x12, t, 0, 1, speed);
         MotEvent_Sound(0x12, t, 2, 3, speed);
         MotEvent_Attack(0xE, t, 2, 0, speed);
         MotEvent_Attack(0x16, t, 3, 0, speed);
         break;
+    /* 2 sounds, 2 attack events. */
     case 0x12F:
         request_sound_on_frame_crossing(0xA, t, 0, 1, speed);
         MotEvent_Sound(0xA, t, 2, 3, speed);
@@ -106,11 +128,14 @@ void MotionEvents_Set6(MotionActor *t, f32 speed) {
     case 0x179:
         break;
     }
+    /* the events of the animation now on layer 0 */
     switch ((u16)t->layers[0].motion) {
+    /* 2 footsteps. */
     case 0x17A:
         MotEvent_Footstep(4, t, 0, speed);
         MotEvent_Footstep(0x1A, t, 0, speed);
         break;
+    /* 2 footsteps. */
     case 0x17B:
         MotEvent_Footstep(0x14, t, 0, speed);
         MotEvent_Footstep(0x24, t, 0, speed);
@@ -118,16 +143,25 @@ void MotionEvents_Set6(MotionActor *t, f32 speed) {
     }
 }
 
-/* Plays the footsteps, sounds and effects of the motions in motion set 8 as their listed frames pass.
-   File 1 only. */
+/* File 1's motion events of motion set 8: footsteps, sounds and effects of the layer-1 animations (0x65 to 0x68, 0x12C
+   to 0x12E and others).
+   When the game runs it: once a frame for a character on motion set 8 (MotionEvents_Dispatch, motion_events.c).
+   In: the character; speed, animation frames this frame. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void MotionEvents_Set8(MotionActor *t, f32 speed) {
+    /* the events of the animation now on layer 1 */
     switch ((u16)t->layers[1].motion) {
+    /* 2 footsteps, 2 effects. */
     case 0x65:
         MotEvent_Footstep(0x24, t, 0, speed);
         MotEvent_Footstep(0x4C, t, 0, speed);
         MotEvent_Effect(0x24, t, 6, 0x81, 0, speed);
         MotEvent_Effect(0x4C, t, 6, 0x82, 0, speed);
         break;
+    /* 4 footsteps, 4 effects. */
     case 0x66:
         MotEvent_Footstep(0x16, t, 0, speed);
         MotEvent_Footstep(0x4E, t, 0, speed);
@@ -138,6 +172,7 @@ void MotionEvents_Set8(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x84, t, 6, 0x41, 0, speed);
         MotEvent_Effect(0xB4, t, 6, 0x42, 0, speed);
         break;
+    /* 3 footsteps, 1 sound, 3 effects. */
     case 0x67:
         MotEvent_Footstep(0x1A, t, 1, speed);
         MotEvent_Footstep(0x32, t, 1, speed);
@@ -147,6 +182,7 @@ void MotionEvents_Set8(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x32, t, 6, 0x82, 0, speed);
         MotEvent_Effect(0x4A, t, 6, 0x81, 0, speed);
         break;
+    /* 2 footsteps. */
     case 0x68:
         MotEvent_Footstep(8, t, 0, speed);
         MotEvent_Footstep(0x18, t, 0, speed);
@@ -160,12 +196,14 @@ void MotionEvents_Set8(MotionActor *t, f32 speed) {
     case 0x177:
     case 0x179:
         break;
+    /* 3 footsteps, 1 sound. */
     case 0x12C:
         MotEvent_Sound(0xA, t, 0, 0x10, speed);
         MotEvent_Footstep(0xE, t, 0, speed);
         MotEvent_Footstep(0x10, t, 0, speed);
         MotEvent_Footstep(0x20, t, 4, speed);
         break;
+    /* 6 footsteps. */
     case 0x12D:
         MotEvent_Footstep(4, t, 4, speed);
         MotEvent_Footstep(8, t, 4, speed);
@@ -174,6 +212,7 @@ void MotionEvents_Set8(MotionActor *t, f32 speed) {
         MotEvent_Footstep(0x30, t, 4, speed);
         MotEvent_Footstep(0x3E, t, 4, speed);
         break;
+    /* 3 footsteps. */
     case 0x12E:
         MotEvent_Footstep(0xC, t, 0, speed);
         MotEvent_Footstep(0x1E, t, 0, speed);
@@ -182,11 +221,19 @@ void MotionEvents_Set8(MotionActor *t, f32 speed) {
     }
 }
 
-/* Plays the footsteps, sounds, effects and attack events of the motions in motion set 5 as their listed frames
-   pass.
-   File 1 only. */
+/* File 1's motion events of motion set 5: footsteps, sounds, effects and attack events of the layer-1 animations (0x65
+   to 0x68, 0x12D and others). In animation 0x12D the attack's sound is 121 when the character's step (act[1]) is 15,
+   else 125.
+   When the game runs it: once a frame for a character on motion set 5 (MotionEvents_Dispatch, motion_events.c).
+   In: the character; speed, animation frames this frame. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void MotionEvents_Set5(MotionActor *t, f32 speed) {
+    /* the events of the animation now on layer 1 */
     switch ((u16)t->layers[1].motion) {
+    /* 3 footsteps, 3 effects. */
     case 0x65:
         MotEvent_Footstep(0x18, t, 0, speed);
         MotEvent_Footstep(0x46, t, 0, speed);
@@ -195,6 +242,7 @@ void MotionEvents_Set5(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x46, t, 6, 0x82, 0, speed);
         MotEvent_Effect(0x74, t, 6, 0x81, 0, speed);
         break;
+    /* 4 footsteps, 4 effects. */
     case 0x66:
         MotEvent_Footstep(0x1C, t, 0, speed);
         MotEvent_Footstep(0x46, t, 0, speed);
@@ -205,6 +253,7 @@ void MotionEvents_Set5(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x72, t, 6, 0x41, 0, speed);
         MotEvent_Effect(0xA0, t, 6, 0x42, 0, speed);
         break;
+    /* 2 footsteps, 1 sound, 2 effects. */
     case 0x67:
         MotEvent_Footstep(0x1E, t, 1, speed);
         MotEvent_Footstep(0x36, t, 1, speed);
@@ -212,6 +261,7 @@ void MotionEvents_Set5(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x1E, t, 6, 0x81, 0, speed);
         MotEvent_Effect(0x36, t, 6, 0x82, 0, speed);
         break;
+    /* 2 footsteps. */
     case 0x68:
         MotEvent_Footstep(8, t, 0, speed);
         MotEvent_Footstep(0x18, t, 0, speed);
@@ -223,6 +273,7 @@ void MotionEvents_Set5(MotionActor *t, f32 speed) {
     case 0x125:
     case 0x126:
         break;
+    /* 3 footsteps, 1 sound, 3 attack events, some only when a test passes. */
     case 0x12D:
         MotEvent_Footstep(0x18, t, 0, speed);
         MotEvent_Footstep(0x2A, t, 0, speed);

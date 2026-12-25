@@ -13,7 +13,7 @@ s32 Record_AdvanceWorkTimer(u8 *owner, u8 *work);
 void Scenario_PlaySoundAtPosition(f32 *pos, u8 slot, u16 extra);
 s32 func_005A1250(void);
 void Play_DoNothingEachFrame(void);
-s8 resolve_actor_route_goal_with_trace(u8 *o, f32 *out, f32 *a, f32 *b);
+s8 Nav_NextPointInSightNoArg(u8 *o, f32 *out, f32 *a, f32 *b);
 void Switch_RestartCurve(u8 i);
 void Switch_StartCurveNumber(u8 v, u8 i);
 void start_switch_motion_1d(u8 n);

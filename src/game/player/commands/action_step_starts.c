@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > player > commands > action_step_starts.c */
-/* Marks the map and file screens' data as not loaded and loads the files screen again (a script command calls it). */
+/* A script command that loads the map, files and item-message screens again.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,9 +16,12 @@
 #include "game.h"
 #include "gamedecl.h"
 
-/* Clears the loaded flags of the screen data (item messages, map, files screen) and one more flag, then loads the item
-   message files again (load_item_message_files).
-   Both games. */
+/* Marks the item messages, map and files screen as not loaded (and clears gGame.unkBD), then loads the item message
+   files again (load_item_message_files). The script command script_op_select_paired_control_action calls it. Name:
+   worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void reset_screen_load_flags_and_reload(void) {
     gGame.unkBD = 0;
     gGame.filesScreenLoaded = 0;

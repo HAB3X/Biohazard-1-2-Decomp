@@ -781,12 +781,12 @@ game	005827B0	47	Combine_TopUp	C	583DD0 5815C0
 game	00582870	44	ItemSlot_MergePair	C	583DD0 5815C0
 game	00582920	18	Combine_ChangeUseUp	C	5846A0 5815C0
 game	00582970	13	Combine_ChangeKeep	C	5846A0
-game	005829B0	93	ItemSlot_ReplaceAndSplitCount	C	584740 583DD0 5815C0
+game	005829B0	93	Combine_ChangeLauncherRounds	C	584740 583DD0 5815C0
 game	00582B30	26	Combine_SwapCounts	C	583DD0
 game	00582BA0	47	Combine_FillFirst	C	583DD0 5815C0
 game	00582C60	18	Combine_UseMedicalSet	C	584740
 game	00582CB0	94	ItemCombine_UseVinylTape	C	5C1430 5815C0 5846A0
-game	00582E30	29	consume_type19a_quantity	C	584740 5815C0
+game	00582E30	29	Combine_UseJunkParts	C	584740 5815C0
 game	00582EB0	35	ItemSlot_ChangeWithFollowUp	C	584740 5838F0
 game	00582F40	64	ItemSlot_CombinePair	C	5838F0 583040 5830F0
 game	00583040	41	Combine_MergeStacks	C	583DD0 581620
@@ -801,7 +801,7 @@ game	00583720	36	ItemSlot_BreakGun	C	584740
 game	005837B0	51	ItemSlot_PlaceAboveHolder	C	651300 5614B0
 game	00583880	26	Item_GetCombineKind	C	5838F0
 game	005838F0	119	Item_FindCombine	C	583AD0 583DD0
-game	00583AD0	112	Item_ClassifyBank199Recipe	C	
+game	00583AD0	112	Item_FindTapeCombine	C	
 game	00583C90	51	Item_FindComboByKind	C	583DD0
 game	00583D60	27	Item_TypeOfId	C	
 game	00583DD0	22	ItemSlot_TypeInfo	C	
@@ -810,7 +810,7 @@ game	00583EA0	28	ItemSlot_TestFlags	C
 game	00583F10	59	Char_UseItemById	C	583DD0 585370 584000
 game	00584000	34	ItemSlot_UseOne	C	5C1430 5C15E0 5815C0
 game	00584090	46	send_item_operation_if_held	C	584150 585370
-game	00584150	83	consume_item_by_type_flags	left	583DD0 5C1430 5C15E0 5815C0 584740 584910
+game	00584150	83	ItemSlot_UseOnceByKind	left	583DD0 5C1430 5C15E0 5815C0 584740 584910
 game	005842A0	68	Char_ConsumeItemById	C	585370 5843B0
 game	005843B0	33	ItemSlot_UseUpAndCloseGap	C	5C1430 5C15E0 5815C0
 game	00584440	47	ItemSlot_TurnIntoNextItem	C	583DD0 584740
@@ -832,7 +832,7 @@ game	00584E00	320	Char_HasItemOfSort	C	583EA0 583E30
 game	00585300	27	ItemSlot_SetModelShown	C	
 game	00585370	29	Item_SendOperation	C	
 game	005853F0	39	Item_SendOperationWithPosition	C	
-game	00585490	68	Item_DoRemoteOperation	C	651300 584000 584150 5843B0 585750 5858C0 584440
+game	00585490	68	Item_RunRemoteOperation	C	651300 584000 584150 5843B0 585750 5858C0 584440
 game	005855A0	31	count_active_type3200_instances	C	
 game	00585620	76	ItemActor_FindNearestToPos	C	
 game	00585750	76	convert_item_3201_to_3200	C	584740 560E80 5E5B80
@@ -1832,12 +1832,12 @@ game	005DF9F0	31	AlphaHunter_WaitAndWatch	C	603480 5E3ED0 55C4E0 5DEA50 5AD890
 game	005DFA70	104	AlphaHunter_GlideToSentPose	C	5E3ED0 55C4E0 55C030
 game	005DFC10	65	AlphaHunter_TurnInPlaceStep	C	5E3ED0 55C4E0 55C030 5E3FB0
 game	005DFD20	8	AlphaHunter_RunAttackAction	C	
-game	005DFD40	98	AlphaHunter_AttackStep0	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
-game	005DFED0	96	AlphaHunter_AttackStep1	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
-game	005E0050	47	AlphaHunter_AttackStep2	C	5E3ED0 606430 55C030 5E39E0
-game	005E0110	102	AlphaHunter_AttackStep3	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
+game	005DFD40	98	AlphaHunter_AttackWeakTarget	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
+game	005DFED0	96	AlphaHunter_MidRangeAttack	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
+game	005E0050	47	AlphaHunter_TrackingAttack	C	5E3ED0 606430 55C030 5E39E0
+game	005E0110	102	AlphaHunter_AttackUnarmedTarget	C	5E3ED0 55C030 5E3FB0 606430 5E39E0
 game	005E02B0	204	AlphaHunter_TurnAndPounce	C	5E3ED0 55C030 606430 5E5B40 5E39E0
-game	005E05E0	98	AlphaHunter_AttackStep5	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
+game	005E05E0	98	AlphaHunter_CloseAttack	C	5E3ED0 55C030 5E3FB0 606430 5E41A0
 game	005E0770	18	AlphaHunter_RunHurtAction	C	
 game	005E07C0	53	AlphaHunter_Flinch	C	5E3ED0 55C030 604000 5E39E0 5E3900
 game	005E08A0	71	AlphaHunter_StaggerFromHit	C	5E42B0 5E3ED0 55C030 604000 5E39E0 5E3900
@@ -2182,11 +2182,11 @@ game	00601980	34	count_other_actors_in_motion_8	C
 game	00601A10	189	Crow_PlayMotionEvents	C	578DB0
 game	00601D10	109	Typewriter_Update	C	595FF0 6031B0
 game	00601ED0	35	start_motion_0x64_then_advance	C	55BC70 55C4E0 55C030
-game	00601F60	30	Route_ResetPointRecords	C	
+game	00601F60	30	Nav_ResetNodes	C	
 game	00601FE0	21	Nav_SetUp	C	601F60 602040
 game	00602040	69	Nav_ReadNodes	C	
 game	00602160	2	Play_DoNothingEachFrame	C	
-game	00602170	38	count_distinct_signed_neighbor_indices	C	
+game	00602170	38	Nav_CountDistinctNeighbours	C	
 game	00602210	2	Nav_GetCount	C	
 game	00602220	3	Nav_GetNodes	C	
 game	00602230	7	Nav_GetNextNode	C	
@@ -2197,8 +2197,8 @@ game	006022B0	115	Nav_NearestNodeFiltered	C	602220 602210 549860
 game	00602480	252	Nav_NeighbourToward	C	6022A0 602220 602170
 game	00602870	106	Nav_RandomNeighbour	C	602290 602220 602170
 game	00602A20	72	Nav_NextPoint	C	602220 602290 602230
-game	00602B40	105	resolve_actor_route_goal	C	602220 602290 549860 602250 602230
-game	00602CF0	105	resolve_actor_route_goal_with_trace	C	602220 602290 549860 602250 602230
+game	00602B40	105	Nav_NextPointInSight	C	602220 602290 549860 602250 602230
+game	00602CF0	105	Nav_NextPointInSightNoArg	C	602220 602290 549860 602250 602230
 game	00602EA0	27	Epp_LookUpRespawnPoint	C	
 game	00602F10	71	Enemy_GetAngleToPoint	C	603030
 game	00603030	25	Vec_StepForward10	C	
@@ -3654,7 +3654,7 @@ game	006838D0	107	start_switch_motion_1d	C	551820 5A79E0
 game	00683A80	131	Switch_StartFromZone	left	551820 5A79E0 682CC0
 game	00683C90	21	Switch_RestartCurve	C	
 game	00683CF0	17	Switch_StartCurveNumber	C	
-game	00683D40	2	func_00683D40	C	
+game	00683D40	2	Door_EmptySlotStartHook	C	
 game	00683D50	13	Scenario_PlaySoundAtPosition	C	
 game	00683D90	257	task_swing_door_slot	C	5436F0 5A7A60
 game	006841A0	211	task_slide_door_slot_along_z	left	5A7A60 5436F0
@@ -4591,19 +4591,19 @@ main	00101B80	46	sceCdBreak	C	100E88 117728 114380
 main	00101C38	45	sceCdPowerOff	C	100E88 117728 114380
 main	00101CF0	52	sceCdMmode	C	100E88 116D10 117728 114380
 main	00101DC0	62	sceCdReadClock	C	100E88 116588 117728 114380
-main	00101EB8	5	test_VU0_status_nibble_is_one	C	
+main	00101EB8	5	is_VU0_running	C	
 main	00101ED0	5	sceDevVu0Reset	C	
 main	00101EE8	24	sceDevVu0Pause	C	102018
 main	00101F48	20	resume_VU0_on_status_1_to_3	C	102018 102068 102058
 main	00101F98	12	sceDevVu0PutDBit	C	
 main	00101FC8	12	sceDevVu0PutTBit	C	
-main	00101FF8	4	read_VU_control_vi28_bit_two	C	
-main	00102008	4	read_VU_control_vi28_bit_three	C	
+main	00101FF8	4	sceDevVu0GetDBit	C	
+main	00102008	4	sceDevVu0GetTBit	C	
 main	00102018	16	classify_VU0_status	C	
-main	00102058	4	vcallmsr_at_address	C	
-main	00102068	3	read_low16_VU_control_vi26	C	
-main	00102078	91	save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate	C	101EB8
-main	001021E8	89	restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate	C	101EB8
+main	00102058	4	sceDevVu0Exec	C	
+main	00102068	3	sceDevVu0GetTpc	C	
+main	00102078	91	save_VU0_state	C	101EB8
+main	001021E8	89	restore_VU0_state	C	101EB8
 main	00102350	11	sceVuCheckBusy	C	
 main	00102380	16	sceVu0MemWriteQ	C	
 main	001023C0	17	sceVu0MemReadQ	C	

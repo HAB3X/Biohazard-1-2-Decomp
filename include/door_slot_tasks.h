@@ -140,7 +140,7 @@ extern u8 D_006ED780[];                 /* per move: a value the slot keeps (Doo
 
 /* The door slot functions. */
 void start_door_slide_along_z_task(Character *o, u8 model, u8 set);
-void func_00683D40(Character *o, u8 model);
+void Door_EmptySlotStartHook(Character *o, u8 model);
 void task_swing_door_slot(DoorCurveTask *t);
 void task_slide_door_slot_along_z(DoorCurveTask *t);
 void task_slide_door_slot_along_z(DoorCurveTask *t);

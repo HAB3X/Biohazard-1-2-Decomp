@@ -17,12 +17,12 @@
 
 extern u8 gItemCombos[0x300];
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
-s16 func_00588960(ItemSlot *a, ItemSlot *b, s16 *arg);
+s16 Item_FindTapeCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
 
 /* Says whether two items can be combined, and how (File 2's copy of File 1's Item_FindCombine).
 
    What the player sees: when David (character 4) carries both items, some pairs combine his own way, with his tape
-   (func_00588960). Every other pair is looked up in a's rows of the combination list.
+   (Item_FindTapeCombine). Every other pair is looked up in a's rows of the combination list.
    In: a and b, the two item slots; arg, where the answer's extra number goes (usually the item the result becomes).
    Out: the combination kind, or 0 when they do not combine.
 
@@ -53,7 +53,7 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
         case ITEM_CONCRETE_PIECE:
         case ITEM_LIGHTER:
         case ITEM_BATTERY:
-            kind = func_00588960(a, b, arg);
+            kind = Item_FindTapeCombine(a, b, arg);
             if (kind != 0) {
                 return kind;
             }

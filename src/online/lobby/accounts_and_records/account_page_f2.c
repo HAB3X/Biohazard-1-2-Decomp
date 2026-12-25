@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | online > lobby > accounts and records > account_page_f2.c */
 /* NETWK.BIN, File 2: the account page of the lobby entry picked (File 1's AccountPage_Draw in
-   mail_account_screens.c draws a page of the mail folders).
+   account_screens.c draws a page of the mail folders).
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"

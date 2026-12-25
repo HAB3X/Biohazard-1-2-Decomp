@@ -29,7 +29,7 @@ s32 ItemSlot_ChangeItem(u8 slot, s32 id);
 u8 Char_FindItemSlot(DrawObjFull *o, u16 id);
 void Item_SendOperation(u16 a, u8 b, u8 c);
 void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot);
-void f2_func_0058A9A0(u8 slot);
+void TimeBomb_GoOff(u8 slot);
 
 /* Says a healing item can be used: always 1 (Item_CanUse's test for flag 4).
 
@@ -109,7 +109,7 @@ s32 ItemSlot_ConvertTo(ItemSlot *it, s32 unused, s32 id) {
 }
 
 /* Puts a carried item where its holder stands, 90 units up, marks it with 9 (byte 0x2C) and makes its pick-up area
-   (File 2's copy of File 1's function in inventory.c).
+   (File 2's copy of File 1's ItemSlot_PlaceAboveHolder in inventory.c).
 
    In: slot, the item slot. Out: nothing.
    The holder is a player (owner 1-4) or a computer-run character (from 5).
@@ -181,15 +181,16 @@ s8 get_resource_template_signed_byte(u8 i) {
 }
 
 /* Sets off a placed time bomb (item 0xA1) now: tells the other players' machines (operation 6) and makes it go off
-   (f2_func_0058A9A0).
+   (TimeBomb_GoOff).
 
    In: slot, the item slot. Out: nothing. Any other item is left alone.
+   Name: worked out from what it does (sets a placed time bomb off at once).
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_0058A920(u32 slot) {
+void TimeBomb_SetOffNow(u32 slot) {
     if (gRoomItems[(u8)slot].active != 0 && gRoomItems[(u8)slot].itemId == 0xA1) {
         Item_SendOperation((u8)slot, 0, 6);
-        f2_func_0058A9A0(slot);
+        TimeBomb_GoOff(slot);
     }
 }

@@ -5,22 +5,24 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define _GetFreeEntrySize func_00184918
-#define _sceMcFatGetNextClust func_00182B88
+#define _GetFreeEntrySize func_00184918 /* File 2's lists still call it by its place in memory */
+#define _sceMcFatGetNextClust func_00182B88 /* File 2's lists still call it by its place in memory */
 extern unsigned short D_00278400[];
-extern int func_00187390(int, unsigned short *, unsigned int, int);
+extern int func_00187390(int, unsigned short *, unsigned int, int); /* reads blocks (File 2\'s copy) */
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
-/* Counts the unused places in a folder on a memory card. In: `dev`, the card; `cl`, the folder's first block; `n`, how
-   many entries the folder has; `err`, where to put an error code. Out: the count, or -1 on a card error. When the
-   folder's last entry is the first of its block, the empty second place is counted too.
+/* Counts the unused places in a folder on a memory card, so the card library knows whether a new save fits. In: `dev`,
+   the card; `cl`, the folder's first block; `n`, how many entries the folder has; `err`, where to put an error code.
+   Out: the count, or -1 on a card error. When the folder's last entry is the first of its block, the empty second place
+   is counted too.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8AE8.c _GetFreeEntrySize
 int _GetFreeEntrySize(int dev, unsigned int cl, int n, int *err) {
     int cnt = 0;
     *err = 0;
-    /* Read the folder block by block; a block holds two entries. */
+    /* Read the folder block by block; a block holds two entries of 0x100 two-byte words (512 bytes) each. An entry
+       whose first word has bit 0x8000 set is in use. */
     for (;;) {
         int i;
         unsigned short *p;
@@ -39,6 +41,7 @@ int _GetFreeEntrySize(int dev, unsigned int cl, int n, int *err) {
                 return cnt;
             }
         }
+        /* Follow the chain to the next block (0xFFFFFFFF ends it; & 0x7FFFFFFF takes off the "in use" mark). */
         cl = _sceMcFatGetNextClust(dev, cl, err);
         if (*err) {
             return -1;

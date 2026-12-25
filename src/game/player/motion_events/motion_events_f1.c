@@ -1,6 +1,11 @@
 /* FILE 1 ONLY | game > player > motion events > motion_events_f1.c */
-/* GAME.BIN (File 1): more motion crossing dispatchers: each requests the sounds, effects and collision events of the
-   motion an actor plays as the motion's listed frames pass. */
+/* File 1's motion-event list of other-character kind 1 (Char_RunMotionEvents, motion_events.c).
+
+   The lists follow motion_events.c's file top (an animation is a "motion"; an event fires on the game frame the
+   animation passes its animation frame; the comment over each case counts what fires).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -31,77 +36,99 @@ void MotEvent_Effect(s32 frame, MotionActor *t, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Footstep(s32 frame, MotionActor *t, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, MotionActor *t, s32 n, s32 base, f32 speed);
 
-/* MotEvent_RunEighteenPairedMotions: motion event, run eighteen paired motions.
-   Runs the sound and effect events of eighteen paired motions as their listed frames pass.
-   File 1 only. */
+/* File 1's motion events of other-character kind 1: footsteps, sounds, attack events and effects of eighteen
+   animations (4 to 0x20) and their twins 0x32 higher.
+   When the game runs it: once a frame for such a character (Char_RunMotionEvents).
+   In: t, the character; speed. Out: nothing. File 2's copy is MotionEvents_005764C0 (motion_events_f2.c).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void MotEvent_RunEighteenPairedMotions(MotionActor *t, f32 speed) {
+    /* the events of the animation now on layer 1 */
     switch ((u16)t->layers[1].motion) {
+    /* 1 sound, 1 attack event. */
     case 4:
     case 0x36:
         MotEvent_Sound(0, t, 2, 3, speed);
         MotEvent_Attack(0xA, t, 0, 0x7A, speed);
         break;
+    /* 1 effect, 1 attack event. */
     case 5:
     case 0x37:
         MotEvent_Effect(0x8E, t, 1, 0, 0, speed);
         MotEvent_Attack(0x90, t, 0, 0x7A, speed);
         break;
+    /* 1 footstep. */
     case 6:
     case 0x38:
         MotEvent_Footstep(0x4C, t, 2, speed);
         break;
+    /* 1 sound, 1 attack event. */
     case 7:
     case 0x39:
         MotEvent_Sound(0x3C, t, 2, 3, speed);
         MotEvent_Attack(0x50, t, 0, 0x7C, speed);
         break;
+    /* 1 effect, 1 attack event. */
     case 8:
     case 0x3A:
         MotEvent_Effect(0x64, t, 1, 0, 0, speed);
         MotEvent_Attack(0x66, t, 0, 0x7C, speed);
         break;
+    /* 1 effect. */
     case 9:
     case 0x3B:
         MotEvent_Effect(0x42, t, 0, 0x11, 3, speed);
         break;
+    /* 1 sound, 1 attack event. */
     case 0xB:
     case 0x3D:
         MotEvent_Sound(0x2E, t, 2, 3, speed);
         MotEvent_Attack(0x28, t, 0, 0x7B, speed);
         break;
+    /* 1 effect, 1 attack event. */
     case 0xC:
     case 0x3E:
         MotEvent_Effect(0x6E, t, 1, 0, 0, speed);
         MotEvent_Attack(0x70, t, 0, 0x7B, speed);
         break;
+    /* 1 footstep. */
     case 0xD:
     case 0x3F:
         MotEvent_Footstep(0x90, t, 2, speed);
         break;
+    /* 1 sound. */
     case 0x10:
     case 0x42:
         MotEvent_Sound(0x3C, t, 2, 3, speed);
         break;
+    /* 1 sound. */
     case 0x11:
     case 0x43:
         MotEvent_Sound(0x46, t, 2, 3, speed);
         break;
+    /* 1 effect. */
     case 0x12:
     case 0x44:
         MotEvent_Effect(0x1A, t, 0, 0xC, 1, speed);
         break;
+    /* 1 effect. */
     case 0x13:
     case 0x45:
         MotEvent_Effect(0x1A, t, 0, 0x10, 1, speed);
         break;
+    /* 1 effect. */
     case 0x14:
     case 0x46:
         MotEvent_Effect(0x26, t, 0, 0xC, 2, speed);
         break;
+    /* 1 effect. */
     case 0x15:
     case 0x47:
         MotEvent_Effect(0x26, t, 0, 0x10, 2, speed);
         break;
+    /* 4 effects. */
     case 0x1A:
     case 0x4C:
         MotEvent_Effect(0x15, t, 0, 5, 4, speed);
@@ -109,10 +136,12 @@ void MotEvent_RunEighteenPairedMotions(MotionActor *t, f32 speed) {
         MotEvent_Effect(0x34, t, 0, 5, 4, speed);
         MotEvent_Effect(0x45, t, 0, 5, 4, speed);
         break;
+    /* Same events as motion 0x14. */
     case 0x1E:
     case 0x50:
         MotEvent_Effect(0x26, t, 0, 0xC, 2, speed);
         break;
+    /* Same events as motion 0x12. */
     case 0x20:
     case 0x52:
         MotEvent_Effect(0x1A, t, 0, 0xC, 1, speed);

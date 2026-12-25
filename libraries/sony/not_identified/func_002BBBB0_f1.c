@@ -20,23 +20,27 @@ extern int sceDbcSendData3(int, int, void *, void *, void *);
 extern void sceMc2SifCallback(void);
 extern E2BB520 *SyncDma(int);
 
-/* Sends the card driver its command 4 with the card's measurements and gives the answer's result. What command 4 does
-   is not shown here. In: `i`, the card connection. Out: the result, or 0 when nothing is plugged in.
+/* Sends the memory card driver (on the second processor) its command 4 with the card's measurements, and gives the
+   answer's result. The card library uses it when it sets up a card. What the driver does with command 4 is not shown
+   here. Its own name is still its place in memory (Sony's name is not known). In: `i`, the card connection. Out: the
+   result, or 0 when nothing is plugged in.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00187770.c func_00187770
 int func_00187770(int i) {
     LBBBB0 l;
     int n;
-    /* Step 1. Nothing plugged in: give up. */
+    /* Step 1. Nothing plugged in (connection state 3): give up. */
     if (sceDbcGetConnection(D_0026DDC8[i].sock) == 3) return 0;
-    /* Step 2. Fill in the request from the connection's record. */
+    /* Step 2. Fill in the request from the connection's record: three of the card's sizes (x8, xC, x10), then x10
+       divided by xC (how many of the larger pieces the card has) less 1 and less 2: the last two such pieces. */
     D_0026DE00.x8 = D_0026DDC8[i].s.x8;
     D_0026DE00.xC = D_0026DDC8[i].s.xC;
     D_0026DE00.x10 = D_0026DDC8[i].s.x10;
     D_0026DE00.x14 = D_0026DDC8[i].s.x10 / D_0026DDC8[i].s.xC - 1;
     D_0026DE00.x18 = D_0026DDC8[i].s.x10 / D_0026DDC8[i].s.xC - 2;
-    /* Step 3. Send it, trying until it is taken, and wait for the answer. */
+    /* Step 3. Send it, trying until it is taken, and wait for the answer. 0x2080 is the send's command word (what its
+       parts stand for is not known yet); the command number 4 goes in D_002122A4, where the answer step reads it. */
     l.a = 0x2080;
     memset(D_0026FE80, 0, 0x100);
     D_002122A4 = 4;

@@ -75,7 +75,7 @@ s32 ItemSlot_TakeUseCost(ItemSlot *it, DrawObjFull *user) {
 }
 
 void ItemSlot_SetItem(void *slot, s32 item);
-s32 ItemSlot_ReplaceAndSplitCount(ItemSlot *a, ItemSlot *b, s32 item);
+s32 Combine_ChangeLauncherRounds(ItemSlot *a, ItemSlot *b, s32 item);
 
 /* Combination kinds 7 and 8: loads other rounds into a grenade launcher.
 
@@ -83,10 +83,11 @@ s32 ItemSlot_ReplaceAndSplitCount(ItemSlot *a, ItemSlot *b, s32 item);
    a loose box of their own kind (items 0x101-0x105), or b keeps what did not fit, or b is used up.
    In: a, the launcher; b, the rounds loaded; item, the launcher's item number for the new rounds. Out: 0 when a is no
    grenade launcher (or b's count is below 0); 1 when loaded; 3 when b was used up.
+   Name: worked out from what it does (combination kinds 7 and 8 change a grenade launcher's rounds).
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 ItemSlot_ReplaceAndSplitCount(ItemSlot *a, ItemSlot *b, s32 item) {
+s32 Combine_ChangeLauncherRounds(ItemSlot *a, ItemSlot *b, s32 item) {
     s16 other;
     s16 old;
     s32 id;
@@ -151,22 +152,23 @@ ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 void Char_TidyItems(DrawObjFull *o);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 
-s32 consume_item_by_type_flags(void *o, s32 slot);
+s32 ItemSlot_UseOnceByKind(void *o, s32 slot);
 #ifdef NON_MATCHING
 #include "game_items_inventory_f1_decls.h"
 /* Uses an item up by its kind: one comes off an item that gets used up (flag 0x40000; the last one goes), or the item
    turns into its next item (flag 0x80000; the timed item 0x3717 also gets a full count).
 
-   When the game runs it: when another player's machine reports operation 1 (Item_DoRemoteOperation).
+   When the game runs it: when another player's machine reports operation 1 (Item_RunRemoteOperation).
    In: o, the character; slot, the item slot. Out: 1 when something happened, 0 when not.
    The player at this machine also starts the scenario's event for the item.
 
    Not finished: this C does not rebuild the original yet. The answer lands in a different working place (register s0
    for s1, swapped), and the two early answers of 0 are laid out differently (about 41 of 83 instructions differ).
+   Name: worked out from what it does (uses an item once, by its kind flags).
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 consume_item_by_type_flags(void *o, s32 slot) {
+s32 ItemSlot_UseOnceByKind(void *o, s32 slot) {
     ItemSlot *item;
     s32 result;
 

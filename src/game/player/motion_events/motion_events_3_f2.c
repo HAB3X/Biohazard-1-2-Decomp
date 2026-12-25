@@ -1,5 +1,13 @@
 /* FILE 2 ONLY | game > player > motion events > motion_events_3_f2.c */
-/* Sounds, attacks and effects that go with each character motion. */
+/* File 2's two motion-event pickers (for other kinds of characters, and for the scenario's own events) and two small
+   helpers.
+
+   Words: the lists here follow motion_events.c's file top (an animation is a "motion"; an event fires on the game
+   frame the animation passes its animation frame; the comment over each case counts what fires). Animations 1 to 0x32
+   have twins 0x32 higher (0x33 to 0x64) with the same events.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "motionm.h"
@@ -58,8 +66,14 @@ void motion_event_callback_5a0b70_no_op(MotionActor *t, f32 speed);
 void motion_event_callback_5a0b80_no_op(MotionActor *t, f32 speed);
 void motion_event_callback_5a0b90_no_op(MotionActor *t, f32 speed);
 
-/* Motion events of a character on another character's motion set: runs the handler of that set (byte 0xCE9).
-   File 2 only. */
+/* File 2's motion events of a character that uses another kind of character's animations (motionSource 0xFF): the kind
+   (motionSourceArg, byte 0xCE9) picks the list, 0 to 0x40. Kinds with no events are left out.
+   When the game runs it: once a frame, from MotionEvents_Dispatch (motion_events.c).
+   In: t, the character; speed, animation frames this frame. Out: nothing. File 1's copy is in motion_events.c.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_RunMotionEvents(MotionActor *t, f32 speed) {
     switch (t->unkCE9) {
     case 0:
@@ -131,8 +145,12 @@ void Char_RunMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Plays sound `base`, or one of the n from it, when the motion crosses `frame`.
-   File 2 only. */
+/* A motion event: when the layer-1 animation passes frame, plays sound base of bank 13, or one of the n sounds from
+   base at random. In: frame, the animation frame; o, the character; n; base; speed. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_RandomSoundAtFrame(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (Motion_PassesFrame(o, 1, frame, speed)) {
         if (n != 0) {
@@ -143,13 +161,21 @@ void Actor_RandomSoundAtFrame(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 sp
     }
 }
 
-/* Empty function.
-   File 2 only. */
+/* Does nothing: the motion events of other-character kind 5 (Char_RunMotionEvents; that kind has no events).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00576B10(void) {
 }
 
-/* Motion events of the current room: runs its callback, which is empty for most rooms.
-   File 2 only. */
+/* File 2's scenario motion events (motion set 10): the scenario now played (gOptions.scenario) picks its own list.
+   Most are empty; scenario 1 (Outbreak), 15 (Desperate Times), 26 (Flashback) and 28 (The Hive) have events.
+   When the game runs it: once a frame for a character on motion set 10 (MotionEvents_Dispatch).
+   In: t, the character; speed. Out: nothing. File 1's copy is in motion_events_one_enemy_f1.c.
+   Name: worked out from what it does (the address keeps it apart; the job is the scenario's events).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void MotionEvents_00570310(MotionActor *t, f32 speed) {
     switch (gOptions.scenario) {
     case 0:

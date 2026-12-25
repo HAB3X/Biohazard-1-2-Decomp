@@ -11,7 +11,8 @@ int Libc_Strncmp__as_strncmp(char *a, char *b, int n) __asm__("strncmp");
 extern int find_char_offset_or_minus_one(char *s, char c);
 extern int strcmp(const char *a, const char *b);
 
-/* Says whether a name fits a pattern, where "?" stands for any one character and "*" for any run of characters. The
+/* Says whether a name fits a pattern ("is wild fit": "?" and "*" are "wildcards"), where "?" stands for any one
+   character and "*" for any run of characters. The
    save screens use patterns to list only this game's saves. In: `s`, the name; `p`, the pattern. Out: 1 when it fits,
    0 when not.
    Games: File 1 only.
@@ -33,15 +34,16 @@ int isWildFit(char *s, char *p) {
             return 0;
         p += n;
         s += n;
-        /* Step 3. Each "?" passes over one character of the name. */
+        /* Step 3. Each "?" passes over one character of the name. A name that runs out at a "?" counts as a fit. */
         while (*p == '?') {
             if (*s == 0)
                 return 1;
             s++;
             p++;
         }
-        /* Step 4. A "*": skip it, and try the rest of the pattern at every later place in the name where its next
-           character appears. */
+        /* Step 4. A "*": skip it (and any "*" or "?" right after it), and try the rest of the pattern at every later
+           place in the name where its next character appears. Trying it is this same function run again on what is
+           left of both. */
         if (*p != '*')
             continue;
         do

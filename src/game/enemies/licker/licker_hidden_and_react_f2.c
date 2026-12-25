@@ -1,6 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > enemies > licker > licker_hidden_and_react_f2.c */
-/* Licker (type 0), File 2: waiting hidden for its enemy set's signal, picking an idle step and reacting to a target. */
+/* Licker (type 0), File 2: waiting hidden for its enemy set's signal, picking an idle step and reacting to a target.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 /* Licker (type 0). */
 
 #include "common.h"
@@ -20,6 +26,7 @@ void Licker_SetMotionF2(Thing *o, s32 motion, f32 start);
 
 /* Action 5, step 4. Stays hidden until its enemy set is released, then shows (motion 6) for a number of seconds set
    by the room, tells the others and hides again.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_HiddenSignalStep(Thing *t) {
@@ -61,6 +68,7 @@ void Licker_HiddenSignalStep(Thing *t) {
 
 /* Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), then
    sets the step's timers and tells the others.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_PickIdleStep(Thing *t) {
@@ -99,6 +107,7 @@ void Licker_PickIdleStep(Thing *t) {
 
 /* The licker picks its next action toward its target, idling when the target interests it too little and turning to
    face it first when it is well to the side.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_ReactToTarget(Thing *t) {

@@ -1,5 +1,11 @@
 /* BOTH GAMES | game > enemies > licker > licker_jump_down.c */
-/* Licker (type 0): action 1, the step in which it jumps down to the floor (Licker_JumpDownStep). */
+/* Licker (type 0): action 1, the step in which it jumps down to the floor (Licker_JumpDownStep).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -45,6 +51,7 @@ void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 
 /* Action 1, step 14 (File 2: step 11). Jumps down to the floor: motion 0x12, then 0x13 stretched to the length of
    the fall, lands in motion 0x14 and picks the next action.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Licker_JumpDownStep(DrawObjFull *o) {

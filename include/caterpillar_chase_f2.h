@@ -48,7 +48,7 @@ s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
 s32 Enemy_GetViewSide(ActorD *a, f32 *from, f32 *to, u32 range);
 s16 Enemy_TurnTowardPosF2(Thing *t, void *goal, s16 step, u16 view, s8 b);
 s8 Nav_NeighbourToward(f32 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
-s8 resolve_actor_route_goal(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b);
+s8 Nav_NextPointInSight(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b);
 void Actor_ClearTrackRestartMarks(Actor *o);
 void or_primary_motion_track_flags_82(DrawObjFull *o);
 void Sound_StartFromBank();

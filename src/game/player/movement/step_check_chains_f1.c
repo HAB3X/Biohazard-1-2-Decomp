@@ -1,7 +1,10 @@
 /* FILE 1 ONLY | game > player > movement > step_check_chains_f1.c */
-/* How a player character decides what to do next, File 1 only: the wait for the server's answer (step 0x36)
-   and the release of back while backing away. File 2's versions are in step_check_chains_f2.c; the other chains
-   are in step_check_chains.c and action_checks.c. */
+/* File 1's own control checks for two steps of action 1: waiting for the server's answer (step 0x36) and letting go of
+   back while backing away. File 2's copies are in step_check_chains_f2.c; the other control checks are in
+   step_check_chains.c and action_checks.c.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,11 +18,17 @@
 #include "player_movement.h"
 
 
-/* Step table entry 0x36: takes the server's answer (serverAnswer, for request requestId). Yes moves the sub-step
-   on, no or a timeout (timer0 counting down) returns to step 0 with motion 0x2050. Returns 1 when the action
-   changed.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the sub-step test is a
-   switch with one shared return 0 after it, as in File 2's version. File 1 only.
+/* The control check of step 0x36: online, the character has asked the server to open or push a thing
+   (Char_CheckActionButton starts the step) and waits for the answer.
+   When the game runs it: once a frame in step 0x36, online only.
+   In: o, the character. Out: 1 when the step changed, else 0. It takes the server's answer (serverAnswer: 1 yes, 2 no)
+   when it is for this request (requestId) and keeps it in sub-step 2. While sub-step 1 is 2 or 3: yes moves on to
+   sub-step 4 and tells the others; no, or the wait (timer0, in frames) running out, puts it back to standing with the
+   standing animation (0x2050) blended in over 10 frames. Name: worked out from what it does.
+   Code note: the sub-step test is a switch with one shared return 0 after it, as in File 2's copy (match).
+
+   How the games differ: File 2's copy is in step_check_chains_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 s32 Char_WaitForServerAnswer(DrawObjFull *o) {
@@ -63,10 +72,15 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
     return 0;
 }
 
-/* Back is let go while backing away: turns left (4) or right (8) with the entry of the floor's step set when a
-   turn button is held, otherwise ends the move (sub-step 1 set to 0xFF). Returns 1 when it acted, 0 while back is
-   held.
-   File 1 only. */
+/* When you let go of back while backing away, the character turns on the spot if a turn button is held (right 8, left
+   4; the step set comes from its motion kind: 0x22 to 0x24 set 1, 0x2E and 0x2F set 2, others set 0), or else stops
+   (sub-step 1 set to 0xFF). Returns 1 when it turned or stopped, 0 while back is held. Name: worked out from what it
+   does.
+
+   How the games differ: File 2's copy is in step_check_chains_f2.c; it does not list motion kind 4.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_CheckBackAwayRelease(DrawObjFull *o) {
     u8 row;
 

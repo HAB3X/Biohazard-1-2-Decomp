@@ -33,7 +33,8 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `draw_single_stats_page` | Draws the stats page: its pictures, the six headings and two more by whether they are on, and nine values |
+| `draw_single_stats_page` | Draws the results' stats page, once a frame while it shows: the pictures (the backdrop, the frame, the scenario's picture, the nine row bars and the cursor), ... |
+| `run_results_screen` | The results screen after an offline game, one step a frame (SINGLE.BIN runs it until it answers 1) |
 
 ### [results_f2.c](results_f2.c)
 

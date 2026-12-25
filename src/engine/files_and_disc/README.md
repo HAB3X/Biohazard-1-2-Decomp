@@ -16,10 +16,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `service_online_file_load` | While a file loads online, keep the connection serviced |
 | `read_whole_file` | Read a whole file into buf; returns its size (sectors \* 2048), 0 if it isn't there |
 | `read_partition_file` | Reads file fid of the partition into buf |
-| `select_room_archive` | Make `room`'s archive the room partition (0xFFFF: the common room) |
+| `select_room_archive` | Makes the scenario's archive (r%03d/r%03d.afs in the scenario folder, with its R%03d_H.BIN list of names) the one the room files are read from (gRoomArchive); ... |
 | `empty_room_archive_hook` | Does nothing in the release; return_to_front_end calls it |
-| `read_room_file_by_number` | Reads file number n of the current room's archive into buf and returns its length |
-| `read_room_file` | Reads the named file of the room's archive into buf and returns its length |
+| `read_room_file_by_number` | Reads file number n of the current scenario's archive (the room files) into buf and returns its length |
+| `read_room_file` | Reads the named file of the current scenario's archive (the room files) into buf and returns its length |
 | `read_default_archive_member` | Reads the named file of ROMDATA.AFS (the default archive) into buf and returns its length |
 | `gfx_decode_image_dispatch` | Reads a file into buf: with flag 0x10000 from the room archive, else from ROMDATA.AFS (0 if the low flags are 0) |
 

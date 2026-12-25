@@ -1,6 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > alpha hunter > alpha_hunter_door_f2.c */
-/* The alpha hunter, MA-124 (enemy type 22): coming into the room by a door. */
+/* The alpha hunter, MA-124 (enemy type 22): coming into the room by a door.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -22,6 +28,7 @@
    File 2 only. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the door's number is kept
    twice, as a byte for most calls and as an int for Char_StartDoorOrPose and Char_FindPosePlace.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void AlphaHunter_ComeThroughDoor(Thing *t) {

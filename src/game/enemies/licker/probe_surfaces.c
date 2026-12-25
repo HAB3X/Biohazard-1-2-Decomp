@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > enemies > licker > probe_surfaces.c */
-/* Licker (type 0): looking for a surface to hold on to (Licker_ProbeSurfaces). */
+/* Licker (type 0): looking for a surface to hold on to (Licker_ProbeSurfaces).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "licker.h"
 #include "vu0.h"
@@ -18,6 +21,7 @@ extern CardinalPts D_006DBD20;
 /* Looks for a wall to hold on to: casts four lines out from the licker, one on each side along x and z, keeps the
    nearest wall hit, writes its normal and point when asked, and returns how far the licker must turn to face it. The
    scissortail's wall probe is the same code.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s16 Licker_ProbeSurfaces(Thing *t, Vec3 *outNormal, Vec3 *outHit) {

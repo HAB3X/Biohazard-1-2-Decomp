@@ -360,31 +360,31 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTerminate` | Clears the pending network event, the connection state and the error-check switch, then forgets the AVE wrapper's RPC binding (Ave_SifUnBindRpc) |
-| `common_error` | Passes an AVE result code through unchanged; the CpInet calls return their AVE result through it |
-| `CpInetTcpNbCallEnd` | Returns nonzero when the AVE wrapper has no RPC call in flight (Ave_SifCallRpcEnd), taken as an s16 |
+| `CpInetTerminate` | Shuts the network layer down when the game leaves online play: clears the kept device change, marks the connection down, turns problem checks back on and drops ... |
+| `common_error` | Passes AVE's answer through unchanged; the CpInet calls hand AVE's answer back through it |
+| `CpInetTcpNbCallEnd` | Answers nonzero when AVE has no request still running on the IOP, so CpInetInterfaceProblem never waits on a busy driver |
 | `CpInetInterfaceProblemEnable` | Turns CpInetInterfaceProblem's checks on (enable nonzero) or off |
-| `CpInetInterfaceProblem` | Checks the connection and returns its problem code (0 for none, else NET_IF_ERR_\*) |
-| `CpInetTcpTerminate` | Takes the AVE interface down, clears its started flag, marks the interface down (NET_IF_DOWN) and forgets any connection problem |
-| `CpInetTcpSend` | Sends len bytes of data on sock |
-| `CpInetDnsInitialize` | Starts the resolver with the domain name and two DNS servers (Ave_DnsInit) and marks DNS started |
-| `CpInetDnsDispose` | Stops the resolver and clears its started flag |
-| `CpInetDnsLookUp` | Asks for lookup id's answer; on success the address is in \*addr |
-| `CpInetPppGetDns` | Reads the PPP link's details (Ave_PppStatus) into out[0-5]: the local address, a second address-sized word, the two DNS servers and two more words |
-| `CpInetPppGetATScript` | Gives the modem chat scripts for a device: the first and second scripts (the second is always empty) |
-| `CpInetPppIfDown` | Clears the connected flag and marks the interface closed (NET_IF_CLOSED) |
-| `CpInetNdgStart` | Starts the Ethernet link in link mode phyMode and marks the interface connecting (NET_IF_CONNECTING) |
-| `CpInetNdgIfDown` | Clears the interface's address (Ave_Ifdown), clears the connected flag and marks the interface closed (NET_IF_CLOSED) |
-| `CpInetRouteAdd` | Adds a route to dest through gateway (the Ethernet steps pass 0 and the gateway DHCP gave) and marks the route set |
-| `CpInetRouteDel` | Deletes the route to dest through gateway and clears the route flag |
-| `CpInetDhcpDispose` | Stops AVE's DHCP client and clears its started flag |
-| `CpInetDhcpTimer` | Returns AVE's DHCP state: negative on a failure, 3 once an address is bound (seen: the LAN steps wait for 3) |
-| `CpInetDevChanged` | Checks for a device change (AVE has a new device record) |
-| `CpInetDevGetStatus` | Forgets the kept device change and reads AVE's device record (Ave_DgGetDeviceInfo): the device's id into \*deviceId; the other two words are dropped |
-| `wait_http_static_sema` | Takes the socket layer's lock (a semaphore) |
-| `signal_http_static_sema` | Releases the socket layer's lock |
-| `CpInetInterfaceGetStatus` | Returns the network interface status |
-| `CpInetGetStatus` | Returns the network interface's problem code (0 when there is none); CpInetInterfaceGetStatus gives its status |
+| `CpInetInterfaceProblem` | Checks that the connection still works and answers its problem code (0 for none, else NET_IF_ERR_\*) |
+| `CpInetTcpTerminate` | Stops AVE's network part when the game disconnects, marks it not started and the connection down, and forgets any kept problem |
+| `CpInetTcpSend` | Sends len bytes of data on AVE connection sock |
+| `CpInetDnsInitialize` | Starts AVE's name lookup with the network's domain name and two DNS servers (number addresses), and marks DNS started |
+| `CpInetDnsDispose` | Stops AVE's name lookup when the game disconnects or the disc check ends, and marks DNS not started |
+| `CpInetDnsLookUp` | Asks whether lookup id has its answer yet; when it has, the address is in \*addr |
+| `CpInetPppGetDns` | Reads the dial-up link's details (Ave_PppStatus) into out[0] to out[5]: the console's address, a second word of the same size, the two DNS servers and two more ... |
+| `CpInetPppGetATScript` | Gives the two modem scripts for a device (the second is always empty) |
+| `CpInetPppIfDown` | Marks the dial-up connection closed when the game hangs up: clears the "connected" flag and sets the status to NET_IF_CLOSED. Answers 0 |
+| `CpInetNdgStart` | Starts the Ethernet link in link mode phyMode (the cable's speed setting) and marks the connection as connecting |
+| `CpInetNdgIfDown` | Closes the Ethernet connection when the game disconnects: clears the console's address (Ave_Ifdown), clears the "connected" flag and marks it closed |
+| `CpInetRouteAdd` | Adds a route to dest through gateway (the connection steps pass 0, every address, and the gateway the router gave) and marks the route set |
+| `CpInetRouteDel` | Deletes the route to dest through gateway when the game disconnects, and marks the route not set |
+| `CpInetDhcpDispose` | Stops AVE's DHCP part (the one that asks the router for an address) and marks it not started |
+| `CpInetDhcpTimer` | Answers AVE's DHCP state: negative on a failure, 3 once the router has given an address (the cable connection steps wait for 3) |
+| `CpInetDevChanged` | Checks for a device change (AVE has a new device record: a cable or adaptor plugged in or out) |
+| `CpInetDevGetStatus` | Forgets the kept device change and reads AVE's device record (Ave_DgGetDeviceInfo): the device's id goes in deviceId; the other two words are not kept |
+| `wait_http_static_sema` | Takes the socket layer's lock (a semaphore: only one job at a time may hold it), waiting if another job has it |
+| `signal_http_static_sema` | Gives the socket layer's lock back so a waiting job can take it |
+| `CpInetInterfaceGetStatus` | Answers the connection's status (down, started, connecting, connected, closed or stopping: NET_IF_\*); the connection steps read it while they connect and ... |
+| `CpInetGetStatus` | Answers the connection's kept problem code (0 when there is none); the screens that watch the connection read it to show "connection lost". ... |
 
 ### [net_path_and_log.c](net_path_and_log.c)
 
@@ -404,21 +404,21 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `ipaddr_from_string` | inet_addr(): the dotted-quad address in str, in network order |
-| `sceNetGlueInetAddr` | The address of host, in network order: a dotted address directly, otherwise a DNS lookup (sceNetGlueGethostbyname) |
-| `CpInetHttpResolvCacheInitialize` | Empties the cache of the last eight host names sceNetGlueGethostbyname looked up, holding the socket lock |
-| `__sceNetGlueErrnoLoc` | Returns the address of the socket error number |
-| `__sceNetGlueHErrnoLoc` | Returns the address of the host lookup error number |
-| `sceNetGlueAbortResolver` | Does nothing and returns -1: aborting a lookup is not supported |
-| `sceNetGlueThreadInit` | Does nothing and returns 0 |
-| `sceNetGlueThreadTerminate` | Does nothing and returns 0 |
-| `sceNetGlueAbort` | Asks for socket fd to be cancelled: the next wait in sceNetGlueConnect, sceNetGlueRecv or sceNetGlueGethostbyname fails with ECONNABORTED. Returns 0, or -1 for ... |
-| `sceNetGlueSocket` | socket(): takes a free one of the three socket slots and marks it opened |
-| `sceNetGlueConnect` | connect(): opens an AVE TCP connection for socket fd and polls it (at most 16800 times, waiting between polls) while AVE's state is 2 or 3 |
-| `sceNetGlueGethostbyname` | gethostbyname(): from the cache, or a DNS request polled (until it answers, fails or a socket is closed) whose answer is cached; the hostent, or NULL with the ... |
-| `sceNetGlueRecv` | recv(): polls until data is waiting or the peer has closed, then reads at most len bytes |
-| `sceNetGlueSend` | send(): polls (at most 16800 times, waiting between polls) while the socket is busy (state 2 or 3), then sends len bytes |
-| `sceNetGlueShutdown` | close(): aborts and deletes fd's AVE TCP connection, and just frees a socket that never connected |
+| `ipaddr_from_string` | Turns an address written as four numbers with dots ("192.168.0.1") into one 32-bit number, the four numbers in the order the network sends them |
+| `sceNetGlueInetAddr` | The number address of host: read directly when host is written as numbers with dots, else looked up by DNS (sceNetGlueGethostbyname) |
+| `CpInetHttpResolvCacheInitialize` | Empties the cache of the last eight names looked up (2,464 bytes: eight slots of 308), holding the socket lock |
+| `__sceNetGlueErrnoLoc` | Gives where the last socket error number is kept, so Sony's and RSA's libraries can read why a call failed |
+| `__sceNetGlueHErrnoLoc` | Gives where the last name lookup's error number is kept |
+| `sceNetGlueAbortResolver` | Does nothing and answers -1: stopping a name lookup this way is not supported (sceNetGlueAbort does it) |
+| `sceNetGlueThreadInit` | Does nothing and answers 0: these sockets need no set-up per job |
+| `sceNetGlueThreadTerminate` | Does nothing and answers 0 |
+| `sceNetGlueAbort` | Asks socket fd to stop: its next wait in sceNetGlueConnect, sceNetGlueRecv or sceNetGlueGethostbyname gives up with the error "connection aborted". Sony's web ... |
+| `sceNetGlueSocket` | Opens a socket: takes the first free one of the three slots and marks it opened |
+| `sceNetGlueConnect` | Connects socket fd to the computer at addr (its address and port, the numbered door on that computer): opens an AVE connection and polls it while AVE says it ... |
+| `sceNetGlueGethostbyname` | Looks the server name up and answers its address record (a "hostent", the form Sony's library reads), or NULL with the lookup error set |
+| `sceNetGlueRecv` | Receives up to len bytes from socket fd into buf |
+| `sceNetGlueSend` | Sends len bytes from data on socket fd |
+| `sceNetGlueShutdown` | Closes socket fd: a slot that never connected is just freed; a connected one has its AVE connection stopped and deleted first |
 
 ### [netdev_dial_parameter.c](netdev_dial_parameter.c)
 

@@ -3,8 +3,9 @@
 #include "alpha_hunter_actions.h"
 #include "zombie_script_f1.h"
 
-/* Alpha Hunter's four attack steps. */
-HunterStepSet D_0023AB4C = { { 0, 1, 5, 5 } };
+/* The alpha hunter's attack steps to pick from at random at 150 game units, at a target holding something:
+   0 (1 time in 4), 1 (1 in 4), 5 (2 in 4) (AlphaHunter_TryStartAttack). Name: worked out from what it holds. */
+HunterStepSet gAlphaHunterMidRangePicks = { { 0, 1, 5, 5 } };
 
 /* Target flags by bit index and the two slope heading thresholds. */
 u8 D_0023AC78[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };

@@ -331,13 +331,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `end_settings_screens` | Leaves the settings screens: resets their step and unloads the network configuration modules |
-| `go_to_settings_screen` | Goes to settings screen step `v`, remembering the step it came from, with the confirm sound |
-| `is_card_slot_lost` | 1 when the memory card being read is no longer in its slot |
-| `draw_step_part` | Draws the picture of the current screen's button set |
-| `offer_stored_settings` | Looks on the memory card for the settings used last time and, when found, applies them without asking and waits for confirm; returns 1 then |
-| `read_settings_list` | One frame of reading the settings list: finds a memory card, reads its settings files and fills the entries |
-| `draw_settings_screen` | Draws the parts of the screen that the current screen number shows |
+| `end_settings_screens` | Leaves the network settings screens: sets the font back and unloads the network configuration work |
+| `go_to_settings_screen` | Goes to settings screen v, remembering the screen it came from (for going back), clears the answer, shows message 1 and plays the confirm sound |
+| `is_card_slot_lost` | Answers 1 when the memory card being read has been taken out of its slot, else 0 |
+| `draw_step_part` | Draws the picture of the current screen's button set (the buttons shown at the bottom: set 1 to 5, 0 none) |
+| `offer_stored_settings` | Looks on the memory card for the settings used last time and, when it finds them, sets them up without asking, then waits for confirm (0x20) and answers 1 |
+| `read_settings_list` | Reads the list of saved settings from the memory card, one step a frame: finds the cards in the two slots, picks one, checks it has a settings file and reads ... |
+| `draw_settings_screen` | Draws the parts the current settings screen shows (W->drawnParts), once a frame: its frame pictures, the cursor bar at the chosen row (rows 26, 28 or 56 dots ... |
 
 ### [settings_list_steps.c](settings_list_steps.c)
 

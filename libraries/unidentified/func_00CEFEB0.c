@@ -12,7 +12,9 @@ M2C_UNK unload_dvd_file_list();
 extern s32 gFileSystem;
 
 
-/* Calls unload_host_file_list when gFileSystem is zero, otherwise unload_dvd_file_list. What it stands for is not known.
+/* Lets go of the game's list of its files (where each file is). gFileSystem says where the files come from: 0 is a
+   developer's computer linked to the console (the "host"), anything else the game disc (DVD); each has its own list
+   to unload. Its own name is still its place in memory: the game's name is not known.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/training_common/func_00CEFEB0.c func_00CEFEB0

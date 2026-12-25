@@ -7,7 +7,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define iRotateThreadReadyQueue enqueue_deferred_ready_queue_rotation_for_priority_below_128
+#define iRotateThreadReadyQueue enqueue_deferred_ready_queue_rotation_for_priority_below_128 /* File 2's list name */
 
 typedef unsigned int u_int;
 
@@ -30,9 +30,11 @@ extern int topSema;
 
 extern struct topArg topArg;
 
-/* Called from a signal handler to give the next job of one priority its turn. The handler cannot do it on the spot, so
-   it leaves a note for the helper job (see InitThread in libkernl). In: `prio`, 0 to 127. Out: `prio`, or -1 for a bad
-   priority or when there is no helper job.
+/* Gives the next waiting job of one priority its turn (a "priority" is a job's rank: which jobs run first). It is for
+   use inside an interruption (a short job the hardware starts in the middle of the program), which may not do this
+   itself: it leaves a note for a helper job that does it at once afterwards (the helper is set up by InitThread,
+   libraries/sony/libkernl). The player notices nothing; jobs of equal rank simply take turns. In: `prio`, 0 to 127.
+   Out: `prio`, or -1 for a bad priority or when there is no helper job.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/thread.c iRotateThreadReadyQueue
@@ -42,7 +44,7 @@ int iRotateThreadReadyQueue(int prio)  {
 	/* Step 1. Check the priority and that the helper job exists. */
 	if ((u_int)prio >= 128 || topId == 0)
 		return -1;
-	/* Step 2. Write the note in the next place in the list of 512. */
+	/* Step 2. Write the note in the next place in the list of 512; & 0x1FF wraps the place round from 511 to 0. */
 	i = topArg.requestIn & 0x1FF;
 	topArg.requestIn = i + 1;
 	topArg.request[i].mode = 1;

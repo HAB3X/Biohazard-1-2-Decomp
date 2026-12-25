@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > rooms > scenario_callbacks_f2.c */
-/* Room tasks for the scenarios with callback tables in GAME.BIN. */
+/* Room tasks for the scenarios with callback tables in GAME.BIN.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "scenario_callbacks.h"
 
 /* End of the Road */

@@ -16,27 +16,27 @@ extern char D_006B9780[];
 extern char buf[];
 
 
-/* Asks the network settings driver to change a saved connection setting (request 4). In: `arg0`, the settings file;
-   `arg1`, the kind; `arg2`, the entry's name; `arg3`, its new name. Out: nothing; the answer is collected later
+/* Asks the network settings driver to change a saved connection setting (request 4). In: `fname`, the settings file;
+   `type`, the kind; `name`, the entry's name; `newName`, its new name. Out: nothing; the answer is collected later
    with sceNetcnfifSync and sceNetcnfifGetResult.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifEditEntry.c sceNetcnfifEditEntry
-void sceNetcnfifEditEntry(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 *new_var3;
-    s8 *new_var;
-    char *new_var2;
+void sceNetcnfifEditEntry(s32 fname, s32 type, s32 name, s32 newName) {
+    s32 *newNamePtr;
+    s8 *typeField;
+    char *request;
     /* Fill in the request area: the kind 8 bytes in, the file 0x10 in, the entry's name 0x110 in, the new name 0x210
-       in (`- -0x210` is +0x210 written as m2c gave it), and the no-unscramble switch (_f_no_decode: 1 when saved
+       in (`- -0x210` is +0x210, written that way because it gives the game's exact code), and the no-unscramble switch (_f_no_decode: 1 when saved
        settings are not encoded) 4 bytes in. Then send it as request 4. */
     sceNetcnfifInit();
-    new_var2 = buf;
-    func_001C7F58__as_strcpy(((void *)new_var2) + 0x10, arg0);
-    new_var = ((s8 *)((void *)new_var2)) + 8;
-    *((s32 *)new_var) = arg1;
-    func_001C7F58__as_strcpy(((void *)buf) + 0x110, arg2);
-    new_var3 = &arg3;
-    func_001C7F58__as_strcpy(((void *)new_var2) - -0x210, *new_var3);
+    request = buf;
+    func_001C7F58__as_strcpy(((void *)request) + 0x10, fname);
+    typeField = ((s8 *)((void *)request)) + 8;
+    *((s32 *)typeField) = type;
+    func_001C7F58__as_strcpy(((void *)buf) + 0x110, name);
+    newNamePtr = &newName;
+    func_001C7F58__as_strcpy(((void *)request) - -0x210, *newNamePtr);
     *((s32 *)(((s8 *)((void *)buf)) + 4)) = (s32)(*((s32 *)_f_no_decode));
-    sce_call_rpc((void *)D_006B9780, (void *)new_var2, 4);
+    sce_call_rpc((void *)D_006B9780, (void *)request, 4);
 }

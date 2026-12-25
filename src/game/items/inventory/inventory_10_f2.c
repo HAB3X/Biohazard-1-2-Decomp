@@ -19,7 +19,7 @@
 #include "enums/actor_type.h"
 
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *e);
-s32 func_00586CC0(ItemSlot *it, s32 mode);
+s32 ItemSlot_TakeUseCostF2(ItemSlot *it, s32 mode);
 s32 Item_ApplyHealing(ItemSlot *it, DrawObjFull *o);
 void Char_Heal(DrawObjFull *o, s32 k);
 void func_0068FCB0(Actor *o, s32 k);
@@ -37,9 +37,9 @@ void Log_EventRecordWithValues();
 /* File 2's copy of Item_UseOne: uses one of a carried weapon (an item with flag 1 in its row).
 
    When the game runs it: each time a character uses a weapon.
-   In: slot, the item slot; mode, passed on to the cost check (func_00586CC0). Out: 0 nothing happened (the slot is
-   empty or used up: then flag 0x40 goes on); 1 one was used; 2 the last one was used and the item is gone (only items
-   with flag 0x40000 go); 3 the cost check answered 3.
+   In: slot, the item slot; mode, passed on to the cost check (ItemSlot_TakeUseCostF2). Out: 0 nothing happened (the
+   slot is empty or used up: then flag 0x40 goes on); 1 one was used; 2 the last one was used and the item is gone
+   (only items with flag 0x40000 go); 3 the cost check answered 3.
    The cost check answers 1 when one should come off the count.
 
    Games: File 2 only.
@@ -59,7 +59,7 @@ s8 Item_UseOne(s32 slot, s32 mode) {
     if (it->owner != 0) {
         tf = ItemSlot_TypeInfo(it)->flags;
         if (tf & 1) {
-            r = (s8)func_00586CC0(it, mode);
+            r = (s8)ItemSlot_TakeUseCostF2(it, mode);
         }
         cnt = it->count;
         if (cnt > 0) {
@@ -299,14 +299,15 @@ s32 Item_CanUse(u8 slot, DrawObjFull *who) {
     return r;
 }
 
-/* Online: does on this machine an item operation another player's machine reported (File 2's copy of File 1's
-   Item_DoRemoteOperation, with two more operations).
+/* Online: does on this machine an item operation another player's machine reported (File 2's own copy of
+   File 1's Item_RunRemoteOperation in inventory.c, with two more operations).
 
    In: slot, the item slot; who, the character (0-3 a player, from 4 a computer-run one); op, the operation; pos, the
    place (for operation 3). Out: nothing.
    The operations: 0 use one, 1 use it once (Item_UseOnce), 2 take it out and close the gap, 3 put a placed item down, 4
-   remove a single-use item (RoomItem_RemoveSingleUse), 5 turn it into its next item, 6 f2_func_0058A9A0 (not known
-   yet), 7 an item burns out (RoomItem_BurnOut).
+   remove a single-use item (RoomItem_RemoveSingleUse), 5 turn it into its next item, 6 TimeBomb_GoOff (not known
+   yet), 7 an item burns out (TimeBomb_End).
+   Name: worked out from what it does; File 1's copy in inventory.c has the same name.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -339,10 +340,10 @@ void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
             ItemSlot_TurnIntoNextItem(o, slot);
             break;
         case 6:
-            f2_func_0058A9A0(slot);
+            TimeBomb_GoOff(slot);
             break;
         case 7:
-            RoomItem_BurnOut(o, slot);
+            TimeBomb_End(o, slot);
             break;
         }
     }

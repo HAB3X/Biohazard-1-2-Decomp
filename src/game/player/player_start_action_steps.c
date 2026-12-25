@@ -1041,7 +1041,7 @@ void Char_StepDoorMotion(DrawObjFull *o) {
             if (Motion_PassesFrame(o, 0, D_006E78F0[o->doorAction].frame[CHAR_KIND(o)],
                                                                  o->motionSpeed)) {
 #ifndef VERSION_F2
-                func_00683D40(o, o->doorModel);   /* File 2 does not start this door model */
+                Door_EmptySlotStartHook(o, o->doorModel);   /* File 2 does not start this door model */
 #endif
                 o->act[2] = 4;
             }

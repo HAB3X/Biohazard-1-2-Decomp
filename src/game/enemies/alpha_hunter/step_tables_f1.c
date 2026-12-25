@@ -1,9 +1,16 @@
 /* FILE 1 ONLY | game > enemies > alpha hunter > step_tables_f1.c */
-/* The first table selects an action. The following tables select a step within that action. */
+/* The alpha hunter's step tables, File 1. Each frame it runs one function: gAlphaHunterActions picks its action by
+   act[0], and that action's table picks the step by act[1]. alpha_hunter.c's file top says what each step does.
+
+   The table names are worked out from what each holds.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #include "alpha_hunter_steps.h"
 
-/* Actions. */
-EnemyStep D_006DAE20[11] = {
+/* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden, 7 coming in, 10 reset; 6, 8 and 9
+   are not used. */
+EnemyStep gAlphaHunterActions[11] = {
     AlphaHunter_Init,
     AlphaHunter_RunMoveAction,
     AlphaHunter_RunAttackAction,
@@ -17,8 +24,8 @@ EnemyStep D_006DAE20[11] = {
     AlphaHunter_RunResetAction,
 };
 
-/* Movement. */
-EnemyStep D_006DAE50[13] = {
+/* Action 1, moving: its 13 steps. */
+EnemyStep gAlphaHunterMoveSteps[13] = {
     AlphaHunter_Idle,
     AlphaHunter_Roam,
     AlphaHunter_StandAndAim,
@@ -34,18 +41,18 @@ EnemyStep D_006DAE50[13] = {
     AlphaHunter_TurnInPlaceStep,
 };
 
-/* Attacking (AlphaHunter_TryStartAttack picks the step). */
-EnemyStep jtbl_006DAE90[6] = {
-    AlphaHunter_AttackStep0,
-    AlphaHunter_AttackStep1,
-    AlphaHunter_AttackStep2,
-    AlphaHunter_AttackStep3,
+/* Action 2, attacking: its 6 steps (AlphaHunter_TryStartAttack picks the step). */
+EnemyStep gAlphaHunterAttackSteps[6] = {
+    AlphaHunter_AttackWeakTarget,
+    AlphaHunter_MidRangeAttack,
+    AlphaHunter_TrackingAttack,
+    AlphaHunter_AttackUnarmedTarget,
     AlphaHunter_TurnAndPounce,
-    AlphaHunter_AttackStep5,
+    AlphaHunter_CloseAttack,
 };
 
-/* After a hit. */
-EnemyStep jtbl_006DAEB0[10] = {
+/* Action 3, hurt: its 10 steps. */
+EnemyStep gAlphaHunterHurtSteps[10] = {
     AlphaHunter_Flinch,
     AlphaHunter_StaggerFromHit,
     AlphaHunter_RecoverFromHit,
@@ -58,8 +65,8 @@ EnemyStep jtbl_006DAEB0[10] = {
     (EnemyStep)AlphaHunter_ResumeChase,
 };
 
-/* Down. */
-EnemyStep jtbl_006DAEE0[5] = {
+/* Action 4, down: its 5 steps. */
+EnemyStep gAlphaHunterDownSteps[5] = {
     AlphaHunter_LieDownPosture2,
     AlphaHunter_GetUpPosture2,
     AlphaHunter_LieDownPosture1,
@@ -67,8 +74,8 @@ EnemyStep jtbl_006DAEE0[5] = {
     AlphaHunter_FadeOutAndRelocate,
 };
 
-/* Hidden. */
-EnemyStep jtbl_006DAF00[5] = {
+/* Action 5, hidden: its 5 steps (0 and 1 both hide). */
+EnemyStep gAlphaHunterHiddenSteps[5] = {
     AlphaHunter_Hide,
     AlphaHunter_Hide,
     AlphaHunter_AppearAfterDelay,
@@ -76,8 +83,8 @@ EnemyStep jtbl_006DAF00[5] = {
     AlphaHunter_RiseAndDropIn,
 };
 
-/* Entering the room. */
-EnemyStep jtbl_006DAF30[4] = {
+/* Action 7, coming into the room: its 4 steps. */
+EnemyStep gAlphaHunterEntranceSteps[4] = {
     AlphaHunter_StepDoor,
     AlphaHunter_AppearAtStoredPlace,
     (EnemyStep)AlphaHunter_EntranceStep2,

@@ -1,7 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | game > player > motion events > motion_events_set2_f2.c */
-/* File 2's build of the motion events of the motion set 2 for layer 1 (unk212): footsteps, sounds and effects of the
-   motions 0x65 to 0x68 and 0x12C. File 1's is in player/motion_events/motion_set7_events_f1.c. */
+/* File 2's motion-event list of motion set 7 (the file's name is old). File 1's is in motion_set7_events_f1.c.
+
+   The lists follow motion_events.c's file top (an animation is a "motion"; an event fires on the game frame the
+   animation passes its animation frame; the comment over each case counts what fires).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -15,10 +20,18 @@
 
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 
-/* Plays the footsteps, sounds and effects of the motions 0x65 to 0x68 and 0x12C at their frames.
-   File 2 only. */
+/* File 2's motion events of motion set 7: footsteps, sounds and effects of the layer-1 animations 0x65 to 0x68, 0x6B,
+   0x122 to 0x124 and 0x12C.
+   When the game runs it: once a frame for a character on motion set 7 (MotionEvents_Dispatch, motion_events.c).
+   In: the character; speed, animation frames this frame. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void MotionEvents_Set7(DrawObjFull *o, f32 speed) {
+    /* the events of the animation now on layer 1 */
     switch (o->motionTracks[1].motion) {
+    /* 3 footsteps, 3 effects. */
     case 0x65:
         Actor_SoundAtFrame(46, o, 0, 0, speed);
         Actor_SoundAtFrame(86, o, 0, 0, speed);
@@ -27,6 +40,7 @@ void MotionEvents_Set7(DrawObjFull *o, f32 speed) {
         MotEvent_Effect(86, o, 6, 130, 0, speed);
         MotEvent_Effect(126, o, 6, 129, 0, speed);
         break;
+    /* 4 footsteps, 4 effects. */
     case 0x66:
         Actor_SoundAtFrame(22, o, 0, 0, speed);
         Actor_SoundAtFrame(78, o, 0, 0, speed);
@@ -37,6 +51,7 @@ void MotionEvents_Set7(DrawObjFull *o, f32 speed) {
         MotEvent_Effect(132, o, 6, 65, 0, speed);
         MotEvent_Effect(180, o, 6, 66, 0, speed);
         break;
+    /* 2 footsteps, 1 sound, 2 effects. */
     case 0x67:
         Actor_SoundAtFrame(28, o, 1, 0, speed);
         Actor_SoundAtFrame(52, o, 1, 0, speed);
@@ -44,6 +59,7 @@ void MotionEvents_Set7(DrawObjFull *o, f32 speed) {
         MotEvent_Effect(28, o, 6, 129, 0, speed);
         MotEvent_Effect(52, o, 6, 130, 0, speed);
         break;
+    /* 2 footsteps. */
     case 0x68:
         Actor_SoundAtFrame(8, o, 0, 0, speed);
         Actor_SoundAtFrame(24, o, 0, 0, speed);
@@ -53,6 +69,7 @@ void MotionEvents_Set7(DrawObjFull *o, f32 speed) {
     case 0x123:
     case 0x124:
         break;
+    /* 3 footsteps, 1 sound. */
     case 0x12C:
         MotEvent_Sound(14, o, 0, 16, speed);
         Actor_SoundAtFrame(12, o, 0, 0, speed);

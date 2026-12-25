@@ -6,9 +6,10 @@
    declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
-#define _get_dir_nest func_00182628
+#define _get_dir_nest func_00182628 /* File 2's lists still call it by its place in memory */
 
-/* Counts the "/" characters in a path, which says how many folders deep it is. In: `s`, the path. Out: the count.
+/* Counts the "/" characters in a path, which says how many folders deep it is ("directory nesting"). The card library
+   uses it to refuse folders more than one level down and to spot the top folder. In: `s`, the path. Out: the count.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B67C0.c _get_dir_nest

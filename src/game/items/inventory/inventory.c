@@ -36,7 +36,7 @@
 DrawObjFull *Npc_FindByModel(s32 i);
 void ItemSlot_RemoveActor(u8 i);
 void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
-s32 consume_item_by_type_flags(void *o, s32 slot);
+s32 ItemSlot_UseOnceByKind(void *o, s32 slot);
 s32 ItemSlot_UseUpAndCloseGap(DrawObjFull *o, s32 slot);
 void convert_item_3201_to_3200(DrawObjFull *o, s32 slot, f32 *pos);
 void ItemSlot_RemoveIfType3200(s32 slot);
@@ -655,7 +655,7 @@ f32 ItemType_GetMenuRaise(u16 id) {
 
 /* Online: tells the other players' machines that an item operation happened at a place (message 9).
 
-   In: a, the item slot; b, the player; c, the operation (Item_DoRemoteOperation lists them); pos, the
+   In: a, the item slot; b, the player; c, the operation (Item_RunRemoteOperation lists them); pos, the
    place. Out: nothing. Nothing is sent outside an online game.
 
    Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
@@ -677,16 +677,19 @@ void Item_SendOperationWithPosition(u16 a, u8 b, u8 c, Vec3 *pos) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/items/inventory/inventory_10_f2.c. */
 /* Online: does on this machine an item operation another player's machine reported.
 
    In: slot, the item slot; who, the character (0-3 a player, from 4 a computer-run one); op, the operation; pos, the
    place (for operation 3). Out: nothing.
-   The operations: 0 use one, 1 use it by its kind (consume_item_by_type_flags), 2 take it out and close the gap, 3
+   The operations: 0 use one, 1 use it by its kind (ItemSlot_UseOnceByKind), 2 take it out and close the gap, 3
    place item 0x3201 in the room, 4 remove a placed item 0x3200, 5 turn it into its next item.
+   Name: worked out from what it does; one name for this function in both games (File 2's copy is in
+   inventory_10_f2.c).
 
    Games: File 1 only.
    Versions: Japanese. */
-void Item_DoRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
+void Item_RunRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
     DrawObjFull *o;
 
     if (is_session_submode_1_or_2()) {
@@ -700,7 +703,7 @@ void Item_DoRemoteOperation(s32 slot, u8 who, u8 op, f32 *pos) {
             ItemSlot_UseOne(o, slot);
             break;
         case 1:
-            consume_item_by_type_flags(o, slot);
+            ItemSlot_UseOnceByKind(o, slot);
             break;
         case 2:
             ItemSlot_UseUpAndCloseGap(o, slot);

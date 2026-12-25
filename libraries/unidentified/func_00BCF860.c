@@ -11,7 +11,9 @@ M2C_UNK ADXF_Stop(s32);
 extern s32 gReadingFile;
 
 
-/* If the value at gReadingFile is set, hands it to ADXF_Stop. What it stands for is not known.
+/* Stops the file being read from the disc, if one is: gReadingFile holds the open file's handle (0 when none), and
+   ADXF_Stop (CRI's file reader, libraries/cri/adx) stops its reading. The movie player uses it. Its own name is
+   still its place in memory: the game's name is not known.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/edit/func_00BCF860.c func_00BCF860

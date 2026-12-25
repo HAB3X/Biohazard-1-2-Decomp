@@ -28,9 +28,14 @@ extern void func_006E9110(void *context);
 extern s32 func_006E91E8(void *context, void *buffer, s32 length, s32 mode);
 extern s32 func_006E9F40(void *context, void *operation);
 
-/* Runs one whole encryption-library operation in a single call. In: `supplied`, a working record to use (0 to use a
-   temporary one); `options`, settings to apply (0 for none); `operation`, the operation; `buffer`, `length`, the data;
-   `mode`. Out: 0, or the first step's error.
+/* Runs one whole encryption-library operation in a single call (a "context" is the working record such an operation
+   keeps its state in; a temporary one is made in this function's own memory, its "stack", and thrown away after). It
+   belongs to the encryption library (SSL: the code that keeps an internet connection private) that the online disc
+   check (DNAS, Sony's check that the disc is genuine before the game goes online) uses to talk to Sony's servers. Its
+   own name and its helpers' names are still their places in memory: the library's names are not known. In:
+   `supplied`, a working record to use (0 to use a temporary one); `options`, settings to apply (0 for none);
+   `operation`, the operation; `buffer`, `length`, the data; `mode`, passed on to the feeding step (what it switches is
+   not known yet). Out: 0, or the first step's error.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BBA0A0.c func_00BBA0A0

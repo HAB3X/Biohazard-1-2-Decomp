@@ -47,13 +47,14 @@ s16 *func_005521C0(void *o, f32 *m, f32 *pos, s32 id);
 ItemObj *ItemActor_Create(s32 id, s16 frame, s32 x);
 f32 find_floor_with_local_scratch(f32 *pos, u8 *out, s32 want);
 void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 kind);
-void f2_func_0058A9A0(u8 slot);
-void RoomItem_BurnOut(DrawObjFull *o, u16 slot);
+void TimeBomb_GoOff(u8 slot);
+void TimeBomb_End(DrawObjFull *o, u16 slot);
 
 /* Moves up to amount from src's count to dst, as much as dst has room for (File 2's copy of File 1's
-   function in inventory.c).
+   ItemSlot_MoveCount in inventory.c).
 
    Out: 0 when nothing moved; 1 when some did; 3 when src was emptied and used up.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -89,7 +90,7 @@ s32 ItemSlot_TransferCount(ItemSlot *dst, ItemSlot *src, s16 amount) {
     return r;
 }
 
-/* Uses an item once by its kind (File 2's copy of File 1's consume_item_by_type_flags): an item that changes
+/* Uses an item once by its kind (File 2's copy of File 1's ItemSlot_UseOnceByKind): an item that changes
    (flag 0x80000) turns into its next item; an item that gets used up (flag 0x40000) loses one, and the last one goes.
 
    When the game runs it: when another player's machine reports operation 1 (Item_RunRemoteOperation), and when a
@@ -162,8 +163,8 @@ void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, u16 slot) {
     }
 }
 
-/* Gives the item screen's first turn angle for an item's model (File 2's copy of File 1's in inventory.c); 0
-   for an item number out of range.
+/* Gives the item screen's first turn angle for an item's model (File 2's copy of File 1's ItemType_GetMenuTurnX in
+   inventory.c); 0 for an item number out of range.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -186,8 +187,8 @@ u16 func_00589890(u16 id) {
     return r;
 }
 
-/* Gives the item screen's second turn angle for an item's model (File 2's copy of File 1's in inventory.c); 0
-   for an item number out of range.
+/* Gives the item screen's second turn angle for an item's model (File 2's copy of File 1's ItemType_GetMenuTurnZ in
+   inventory.c); 0 for an item number out of range.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -305,10 +306,11 @@ void Item_PutDownPlaced(DrawObjFull *o, u16 slot, f32 *at) {
    point near it (D_007186B0). Flag 0x10000000 marks it gone off, so it happens once.
 
    In: slot, the item slot. Out: nothing.
+   Name: worked out from what it does (the sound, the flash and the light at a placed time bomb).
 
    Games: File 2 only.
    Versions: Japanese. */
-void f2_func_0058A9A0(u8 slot) {
+void TimeBomb_GoOff(u8 slot) {
     ItemSlot *item = &gRoomItems[slot];
     ItemObj *obj;
 
@@ -327,13 +329,14 @@ void f2_func_0058A9A0(u8 slot) {
 }
 
 /* A placed time bomb's time is up: tells the other players' machines (operation 7, naming the player who placed it)
-   and ends it here (RoomItem_BurnOut).
+   and ends it here (TimeBomb_End).
 
    In: slot, the item slot. Out: nothing.
+   Name: worked out from what it does (a placed time bomb's time running out).
 
    Games: File 2 only.
    Versions: Japanese. */
-void f2_func_0058AA70(u8 slot) {
+void TimeBomb_TimeUp(u8 slot) {
     ItemSlot *item = &gRoomItems[slot];
     u8 who;
     DrawObjFull *o;
@@ -348,20 +351,21 @@ void f2_func_0058AA70(u8 slot) {
             }
         }
         Item_SendOperation(slot, who, 7);
-        RoomItem_BurnOut(o, slot);
+        TimeBomb_End(o, slot);
     }
 }
 
 /* Ends a placed time bomb (item 0xA1): two effects (8 and 9) start at it, it goes off when it has not yet
-   (f2_func_0058A9A0), and the item is taken out of the game.
+   (TimeBomb_GoOff), and the item is taken out of the game.
 
-   When the game runs it: when the bomb's time is up (f2_func_0058AA70), and when another player's machine reports it
+   When the game runs it: when the bomb's time is up (TimeBomb_TimeUp), and when another player's machine reports it
    (operation 7).
    In: o, the player who placed it (or NULL); slot, the item slot. Out: nothing.
+   Name: worked out from what it does (a placed time bomb ending).
 
    Games: File 2 only.
    Versions: Japanese. */
-void RoomItem_BurnOut(DrawObjFull *o, u16 slot) {
+void TimeBomb_End(DrawObjFull *o, u16 slot) {
     ItemSlot *item = &gRoomItems[slot];
     ItemObj *obj;
     s16 *e;
@@ -378,7 +382,7 @@ void RoomItem_BurnOut(DrawObjFull *o, u16 slot) {
                 e[6] = 5;
             }
             if (!(item->flags & 0x10000000)) {
-                f2_func_0058A9A0(slot);
+                TimeBomb_GoOff(slot);
                 item->flags |= 0x10000000;
             }
         }

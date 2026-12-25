@@ -98,7 +98,7 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
    It updates how interested it is in each player. On the ceiling it looks all round, with 200 + unkD28 in place of its
    usual unkBD0; elsewhere it looks within its sight angle. In steps 4 to 14 it also picks a target within 250 units.
    On a step's first frame it is drawn again at full colour (it may have been hidden or faded). Then it runs its step
-   (D_006DBBC0). While idling, walking, looking around or crouching (steps 0, 1, 2 and 13) it drips blood.
+   (gLickerMoveSteps). While idling, walking, looking around or crouching (steps 0, 1, 2 and 13) it drips blood.
 
    How the games differ: File 2 has its own copy in licker_move_and_heading_f2.c.
 
@@ -127,7 +127,7 @@ void Licker_RunMovingAction(Thing *t) {
         t->color[0] = 0xFF;
         t->color[3] = 0xFF;
     }
-    D_006DBBC0[t->act[1]](t);
+    gLickerMoveSteps[t->act[1]](t);
     k = t->act[1];
     if ((k >= 0 && k <= 2) || k == 0xD) {
         Enemy_DripBlood(t, &t->unkC37);

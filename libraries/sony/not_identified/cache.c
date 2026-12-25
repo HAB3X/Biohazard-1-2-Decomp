@@ -8,8 +8,11 @@
 
 typedef unsigned int u_int;
 
-/* Writes out to real memory every line of the processor's fast copy (its data cache) whose address lies in a given
-   range. The worker behind SyncDCache. In: `start`, `end`, the range, already rounded to 64-byte lines.
+/* Writes out to real memory, and then empties, every line of the processor's fast copy of memory (its "data cache")
+   that holds part of a given range. The cache keeps 64-byte pieces ("lines") of memory close at hand; before other
+   hardware reads that memory, what the processor wrote must reach real memory. SyncDCache uses it, for example
+   before a movie picture or controller data is copied by the hardware. In: `start`, `end`, the range's first and
+   last places in memory, already rounded to 64-byte lines.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceSDC
@@ -17,8 +20,11 @@ void _sceSDC(u_int start, u_int end)  {
 	int i;
 	u_int tag;
 
-	/* The cache has 64 rows of two lines each. For each row, read which address each of its two lines holds; when that
-	   address is in the range, write the line out. These steps need instructions C cannot write. */
+	/* The cache has 64 rows of two lines each (4,096 bytes in steps of 64). For each row and each of its two lines:
+	   "cache 0x10" reads which memory the line holds into the processor's TagLo word ($28, read with mfc0); its top
+	   20 bits (& 0xfffff000) plus the row give the memory's place. When that place is in the range, "cache 0x14"
+	   writes the line out and empties it. "sync" makes each step finish before the next. The C language has no words
+	   for these processor instructions, so they are written out as they are. */
 	for (i = 0; i < 4096; i += 64) {
 		asm volatile ("sync\n\tcache 0x10, 0(%0)\n\tsync" : : "r" (i));
 		asm volatile ("mfc0 %0, $28" : "=r" (tag));
@@ -34,8 +40,10 @@ void _sceSDC(u_int start, u_int end)  {
 	}
 }
 
-/* Throws away every line of the processor's fast copy (its data cache) whose address lies in a given range. The worker
-   behind InvalidDCache. In: `start`, `end`, the range, already rounded to 64-byte lines.
+/* Throws away every line of the processor's fast copy of memory (its "data cache", 64-byte "lines") that holds part
+   of a given range, without writing it out. After other hardware has written new data into memory (a file read, a
+   movie picture), the processor must not go on reading its old copy. InvalidDCache uses it. In: `start`, `end`, the
+   range's first and last places in memory, already rounded to 64-byte lines.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceIDC
@@ -43,8 +51,8 @@ void _sceIDC(u_int start, u_int end)  {
 	int i;
 	u_int tag;
 
-	/* The cache has 64 rows of two lines each. For each row, read which address each of its two lines holds; when that
-	   address is in the range, mark the line as empty. */
+	/* As _sceSDC: read which memory each line holds ("cache 0x10", then $28, its top 20 bits plus the row); when
+	   it is in the range, "cache 0x16" marks the line empty without writing it out. */
 	for (i = 0; i < 4096; i += 64) {
 		asm volatile ("sync\n\tcache 0x10, 0(%0)\n\tsync" : : "r" (i));
 		asm volatile ("mfc0 %0, $28" : "=r" (tag));

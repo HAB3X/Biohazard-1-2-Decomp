@@ -29,7 +29,7 @@ void Thanatos_ChooseNext(Thing *t);
 s16 Enemy_TurnTowardPos(Thing *t, void *pos, s32 a, u16 view,
                                                                                  s8 frames);
 s8 Enemy_FindNextRouteDoorPose(Thing *t, u8 *id, s32 *yaw, Vec3 *pos);
-u8 resolve_actor_route_goal_with_trace(Thing *t, Vec3 *goal, Vec3 *from, f32 *pos);
+u8 Nav_NextPointInSightNoArg(Thing *t, Vec3 *goal, Vec3 *from, f32 *pos);
 s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c);
 s32 Thanatos_IsRouteSetToDoor(Thing *t);
 void Thanatos_PickAttack(Thing *t);
@@ -74,7 +74,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         g->goal = v->saved;
         t->timer1 = 600 / gFrameStep;
         t->node = t->nextNode;
-        t->nextNode = resolve_actor_route_goal_with_trace(t, &g->goal, &v->saved, t->pos);
+        t->nextNode = Nav_NextPointInSightNoArg(t, &g->goal, &v->saved, t->pos);
         if (Enemy_IsInView(&t->actor, (f32 *)&g->goal, 0x7FF8) == 0) {
             t->act[2] = 2;
             Thanatos_SetMotion(t, 7, 0, 0.0f, 10.0f);
@@ -126,7 +126,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
             return;
         }
         t->node = t->nextNode;
-        t->nextNode = resolve_actor_route_goal_with_trace(t, &g->goal, &v->saved, t->pos);
+        t->nextNode = Nav_NextPointInSightNoArg(t, &g->goal, &v->saved, t->pos);
         t->timer1 = 600 / gFrameStep;
     }
     if (VER(t->targetHidden, (s8)t->targetHidden) != 0) {

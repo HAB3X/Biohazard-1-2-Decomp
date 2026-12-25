@@ -1186,7 +1186,7 @@ void run_member_page(u8 *w) {
                 w[0x11] = 0;
             } else {
                 /* Back to the lobby list (step 4) when it was open, else to step 0. */
-                if (*(s8 *)(w + 0xFA6) != 0) {
+                if (((NetFrontWork *)w)->lobbyListOpen != 0) {
                     w[0xE] = 4;
                 } else {
                     w[0xE] = 0;
@@ -1462,7 +1462,7 @@ void service_member_lookup_modal(u8 *o) {
                 w[0x8D8] = 0;
             } else {
                 /* Back to the lobby list (step 4) when it was open, else to step 0. */
-                if (w[0xFA6] != 0) {
+                if (((NetFrontWork *)w)->lobbyListOpen != 0) {
                     w[0xE] = 4;
                 } else {
                     w[0xE] = 0;

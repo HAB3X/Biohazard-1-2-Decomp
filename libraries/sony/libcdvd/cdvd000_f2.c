@@ -42,6 +42,8 @@ void cmd_sem_init(void);
 /* Looks up a file on the disc by name, on a chosen layer of a two-layer DVD, and reports where it is and how big.
    In: `fp`, where to put the answer; `name`, the file's path; `layer`, 0 or 1. Out: 1 when found, 0 when not found or
    the drive was busy.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   sceCdSearchFile and CRI's disc file code (dvci.c) call it when the game looks up a file before reading it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdLayerSearchFile
@@ -63,14 +65,15 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
         return 0;
     }
     sceSifInitRpc(0);
-    /* Step 2. First use: connect to the drive's file-search service, asking again after a short pause until it is up. */
+    /* Step 2. First use: connect to the drive's file-search service, asking again after a short pause until it is
+       up. */
     if (_sf_bind < 0) {
         while (1) {
             if (sceSifBindRpc(&cdrdsf, CD_SEARCH_SERVER, 0) < 0) {
                 if (SCE_CD_debug > 0) {
                     scePrintf(D_0021FD28 /* "Libcdvd bind err CdSearchFile\n" */);
                 }
-                spin = 0x100000;
+                spin = 0x100000; /* a short pause: 1,048,576 empty turns of the loop */
                 while (spin--) {
                 }
                 continue;
@@ -89,11 +92,12 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
     if (i == 256) {
         _sf_data.name[255] = 0;
     }
-    /* Step 3. The name has been copied into the request (cut to 255 characters). */
+    /* Step 3. The name has been copied into the request (cut to 255 letters and the end mark, 256 bytes). */
     if (SCE_CD_debug > 0) {
         scePrintf(D_0021FD48 /* "ee call cmd search %s\n" */, _sf_data.name);
     }
-    /* Step 4. Add the layer, send the request and wait. On failure let go of the lock. */
+    /* Step 4. Add the layer, send the request to the drive's processor (a remote call) and wait. On failure let go of
+       the lock. */
     _sf_data.layer = layer;
     _sf_data.self = &_sf_data;
     sceSifWriteBackDCache(&_sf_data, sizeof(CdSearchBuffer));
@@ -118,10 +122,11 @@ int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
     return ret;
 }
 
-/* Asks the drive whether a disc is in and ready to be read. The game calls it before reading and after the tray has
-   been opened and shut.
+/* Asks the drive whether a disc is in and ready to be read.
    In: `mode`, 0 to wait for the answer, 1 to return at once (8 is the library's own no-wait form). Out: 2 when the
    disc is ready, 6 when it is not (-1 in mode 8 when the drive is busy).
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The online disc check (inetdnas2_f2.c) calls it while it waits for the disc.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libcdvd/cdvd000.c sceCdDiskReady
@@ -147,7 +152,7 @@ int sceCdDiskReady(int mode) {
                 if (SCE_CD_debug > 0) {
                     scePrintf(D_0021FE80 /* "Libcdvd bind err CdDiskReady\n" */);
                 }
-                spin = 0x100000;
+                spin = 0x100000; /* a short pause: 1,048,576 empty turns of the loop */
                 while (spin--) {
                 }
                 continue;

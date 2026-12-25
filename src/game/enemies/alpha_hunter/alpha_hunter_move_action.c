@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_move_action.c */
 /* The alpha hunter, MA-124 (enemy type 22): the function that runs action 1, its standing step, its timers and the
-   cooldowns of its attacks. */
+   cooldowns of its attacks.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -24,15 +30,17 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 
 /* Action 1: looks for its target and runs the step.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_RunMoveAction(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x18);
-    D_006DAE50[t->act[1]](t);
+    gAlphaHunterMoveSteps[t->act[1]](t);
 }
 
 /* Action 1, step 2. Stands and aims its body at the target until its timer runs out, then chooses what to do next. Once
    its wait is over, another move can start first.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_StandAndAim(Thing *t) {
@@ -62,6 +70,7 @@ void AlphaHunter_StandAndAim(Thing *t) {
 }
 
 /* Action 3, step 9. Goes straight back to action 1, step 3.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_ResumeChase(void *t) {
@@ -69,6 +78,7 @@ void AlphaHunter_ResumeChase(void *t) {
 }
 
 /* Action 7, step 2. Does nothing.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_EntranceStep2(void) {
@@ -76,6 +86,7 @@ void AlphaHunter_EntranceStep2(void) {
 
 /* Sets the timers a step starts with: steps 0 to 4 of action 1 last a while, and the last three also wait a
    second.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_SetStepTimers(Thing *t) {
@@ -152,6 +163,10 @@ void AlphaHunter_SetStepTimers(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/alpha_hunter/alpha_hunter_steps_f2.c. */
 /* Looks for a wall within reach of o, yawOffset to the side of its heading. When there is one, gives its normal and the
    point hit and returns 1.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 has its own, in alpha_hunter_steps_f2.c.
+
    Games: File 1 only.
    Versions: Japanese. */
 s32 AlphaHunter_ProbeForWall(DrawObjFull *o, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 reach) {
@@ -176,6 +191,7 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *o, f32 *normalOut, f32 *hitOut, s16 ya
 }
 
 /* Counts down the alpha hunter's two cooldowns.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_CountDownCooldowns(void) {
@@ -191,6 +207,7 @@ void AlphaHunter_CountDownCooldowns(void) {
 }
 
 /* Actions 6, 8 and 9. Do nothing.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_UnusedAction(void) {

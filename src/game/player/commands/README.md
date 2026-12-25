@@ -12,46 +12,46 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `reset_screen_load_flags_and_reload` | Clears the loaded flags of the screen data (item messages, map, files screen) and one more flag, then loads the item message files again ... |
+| `reset_screen_load_flags_and_reload` | Marks the item messages, map and files screen as not loaded (and clears gGame.unkBD), then loads the item message files again (load_item_message_files) |
 
 ### [commands.c](commands.c)
 
 | Function | What it does |
 |---|---|
-| `Npc_UpdateTalkAndLife` | Runs an NPC's conversation turn while it lives; when it is dying or dead, notes that (state 3 or 4) and tells the others |
-| `Npc_WaitForLifeToSettle` | Waits for an NPC's life to settle: alive, it is shown again and goes to state 2 with its way dropped; dead, it goes to state 4 |
-| `Npc_StartAction1AtSelectedStep` | Starts action 1 at step sel, or at 0x71 or 0x72 for pending interaction 0xD or 0xE, and tells the others |
-| `set_actor_secondary8c_or8d` | Puts the actor in action 1 with substate 0x8C when it was in one of 0x88 to 0x8B and substate 0x8D otherwise, and saves its start state |
-| `initialize_actor_zero_health_flags` | Sets up an actor whose health is gone: clears its flags and counters, puts it in action 1 and starts motion 0x2050 |
-| `restore_actor_saved_transform` | Puts the actor back at its saved position and facing, clears its tilt and its motion vector |
-| `set_actor_action_one_secondary_0` | Puts the actor in action 1, substate 0, saves its start state and publishes the change |
-| `set_actor_action_one_snapshot` | Puts the actor in action 1, substate 0, sets two flags and sends its state to the other players |
-| `func_005F5520` | Returns 0 |
-| `func_005F5530` | Returns 0 |
-| `Player_SetButtonModeOrStartStep6E` | Byte 0xD10 is 5, with a footstep, in a frame where a button is pressed, else 1; button 0x20 starts action 1, step 0x6E. Returns 1 when it did |
-| `func_005F55C0` | Returns 0 |
-| `func_005F55D0` | Returns 0 |
-| `func_005F55E0` | Returns 0 |
-| `func_005F55F0` | Returns 0 |
-| `func_005F5600` | Returns 0 |
-| `Player_CheckIdleActions` | Nothing for our player while D_0048BF7E names it |
-| `preempt_actor_control_chain` | Obstacles, the action button, zones, walking, pressing left or right; letting go of both starts step 0x74 |
-| `Player_CheckUpReleasedStep74` | A player's checks (obstacle, the action button, zones, turning); then, with up let go, a turning step or action 1, step 0x74 |
-| `preempt_actor_control_chain_or_select` | Obstacles, the action button, zones; letting go of up starts a turning step or step 0x74; turning; with up held step 0x77 goes on at sub-step 1 |
-| `Player_CheckDownReleasedStep74` | A player's checks (obstacle, zones, turning); then, with down let go, action 1, step 0x74 |
-| `Player_CheckDownStep74Or7A` | A player's checks (obstacle, zones); then, with down let go, action 1, step 0x74; after the check for turning, with down held, step 0x7A at sub-step 1 |
-| `func_005F5CF0` | Returns 0 |
-| `func_005F5D00` | Returns 0 |
-| `func_005F5D10` | Returns 0 |
-| `seed_actor_cdd_and_edge_timer` | On the first step sets the actor's metric to 10 and its timer to 30 frames (15 while gOptionsHalfRate is set); 0 |
-| `func_005F5D60` | Returns 0 |
-| `func_005F5FE0` | Returns 0 |
-| `func_005F6040` | Returns 0 |
-| `func_005F60A0` | Returns 0 |
-| `func_005F60B0` | Returns 0 |
-| `func_005F60C0` | Returns 0 |
-| `func_005F61B0` | Returns 0 |
-| `Char_StepCddEdgeAction` | Ticks the 0xCDD struggle counter for motion set 0x304 and routes edge buttons 8 or 4 to action 0x82 or 0x83 |
+| `Npc_UpdateTalkAndLife` | One frame of a living NPC (one of the room's other people, state 2): while it lives it takes its turn in the room's talk (Npc_StepConversationTurn), its way of ... |
+| `Npc_WaitForLifeToSettle` | State 3 of an NPC (hurt): first, online, the player whose machine runs the NPC tells the others; then it waits |
+| `Npc_StartAction1AtSelectedStep` | Reactions 0xD and 0xE (table D_006DDA80): start action 1 at step 0x71 (reaction 0xD) or 0x72 (0xE), and tell the other players' machines |
+| `set_actor_secondary8c_or8d` | Reaction 0x12 (table D_006DDA80; a door queues it, Door_EndInteraction): from steps 0x88 to 0x8B it starts step 0x8C, from any other step 0x8D. Name: worked ... |
+| `initialize_actor_zero_health_flags` | Reaction 0x25 (table D_006DDA80): the character's health runs out |
+| `restore_actor_saved_transform` | Reaction 0x26 (table D_006DDA80), also used by scripts: puts the character back where it was saved (0xABC) and on its saved heading, upright, with its tilt ... |
+| `set_actor_action_one_secondary_0` | Reaction 0x27 (table D_006DDA80; a door queues it): the character stands (action 1, step 0) and the other players' machines are told |
+| `set_actor_action_one_snapshot` | Reaction 0x29 (table D_006DDA80): the character stands (action 1, step 0) under a script's control: status bit 0x200000 and unkBD0 (the script holds its ... |
+| `func_005F5520` | The control check of step 0x6B: empty, it always answers 0 |
+| `func_005F5530` | The control check of step 0x6C: empty, it always answers 0 |
+| `Player_SetButtonModeOrStartStep6E` | The control check of step 0x6D. Each frame it sets startingMotion to 5 and plays a footstep when any button was pressed, else to 1; pressing confirm (0x20) ... |
+| `func_005F55C0` | The control check of step 0x6E: empty, it always answers 0 |
+| `func_005F55D0` | The control check of step 0x6F: empty, it always answers 0 |
+| `func_005F55E0` | The control check of step 0x70: empty, it always answers 0 |
+| `func_005F55F0` | The control check of step 0xE0: empty, it always answers 0 |
+| `func_005F5600` | The control check of steps 0x71 to 0x73: empty, it always answers 0 |
+| `Player_CheckIdleActions` | The control check of step 0x74 (standing in step set 2) |
+| `preempt_actor_control_chain` | The control check of steps 0x75 and 0x76 (turning on the spot in step set 2) |
+| `Player_CheckUpReleasedStep74` | The control check of step 0x77 (walking in step set 2) |
+| `preempt_actor_control_chain_or_select` | The control check of steps 0x78 and 0x79 (turning while walking in step set 2) |
+| `Player_CheckDownReleasedStep74` | The control check of step 0x7A (backing away in step set 2) |
+| `Player_CheckDownStep74Or7A` | The control check of steps 0x7B and 0x7C (turning while backing away in step set 2) |
+| `func_005F5CF0` | The control check of step 0x7D: empty, it always answers 0 |
+| `func_005F5D00` | The control check of step 0x7E: empty, it always answers 0 |
+| `func_005F5D10` | The control check of step 0xDE: empty, it always answers 0 |
+| `seed_actor_cdd_and_edge_timer` | The control check of step 0x7F: at sub-step 1 equal to 0 it sets the mash count (struggle) to 10 and timer3 to 30 frames (half a second; 15 at 30 a second) |
+| `func_005F5D60` | The control check of step 0x80: empty, it always answers 0 |
+| `func_005F5FE0` | The control check of step 0x88: empty, it always answers 0 |
+| `func_005F6040` | The control check of step 0x8A: empty, it always answers 0 |
+| `func_005F60A0` | The control check of step 0x8C: empty, it always answers 0 |
+| `func_005F60B0` | The control check of step 0x8D: empty, it always answers 0 |
+| `func_005F60C0` | The control check of steps 0x8E and 0x8F: empty, it always answers 0 |
+| `func_005F61B0` | The control check of steps 0x92 to 0x95: empty, it always answers 0 |
+| `Char_StepCddEdgeAction` | The control check of step 0x81 (what the step is is not known yet; its pieces are a mash count and leaning to a side) |
 
 ### [commands_f1.c](commands_f1.c)
 
@@ -65,58 +65,58 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 
 | Function | What it does |
 |---|---|
-| `Npc_ClassifyTarget` | Whether a target is fit for the NPC: 2 when it is gone, hidden or has a flag of 0x1E0, 1 when the NPC is frozen, else 0 |
-| `Npc_GetLifeStatus` | Returns 2 when the NPC is dead (flag 0x40), 1 when it is knocked down in a late action, and 0 otherwise |
-| `Npc_StepRestoreSavedPose` | Restore sequence of an actor that goes back to its saved pose: puts it at the saved position and yaw, waits five frames, then waits until the floor under it is ... |
-| `Player_CancelForReaction` | Clears the actor's transient command flag and resets its pad state so that no button reads as pressed |
+| `Npc_ClassifyTarget` | Whether player p can be what the NPC looks for: 2 no (not there, not shown, or status bits 0x1E0 set), 1 the NPC is held in a pair (status bit 0x8000000), 0 yes |
+| `Npc_GetLifeStatus` | Says whether an NPC lives: 2 dead (status bit 0x40), 1 hurt (status bit 0x400, in action 3 or later; it also clears unkFCC), else 0 |
+| `Npc_StepRestoreSavedPose` | State 5 of an NPC: put it back at its saved place and walk it onto the floor there |
+| `Player_CancelForReaction` | Drops what a character was doing so a reaction can start: no command is pending, status bit 0x1000 is cleared, and when a script held its controls (unkBD0) the ... |
 
 ### [commands_npc_conversation.c](commands_npc_conversation.c)
 
 | Function | What it does |
 |---|---|
-| `queue_actor_message_with_zero_payload` | Queues a room message to the local player's slot carrying an all-zero payload |
-| `Npc_StepConversationTurn` | Steps NPC n's conversation turn b: waits for a speaker as its model (Talk_FindTalker) and the length of its line (0xDBC), asks to talk (0xDA8), holds while ... |
-| `Npc_GetLifeStatus` | An NPC's life: 2 dead (0xBA0 & 0x20), 1 dying once its action is 3 or later, else 0 |
-| `Npc_SetAction` | The NPC's state becomes s (0xFCF), its steps from the start |
-| `Npc_ClassifyTarget` | Whether player p will do: 2 not (gone, hidden or down: 0xBA0 & 0x1E0), 1 the NPC is held (0xBA0 & 0x80000), 0 yes |
-| `Npc_FindWantedTarget` | Finds what the NPC looks for (0xFCD's way, 0xFF6) into 0x1024: 0 the player numbered, 1 the character, 2 the NPC of that model, 3 the thing of that kind, 4/5 ... |
-| `Npc_QueueTransitionMessage` | Queues a Npc_SendActionToOthers request (0x1138, 0x1139) |
-| `actor_command_post_update_original_noop` | Empty (a debug hook) |
-| `Npc_PlayQueuedTransitionMessage` | Plays the NPC's queued Npc_SendActionToOthers request (0x1139), once |
-| `queue_pair_actor_message` | Queues message 1 for id with the bytes 1, 1, b, c for our player |
-| `Npc_StepRestoreSavedPose` | Restores an NPC to its saved stand position and heading, waits five frames, and walks it back onto the floor |
+| `queue_actor_message_with_zero_payload` | Queues room message 1 for the NPC's record slot, with four zero bytes, from our player (Room_QueueActorMessage) |
+| `Npc_StepConversationTurn` | An NPC's turn in the room's talk, one frame at a time: you hear it speak its line when its turn comes |
+| `Npc_GetLifeStatus` | Says whether an NPC lives: 2 dead (status bit 0x20), 1 hurt (status bit 0x200, in action 3 or later), else 0 |
+| `Npc_SetAction` | Puts an NPC in state s and its scripted action back at its first step |
+| `Npc_ClassifyTarget` | Whether player p can be what the NPC looks for: 2 no (not there, not shown, or status bits 0x1E0 set), 1 the NPC is held in a pair (status bit 0x80000; it then ... |
+| `Npc_FindWantedTarget` | Finds who or what an NPC looks for and keeps it in found |
+| `Npc_QueueTransitionMessage` | Asks for an NPC's action message (Npc_SendActionToOthers, of kind) to be sent to the other players' machines at the end of this frame ... |
+| `actor_command_post_update_original_noop` | Does nothing |
+| `Npc_PlayQueuedTransitionMessage` | Sends an NPC's queued action message to the other players' machines (Npc_SendActionToOthers), once |
+| `queue_pair_actor_message` | Queues room message 1 for record id, with the bytes 1, 1, b, c, from our player |
+| `Npc_StepRestoreSavedPose` | State 5 of an NPC: put it back at its saved place and walk it onto the floor there |
 
 ### [commands_start_action_steps.c](commands_start_action_steps.c)
 
 | Function | What it does |
 |---|---|
-| `Npc_StartAction1Step6C` | Starts action 1, step 0x6C |
-| `Npc_StartAction1Step70` | Starts action 1, step 0x70 |
-| `Npc_StartAction1Step80` | Starts action 1, step 0x80 |
-| `Npc_QueueCommandSelector` | Gives an NPC the command sel (0x114C, 0x114D) |
-| `Npc_MarkCommandPending` | Marks the character (0xBD0) and sets D_0048AEA8 |
-| `Npc_SetTransientCommand` | Sets status 0x200000 |
-| `Npc_SetTransientCommandAndMark` | Sets status 0x200000 and marks the character (0xBD0) |
-| `Npc_StartAction1Step1DAndTell` | Starts action 1, step 0x1D and tells the others (message 3) |
-| `Npc_StartAction1Step1AAndTell` | Starts action 1, step 0x1A and tells the others (message 3) |
-| `Npc_StartAction1Step6BAndTell` | Starts action 1, step 0x6B and tells the others (message 3) |
-| `Npc_StartAction1Step61AndTell` | Starts action 1, step 0x61 and tells the others (message 3) |
-| `Npc_StartAction1Step0AndTell` | Starts action 1, step 0, marks the character (0xBD0) and tells the others (message 1) |
-| `Npc_StartAction1Step2ESub0` | Starts action 1, step 0x2E, sub-step 0, and marks the character (0xBD0) |
-| `Npc_StartAction1Step2ESub1` | Starts action 1, step 0x2E, sub-step 1, and marks the character (0xBD0) |
-| `Npc_StartAction1Step2ESub2` | Starts action 1, step 0x2E, sub-step 2, and marks the character (0xBD0) |
-| `Npc_StartAction1Step2ESub3` | Starts action 1, step 0x2E, sub-step 3, and marks the character (0xBD0) |
-| `Npc_StartAction1Step2ESub4` | Starts action 1, step 0x2E, sub-step 4, and marks the character (0xBD0) |
-| `Npc_CancelAndStartAction1Step6F` | Cancels what the character was doing and starts action 1, step 0x6F |
-| `Npc_StartAction1StepE0From6D` | From step 0x6D with byte 0x54F at 0x2B, starts action 1, step 0xE0 |
-| `Npc_StartAction1Step39AndTell` | Starts action 1, step 0x39 and tells the others (message 3) |
-| `Npc_StartAction1Step7FAndTell` | Starts action 1, step 0x7F and tells the others (message 3) |
-| `Npc_StartAction1StepB6AndTell` | Starts action 1, step 0xB6 and tells the others (message 1) |
-| `Npc_StartAction1StepB8AndTell` | Starts action 1, step 0xB8 and tells the others (message 1) |
-| `Npc_StartStep81OnLeftReleased` | Letting go of left starts action 1, step 0x81; returns 1 when it did |
-| `Npc_StartStep81OnRightReleased` | Letting go of right starts action 1, step 0x81; returns 1 when it did |
-| `Npc_StartStep8AWithoutUp` | Without up held, starts action 1, step 0x8A; returns 1 when it did |
-| `Npc_StartStep8AWithoutUpViaAdapter` | Without up held, starts action 1, step 0x8A; returns 1 when it did |
+| `Npc_StartAction1Step6C` | Reaction 0x11: starts action 1, step 0x6C. Name: worked out from what it does |
+| `Npc_StartAction1Step70` | Reaction 0xF: starts action 1, step 0x70 |
+| `Npc_StartAction1Step80` | Reaction 0x20: starts action 1, step 0x80 |
+| `Npc_QueueCommandSelector` | Gives an NPC command sel (bytes 0x114C and 0x114D: a command is waiting, and which) |
+| `Npc_MarkCommandPending` | Reaction 5: a script takes the character's controls (unkBD0) and a command is pending (gWorldState) |
+| `Npc_SetTransientCommand` | Reaction 0x24: sets status bit 0x200000 (a script's command) |
+| `Npc_SetTransientCommandAndMark` | Reaction 0x28: sets status bit 0x200000 (a script's command) and a script takes the character's controls (unkBD0) |
+| `Npc_StartAction1Step1DAndTell` | Reaction 2: starts action 1, step 0x1D, and tells the other players' machines |
+| `Npc_StartAction1Step1AAndTell` | Reaction 3: starts action 1, step 0x1A, and tells the other players' machines |
+| `Npc_StartAction1Step6BAndTell` | Reaction 4: starts action 1, step 0x6B, and tells the other players' machines |
+| `Npc_StartAction1Step61AndTell` | Reaction 0x1D: starts action 1, step 0x61, and tells the other players' machines |
+| `Npc_StartAction1Step0AndTell` | Reaction 1: the character stands (action 1, step 0) with a script holding its controls (unkBD0), and the other players' machines are told |
+| `Npc_StartAction1Step2ESub0` | Reaction 6: starts action 1, step 0x2E with sub-step 2 at 0, a script holding the controls (unkBD0) |
+| `Npc_StartAction1Step2ESub1` | Reaction 7: starts action 1, step 0x2E with sub-step 2 at 1, a script holding the controls (unkBD0) |
+| `Npc_StartAction1Step2ESub2` | Reaction 8: starts action 1, step 0x2E with sub-step 2 at 2, a script holding the controls (unkBD0) |
+| `Npc_StartAction1Step2ESub3` | Reaction 9: starts action 1, step 0x2E with sub-step 2 at 3, a script holding the controls (unkBD0) |
+| `Npc_StartAction1Step2ESub4` | Reaction 0xA: starts action 1, step 0x2E with sub-step 2 at 4, a script holding the controls (unkBD0) |
+| `Npc_CancelAndStartAction1Step6F` | Reaction 0x10: drops what the character was doing (Player_CancelForReaction) and starts action 1, step 0x6F. Name: worked out from what it does |
+| `Npc_StartAction1StepE0From6D` | Reaction 0x1C: a character in step 0x6D with motion kind 0x2B starts step 0xE0; anyone else is left alone |
+| `Npc_StartAction1Step39AndTell` | Reaction 0x1E: starts action 1, step 0x39, and tells the other players' machines |
+| `Npc_StartAction1Step7FAndTell` | Reaction 0x1F: starts action 1, step 0x7F, and tells the other players' machines |
+| `Npc_StartAction1StepB6AndTell` | Starts action 1, step 0xB6, and tells the other players' machines (update kind 1) |
+| `Npc_StartAction1StepB8AndTell` | Starts action 1, step 0xB8, and tells the other players' machines (update kind 1) |
+| `Npc_StartStep81OnLeftReleased` | The control check of step 0x82 (Char_StepCddEdgeAction starts it while right is held): letting go of right (8) starts step 0x81 again |
+| `Npc_StartStep81OnRightReleased` | The control check of step 0x83 (Char_StepCddEdgeAction starts it while left is held): letting go of left (4) starts step 0x81 again |
+| `Npc_StartStep8AWithoutUp` | The control check of step 0x89: with forward let go, starts step 0x8A. Returns 1 when it did |
+| `Npc_StartStep8AWithoutUpViaAdapter` | The control check of step 0x8B: with forward let go, starts step 0x8A (the same test as step 0x89's) |
 
 ### [pair_steering.c](pair_steering.c)
 
@@ -128,7 +128,7 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 
 | Function | What it does |
 |---|---|
-| `Player_CancelForReaction` | Clears the transient command (0x200000) and lets the buttons go before a reaction |
+| `Player_CancelForReaction` | Drops what a character was doing so a reaction can start: no command is pending, status bit 0x200000 (a script's command) is cleared, and when a script held ... |
 
 ### [route_control_request_f1.c](route_control_request_f1.c)
 
@@ -136,7 +136,7 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 
 | Function | What it does |
 |---|---|
-| `route_control_request` | Runs a zone action and tells the other players, starts standing on control bit 0x10, or on bit 0x20 takes the remembered item and sets off the zones at the ... |
+| `route_control_request` | The control check of steps 0x90 and 0x91 (what the steps are is not known yet) |
 
 ### [route_related_actor_release_f1.c](route_related_actor_release_f1.c)
 
@@ -144,6 +144,6 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 
 | Function | What it does |
 |---|---|
-| `Actor_CheckReleaseFromLink` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Actor_CheckReleaseFromLink` | The control check of steps 0xA3 to 0xAD, while a character in danger is held up on a partner's shoulder (it entered through step 0xAC: Char_HandleJointRequest) |
 
 Made by `tools/signs.py`.

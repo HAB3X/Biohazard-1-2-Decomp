@@ -1,7 +1,13 @@
 /* FILE 2 ONLY | game > enemies > licker > licker_revive_and_surfaces_f2.c */
 /* Licker (type 0), File 2: getting up with its health back (Licker_ReviveStep, Licker_ReviveOtherSideStep), starting
    an action,
-   looking for a surface to hold on to and building its tilt each frame. */
+   looking for a surface to hold on to and building its tilt each frame.
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "thing.h"
@@ -28,6 +34,7 @@ void Licker_ChooseNextAction(Thing *t);
 
 /* Action 4, step 1. Gets up (motion 0x2A), refilling its health when it had none left, clears its knock-down and
    its enemy set's dead mark, then picks the next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_ReviveStep(Thing *t) {
@@ -53,6 +60,7 @@ void Licker_ReviveStep(Thing *t) {
 
 /* Action 4, step 5. Gets up (motion 0x2E), refilling its health when it had none left, clears its knock-down and
    its enemy set's dead mark, then picks the next action.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_ReviveOtherSideStep(Thing *t) {
@@ -78,6 +86,7 @@ void Licker_ReviveOtherSideStep(Thing *t) {
 
 /* Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells
    the others.
+   Name: from a community label, not checked against the game.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_StartActionSavingOld(Thing *t, u8 act, u8 step) {
@@ -93,6 +102,7 @@ void Licker_StartActionSavingOld(Thing *t, u8 act, u8 step) {
 
 /* Builds its tilt from the surface it holds on to and moves it for this frame. While it changes surface (action 1, step
    12) its matrix takes its new place first.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_ApplyTiltAndMove(Thing *t) {

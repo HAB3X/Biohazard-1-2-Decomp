@@ -11,7 +11,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | File | Game | Functions |
 |---|---|---|
 | [DTR_Create_f1.c](DTR_Create_f1.c) | File 1 only | `DTR_Create` |
-| [DTR_Create_f2.c](DTR_Create_f2.c) | File 2 only | `DTR_Create` |
 | [DTX_Open_f1.c](DTX_Open_f1.c) | File 1 only | `DTX_Open` |
 | [DTX_Open_f2.c](DTX_Open_f2.c) | File 2 only | `DTX_Open` |
 | [UTY_GetTmr.c](UTY_GetTmr.c) | Both games | `UTY_GetTmr` |
@@ -24,7 +23,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [UTY_TmrToUsec_f1.c](UTY_TmrToUsec_f1.c) | File 1 only | `UTY_TmrToUsec` |
 | [UTY_TmrToUsec_f2.c](UTY_TmrToUsec_f2.c) | File 2 only | `UTY_TmrToUsec` |
 | [cmptime.c](cmptime.c) | Both games | `UTY_CmpTime` |
-| [cri_srd_f2.c](cri_srd_f2.c) | File 2 only | `srd_wait_hst` |
 | [dtr.c](dtr.c) | Both games | `DTR_GetStat`, `DTR_Init`, `DTR_Finish`, `DTR_Destroy`, `DTR_Start` and 1 more |
 | [dtr_f2.c](dtr_f2.c) | File 2 only | `DTR_Create` |
 | [dtr_2.c](dtr_2.c) | Both games | `DTR_ExecHndl`, `DTR_ExecServer` |

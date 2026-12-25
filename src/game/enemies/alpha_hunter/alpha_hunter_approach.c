@@ -1,6 +1,12 @@
 /* BOTH GAMES | game > enemies > alpha hunter > alpha_hunter_approach.c */
 /* The alpha hunter, MA-124 (enemy type 22): the approach to its target (action 1, step 4) and its delayed
-   appearance (action 10, step 2). */
+   appearance (action 10, step 2).
+
+   When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
+   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -33,6 +39,7 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 /* Action 1, step 4. Closes in on its target with motion 3, with a half turn first when the target is within 200 and
    almost behind it. Goes to step 0 when it loses the target and to step 3 when the timer runs out.
    File 2 also clears its byte at 0xBBD each frame and uses its own motion and attack routines.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_ApproachTarget(Thing *t) {
@@ -92,9 +99,13 @@ void AlphaHunter_ApproachTarget(Thing *t) {
     }
 }
 
-/* Action 10, step 2. Waits until its set starts and then as many seconds as the set says, plays motion 0x19 and then
-   0x18 while its alpha runs down from 0xFF, and chooses to idle or roam.
-   File 2 keeps the fade in other bytes (0xCBA and 0xCBB) and does not call Effect_SpawnCeilingDebris.
+/* Action 5 (hidden), step 2, in both games' tables: waits until its set starts and then as many seconds as the set
+   says, plays animation 0x19 and then 0x18 while its see-through level runs down from 0xFF, and chooses to idle or
+   roam.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 keeps the fade in other bytes (0xCBA and 0xCBB) and does not call
+   Effect_SpawnCeilingDebris.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_AppearAfterDelay(Thing *t) {

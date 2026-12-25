@@ -7,20 +7,22 @@
    Games: File 1 only. Versions: Japanese; the USA release also has it. */
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
+extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+/* The request area: the settings file's path goes 0x10 bytes in. */
 typedef struct { int x0; int x4; int x8; int xC; char name[0x400]; } McArg;
-extern RpcCd D_006B9780;
 extern McArg buf;
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(RpcCd *, McArg *, int);
 
-/* Asks the network settings driver (a helper program on the console's second processor, the IOP) to run request 9: it
-   checks the extra dialling commands ("AT" commands, the text a modem is sent) in `name`. The driver is first made
-   ready if it is not. In: `name`, the path the request works on. Out: the driver's answer.
+/* Asks the network settings driver (a helper program on the console's second processor, the IOP) to check the extra
+   dialling commands ("AT" commands, the text a modem is sent) in `name` (request 9). The driver is first made ready
+   if it is not. In: `name`, the path the request works on. Out: the driver's answer.
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT
 int sceNetcnfifCheckAdditionalAT(const char *name) {
     McArg *p;
+    /* Wipe the request area, put the path in and send the request. */
     sceNetcnfifInit();
     p = &buf;
     Libc_Strcpy__as_strcpy(p->name, name);

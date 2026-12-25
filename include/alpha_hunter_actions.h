@@ -60,7 +60,7 @@ typedef struct {
     u32 statusFlags;
 } HunterTarget;
 
-extern HunterStepSet D_0023AB4C;
+extern HunterStepSet gAlphaHunterMidRangePicks;
 extern u8 gFrameStep;
 extern f32 kTwoPi;
 extern f32 D_00239E3C;

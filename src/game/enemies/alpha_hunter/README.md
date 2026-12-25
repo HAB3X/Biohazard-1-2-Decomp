@@ -25,18 +25,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_IdleWatchForTarget` | Part of idling: the alpha hunter plays its idle motion and watches for a target |
 | `AlphaHunter_BackAwayStep` | Action 1, step 8: the alpha hunter backs away from its target, five units a frame, turning to keep facing it, and drips blood as it goes |
 | `AlphaHunter_TurnInPlaceStep` | Action 1, step 12: the alpha hunter stands still for 30 frames, turns round (motion 0x1C), and starts over, so it keeps looking about |
-| `AlphaHunter_RunAttackAction` | Action 2, attacking: runs its current step (jtbl_006DAE90) |
-| `AlphaHunter_AttackStep0` | Action 2, step 0: the close attack at a target on a quarter of its health or less |
-| `AlphaHunter_RunHurtAction` | Action 3, hurt: marks its enemy set as hit (bit 0x10 of the set's dead byte) and runs its current step (jtbl_006DAEB0) |
+| `AlphaHunter_RunAttackAction` | Action 2, attacking: runs the attack step the alpha hunter is in (gAlphaHunterAttackSteps) |
+| `AlphaHunter_AttackWeakTarget` | Action 2, step 0: the attack the alpha hunter picks first for a target close by (within 100 game units) with a quarter of its health or less; also 1 time in 4 ... |
+| `AlphaHunter_RunHurtAction` | Action 3, hurt: marks its enemy set as hit (bit 0x10 of the set's dead byte) and runs its current step (gAlphaHunterHurtSteps) |
 | `AlphaHunter_Flinch` | Action 3, step 0: the alpha hunter flinches from a hit, then goes for a target within 250 units or goes back to idling or roaming |
 | `AlphaHunter_FallAfterHit` | Action 3, step 4: the alpha hunter falls from a hit (motion 0xC, or 0xD by where the hit landed), then is down |
 | `AlphaHunter_FallAfterStrongHit` | Action 3, step 6: the alpha hunter falls from a strong hit (motion 0x1E, or 0x1D by where the hit landed); players do not aim at it |
-| `AlphaHunter_RunDownAction` | Action 4, down: runs its current step (jtbl_006DAEE0) |
+| `AlphaHunter_RunDownAction` | Action 4, down: runs its current step (gAlphaHunterDownSteps) |
 | `AlphaHunter_LieDownPosture2` | Action 4, step 0: the alpha hunter lies on the floor in pose 2 (motion 0xF, held on its first frame) |
 | `AlphaHunter_LieDownPosture1` | Action 4, step 2: as AlphaHunter_LieDownPosture2, lying in pose 1 (motion 0xE); it gets up by step 3 |
-| `AlphaHunter_RunHiddenAction` | Action 5, hidden: runs its current step (jtbl_006DAF00) |
+| `AlphaHunter_RunHiddenAction` | Action 5, hidden: runs its current step (gAlphaHunterHiddenSteps) |
 | `AlphaHunter_Hide` | Action 5, steps 0 and 1: the alpha hunter is hidden: not drawn, not put on the floor, and nothing can hit it |
-| `AlphaHunter_RunEntranceAction` | Action 7, coming into the room: runs its current step (jtbl_006DAF30) |
+| `AlphaHunter_RunEntranceAction` | Action 7, coming into the room: runs its current step (gAlphaHunterEntranceSteps) |
 | `AlphaHunter_RunResetAction` | Action 10, reset: runs its current step |
 
 ### [alpha_hunter_f1.c](alpha_hunter_f1.c)
@@ -49,11 +49,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_Roam` | Action 1, step 1 |
 | `AlphaHunter_ChaseTarget` | Action 1, step 3 |
 | `AlphaHunter_HopForward` | Action 1, step 6 |
-| `AlphaHunter_AttackStep1` | Action 2 (attack), step 1, one of the 150-range attacks AlphaHunter_TryStartAttack picks: turns to its target, with a half turn (motion 0x1C) first when the ... |
-| `AlphaHunter_AttackStep3` | Action 2 (attack), step 3: the 150-range attack at a target with nothing in its hands (or picked at random) |
-| `AlphaHunter_AttackStep5` | Action 2 (attack), step 5: the close attack (target within 100, above a quarter health) |
+| `AlphaHunter_MidRangeAttack` | Action 2, step 1: one of the attacks the alpha hunter picks at 150 game units, at a target holding something (1 time in 4) |
+| `AlphaHunter_AttackUnarmedTarget` | Action 2, step 3: the attack the alpha hunter picks at 150 game units at a target with nothing in its hands |
+| `AlphaHunter_CloseAttack` | Action 2, step 5: the alpha hunter's usual close attack (a target within 100 game units with more than a quarter of its health; also 2 times in 4 at 150 game ... |
 | `AlphaHunter_RecoverFromHit` | Action 3, step 2 |
-| `AlphaHunter_HopFromHit` | Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind (hitWhere), and hops away from them at 5 units ... |
+| `AlphaHunter_HopFromHit` | Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind (hitWhere), and hops away from them at 5 game ... |
 | `AlphaHunter_HopFromHitThenKnockDown` | Step 7 of the hurt action: the same hop, kept from being hit again (enemyFlags bit 0), ending in step 5 of the hurt action (AlphaHunter_KnockedDown) |
 | `AlphaHunter_FadeOutAndRelocate` | Action 4, step 4 |
 | `AlphaHunter_WaitForEventFlag` | Action 10, step 3 |
@@ -69,11 +69,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_StandAndAimF2` | File 2's copy of AlphaHunter_StandAndAim: stands and aims at its target, and picks its next action when its timer runs out |
 | `AlphaHunter_ChaseTarget` | Action 1, step 3 |
 | `AlphaHunter_RunAttackActionF2` | Action 2 (attack), File 2: sets the unknown state byte to 1 (unknowns.tsv) and runs the current step |
-| `AlphaHunter_AttackStep0F2` | Action 2 (attack), step 0: step 0 picks the heading to the target and starts attack motion 0x12, step 1 turns toward it between frames 6 and 15, step 2 waits ... |
-| `AlphaHunter_AttackStep1` | Action 2 (attack), step 1, turning during attack motion 0x13: step 0 picks the heading (measured to the target when a mode byte of it is 2, otherwise from the ... |
-| `AlphaHunter_AttackStep2F2` | Action 2 (attack), step 2: as step 1 with attack motion 0x14, turning between frames 154 and 172 |
-| `AlphaHunter_AttackStep3` | Action 2 (attack), step 3: as step 1 with attack motion 0x15, turning between frames 28 and 68; at the end it starts motion 0, turns the actor by another ... |
-| `AlphaHunter_AttackStep5` | Action 2 (attack), step 5: as step 1 with attack motion 0x1F, turning between frames 20 and 36 |
+| `AlphaHunter_AttackWeakTargetF2` | Action 2, step 0: the attack the alpha hunter picks first for a target close by (within 100 game units) with a quarter of its health or less |
+| `AlphaHunter_MidRangeAttack` | Action 2, step 1: one of the attacks the alpha hunter picks at 150 game units, at a target holding something (1 time in 4) |
+| `AlphaHunter_TrackingAttackF2` | Action 2, step 2: the attack the alpha hunter picks at 200 game units when it or its target is low on health |
+| `AlphaHunter_AttackUnarmedTarget` | Action 2, step 3: the attack the alpha hunter picks at 150 game units at a target with nothing in its hands |
+| `AlphaHunter_CloseAttack` | Action 2, step 5: the alpha hunter's usual close attack (a target within 100 game units with more than a quarter of its health; also 2 times in 4 at 150 game ... |
 | `AlphaHunter_RunHurtActionF2` | Marks its enemy set as hit, clears the state byte and runs the current step |
 | `AlphaHunter_FlinchF2` | Plays motion 9 when a flag is set, else one of motions 6 to 8 at random; when it ends, picks the next action, or idles or roams when it has no target |
 | `AlphaHunter_KnockedDownF2` | Step handler: step 0 starts motion 0x1D; step 1 does a per-frame check after frame 100 while its aiming is on and starts motion 0x22 when the animation ends; ... |
@@ -94,7 +94,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `AlphaHunter_ApproachTarget` | Action 1, step 4 |
-| `AlphaHunter_AppearAfterDelay` | Action 10, step 2 |
+| `AlphaHunter_AppearAfterDelay` | Action 5 (hidden), step 2, in both games' tables: waits until its set starts and then as many seconds as the set says, plays animation 0x19 and then 0x18 while ... |
 
 ### [alpha_hunter_choose_action_f2.c](alpha_hunter_choose_action_f2.c)
 
@@ -136,7 +136,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `AlphaHunter_AppearAtStoredPlace` | Appears at its stored place and heading, plays motion 1 for 30 frames, then idles or roams |
 | `AlphaHunter_StaggerFromHit` | Staggers back or forward from a hit (motion 0xB or 0xA), noting whether a wall is within 150 that way, then picks the next action |
-| `AlphaHunter_HopFromHit` | Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind (hitWhere), and hops away from them at 5 units ... |
+| `AlphaHunter_HopFromHit` | Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind (hitWhere), and hops away from them at 5 game ... |
 
 ### [alpha_hunter_event_flag_wait_f2.c](alpha_hunter_event_flag_wait_f2.c)
 
@@ -192,7 +192,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_WaitAndWatch` | Step 10 of action 1: starts motion 0x18, then runs the actor's idle animation, its delayed reaction to a target and its effect timer |
 | `AlphaHunter_RunAfterTarget` | Starts motion 2 while keeping the actor's chase goal on its target, and keeps it up each frame |
 | `AlphaHunter_PlayMotion6ThenChoose` | Step 9 of action 1: plays motion 6, then chooses its next action when the motion ends |
-| `AlphaHunter_AttackStep2` | Action 2 (attack), step 2: the 200-range attack, used when the hunter or its target is low on health |
+| `AlphaHunter_TrackingAttack` | Action 2, step 2: the attack the alpha hunter picks at 200 game units when it or its target is low on health |
 | `AlphaHunter_RecoilThenRecoverOrDie` | Action 3 (hurt), the step after the stagger: plays the recoil motion 0xA or 0xB that AlphaHunter_StaggerFromHit picked, then goes to action 4 if dead and back ... |
 | `AlphaHunter_GetUpPosture2` | Plays motions 0xF and 0x10 (the second replaces the first at once) with the counters cleared, then returns the actor to action 1, step 0 |
 | `AlphaHunter_GetUpPosture1` | The same with motions 0xE and 0x11, with posture 1 instead of 2 |
@@ -223,7 +223,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_ChangeMotionF2` | Starts motion: blend 10 (0 when idle, 5 for action 1) per game frame; the same motion just runs on |
 | `AlphaHunter_ProbeForWall` | Looks for a wall within reach of a, yawOffset to the side of its heading |
 | `AlphaHunter_UnusedActionF2` | Actions 6, 8 and 9 |
-| `AlphaHunter_SendHiddenStep` | Clears the hidden step the enemy and its set keep and tells the other players: event 0x32, or with flag its nearest route point and event 0x1E |
+| `AlphaHunter_SendHiddenStep` | Clears the hidden step the enemy and its set keep and tells the other players: event 0x32, or with flag its nearest route point and event 0x1E. Name: worked ... |
 | `AlphaHunter_ApplyAimTurns` | Turns the model nodes of the work block's two turns, and clears both unless the floor is of kind 1 |
 | `AlphaHunter_EaseAimBack` | Brings the first angle of both turns back toward 0, by 0x200 a frame |
 

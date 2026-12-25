@@ -53,9 +53,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `play_visual34_descriptor16d` | Plays the motion D_006DC2C0 of action 0x34, then puts the actor back in action 1, standing (motion 0x2050) |
-| `play_visual34_descriptor16e` | As play_visual34_descriptor16d, with the motion D_006DC2C8 |
-| `initialize_visual31_and_loop` | Plays the motion D_006DC1D8 of action 0x31 and stays in it |
+| `play_visual34_descriptor16d` | Step 0x96 of action 1 (File 1): the character plays the animation D_006DC2C0, then stands |
+| `play_visual34_descriptor16e` | Step 0x97 of action 1 (File 1): as play_visual34_descriptor16d (step 0x96), with the animation D_006DC2C8 |
+| `initialize_visual31_and_loop` | Step 0x81 of action 1 (File 1): the character plays the animation D_006DC1D8, with no shadow, and keeps playing it until another step takes over |
 
 ### [push_and_scripted.c](push_and_scripted.c)
 
@@ -119,10 +119,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_StartAction1Step` | Starts action 1 with the given step |
-| `Grid_SettleSharedPusher` | Settles who owns a room object several players push: an actor without an object restarts action 1 in motion 0x2050; one next to another pusher of the same ... |
-| `Char_YieldSharedGrid` | Gives up a shared room object when another player holding the same one has a lower player number: an actor without an object restarts action 1 in motion ... |
-| `Char_JoinSharedGridPush` | Joins a push of a shared room object: an actor without an object stands again in motion 0x2050, one whose flags word (0xF80) lacks bit 0 goes to step 0xB1 |
+| `Char_StartAction1Step` | Puts the character in action 1 at the given step, from its first piece, and remembers where it stands |
+| `Grid_SettleSharedPusher` | File 1's control check for step 0xAF of action 1 (the character at an object it is about to push) |
+| `Char_YieldSharedGrid` | File 1's control check for step 0xB2 of action 1 (pushing together) |
+| `Char_JoinSharedGridPush` | File 1's control check for step 0xB4 of action 1 (ending a push) |
 
 ### [push_and_scripted_f2.c](push_and_scripted_f2.c)
 
@@ -182,7 +182,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `route_grid_slot_request_by_answer` | Decides, from the server's answer (online) or the number of other actors sharing the room object, whether the actor keeps pushing it or lets go |
+| `route_grid_slot_request_by_answer` | File 1's control check for step 0xAE of action 1 (leaning against a heavy object) |
 
 ### [push_and_scripted_paired_f1.c](push_and_scripted_paired_f1.c)
 
@@ -194,9 +194,9 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 | Function | What it does |
 |---|---|
-| `Char_PlayMotionThenStep10` | Plays the motion D_006DC4A0 names and goes on to step 0x10 when it ends; entered at sub-step 5, it goes on to step 0xF at frame 40 |
-| `align_scripted_target_wait_then_move` | Walks to a spot and heading, waits there for a set number of frames, then walks on for a set distance and stands |
-| `play_visual3f_motion2034_and_emit_sound` | Plays the motion D_006E77E0 names, with sound 0x28 at the frame given for the character's motion set and condition, then stands |
+| `Char_PlayMotionThenStep10` | George's own special action in File 1 (action 2, step 0x17; File 1's table D_006DF100 holds the eight characters' special actions at steps 0x14 to 0x1B) |
+| `align_scripted_target_wait_then_move` | A character walks to a set spot and heading, waits there, then walks on a set distance and stands |
+| `play_visual3f_motion2034_and_emit_sound` | Step 0xB8 of action 1 in both games: the character plays the animation D_006E77E0 names, with a sound at a set frame, then stands |
 
 ### [push_and_scripted_play_to_end_f2.c](push_and_scripted_play_to_end_f2.c)
 
@@ -211,9 +211,9 @@ Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepTilt` | Tilts the character to the ground over the length of a motion, holds the pose, then tilts it back up |
-| `Char_StepTiltTurn` | Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion |
-| `Char_SteerWhileTurningInPlace` | Steers the character left or right while it plays the turn-in-place motion |
+| `Char_StepTilt` | Jim's own special action: he lies down flat, stays down while the player holds the run control, then gets up |
+| `Char_StepTiltTurn` | Yoko's own special action in File 1: she tilts to the ground, turns half round (0x8000) and plays a second animation, then gets up |
+| `Char_SteerWhileTurningInPlace` | Steps 0x75 and 0x76 of action 1 (File 1): in the special way of moving of steps 0x74 to 0x7E (the one step 0x63 leads into after a climb; what it looks like in ... |
 
 Drafts that do not match the game yet: `align_states8e_8f`.
 
@@ -238,11 +238,11 @@ Drafts that do not match the game yet: `align_states8e_8f`.
 
 | Function | What it does |
 |---|---|
-| `play_descriptor_2dd_then_step_74` | Plays the motion D_006DC198 of action 0x2D, then puts the actor in action 1, substate 0x74 |
-| `play_descriptor_2e1_then_return` | Plays the motion D_006DC1A0 of action 0x2D, then puts the actor back in action 1, standing (motion 0x2050) |
-| `play_descriptor2e3_turn_half_circle` | Plays the motion D_006DC1C8 of action 0x2D, then turns the actor half a circle and puts it in action 1, substate 0x74 |
-| `play_visual37_descriptorf6` | Plays the motion D_006DC3C0 of action 0x37 at speed D_00239DDC, then puts the actor back in action 1, standing (motion 0x2050); a pending motion change puts it ... |
-| `play_descriptor_2d6_with_task` | Plays the motion D_006DC128 of action 0x2B, with the task that holds the room model unkABB, then puts the actor back in action 1, standing (motion 0x2050) |
-| `initialize_resource_flag` | Clears the top flag of the object in hand, then plays the motion D_006DC138 of action 0x2B and stays in it |
+| `play_descriptor_2dd_then_step_74` | Step 0x7D of action 1 (File 1): the character plays the animation D_006DC198, then goes back to step 0x74 (the holding pose of that special way of moving) |
+| `play_descriptor_2e1_then_return` | Step 0x7E of action 1 (File 1): the character plays the animation D_006DC1A0, which ends that special way of moving, then stands in the normal action |
+| `play_descriptor2e3_turn_half_circle` | Step 0xDE of action 1 (File 1): the character plays the animation D_006DC1C8, turns half round (0x8000), and goes back to step 0x74 of that special way of ... |
+| `play_visual37_descriptorf6` | Step 0xB7 of action 1 (File 1): the character plays the animation D_006DC3C0 at the speed D_00239DDC (animation frames a game frame), then stands |
+| `play_descriptor_2d6_with_task` | Step 0x6F of action 1 (File 1): the character plays the animation D_006DC128 while a door's model (doorModel) swings with it (Player_StartYawModelTask, kind ... |
+| `initialize_resource_flag` | Step 0x6D of action 1 (File 1): the item in the character's hand is hidden, the character casts no shadow, and it plays the animation D_006DC138 and stays in ... |
 
 Made by `tools/signs.py`.

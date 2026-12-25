@@ -1,6 +1,13 @@
 /* FILE 2 ONLY | online > lobby > talking to the server > lobby_server_requests_f2.c */
-/* NETWK.BIN, File 2: requests to the lobby server and the reading of its answers: rooms' and lobbies' data, personal
-   records, user searches, chat messages, server notices and the download list. */
+/* NETWK.BIN, File 2 (NETWK.BIN is the online part of the game, loaded when you go online): requests to the lobby server
+   and the reading of its answers. The lobby server is Capcom's computer that holds the plazas, lobbies and rooms you
+   meet other players in. Most functions here are handlers: the lobby server's message table (lobby_ptr_tables_f2.c)
+   runs one when a message of its kind arrives, and it reads the message's numbers and texts in order
+   (GetRecvData8/16/32 read a 1-, 2- or 4-byte number; each answers where the next one starts). Also the names and
+   explanations of plazas and lobbies, the player records, the user search, chat, server notices and the download list.
+   D_0064C69C holds the answer's error (0 for none).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -13,8 +20,6 @@
 #include "capcom/lobby_cmd.h"
 
 
-/* one downloadable file as File 2's list gives it: the size, and where it comes from (floats to the copy, as
-   in File 1's ObDlRow) */
 int memcpy();           /* declared this way: the original loads the source before the length */
 s32 Cnet_GetAnnexPlayerCount(s32 *);
 void func_00557670(void);
@@ -24,7 +29,11 @@ void func_00557670(void);
 #define CNET_ROOM_SIZE 0x164
 typedef struct { u8 pad0[0x4746]; u16 list[0x164 / 2]; } TwinRoomList;
 
-/* Copies the files already received into one buffer.
+/* Takes the files the server sent: when the download worked (res.val 0) it copies the download list's rows into
+   gDownloadFiles and each file's bytes into one work area (0x2100 bytes, cleared first; each file starts on a 64-byte
+   boundary), keeps where each file starts, and moves the front end's steps on. A failure (-1) only moves the steps on.
+   It does nothing while the front end is in mode 6. Runs when the server's download answer comes. Name: worked out from
+   what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Download_TakeFiles(NetResult res) {
@@ -56,14 +65,16 @@ void Download_TakeFiles(NetResult res) {
     }
 }
 
-/* Copies a halfword of the lobby work to gAnnexPlayerCount.
+/* Copies the number of players in the annex (a lobby's extra area) into gAnnexPlayerCount for the online front end.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void copy_lobby_halfword(void) {
     Cnet_GetAnnexPlayerCount(gAnnexPlayerCount);
 }
 
-/* Reads the connection pair from the reply, sends it back and asks for the next step.
+/* Runs when the server sends its connection pair (two numbers that pair this console with the server): reads it, sends
+   it back, then sends the next command (func_00557670). Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Cnet_SendConnPair(void) {
@@ -72,8 +83,11 @@ void Cnet_SendConnPair(void) {
     func_00557670();
 }
 
-/* Cnet_TakeEcho: lobby client, take echo.
-   Takes the server's echo, as Monster Hunter's network library does, then answers it.
+/* Cnet_TakeEcho: Cnet_ stands for lobby client.
+   Runs when the server's echo comes back while you log in: adds the echo's time (sixteen times D_0064C6DC, in the
+   server's ticks) to a total and sends another echo, four in all. After the fourth it keeps the average of the four
+   (D_00638E5C) as the line's delay and sends the first data. Name: worked out from what it does (as Monster Hunter's
+   network library does).
    Games: File 2 only.
    Versions: Japanese. */
 void Cnet_TakeEcho(void) {
@@ -90,29 +104,30 @@ void Cnet_TakeEcho(void) {
     Cnet_SendAfterEchoTest();
 }
 
-/* _cnet_RecvFromLbs_AnswerBillEstimate: message from the lobby server, answer bill estimate.
-   Does nothing: an empty function the game keeps.
+/* _cnet_RecvFromLbs_AnswerBillEstimate: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   Does nothing: the server's answer about the bill estimate (the price of play time) is ignored. Name: from the game's
+   symbols (Monster Hunter 1's symbol table: the same handler list, its entries in the same order).
    Games: File 2 only.
    Versions: Japanese. */
 void _cnet_RecvFromLbs_AnswerBillEstimate(void) {
 }
 
-/* Cnet_SendPhone: lobby client, send phone.
-   Sends the telephone number (cnet).
+/* Runs when the server asks for it: sends the telephone number (cnet: Capcom's lobby client). Name: worked out from
+   what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Cnet_SendPhone(void) {
     __cnet_SendSet_TelephoneNumber();
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005565B0(void) {
 }
 
-/* Lbs_SendMatchRecord: lobby server send match record.
-   Answers the server's request 0x6138 with the match record.
+/* Runs when the server asks (request 0x6138) for the record of the last match: sends it, while one is kept
+   (D_0064C4E8). Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Lbs_SendMatchRecord(void) {
@@ -121,8 +136,11 @@ void Lbs_SendMatchRecord(void) {
     }
 }
 
-/* Reads a personal record from the reply, with the option lists read for every row (the shared copy is
-   _cnet_RecvFromLbs_AnswerPersonalRecordData, in cnlbsg.c).
+/* Reads one entry of a player's record (the numbers the records pages show) when the server sends it, while the record
+   request waits (D_0064C608). The entry goes in File 2's record table (3 columns, 0x118 bytes each). When D_0064C69A is
+   above 0x27 it also reads two groups of three users (each two bytes, an 8-byte id and a 16-byte handle). Every message
+   counts one more entry read. The shared copy is _cnet_RecvFromLbs_AnswerPersonalRecordData in cnlbsg.c. Name: worked
+   out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Record_ReadPersonal(void) {
@@ -156,8 +174,9 @@ void Record_ReadPersonal(void) {
     }
 }
 
-/* Reads a personal record's text and six bytes from the reply (the shared copy is
-   _cnet_RecvFromLbs_AnswerPersonalRecordVide, in cnlbsg.c).
+/* Reads the text and six bytes of one entry of a player's record when the server sends them, while the record request
+   waits, and counts one more entry read. The shared copy is _cnet_RecvFromLbs_AnswerPersonalRecordVide in cnlbsg.c.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Record_ReadPersonalText(void) {
@@ -177,7 +196,7 @@ void Record_ReadPersonalText(void) {
     }
 }
 
-/* Sends the lobby server the command that follows the connection pair.
+/* Sends the lobby server command 0x61A0 with one byte (D_00638E42) after the connection pair.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00557670(void) {
@@ -187,7 +206,9 @@ void func_00557670(void) {
     Write_Socket(send_work);
 }
 
-/* Reads a server notice, or reports the server's message.
+/* Runs when a server notice comes: while a request waits for it (burst slot 0) and no error is set, it keeps the
+   notice's two numbers and tells the request (answer 0, kind 0xC). Otherwise it shows the server's message and signals
+   event 2. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Notice_Read(void) {
@@ -206,21 +227,21 @@ void Notice_Read(void) {
     }
 }
 
-/* Gives the first value of the last server notice.
+/* Gives the first number of the last server notice. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void ServerNotice_GetFirst(s32 *out) {
     *out = D_00671A20[0];
 }
 
-/* Gives the second value of the last server notice.
+/* Gives the second number of the last server notice. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void ServerNotice_GetSecond(s32 *out) {
     *out = D_00671A24[0];
 }
 
-/* Receives the server's message and signals event 2.
+/* Runs when the server sends a message to show: reads it and signals event 2. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Lbs_RecvServerMsg(void) {
@@ -228,14 +249,15 @@ void Lbs_RecvServerMsg(void) {
     _cnetEvent_JumpCallBack(2, 0);
 }
 
-/* Records the result of a send request.
+/* Writes a send request's result (byte 0xC of the request). Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Request_SetResult(void *request, s8 result) {
     FIELD(request, s8, 0xC) = result;
 }
 
-/* Reads how many pieces a reply has, when it has no error, and returns to its caller.
+/* Runs when an answer in pieces starts: reads how many pieces will follow (when there is no error), then lets the
+   waiting request go on. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Reply_ReadPieceCount(void) {
@@ -245,8 +267,9 @@ void Reply_ReadPieceCount(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Cnet_GetPlazaName: lobby client, get plaza name.
-   Copies plaza n's name into dst.
+/* Cnet_GetPlazaName: Cnet_ stands for lobby client.
+   Copies plaza room's name (plazas are numbered from 1) into dst; the plaza list draws it. Answers 0. Name: worked out
+   from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetPlazaName(s32 room, char *dst) {
@@ -254,8 +277,9 @@ s32 Cnet_GetPlazaName(s32 room, char *dst) {
     return 0;
 }
 
-/* Cnet_GetPlazaPlayerCounts: lobby client, get plaza player counts.
-   Copies the first n player counts of a plaza into out.
+/* Cnet_GetPlazaPlayerCounts: Cnet_ stands for lobby client.
+   Copies the first n player counts of plaza room's list into out, for the room list. Answers 0. Name: worked out from
+   what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetPlazaPlayerCounts(u16 room, u16 n, u16 *out) {
@@ -267,8 +291,9 @@ s32 Cnet_GetPlazaPlayerCounts(u16 room, u16 n, u16 *out) {
     return 0;
 }
 
-/* Cnet_GetPlazaExplanation: lobby client, get plaza explanation.
-   Copies plaza n's explanation into dst.
+/* Cnet_GetPlazaExplanation: Cnet_ stands for lobby client.
+   Copies plaza room's explanation (the line under its name) into dst, for the plaza list. Answers 0. Name: worked out
+   from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetPlazaExplanation(s32 room, char *dst) {
@@ -276,8 +301,7 @@ s32 Cnet_GetPlazaExplanation(s32 room, char *dst) {
     return 0;
 }
 
-/* Lbs_GetLobbyCount: lobby server get lobby count.
-   Gives the number of lobbies received.
+/* Gives the number of lobbies the server sent, for the lobby list. Answers 0. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Lbs_GetLobbyCount(u16 *out) {
@@ -285,8 +309,8 @@ s32 Lbs_GetLobbyCount(u16 *out) {
     return 0;
 }
 
-/* Cnet_GetLobbyName: lobby client, get lobby name.
-   Copies lobby n's name into dst.
+/* Copies lobby room's name (lobbies are numbered from 1) into dst, for the lobby list. Answers 0. Name: worked out from
+   what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetLobbyName(s32 room, char *dst) {
@@ -294,8 +318,7 @@ s32 Cnet_GetLobbyName(s32 room, char *dst) {
     return 0;
 }
 
-/* Cnet_GetLobbyStatus: lobby client, get lobby status.
-   Gives lobby n's status byte.
+/* Gives lobby room's status byte, for the lobby list. Answers 0. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetLobbyStatus(s32 room, u8 *out) {
@@ -303,8 +326,7 @@ s32 Cnet_GetLobbyStatus(s32 room, u8 *out) {
     return 0;
 }
 
-/* Cnet_GetLobbyExplanation: lobby client, get lobby explanation.
-   Copies lobby n's explanation into dst.
+/* Copies lobby room's explanation into dst, for the lobby list. Answers 0. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Cnet_GetLobbyExplanation(s32 room, char *dst) {
@@ -312,7 +334,8 @@ s32 Cnet_GetLobbyExplanation(s32 room, char *dst) {
     return 0;
 }
 
-/* Reply handler: reads how many lobbies there are.
+/* Runs when the lobby list's answer starts: reads how many lobbies follow (when there is no error), then lets the
+   waiting request go on. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Cnet_RecvLobbyCount(void) {
@@ -322,7 +345,8 @@ void Cnet_RecvLobbyCount(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Reads one setting from the reply, when it has no error, and returns to its caller.
+/* Runs when its server answer comes: reads one setting byte into D_00654904 (when there is no error), then lets the
+   waiting request go on.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0055B2B0(void) {
@@ -335,7 +359,7 @@ void func_0055B2B0(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Reads a second setting from the reply, when it has no error, and returns to its caller.
+/* As func_0055B2B0, for the setting byte D_00654905.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0055B3E0(void) {
@@ -348,7 +372,7 @@ void func_0055B3E0(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Reads a third setting from the reply, when it has no error, and returns to its caller.
+/* As func_0055B2B0, for the setting byte D_00654906.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0055BDF0(void) {
@@ -358,19 +382,19 @@ void func_0055BDF0(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0055C220(void) {
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0055C230(void) {
 }
 
-/* Reads an id and then n values from the reply.
+/* Reads an id and then n 2-byte numbers from the server's message. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Reply_ReadIdAndValues(u16 n, u16 *id, u16 *vals) {
@@ -383,7 +407,8 @@ void Reply_ReadIdAndValues(u16 n, u16 *id, u16 *vals) {
     }
 }
 
-/* Writes where the user searched for was found: the three lobby levels and the kind.
+/* Gives where the user you searched for is: the plaza, lobby and room numbers and a kind byte. Name: worked out from
+   what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void UserSearch_GetPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
@@ -393,7 +418,8 @@ void UserSearch_GetPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
     *kind = D_0067E49F[0];
 }
 
-/* Sends the user search request to the lobby server.
+/* Starts a search for a user (by id arg0) in the background (a request slot; arg1 is passed to the slot). The mail
+   screens call it. Answers the slot, or -1 when none is free. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 int UserSearch_Send(int arg0, int arg1) {
@@ -406,7 +432,8 @@ int UserSearch_Send(int arg0, int arg1) {
     return -1;
 }
 
-/* Gives the found user's plaza, lobby, room and kind.
+/* Gives where the user you searched for is, as UserSearch_GetPlace does (the two are the same code). Name: worked out
+   from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void UserSearch_CopyPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
@@ -416,7 +443,8 @@ void UserSearch_CopyPlace(u16 *cls, u16 *area, u16 *floor, u8 *kind) {
     *kind = D_0067E49F[0];
 }
 
-/* Reads where a searched user was found from the reply: the three lobby levels and the kind.
+/* Reads where a searched-for user is from the server's answer: the plaza, lobby and room numbers and the kind byte.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void UserSearch_ReadPlace(void) {
@@ -424,7 +452,8 @@ void UserSearch_ReadPlace(void) {
                  GetRecvData16(D_0067E49C, GetRecvData16(D_0067E49A, GetRecvData16(D_0067E498, recv_work))));
 }
 
-/* Receives the patch data when the server has a patch.
+/* Runs when part of a patch (an update the server sends) arrives: reads it while a patch is expected (D_0064C4E8).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Patch_Recv(void) {
@@ -433,45 +462,47 @@ void Patch_Recv(void) {
     }
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005607A0(void) {
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00560960(void) {
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00560970(void) {
 }
 
-/* Runs a network library hook.
+/* Runs when its server message comes: calls func_703A40 in the network library (what it does is not known yet).
    Games: File 2 only.
    Versions: Japanese. */
 void func_00560980(void) {
     func_703A40();
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00560990(void) {
 }
 
-/* Sends a chat message (cnet).
+/* Sends your typed chat line. The chat line calls it with where to send, the text and its length; this C copy names no
+   parameters, so they go on unchanged to __cnet_SendSet_ChatMessage. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Chat_Send(void) {
     __cnet_SendSet_ChatMessage();
 }
 
-/* Reads a two-part reply and signals that a server notice has come.
+/* Runs when its server notice comes: reads an 8-byte part and a text of up to 0x300 bytes, then signals event 0xC (a
+   notice has come).
    Games: File 2 only.
    Versions: Japanese. */
 void func_00560B80(void) {
@@ -479,7 +510,7 @@ void func_00560B80(void) {
     _cnetEvent_JumpCallBack(0xC, 0);
 }
 
-/* Reads a two-part reply and signals that a server notice has come, for the second kind of notice.
+/* As func_00560B80, for the second kind of notice in the table (the same code).
    Games: File 2 only.
    Versions: Japanese. */
 void func_00560DE0(void) {
@@ -487,13 +518,14 @@ void func_00560DE0(void) {
     _cnetEvent_JumpCallBack(0xC, 0);
 }
 
-/* Does nothing: an empty function the game keeps.
+/* Does nothing: an empty place in the lobby server's message table.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00561B20(void) {
 }
 
-/* Receives the server's message and returns to the caller waiting for it.
+/* Runs when the server sends a message to show while a request waits: reads it and lets the request go on with answer
+   0x2B. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Lbs_RecvServerMsgCb(void) {
