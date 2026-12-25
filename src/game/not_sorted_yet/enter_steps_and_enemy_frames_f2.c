@@ -83,7 +83,7 @@ extern void (*jtbl_0074E9E0[])(Thing *t);
 
 void Enemy_ResetTimersForAction(ActorF2 *a);
 
-void func_005B1210(void *a, s32 b, s32 c, f32 d);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
 s32 func_0058EBD0(void);
 
 /* Starts animation `motion` on every animation layer of the character (each layer plays its own animation on the same
@@ -103,8 +103,8 @@ void Actor_PlayOrContinueMotion(DrawObjFull *o, s32 motion) {
 
 /* Answers in `out` where a character moving from `ref` to `pos` ends up. That is `pos`, unless the room's objects are
    placed and `ref` is 50 to 250 game units above a floor height the game keeps at 0x397214 (not named yet); then
-   func_0068C650 works the place out against the room's objects (what it does is not known yet). Char_SettleAfterMove
-   runs it every frame a character moves, so the character does not end up inside an object.
+   Grid_ClampToOccupant works the place out against the room's objects (what it does is not known yet).
+   Char_SettleAfterMove runs it every frame a character moves, so the character does not end up inside an object.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,7 +116,7 @@ void Pos_AdjustForFloorBand(f32 *pos, f32 *ref, f32 *out) {
     } else {
         dy = ref[1] - *(f32 *)0x397214;
         if (dy >= 50.0f && dy <= 250.0f) {
-            func_0068C650(pos, ref, out);
+            Grid_ClampToOccupant(pos, ref, out);
         } else {
             *(Vec3 *)out = *(Vec3 *)pos;
         }
@@ -345,18 +345,18 @@ void Scenario_RunSpecialStep(void *a) {
     }
 }
 
-/* File 2's Camera_AskForKind5View: starts the camera height-curve task (func_005AAB90) with its four values (`b` which
-   curve, `a` the wait in frames, `c` how long it runs in frames, `d` the scale), so the view bobs or shakes. It sets
-   byte 0x27 of the room camera's special-view record (at 0x3B31F7, not named yet) to 1 first, and back to 0 when no
-   task could be made. Animation-frame camera shakes and the scripted camera steps call it (Actor_ShakeCameraAtFrame,
-   Actor_StepCameraSequence and others).
+/* File 2's Camera_AskForKind5View: starts the camera height-curve task (Task_ShakeCameraByKeys) with its four values
+   (`b` which curve, `a` the wait in frames, `c` how long it runs in frames, `d` the scale), so the view bobs or
+   shakes. It sets byte 0x27 of the room camera's special-view record (at 0x3B31F7, not named yet) to 1 first, and back
+   to 0 when no task could be made. Animation-frame camera shakes and the scripted camera steps call it
+   (Actor_ShakeCameraAtFrame, Actor_StepCameraSequence and others).
    Games: File 2 only.
    Versions: Japanese. */
 void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode) {
     TaskArgs *task;
 
     *(u8 *)0x3B31F7 = 1;
-    task = create_callback_task(NULL, func_005AAB90);
+    task = create_callback_task(NULL, Task_ShakeCameraByKeys);
     if (task != NULL) {
         task->unk4 = b;
         task->unk10 = a;
@@ -545,10 +545,10 @@ void Enemy_RunStepA(Thing *t) {
 }
 
 /* An enemy's waiting step, every frame, only on the machine that runs the enemy and only in piece 0: counts its wait
-   down (timer0, frames, 30 a second). When it runs out it looks for a target (func_006B3580): with one found the enemy
-   starts action 2 and, online, tells the other players (event 0x37); with none it waits another 180 sixtieths of a
-   second (6 seconds; dividing by gFrameStep turns it into frames). Nothing in the C code names it, so which enemy
-   uses it is not known yet.
+   down (timer0, frames, 30 a second). When it runs out it looks for a target (Enemy_PickFarthestSeenPlayer): with one
+   found the enemy starts action 2 and, online, tells the other players (event 0x37); with none it waits another 180
+   sixtieths of a second (6 seconds; dividing by gFrameStep turns it into frames). Nothing in the C code names it, so
+   which enemy uses it is not known yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -557,7 +557,7 @@ void Enemy_WaitForTarget(ActorF2 *a) {
         switch (a->act[2]) {
         case 0:
             if (--a->timer0 <= 0) {
-                a->targetIndex = func_006B3580(a);
+                a->targetIndex = Enemy_PickFarthestSeenPlayer(a);
                 if (a->targetIndex != 0xFF) {
                     a->act[0] = 2;
                     a->act[1] = 0;
@@ -704,15 +704,15 @@ void Enemy_RunFrameFlagged(Thing *t) {
 
 /* A scenario task (one row of File 2's scenario task table, scenario_callbacks_f2.c): starts the effect of row unk4
    (the task's byte 4) of the effect table D_0074FEE0 (16-byte rows: a place, then the effect's number) with
-   func_005B1210, passing 0x27 and 2.0 (what those two do is not known yet), then ends. Which effect the player sees is
-   not known yet.
+   Effect_SpawnWithFloorMark, passing 0x27 and 2.0 (what those two do is not known yet), then ends. Which effect the
+   player sees is not known yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Task_StartTableEffect(ActorF2 *a) {
     s32 off = a->unk4 * 0x10;
 
-    func_005B1210(D_0074FEE0 + off, *(s16 *)(D_0074FEEC + off), 0x27, 2.0f);
+    Effect_SpawnWithFloorMark((f32 *)(D_0074FEE0 + off), *(s16 *)(D_0074FEEC + off), 0x27, 2.0f);
     Task_Free(a);
 }
 

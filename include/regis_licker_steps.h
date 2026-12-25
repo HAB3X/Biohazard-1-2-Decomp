@@ -24,7 +24,7 @@ void RegisLicker_RunDownAction(Thing *t);
 #else
 
 /* Actions. */
-void RegisLicker_InitF2(Thing *t);
+void RegisLicker_InitF2();
 void RegisLicker_RunDownAction(Thing *t);
 
 /* Attacks. */

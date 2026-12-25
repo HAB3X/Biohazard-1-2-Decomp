@@ -562,7 +562,7 @@ u16 RoomSound_FindAtPoint(f32 *p) {
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
-ActorC4View *Zone_FindKind1ById(u8 id) {
+struct ActorC4View *Zone_FindKind1ById(u8 id) {
     ActorC4View *p;
 
     if (gFreeZoneCount == 0x80) {

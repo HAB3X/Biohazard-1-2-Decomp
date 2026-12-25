@@ -8,7 +8,7 @@
 #include "actor_f2.h"
 
 /* Actions. */
-void func_005E4D50(Thing *t);
+void Enemy45_Start();
 void Enemy45_Move(Thing *t);
 void dispatch_step_5E5ED0(ActorD *a);
 void dispatch_step_5E6640(ActorD *a);
@@ -23,8 +23,8 @@ void Enemy45_WalkRoute(ActorD *a);
 void Enemy45_StandAndWatch(ActorD *a);
 void Enemy45_WalkAfterTarget(ActorD *a);
 void Enemy45_HurryAfterTarget(ActorD *a);
-void func_005E57A0(Thing *t);
-void func_005E5A30(Thing *t);
+void Enemy45_StepWalkToDoor();
+void Enemy45_StepGoToTargetNode();
 void Enemy45_WalkAfterTargetBriefly(ActorD *a);
 void glide_actor_to_stored_point(ActorD *a);
 
@@ -34,7 +34,7 @@ void Enemy45_AttackFirst(ActorD *a);
 void Zombie_PlayHalfTurn(Thing *t);
 void Zombie_PlayShortMotion7(Thing *t);
 void Enemy45_AttackSecond(ActorD *a);
-void func_005E6450(ActorD *a);
+void Enemy45_StepAttackFromAhead();
 
 /* After a hit. */
 void Zombie_TurnAndRecoil(ActorD *a);
@@ -44,8 +44,8 @@ void Enemy45_HurtSecondSlot(Thing *t);
 /* Down. */
 void func_005E68C0(ActorD *a);
 void Zombie_RunUnhittablePhase(Thing *t);
-void func_005E6D50(ActorD *a);
-void func_005E7090(ActorD *a);
+void Enemy45_StepWalkUpToDoor();
+void Enemy45_StepLieAtSpot();
 void Enemy45_StepComeBack();
 void Enemy45_StayDownHidden(ActorF2 *a);
 
@@ -56,8 +56,8 @@ void Zombie_WaitThenAppearB(ActorD *a);
 
 /* Entering a room. */
 void dispatch_step_5E77B0(ActorD *a);
-void func_005E8020(ActorD *a);
-void func_005E8310(ActorD *a);
+void Enemy45_GoThroughDoor();
+void Enemy45_ComeThroughDoor();
 void Enemy45_ComeOutOfDoor(ActorD *a);
 
 /* Returning to the room. */
@@ -68,7 +68,7 @@ void Zombie_AppearAndRoute(Thing *t);
 /* Door sequence while down. */
 void advance_substep_and_start_tracks(ActorD *a);
 void Enemy45_TurnToDoor(Thing *t);
-void func_005E78B0(ActorD *a);
+void Enemy45_StepAtDoor();
 void Enemy45_OpenDoorStart(Thing *t);
 void Zombie_DownedWait(ActorD *a);
 void Enemy45_DoorWaitStart(Thing *t);

@@ -41,7 +41,7 @@ s32 Combine_UseJunkPartsF2(ItemSlot *a, ItemSlot *b, s32 c);
 s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 arg);
 s32 ItemCombine_AddEight(ItemSlot *a, ItemSlot *b);
 s8 ItemSlot_TransferCount(ItemSlot *a, ItemSlot *b, s16 n);
-void func_0058B360(s16 kind, s16 arg, s16 x, DrawObjFull *o);
+void Item_LogPlaceUse(s16 where, s16 item, s16 count, DrawObjFull *who);    /* match: the caller saw a short */
 
 void ItemSlot_LetGoOfModel(s32 slot, void *vecA, void *vecB);
 
@@ -82,7 +82,7 @@ s32 ItemSlot_SpendCount(ItemSlot *e, s16 step) {
    an answer of 2 becomes 3. Kinds: 1, 2, 22, 23 top one up from the other; 3 merge two stacks; 4-6 change one and
    use the other up; 7, 8 change a grenade launcher's rounds; 9, 10 turn one into another item; 11, 12 swap the two
    counts (func_00587A50); 13, 14 fill the first; 15, 16 the medical set; 17 David's vinyl tape; 18, 19 the junk
-   parts; 20 change with a follow-up; 24, 25 add eight. When anything happened, func_0058B360 (not turned into C yet)
+   parts; 20 change with a follow-up; 24, 25 add eight. When anything happened, Item_LogPlaceUse
    runs for the owner; it takes the same four values as File 1's Item_RecordCombineInFile, which records the
    combination in the player's file.
    Name: worked out from what it does.
@@ -207,7 +207,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
             } else {
                 o = &gPlayers[b->owner - 1];
             }
-            func_0058B360(kind, arg, x, o);
+            Item_LogPlaceUse(kind, arg, x, o);
         }
     }
     return r;

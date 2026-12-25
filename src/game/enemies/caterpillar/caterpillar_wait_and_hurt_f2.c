@@ -27,7 +27,7 @@ void or_primary_motion_track_flags_82(ActorF2 *a);
 void Actor_ClearTrackRestartMarks(Actor *a);
 s16 Enemy_RollWaitByDifficulty(ActorF2 *a, u8 row);
 
-extern s32 D_24B1F0;
+extern s32 gCaterpillarAttacker;
 
 extern Thing *gCaterpillarTarget;
 
@@ -37,7 +37,7 @@ s32 Enemy_IsRunByThisMachine(Thing *t);
 
 /* Action 1, step 7: the caterpillar waits two seconds in motion 3, then rears up (motion 4) and picks its next move.
    The rear-up ends early when a player comes within 400 game units once it is past frame 34. Its next move comes
-   from func_0069E9E0 (code not in C yet).
+   from Caterpillar_ChooseNextF2.
 
    When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing.
 
@@ -81,7 +81,7 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
     case 2:
         /* When the rear-up ends, or a player is near, pick the next move. */
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 34.0f) != 0) {
-            func_0069E9E0(a, 0);
+            Caterpillar_ChooseNextF2(a, 0);
         }
         break;
     }
@@ -94,7 +94,7 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
    When the game runs it: every frame of an idle; no C code calls it (its caller is game code not turned into C yet).
    In: a, the caterpillar. Out: nothing. Starting at 0xFF also tells the other players (message 0x3D); starting at 0
    does not set the timer. Each frame it sets a mark of the caterpillar's (unkD89) to 1; what reads it is not known
-   yet. Its next move comes from func_0069E9E0 (code not in C yet).
+   yet. Its next move comes from Caterpillar_ChooseNextF2.
 
    Name: worked out from what it does.
    Games: File 2 only.
@@ -139,7 +139,7 @@ void Caterpillar_WaitBeforeNextMove(ActorF2 *a) {
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
-            func_0069E9E0(a, 3);
+            Caterpillar_ChooseNextF2(a, 3);
         }
         break;
     }
@@ -156,7 +156,7 @@ void Caterpillar_WaitBeforeNextMove(ActorF2 *a) {
    Versions: Japanese. */
 void Caterpillar_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
-    D_24B1F0 = FIELD(t, s32, 0x11C);
+    gCaterpillarAttacker = FIELD(t, s32, 0x11C);
     jtbl_0073C660[t->act[1]](t);
 }
 
@@ -164,7 +164,7 @@ void Caterpillar_RunHurtAction(Thing *t) {
    nearest route point (action 1, step 5) when a switch of the caterpillar's (unkD85) is on and
    Caterpillar_SetGoalToNearestNode finds one; it then notes its health less 1200 as a mark to compare with later
    (unkD7A; what compares it is code not in C yet, so why 1200 is not known yet). Otherwise it picks its next move
-   (func_0069E9E0, code not in C yet).
+   (Caterpillar_ChooseNextF2).
 
    When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. Piece 0 answers the hit
    first; a start at piece 0xFF tells the other players (message 0x3E). When its enemyFlags has 0x20 ("it has turned
@@ -210,7 +210,7 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
                 if (a->enemyFlags & 0x20) {
                     a->tellOthers = 0x58;
                 }
-                func_0069E9E0(a, 0);
+                Caterpillar_ChooseNextF2(a, 0);
             }
         }
         break;

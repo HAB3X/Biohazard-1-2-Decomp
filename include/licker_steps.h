@@ -29,7 +29,7 @@ void Licker_ReachForTargetStep(DrawObjFull *o);
 /* After a hit. */
 void Licker_RecoilStep(Thing *t);
 void Licker_RecoilFallStep(Thing *t);
-void Licker_KnockedOffSurfaceStep(Thing *t);
+void Licker_KnockedOffSurfaceStep();
 void Licker_FallFromSurfaceStep(DrawObjFull *o);
 
 /* Down. */
@@ -64,7 +64,7 @@ void Licker_GlideToSentPose(Thing *t);
 /* Attacks. */
 void Licker_MeleeAttackStep(Thing *t);
 void Licker_PounceStep(Thing *t);
-void Licker_HoldTargetStep(Thing *t);
+void Licker_HoldTargetStep();
 
 /* After a hit. */
 void Licker_Flinch(Thing *t);
@@ -105,7 +105,7 @@ void Licker_GlideToSavedPointStep(ActorD *a);
 /* Attacks. */
 void Licker_MeleeAttackStep(ActorD *a);
 void Licker_PounceStep(Thing *t);
-void func_005FA7B0(ActorD *a);
+void Licker_HoldTargetStep();
 
 /* After a hit. */
 void Licker_Flinch(ActorD *a);
@@ -113,10 +113,10 @@ void Licker_Flinch(ActorD *a);
 /* Down. */
 void Licker_FallDownStep(ActorD *a);
 void Licker_ReviveStep(Thing *t);
-void func_005FB5D0(ActorD *a);
+void Licker_StepFallAndLie();
 void Licker_LieStep(ActorD *a);
 void Licker_ReviveOtherSideStep(Thing *t);
-void func_005FBA20(ActorD *a);
+void Licker_StepFallAndLieOtherSide();
 void Licker_LieOtherSideStep(ActorD *a);
 void Licker_FadeOutStep(ActorD *a);
 

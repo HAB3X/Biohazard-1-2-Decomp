@@ -71,6 +71,7 @@ Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
 | Function | What it does |
 |---|---|
 | `Npc_ClassifyTarget` | Whether player p can be what the NPC looks for: answers 2 for "no" (not there, not shown, or hurt, dying or dead: any of status bits 0x20 to 0x100), 1 for "not ... |
+| `Npc_FindWantedTarget` | Finds whom the NPC looks for, by its findKind, and keeps it in `found`: the player, character, NPC model or enemy with the number findWho (0 to 3), the nearest ... |
 | `Npc_GetLifeStatus` | Says whether an NPC lives: 2 dead (status bit 0x40, File 2's dead mark), 1 hurt (status bit 0x400, File 2's "being hurt" mark, while in the hurt action, action ... |
 | `Npc_StepRestoreSavedPose` | State 5 of an NPC (put back at its saved place; the NPC's states: 2 alive, 3 hurt, 4 dead, 5 this): it is set at its saved place and walked onto the floor there |
 | `Player_CancelForReaction` | Drops what a character was doing so a reaction can start: no command is pending, the "script's command" status mark (File 2's bit 0x1000) comes off, and when a ... |

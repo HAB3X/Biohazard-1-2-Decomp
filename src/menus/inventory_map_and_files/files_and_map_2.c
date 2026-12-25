@@ -133,10 +133,11 @@ s32 find_next_map_view(void) {
     return -1;
 }
 
+#ifdef VERSION_F1
 /* Writes the picture places (texture coordinates, in the picture's dots) of the item message window's scrolling
    backdrop: across from scrollU to 512 dots further, down 0 to 512 (halved when the screen draws half its lines). The
    item pages call it each frame they draw the backdrop. Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void write_background_scroll_uv(FilesBackground *t, s64 *out) {
     s32 u;
@@ -155,6 +156,7 @@ void write_background_scroll_uv(FilesBackground *t, s64 *out) {
     out[0] = (s64)u | ((s64)a << 16);
     out[2] = (s64)u2 | ((s64)b << 16);
 }
+#endif
 
 /* Moves the item message window's backdrop on by 16 dots, going back round once past 512 (its width). The window's
    background step calls it once a frame. Name: worked out from what it does.
@@ -248,11 +250,12 @@ u32 *build_file_icon_packet(MapState *icon, u32 *p, u32 src, s32 clutIndex) {
     return p + 36;
 }
 
+#ifdef VERSION_F1
 /* Writes the 16-byte heading of a block of n 16-byte pieces for the graphics chip: an order to the console's copier
    (DMA: it moves data without the main processor) to copy n pieces, and an order to pass them straight to the chip.
    The menu's lists of drawing commands start with it (append_background_sprite).
    Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void write_dma_tag(u32 *p, u32 n) {
     p[0] = n | 0x10000000;
@@ -260,6 +263,7 @@ void write_dma_tag(u32 *p, u32 n) {
     p[2] = 0;
     p[3] = n | 0x51000000;
 }
+#endif
 
 /* Keeps the menu's backdrop tinted for your virus level (0 to 3): it sets the tint's steps (4, 16, 24 or 32) and
    recolours the backdrop (colours 1 to 15 of its second colour list) only when the steps changed. Runs each frame
@@ -319,7 +323,7 @@ void reset_files_background_tint(void) {
     u32 *tint;
 
     bg = gFilesBackground;
-    bg->sparkFrame = 0;
+    bg->spriteCount = 0;
     level = Player_GetVirusLevel(gGamePlayerNo[0]);
     switch (level) {
     case 3:

@@ -137,12 +137,11 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 | `CharModel_LoadMotionsUnlessMsg` | Loads the character's motion set, if it is not loaded yet, unless a message (cutscene) is playing |
 | `CharModel_EnsureSlot` | Makes sure slot slot holds character obj's model when a scenario starts or a room reloads: keeps it when the character and its form (which of the character's ... |
 | `Room_LoadResourcesIfChanged` | When the room to show differs from the one loaded: frees the old room models and the room's loaded pieces (those filed under the numbers 0x1800 to 0x1FFF), ... |
+| `CharModel_ClearSlot` | Frees the model and the motion set held in a character slot and marks the slot empty |
 | `Room_ReleaseEnemyModels` | When the room is left: frees the model of every enemy in the enemy list (only when called with a 1 and b 1 or -1; its one caller, Room_ReleaseModelsForChange, ... |
 | `Room_ReleaseModelsForChange` | When the room is left (Room_ClearForLeaving): frees the enemy models, then clears the cached models and pictures: with a 0 the wider clear (func_005BB110 mode ... |
 | `Npc_LoadModelSlot` | Loads the model of partner (NPC) slot slot: its model number and two more numbers the loaders take (a and b, not known yet) |
 | `Player_RunPendingInteraction` | At the end of a room's loading (Room_FinishLoading): starts our player's entry into the room, the door walk-in or lift start that was waiting, through ... |
-
-Drafts that do not match the game yet: `CharModel_ClearSlot`.
 
 ### [model_release.c](model_release.c)
 

@@ -138,7 +138,7 @@ game	00549610	145	Coll_Grid0CellsOnSegment	C
 game	00549860	52	Coll_IsBlockedOnGrid0	C	549610 549930
 game	00549930	58	Coll_CellTriangleBlocksSegment	C	5E6050 5491E0 5E61E0
 game	00549A20	100	Hit_TestSegmentSphere	C	
-game	00549BB0	186	find_segment_sphere_boundary_point_with_additional_admission_margin_candidate	left	
+game	00549BB0	186	Hit_FindPointOnBall	C	
 game	00549EA0	744	Hit_SweepLine	C	549860 549BB0 549A20 54B520 636990 578300 5785B0 548D80 548E40 548DF0 5419D0
 game	0054AA40	59	Vec3_StepTowardIfClose	C	
 game	0054AB30	633	Hit_SweepBall	C	54AA40 549BB0 54B520 636990 578300 5785B0 548D80 548E40 548DF0
@@ -178,8 +178,8 @@ game	0054F940	98	Eff_SpawnBoneFollow65	C	620B70 621600 560400 620C50
 game	0054FAD0	72	Eff_StepBoneFollow65Children	C	620DA0 5E5BC0
 game	0054FBF0	312	update_child_resource65_delay_follow_and_detach_work_candidate	left	621540 620530 560080 560430 54FAD0 6214C0
 game	005500D0	82	update_camera_adjusted_effect	C	621540 620530 620ED0 6214C0
-game	00550220	416	func_00550220	C	540700 590B40
-game	005508A0	276	func_005508A0	left	540CC0
+game	00550220	416	Char_StartThroughDoor	C	540700 590B40
+game	005508A0	276	Actor_PlaceAtSwitch	C	540CC0
 game	00550CF0	103	Zone_PlaceActorAtLift	C	
 game	00550E90	32	Zone_GetKind6Value	C	
 game	00550F10	105	Zone_CheckLiftFloor	C	550E90
@@ -291,7 +291,7 @@ game	00557D00	110	play_d2_d3_recovery_motion	C	635970 635920 55C520 5A4880 55C03
 game	00557EC0	151	play_d4_d5_two_motions	C	635970 635920 55C520 5A4880 55C4E0 55C030 5A4490
 game	00558120	79	Char_PlayMotion27ThenIdle	C	635970 635920 55C520 5A4880 55C030
 game	00558260	118	classify_rotated_side_offset_forward_probe_surface_bits_candidate	left	5494C0
-game	00558440	118	func_00558440	left	5494C0
+game	00558440	118	Char_KeepOffWallAhead	left	5494C0
 game	00558620	47	Effect_SpawnRoom17Scrollers	C	620280
 game	005586E0	70	scroll_room_work_effect	C	620530
 game	00558800	9	Player_StartAction1StepB9Mash60	C	635920
@@ -356,7 +356,7 @@ game	0055C6A0	194	bind_primary_whole_model_motion_with_frame_blend_flags_and_ini
 game	0055C9B0	96	Actor_AdvanceMainMotion	C	55BC80 55C3D0
 game	0055CB30	14	Actor_BlendTracks	C	
 game	0055CB70	6	Char_StartMotionOnTrack	C	55CB90
-game	0055CB90	160	initialize_actor_animation_channel_in_selected_node_bank_candidate	left	
+game	0055CB90	160	Actor_StartTrackOfBank	left	
 game	0055CE10	53	Actor_AdvanceTrackAndEvaluate	C	55BC80
 game	0055CEF0	87	lookup_first_nonzero_motion_entry	left	
 game	0055D050	3	Char_LookUpMotionVariant	C	55CEF0
@@ -909,7 +909,7 @@ game	0058BA20	246	MotionEvents_Set8	C	565790 565DA0 5658B0
 game	0058BE00	176	MotionEvents_Set9	C	565790 565DA0 5658B0
 game	0058C0C0	95	Char_StepComputerRun	C	5C5A90 635920 637C60 62F130 639D50 58C240
 game	0058C240	77	Npc_StepWay	C	58C380 58C6B0 58C880 58CA60 58CCB0 58CD90 58CE70 58CF40 58D170 58D250 58D300 58D420 58D500 58D740 58D8F0
-game	0058C380	78	Npc_WayStand	left	635920 5A4490 55C4E0 639DF0 639D50
+game	0058C380	78	Npc_WayStand	C	635920 5A4490 55C4E0 639DF0 639D50
 game	0058C4C0	124	Char_TurnToward	C	
 game	0058C6B0	113	Npc_WayWalkTo	C	58DAB0 639DF0 6343D0 58C4C0
 game	0058C880	120	Npc_WayRunTo	C	58DAB0 639DF0 6343D0 58C4C0
@@ -1240,7 +1240,7 @@ game	005ACD50	181	spawn_contact_style_effect_group_with_special_resources_and_mu
 game	005AD030	167	Effect_SpawnTableHitWithSound	C	620DB0 620DA0 5BA250
 game	005AD2D0	87	Effect_SpawnGlint	C	620DB0
 game	005AD430	96	Effect_Spawn82Cluster	C	620DB0
-game	005AD5B0	181	spawn_actor_effect_c6_with_random_mode_count_candidate	left	620DB0
+game	005AD5B0	181	Effect_SpawnFallingSpinners	left	620DB0
 game	005AD890	106	Enemy_DripBlood	C	620DB0
 game	005ADA40	54	spawn_scaled_effect_by_table	C	620DB0
 game	005ADB20	29	Effect_Spawn41AtActor	C	620DB0
@@ -1417,7 +1417,7 @@ game	005BB480	11	CharModel_LoadMotionsUnlessMsg	C
 game	005BB4B0	50	CharModel_ReleaseSlotAssets	C	
 game	005BB580	6	CharModel_ReleaseMotionSet	C	
 game	005BB5A0	92	CharModel_EnsureSlot	C	5BB4B0 5BB580 638C00 5BB420 5BB480
-game	005BB710	42	CharModel_ClearSlot	left	5BB4B0 5BB580
+game	005BB710	42	CharModel_ClearSlot	C	5BB4B0 5BB580
 game	005BB7C0	29	Npc_LoadModelSlot	C	
 game	005BB840	14	Loading_ShowStatusOnce	C	
 game	005BB880	237	MotionEvents_Set2	C	565790 565DA0 5658B0 565C80
@@ -1428,7 +1428,7 @@ game	005BBF30	17	Msg_ClearQueue	C
 game	005BBF80	37	MsgPlay_UpdateActors	C	5E9220 638790
 game	005BC020	23	Players_RunTransition	C	
 game	005BC080	45	Players_FinishFaces	C	64A530 5E9390
-game	005BC140	185	Msg_BeginNext	left	5BF6E0 5C05B0 5BAD50 5BC690 5BC430
+game	005BC140	185	Msg_BeginNext	C	5BF6E0 5C05B0 5BAD50 5BC690 5BC430
 game	005BC430	152	Msg_LoadResources	C	5BCEA0 5BCD80 5903A0 681540 5907A0 64A670 5BB250 5BB2D0 5BF950 5A74C0 546E30 64A6F0
 game	005BC690	78	Msg_ReleaseForNext	C	5BAFB0 651040 687E90 551DB0 5A9740 590B60 5A74C0 6AC300 6200C0 543580 543C80 5A9C70
 game	005BC7D0	264	func_005BC7D0	left	6201F0 5C05B0 5BAFB0 5BB0C0 64A670
@@ -1443,9 +1443,9 @@ game	005BDC20	21	Msg_StartCuePlayback	C	5BCEA0
 game	005BDC80	29	Msg_RunFrame	C	5BF080 5BF2A0 5BF200 5BF480
 game	005BDD00	2	Msg_RunEmptySlot	C	
 game	005BDD10	98	Msg_RunSectionMoves	C	67FEB0 5903E0
-game	005BDEA0	84	Msg_RunSetMoves	left	5BDFF0
+game	005BDEA0	84	Msg_RunSetMoves	C	5BDFF0
 game	005BDFF0	305	Msg_ApplyActorCommand	C	5A5FC0 64A980
-game	005BE4C0	248	Msg_RunActorMoves	left	5417C0
+game	005BE4C0	248	Msg_RunActorMoves	C	5417C0
 game	005BE8A0	79	Msg_RunEffects	C	5479C0 650200 5BF410
 game	005BE9E0	61	Msg_RunLightChanges	C	681570
 game	005BEAE0	91	MsgPlay_RunDueActions	C	
@@ -1925,7 +1925,7 @@ game	005E9600	444	Face_UpdateEyes	left	6BDDF0
 game	005E9CF0	44	Face_LinkBones	C	
 game	005E9DA0	56	hit_cap_pk	C	
 game	005E9E80	21	hit_sphr_sphr	C	
-game	005E9EE0	353	Coll_SphereCapsule	left	5E9E80
+game	005E9EE0	353	Coll_SphereCapsule	C	5E9E80
 game	005EA470	269	Char_UpdateHangingBones	left	5E9DA0 5E9EE0
 game	005EA8B0	233	TentacleTip_PlayMotionEvents	left	578DB0
 game	005EAC60	170	RegisLicker_PlayMotionEvents	C	578DB0
@@ -1963,7 +1963,7 @@ game	005EE3A0	27	Licker_RunHurtAction	C
 game	005EE410	33	Licker_Flinch	C	5F2810 55C030 5F05D0
 game	005EE4A0	32	Licker_RecoilStep	C	5F2810 55C030 5F05D0
 game	005EE520	33	Licker_RecoilFallStep	C	5F2810 55C030 5F06E0
-game	005EE5B0	191	Licker_KnockedOffSurfaceStep	left	5F2810 55C030 577E00 55C4E0 577F80 5F2750 5F06E0
+game	005EE5B0	191	Licker_KnockedOffSurfaceStep	C	5F2810 55C030 577E00 55C4E0 577F80 5F2750 5F06E0
 game	005EE8B0	101	Licker_FallFromSurfaceStep	C	5F2810 55C030 577F80 5F2750 55C4E0 5F06E0
 game	005EEA50	118	Licker_RecoilAndFall	C	5F2750 5F2810 55C4E0 577F80 5F06E0 55C030
 game	005EEC30	18	Licker_RunDownAction	C	
@@ -2227,7 +2227,7 @@ game	00604220	190	Enemy_PickBestPlayer	C	604690 5794A0
 game	00604520	92	Enemy_PickNpcTarget	C	634640 579870
 game	00604690	48	Enemy_CanTargetPlayer	C	634640 636F60
 game	00604750	69	Enemy_UpdatePlayerInterest	C	688C10 604870
-game	00604870	305	func_00604870	left	634640 5794A0 6054B0 604D40 579870
+game	00604870	305	Enemy_ScoreAll	left	634640 5794A0 6054B0 604D40 579870
 game	00604D40	228	Enemy_ScoreTargetInView	C	5794A0 5797A0 636F60 602F10 605140 6054B0
 game	006050D0	26	Enemy_ForgetTargets	C	
 game	00605140	211	Enemy_RaiseInterest	left	605490
@@ -2700,7 +2700,7 @@ game	0063E3F0	83	actor_action_one_step39_anchor	C	635970 635920 55C520 5A4490 55
 game	0063E540	2	actor_action_one_step1f_secondary_noop	C	
 game	0063E550	80	actor_action_one_step20_motion204d	C	635970 635920 5A4490 55C030 55C4E0
 game	0063E690	141	actor_action_one_states21_22_motion	C	635970 635920 5A4490 55C030 55C4E0
-game	0063E8D0	179	actor_action_one_state24_request_wait_and_motion_candidate	left	64E360 5C4EE0 635920 64C620 635970 5A4490 55C4E0 55C030 543800
+game	0063E8D0	179	Char_StepUseHandItem	left	64E360 5C4EE0 635920 64C620 635970 5A4490 55C4E0 55C030 543800
 game	0063EBA0	76	actor_action_one_step25_completion	C	635970 635920 5A4490 55C030 55C4E0
 game	0063ECD0	226	Char_StepDoorMotion	C	635970 635920 63C1B0 5A4490 543460 683D40 540260 55C030 55C4E0
 game	0063F060	347	func_0063F060	left	635970 635920 637B90 634580 63A5F0 5A4490 55C4E0 633D00 63ACD0 6373F0
@@ -2709,10 +2709,10 @@ game	0063F820	264	Char_WalkOutThroughDoor	C	635970 635920 63C1B0 5A4490 55C030 5
 game	0063FC40	161	Char_GoThroughDoor	C	635970 635920 55C520 5A4490 55C4E0 55C030 637B90 633D00 6373F0
 game	0063FED0	428	Char_WalkOnThroughDoorway	left	635970 62E0F0 635920 633CB0 540260 55C520 5A4490 55C4E0 63A5F0 634A10 55C030 64C620
 game	00640580	140	Player_LiftRecover	C	635970 62E0F0 635920 633CB0 55C520 5A4490 55C030 55C4E0
-game	006407B0	253	actor_action_one_states43_66_offset_motion2021_recovery_candidate	left	635970 62E0F0 635920 633CB0 5A4490 55C4E0 64C620 55C030
+game	006407B0	253	Char_StepWalkOnThroughDoor	left	635970 62E0F0 635920 633CB0 5A4490 55C4E0 64C620 55C030
 game	00640BB0	104	actor_action_one_states45_5c_consume	C	635970 62E0F0 635920 633CB0 55C520 5A4490 55C4E0 55C030 64C620
 game	00640D50	75	actor_action_one_step46_motion2018	C	635970 635920 55C520 5A4490 55C4E0 55C030
-game	00640E80	195	actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate	left	635970 635920 55C520 5A4490 55C030 64C620 55C4E0
+game	00640E80	195	Char_StepHoldMotionUntilTold	left	635970 635920 55C520 5A4490 55C030 64C620 55C4E0
 game	00641190	182	Char_StepTakeInHand	C	635970 635920 5A4490 55C4E0 581560 5813A0 5C1240 543800 55C030
 game	00641470	35	Char_HideAtAction1Step30	C	635970 635920
 game	00641500	104	actor_action_one_step31_motion2017	C	635970 635920 5A4490 55C4E0 55C030
@@ -2740,8 +2740,9 @@ game	00645730	88	actor_action_one_step59_motion101a	C	635970 635920 635950 55C52
 game	00645890	98	actor_action_one_step5a_halfturn	C	635970 635920 635950 55C520 5A4490 55C030
 game	00645A20	124	Player_ConditionChangeMotion	C	635970 635920 55C520 5A4490 55C4E0 55C030
 game	00645C10	333	actor_action_one_state67_align_wait_and_consume_root_distance_candidate	left	635970 635920 63C1B0 540260 55C520 5A4490 55C4E0 55C030 637B90 63A5F0 633D00 63ACD0 6373F0
-game	00646150	261	actor_action_one_state3a_contact_bounded_root_compensation_candidate	left	635970 62E0F0 635920 633CB0 62DAE0 63A5F0 634A10 5A4490 55C4E0
-game	00646570	345	actor_action_two_secondary_resource_animation_candidate	left	5C1240 635970 635920 5A4490 55C4E0 55D070 55C030 55C520
+game	00646150	261	Char_StepWalkInUpToObstacle	left	635970 62E0F0 635920 633CB0 62DAE0 63A5F0 634A10 5A4490 55C4E0
+game	00646570	11	Char_RunWeaponAction	C	
+game	006465A0	333	Char_StepRaiseWeapon	C	5C1240 635970 635920 5A4490 55C4E0 55D070 55C030 55C520
 game	00646AE0	329	Char_StepAim	C	635970 635920 5A4490 55C4E0 5C1570 5C1240 55C520 5A69B0 5A6E30 55C030 5A4880
 game	00647010	292	Char_StepFire	C	635970 635920 5A4490 55C4E0 5A69B0 62CDA0 5A6E30 55C520 55C030 556A00
 game	006474A0	473	Char_StepStyleShot	C	635970 635920 5A4490 55C4E0 5A4880 55C030 5A9960 62CDA0 556A00
@@ -3630,7 +3631,7 @@ game	00680CA0	23	Light_FreeSlot	C
 game	00680D00	27	allocate_lighting_primary_record	C	680C30
 game	00680D70	42	score_light_payload	C	
 game	00680E20	51	evaluate_cosine_radial_light_weight	C	
-game	00680EF0	274	select_top_two_eligible_lights	left	680E20 681340
+game	00680EF0	274	select_top_two_eligible_lights	C	680E20 681340
 game	00681340	61	add_rgb_vectors	C	
 game	00681440	23	publish_base_lighting_block	C	681340
 game	006814A0	37	instantiate_default_lighting_handles	C	67FC90 67FCD0 67FEB0 680D00 680950
@@ -4148,8 +4149,8 @@ game	006AA210	417	func_006AA210	left	6A9E20 6A8A00
 game	006AA8A0	56	update_files_background_tint	C	5C6240
 game	006AA980	52	reset_files_background_tint	C	5C6240
 game	006AAA50	65	bounce_spark_in_box	C	
-game	006AAB60	175	func_006AAB60	left	6AAA50
-game	006AAE20	103	func_006AAE20	left	6AAB60 6A9E20
+game	006AAB60	175	Menu_MoveVirusSparks	left	6AAA50
+game	006AAE20	103	Menu_DrawVirusPicture	left	6AAB60 6A9E20
 game	006AAFC0	18	find_npc_model_name_index	C	
 game	006AB010	43	MapData_SaveSnapshot	C	
 game	006AB0C0	23	MapData_LoadSnapshot	C	
@@ -4166,7 +4167,7 @@ game	006ABA70	74	load_loading_message	C	6A6620
 game	006ABBA0	17	clear_text_window	C	6A5A00
 game	006ABBF0	46	set_window_text_en	C	6AB960
 game	006ABCB0	48	set_window_text_jp	C	6AB960
-game	006ABD70	165	func_006ABD70	left	6ABA70 6ABBF0 6ABCB0 6AB960
+game	006ABD70	165	LoadingText_Show	left	6ABA70 6ABBF0 6ABCB0 6AB960
 game	006AC010	134	draw_message_subtitle	C	6A5A00
 game	006AC230	50	copy_controller_to_menu_input	C	
 game	006AC300	27	init_in_game_menu	C	
@@ -4409,7 +4410,7 @@ game	006C5210	30	test_actor_6f18a0_target_class_is_one	C
 game	006C5290	11	Thanatos_StartAction4Or7	C	
 game	006C52C0	111	Thanatos_SlideToSavedSpot	C	6C4300 55C4E0 55C030
 game	006C5480	307	Thanatos_PlayMotionEvents	C	6D4640 579240 578E40
-game	006C5950	180	func_006C5950	left	
+game	006C5950	180	Char_PlaceAtDoor	left	
 game	006C5C20	227	Actor_PlaceFromScenarioRecord	C	5403E0 540CC0
 game	006C5FB0	111	Zone_PlaceActorAtSide	C	
 game	006C6170	52	Actor_PlaceFromRoomData	C	6C5950 6C5C20 6C5FB0
@@ -4545,7 +4546,7 @@ game	006D3800	31	func_006D3800	C
 game	006D3880	63	Enemy_StartMotionsFromTable	C	55B6D0
 game	006D3980	61	Enemy_RecoverFromHit	C	6D3A80
 game	006D3A80	53	func_006D3A80	C	6D4380 6D3F80
-game	006D3B60	155	func_006D3B60	left	6D4380 6D2B30 55C520 6D36F0
+game	006D3B60	155	Thanatos_PickActionFromTable	left	6D4380 6D2B30 55C520 6D36F0
 game	006D3DD0	106	Scr_PickRangeAction	C	6D4380
 game	006D3F80	45	Actor_FindPlayerBehind	C	6035C0
 game	006D4040	10	func_006D4040	C	579740

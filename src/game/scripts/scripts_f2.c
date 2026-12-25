@@ -32,6 +32,7 @@
 #include "game_items_inventory_decls.h"
 #include "game_scripts_decls.h"
 #include "shared_decls.h"
+#include "enums/character.h"
 #include "game_items_room_items_decls.h"
 #include "game_enemies_thanatos_decls.h"
 
@@ -45,22 +46,18 @@ typedef struct {
     u8 unk8; /* 0x08 */
 } PlayerRowOp;
 
+/* A room script, as far as its counters by difficulty. */
 typedef struct {
-    u8 pad0[0x20];
-    u16 *first; /* 0x20 */
-    u16 *groups[3]; /* 0x24 */
-    u8 pad30[4];
-    u16 *lists[3]; /* 0x34 */
-} StageRecF2;
+    u8 unk0[0x30];
+    s32 (*counts)[16];
+} ScriptCounts;
 extern s8 gCharacterCount;
 extern u8 gPlayers[];
 extern NpcRecord gNpcRecords[];
-#define D_00313814 (*(u8 **)0x313814)
 extern u8 D_00491290[];
 #define D_00491291 (*(u8 *)0x491291)
-extern u8 D_004776E0[];
-extern u8 D_007253B0[];
-#define gGameDifficulty (*(u8 *)0x49135A)
+extern u16 D_004776E0[][32];    /* counters of the rooms */
+extern u16 D_007253B0[][16];    /* counters by difficulty that all rooms use */
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
 
 /* The operands of the script ops func_0066C950 and func_0066CA50. */
@@ -193,56 +190,86 @@ void Script_ResetThreads(void) {
         *(u8 *)((u8 *)&gScript + j + 0xE8) = j;
     }
 }
-#ifdef NON_MATCHING
 
-/* Copies the scenario's enemy tables into the world state when a scenario loads (the code at 0x0066B720, still in
-   assembly, calls it). They pick which enemies each room gets:
-   - for every room, which area it belongs to (a list ended by 0xFF), first for the scenario as a whole;
-   - then for each of three enemy groups: the group's enemy type, a second number for it (sub; not known yet), and
-     the area of every room for that group (each list ended by 0xFF);
-   - then for each group, the enemy model to load in each area (lists ended by 0xFFFF).
-   Last it marks every NPC model the scenario loads as none (D_0048A010, 2048 bytes set to 0xFF).
-   Code note: a draft (written but not yet rebuilding the original exactly); the normal build uses the original code.
-   Its compiled code differs from the original only in which working slots of the processor hold the numbers.
+#pragma push
+#pragma optimization_level 4 /* match: at the file's level the counters take other registers */
+/* Copies the lists of a room script into gWorldState: the area each room is in, then for three groups of enemies the
+   type, the kind and the areas, and the models by area. All enemies of the areas are marked as not made yet.
+   Runs when Script_StartRoomScript calls it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void func_0066B860(StageRecF2 *rec) {
-    u16 *src;
-    s32 i;
+void Script_LoadSceneTables(u32 *script) {
+    s32 k;
+    u16 *p;
+    u16 *q;
     s32 j;
-    s32 n;
 
-    src = rec->first;
-    n = 0;
-    while (*src != 0xFF) {
-        gWorldState.area[0][n] = *src;
-        src++;
-        n++;
+    p = (u16 *)script[8];
+    for (j = 0; *p != 0xFF; j++) {
+        gWorldState.area[0][j] = *p;
+        p++;
     }
-    for (i = 0; i < 3; i++) {
-        src = rec->groups[i];
-        gWorldState.type[i] = src[0];
+    for (k = 0; k < 3; k++) {
+        p = (u16 *)script[k + 9];
+        gWorldState.type[k] = p[0];
         j = 0;
-        gWorldState.sub[i] = src[1];
-        src += 2;
-        while (*src != 0xFF) {
-            gWorldState.area[i + 1][j] = *src;
-            src++;
-            j++;
+        gWorldState.sub[k] = p[1];
+        p += 2;
+        for (; *p != 0xFF; j++) {
+            gWorldState.area[k + 1][j] = *p;
+            p++;
         }
     }
-    for (i = 0; i < 3; i++) {
-        j = 0;
-        src = rec->lists[i];
-        while (*src != 0xFFFF) {
-            gWorldState.model[i][j] = *src;
-            src++;
-            j++;
+    for (k = 0; k < 3; k++) {
+        q = (u16 *)script[k + 13];
+        for (j = 0; *q != 0xFFFF; j++) {
+            gWorldState.model[k][j] = *q;
+            q++;
         }
     }
     memset(&D_0048A010, 0xFF, 0x800);
 }
-#endif
+#pragma pop
+
+/* Starts a room's script: threads 0 and 4 begin at its routines 0 and 4, the sound slots are cleared, the offsets in
+   its head become addresses, and its tables are loaded.
+   No caller found yet.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Script_StartRoomScript(void) {
+    s32 i;
+    s32 j;
+    s32 *script;
+
+    gScript.wait[0] = 0;
+    gScript.entry[0] = 0;
+    gOptions.unk28 = 1;
+    gScript.entry[4] = 4;
+    gScript.wait[4] = 0;
+    for (i = 0; i < 3; i++) {
+        gScript.unk90[i][0] = 0;
+        gScript.unk90[i][1] = 0;
+    }
+    for (j = 0; j < 8; j++) {
+        (&gScript.unkC8)[j] = 0;
+        gScript.unkA8[j] = -1;
+        *(u8 *)((u8 *)&gScript + j + 0xE8) = j;
+    }
+    script = (s32 *)gOptions.script;
+    for (i = 0; i < 32; i++) {
+        if (script[i] != 0) {
+            script[i] += (s32)script;
+        }
+    }
+    gScript.pc[0] = (u32 *)script[gScript.entry[0]];
+    gScript.pc[4] = (u32 *)script[gScript.entry[4]];
+    gScript.base[0] = (u32 **)script;
+    gScript.base[4] = (u32 **)script;
+    Room_FillCellsByDifficulty();
+    Script_LoadSceneTables((u32 *)script);
+}
 
 /* Room script op 0x00, and every unused op code: does nothing, as Scr_Nop does in File 1. Returns 0 (the script goes
    on).
@@ -539,14 +566,10 @@ s32 Script_KillPlayer(u32 *args) {
     kill_player_actor(args[0]);
     return 0;
 }
-#ifdef NON_MATCHING
-
 /* Room script op 0x68: for each player playing character args[0], sets their entry (row) in the world state's
    player list, which says where they go next: room args[1], entry point args[2], not placed there yet. When that
    player is us, it also raises the mark that we move room (D_00491290). As File 1's
    script_op_queue_actor_type_control. Returns 0 (the script goes on).
-   Code note: a draft (written but not yet rebuilding the original exactly); the normal build uses the original code.
-   It differs only in which working slots of the processor hold the numbers.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -556,26 +579,23 @@ s32 Script_SetPlayerRow(PlayerRowOp *op) {
     u8 key;
     u8 zone;
     u8 second;
-    ActorF2 *player;
 
     key = op->key;
     first = op->unk4;
     second = op->unk8;
     zone = gGamePlayerNo[0];
     for (i = 0; i < 4; i++) {
-        player = (ActorF2 *)(gPlayers + i * 0x1100);
-        if (key == player->set) {
+        if (key == ((ActorF2 *)(gPlayers + i * 0x1100))->set) {
             gWorldState.players[i].placed = 0;
             gWorldState.players[i].room = first;
             gWorldState.players[i].point = second;
-            if (zone == player->kind) {
+            if (zone == ((ActorF2 *)(gPlayers + i * 0x1100))->kind) {
                 D_00491290[0] = 1;
             }
         }
     }
     return 0;
 }
-#endif
 
 /* Room script op 0x73: plays sound args[0]. args[1] says where from: 0 nowhere in particular, 1 at player args[2] (4 is
    ours), 2 at the point args[2], args[3], args[4] (game units). Returns 0 (the script goes on).
@@ -812,38 +832,28 @@ s32 f2_func_00671430(u32 *args) {
     Render_SetUpperMaskBit(args[0]);
     return 0;
 }
-#ifdef NON_MATCHING
 
 /* Room script op 0xF2: sets one of the room counters (D_004776E0: 32-number rows; row args[0], number args[1]) to a
    value that depends on the difficulty: args[2] under 100 picks one of 16 from the game's own table (D_007253B0),
    100 and up one of 16 from the scenario's table. The room's scripts and jobs count these down, for example a wait
    before something happens, so harder games can get other times. File 2's copy of Scr_SetCounterByDifficulty.
    Returns 0 (the script goes on).
-   Code note: a draft (written but not yet rebuilding the original exactly); the normal build uses the original code.
-   It differs only in which working slots of the processor hold the numbers.
+   Runs as entry 242 of the table that Script_RunThread reads.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_00671450(s32 *op) {
-    s32 table;
-    s32 index;
-    s32 source;
-    u16 *dest;
-    u16 value;
+s32 Scr_SetCounterByDifficulty(s32 *op) {
+    s32 table = op[0];
+    s32 index = op[1];
+    s32 source = op[2];
 
-    source = op[2];
-    index = op[1];
-    table = op[0];
-    if (source < 0x64) {
-        dest = (u16 *)(index * 2 + (s32)(D_004776E0 + (table << 6)));
-        value = *(u16 *)((source & 0xF) * 2 + (s32)(D_007253B0 + (gGameDifficulty << 5)));
+    if (source < 100) {
+        D_004776E0[table][index] = D_007253B0[gGame.difficulty][source & 0xF];
     } else {
-        dest = (u16 *)(index * 2 + (s32)(D_004776E0 + (table << 6)));
-        value = *(s32 *)(((source - 0x64) & 0xF) * 4 + (s32)(*(u8 **)(D_00313814 + 0x30) + (gGameDifficulty << 6)));
+        D_004776E0[table][index] = ((ScriptCounts *)gOptions.script)->counts[gGame.difficulty][(source - 100) & 0xF];
     }
-    *dest = value;
     return 0;
 }
-#endif
 
 /* Room script op 0x106: sets where player args[0] (4 is ours) stands to go through a door, the point args[1], args[2],
    args[3] (game units), and the way they face, args[4] (0x1000 is a full turn). Returns 0 (the script goes on).
@@ -1464,5 +1474,57 @@ s32 func_006DE5A0(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006DEF60(void) {
+    return 0;
+}
+
+/* Script op: gives the character who plays Cindy (character 7) as many of item args[0] (300 to 302) as args[1], up to
+   three in all, if she carries item 0x19D. Always returns 0.
+   Runs as entry 371 of the table that Script_RunThread reads.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+s32 Scr_GiveCindyExtraItems(u32 *args) {
+    u8 has = 0;
+    u16 id = args[0];
+    s32 i;
+    s32 k;
+    s32 m;
+    s32 count = args[1];
+    s32 n = 0;
+    DrawObjFull *p = (DrawObjFull *)gPlayers;
+    ItemSlot *e;
+    u16 it;
+    u8 slot;
+
+    if (count == 0) {
+        return 0;
+    }
+    if (!(id >= 0x12C && id <= 0x12E)) {
+        return 0;
+    }
+    for (i = 0; i < *(s32 *)&gCharacterCount; i++, p++) {
+        if (p->active != 0 && p->character == CHARACTER_CINDY) {
+            for (k = 0; k < 32; k++) {
+                if ((slot = p->extraItems[k]) != 0) {
+                    it = gRoomItems[slot].itemId;
+                    if (it == 0x19D) {
+                        has = 1;
+                    } else if (id == it) {
+                        n++;
+                    }
+                }
+            }
+            if (has != 0 && n < 3) {
+                count = count + n > 3 ? 3 - n : count;
+                for (m = 0; m < count; m++) {
+                    e = ItemSlot_NewOwned(p->kind, id, 1);
+                    if (e == NULL) {
+                        return 0;
+                    }
+                    Char_AddExtraItem(p, e->index);
+                }
+            }
+        }
+    }
     return 0;
 }

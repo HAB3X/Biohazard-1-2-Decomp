@@ -107,7 +107,7 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
         Char_StartMotionRef(o, 0.0f, VER(10.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f),
                             (MotRef *)D_006D5950);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-        o->unk_C4E = o->rot[1];
+        o->easeHeading = o->rot[1];
         o->timer3 = gOptionsHalfRate[0] ? 10 : 20;
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
         flvecRotY(v, VER_LABEL(D_00239D30, kGpTwoPi) * (f32)(s32)(u16)o->moveHeading / 65536.0f);
@@ -120,7 +120,7 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             nf = gOptionsHalfRate[0] ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
@@ -143,7 +143,7 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             nf = gOptionsHalfRate[0] ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
@@ -168,7 +168,7 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
             nf = gOptionsHalfRate[0] ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;

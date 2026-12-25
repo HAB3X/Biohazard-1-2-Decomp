@@ -114,9 +114,9 @@ void Char_AddItem(DrawObjFull *obj, u8 slot);
 #ifdef VERSION_F2
 s16 RoomModel_LoadBlockSet(ItemObj *o, s16 id);
 #endif
-void Item_SpawnPickUpEffect(ItemObj *o, s32 a);
+void Item_SpawnPickUpEffect();
 #ifdef VERSION_F2
-void func_005B1910(ItemObj *o, s32 a);
+void Item_SpawnPickUpEffect();
 #endif
 void *ItemSlot_MakeActor(ItemSlot *e);
 ItemInfo *ItemSlot_GetInfo(u8 i);
@@ -537,7 +537,7 @@ void Item_GiveNpcItems(void) {
 /* Makes the 3D object for item id: its model, and the function that moves it each frame (picked by the item row's
    kind from the table D_006D5C30), at the room's centre until placed. a is passed on to the starter of the effect some
    items carry where they lie (File 1: Item_SpawnPickUpEffect, where 0 starts item 0x3200's effect at once; File 2:
-   func_005B1910).
+   Item_SpawnPickUpEffect).
    Used whenever an item must be seen: lying in the room, in a hand, moving along a path.
    Out: the object, or nothing (NULL) when none is free.
 
@@ -604,7 +604,7 @@ ItemObj *ItemActor_New(s32 id, s32 a) {
     o->scale[0] = 1.0f;
     flmatInit(o->mat);
 #ifdef VERSION_F2
-    func_005B1910(o, a);
+    Item_SpawnPickUpEffect(o, a);
 #else
     Item_SpawnPickUpEffect(o, a);
 #endif

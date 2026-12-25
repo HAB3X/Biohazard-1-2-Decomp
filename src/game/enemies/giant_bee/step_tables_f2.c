@@ -58,7 +58,7 @@ EnemyStep jtbl_006FC180[11] = {
     GiantBee_FallFromWallStep,
     GiantBee_FallFromCeilingStep,
     GiantBee_DieOnFloorStep,
-    func_006A9040,
+    GiantBee_DieInAir,
 };
 
 /* Action 5, hidden: 0 and 1 stay hidden, 2 wait to appear in the air, 3 appear on a wall at once, 4 appear on a

@@ -37,7 +37,7 @@ void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Char_FindPosePlace(s32 id, ActorF2 *a, void *pos, void *yaw, s32 z);
 s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
-u8 func_00708B20(ActorF2 *a, f32 range);
+s32 Enemy_IsWayToPointBlockedB(ActorF2 *a, f32 range);
 void func_00707740(ActorF2 *a, s32 node, s32 slot);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Sound_StartFromBank(ActorF2 *a, s32 id, s32 kind);
@@ -132,7 +132,7 @@ void Enemy_ChaseGoal(ActorF2 *a) {
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
-        if (left < 0 || a->targetDist < 200.0f * a->unkBC) {
+        if (left < 0 || a->targetDist < 200.0f * a->scaleZ) {
             hand_actor_over_to_target(a);
         } else {
             if (gNavNodeCount > 0) {
@@ -229,9 +229,9 @@ void Enemy_EatNearestItem(ActorF2 *a) {
    Pieces: 0 starts the animation. When the animation is at its very start (its first layer's frame is 0) it is
    shown in full colour and at its small starting size (the scale D_00239D14). Once per growth (unkBC5 notes it) it
    plays its growing sound (sound 5 of the shared monster sound bank 12) and starts a helper task that runs beside it
-   (func_0054D2E0, not turned into words yet). 1: at the animation's end it gets its type's full size and its shadow
-   back (Enemy_ChangeShape sets its look for that), counts as full (its eaten count past the limit) and goes after the
-   player.
+   (Task_SwellActorByKeys, not turned into words yet). 1: at the animation's end it gets its type's full size and its
+   shadow back (Enemy_ChangeShape sets its look for that), counts as full (its eaten count past the limit) and goes
+   after the player.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -249,11 +249,11 @@ void func_00655F50(ActorF2 *a) {
             a->unkCE6 = 0xFF;
             a->unkCE5 = 0xFF;
             a->unkCE4 = 0xFF;
-            a->unkB4 = a->unkB8 = a->unkBC = D_00239D14;
+            a->scaleX = a->scaleY = a->scaleZ = D_00239D14;
         }
         if (a->unkBC5 == 0) {
             request_spatial_actor_sound_bank12(a, 5, 0);
-            if (create_callback_task(a, func_0054D2E0) != NULL) {
+            if (create_callback_task(a, Task_SwellActorByKeys) != NULL) {
                 a->unkBC5 = 1;
             }
         }
@@ -264,7 +264,7 @@ void func_00655F50(ActorF2 *a) {
             Enemy_ChangeShape(a, 1);
             ((ActorAltF2 *)a)->unkBBB = a->unkBC4 + 1;
             v = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = v;
+            a->scaleX = a->scaleY = a->scaleZ = v;
             a->castsShadow = 1;
             a->unkBC5 = 0;
             hand_actor_over_to_target(a);
@@ -417,7 +417,7 @@ void Enemy_HiddenWaitForRespawn(ActorF2 *a) {
         Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
         size = Enemy_GetScale(a);
-        a->unkB4 = a->unkB8 = a->unkBC = size;
+        a->scaleX = a->scaleY = a->scaleZ = size;
         if (gEnemySets[a->set].respawn == 2) {
             a->act[2] = 0xFF;
         }
@@ -724,7 +724,7 @@ void Actor_ApplyRootMotion(ActorF2 *a) {
     flmatInit(m);
     Mtx_SetAngles(0, a->rot[1], 0, (Mat44 *)m);
     if (!(a->moveFlags & 8)) {
-        flmatMakeScale(s, a->unkB4, 1.0f, a->unkBC);
+        flmatMakeScale(s, a->scaleX, 1.0f, a->scaleZ);
         flmatMul2(m, s);
     }
     a->moveFlags &= ~8;
@@ -830,7 +830,7 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
    break); 0 sets a wait of 3 seconds (timer1 = 0xB4 / gFrameStep, in sixtieths of a second) and starts its walking
    animation (5) unless animation 0x64 is playing; 1 when the wait runs out, it is hidden, goes to action 9 (away from
    the room), picks where it comes out (Npc_PickRouteSpot, by its room and the door) and sets the event code to send to
-   0x48. Every frame it is also kept on its way through the door spot (func_00701600, not turned into C yet).
+   0x48. Every frame it is also kept on its way through the door spot (Enemy41_GlideToDoor).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -871,13 +871,12 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
         }
         break;
     }
-    func_00701600(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
+    Enemy41_GlideToDoor(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
 }
 
 /* Steps 0 to 2 of the step list D_00750150, the second File 2 monster that walks through doors (the one whose
    once-a-frame choice of what to do is Npc_UpdateBrainA): the same as Enemy_PlayActionMotion, with its own
-   animation starter (func_00708360) and its own choice of what to do next (Enemy_ResetShapesAndDecide, not turned into
-   C yet).
+   animation starter (func_00708360) and its own choice of what to do next (Enemy_ResetShapesAndDecide).
    Every piece ends with a break. Runs every frame while the step lasts.
    Name: worked out from what it does.
 
@@ -918,7 +917,7 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
 
 /* Step 0 of the second door-walking monster's door steps (step list D_00750190): the same as Enemy_FindDoorPlace (find
    the spot before door doorId, then step 1 or 2, or 4 or 5 for doors 16 and up), and it also clears one more byte
-   (unkD66; what it holds is not known yet). Its own check (func_00708B20, not turned into C yet) says whether it is
+   (unkD66; what it holds is not known yet). Its own check (Enemy_IsWayToPointBlockedB) says whether it is
    within 40 game units of the spot. It starts its walking animation (3 of its set) unless animation 0x6E is playing.
    Runs every frame until the spot is found.
    Name: worked out from what it does.
@@ -941,7 +940,7 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
             } else {
                 base = 0;
             }
-            if (func_00708B20(a, 40.0f) == 0) {
+            if ((u8)Enemy_IsWayToPointBlockedB(a, 40.0f) == 0) {
                 a->act[1] = base + 2;
             } else {
                 a->act[1] = base + 1;
@@ -962,8 +961,8 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
 /* Step 6 of the second door-walking monster's door steps (D_00750190): the same as Enemy_LeaveByDoor (it goes out
    through the door over 3 seconds, then is hidden and goes to action 9), with its walking animation 3, and the
    computer partners' aim skips it too (enemyFlags 0x200). It uses its own two door functions, not turned into C yet:
-   func_00707740 picks where it comes out, and func_00707800 keeps it on its way through the door spot. Runs every
-   frame while the step lasts.
+   func_00707740 picks where it comes out, and Enemy41_GlideToDoorB keeps it on its way through the door spot. Runs
+   every frame while the step lasts.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -1005,7 +1004,7 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
         }
         break;
     }
-    func_00707800(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
+    Enemy41_GlideToDoorB(a, a->unkD20, ((ActorAltF2 *)a)->unkAC8);
 }
 
 /* Online: the "may it slide to the place another machine sent?" check of File 2's enemy type 41 (its entry in

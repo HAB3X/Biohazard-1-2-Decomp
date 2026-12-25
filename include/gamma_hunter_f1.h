@@ -10,6 +10,6 @@
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start);
 void GammaHunter_ChooseAction(Thing *t);
-void Actor_SetTrackRestartMarks(Thing *t);
+void Actor_SetTrackRestartMarks();
 
 #endif

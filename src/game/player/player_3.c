@@ -50,6 +50,7 @@
 #include "game_player_push_and_scripted_decls.h"
 #include "game_player_decls.h"
 #include "player_3_decls.h"
+#include "curve_matrix.h"
 #include "enums/actor_type.h"
 #include "game_player_types.h"
 

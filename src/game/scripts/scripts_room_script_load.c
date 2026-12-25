@@ -129,6 +129,7 @@ void Script_ResetRunner(void) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/scripts/scripts_f2.c. */
 /* Copies the scenario's enemy tables out of the room script when it loads (Script_LoadRoomScript calls it). Entries
    8 to 11 of the script's header list, for every room, the area it belongs to (entries 10 and 11 start with their
    enemy group's type and second number); entries 14 and 15 list each group's enemy model by area. They go in the

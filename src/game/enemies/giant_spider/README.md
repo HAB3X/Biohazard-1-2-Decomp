@@ -66,8 +66,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_IsBlockedByUnclimbableWall` | In scenario 0x29 (Decisions, Decisions) only: tells whether a spider on the ceiling, not heading for a route goal (hasGoal 0), meets a surface it cannot climb ... |
 | `GiantSpider_SetRestingMotion` | Starts the motion a spider should show when it is set up as you enter the room: lying dead (0x15) in action 4, step 2; lying on its back (0x14) in the rest of ... |
 | `GiantSpider_SetFallTimer` | Starts a jump or fall: keeps its start speed v (game units a frame, minus is down) and its pull down, gravity: gFrameStep, so 2 game units a frame faster each ... |
-| `Spider_TiltToFloor` | Tilts the spider to the slope of the floor under it, while it stands on the floor and is held by it (or attacks) |
-| `Identity_F32` | Returns v unchanged; it does nothing in the game |
+| `Identity_F32` | Returns v unchanged |
 | `GiantSpider_MoveByMotion` | Moves the giant spider by the movement its animation gives this frame (root motion), turned to its heading and tilted to the wall or ceiling it holds on to ... |
 | `GiantSpider_ApplyMovement` | Settles the spider's move for this frame: builds its drawing matrix (a grid of numbers that turns and places it) from its heading and, off the floor, the tilt ... |
 
@@ -121,6 +120,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_ChaseStep` | Action 1, step 4: the spider chases its target with its walking motion, turning toward it at most 0x16C a frame (about 2 degrees; 0x10000 is a full turn), ... |
 | `GiantSpider_TurnToTargetStep` | Action 1, step 5: the spider turns on the spot toward its target, with the turning motion for that side (7 or 8), at most 0xCC a 60th of a second (about 1.1 ... |
 
+### [giant_spider_start_f2.c](giant_spider_start_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GiantSpider_StartF2` | Sets up a giant spider: its shapes, the wall it is on, and its first step, or its death when its set was dead |
+
 ### [giant_spider_update_f1.c](giant_spider_update_f1.c)
 
 **File 1 only.**
@@ -150,6 +157,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GiantSpider_CheckSavedPose` | Answers whether the spider may glide to the pose another player's machine sent (1 yes, 0 no) |
+
+### [spider_tilt_to_floor.c](spider_tilt_to_floor.c)
+
+| Function | What it does |
+|---|---|
+| `Spider_TiltToFloor` | Tilts the spider to the slope of the floor under it, while it stands on the floor and is held by it (or attacks) |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

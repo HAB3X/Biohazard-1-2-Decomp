@@ -314,7 +314,7 @@ s32 Npc_BreakOffAction4(DrawObjFull *o) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-u16 Mat_GetHeading(f32 *m) {
+s32 Mat_GetHeading(f32 *m) {
     f32 v[3];
     f32 out[3];
 
@@ -322,7 +322,7 @@ u16 Mat_GetHeading(f32 *m) {
     v[0] = 0.0f;
     v[2] = 0.0f;
     flvecApplyMat33(out, v, m);
-    return flConvertRtoS(flArcTan2(out[2], out[0]));
+    return (u16)flConvertRtoS(flArcTan2(out[2], out[0]));
 }
 
 /* The first step of a sliding model (a room model that slides back and forth, SlidingModel_Update): it moves on to

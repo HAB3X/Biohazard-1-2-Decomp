@@ -42,7 +42,7 @@ void Crow_HideStep(Thing *o);
 #else
 
 /* Actions. */
-void func_005B5900(Thing *t);
+void Crow_StartF2();
 void Enemy_StepWithInterest10(Thing *t);
 void Crow_AttackF2(Thing *t);
 void Crow_RunHurtAction(Thing *t);

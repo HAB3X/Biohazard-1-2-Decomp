@@ -95,7 +95,6 @@ void GiantBee_WanderInAir(Thing *t) {
     }
 }
 
-#ifdef VERSION_F1
 /* Action 3, step 10: a bee killed in the air falls (motion 0x10), lands on the floor (motion 0x13), plays its death
    motion (0x16) and goes to action 4: step 2 (respawn) when its set's respawn byte is 1, else step 0 (fade away).
    With no floor below it, it falls for 40 frames and then lands where it is.
@@ -104,7 +103,7 @@ void GiantBee_WanderInAir(Thing *t) {
    Pieces: 0 start the fall; 1 until frame 18; 2 drop; 3 land; 4 die; 5 fall with no floor.
 
    Name: worked out from what it does.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void GiantBee_DieInAir(Thing *t) {
     BeeTail *bee = (BeeTail *)t;
@@ -130,6 +129,9 @@ void GiantBee_DieInAir(Thing *t) {
             } else {
                 t->act[2]++; /* on to the next piece */
             }
+#ifdef VERSION_F2
+            GiantBee_NoteWaterBelow(t);
+#endif
         }
         break;
     case 2:
@@ -146,6 +148,9 @@ void GiantBee_DieInAir(Thing *t) {
         if (!(bee->lowerHeight < t->pos[1])) {
             t->pos[1] = bee->lowerHeight;
         }
+#ifdef VERSION_F2
+        GiantBee_PlaySplashSound(t);
+#endif
         break;
     case 3:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
@@ -167,16 +172,34 @@ void GiantBee_DieInAir(Thing *t) {
         break;
     case 5:
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
+#ifdef VERSION_F2
+        if (t->timer1 > 0) {
+            t->timer1--;
+            break;
+        }
+        if (t->color[0] < 8) {
+            t->color[0] = 0;
+            t->visible = 0;
+            t->noFloor = 0;
+            if (gEnemySets[t->set].respawn == 1) {
+                GiantBee_StartAction(t, 4, 2);
+            } else {
+                GiantBee_StartAction(t, 4, 0);
+            }
+        } else {
+            t->color[0] -= 8;
+        }
+        t->color[3] = t->color[1] = t->color[2] = t->color[0];
+#else
         if (--t->timer1 <= 0) {
             t->act[2] = 3;
             GiantBee_PlayMotion(t, 0x13, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
+#endif
         break;
     }
 }
-
-#endif
 
 /* The bee answers a hit. It finds who hit it, plays the hit's effect and takes the damage. A hit that kills it starts
    its death step (GiantBee_ChooseHitStep); one it lives through starts its hurt step (GiantBee_StartHitReaction). Hit

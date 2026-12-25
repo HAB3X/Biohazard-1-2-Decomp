@@ -18,6 +18,9 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "thing.h"
+#ifdef VERSION_F2
+#include "scripted_jobs_f2_names.h"
+#endif
 #ifndef VERSION_F2
 #include "npc_door_f1.h"
 #include "actor_step.h"
@@ -350,7 +353,6 @@ void Npc_WalkTo(Npc *n, f32 *to) {
     }
 }
 
-#ifndef VERSION_F2
 /* When the followed player goes through a door, makes the computer-run character follow. Through a door to another room
    (when its model is loaded there and the rooms are next to each other): it starts its room change (state 6, nothing
    can hit it) toward the door's standing place (Char_FindPosePlace) and walks (way 1). Through a doorway inside the
@@ -359,7 +361,7 @@ void Npc_WalkTo(Npc *n, f32 *to) {
    room change (state 6) instead. Answers 1 when it set off, else 0. Npc_FollowPlayer calls it while the player is at a
    door (status bit 0x10000).
    Name: worked out from what it does.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 s32 Npc_FollowThroughDoor(Npc *n) {
     u8 kind;
@@ -372,40 +374,39 @@ s32 Npc_FollowThroughDoor(Npc *n) {
     Character *p;
 
     kind = 0;
-    p = &gPlayers[n->followedPlayer - 1];
-    n->doorTarget = *(u8 *)&p->doorId;
-    if (read_zone_link_endpoint(n->doorTarget, &kind, &room, &bit) == 1) {
+    p = &gPlayers[VER(n->followedPlayer, n->unk1022) - 1];
+    VER(n->doorTarget, n->f2_doorTarget) = *(u8 *)&p->doorId;
+    if (read_zone_link_endpoint(VER(n->doorTarget, n->f2_doorTarget), &kind, &room, &bit) == 1) {
         if (kind != 0) {
             if (Npc_IsRecordModelLoaded(n->slot, room) >= 0 &&
-                Room_NodeNamesNeighbour((s8)n->room, (s8)n->doorTarget) == 1) {
+                Room_NodeNamesNeighbour((s8)n->room, (s8)VER(n->doorTarget, n->f2_doorTarget)) == 1) {
                 n->state = 6;
                 n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
-                Char_FindPosePlace(n->doorTarget, (Character *)n, n->walkGoal,
-                    &angle1, 0);
+                Char_FindPosePlace(VER(n->doorTarget, n->f2_doorTarget), (Character *)n, n->walkGoal, &angle1, 0);
                 n->walkHeading = angle1;
                 if (kind != 0) {
                     queue_pair_actor_message((s32)n->slot, room, 0);
                 }
                 if (n->way != 1) {
-                    NPC_MODE(n, 1);
+                    NPC_MODE_HELD(n, 1, VER(0x80000, 0x8000000));
                     Npc_QueueTransitionMessage(n, 1);
                 }
-                n->status &= ~0x80000;
+                n->status &= ~VER(0x80000, 0x8000000);
                 return 1;
             }
         } else {
             /* match: (kept this way to rebuild the original exactly) the door side is read through its place written as
                a number, which keeps it in one of the processor's registers across the two lookups. */
             *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
-            Char_FindPosePlace((s32)n->doorTarget, (Character *)n, n->walkGoal,
-                &angle2, *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
+            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (Character *)n, n->walkGoal, &angle2,
+                               *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
             n->walkHeading = angle2;
             p1 = *(Vec3 *)p->pos;
-            Char_FindPosePlace((s32)n->doorTarget, (Character *)n, &p1.x, &angle2,
-                *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
+            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (Character *)n, &p1.x, &angle2,
+                               *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
             p2 = p1;
-            func_00347240(160.0f, &p2.x, n->walkHeading);
+            VER(func_00347240, func_0034A530)(160.0f, &p2.x, n->walkHeading);
             if (Char_GetDistance(n, &p1.x) < Char_GetDistance(n, &p2.x)) {
                 *(Vec3 *)n->walkGoal = p1;
                 n->walkHeading = angle2;
@@ -413,21 +414,20 @@ s32 Npc_FollowThroughDoor(Npc *n) {
                 Npc_QueueTransitionMessage(n, 1);
                 n->state = 6;
                 n->lookWait2 = 0;
-                n->status &= ~0x1000000;
+                n->status &= ~VER(0x1000000, 0x4000);
                 n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 return 1;
             }
             if (n->way != 1) {
-                NPC_MODE(n, 1);
+                NPC_MODE_HELD(n, 1, VER(0x80000, 0x8000000));
                 Npc_QueueTransitionMessage(n, 1);
             }
-            n->status &= ~0x80000;
+            n->status &= ~VER(0x80000, 0x8000000);
             return 1;
         }
     }
     return 0;
 }
-#endif
 
 /* Every frame a computer-run character follows its player: when the two are in different rooms it lets go
    (Npc_LetGoOfPlayer); more than 300 game units away it stops following and stands; when the player is at a door

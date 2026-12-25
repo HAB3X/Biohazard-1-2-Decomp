@@ -4,6 +4,15 @@
 
 #include "common.h"
 #include "npc.h"
+#include "enemy.h"
+#include "object.h"
+
+extern DrawObjFull gPlayers[];
+extern Npc *gNpcList;
+extern DrawObjFull *gEnemyList;
+extern EnemySet gEnemySets[];
+
+f32 Char_GetDistance(DrawObjFull *o, f32 *pos);
 
 #ifdef NON_MATCHING
 

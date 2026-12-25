@@ -61,7 +61,7 @@ s32 stop_stream_channel(s32);
 
 void func_0034C200(void);
 
-void func_005C0A40(void);
+void Msg_BeginNext(void);
 
 void MsgPlay_UpdateActors(u8 a);
 

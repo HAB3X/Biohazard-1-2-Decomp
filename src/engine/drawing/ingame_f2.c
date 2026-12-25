@@ -181,9 +181,9 @@ void Ingame_RenderFrameF2(void) {
 
 #define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))
 
-/* Draws one thing by its type: a player (with its lights: func_0068FD80, a game function not named yet, sets them up
-   and publish_base_lighting_block puts them back), a computer character or an enemy through their model parts with the
-   two nearest lights, the room (type 4), an item (type 8) or a thing with its own model (type 10). Enemy kinds 0x11
+/* Draws one thing by its type: a player (with its lights: Char_SetPulseLight, a game function not named yet, sets them
+   up and publish_base_lighting_block puts them back), a computer character or an enemy through their model parts with
+   the two nearest lights, the room (type 4), an item (type 8) or a thing with its own model (type 10). Enemy kinds 0x11
    (17, the flat crowd zombies) and 0x25 (37, the low-detail zombies) draw as crowds; kind 0x12 first sets its first
    material's colours (f2_func_0065B660), and 0x16 (22, the Alpha Hunter) sets each part's see-through level as it
    draws. The look-up lists are as in File 1's Actor_DrawByKind (D_003559A0 players, D_00355A40 NPCs, D_00356850 and
@@ -208,7 +208,7 @@ void Actor_DrawByKindF2(void *obj) {
         if (o->form == 1) {
             anim = &D_003559A0[o->character];
         }
-        func_0068FD80(o);
+        Char_SetPulseLight(o);
         Model_DrawParts(o, o->unkF4, anim, NULL, o->fadeColor);
         publish_base_lighting_block();
         break;

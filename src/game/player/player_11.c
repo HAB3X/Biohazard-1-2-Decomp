@@ -30,6 +30,9 @@
 #endif
 #include "player_11_decls.h"
 #include "game_player_types.h"
+#ifdef VERSION_F2
+#include "player_11_f2_names.h"
+#endif
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 f32 Player_GetVirusPercent(void);

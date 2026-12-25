@@ -594,6 +594,108 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
     o->placed = 1;
 }
 
+/* As Actor_PlaceFromScenarioRecord, for a switch: a player takes its stand and motion by the kind of the zone; NPCs and
+   enemies are put on the spot of a zone of kind 0 or 7.
+   Runs when Char_StartDoorOrPose and Switch_PlaceById call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+void Actor_PlaceAtSwitch(s32 category, PlacedActor *o) {
+    SceneRec *rec;
+    SceneRec *last;
+    f32 mat[16];
+    f32 dir[3];
+
+    if (gFreeZoneCount == 0x80) {
+        return;
+    }
+    rec = gZoneList;
+    last = NULL;
+    while (rec != NULL) {
+        if (rec->type != 1) {
+            rec = rec->next;
+            continue;
+        }
+        if (rec->category != (u8)category) {
+            rec = rec->next;
+            continue;
+        }
+        last = rec;
+        rec = rec->next;
+    }
+    if (last == NULL) {
+        return;
+    }
+    switch (((u8 *)o)[2]) {
+    case 0:
+        o->action = D_006D6D70[last->kind];
+        switch (last->kind) {
+        case 0:
+        case 7:
+            o->yaw = o->unkAC8 = last->yaw;
+            o->target = last->pos;
+            o->pos = o->target;
+            o->unkACC = last->timer;
+            break;
+        case 1:
+            o->yaw = o->unkAC8 = last->yaw - 0x8000;
+            Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
+            flvecApplyMat33(dir, &D_006D7720[o->unkB99].x, mat);
+            Vec3_Add(&o->pos.x, &last->pos.x, dir);
+            o->target = o->pos;
+            o->unkACC = 0.0f;
+            o->unkABB = last->pose;
+            break;
+        case 2:
+        case 4:
+            o->yaw = o->unkAC8 = last->yaw;
+            Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
+            flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
+            Vec3_Add(&o->pos.x, &last->pos.x, dir);
+            o->target = o->pos;
+            o->unkACC = last->timer;
+            break;
+        case 3:
+        case 5:
+            o->yaw = o->unkAC8 = last->yaw;
+            Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
+            flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
+            Vec3_Add(&o->pos.x, &last->pos.x, dir);
+            o->target = o->pos;
+            o->unkACC = last->timer;
+            break;
+        case 6:
+            o->yaw = o->unkAC8 = last->yaw;
+            o->target = last->pos;
+            o->pos = o->target;
+            Actor_QueueReaction(o, 0xB);
+            return;
+        }
+        break;
+    case 1:
+        switch (last->kind) {
+        case 0:
+        case 7:
+            o->yaw = o->unkAC8 = last->yaw;
+            o->target = last->pos;
+            o->pos = o->target;
+            break;
+        }
+        break;
+    case 2:
+        switch (last->kind) {
+        case 0:
+        case 7:
+            o->yaw = o->unkAC8 = last->yaw;
+            o->target = last->pos;
+            o->pos = o->target;
+            break;
+        }
+        break;
+    }
+    o->placed = 1;
+}
+
 #pragma push
 #pragma opt_loop_invariants off
 /* A task that slides one room model along its x axis by a fixed curve (as many steps a frame as the half-rate

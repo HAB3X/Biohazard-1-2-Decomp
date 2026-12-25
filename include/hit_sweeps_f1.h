@@ -22,7 +22,7 @@ f32 flAbs(f32 x);
 u16 random_number(s32 n);
 s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f32 slack);
 s32 Hit_TestSegmentSphere(f32 radius, const f32 *a, const f32 *b, const f32 *center, f32 *out);
-s32 find_segment_sphere_boundary_point_with_additional_admission_margin_candidate(f32 r, const f32 *from,
+s32 Hit_FindPointOnBall(f32 r, const f32 *from,
         const f32 *to, const f32 *center, f32 *out, f32 margin);
 s32 resolve_directed_angular_volume_contact_point_candidate(f32 radius, const f32 *center,
         const f32 *from, s32 a2, f32 arg2, f32 arg3, f32 *out);

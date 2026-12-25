@@ -34,7 +34,6 @@ s32 func_005870D0(ItemSlot *a);
 s32 func_005870E0(ItemSlot *a);
 s32 func_005871D0(ItemSlot *a);
 
-
 DrawObjFull *Npc_FindByModel(s32 i);
 void Item_UseOnce(DrawObjFull *o, s32 slot);
 void RoomItem_RemoveSingleUse(s32 slot);
@@ -91,7 +90,7 @@ s8 Item_UseOne(s32 slot, s32 mode) {
 }
 
 /* File 2's copy of Item_UseOnCharacter: uses an item on a character (a herb or medicine heals; an item whose row has
-   flag 8 is put down or set off in the room, func_00586DD0).
+   flag 8 is put down or set off in the room, Item_PutDownWithinLimit).
 
    What the player sees: the character uses the item, and its count goes down; the last one used is gone.
    When the game runs it: when a player or partner uses an item on itself or another character (the item screen, the
@@ -124,7 +123,7 @@ s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o) {
             r = (s8)Item_ApplyHealing(it, o);
             break;
         case 8:
-            r = (s8)func_00586DD0(it, o);
+            r = (s8)Item_PutDownWithinLimit(it, o);
             break;
         }
         cnt = it->count;
@@ -409,4 +408,43 @@ void Item_LogUseEventF2(ItemSlot *it, s32 mode, DrawObjFull *p) {
             }
         }
     }
+}
+
+/* Uses up `shots` of what is left in a weapon that keeps count; empty, it is marked so. Returns 1 when some were used.
+   Runs when Char_ReceiveUpdate calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+s8 ItemSlot_UseUpShots(s32 slot, DrawObjFull *o, s16 shots) {
+    s8 weapon;
+    s32 spent = 0;
+    s16 left;
+    s8 done = 0;
+    ItemSlot *it = &gRoomItems[(u8)slot];
+
+    it->flags &= ~0x40;
+    if (it->active == 0 || it->count <= 0) {
+        it->flags |= 0x40;
+        return 0;
+    }
+    if (shots <= 0) {
+        return 0;
+    }
+    if (it->owner != 0) {
+        weapon = ItemSlot_GetWeapon(slot);
+        if (weapon <= 0 || !(gWeapons[weapon].flags & 8)) {
+            return 0;
+        }
+        if (ItemSlot_TypeInfo(it)->flags & 1) {
+            spent = (s8)ItemSlot_SpendCount(it, shots);
+        }
+        left = it->count;
+        if (left > 0 && spent != 0) {
+            if ((s8)spent == 1) {
+                it->count = left - 1;
+            }
+            done = 1;
+        }
+    }
+    return done;
 }

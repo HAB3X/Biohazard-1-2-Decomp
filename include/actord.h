@@ -172,7 +172,7 @@ typedef struct ActorD {
     f32 unkBE4; /* 0xBE4 */
     u8 unkBE8; /* 0xBE8 */
     u8 padBE9[0xBEC - 0xBE9];
-    f32 unkBEC; /* 0xBEC */
+    f32 targetDist; /* 0xBEC: how far its target is */
     u8 padBF0[0xBF4 - 0xBF0];
     s16 unkBF4; /* 0xBF4 */
     s16 unkBF6; /* 0xBF6 */

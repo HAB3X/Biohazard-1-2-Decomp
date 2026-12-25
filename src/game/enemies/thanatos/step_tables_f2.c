@@ -23,11 +23,7 @@ EnemyStep D_0074C830[12] = {
 
 /* Roaming. */
 EnemyStep jtbl_0074C860[5] = {
-    func_006CF660,
-    Thanatos_StepTurnAround,
-    func_006BFE80,
-    func_006BFE80,
-    func_006C0220,
+    Thanatos_WanderStep, Thanatos_StepTurnAround, Thanatos_StepWalkAbout, Thanatos_StepWalkAbout, Thanatos_StepGoToSpot,
 };
 
 /* Attacks. */
@@ -50,14 +46,14 @@ EnemyStep jtbl_00707B20[6] = {
 
 /* Waiting. */
 EnemyStep D_0074C878[3] = {
-    func_006D0A70,
-    func_006D0A70,
-    func_006D0A70,
+    Thanatos_StepStand,
+    Thanatos_StepStand,
+    Thanatos_StepStand,
 };
 
 /* Entering the room. */
 EnemyStep jtbl_0074C8B8[3] = {
     Thanatos_StepDoorBreakthroughF2,
-    func_006D3D60,
+    Thanatos_StepBreakIn,
     Thanatos_WaitThenChooseNext,
 };

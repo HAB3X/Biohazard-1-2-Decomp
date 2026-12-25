@@ -54,7 +54,7 @@ s32 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(f32 *out, s32 node);
 extern ActorF2 *gCaterpillarTarget;       /* its target */
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
-extern ActorF2 *D_24B1F0;
+extern ActorF2 *gCaterpillarAttacker;
 void Actor_ClearTrackRestartMarks(Actor *a);
 void or_primary_motion_track_flags_82(ActorF2 *a);
 void Enemy_RunHitReaction();
@@ -75,7 +75,7 @@ static inline s16 Identity_S16(s16 v) {
 }
 extern u8 gPlayers[];
 f32 Enemy_MeasurePlayerDistance(ActorF2 *t, s8 p);
-s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
+s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
 void Actor_SetTrackRestartMarks(ActorF2 *a);
 void start_motion_on_unmarked_tracks(ActorF2 *a, s16 motion,
@@ -170,10 +170,10 @@ void Caterpillar_WaitThenAppear(ActorF2 *a) {
         }
         break;
     case 3:
-        /* When it ends, or a player is near, pick the first move (func_0069E9E0, code not in C yet: it picks the
-           caterpillar's next move). */
+        /* When it ends, or a player is near, pick the first move (Caterpillar_ChooseNextF2, code not in C yet: it
+           picks the caterpillar's next move). */
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 24.0f) != 0) {
-            func_0069E9E0(a, 0);
+            Caterpillar_ChooseNextF2(a, 0);
         }
         break;
     }
@@ -235,7 +235,7 @@ s32 Caterpillar_ShouldDropTarget(ActorF2 *a) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-u8 Caterpillar_CanKeepTarget(ActorF2 *a) {
+s32 Caterpillar_CanKeepTarget(ActorF2 *a) {
     ActorF2 *player;
 
     player = gCaterpillarTarget;
@@ -401,7 +401,7 @@ void Caterpillar_Attack(Thing *t) {
 
 /* Action 2, steps 0 and 1: a single blow (step 0 motion 0xD, step 1 motion 0x12). When the motion ends, or a player is
    within 400 game units once it is past frame 56, the blow is over. With a player that near it picks its next move at
-   once (func_0069E9E0, code not in C yet); otherwise it idles for a second first. Either way it then may not catch
+   once (Caterpillar_ChooseNextF2); otherwise it idles for a second first. Either way it then may not catch
    anyone for a while: its catch wait (unkD80) is set to 60, and code not in C yet counts it down (at one a frame, 2
    seconds).
 
@@ -431,7 +431,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
             a->act[2]++; /* on to the next piece */
             if (Caterpillar_IsPlayerNearAfterFrame(a, 56.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
-                func_0069E9E0(a, 1);
+                Caterpillar_ChooseNextF2(a, 1);
             } else {
                 a->timer1 = 0x3C / gFrameStep;
                 Caterpillar_SetMotion(a, 0, 0, 0.0f, 10.0f);
@@ -445,7 +445,7 @@ void Caterpillar_AttackSingle(ActorF2 *a) {
         a->timer1 = left;
         if (left <= 0) {
             ((ActorAltF2 *)a)->unkD80 = 0x3C;
-            func_0069E9E0(a, 1);
+            Caterpillar_ChooseNextF2(a, 1);
         }
         break;
     }
@@ -489,7 +489,7 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
             a->act[2]++; /* on to the next piece */
             if (Caterpillar_IsPlayerNearAfterFrame(a, 54.0f) != 0) {
                 ((ActorAltF2 *)a)->unkD80 = 0x3C;
-                func_0069E9E0(a, 1);
+                Caterpillar_ChooseNextF2(a, 1);
             } else {
                 a->timer1 = 0x3C / gFrameStep;
                 Caterpillar_SetMotion(a, 0, 0, 0.0f, 10.0f);
@@ -503,7 +503,7 @@ void Caterpillar_AttackDouble(ActorF2 *a) {
         a->timer1 = left;
         if (left <= 0) {
             ((ActorAltF2 *)a)->unkD80 = 0x3C;
-            func_0069E9E0(a, 1);
+            Caterpillar_ChooseNextF2(a, 1);
         }
         break;
     }
@@ -638,10 +638,10 @@ void Caterpillar_KnockedDown(ActorF2 *a) {
         }
         break;
     case 3:
-        /* Up again: at the motion's end mark, pick the next move (func_0069E9E0, code not in C yet). */
+        /* Up again: at the motion's end mark, pick the next move (Caterpillar_ChooseNextF2). */
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         if (a->unk1F1 & 0x40) {
-            func_0069E9E0(a, 0);
+            Caterpillar_ChooseNextF2(a, 0);
         }
         break;
     }
@@ -663,11 +663,11 @@ void Caterpillar_Die(ActorF2 *a) {
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->contactFlags |= 1;
     a->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    D_24B1F0 = (ActorF2 *)a->unk11C; /* who hit it (kept at 0x11C of its record) */
+    gCaterpillarAttacker = (ActorF2 *)a->unk11C; /* who hit it (kept at 0x11C of its record) */
     switch (a->act[2]) {
     case 0:
         Enemy_RunHitReaction(a, a->kind); /* the hit's own reaction */
-        Player_CountHit(D_24B1F0);        /* counted for whoever hit it */
+        Player_CountHit(gCaterpillarAttacker);        /* counted for whoever hit it */
         /* runs straight on into piece 0xFF */
     case 0xFF:
         /* Dead: start the one-second timer, mark it dead in its room record and fall. */
@@ -808,9 +808,9 @@ s32 Caterpillar_IsInPlay(ActorF2 *a) {
 
 /* Looks for a player the caterpillar can catch: what the player sees is the caterpillar grabbing them.
 
-   When the game runs it: when it picks its next move (func_0069E9E0, code not in C yet, calls it). In: a, the
-   caterpillar. Out: 0 when it catches no one. Each player is put through a sight test (func_00611900, code not in C
-   yet) in a wide view (0x4718, about 100 degrees) within 200 game units; its answer is a number whose top switch
+   When the game runs it: when it picks its next move (Caterpillar_ChooseNextF2, calls it). In: a, the
+   caterpillar. Out: 0 when it catches no one. Each player is put through a sight test (Enemy_GetSideInView, code not
+   in C yet) in a wide view (0x4718, about 100 degrees) within 200 game units; its answer is a number whose top switch
    (0x8000) says "can be caught". For the first player that passes it answers that number, or 0xFFFF instead when the
    target's health is down to a third and a roll from 0 to 15 is under the caterpillar's catch chance (unkBCD).
 
@@ -841,7 +841,7 @@ s32 Caterpillar_FindPlayerToCatch(ActorF2 *a) {
         return 0;
     }
     for (gCaterpillarLoop = 0; gCaterpillarLoop < 4; gCaterpillarLoop++, p += 0x1100) { /* 0x1100: one player */
-        res = func_00611900(a, (ActorF2 *)p, 0x4718, 0x16, 200.0f) & 0xFFFF;
+        res = Enemy_GetSideInView(a, (ActorF2 *)p, 0x4718, 0x16, 200.0f) & 0xFFFF;
         if (res & 0x8000) {
             player = gCaterpillarTarget;
             hp = player->hp;
@@ -888,7 +888,7 @@ s32 Caterpillar_TryMoveAtTarget(ActorF2 *a) {
 /* A close attack: on the machine that runs it, with its target within 200 game units and a switch of the
    caterpillar's (unkD7C) on, the caterpillar attacks 5 times in 16 (a roll from 0 to 15 above 10). It starts action
    2, step 7 or 8, the close attack (code not in C yet, so what it looks like is not known yet): step 7 when the
-   lowest switch of a sight test's answer for the target is on (func_00611900, code not in C yet, tested all round
+   lowest switch of a sight test's answer for the target is on (Enemy_GetSideInView, tested all round
    within 200), else step 8.
 
    In: a, the caterpillar. Out: 1 when it attacked, else 0. No C code calls it; it is called only from game code not
@@ -910,7 +910,7 @@ s32 Caterpillar_TryCloseAttack(ActorF2 *a) {
             a->act[0] = CATERPILLAR_ACT_ATTACK;
             a->act[2] = 0xFF;
             a->act[3] = 0;
-            if ((u16)func_00611900(a, gCaterpillarTarget, 0x10000, 0x16, 200.0f) & 1) {
+            if ((u16)Enemy_GetSideInView(a, gCaterpillarTarget, 0x10000, 0x16, 200.0f) & 1) {
                 a->act[1] = 7;
             } else {
                 a->act[1] = 8;

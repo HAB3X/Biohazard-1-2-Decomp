@@ -62,8 +62,7 @@ extern u8 gItemModelShown[];
 /* Shows the two-line notice of a character asking for an item, centred near the bottom of the screen (y 380 and 402,
    letter size 20, for 90 frames), after taking away the last one: with isGuest 0, "<name>'s request" and "wants <item>"
    (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
-   24). Only online (session mode 1), and not while the game's screen mode (Menu_GetOpenPageNumber, not named yet) is 5
-   or 6.
+   24). Only online (session mode 1), and not while the game's screen mode (Menu_GetOpenPageNumber) is 5 or 6.
    Runs when such a request comes in.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -214,7 +213,7 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
     out->index = slot->index;
     out->itemId = slot->itemId;
     out->count = slot->count;
-    out->unk6 = *(s16 *)slot->unk26;
+    out->unk6 = slot->unk26;
     out->unk50 = *(s8 *)&slot->unk2C;
     if (out->itemId >= 0x2710) {
         out->fromScene = 1;

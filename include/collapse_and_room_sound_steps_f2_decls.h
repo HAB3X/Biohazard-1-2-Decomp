@@ -9,7 +9,7 @@ extern u8 D_00717398[];
 void Crow_ChooseNextMoveStep();
 extern u8 D_0074ED10[];
 extern u8 D_0074FF10[];
-void func_005AAE20(u8 *a);
+void Sound_StartEffectTasks();
 void Crow_SetMotion(DrawObjFull *o, s32 motion, f32 start);
 void Crow_TakeOffOrChooseNextStepF2();
 s32 Enemy_PickTarget(DrawObjFull *o, s32 a);

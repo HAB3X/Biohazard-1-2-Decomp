@@ -119,7 +119,7 @@ char D_00824830[] = "FLAG %d , SIZE %d";
 char D_00824850[] = "FLAG %d , SIZE %d (%d)";
 char D_00824868[] = "%d %d %d %d";
 char D_00824880[] = "MCSLS_ERR %08X";
-void Player_BecomeZombie(void *);
+void Player_BecomeZombie();
 void coalesce_outgoing_peer_message(int chan, u8 *msg, int mode);
 void remove_player_from_room(s32 player);
 void handle_shared_object_request(u8 *d, int idx, int x);

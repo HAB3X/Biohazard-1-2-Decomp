@@ -39,7 +39,7 @@ void GammaHunter_GrabAttackOtherStep(Thing *o);
 #else
 
 /* Actions. */
-void func_0057E910(Thing *t);
+void GammaHunter_StartF2();
 
 /* Movement. */
 void GammaHunter_WalkRoute(Thing *t);
@@ -54,11 +54,11 @@ void GammaHunter_GrabSwallowJump(Thing *t);
 
 
 /* Down. */
-void func_00581630(Thing *t);
+void GammaHunter_StepFallAndLie();
 void func_005817F0(Thing *t);
-void f2_func_00581A00(Thing *t);
+void GammaHunter_StepDieForward();
 void func_00581BA0(Thing *t);
-void func_00581D90(Thing *t);
+void GammaHunter_StepDieBackward();
 #endif
 
 #endif

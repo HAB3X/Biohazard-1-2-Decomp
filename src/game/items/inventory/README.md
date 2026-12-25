@@ -140,6 +140,7 @@ Drafts that do not match the game yet: `ItemSlot_UseOnceByKind`.
 | `Item_CanUse` | File 2's copy of ItemSlot_CanUseByTypeFlag: says whether a character can use a carried item now, by the test for the first of these flags in its kind's row of ... |
 | `Item_RunRemoteOperation` | Online: does on this machine an item operation another player's machine reported (File 2's own copy of File 1's Item_RunRemoteOperation in inventory.c, with ... |
 | `Item_LogUseEventF2` | Records an item use in the player's file (File 2's copy of File 1's Item_LogUseEvent) |
+| `ItemSlot_UseUpShots` | Uses up `shots` of what is left in a weapon that keeps count; empty, it is marked so |
 
 ### [inventory_11_f2.c](inventory_11_f2.c)
 
@@ -205,9 +206,7 @@ Drafts that do not match the game yet: `ItemSlot_UseOnceByKind`.
 |---|---|
 | `Item_FindCombine` | Says whether two items can be combined, and how (File 2's copy of File 1's Item_FindCombine) |
 
-### [item_pair_action_f1.c](item_pair_action_f1.c)
-
-**File 1 only.**
+### [item_pair_action.c](item_pair_action.c)
 
 | Function | What it does |
 |---|---|

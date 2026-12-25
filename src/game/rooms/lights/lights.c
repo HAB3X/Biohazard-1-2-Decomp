@@ -795,25 +795,23 @@ f32 evaluate_cosine_radial_light_weight(f32 *l, f32 *p) {
    When the game runs it: as each character, enemy and item is drawn (Actor_DrawByKind, draw_enemy_shadow,
    RoomItem_DrawLit and others).
    Name: worked out from what it does (first given by a fan's label list).
-   Code note: not yet rebuilt exactly (NON_MATCHING): the compiler keeps the numbers in other places and works out the
-   lights' places in the list another way, so the game uses the original's own code.
 
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* register allocation and the lights' address arithmetic */
 void select_top_two_eligible_lights(f32 *p, s32 group) {
     s8 idx[2];
     f32 best[2];
     f32 c2[4];
     f32 c1[4];
     RoomLight *l;
+    s32 i;
     f32 *c;
     f32 v;
     f32 m;
-    s32 i;
 
     CLEAR(best, 8); /* both strengths 0 */
-    *(s16 *)idx = D_0023AE8C; /* both picks -1 (none), from the pair kept in the game's data */
+    *(ChosenLights *)idx =
+        *(ChosenLights *)&D_0023AE8C; /* both picks -1 (none), from the pair kept in the game's data */
     if (p == NULL) {
         return;
     }
@@ -841,8 +839,8 @@ void select_top_two_eligible_lights(f32 *p, s32 group) {
         }
         if (!(v <= best[0])) {
             best[1] = best[0];
-            idx[1] = idx[0];
             best[0] = v;
+            idx[1] = idx[0];
             idx[0] = i;
         } else if (!(v <= best[1])) {
             best[1] = v;
@@ -892,7 +890,6 @@ void select_top_two_eligible_lights(f32 *p, s32 group) {
     }
     gSceneLights.mode = -1;
 }
-#endif
 
 /* Adds two colours, a and b (three numbers each: red, green, blue, 0 to 1), into out, and keeps each part within 0 to
    1. The lighting code uses it to add a room's colour shift (unk304, unk310) to a light.

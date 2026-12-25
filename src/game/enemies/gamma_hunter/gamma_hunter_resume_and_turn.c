@@ -73,59 +73,6 @@ void GammaHunter_RestartMotion(DrawObjFull *o) {
     Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
 }
 
-#ifdef VERSION_F2
-/* Keeps the gamma hunter's height and its water state up to date: finds the floor under it and the water's surface
-   above it, and when it stands in water it floats with its body 135 game units under the surface, casts no shadow and
-   counts as in water.
-   It also sets the size of its body for hits and collision (its collision sphere: the ball the game tests hits against)
-   from D_0023AB70, one size on land and one in water.
-   Runs every frame from the hunter's update, except in its start-up action and while an attack is past its first piece;
-   you see it bob at the surface when it swims.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
-void GammaHunter_UpdateWaterFloor(Thing *t) {
-    GammaHunterView *gh = (GammaHunterView *)t;
-    Vec3 probe;
-    u8 waterKind;
-
-    if (t->act[0] != 0 && (t->act[0] != GAMMA_HUNTER_ACT_ATTACK || t->act[2] == 0)) {
-        /* The floor under it, and the water's surface (looked for from 500 game units up; 0x81 is water). */
-        t->floorY = Coll_GetFloorHeight(t->pos, &t->floorKind, 0xFF);
-        probe = *(Vec3 *)t->pos;
-        probe.y += 500.0f;
-        t->waterY = Coll_GetFloorHeight(&probe.x, &waterKind, 0x81);
-        /* Water above a floor of kind 3 (a pool's bed): it swims. */
-        if (waterKind == 0x81 && t->floorKind == 3) {
-            t->noFloor = 1; /* it is not put on the floor */
-            t->inWater = 1;
-            if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 6) { /* File 2 has no swim step 7 */
-                return;
-            }
-            /* Being thrown back (action 3, step 3) moves it itself. */
-            if (t->act[0] == GAMMA_HUNTER_ACT_HURT && t->act[1] == 3) {
-                return;
-            }
-            /* Floats 135 game units below the surface, with no shadow; pickup 0x81 marks it as in water. */
-            t->pos[1] = t->waterY - 135.0f;
-            t->castsShadow = 0;
-            t->pickup = 0x81;
-        /* A pool bed with no water, or no floor at all: it keeps the height it saved. */
-        } else if ((waterKind != 0x81 && t->floorKind == 3) || t->floorKind == FLOOR_KIND_NONE) {
-            t->noFloor = 1; /* it is not put on the floor */
-            t->pos[1] = gh->savedFloorY;
-        } else {
-            t->inWater = 0;
-            t->castsShadow = 1;
-            t->pickup = 0;
-        }
-        /* Its body size for hits and collision: one for land, one for water (D_0023AB70). */
-        t->postureQuat = *(ThingVec4 *)D_0023AB70[t->inWater];
-        *(ThingVec4 *)t->sphere = t->postureQuat;
-        *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-    }
-}
-#endif
 
 /* Action 1, step 5: the gamma hunter turns toward a close target that is well to its side, with a side-step motion (9 /
    0xA in water, 7 / 8 on land, by the side the target is on), until its wait ends or the target is nearly ahead (within

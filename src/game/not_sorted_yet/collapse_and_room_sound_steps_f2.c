@@ -32,7 +32,7 @@ void Actor_QueueReaction(Thing *t, s32 code);
 /* A character step for a character whose health has run out: on its first frame it sets health to 0, sets two status
    marks (0x40 and 0x100, together 0x140; not named yet), shows the "dying" motion kind (0xA0) to the other players,
    tells them a player has left its room, and on the machine that runs the character marks our character out
-   (gGame.ownCharOut) and plays its death sound. It then holds. File 2's dead action (action 4, func_0059D250, not
+   (gGame.ownCharOut) and plays its death sound. It then holds. File 2's dead action (action 4, Char_RunDeathAction, not
    turned into C yet) runs it every frame. It is the same code as Char_StartCollapseB.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -73,8 +73,8 @@ void Char_StartCollapseA(DrawObjFull *o) {
 
 /* A character step for a character whose health has run out: the same steps as Char_StartCollapseA (health to 0,
    status marks 0x140, the "dying" motion kind 0xA0 shown to the others, the player's leaving told, our character
-   marked out and its death sound). File 2's dead action (action 4, func_0059D250) runs it every frame. It is the same
-   code as Char_StartCollapseA. Name: worked out from what it does. Games: File 2 only. Versions: Japanese.
+   marked out and its death sound). File 2's dead action (action 4, Char_RunDeathAction) runs it every frame. It is the
+   same code as Char_StartCollapseA. Name: worked out from what it does. Games: File 2 only. Versions: Japanese.
    Games: File 2 only.
    Versions: Japanese. */
 void Char_StartCollapseB(DrawObjFull *o) {
@@ -112,7 +112,7 @@ void Char_StartCollapseB(DrawObjFull *o) {
 }
 
 /* A room task of End of the Road (the fourth entry of its scenario task table, D_0074ECF0): in room 6 it starts the
-   room's sound tasks (func_005AAE20, not turned into C yet, given the room's list of sounds, D_0074ED10), then ends;
+   room's sound tasks (Sound_StartEffectTasks, given the room's list of sounds, D_0074ED10), then ends;
    the player hears the room's own sounds start. Which sounds they are has not been checked in the game.
    Name: worked out from what it does.
    Code note: kept this way to rebuild the original exactly: a choice with one case lays out the jumps the way the
@@ -122,14 +122,14 @@ void Char_StartCollapseB(DrawObjFull *o) {
 void Task_StartRoomSoundA(void *task) {
     switch (gOptionsRoom[0]) {
     case 6:
-        func_005AAE20(D_0074ED10);
+        Sound_StartEffectTasks(D_0074ED10);
         break;
     }
     Task_Free(task);
 }
 
 /* A room task of Desperate Times (the fourth entry of its scenario task table, D_0074FDC0): in room 14 (0xE) it
-   starts the room's sound tasks (func_005AAE20, given the room's list of sounds, D_0074FF10), then ends.
+   starts the room's sound tasks (Sound_StartEffectTasks, given the room's list of sounds, D_0074FF10), then ends.
    Name: worked out from what it does.
    Code note: the same one-case choice as Task_StartRoomSoundA, kept to rebuild the original exactly.
    Games: File 2 only.
@@ -137,7 +137,7 @@ void Task_StartRoomSoundA(void *task) {
 void Task_StartRoomSoundB(void *task) {
     switch (gOptionsRoom[0]) {
     case 0xE:
-        func_005AAE20(D_0074FF10);
+        Sound_StartEffectTasks(D_0074FF10);
         break;
     }
     Task_Free(task);

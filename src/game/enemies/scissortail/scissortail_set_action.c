@@ -22,13 +22,15 @@
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 #ifdef VERSION_F2
-void func_0062E560(Thing *t);
+#ifdef VERSION_F2
+void Scissortail_SetStepTimersF2();
+#endif
 #endif
 void Scissortail_StartMotion(Thing *t, s32 motion);
 void Scissortail_StartIdle(Thing *t);
 
 /* Starts action act at step step from its first piece, keeping the old action and step in prevAct (at 0xBE8), with
-   that step's timers (File 2 sets them with its own copy, func_0062E560, still in machine code); online, message 7
+   that step's timers (File 2 sets them with its own copy, Scissortail_SetStepTimersF2); online, message 7
    (tellOthers, at 0xC36) tells the other players. Its steps call it whenever they hand over to the next.
    Name: worked out from what it does.
    Games: Both games.
@@ -41,7 +43,7 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step) {
     t->act[2] = 0;
     t->act[3] = 0;
 #ifdef VERSION_F2
-    func_0062E560(t);
+    Scissortail_SetStepTimersF2(t);
 #else
     Scissortail_SetStepTimers(t);
 #endif

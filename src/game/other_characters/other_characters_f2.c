@@ -1,9 +1,9 @@
 /* FILE 2 ONLY | game > other characters > other_characters_f2.c */
 /* Story characters run by the computer (NPCs), File 2: the every-frame update of the first kind, the state steps the
    kinds share, and the second kind's own scene (it waits for a player, walks a route, and leaves). Two small job steps
-   are here too. Which NPC models are of each kind is decided by File 2's NPC code (func_00662DC0, still in assembly).
-   Places are given as (across, height, along) in game units. Words used here (state, way, request, held) are explained
-   in command_steps/command_steps.c.
+   are here too. Which NPC models are of each kind is decided by File 2's NPC code (Npc_PlaceFromScenario, still in
+   assembly). Places are given as (across, height, along) in game units. Words used here (state, way, request, held)
+   are explained in command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -48,7 +48,7 @@ typedef struct NpcCycle NpcCycle;
 
 void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
 void Npc_StepRestoreSavedPose(Thing *t);
-void func_006A0AB0(Actor *o);
+void Npc_WaitForCharacterWithin300();
 void func_00600A70(void);
 
 extern SlotRecord gNpcRecords[];
@@ -100,7 +100,7 @@ s32 func_00601D80(ActorD *a) {
             a->act[1] = 0x6E;
             a->act[2] = 0;
             a->act[3] = 0;
-            Char_SaveStart(a); /* remember where it stands as this begins */
+            Char_SaveStart((DrawObjFull *)a); /* remember where it stands as this begins */
             return 1;
         }
         return 0;
@@ -116,7 +116,7 @@ s32 func_00601D80(ActorD *a) {
         a->act[1] = 0x6E;
         a->act[2] = 0;
         a->act[3] = 0;
-        Char_SaveStart(a); /* remember where it stands as this begins */
+        Char_SaveStart((DrawObjFull *)a); /* remember where it stands as this begins */
         return 1;
     }
     return 0;
@@ -124,8 +124,8 @@ s32 func_00601D80(ActorD *a) {
 
 /* File 2: runs the first kind of NPC for one frame: the step for its state, then the updates every such character gets
    (it moves its body with Player_StepReduced, plays any message waiting for it, sends its actions to the other players
-   online, and runs an empty step the original keeps). File 2's NPC code (func_00662DC0, still in assembly) runs it
-   every frame for each NPC of that kind.
+   online, and runs an empty step the original keeps). File 2's NPC code (Npc_PlaceFromScenario, still in assembly)
+   runs it every frame for each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A07D0(Npc *n) {
@@ -182,12 +182,13 @@ void func_006A09F0(Npc *n) {
 }
 
 /* File 2: the first kind of NPC's own step while it lives: sets its status bit 0x10000000 (its use is not known yet)
-   and runs func_006A0AB0 (it aims and fires at an enemy that comes near). func_006A0A10 calls it every frame.
+   and runs Npc_WaitForCharacterWithin300 (it aims and fires at an enemy that comes near). func_006A0A10 calls it every
+   frame.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A0A90(Person *o) {
     o->status |= 0x10000000;
-    func_006A0AB0(&o->actor);
+    Npc_WaitForCharacterWithin300(&o->actor);
 }
 
 /* File 2: state 0 of the second kind of NPC, once, when it is placed: sets mark 1 on its saved record (record byte

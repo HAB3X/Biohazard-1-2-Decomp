@@ -561,7 +561,7 @@ void Model_AdjustRootY(DrawObjFull *o) {
 }
 
 /* Clears 12 bytes of its own that nothing reads, so it changes nothing in the game. A File 2 routine not yet turned
-   into C (func_00651A50) calls it; the original program has it, so it stays to rebuild the original exactly.
+   into C (Char_StepAimWhileWalking) calls it; the original program has it, so it stays to rebuild the original exactly.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -581,8 +581,8 @@ void Room_ClearUnusedScratch(void) {
 
 /* Fills a 128-by-32 table of the room work area (D_00470090.cell: 4,096 small numbers, one per "cell"; what the
    cells stand for in the game is not worked out yet) with the number a table in the program's data (D_007253B0, one
-   entry per difficulty) gives for the current difficulty. A File 2 routine not yet turned into C (func_0066B720)
-   calls it.
+   entry per difficulty) gives for the current difficulty. A File 2 routine not yet turned into C
+   (Script_StartRoomScript) calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -598,7 +598,7 @@ void Room_FillCellsByDifficulty(void) {
 }
 
 /* Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame
-   to where it is now, and tests that path: first against the characters (func_0054A860, File 2's copy of
+   to where it is now, and tests that path: first against the characters (Hit_SweepBall, File 2's copy of
    Hit_SweepBall), then, when the attack hits the room, against the room grid (the room's solid parts kept in a grid
    of squares) twice (doors and walls, then other room parts), and, when the attack asks for it, against the room's
    surfaces (its floor and walls as flat three-cornered pieces). The first hit is kept in the record (its hit mark: 1
@@ -653,7 +653,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         prev = *(Vec3 *)rec->last;
     }
     *(Vec3 *)rec->last = cur;
-    if (func_0054A860((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
+    if (Hit_SweepBall((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
         if (rec->flags & 0x50) {
             found = 0;
             if (!(rec->info[22] & 8)) {

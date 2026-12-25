@@ -54,7 +54,7 @@ void AlphaHunter_StartChase(ActorD *a);
 s32 Enemy_PickTarget(ActorD *a, s32 range);
 s16 Enemy_RollWaitFrames(u8 row);
 void AlphaHunter_AimBodyAtTarget();
-s32 AlphaHunter_TryStartAttackF2(ActorD *a);
+s32 AlphaHunter_TryStartAttackF2();
 extern u8 D_0071A06E[];
 s8 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(u8 *route, u8 node);
@@ -683,7 +683,7 @@ void AlphaHunter_FlinchF2(ActorD *a) {
      0  start the fall (motion 0x1D)
      1  when it ends, start motion 0x22 (lying). Until then, after frame 100 of the fall, while the hunter's floorKind
         value is 1 (in File 2 a switch that keeps its extra joint turns; see AlphaHunter_ApplyAimTurns), call
-        func_005F1A50 (code not in C yet) each frame
+        AlphaHunter_LeanWithFloor each frame
      2  nothing can hit it (move switch 4); when motion 0x22 ends: if its enemy set's respawn value is 1 ("fade out
         and come back later at one of the room's respawn points") it fades out to come back elsewhere (action 4, step
         4, AlphaHunter_FadeOutAndRelocate); otherwise it lies down in pose 1 (action 4, step 2)
@@ -705,7 +705,7 @@ void AlphaHunter_KnockedDownF2(ActorD *a) {
             break;
         }
         if (a->floorKind == 1 && !(a->unk1E4 <= 100.0f)) {
-            func_005F1A50(a, 1, 0);
+            AlphaHunter_LeanWithFloor(a, 1, 0);
         }
         break;
     case 2:
@@ -730,7 +730,7 @@ void AlphaHunter_KnockedDownF2(ActorD *a) {
      1  hold the motion on its frame until its enemy set's wait timer stops (it reads 0xFF, "off"); then the set is no
         longer dead, its health and the set's are back to the set's maximum, and it gets up (action 4 step 1,
         AlphaHunter_GetUpPosture2F2)
-     3  (another step sends it here) start motion 0xF again, note pose 2, call func_005F1A50 (code not in C yet) and
+     3  (another step sends it here) start motion 0xF again, note pose 2, call AlphaHunter_LeanWithFloor and
         set floorKind to 1 (in File 2 a switch that keeps its extra joint turns); then back to piece 1
    Runs every frame it is in action 4 (AlphaHunter_RunDownActionF2), step 0.
    Name: worked out from what it does.
@@ -766,7 +766,7 @@ void AlphaHunter_LieDownPosture2F2(ActorD *a) {
         a->act[2] = 1;
         AlphaHunter_ChangeMotionF2(a, 0xF);
         a->unkBB8.byte[3] = 2;
-        func_005F1A50(a, 0, 1);
+        AlphaHunter_LeanWithFloor(a, 0, 1);
         a->floorKind = 1;
         break;
     }
@@ -824,7 +824,7 @@ void AlphaHunter_GetUpPosture2F2(ActorD *a) {
      1  hold the motion on its frame until its enemy set's wait timer stops (it reads 0xFF, "off"); then the set is no
         longer dead, its health and the set's are back to the set's maximum, and it gets up (action 4 step 3,
         AlphaHunter_GetUpPosture1F2)
-     3  (another step sends it here) start motion 0xE again, note pose 1, call func_005F1A50 (code not in C yet) and
+     3  (another step sends it here) start motion 0xE again, note pose 1, call AlphaHunter_LeanWithFloor and
         set floorKind to 1 (in File 2 a switch that keeps its extra joint turns); then back to piece 1
    Runs every frame it is in action 4 (AlphaHunter_RunDownActionF2), step 2.
    Name: worked out from what it does.
@@ -860,7 +860,7 @@ void AlphaHunter_LieDownPosture1F2(ActorD *a) {
         a->act[2] = 1;
         AlphaHunter_ChangeMotionF2(a, 0xE);
         a->unkBB8.byte[3] = 1;
-        func_005F1A50(a, 1, 1);
+        AlphaHunter_LeanWithFloor(a, 1, 1);
         a->floorKind = 1;
         break;
     }

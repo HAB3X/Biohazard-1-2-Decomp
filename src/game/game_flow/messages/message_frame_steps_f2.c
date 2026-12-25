@@ -3,20 +3,8 @@
 #include "message_frame_steps.h"
 
 void (*D_0071AC20[16])(void) = {
-    Msg_RunSectionMoves,
-    Msg_RunSetMoves,
-    func_005C2DA0,
-    Msg_RunEffects,
-    MsgPlay_StartDueCues,
-    Msg_RunLightChanges,
-    MsgPlay_RunDueActions,
-    MsgPlay_StartDueVibrations,
-    Msg_RunCameraCuts,
-    Msg_RunRoomLights,
-    func_005C25E0,
-    func_005C25E0,
-    func_005C25E0,
-    func_005C25E0,
-    func_005C25E0,
-    Msg_CheckSkipRequest,
+    Msg_RunSectionMoves,  Msg_RunSetMoves,     Msg_RunActorMoves,     Msg_RunEffects,
+    MsgPlay_StartDueCues, Msg_RunLightChanges, MsgPlay_RunDueActions, MsgPlay_StartDueVibrations,
+    Msg_RunCameraCuts,    Msg_RunRoomLights,   func_005C25E0,         func_005C25E0,
+    func_005C25E0,        func_005C25E0,       func_005C25E0,         Msg_CheckSkipRequest,
 };

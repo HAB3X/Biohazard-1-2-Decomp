@@ -17,9 +17,9 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [flags_and_messages/](flags_and_messages) | Event flags, and asking for a line of text | 38 |
-| [game_setup/](game_setup) | Starting a game, loading and releasing models, messages | 69 |
-| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 32 |
-| [room_change/](room_change) | Changing rooms, and the results screen | 71 |
+| [game_setup/](game_setup) | Starting a game, loading and releasing models, messages | 70 |
+| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 37 |
+| [room_change/](room_change) | Changing rooms, and the results screen | 75 |
 
 ## Files here
 
@@ -30,6 +30,14 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 | `has_bit` | Answers not 0 when one of the room's door flag lists (w) has door number bit's mark on |
 | `Zone_OnDoorTouched` | Decides what happens when someone steps up to a door that has no other side (one that does not lead to another room) |
 | `Zone_StepDoor` | Decides what happens when someone steps up to a door between two rooms |
+
+### [play_phase_f2.c](play_phase_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_RunPlay` | Runs a frame of play: the game, or only the menus over it; goes to the status phase, or leaves play when the scenario ends, a message is up or the game is left |
 
 ### [record_log.c](record_log.c)
 

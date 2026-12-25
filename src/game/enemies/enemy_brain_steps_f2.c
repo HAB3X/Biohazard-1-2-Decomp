@@ -212,6 +212,38 @@ s32 Enemy_IsWayToPointBlockedA(ActorF2 *o, f32 side) {
     return (u8)Coll_IsBlockedOnGrid0(&from.x, o->unkD20, 0x20FFFF, 0, &which);
 }
 
+/* A second copy of Enemy_IsWayToPointBlockedA, which the player code calls for another enemy.
+   Runs when Enemy_FindDoorPlaceB and func_00708AF0 call it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+s32 Enemy_IsWayToPointBlockedB(ActorF2 *o, f32 side) {
+    s32 which;
+    Vec3 ahead;
+    Vec3 turned;
+    Vec3 from;
+    f32 dy;
+
+    dy = o->unkD20[1] > o->pos[1] ? o->unkD20[1] - o->pos[1] : o->pos[1] - o->unkD20[1];
+    if (!(dy < 100.0f)) {
+        return 1;
+    }
+    ahead.x = side;
+    ahead.y = from.y = 100.0f + o->pos[1];
+    ahead.z = 0.0f;
+    Actor_RotateVector(o, &ahead, &turned);
+    from.x = o->pos[0] + turned.x;
+    from.z = o->pos[2] + turned.z;
+    if (Coll_IsBlockedOnGrid0(&from.x, o->unkD20, 0x20FFFF, 0, &which)) {
+        return 1;
+    }
+    ahead.x = -40.0f;
+    Actor_RotateVector(o, &ahead, &turned);
+    from.x = o->pos[0] + turned.x;
+    from.z = o->pos[2] + turned.z;
+    return (u8)Coll_IsBlockedOnGrid0(&from.x, o->unkD20, 0x20FFFF, 0, &which);
+}
+
 /* Walks an enemy to its saved point (0xD20) along the room's route, taking the next node when it is within 40 of this
    one or its time is up, and turns it that way. With no way to the point left, the next step starts.
    File 2 only. */

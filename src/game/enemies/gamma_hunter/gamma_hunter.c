@@ -45,7 +45,9 @@
 #include "regis_licker.h"
 #include "enums/act_gamma_hunter.h"
 #include "gamma_hunter_decls.h"
-
+#ifdef VERSION_F2
+#include "gamma_hunter_f2_names.h"
+#endif
 
 /* Action 1, step 3: the gamma hunter stands still (treading water when it swims) for one play of its idle motion, then
    chooses its next action toward its target.

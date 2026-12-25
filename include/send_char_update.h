@@ -17,7 +17,7 @@ f32 Player_GetVirusPercent(void);
 DrawObjFull *Npc_FindInUseByModel(s32 i);
 s32 get_first_room_owner(s32 room);
 #ifdef VERSION_F2
-s32 func_00638BB0(DrawObjFull *t);
+s32 Char_NeedsPeriodicSync(DrawObjFull *t);
 s32 Char_IsAiming(ActorD *a);
 s32 get_session_mode_byte(void);
 s32 roll_eight_chances(ActorD *a, u16 weapon, f32 chance);

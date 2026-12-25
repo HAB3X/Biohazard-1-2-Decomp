@@ -396,7 +396,7 @@ void Placement_CreateRoomEnemies(void) {
     load_enemy_type_sounds(types);
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/targeting/player_choice_f2.c. */
 /* Gives an enemy the order in which it tries the four players as targets, from the target-order table D_006FB4E0.
    The game runs it as it creates each enemy of a room (Placement_CreateRoomEnemies).
 

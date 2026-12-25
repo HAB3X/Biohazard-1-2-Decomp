@@ -223,9 +223,9 @@ void Char_GoToSpotThenPlayMotionF2(DrawObjFull *o) {
 
    What the player sees: the character edges sideways until something stops it.
    When the game runs it: once a frame while the character is in one of these steps.
-   In: o, the character. Out: nothing. Each frame a side test (func_00559050, File 2's own copy) looks a quarter turn
-   to that side: nothing there (0 or 4) and it keeps moving; blocked (1 or 3) and it stays put; an edge (2) and it
-   stays put if its animation set has entry 0x304 or 0x311, else goes on to step 0x80.
+   In: o, the character. Out: nothing. Each frame a side test (Char_FindSideOfRoomModel, File 2's own copy) looks a
+   quarter turn to that side: nothing there (0 or 4) and it keeps moving; blocked (1 or 3) and it stays put; an edge
+   (2) and it stays put if its animation set has entry 0x304 or 0x311, else goes on to step 0x80.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -261,7 +261,7 @@ void Char_EdgeSideways(DrawObjFull *o) {
     case 2:
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         angle = o->act[1] == 0x82 ? 0xC000 : 0x4000;
-        switch (func_00559050(o, angle)) { /* File 2's side test, a quarter turn to that side */
+        switch (Char_FindSideOfRoomModel(o, angle)) { /* File 2's side test, a quarter turn to that side */
         case 0: /* nothing there: keep moving */
             break;
         case 4: /* File 2's fifth answer, taken as nothing there */
@@ -368,7 +368,7 @@ void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
         Char_StartMotionRef(o, 0.0f, VER(20.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f),
                             (MotRef *)(D_006DC220 + base * 8));
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos; /* the ease starts from where it stands now */
-        o->unk_C4E = o->rot[1]; /* and from the way it faces now */
+        o->easeHeading = o->rot[1]; /* and from the way it faces now */
         o->timer3 = gOptions.halfRate ? 10 : 20; /* a third of a second: 10 frames at 30 a second (20 at 60) */
         break;
     case 2:
@@ -376,7 +376,7 @@ void Char_WalkToSpotThenPlayDoorEntry(DrawObjFull *o) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;

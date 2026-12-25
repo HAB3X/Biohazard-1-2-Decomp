@@ -19,7 +19,7 @@ void Zombie_UseDoor(Thing *t);
 void Enemy_PlayLoopingMotion(DrawObjFull *o);
 
 #ifdef VERSION_F2
-void func_00674FC0(Thing *t);
+void Zombie_Init(Thing *t);
 void Zombie_Move(ActorF2 *a);
 void Zombie_RunGrab(ActorF2 *a);
 void Zombie_WaitToAppear(Thing *t);
@@ -67,7 +67,7 @@ void func_006762E0(void);
 void func_00677170(void);
 void func_00677180(void);
 void Zombie_ChaseNearHome(Thing *t);
-void func_00678B10(Thing *t);
+void Zombie_StepGoToRouteDoor();
 void Zombie_WaitUntilNear(Thing *t);
 void Zombie_WaitUntilNear2(Thing *t);
 void Enemy_SlideToSavedPos20(ActorF2 *a);

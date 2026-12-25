@@ -281,9 +281,9 @@ void Enemy30_PickActionDetail(ActorD *a) {
         }
     } else if (a->act[0] == TYPE_30_ACT_ATTACK) {
         if (a->act[1] == 0) {
-            if (a->unkBEC < 100.0f) {
+            if (a->targetDist < 100.0f) {
                 a->act[3] = 0;
-            } else if (a->unkBEC < 200.0f) {
+            } else if (a->targetDist < 200.0f) {
                 a->act[3] = 1;
             } else {
                 a->act[3] = 2;

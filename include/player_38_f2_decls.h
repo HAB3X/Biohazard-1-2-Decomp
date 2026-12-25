@@ -14,7 +14,7 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 extern EnemySet gEnemySets[];
 extern f32 gEnemySpeedsColumn1[];
 extern void *D_0071E3D0[];
-s8 func_005D9EA0(Thing *t, f32 limit);
+s8 Enemy32_CheckWallAhead(ActorF2 *, f32);
 extern f32 D_00239DC8;
 s32 actor_gauge_threshold(DrawObjFull *o, f32 pct);
 f32 Player_GetVirusPercent(void);

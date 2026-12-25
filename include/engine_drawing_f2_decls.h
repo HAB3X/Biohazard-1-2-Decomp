@@ -58,7 +58,7 @@ void RoomItem_DrawF2(void *obj);
 extern u8 gMaterials[][0x4C];
 s32 flExecuteClay(u32 n, s32 unused);
 void reset_texture_matrix(void);
-void func_0068FD80(void *obj);
+void Char_SetPulseLight();
 void publish_base_lighting_block(void);
 void f2_func_0065B660(void *obj);
 void Char_SetPartOpacity();

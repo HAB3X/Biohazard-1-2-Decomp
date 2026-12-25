@@ -23,7 +23,7 @@
 #ifdef VERSION_F2
 #define Licker_SetMotion \
     Licker_SetMotionF2
-s8 func_005FE090(Thing *t);   /* File 2's version of the steering below (still in machine code) */
+s8 Licker_SteerOffSurface();   /* File 2's version of the steering below */
 #endif
 
 
@@ -39,7 +39,7 @@ void Licker_LeaveRestingPoseStep(Thing *t);
    motion, 6) along its route: points on the paths enemies walk, from its route group (unkB9D, the routes its set
    lets it use). It steers clear of edges and walls, until its time (timer1) runs out (then it picks another idle
    step) or someone holds at least 250 interest (then it reacts to them). File 2 steers with its own routine
-   (func_005FE090, still in machine code), and not in the frame it reacts to a target.
+   (Licker_SteerOffSurface), and not in the frame it reacts to a target.
    Pieces 10 and 11 first stand it up from its resting crouch.
    Name: worked out from what it does.
    Games: Both games.
@@ -70,7 +70,7 @@ void Licker_WalkRouteStep(Thing *t) {
             }
 #ifdef VERSION_F2
             /* File 2 does not steer in the frame it reacts to a target */
-            else if (func_005FE090(t) == 0) {
+            else if (Licker_SteerOffSurface(t) == 0) {
 #else
             if (Licker_SteerOffSurface(t) == 0) {
 #endif

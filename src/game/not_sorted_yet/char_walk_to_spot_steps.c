@@ -123,12 +123,12 @@ void Char_WalkToSpotThenPlayLongMotion(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006DC3E0[2]);
             break;
         }
-        /* Note where it starts (moveSum) and its heading (unk_C4E), and ease over a third of a second (10 frames
+        /* Note where it starts (moveSum) and its heading (easeHeading), and ease over a third of a second (10 frames
            at 30 a second; 20 at 60). Work out how far the animation's base bone moves by its frame 20, turned to the
            heading it must end on (D_00239D30 holds two pi, which turns the game's 0-65535 angle into the maths
            unit). */
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-        o->unk_C4E = o->rot[1];
+        o->easeHeading = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
         flvecRotY(v, D_00239D30 * (f32)(s32)(u16)o->moveHeading / 65536.0f);
@@ -144,7 +144,7 @@ void Char_WalkToSpotThenPlayLongMotion(DrawObjFull *o) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->standPos, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;
             o->rootMove[2] = 0;
@@ -266,10 +266,10 @@ void Char_WalkToSpotPlayLongMotionNoShadow(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, (MotRef *)&D_006DC3F0[2]);
             break;
         }
-        /* Note where it starts (moveSum) and its heading (unk_C4E), and ease over a third of a second (10 frames
+        /* Note where it starts (moveSum) and its heading (easeHeading), and ease over a third of a second (10 frames
            at 30 a second; 20 at 60), as in the function above. */
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-        o->unk_C4E = o->rot[1];
+        o->easeHeading = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
         flvecRotY(v, D_00239D30 * (f32)(s32)(u16)o->moveHeading / 65536.0f);
@@ -285,7 +285,7 @@ void Char_WalkToSpotPlayLongMotionNoShadow(DrawObjFull *o) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->standPos, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;
             o->rootMove[2] = 0;
@@ -750,7 +750,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
         Char_StartMotionRef(o, 0.0f, VER(10.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f),
                             (MotRef *)D_006FBAD0);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-        o->unk_C4E = o->rot[1];
+        o->easeHeading = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20;
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
         flvecRotY(v, VER_LABEL(D_00239D30, kGpTwoPi) * (f32)(s32)(u16)o->moveHeading / 65536.0f);
@@ -765,7 +765,7 @@ void Char_WalkToSpotThenPlayThreeMotions(DrawObjFull *o) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->rootMove[0] = 0;
             o->rootMove[1] = 0;
             o->rootMove[2] = 0;

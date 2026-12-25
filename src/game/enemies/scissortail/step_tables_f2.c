@@ -26,8 +26,8 @@ EnemyStep D_0071F680[13] = {
     Enemy_FlyChaseA,
     Enemy_FlyChaseB,
     Scissortail_TurnToTarget,
-    func_0062AF50,
-    func_0062B160,
+    Scissortail_StepCallOut,
+    Scissortail_StepComeOut,
     Scissortail_StepSurfaceTurn,
     (EnemyStep)Enemy_SlideToSavedPos,
 };

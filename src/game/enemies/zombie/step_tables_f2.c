@@ -8,7 +8,7 @@
 
 /* Actions. */
 ZombieStep gZombieActions[12] = {
-    /*  0 */ func_00674FC0,
+    /*  0 */ Zombie_Init,
     /*  1 */ (ZombieStep)Zombie_Move,
     /*  2 */ (ZombieStep)Zombie_RunGrab,
     /*  3 */ Zombie_MarkSetAndRunStep,
@@ -56,7 +56,7 @@ ZombieStep gZombieMoveSteps[38] = {
     /* 29 */ Zombie_GoToTargetNode,
     /* 30 */ Zombie_LieInWait,
     /* 31 */ Zombie_WalkAfterTarget,
-    /* 32 */ func_00678B10,
+    /* 32 */ Zombie_StepGoToRouteDoor,
     /* 33 */ Zombie_IdleThenHalfTurnGrab,
     /* 34 */ Zombie_WaitUntilNear,
     /* 35 */ Zombie_WaitUntilNear2,

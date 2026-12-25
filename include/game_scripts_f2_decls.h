@@ -23,7 +23,7 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *p, s32 a);
 void func_7E9040(DrawObjFull *obj, u8 item, s16 count);
 extern s16 D_24A2F8[4];
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-s32 Enemy_IsRunHere(ActorF2 *a);
+s32 Enemy_IsRunHere();
 u8 resolve_resource_byte_id_table32(u8 id);
 void Job_Clear(Job *t);
 extern u8 gRoomCamerasCurrent[]; /* the camera in use */

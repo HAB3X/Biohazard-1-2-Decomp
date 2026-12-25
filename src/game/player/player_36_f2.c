@@ -88,7 +88,7 @@ void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Player_OwnsActorRoom(ActorF2 *a);
 s32 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
 void Job_Clear(void *j);
-void func_005B29C0(ActorF2 *a, s32 b);
+void Effect_SpawnForEnemy();
 void Zone_FindKind1ById(s32 id, s32 player);
 void Actor_QueueReaction(ActorF2 *a, s32 code);
 
@@ -99,7 +99,7 @@ typedef struct {
     s32 w[6]; /* 0x60 */
 } EffectJob;
 void func_00709C60(Thing *t, s32 motion, f32 start);
-void func_00709E40(ActorF2 *a, f32 blend);
+s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
 void EnemySet_MoveThroughLinkAndTell(ActorF2 *a, void *b, s32 c, s16 d);
 void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 extern void (*D_00750150[])(ActorF2 *);
@@ -550,8 +550,7 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
 /* Action 1 of one File 2 monster family (entry 1 of its action table D_00720110): its moving about. Once a frame it
    counts how often it came near each player (Enemy_UpdatePlayerInterest), looks for a target in steps 3 to 6, 0xB and
    0xC, runs the current step from f2_D_00720130, and in steps below 7 may head for an item lying on the floor
-   (Enemy_GoToNearestItem). On a step's first frame (piece 0) it shows the monster, runs Enemy_ChangeShape (not named
-   yet)
+   (Enemy_GoToNearestItem). On a step's first frame (piece 0) it shows the monster, runs Enemy_ChangeShape
    and sets its size from its type in steps below 0xA, offline its push weight, and for variant 0 its shadow
    (D_00720940).
    In: a, the monster. Out: nothing.
@@ -577,7 +576,7 @@ void Enemy_Update(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -617,7 +616,7 @@ void Actors_UpdateInOurRoom(void) {
         if (n->unkBB8 & 0x80000000) {
             update_held_item(n);
         }
-        Char_SwapWadingWalkF2(n);
+        Char_SwapWadingWalkF2((struct Character *)n);
         Char_UpdateHeadLook(n, 6);
         n->unkFBB = 0;
         Char_UpdateFace(n);
@@ -726,7 +725,7 @@ void Actor_BeginSlide(ActorF2 *a) {
 
 /* While a monster is knocked back or thrown (Enemy_StepKnockedBack, Enemy_StepThrown), once a frame: keeps it from
    sinking below its floor, then looks for a floor of kind 0x81 from 500 game units above it; when the monster has just
-   passed down through that floor this frame, func_005B29C0 (not named yet) runs. What a kind-0x81 floor is is not
+   passed down through that floor this frame, Effect_SpawnForEnemy runs. What a kind-0x81 floor is is not
    worked out yet.
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
@@ -747,7 +746,7 @@ void Actor_CheckSpecialFloor(ActorF2 *a) {
     a->unkD40 = Coll_GetFloorHeight(&probe.x, &kind, 0x81);
     if (kind == 0x81) {
         if (!(a->prevPos[1] <= a->unkD40) && a->pos[1] <= a->unkD40) {
-            func_005B29C0(a, 0);
+            Effect_SpawnForEnemy(a, 0);
         }
     }
 }
@@ -1130,7 +1129,7 @@ void Npc_ApplyBoneAngles2(ActorF2 *a) {
 
 /* Entry 1 of the action table D_007502E0 (a File 2 monster not worked out yet), once a frame. Its step number (act[1])
    says what to do: 0 sets its width and depth sizes to 1, starts its first animation (func_00709C60) and moves on to
-   step 1; 1 plays the animation on (func_00709E40, not named yet); any other step hides it.
+   step 1; 1 plays the animation on (Enemy_AdvanceTracksAndLoop); any other step hides it.
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -1140,12 +1139,12 @@ void Actor_PlayThenHide(ActorF2 *a) {
     switch (a->act[1]) {
     case 0:
         a->act[1]++;
-        a->unkBC = 1.0f;
-        a->unkB4 = 1.0f;
+        a->scaleZ = 1.0f;
+        a->scaleX = 1.0f;
         func_00709C60((Thing *)a, 0, 0.0f);
         break;
     case 1:
-        func_00709E40(a, 1.0f);
+        Enemy_AdvanceTracksAndLoop((DrawObjFull *)a, 1.0f);
         break;
     default:
         a->visible = 0; /* not drawn */
@@ -1212,8 +1211,8 @@ s32 func_0070F8F0(ActorLinksF2 *a) {
     return 0;
 }
 
-/* Sends a monster to its action 4 when it should be: with no health left to step 2 (its death), or when func_0070FC40
-   (not named yet) says it was hit to step 0. Called by func_0070C2B0 and func_0070D990, two of its steps.
+/* Sends a monster to its action 4 when it should be: with no health left to step 2 (its death), or when
+   Enemy44_HurtSecondPart says it was hit to step 0. Called by func_0070C2B0 and func_0070D990, two of its steps.
    In: a, the monster. Out: 1 when it changed action, else 0.
    Name: worked out from what it does.
 
@@ -1224,7 +1223,7 @@ s32 Enemy_CheckDeathOrHit(ActorF2 *a) {
         func_0070DE40(a, 4, 2);
         return 1;
     }
-    if (func_0070FC40(a, 0, 0) != 0) {
+    if (Enemy44_HurtSecondPart(a, 0, 0) != 0) {
         func_0070DE40(a, 4, 0);
         return 1;
     }

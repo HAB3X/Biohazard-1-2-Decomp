@@ -34,8 +34,7 @@ void publish_base_lighting_block(void);
 s16 RoomModel_LoadBlockSet(ItemObj *o, s16 id);
 void Actor_DrawByKind(void *o);
 void ItemActor_WaitToShow(Obj250L *o);
-void func_005B1910(ItemObj *o, void *x);
-
+void Item_SpawnPickUpEffect();
 
 /* One entry of the 0x81-entry table at gItemTypeProps (8 bytes). */
 typedef struct {
@@ -96,8 +95,8 @@ void RoomItem_DrawLit(RenderQueueEntry *q) {
    When it runs: when a room script puts an item back with a wait (ItemPlace_PutBack); the player sees the item
    appear when the wait is over.
    In: frame, the wait in sixtieths of a second (halved into frames in normal play, 30 a second); x, passed on to
-   func_005B1910 (not turned into C yet: File 2's starter for the effect some items carry where they lie, as File 1's
-   Item_SpawnPickUpEffect).
+   Item_SpawnPickUpEffect (not turned into C yet: File 2's starter for the effect some items carry where they lie, as
+   File 1's Item_SpawnPickUpEffect).
    Out: the object, or nothing (NULL) when none is free.
    Name: worked out from what it does.
 
@@ -130,7 +129,7 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
     o->scale[1] = 1.0f;
     o->scale[0] = 1.0f;
     flmatInit(o->mat);
-    func_005B1910(o, x);
+    Item_SpawnPickUpEffect(o, x);
     return o;
 }
 
@@ -138,7 +137,8 @@ ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
    When it runs: when a character puts a placed item down (Item_PutDownPlaced); the player sees it appear on the
    floor once the wait ends.
    In: frame, the wait in sixtieths of a second (halved into frames in normal play, 30 a second); x, passed on to
-   func_005B1910 (File 2's starter for the effect some items carry where they lie; see Item_StartDelayedUpdate).
+   Item_SpawnPickUpEffect (File 2's starter for the effect some items carry where they lie; see
+   Item_StartDelayedUpdate).
    Out: the object, or nothing (NULL) when none is free.
    Name: worked out from what it does.
 
@@ -171,7 +171,7 @@ ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     o->scale[1] = 1.0f;
     o->scale[0] = 1.0f;
     flmatInit(o->mat);
-    func_005B1910(o, x);
+    Item_SpawnPickUpEffect(o, x);
     return o;
 }
 

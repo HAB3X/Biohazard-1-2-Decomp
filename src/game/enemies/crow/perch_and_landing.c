@@ -318,7 +318,7 @@ void Crow_RoamFlyStep(Thing *t) {
         if (--t->timer2 <= 0) {
             t->timer2 = 180;
             if ((random_number(1) & 0xF) != 0) {
-                spawn_actor_effect_c6_with_random_mode_count_candidate(t, 2);
+                Effect_SpawnFallingSpinners(t, 2);
             }
         }
         /* Someone it is interested in enough (250): go after them. */

@@ -13,9 +13,9 @@
 /* File 2's scissortail has its own routines for these three steps. */
 s32 Enemy_LookForTarget(Thing *t);
 void reroll_actor_step(Thing *t);
-void func_0062FA30(Thing *t);
+void Scissortail_SteerOffSurface();
 #define Scissortail_StartIdle reroll_actor_step
-#define func_0062A8A0 func_0062FA30
+#define func_0062A8A0 Scissortail_SteerOffSurface
 #endif
 
 /* Action 1 (moving about), step 2: one of the scissortail's idle steps. You see it crawl about the room (its walking
@@ -26,7 +26,7 @@ void func_0062FA30(Thing *t);
    func_0062A8A0 (still in machine code; what it does is not known yet). Pieces 10 and 11 first play its getting-ready
    motion (6).
    How the games differ: File 2 uses its own routines here: its own target check (Enemy_LookForTarget), its own idle
-   pick (reroll_actor_step) and its own copy of func_0062A8A0 (func_0062FA30).
+   pick (reroll_actor_step) and its own copy of func_0062A8A0 (Scissortail_SteerOffSurface).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

@@ -108,7 +108,7 @@ s32 create_active_type82_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32
 s32 create_active_type83_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
 void Grid_GetSideAreaQuads(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
 void Grid_BuildFootprintQuad(RoomExtraSlot *s, s32 (*c)[2]);
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 void Grid_AddCollision(RoomExtraSlot *s);
 
 /* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_load_f2.c. */
@@ -271,7 +271,7 @@ void Grid_MakeAreas(RoomExtraSlot *s) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_blocked_and_collision_f2.c. */
 /* Gives room object s solid walls, so characters cannot walk through it: a box over its squares, made of eight wall
    triangles (two for each side).
    The box is as tall as its shape. Only objects people may stand on (their kind's mostStanding above 0) get side areas
@@ -359,7 +359,7 @@ void Grid_AddCollision(RoomExtraSlot *s) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_blocked_and_collision_f2.c. */
 /* Builds the square grids of floors 1 to 3 (D_00711080[1] to [3]): every square starts set, then the squares of
    the room objects in this room whose height is that floor's (D_0023AE60, the height of each floor, in steps of 50
    game units) and that have side areas are cleared: on floors 1 to 3 the free squares are the tops of the objects of

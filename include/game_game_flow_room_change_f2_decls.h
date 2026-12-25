@@ -25,7 +25,7 @@ extern char D_00752580[];
 void func_001DAC80(void);
 void Results_AddToSystemSave(u8 block);
 void ResultScreen_DrawPlayersDifficulty(void);
-void func_005D2710(void);
+void ResultScreen_DrawStatsPage(void);
 void draw_menu_backdrop_and_border(void);
 
 extern GameState *D_0023AAD0;   /* the game state (File 2 at 0x249AC0) */

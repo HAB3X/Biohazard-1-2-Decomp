@@ -12,7 +12,7 @@ s16 Char_GetTurnSpeed(DrawObjFull *o);
 extern DrawObjFull gPlayers[8];
 extern Npc gNpcPool[10];
 extern Thing gEnemyPool[50];
-s8 Coll_IsBlockedOnGrid0(f32*, f32*, s32, s32, s32*);
+s32 Coll_IsBlockedOnGrid0(f32*, f32*, s32, s32, s32*);
 #ifdef NON_MATCHING
 s32 admit_item_action_24_and_put_away_hand(DrawObjFull *o, s32 slot);
 s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);

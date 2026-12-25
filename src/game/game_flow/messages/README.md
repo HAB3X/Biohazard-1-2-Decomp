@@ -71,13 +71,13 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 | Function | What it does |
 |---|---|
 | `Msg_RunSectionMoves` | Moves a message (cutscene) on to its next section and runs that section's camera moves |
+| `Msg_RunSetMoves` | Runs the moves of a message's character sets (the characters it places): for each set, each of its 7 move lists hands the move whose time has come to ... |
+| `Msg_RunActorMoves` | Runs the moves of a message's things (models it places, 0x11A0 bytes each): for each thing, each of its 7 move lists does the move whose time has come |
 | `Msg_RunEffects` | Starts each effect of a message whose time has come, once: an id with its top mark (0x8000) on starts one of the room's effect sets; any other id starts that ... |
 | `Msg_RunLightChanges` | Runs the light changes of a message: each light's two change lists hand the change whose time has come to that light (LightKey_Bind), so you see the room's ... |
 | `Msg_RunCameraCuts` | Cuts the camera of a message: for each cut whose time has come, once, it finds the cut's camera path in the message data (Msg_FindCameraChunk) and starts the ... |
 | `Msg_RunRoomLights` | Switches the room's lighting at the times a message sets: each entry whose time has come, once, sets the room light it names |
 | `Msg_RunEmptySlot` | Does nothing; it fills empty slots of File 1's list of jobs Msg_Play runs each frame of a cutscene |
-
-Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 
 ### [message_frame_steps_f2.c](message_frame_steps_f2.c)
 
@@ -93,6 +93,14 @@ Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 | `Msg_ClaimActorSlot` | Takes the first free one of the message's 16 things: sets its type to 10 and marks it taken |
 | `Msg_ReadEventFile` | Reads a message's dm event file p: the room it plays in, then each table, as a count and the entries, pointing the message's table pointers at them |
 
+### [message_pictures_and_loading_f2.c](message_pictures_and_loading_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `LoadingText_Show` | Shows a text on the loading screen: by its two numbers in one kind of pack, by one number in the other |
+
 ### [message_play.c](message_play.c)
 
 | Function | What it does |
@@ -102,7 +110,14 @@ Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 | `Msg_CheckSkipRequest` | Each frame of a message: START, pressed outside its first and last 32 frames, asks to skip the message |
 | `Msg_Play` | Plays a message, one step per call: (0) starts the stream or movie, (1) waits for the stream, (2) waits for the movie to start, (3) runs each frame until the ... |
 | `Msg_PlayQueued` | During a room change: plays the queued messages one after the other |
+| `Msg_BeginNext` | Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all), loads it and starts the fade |
 
-Drafts that do not match the game yet: `Msg_BeginNext`.
+### [receive_room_message_f2.c](receive_room_message_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Net_RecvRoomMessage` | Does what a message of another player says: 0 an event flag, 1 a flag of the room, 2 and 3 a claim taken or given back and the server's answer, 4 damage to ... |
 
 Made by `tools/signs.py`.

@@ -9,7 +9,7 @@
 s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame);
 s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node);
 extern s16 D_249FC8[4];
-void func_0069E9E0(ActorF2 *a, s32 x);
+void Caterpillar_ChooseNextF2(ActorF2 *a, s32 x);
 s32 test_byte_is_one_or_five(void *o);
 
 extern void (*D_006D7490[])(Thing *t);

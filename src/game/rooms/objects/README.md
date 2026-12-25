@@ -20,6 +20,25 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `clear_room_grid_and_counters` | Empties the room object grid (gRoomGrid: the room's grid of 50-unit squares the objects stand on, with the squares the room itself blocks) and sets its two ... |
 
+### [grid_areas_and_push_f2.c](grid_areas_and_push_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_RefreshAreas` | Makes the areas of a placed thing again where it stands now: its own, its two sides' and the one on top |
+| `Grid_MayPushFromSide` | Online: whether a player may push a placed thing from the side he faces, once enough players are at the same side, and notes him there |
+
+### [grid_blocked_and_collision_f2.c](grid_blocked_and_collision_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_BuildBlockedGrid` | Once a frame: updates who stands on the objects when that is due, and notes which object is at each of eight cells |
+| `Grid_AddCollision` | Makes the collision of an object: a box as big as the object, wider by 90 units at a side that has a wall next to it and by one unit less at each |
+| `Grid_ClampToOccupant` | Copies place `from` to `out`, moved so that it is no nearer than 20 units to the edge of the object under `to`; as it is when there is no object |
+
 ### [grid_constrain_move_f1.c](grid_constrain_move_f1.c)
 
 **File 1 only.**
@@ -129,6 +148,14 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 |---|---|
 | `Grid_UpdatePositionRecord` | Moves room object number slot (0 to 31) to the place its grid square gives (Grid_UpdatePos; File 2's copy is func_00688950) |
 
+### [grid_rebuild_occupancy_f2.c](grid_rebuild_occupancy_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_RebuildOccupancyF2` | Marks afresh the cells of the grid that players, NPCs and enemies stand on, by floor |
+
 ### [grid_reset_request_f1.c](grid_reset_request_f1.c)
 
 **File 1 only.**
@@ -136,6 +163,14 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 | Function | What it does |
 |---|---|
 | `Grid_ResetRequest` | Ends any push on room object id: it forgets the push and its direction, moves its model to where it now stands when it is in the player's room, and rebuilds ... |
+
+### [grid_room_triangles_f2.c](grid_room_triangles_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_AddRoomTriangle` | Adds a triangle to the list of the room's things, its corners in the order of its normal |
 
 ### [grid_setup_and_placement.c](grid_setup_and_placement.c)
 
@@ -228,14 +263,32 @@ Drafts that do not match the game yet: `Grid_RebuildOccupancy`.
 | `Grid_IsFrontFree` | Can room object r be pushed one square towards +z (the room's front to back)? As Grid_IsRightFree, for the row of squares just past its +z side (unk17 + ... |
 | `Grid_IsBackFree` | Can room object r be pushed one square towards -z? As Grid_IsRightFree, for the row just before its first row (unk17 - 1), along its whole width (columns unk16 ... |
 | `Grid_ReleaseMover` | Player bit lets go of helping to push room object idx: its mark in byte 0x28 (the helpers) is cleared, and once no helper is left byte 0x1C (the side they push ... |
+| `Grid_GetPushStatus` | May player a push room object id from the side it faces? Out: 0 yes; 1 not (not in use, mark 0x10, or the side is not free: Grid_IsSideFree, as File 1's copy ... |
 | `Grid_StartPush` | Player a starts pushing room object id: the side it faces (rounded to a quarter turn, only a side the object can be pushed from) becomes the push direction ... |
 | `Grid_PushWeightOk` | Are the right players pushing room object id for it to move? Out: 1 when the pushers (the marks of byte 0x27) add up to its need (byte 0x25; Mark counts as ... |
-
-Drafts that do not match the game yet: `Grid_GetPushStatus`.
 
 ### [place_shapes_f1.c](place_shapes_f1.c)
 
 **File 1 only.**
+
+### [room_model_keys_f2.c](room_model_keys_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ModelTask_MoveByKeysThenFlag` | Moves a model of the room up and down by a table of keys, with a sound at both ends, and sets a flag of the player |
+| `ModelTask_TurnByKeys` | Turns a model of the room by a table of keys, with a sound as it starts |
+
+### [room_model_push_and_sway_f2.c](room_model_push_and_sway_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomModel_UpdatePushed` | Updates the model of a thing: starts it moving when a push begins, with its place in the grid and the message for the others, and keeps the thing where the ... |
+| `RoomModel_StepPushed` | Moves a thing by 50 units the way it is pushed: faster for a strong character, and faster still for two |
+| `ModelTask_MoveByKeys` | Moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a sound at both ends |
 
 ### [test_grid_slot_edge_free_f2.c](test_grid_slot_edge_free_f2.c)
 

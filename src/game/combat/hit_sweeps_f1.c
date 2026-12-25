@@ -148,7 +148,7 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
                 if (still != 0) {
                     found = Vec3_StepTowardIfClose((f32 *)center, (f32 *)to, (f32 *)&pos, ball->radius, radius);
                 } else {
-                    found = find_segment_sphere_boundary_point_with_additional_admission_margin_candidate(
+                    found = Hit_FindPointOnBall(
                         ball->radius, (f32 *)from, (f32 *)to, (f32 *)center, (f32 *)&pos, radius);
                 }
                 if (found != 0) {
@@ -339,7 +339,7 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
                 continue;
             }
             if (radius > 0.0f) {
-                found = find_segment_sphere_boundary_point_with_additional_admission_margin_candidate(
+                found = Hit_FindPointOnBall(
                     ball->radius, (f32 *)from, (f32 *)to, (f32 *)center, (f32 *)&pos, radius);
             } else {
                 found = Hit_TestSegmentSphere(ball->radius, (f32 *)from, (f32 *)to, (f32 *)center, (f32 *)&pos);

@@ -136,7 +136,8 @@ enum ScriptOpcode {
        Scr_SetDoorLock */
     SCR_OP_SET_DOOR_LOCK = 95,
     /* unless our player is out of the game, sets two end flags and sends our player's final state to the others
-       (caprado's notes: ends the scenario); handler File 1 script_op_publish_terminal_actor, File 2 Script_SendOutLocalPlayer;
+       (caprado's notes: ends the scenario); handler File 1 script_op_publish_terminal_actor, File 2
+     Script_SendOutLocalPlayer;
        agrees with caprado's notes */
     SCR_OP_END_SCENARIO = 96,
     /* puts player w0 into its final state; handler File 1 Script_ForcePlayerDead, File 2
@@ -200,7 +201,8 @@ enum ScriptOpcode {
     /* clears bit w0 of the extended flag words (gExtendedFlags); handler File 1 script_op_clear_extended_flag_bit, File
        2 script_op_clear_extended_flag_bit; agrees with caprado's notes */
     SCR_OP_CLEAR_EXTENDED_FLAG_BIT = 165,
-    /* Room_StartEffectSet(w0): starts one of its two scene effects; handler File 1 script_op_call_scene_parameter_577ab0,
+    /* Room_StartEffectSet(w0): starts one of its two scene effects; handler File 1
+       script_op_call_scene_parameter_577ab0,
        File 2 Scr_StartEffect */
     SCR_OP_START_EFFECT = 166,
     SCR_OP_END_EFFECTS = 167, /* File 2. ends the effects that have flag 0x20000; handler File 2 Scr_EndEffects */
@@ -276,7 +278,7 @@ enum ScriptOpcode {
        f2_func_00671430 */
     SCR_OP_SET_RENDER_MASK_BIT = 241,
     /* room counter [w0][w1] = entry w2 of the difficulty's table (below 100) or of the script's own table; handler
-       File 1 Scr_SetCounterByDifficulty, File 2 func_00671450; agrees with caprado's notes */
+       File 1 Scr_SetCounterByDifficulty, File 2 Scr_SetCounterByDifficulty; agrees with caprado's notes */
     SCR_OP_SET_ROOM_COUNTER = 242,
     /* sets bit w1 in column 5 of flag row w0 (gRoomState); handler File 1 script_op_set_strided_halfword_bank, File
        2 script_op_set_strided_halfword_bank; agrees with caprado's notes */
@@ -398,7 +400,8 @@ enum ScriptOpcode {
      0xFF, unless it is 0; handler File 2 func_0066E730; agrees with caprado's notes
    139 SCR_OP_SPAWN_NPC? Npc_FindRecord(w0.h, -1, 0x40000008); caprado's notes: spawns an NPC with location -1; handler
      File 1 Scr_NpcFindB, File 2 Scr_NpcFindB; agrees with caprado's notes
-   141 SCR_OP_MOVE_NPC? func_006634C0 for NPC w0 with w1; caprado's notes: moves an NPC to a location; handler File 2
+   141 SCR_OP_MOVE_NPC? Npc_PlaceModelVariant for NPC w0 with w1; caprado's notes: moves an NPC to a location; handler
+     File 2
      func_0066EF40; agrees with caprado's notes
    168 SCR_OP_SET_FOUR_FLOATS? when w0 is 1, stores w1 to w4 divided by 1000 as four floats and starts the effect for
      each fixed actor; handler File 1 script_op_set_scaled_parameters, File 2 script_op_set_scaled_parameters; agrees

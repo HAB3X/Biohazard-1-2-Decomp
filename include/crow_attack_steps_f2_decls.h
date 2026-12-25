@@ -33,7 +33,7 @@ f32 Angle_Cos16();
 
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
-void spawn_actor_effect_c6_with_random_mode_count_candidate(Thing *t, s32 mode);
+void Effect_SpawnFallingSpinners();
 
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 

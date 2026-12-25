@@ -152,7 +152,8 @@ void Job_SendToListedSpot(Job *job, ActorF2 *o) {
     }
 }
 
-/* Runs the first of ten steps whose event flag is not set yet, and sets the flag once func_00715040 says it is done.
+/* Runs the first of ten steps whose event flag is not set yet, and sets the flag once Job_CheckGuideStep says it is
+   done.
    File 2 only. */
 void Job_RunFirstUnsetStep(Job *job) {
     u32 i;
@@ -160,7 +161,7 @@ void Job_RunFirstUnsetStep(Job *job) {
     for (i = 1; i < 11; i++) {
         u32 flag = D_00751040[D_00751010[i]];
         if (!(gWorldState.flagBanks[6][flag >> 5] & (1 << (flag & 0x1F)))) {
-            if (func_00715040(job, D_00751010[i])) {
+            if (Job_CheckGuideStep(job, D_00751010[i])) {
                 EvFlag_PutAsOurs(D_00751040[D_00751010[i]], 1);
             }
             break;

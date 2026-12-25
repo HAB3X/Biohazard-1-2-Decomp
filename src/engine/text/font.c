@@ -53,7 +53,7 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp);
 /* Gets the second draw list (gFontDrawList, used for text drawn from ready-made letter pictures) ready over the font
    file at b, as font number a, with its pictures in graphics memory (VRAM) at the place gOptionsFontTbp holds. With no
    place set it marks that list not ready (D_003065BA 0) and answers 0; else it answers the font file's place. The game
-   program's func_006ABD70 calls it to set up the message subtitles' font.
+   program's LoadingText_Show calls it to set up the message subtitles' font.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1387,7 +1387,7 @@ void draw_text_at_cursor(char *s) {
 /* Unpacks the letter pictures of text s, one after another, into the area at p, and returns its new end. Five marks are
    turned a quarter (the list's turned mark), so they stand the right way in text written down the screen: the long
    vowel dash (0x815B), the dash (0x815C), the wave dash (0x8160) and the two Japanese quote brackets (0x8175, 0x8176).
-   The game program's func_006ABD70 calls it for the message subtitles.
+   The game program's LoadingText_Show calls it for the message subtitles.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

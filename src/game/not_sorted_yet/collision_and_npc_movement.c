@@ -404,7 +404,7 @@ s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out) {
    Tells whether anything on the first collision grid, or among the room objects' triangles, blocks the segment
    from-to.
    Both games. */
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which) {
+s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 kind, s32 a, s32 *which) {
     s32 *cells[256];
     s32 n;
     s32 i;
@@ -543,7 +543,7 @@ s32 Coll_AnyTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to
 /* Casts the segment from-to through the second collision grid and stops at the first cell that has a hit; returns
    how many cells hit.
    Both games. */
-s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, s32 a,
+s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, f32 *normal,
         s32 unused4, s32 unused5, u8 *kind) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the loop is written with
        gotos because that form compiles to the original. */
@@ -558,7 +558,7 @@ s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, s32 a,
     goto test;
 loop:
     if (Coll_FindNearestTriHit((CollTri **)cells[i], from, to, hit,
-            (f32 *)a, kind)) {
+            normal, kind)) {
         i = n;
         hits++;
     }
@@ -1014,8 +1014,10 @@ void Npc_StepWay(DrawObjFull *o) {
 
 /* Way 0 (standing about): after two frames, a character not busy with something (actions 3-5,
    7) goes back to standing.
-   Both games. */
-#ifdef NON_MATCHING /* branch layout of the case-1 test and delay slots */
+   Runs when Npc_StepWay calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Npc_WayStand(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -1025,27 +1027,25 @@ void Npc_WayStand(DrawObjFull *o) {
         switch (o->act[0]) {
         case 1:
             if (o->act[1] == 0) {
-                break;
+                return;
             }
-        default:
-            o->motionKind = 0; /* what others see it doing: nothing special */
-            o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
-            /* Back to action 1 (moving about normally), standing. */
-            o->act[0] = 1;
-            o->act[1] = 0;
-            o->act[2] = 1;
-            o->act[3] = 0;
-            Char_SaveStart(o); /* remember where it stands as this begins */
-            Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
-            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-            Char_RunKindStep(o);
             break;
         case 3:
         case 4:
         case 5:
         case 7:
-            break;
+            return;
         }
+        o->motionKind = 0;
+        o->actionFlags &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+        Char_RunKindStep(o);
         break;
     case 2:
         Char_RunSecondaryAction(o);
@@ -1055,7 +1055,6 @@ void Npc_WayStand(DrawObjFull *o) {
         break;
     }
 }
-#endif
 
 /* Turns the character toward its walking goal (kind 2 turns away from it), eased, by at most 1024 angle units a
    frame.
@@ -1858,7 +1857,10 @@ s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
 
 #ifndef VERSION_F2
 /* Evaluates all four directional pose track combinations and blends primary and secondary nodes.
-   File 1 only. */
+   Runs when Char_StepAim, Char_StepAimMotion, Char_StepBurstFire and 1 more call it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 u8 Char_StepDirectionalPose(DrawObjFull *actor, f32 speed) {
     DirPoseActor *o = (DirPoseActor *)actor;
     u32 i;

@@ -30,8 +30,7 @@ void request_bank2_sound_remapped();
 void Actor_QueueReaction();
 void Camera_ForceRoomCamera(u8 n, u16 v);
 void close_status_menu();
-typedef struct ActorC4View ActorC4View;
-ActorC4View *Zone_FindKind1ById(u8 id);
+struct ActorC4View *Zone_FindKind1ById();
 void Zone_RunKindCallback();
 struct Shot *Shot_CreateAt();
 

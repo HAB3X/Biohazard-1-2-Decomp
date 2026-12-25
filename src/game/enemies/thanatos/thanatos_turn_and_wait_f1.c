@@ -27,12 +27,10 @@
 #include "regis_licker.h"
 #include "game_enemies_thanatos_decls.h"
 #include "enums/act_thanatos.h"
+#include "thanatos_jump_in_room_step_decls.h"
 
 extern Thing *gThanatosTarget;
 
-s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
-void Thanatos_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void Thanatos_ChooseNext(Thing *t);
 void Vec3_Sub();
 
 /* Action 1, step 1: Thanatos turns round. It plays its turning motion (7) to its end, stands one frame more, then
@@ -230,7 +228,7 @@ s32 Thanatos_CompareFloorWithDoor(Thing *t) {
 }
 #endif
 
-/* Action 7, going for its target: runs its step (the table D_0023B290: step 0 func_006C2410, still in machine code;
+/* Action 7, going for its target: runs its step (the table D_0023B290: step 0 at 0x006C2410, still in machine code;
    step 1 Thanatos_JumpInRoomStep) and sets player flag 0x50 (not known yet). With no target it chooses again.
    Runs every frame it is in action 7, from its action table.
    Name: worked out from what it does.
@@ -246,120 +244,6 @@ void Thanatos_RunTargetAction(Thing *t) {
     }
     D_0023B290[t->act[1]](t);
     PlayerFlag_Put(0x50, 1, 0);
-}
-
-/* Its jump: how far it moves each frame (the three numbers at 0xD58). */
-#define JUMP(t) (((ThanatosJumpView *)(t))->jump)
-/* Code note: the moves read the same numbers counted from 0xD54, four bytes earlier (so [1] is the first), as the
-   original does; the game plays the same. */
-#define JUMP_RAW(t) ((f32 *)((u8 *)(t) + 0xD54))
-
-
-/* Action 7, step 1: Thanatos jumps to another level of the room to reach its target.
-
-   What the player sees: it crouches (motion 0xE), leaps off at frame 36 of that motion (just over a second in),
-   flies across and lands (motion 0xF) with a burst of dust or debris (effect 0x81, at its feet), then picks what to
-   do next. In room 80 (0x50) it leaps 15 game units a frame forward and 24 up, gravity taking 4 a frame; in room 86
-   (0x56) 8 forward and 20 up, gravity 3.
-   Runs every frame it is in action 7, step 1: entry 1 of the table D_0023B290 (Thanatos_RunTargetAction) points at
-   it; func_006C0840 starts it.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Thanatos_JumpInRoomStep(Thing *t) {
-    Mat44 m;
-    Vec3 out;
-    Vec3 in;
-
-    switch (t->act[2]) {
-    /* Piece 0xFF: started by its pickers: tell the other machines (event 0x40), then run on into piece 0. */
-    case 0xFF:
-        t->tellOthers = 0x40;
-        /* fall through */
-    /* Piece 0: crouch (motion 0xE, unless it already plays the motion in D_00707EE8) and work out the leap: its
-       forward speed turned to the way it faces, its upward speed, and gravity in accel. */
-    case 0:
-        t->act[2] = 1;
-        if (D_00707EE8[0] != (u16)t->layers[0].motion) {
-            Thanatos_SetMotion(t, 0xE, 0, 0.0f, 20.0f);
-        }
-        in.x = 0.0f;
-        in.y = 0.0f;
-        switch (t->room) {
-        case 0x50:
-            in.z = 15.0f;
-            Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], &m);
-            flvecApplyMat33(&out, &in, &m);
-            *(Vec3 *)JUMP(t) = out;
-            JUMP(t)[1] = 24.0f;
-            t->accel[0] = -0.0f;
-            t->accel[1] = -4.0f;
-            t->accel[2] = -0.0f;
-            break;
-        case 0x56:
-            in.z = 8.0f;
-            Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], &m);
-            flvecApplyMat33(&out, &in, &m);
-            *(Vec3 *)JUMP(t) = out;
-            JUMP(t)[1] = 20.0f;
-            t->accel[0] = -0.0f;
-            t->accel[1] = -3.0f;
-            t->accel[2] = -0.0f;
-            break;
-        }
-        break;
-    /* Piece 1: wait for frame 36 of the crouch, when it leaves the ground. */
-    case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if (!(t->layers[0].frame < 36.0f)) {
-            t->act[2]++; /* on to the next piece */
-        }
-        break;
-    /* Piece 2: rising: move by the leap each frame (walls do not stop it) while gravity slows the climb; once it
-       starts to come down, go on. */
-    case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        t->noFloor = 1; /* it is not put on the floor */
-        t->moveFlags = 1;
-        t->pos[1] += JUMP_RAW(t)[2];
-        JUMP(t)[1] += t->accel[1];
-        t->pos[0] += JUMP_RAW(t)[1];
-        JUMP(t)[0] += t->accel[0];
-        t->pos[2] += JUMP_RAW(t)[3];
-        JUMP(t)[2] += t->accel[2];
-        if (JUMP(t)[1] < 0.0f) {
-            t->act[2]++; /* on to the next piece */
-        }
-        break;
-    /* Piece 3: falling (now only up-and-down and forward); below its floor, stand on it and start landing
-       (motion 0xF). */
-    case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        t->noFloor = 1; /* it is not put on the floor */
-        t->moveFlags = 1;
-        t->pos[1] += JUMP_RAW(t)[2];
-        JUMP(t)[1] += t->accel[1];
-        t->pos[2] += JUMP_RAW(t)[3];
-        if (t->pos[1] < t->floorY) {
-            t->act[2]++; /* on to the next piece */
-            t->pos[1] = t->floorY;
-            Thanatos_SetMotion(t, 0xF, 0, 0.0f, 10.0f);
-            Actor_ClearTrackRestartMarks(t);
-        }
-        break;
-    /* Piece 4: the landing's effect (number 0x81), placed where it stands; then on into piece 5. */
-    case 4:
-        t->act[2]++; /* on to the next piece */
-        Effect_SpawnWithCounter(0x81, t->mtx, NULL, 0);
-        /* fall through */
-    /* Piece 5: at the landing's 0x40 event mark (where the motion may end), choose what to do next. */
-    case 5:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if ((s8)t->layers[0].unk4[9] & 0x40) {
-            Thanatos_ChooseNext(t);
-        }
-        break;
-    }
 }
 
 /* Which of the four players Thanatos would notice behind it, within 500 game units, or -1 for none. It turns itself

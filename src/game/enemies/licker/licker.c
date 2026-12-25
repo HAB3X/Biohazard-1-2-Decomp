@@ -622,7 +622,7 @@ void Licker_PickStepVariant(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/enemy_steps_and_timers_f2.c. */
 /* Sets how long the step the licker is starting lasts (timer1), then picks the step's variant. Times are written in
    60ths of a second and divided by gFrameStep (2 in play), so they come out in frames at 30 a second.
    Moving (action 1): idle (step 0) a random wait; walk the route and chase (1, 5) 2 to 10 seconds; look around (2) two

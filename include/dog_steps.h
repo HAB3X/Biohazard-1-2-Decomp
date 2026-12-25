@@ -66,31 +66,31 @@ void Dog_HiddenReturnStep(Thing *t);
 #else
 
 /* Actions. */
-void func_005DAD30(Thing *t);
+void Dog_StartF2();
 void Dog_RunMoveActionF2(Thing *t);
-void func_005DBEC0(Thing *t);
+void Dog_RunAttackActionF2();
 void Dog_RunHurtActionF2(ActorD *a);
 void Dog_RunDownActionF2(ActorD *a);
 void Dog_RunHiddenActionF2(ActorD *a);
 
 /* Movement. */
 void Dog_SearchIdleStepF2(Thing *t);
-void Dog_RoamStepF2(Thing *t);
-void Dog_ChaseStepF2(Thing *t);
-void func_005DB5B0(Thing *t);
+void Dog_RoamStepF2();
+void Dog_ChaseStepF2();
+void Dog_StepRunToTarget();
 void Dog_IdleWaitStepF2(Thing *t);
-void func_005DBB40(Thing *t);
+void Dog_StepTurnRound();
 
 /* After a hit. */
 void Dog_FlinchF2(ActorD *a);
 void Dog_TurnBackToAttackerStepF2(ActorD *a);
 void Dog_RecoilStepF2(Thing *t);
 void Dog_FallDownStepF2(Thing *t);
-void Dog_StepBallisticRecoilF2(ActorD *a);
+void Dog_StepBallisticRecoilF2();
 
 /* Down. */
 void Dog_PlayHurtMotionF2(ActorD *a);
-void Dog_LieDownAndTwitchF2(ActorD *a);
+void Dog_LieDownAndTwitchF2();
 void Dog_GetUpStepF2(ActorD *a);
 void Dog_PlayFallMotion(ActorD *a);
 void Dog_LieDownStepF2(Thing *t);
@@ -98,7 +98,7 @@ void Dog_FadeAwayStepF2(ActorD *a);
 
 /* Hidden. */
 void Dog_WaitForSignalStepF2(ActorD *a);
-void Dog_DropInStepF2(ActorD *a);
+void Dog_DropInStepF2();
 void Dog_HiddenReturnStepF2(ActorD *a);
 #endif
 

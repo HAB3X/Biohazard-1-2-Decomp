@@ -53,6 +53,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Licker_AlignAndMove` | Lines the licker's body up with the surface it clings to and moves it there, after a message from another player's machine moved it (online) |
 
+### [licker_change_surface_f2.c](licker_change_surface_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Licker_ChangeSurfaceStep` | Goes over to another surface: the motion by the one it had, and then the step it was told, on the new surface |
+
 ### [licker_choose_and_start.c](licker_choose_and_start.c)
 
 | Function | What it does |
@@ -101,6 +109,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Licker_FallFromSurfaceStep` | Action 3, step 4: the licker falls from the surface it was knocked off |
+| `Licker_KnockedOffSurfaceStep` | Action 3 (hurt), step 3: a hit knocks the licker off the wall or ceiling it holds on to |
 
 ### [licker_follow_surface.c](licker_follow_surface.c)
 
@@ -140,6 +149,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Licker_TakeHit` | Answers a hit on a licker |
 | `Licker_StepOntoWallAhead` | Lets a moving licker step onto a wall it runs into |
+
+### [licker_hold_target_step.c](licker_hold_target_step.c)
+
+| Function | What it does |
+|---|---|
+| `Licker_HoldTargetStep` | Action 2 (attacking), step 3: the licker holds the character it caught |
 
 ### [licker_jump_down.c](licker_jump_down.c)
 
@@ -252,15 +267,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_ChangeSurfaceStep` | Action 1 (moving about), step 15 (File 2: step 12): the licker crawls from one surface onto another without stopping, so you see it climb from floor to wall, ... |
 | `Licker_WalkToGoalStep` | Action 1 (moving about), step 18: in one Hellfire room the story's event flags 0x85 to 0x87 each send the licker to a goal point (Licker_StartEventAction) |
 | `Licker_RestWhileFlagStep` | Action 1 (moving about), step 19: the licker rests in its crouch (motion 4, or 5 on the ceiling) at the goal the story sent it to |
-| `Licker_HoldTargetStep` | Action 2 (attacking), step 3: the licker holds the character it caught |
 | `Licker_ReturnFromHidingStep` | Action 5 (hidden), step 1: a licker that died and comes back later |
 | `Licker_DropInStep` | Action 5 (hidden), step 2: the licker comes back by dropping from the ceiling |
 | `Licker_BuildMatrixAndMove` | Places and turns the licker for drawing each frame, so you see it where it is, turned the right way and flat on its wall or ceiling |
 | `Licker_RestoreStepMotion` | After the licker has crawled onto another surface, starts again the animation of the step it was in (kind, an action 1 step), so you see it carry on as before: ... |
 | `Licker_GetHeadingToPoint` | Returns the direction (0x10000 a full turn) from the licker to a point, as the licker sees it on the surface it holds on to, so it can turn toward where it is ... |
 | `Licker_ReactToTarget` | The licker picks its next move toward its target, unless the Hellfire event (Licker_StartEventAction) sends it to a goal first |
-
-Drafts that do not match the game yet: `Licker_KnockedOffSurfaceStep`.
 
 ### [licker_steps_f2.c](licker_steps_f2.c)
 

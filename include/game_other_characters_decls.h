@@ -12,7 +12,6 @@ void func_006A09D0(Npc *n);
 void func_006A09E0(Npc *n);
 void func_006A0A00(void);
 void func_006A0A10(Npc *n);
-void func_006A0AB0(Actor *a);
 void func_00712E00(ActorF2 *a);
 void func_00712FB0(Npc *n);
 void func_00712FC0(Npc *n);

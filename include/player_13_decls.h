@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u16 D_006D7330[][0x50];
+extern u16 gBonePartNumbers[][0x50];
 extern Thing *gRustedRodsOwner;
 s32 Enemy_PickTarget(Thing *t, s32 a);
 void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range, f32 speed);

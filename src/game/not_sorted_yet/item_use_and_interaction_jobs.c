@@ -1329,7 +1329,10 @@ void Enemy_AlignToFloorByType(Thing *t) {
 /* Lets the player edit a four-digit code: up and down change the digit under the cursor (0 up to a limit,
    wrapping), left and right move the cursor, confirm moves on and cancel goes back to a step; then draws the code
    under a message.
-   Both games. */
+   Runs when Job_RunLetterLock calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void CodeInput_EditDigits(CodeInput *e, s16 max, s8 back, s32 msg) {
     if ((gMenuPadRepeat[0] & 3) || (gMenuPad.pressed & 0xC)) {
         play_bank_sound_default(0xB, 0);
@@ -1376,7 +1379,10 @@ u16 random_number(s32 n);
 /* For each player in this room (unk1E2 the room's id) not flagged 0x160, counts its timer in the job (unkC, one
    s16 a player) down; past 0 it spawns effect 0x1F at (0, -10, 20) turned by the player's model matrix and
    following the player, and sets the timer again to half the effect's unk240 plus 0 to 15 frames.
-   File 1 only. */
+   Runs as entry 3 of the table that ScenarioTask_RunTypeHandlerB reads.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Job_SpawnEffectOnRoomPlayers(Job *j) {
     Vec3 at;
     f32 *py = &at.y;
@@ -1693,6 +1699,8 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
    three effects 0 within 16 of pos.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the pointers to p.y and p.z
    are set before the loop of kind 12. File 1 only.
+   Runs when Effect_HitOnRandomBodyPart, Effect_StartContactEffect0, Enemy_ShowHitEffect and 1 more call it.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
@@ -1945,7 +1953,7 @@ void Actor_PlaceFromRoomData(Thing *t, s16 id, void *rec, s32 kind) {
         switch ((u8)kind) {
         case 1:
         case 5:
-            func_006C5950(t, rec, kind);
+            Char_PlaceAtDoor(t, rec, kind);
             break;
         case 2:
             Actor_PlaceFromScenarioRecord(t, rec);

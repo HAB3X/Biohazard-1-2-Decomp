@@ -110,6 +110,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `measure_goal_distance` | How far the caterpillar is from its goal, in game units, measured across the floor (height left out) |
 | `Caterpillar_ChaseTarget` | Action 1, step 2: the caterpillar crawls after its target |
 
+### [caterpillar_choose_next_f2.c](caterpillar_choose_next_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_ChooseNextF2` | Gives it its shapes back and has it choose: going away when it lost much health, an attack to the side its target is on, or the next move of its pattern |
+
 ### [caterpillar_crawl_f1.c](caterpillar_crawl_f1.c)
 
 **File 1 only.**
@@ -119,6 +127,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_StepMotionAndWait` | Moves the caterpillar's animation on by one frame and answers whether the motion is over |
 | `Caterpillar_IsNearSavedTarget` | The caterpillar's check before it glides to the pose another player's machine sent (online) |
 | `Caterpillar_CrawlAlongRoute` | Action 1, step 2: the caterpillar crawls along its route (motion 4) toward its goal for 4 to 10 seconds (from a small table of times in the game's data, ... |
+
+### [caterpillar_dives_f2.c](caterpillar_dives_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_TurnRound` | Turns round on the spot, to one side in step 7 and to the other in step 8 |
+| `Caterpillar_DiveAndComeUp` | Dives into the floor where it stands, then comes up ahead, turning towards its goal on the way |
+| `Caterpillar_WaitThenComeOut` | Hides until its set is let out and its wait is over, then comes out into the room |
+| `Caterpillar_RiseAndLunge` | Rises before its target and throws itself at it |
 
 ### [caterpillar_flinch_back.c](caterpillar_flinch_back.c)
 
@@ -138,6 +157,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Caterpillar_CrawlFarAlongRoute` | Action 1, step 8: after it climbed away, the caterpillar crawls a long way along its route, point to point, turning on the spot when the next point is not ahead |
 
+### [caterpillar_routes_f2.c](caterpillar_routes_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `keep_chasing` | Keeps it running after its target: starts the motion, with its cry, or lets it go on |
+| `Caterpillar_CrawlAlongRoute` | Crawls to its goal from one nav node to the next and looks for a target on the way |
+| `Caterpillar_CrawlAfterTarget` | Goes after its target, round what is in the way |
+| `Caterpillar_RunToSpot` | Runs to a spot by the nav nodes |
+
 ### [caterpillar_saved_pose_f2.c](caterpillar_saved_pose_f2.c)
 
 **File 2 only.**
@@ -154,6 +184,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Caterpillar_SetMotion` | Starts one of the caterpillar's motions (a row of its motion table): from frame "start", easing in from the old motion over "blend" frames |
+
+### [caterpillar_start_and_update_f2.c](caterpillar_start_and_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_InitF2` | Sets the caterpillar up: its first target, its nav nodes for the room, and the action it starts with |
+| `Caterpillar_UpdateF2` | Runs the caterpillar for a frame: its target, a hit, its action, how it moves, bleeds, turns its head and tilts to the floor, and tells the others when its ... |
+| `Caterpillar_TurnHitPart` | Lets the part of its body that was hit give way to the blow, then come back over some frames |
 
 ### [caterpillar_tilt_f2.c](caterpillar_tilt_f2.c)
 

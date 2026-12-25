@@ -33,7 +33,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_CheckNothingAfterZonesA` | An empty check: it never starts anything, so the next check runs |
 | `Char_CheckNothingAfterZonesB` | An empty check: it never starts anything, so the next check runs |
 | `Char_CheckMarkRunAim` | Starts Mark's own special action when you play Mark and hold run and an aim button (0x40 or 0x400) together: action 2, step 0x15, started at piece 10 (the ... |
-| `Char_CheckObstacle` | File 2 still differs |
+| `Char_CheckObstacle` | Looks at what is in front of the character and, when you press confirm (0x20) there, starts the move for it |
 | `Char_CheckZonesAndIdle` | What a character does where it stands: it touches the zones around it, starts a pending reaction or door, takes a zone action, or leans against a pushable ... |
 | `Char_CheckTurn` | Starts a turn from the turn buttons (left 4, right 8) with the turning steps of the step list for the ground it is on (`set`) |
 | `Char_CheckStandActions` | The control check of standing (steps 0 and 0x46): when you press a button while the character stands still, this picks what it starts |
@@ -66,6 +66,7 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | `Char_CheckRun` | Starts running when forward and run are held: the running step (entry 6) of the step list for the ground it is on (`set`, as in Char_CheckWalk) |
 | `Char_CheckBackAway` | Starts backing away when back is held: entry 9 of the step list for the ground it is on (`set`, as in Char_CheckWalk) |
 | `Char_CheckTurnPressed` | Starts a turn on the spot when a turn button is pressed: entry 1 of the step list for the ground it is on (`set`, as in Char_CheckWalk) for right (button 8), ... |
+| `Char_CheckTurn` | Starts a turn while a turn button is held or pressed, by the kind of motion the character is in: on the spot, walking, running (a walking turn while status ... |
 | `resume_turn_step_from_held_button` | While the player steers with the stick (status bit 0x800000), a held turn button (right 8, left 4) starts the turn on the spot again from the step list `dir` ... |
 | `Char_CheckStopTurn` | While running: when you let go of forward, the character turns on the spot if a turn button is held (right 8, left 4; the step list comes from what it is ... |
 | `Char_CheckWalkTurn` | When you let go of forward while walking, the character turns on the spot if a turn button is held (right 8, left 4; the step list comes from its motion kind: ... |

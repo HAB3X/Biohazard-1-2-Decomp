@@ -834,7 +834,7 @@ void Zombie_FallAction(ActorF2 *a) {
             if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
-                Enemy_EnterAction(a, 4, 2); /* to func_0067D4E0 */
+                Enemy_EnterAction(a, 4, 2); /* to Zombie_LieThenGetUp */
             }
         /* motionTracks is read here as the frame of its main motion (the field at 0x1E4) */
         } else if (((ActorAltF2 *)a)->unkD5D != 0 && !(a->motionTracks <= 100.0f)) {
@@ -869,7 +869,7 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
             if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
-                Enemy_EnterAction(a, 4, 2); /* to func_0067D4E0 */
+                Enemy_EnterAction(a, 4, 2); /* to Zombie_LieThenGetUp */
             }
         /* motionTracks is read here as the frame of its main motion (the field at 0x1E4) */
         } else if (((ActorAltF2 *)a)->unkD5D != 0 && !(a->motionTracks <= 100.0f)) {
@@ -907,15 +907,15 @@ void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
         Enemy_ForgetTargets(a);
         break;
     case 5:
-        a->unkB8 = a->unkB8 - D_249310;
-        if (a->unkB8 <= D_24918C) {
+        a->scaleY = a->scaleY - D_249310;
+        if (a->scaleY <= D_24918C) {
             a->act[2]++; /* on to the next piece */
             a->visible = 0; /* not drawn */
             a->hp = a->maxHp;
             base = Enemy_GetScale(a);
-            a->unkBC = base;
-            a->unkB8 = base;
-            a->unkB4 = base;
+            a->scaleZ = base;
+            a->scaleY = base;
+            a->scaleX = base;
             spot = D_00725C00[0] + (random_number(1) & 3);
             *(Vec3 *)a->pos = *(Vec3 *)spot->pos;
             a->timer0 = 2;

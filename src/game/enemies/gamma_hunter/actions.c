@@ -16,8 +16,13 @@
 #include "gamma_hunter_actions.h"
 #include "enums/act_gamma_hunter.h"
 #include "enums/floor_kind.h"
+#include "enums/scenario.h"
+#include "options.h"
 #include "game_enemies_gamma_hunter_decls.h"
 #include "actor_motion_step.h"
+#ifdef VERSION_F2
+#include "actions_f2_names.h"
+#endif
 
 /* While the gamma hunter walks or chases along its route and touches a wall, checks whether the route crosses the
    water's edge and, if so, starts its leap into or out of the water (action 1, step 6).
@@ -71,7 +76,6 @@ void GammaHunter_CheckWaterEdge(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Keeps the gamma hunter's height and its water state up to date: finds the floor under it and the water's surface
    above it, and when it stands in water it floats with its body 135 game units under the surface, casts no shadow and
    counts as in water.
@@ -81,11 +85,20 @@ void GammaHunter_CheckWaterEdge(Thing *t) {
    past its first piece; you see it bob at the surface when it swims.
    Name: worked out from what it does (first given by a fan's label list).
 
-   How the games differ: File 2 has its own, in gamma_hunter_resume_and_turn.c.
 
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 // src: BEHAVIOUR (water/floor probe)
+/* Keeps the gamma hunter's height and its water state up to date: finds the floor under it and the water's surface
+   above it, and when it stands in water it floats with its body 135 game units under the surface, casts no shadow and
+   counts as in water.
+   It also sets the size of its body for hits and collision (its collision sphere: the ball the game tests hits against)
+   from D_0023AB70, one size on land and one in water.
+   Runs every frame from the hunter's update, except in its start-up action and while an attack is past its first piece;
+   you see it bob at the surface when it swims.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void GammaHunter_UpdateWaterFloor(Thing *t) {
     GammaHunterView *gh = (GammaHunterView *)t;
     Vec3 probe;
@@ -102,7 +115,8 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
             t->noFloor = 1; /* it is not put on the floor */
             t->inWater = 1;
             /* Leaping (action 1, steps 6 and 7) and being thrown back (action 3, step 3) move it themselves. */
-            if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && (t->act[1] == 6 || t->act[1] == 7)) {
+            if (VER(t->act[0] == GAMMA_HUNTER_ACT_MOVE && (t->act[1] == 6 || t->act[1] == 7),
+                    t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 6)) {
                 return;
             }
             if (t->act[0] == GAMMA_HUNTER_ACT_HURT && t->act[1] == 3) {
@@ -128,7 +142,6 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Tilts the gamma hunter's body to match the slope of the floor while it is hurt or down (actions 3 and 4) on land, so
    it lies along a slope instead of floating over it.
    It reads the floor height 50 game units behind and 50 in front of it. Mode 0 sets the tilt at once; mode 1 tilts it
@@ -139,9 +152,8 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
    and 6 others); you see it lie along a slope.
    Name: worked out from what it does.
 
-   How the games differ: File 2 has its own, not turned into C yet.
 
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
     u8 kindA;
@@ -154,6 +166,11 @@ void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
     s16 pitch;
 
     /* In water, or not hurt or down: level. */
+#ifdef VERSION_F2
+    if (gOptions.scenario != SCENARIO_ELIMINATION_3) {
+        return;
+    }
+#endif
     if (t->inWater != 0 || (t->act[0] != GAMMA_HUNTER_ACT_HURT && t->act[0] != GAMMA_HUNTER_ACT_DOWN)) {
         t->rot[0] = 0;
         return;
@@ -233,7 +250,7 @@ void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
         }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_start_and_grab_f2.c. */
 /* Action 2, step 4: the gamma hunter holds the player it grabbed in front of it and swallows them.
    It stands 117.6 game units in front of the player (D_006D6330). Then it waits for the held player's struggle: a hit
    that breaks the hold (grab answer 6) knocks it off (motion 0x17), then it gets up (action 4, step 1); the player
@@ -307,7 +324,7 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_start_and_grab_f2.c. */
 /* Action 2, step 6: the gamma hunter holds the player it caught with its grab from the water (action 2, step 5) and
    swallows them, as in step 4 but with the other motions.
    It stands 117.6 game units in front of the player (D_006D6340). A hit that breaks the hold (grab answer 6) knocks it
@@ -381,7 +398,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+#ifdef VERSION_F1
 /* Action 2, step 2: after its lunge from the water caught a player, the gamma hunter drags the player into the water.
    It finds the edge between it and the player and the wall up to 200 game units behind the player, slides to 50 game
    units out from that wall over 5 frames (motion 0x11, the pull, started at animation frame 18), then sinks back over
@@ -469,6 +486,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
         break;
     }
 }
+#endif
 
 /* Works out what a hit does to the gamma hunter: who hit it, from which side, the hit effect and sound, the damage, and
    which hurt or down step it goes to.
@@ -574,3 +592,147 @@ s32 GammaHunter_TakeHit(Thing *t) {
     t->act[3] = 0;
     return 1;
 }
+
+#ifdef VERSION_F2
+/* File 2's gamma hunter takes a hit: as in File 1, with one way out for a knock and a reaction timer by where it was
+   hit and how it lies.
+   Runs when GammaHunter_UpdateF2 calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+u8 GammaHunter_TakeHitF2(Thing *t) {
+    s32 res;
+    s32 knocked = 0;
+    u8 step;
+    s8 back;
+    Thing *hit;
+
+    hit = Enemy_FindAttacker(t);
+    t->partner = hit;
+    if (t->grabAnswer == 1) {
+        t->grabAnswer = 0;
+        hit->grabAnswer = 6;
+    }
+    t->hitWhere = ((u32)(u16)(Enemy_GetPlayerAngleFromFacing(t, (s8)hit->kind) + 0x4000)) >> 15;
+    gHitEffects[t->hitKind](t, 0x17);
+    request_spatial_actor_sound_bank12(t, 6, 0);
+    if (t->damage > 0) {
+        Player_ClearFrameCounterD2C((DrawObjFull *)hit);
+    }
+    res = (s8)Enemy_ApplyHitDamage(t, hit, 1000);
+    if (res == 1) {
+        gEnemySets[t->set].dead = 1;
+    } else if (res == 2) {
+        gEnemySets[t->set].dead = 2;
+    }
+    if (res != 0) {
+        t->hitStrength = 2;
+    }
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    if (t->hp > 0) {
+        Enemy_SwitchTargetToAttacker(t, t->unkC24);
+    }
+    if (t->act[0] == GAMMA_HUNTER_ACT_ATTACK) {
+        t->contactFlags |= 1;
+        if (t->act[1] == 2 || t->act[1] == 4 || t->act[1] == 6) {
+            if (t->act[2] < 2) {
+                if (t->found != NULL) {
+                    ((Thing *)t->found)->grabAnswer = 6;
+                }
+                t->grabAnswer = 6;
+                Net_ReportHit((DrawObjFull *)t);
+                return 0;
+            }
+            Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+            knocked = 1;
+        } else if (t->act[1] == 0) {
+            t->act[0] = GAMMA_HUNTER_ACT_HURT;
+            t->act[1] = 3;
+        } else {
+            t->act[0] = GAMMA_HUNTER_ACT_HURT;
+            t->act[1] = t->hitStrength;
+        }
+    } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT) {
+        if (res != 0 && (t->act[1] == 0 || t->act[1] == 1)) {
+            t->act[0] = GAMMA_HUNTER_ACT_HURT;
+            t->act[1] = 2;
+        } else {
+            Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+            knocked = 1;
+        }
+    } else if (t->act[0] == GAMMA_HUNTER_ACT_DOWN) {
+        if (res == 1) {
+            if (t->act[1] == 0 || t->act[1] == 3 || t->act[1] == 6) {
+                t->act[0] = GAMMA_HUNTER_ACT_DOWN;
+                t->act[1] += 2;
+            } else if (t->act[1] == 1 || t->act[1] == 4 || t->act[1] == 7) {
+                t->act[0] = GAMMA_HUNTER_ACT_HURT;
+                t->act[1] = 2;
+            } else {
+                Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+                knocked = 1;
+            }
+        } else {
+            Knockback_StartRandomPair(D_249778, (Knock *)t->unkCD8);
+            knocked = 1;
+        }
+    } else if (t->act[1] == 6) {
+        t->act[0] = GAMMA_HUNTER_ACT_HURT;
+        t->act[1] = 3;
+    } else {
+        t->act[0] = GAMMA_HUNTER_ACT_HURT;
+        t->act[1] = t->hitStrength;
+    }
+    back = knocked;
+    if (back == 0) {
+        t->act[2] = 0;
+        t->act[3] = 0;
+    }
+    if (res == 1 || (res == 2 && gEnemySetTimer[t->set] != 0xFF)) {
+        if (t->inWater != 0) {
+            if (res == 1) {
+                step = 8;
+            } else {
+                step = 6;
+            }
+        } else if (t->act[0] == GAMMA_HUNTER_ACT_HURT) {
+            if (t->act[1] == 3) {
+                if (res == 1) {
+                    step = 2;
+                } else {
+                    step = 0;
+                }
+            } else if (t->hitWhere == 0) {
+                if (res == 1) {
+                    step = 2;
+                } else {
+                    step = 0;
+                }
+            } else {
+                if (res == 1) {
+                    step = 5;
+                } else {
+                    step = 3;
+                }
+            }
+        } else if (t->act[0] == GAMMA_HUNTER_ACT_DOWN) {
+            if (t->act[1] < 3) {
+                if (res == 1) {
+                    step = 2;
+                } else {
+                    step = 0;
+                }
+            } else {
+                if (res == 1) {
+                    step = 5;
+                } else {
+                    step = 3;
+                }
+            }
+        }
+        Enemy_StartReactionTimerAtStep(t, step);
+    }
+    return (u8)(back + 1);
+}
+#endif

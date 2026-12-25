@@ -3,22 +3,11 @@
 #define ENEMY_DIVES_AND_SHAPES_F2_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "options.h"
 #include "vu0.h"
 #include "enemy_step_messages_f2.h"
 #include "effect.h"
-
-/* A byte of an enemy set's row (0x60 bytes). */
-typedef struct {
-    u8 v;
-    u8 unk1[0x5F];
-} EnemyRowByte;
-
-/* A bone, as far as its place. */
-typedef struct {
-    u8 unk0[0x30];
-    Vec3 pos;
-} BonePlace;
 
 /* A model, as far as its chest. */
 typedef struct {
@@ -45,11 +34,6 @@ typedef struct {
     u8 unk2[0x10FE];
 } PlayerRoom;
 
-typedef struct {
-    Vec3 v;
-    u8 unkC[0x10F4];
-} PlayerPlace;
-
 extern DrawObjFull gPlayers[];
 extern u8 gFrameStep;
 extern EnemyRowByte gEnemySetsDead[];
@@ -71,10 +55,10 @@ extern PlayerRoom D_47BF12[];
 extern PlayerPlace D_47BD68[];
 
 u16 random_number(s32 n);
-void func_0070E6D0();
+void Enemy44_PickMotion();
 s32 func_0070F8F0();
 void func_0070D990();
-s8 func_0070E890(Thing *t, f32 speed);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy_ForgetTargets();
 f32 Math_SafeSqrt(f32 x);
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);

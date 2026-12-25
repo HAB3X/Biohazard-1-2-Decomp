@@ -512,7 +512,7 @@ void Crow_ChaseFlyStep(Thing *enemy) {
         if (--t->e.timer2 <= 0) {
             t->e.timer2 = 180;
             if ((random_number(1) & 0xF) != 0) {
-                spawn_actor_effect_c6_with_random_mode_count_candidate((Thing *)t, 2);
+                Effect_SpawnFallingSpinners((Thing *)t, 2);
             }
         }
         if (--t->e.timer1 <= 0) { /* time is up: choose the next action */

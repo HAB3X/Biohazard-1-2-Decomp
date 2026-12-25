@@ -131,8 +131,8 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->moveStart[2] = partner->pos[2] + beside.z;
         o->moveStart[1] = partner->pos[1];
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-        o->unk_C4E = o->rot[1];
-        partner->unk_C4E = partner->rot[1];
+        o->easeHeading = o->rot[1];
+        partner->easeHeading = partner->rot[1];
         partner->moveHeading = o->moveHeading - 0x4000;
         if (partner->condition == CONDITION_DANGER) {
             PARTNER_STEP(o, partner) = 2;
@@ -182,8 +182,8 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             }
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, frames - o->timer3, frames);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, frames - o->timer3, frames);
-            Angle_Ease(&partner->rot[1], &partner->unk_C4E, &partner->moveHeading, frames - o->timer3, frames);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, frames - o->timer3, frames);
+            Angle_Ease(&partner->rot[1], &partner->easeHeading, &partner->moveHeading, frames - o->timer3, frames);
         } else {
             o->act[2]++; /* on to the next piece */
             o->timer0 = gOptions.halfRate ? 30 : 60;

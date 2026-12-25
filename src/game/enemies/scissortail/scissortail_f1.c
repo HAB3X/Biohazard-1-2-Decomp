@@ -35,11 +35,7 @@
 #include "game_enemies_scissortail_decls.h"
 #include "game_enemies_scissortail_file_types.h"
 #include "enums/act_scissortail.h"
-
-/* Four angles copied as one value. */
-typedef struct {
-    s16 v[4];
-} Angles;
+#include "scissortail_update_decls.h"
 
 /* A kind of weapon (0x44 bytes): its flags. */
 typedef struct {
@@ -59,11 +55,6 @@ extern ActionWeaponRow gWeapons[];
 extern f32 D_00239D7C;
 extern f32 D_006DE6C0[];
 
-void accumulate_aligned_root_translation(Thing *t);
-void Enemy_RunKnockbacks();
-void Scissortail_BuildMatrixAndMove(Thing *t);
-void Scissortail_PitchToSlope(Thing *t);
-s16 heading_to_target_aligned(void *v, f32 *target);
 s8 Item_UseOne(s32 item, DrawObjFull *o);
 void Char_TidyItems(DrawObjFull *o);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
@@ -77,109 +68,6 @@ s32 Grid_ShortenSegment(const f32 *from,
                                                                                            f32 *hit, f32 *normal,
                                                                                                    s32 mask,
                                                                                            s32 b, s32 *kind);
-
-/* The scissortail's frame: runs once a frame for each scissortail in the room. In order: it keeps its old position and
-   angles, measures its target, lets its knock-down count fade, answers a hit (and, online, tells the others, message
-   2), marks itself skipped by aim while dead or hidden, runs the function of its current action, moves by its
-   animation, hides its shadow while hidden, tilts to the floor's slope (Scissortail_PitchToSlope), keeps hidden ones
-   hidden (Scissortail_KeepHidden), shakes from blows, in its walking and chasing steps climbs onto a wall ahead from
-   the floor (Scissortail_StepOntoWall) or follows the edge of the wall it is on (Scissortail_FollowSurfaceEdge),
-   keeps itself at least 50 game units (times its size) above its floor while on a wall, places itself for drawing
-   and, online, sends what its steps asked. Outside End of the Road (scenario 6) a live one of its first look
-   (variant 0) has two bones (41 and 42, parts of its model) scaled by the stored constant D_00239E34.
-   Where it sits: row 19 of D_006D7110.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Scissortail_Update(Thing *t) {
-    DrawObjFull *target;
-    s32 r;
-    s32 step;
-    f32 lowest;
-
-    *(f32 *)&t->unkD1C[0xC] = t->floorY; /* keep the floor's height (the byte place unkD1C + 0xC) for this frame */
-    *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
-    *(Angles *)t->prevRot = *(Angles *)t->rot;
-    t->moveFlags = 0x10;
-    t->noFloor = 0;
-    t->skipRootMotion = 0;
-    t->noHitTimer = 0;
-    t->tellOthers = 0;
-    t->enemyFlags &= ~0x100;
-    target = t->target;
-    if (target != NULL) {
-        t->targetDist = Enemy_MeasureTargetDistance(t, target);
-        t->targetAngle = heading_to_target_aligned(t, target->pos) - t->rot[1];
-    }
-    Enemy_DecayKnockDown(t);
-    if (t->hitPending != 0) {
-        r = Scissortail_TakeHit(t) & 0xFF;
-        if (r != 0) {
-            if (r == 1) {
-                Scissortail_SetStepTimers(t);
-            }
-            Enemy_SendChangedMessage(t, 2);
-        }
-    }
-    if (t->hp <= 0 || t->unkC37 != 0) {
-        t->enemyFlags |= 0x301;
-    } else {
-        t->enemyFlags &= ~0x201;
-    }
-    t->unkC29 = t->posture;
-    D_006DE5C0[t->act[0]](t);
-    if (t->skipRootMotion == 0) {
-        accumulate_aligned_root_translation(t);
-    } else {
-        memset(t->pad0C0, 0, 0xC);
-    }
-    if (t->unkC37 != 0) {
-        t->shadow = 0;
-    } else {
-        t->shadow = 1;
-    }
-    Scissortail_PitchToSlope(t);
-    Scissortail_KeepHidden(t);
-    if (t->posture == 1) {
-        t->moveFlags |= 4; /* for this frame: nothing can hit it */
-    }
-    Enemy_AddToHittableList(t);
-    Enemy_RunKnockbacks(t, D_006DE6A8, t->unkCD8);
-    if (t->posture != 0) {
-        t->noFloor = 1; /* it is not put on the floor */
-    }
-    /* Code note: steps 6 and 7, and 10 and 11, are tested as ranges, as the original does (match: steps 6 and 7, and
-       10 and 11, as ranges; plain tests compile another way). */
-    if (t->act[0] == SCISSORTAIL_ACT_RUN_MOVE_ACTION &&
-        (t->act[1] == 2 || (u32)(t->act[1] - 6) <= 1 || (u32)(t->act[1] - 0xA) <= 1 || t->act[1] == 0x10) &&
-        t->act[2] != 0) {
-        switch (t->posture) {
-        case 0:
-            Scissortail_StepOntoWall(t);
-            break;
-        case 1:
-            Scissortail_FollowSurfaceEdge(t);
-            break;
-        }
-    }
-    if (t->act[1] != 0xF) {
-        step = t->posture;
-        if (step != 2) {
-            if (step == 1) {
-                lowest = *(f32 *)&t->unkD1C[0xC] + 50.0f * t->scale[2];
-                if (t->pos[1] < lowest) {
-                    t->pos[1] = lowest;
-                }
-            }
-            Scissortail_BuildMatrixAndMove(t);
-        }
-    }
-    Enemy_SendChangedMessage(t, t->tellOthers);
-    if (gOptionsScenario[0] != 6 && t->hp > 0 && t->def == 0) {
-        flmatScale33(((FlBone **)t->model->blockTable)[41]->local[0], D_00239E34);
-        flmatScale33(((FlBone **)t->model->blockTable)[42]->local[0], D_00239E34);
-    }
-}
 
 /* Action 4 (down), step 4: a dead scissortail that comes back later fades away. You hear its cry (sound 0x11 of its
    bank) and see it fade out over a second (60 60ths, kept in its count at 0xC); then it is hidden in action 5, step 6

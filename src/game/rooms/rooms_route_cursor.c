@@ -101,7 +101,7 @@ extern u8 D_006ED780[][2];      /* per curve number: two bytes a switch keeps (R
 extern SwitchKey *D_006ED8D0[]; /* per curve: its keys */
 extern SwitchEv *D_006EDD70[];  /* per curve: its timed sounds (NULL: none) */
 void *Zone_FindDoor(u8 id);
-void set_door_slot_pose_from_first_key(RoomSwitch *e, u8 *anim);
+void set_door_slot_pose_from_first_key();
 void Switch_RunAnimation(u8 i);
 
 /* Puts a wandering enemy on the route points of the room it is in, when that room has any.

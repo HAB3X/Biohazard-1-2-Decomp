@@ -26,17 +26,17 @@ void Task_PlaySoundAtFollowedPart(ActorTask *task);
 #else
 #include "actor_steps_f2.h"
 
-void func_006F7A10(void *task);
-void func_006F7B90(void *task);
+void Task_FadeKindEffects();
+void ModelTask_MoveByCurvesHere();
 void func_006F7F80(void *task);
 void Task_StartRoomSoundA(void *task);
-void func_00713770(void *task);
+void Room_TurnModelByFlag();
 void task_announce_when_flag_22F_up(void *task);
-void func_006FD720(void *task);
-void func_006FD9D0(void *task);
+void ModelTask_SwingByKeys();
+void ModelTask_MoveWhenSwitched();
 void Task_StartTableEffect(ActorF2 *a);
 void Task_StartRoomSoundB(void *task);
-void func_0070B170(void *task);
+void Task_StartRoomSounds();
 #endif
 
 #endif

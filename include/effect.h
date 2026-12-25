@@ -58,8 +58,14 @@ typedef struct Obj250L {
         u8 unkC0[0x28];
         struct {
             s32 unk_C0;              /* 0xC0 / 0xC0 */
-            s32 unkC4;               /* 0xC4 / 0xC4 */
-            s32 unkC8;               /* 0xC8 / 0xC8 */
+            union {
+                s32 unkC4;           /* 0xC4 / 0xC4 */
+                f32 tumbleSpeed;     /* 0xC4 */
+            };
+            union {
+                s32 unkC8;           /* 0xC8 / 0xC8 */
+                f32 riseSpeed;       /* 0xC8 */
+            };
             u8 unkCC[4];
             f32 unkD0;               /* 0xD0 / 0xD0 */
             u8 unkD4[4];
@@ -75,7 +81,13 @@ typedef struct Obj250L {
     u8 unkF8[28];
     s16 partIds[16];    /* 0x114 */
     void *parts[16];    /* 0x134 */
-    u8 unk174[0x1E4 - 0x174];
+    union {
+        u8 unk174[0x1E4 - 0x174];
+        struct {
+            u8 pad174[0x24];
+            f32 shown;               /* 0x198: how much of it shows, from 0 to 1 */
+        };
+    };
     f32 unk1E4[3];      /* 0x1E4: where it is drawn (Effect_QueuePictureDraw) */
     Mat44 *mtx;         /* 0x1F0: follows this matrix (pos is then an offset) */
     void *unk1F4;       /* 0x1F4 */
@@ -93,7 +105,13 @@ typedef struct Obj250L {
             f32 unk20C;              /* 0x20C / 0x20C */
             f32 unk210;              /* 0x210 / 0x210 */
             f32 unk214;              /* 0x214 / 0x214 */
-            u8 unk218[8];
+            union {
+                u8 unk218[8];
+                struct {
+                    f32 swingA;      /* 0x218: how far it has swung */
+                    f32 swingB;      /* 0x21C: the same in the other direction */
+                };
+            };
             f32 unk220;              /* 0x220 / 0x220 */
             f32 unk224;              /* 0x224 / 0x224 */
             u8 unk228[12];

@@ -124,6 +124,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TalkCond_ActorWithin` | Talk condition 0x12: TalkCond_ActorWithin800 with the distance c->arg (game units) in place of 800; the same enemies do not count (skipped ones, and those with ... |
 | `TalkCond_TalkCommand` | Talk condition 0x2E: answers 1 when the talk command the player gave (talkCmd: the ad-lib call picked with the buttons, see condition 0x30) is c->val (c->not ... |
 | `TalkCond_Check` | Checks one talk condition (8 bytes, its number first) for character p and answers 1 (allowed) or 0: runs the function for its number (0x00 to 0x30, listed in ... |
+| `TalkCond_CheckF2` | Whether condition c of a line of talk holds for p: by its kind (c[0]), with five kinds File 1 does not have (0x31 to 0x35: an enemy kind in the room, the open ... |
 
 ### [pack_actor_health_bands.c](pack_actor_health_bands.c)
 

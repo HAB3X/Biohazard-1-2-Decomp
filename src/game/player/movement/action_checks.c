@@ -57,6 +57,9 @@
 #include "enums/character.h"
 #include "enums/actor_type.h"
 #include "action_checks_decls.h"
+#ifdef VERSION_F2
+#include "action_checks_f2_names.h"
+#endif
 
 /* The standing step's checks: each starts its action (1 when it did). */
 
@@ -374,7 +377,6 @@ s32 Char_CheckMarkRunAim(DrawObjFull *o) {
 
    Games: Both games.
    Versions: Japanese. */
-#if !defined(VERSION_F2) || defined(NON_MATCHING) /* File 2 still differs */
 s32 Char_CheckObstacle(DrawObjFull *o) {
     f32 v[3];
     f32 d;
@@ -395,89 +397,116 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
     } else {
         d = 55.0f;
     }
+#ifdef VERSION_F2
+    k = (u16)Char_ProbeAhead(o, -1, 0, o->motionKind == 2 ? -d : d);
+#else
     k = Char_ProbeAhead(o, -1, 0, o->motionKind == 2 ? -d : d);
+#endif
+#ifdef VERSION_F2
+    if (o->motionKind == 0x16) {
+        return 0;
+    }
+#endif
     /* step 3: confirm at an obstacle starts its move */
-    switch ((u16)k) {
+    switch (VER((u16)k, k)) {
     case 4:
     case 0x10:
-        if ((o->ctrl.pressed & CTRL_CONFIRM) && prepare_contact_alignment(o, 0x2000, 50.0f)) {
+        if ((o->ctrl.pressed & CTRL_CONFIRM) &&
+            VER(prepare_contact_alignment, Char_FindStandSpot)(VER(o, (ActorD *)o), 0x2000, 50.0f)) {
+#ifdef VERSION_F2
+            if (Grid_FindOccupantUnder(&o->pushObject, o->pos)) {
+                clear_answer_and_send_item_message(o, 6, o->pushObject);
+            }
+#endif
             if (k == 4) {
                 Char_StartAction(o, 1, 0x13);
             } else {
                 Char_StartAction(o, 1, 0x47);
             }
-            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
+            Char_SendUpdate(o, VER(6, 3)); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
     case 8:
     case 0x20:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
+#ifndef VERSION_F2
             if ((o->status & 0x4000)
                     && !(s8)Grid_ExitHalfHeight(&o->actor)) {
                 break;
             }
-            if (prepare_contact_alignment(o, 0x2000, 50.0f)) {
+#endif
+            if (VER(prepare_contact_alignment, Char_FindStandSpot)(VER(o, (ActorD *)o), 0x2000, 50.0f)) {
+#ifdef VERSION_F2
+                if (Char_IsAheadClear(o)) {
+                    if (!is_session_submode_1_or_2() && !(s8)(s32)Grid_GetHalfValue(o->pushObject, o)) {
+                        break;
+                    }
+                    clear_answer_and_send_item_message(o, 5, o->pushObject);
+                }
+#endif
                 if (k == 8) {
                     Char_StartAction(o, 1, 0x14);
                 } else {
                     Char_StartAction(o, 1, 0x3B);
                 }
-                Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
+                Char_SendUpdate(o, VER(6, 3)); /* (online) tell the other players' machines (update kind 6) */
                 return 1;
             }
         }
         break;
     case 0x40:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
+            if (!(u8)VER(prepare_contact_alignment, Char_FindStandSpot)(VER(o, (ActorD *)o), 0x2000, 50.0f)) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x56);
-            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
+            Char_SendUpdate(o, VER(6, 3)); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
     case 0x100:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
+            if (!(u8)VER(prepare_contact_alignment, Char_FindStandSpot)(VER(o, (ActorD *)o), 0x2000, 50.0f)) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x58);
-            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
+            Char_SendUpdate(o, VER(6, 3)); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
     case 0x80:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
+            if (!(u8)VER(prepare_contact_alignment, Char_FindStandSpot)(VER(o, (ActorD *)o), 0x2000, 50.0f)) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x57);
-            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
+            Char_SendUpdate(o, VER(6, 3)); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
+#ifndef VERSION_F2
     case 0x800:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
+            if (!(u8)VER(prepare_contact_alignment, Char_FindStandSpot)(VER(o, (ActorD *)o), 0x2000, 50.0f)) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x56);
-            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
+            Char_SendUpdate(o, VER(6, 3)); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
     case 0x200:
         if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
+            if (!(u8)VER(prepare_contact_alignment, Char_FindStandSpot)(VER(o, (ActorD *)o), 0x2000, 50.0f)) {
                 return 0;
             }
             Char_StartAction(o, 1, 0x57);
-            Char_SendUpdate(o, 6); /* (online) tell the other players' machines (update kind 6) */
+            Char_SendUpdate(o, VER(6, 3)); /* (online) tell the other players' machines (update kind 6) */
             return 1;
         }
         break;
+#endif
     }
     /* step 4: pushing against a wall 96 units ahead for a second runs its zone action */
     w = Char_ProbeAhead(o, -1, 0, o->motionKind == 2 ? -96.0f : 96.0f);
@@ -487,7 +516,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
     if (w != 0) {
         switch (w) {
         case 2:
-            if (is_locally_controlled_actor(o) == 1 && !(o->status & 0x90)) {
+            if (is_locally_controlled_actor(o) == 1 && !(o->status & VER(0x90, 0x28))) {
                 if (o->ctrl.cur & CTRL_FORWARD) {
                     v[0] = -1.0f * o->probeNormal[0];
                     v[1] = -1.0f * o->probeNormal[1];
@@ -516,7 +545,6 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
     }
     return 0;
 }
-#endif
 
 /* Does the action of a door or zone the character asked for (doorPending, doorAction): starts the step that the
    game's table of zone actions gives for that action and for b. While status bit 0x80 is set only some actions are
@@ -670,7 +698,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* Starts a turn from the turn buttons (left 4, right 8) with the turning steps of the step list for the ground it is
    on (`set`). By what the character is doing (its motion kind, one number for each list): standing (0, 0x21, 0x2D)
    turns while a button is held. Walking (1, 0x22, 0x2E), backing away (2, 0x23, 0x2F), running (3, 0x24) and step

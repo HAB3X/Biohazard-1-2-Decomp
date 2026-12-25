@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > other characters > npc_small_f2.c */
 /* File 2: the every-frame update of two kinds of computer-run character (NPC), and small helpers. Which NPC models are
-   of each kind is decided by File 2's NPC code (func_00662DC0, still in assembly). Words used here (state, way,
+   of each kind is decided by File 2's NPC code (Npc_PlaceFromScenario, still in assembly). Words used here (state, way,
    request, held) are explained in command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
@@ -69,8 +69,8 @@ void func_006A0A10(Npc *n) {
 
 /* File 2: runs the second kind of NPC for one frame: the step for its state, then the updates every such character gets
    (it moves its body with Player_StepReduced, plays any message waiting for it, sends its actions to the other players
-   online, and runs an empty step the original keeps). File 2's NPC code (func_00662DC0, still in assembly) runs it
-   every frame for each NPC of that kind.
+   online, and runs an empty step the original keeps). File 2's NPC code (Npc_PlaceFromScenario, still in assembly)
+   runs it every frame for each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712D10(Npc *n) {
@@ -107,8 +107,8 @@ void func_00712D10(Npc *n) {
 }
 
 /* File 2: runs the third kind of NPC for one frame: the step for its state, then the same updates every such character
-   gets as func_00712D10. File 2's NPC code (func_00662DC0, still in assembly) runs it every frame for each NPC of that
-   kind.
+   gets as func_00712D10. File 2's NPC code (Npc_PlaceFromScenario, still in assembly) runs it every frame for each NPC
+   of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713AC0(Npc *n) {

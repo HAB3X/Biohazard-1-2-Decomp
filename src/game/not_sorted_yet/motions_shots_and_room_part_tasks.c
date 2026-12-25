@@ -54,8 +54,8 @@
 
 extern u8 D_00386650[0x100];
 
-void func_00550220(u8 opener, s32 doorId, DrawObjFull *o);
-void func_005508A0(s32 id, DrawObjFull *o);
+void Char_StartThroughDoor(u8 opener, s32 doorId, DrawObjFull *o);
+void Actor_PlaceAtSwitch();
 s32 find_fixed_interaction_pose(u8 id, DrawObjFull *o, f32 *pos, s32 *angle);
 #ifdef VERSION_F2
 void clear_push_walls(void);
@@ -155,8 +155,8 @@ void Effect_WalkOnFloorWithFollower(Shot *s);
 
 #ifdef VERSION_F2
 s32 Char_StartMotionGroup20();
-void func_005A5000(DrawObjFull *o, MotRef *m, s32 slot, f32 a, f32 b); /* File 2's Char_ApplyMotionRef */
-#define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, 0xFF, a, b)
+void func_005A5000(DrawObjFull *o, MotRef *m, f32 a, f32 b, s32 slot); /* File 2's Char_ApplyMotionRef */
+#define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, a, b, 0xFF)
 #else
 #define APPLY_MOTION(o, m, a, b) Char_ApplyMotionRef(o, m, a, b)
 #endif
@@ -336,8 +336,8 @@ s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     return func_005510C0(id, o, pos, angle);
 }
 
-/* Starts a character at a door or a stand place, by `mode`: 1 and 5 walk it through door `id` (func_00550220, not
-   named yet), 2 puts it at stand place `id` (func_005508A0, not named yet), 4 places it at lift `id`
+/* Starts a character at a door or a stand place, by `mode`: 1 and 5 walk it through door `id` (Char_StartThroughDoor,
+   not named yet), 2 puts it at stand place `id` (Actor_PlaceAtSwitch), 4 places it at lift `id`
    (Zone_PlaceActorAtLift), 0 and 3 do nothing. Enemies call it when they appear at a door or a stored place
    (AlphaHunter_StepDoor, AlphaHunter_AppearAtStoredPlace and others); the player sees the enemy come in.
    Name: worked out from what it does (first given by a fan's label list).
@@ -350,10 +350,10 @@ void Char_StartDoorOrPose(u8 mode, s32 id, DrawObjFull *o) {
         break;
     case 1:
     case 5:
-        func_00550220(mode, id, o);
+        Char_StartThroughDoor(mode, id, o);
         break;
     case 2:
-        func_005508A0(id, o);
+        Actor_PlaceAtSwitch(id, o);
         break;
     case 4:
         Zone_PlaceActorAtLift(id, o);
@@ -1596,7 +1596,6 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
     return a + t * (b - a) / (end - begin);
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Starts motion id on a character from animation frame `a`, blending into it over `b` frames. Almost every character
    step calls it (over 200 places). First, when the character's status has bit 0x80 (File 2: 0x20), a replacement
    animation may take over and nothing else happens (Char_StartOverrideMotion; File 2 Char_StartMotionGroup20). Some
@@ -1605,7 +1604,7 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
    blended over 10 frames; in caution they first run 0x200C/0x200D as if fine; Alyssa's 0x2003 with a heavy weapon
    starts at frame 62.
    Name: worked out from what it does.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     MotState save;

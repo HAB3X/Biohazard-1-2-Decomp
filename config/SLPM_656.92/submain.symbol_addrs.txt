@@ -31,7 +31,7 @@ set_session_time_clamped = 0x007D4F10; // type:func guess
 // src: BEHAVIOUR (game) Results_AddToSystemSave adds its result to the block's virus total
 Player_GetVirusPercent = 0x0063BD60; // type:func
 // GAME.BIN's functions and tables that Ingame_RenderFrameF2 and Actor_DrawByKindF2 use
-func_0068FD80 = 0x0068FD80; // type:func
+Char_SetPulseLight = 0x0068FD80; // type:func
 publish_base_lighting_block = 0x0068F0A0; // type:func guess
 f2_func_0065B660 = 0x0065B660; // type:func
 Char_SetPartOpacity = 0x005F1900; // type:func

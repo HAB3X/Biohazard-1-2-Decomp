@@ -80,8 +80,8 @@ static inline s32 Identity_S32(s32 v) {
 #ifdef VERSION_F1
 s32 Effect_UpdateOnJoint(Obj250L *e);
 void release_room_gated_effect_resources(Obj250L *e);
-void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 #endif
+void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 
 /* Starts three to six small particles (effect 0xB9) at a point on an enemy: each waits 0 to 7 frames (30 a second)
    before it shows, sits 5 game units above the enemy's feet and follows it. Enemy_ShowHitEffect calls it when an
@@ -319,15 +319,13 @@ void init_model_bound_effect(Obj250L *e) {
     e->owner = parent;
 }
 
-#ifdef VERSION_F1
 /* Step 1 of the three model-tint effects create_three_model_works starts (the second entry of D_006D5680), run every
    frame. The main one (form 0, and form 4 once it fades) puts out one more helper effect 0x6E every 15 frames (half a
    second) while it follows its bone; forms 1 to 3 only follow it. Once fading starts (its "fading" mark, the
    second number of its action state, act[1], is set), after its wait the main one turns to form 4 and moves the
    model's colour one step a frame toward its own, and each fading effect loses opacity until it hides.
    Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, not yet written as C.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void Effect_UpdateModelWork(Obj250L *e) {
     Obj250L *p;
@@ -406,4 +404,3 @@ void Effect_UpdateModelWork(Obj250L *e) {
         }
     }
 }
-#endif

@@ -66,7 +66,7 @@ void show_obtained_file(s32 file);
 void FlagBank_Set(u32 n);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 struct Shot *Shot_CreateAt();
-s32 func_00715040(Job *job, s32 step);
+s32 Job_CheckGuideStep();
 void func_0070AE60(void);
 
 void Job_StartCallbackAndRelease(Job *job);

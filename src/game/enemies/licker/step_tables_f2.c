@@ -43,7 +43,7 @@ ActorDStep gLickerAttackStepsF2[4] = {
     Licker_MeleeAttackStep,
     (ActorDStep)Licker_ReachForTargetStep,
     (ActorDStep)Licker_PounceStep,
-    func_005FA7B0,
+    Licker_HoldTargetStep,
 };
 
 /* Action 3, hurt: its 6 steps. */
@@ -60,11 +60,11 @@ ActorDStep gLickerHurtStepsF2[6] = {
 ActorDStep gLickerDownStepsF2[9] = {
     Licker_FallDownStep,
     (ActorDStep)Licker_ReviveStep,
-    func_005FB5D0,
+    Licker_StepFallAndLie,
     Licker_LieStep,
     (ActorDStep)Licker_LieDownStep,
     (ActorDStep)Licker_ReviveOtherSideStep,
-    func_005FBA20,
+    Licker_StepFallAndLieOtherSide,
     Licker_LieOtherSideStep,
     Licker_FadeOutStep,
 };

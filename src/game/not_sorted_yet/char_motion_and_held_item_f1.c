@@ -162,8 +162,8 @@ void start_motion_with_second_motion(DrawObjFull *o, s16 id,
     o->motion = id2;
     set = Char_GetMotionSet(o, info.set);
     if (set != NULL) {
-        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame1, 1, 1);
-        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame0, 0, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.frame1, 1, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.frame0, 0, 1);
         o->unk1F8 = w;
         inv = 1.0f - w;
         o->unk218 = w;

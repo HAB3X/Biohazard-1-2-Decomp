@@ -228,7 +228,7 @@ void GamePhase_WaitForExitRequest(void) {
     }
 }
 
-void func_006ABD70(u8 room, u8 b, s32 c, s32 d);
+void LoadingText_Show(u8 room, u8 b, s32 c, s32 d);
 
 #ifdef VERSION_F2
 /* File 2 has its own fade check and its own versions of the two sound helpers this phase calls. */
@@ -290,7 +290,7 @@ void GamePhase_ChangeRoom(void) {
         game->step++;
         break;
     case 3:
-        func_006ABD70(gOptions.room, 0, 0, 1);
+        LoadingText_Show(gOptions.room, 0, 0, 1);
         Room_ClearWork();
         Room_ReloadResources();
         game->step++;

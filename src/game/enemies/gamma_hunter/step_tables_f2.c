@@ -7,7 +7,7 @@
 
 /* Actions. */
 EnemyStep D_00718440[5] = {
-    func_0057E910,
+    GammaHunter_StartF2,
     GammaHunter_Move,
     GammaHunter_Attack,
     GammaHunter_Hurt,
@@ -50,11 +50,11 @@ EnemyStep jtbl_006D62A0[4] = {
 EnemyStep jtbl_006D62B0[9] = {
     GammaHunter_LieDownStep,
     GammaHunter_GetUpTurnedStep,
-    func_00581630,
+    GammaHunter_StepFallAndLie,
     func_005817F0,
     GammaHunter_GetUpStep,
-    f2_func_00581A00,
+    GammaHunter_StepDieForward,
     func_00581BA0,
     GammaHunter_GetUpLastStep,
-    func_00581D90,
+    GammaHunter_StepDieBackward,
 };

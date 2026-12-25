@@ -29,7 +29,7 @@ typedef struct {
 
 #ifdef VERSION_F2
 /* File 2's twin of this one keeps its address name */
-#define initialize_custom_actor func_0063D860
+#define initialize_custom_actor Npc_SetUpFromTable
 #endif
 
 void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind);

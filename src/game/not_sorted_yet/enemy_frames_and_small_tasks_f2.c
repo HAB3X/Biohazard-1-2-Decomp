@@ -118,8 +118,8 @@ void Enemy_RunFrameByAction(Thing *t) {
    counts. For action 1 (waiting) it also picks a random variant (0 to 3), sets its second count to 1 or 2 by that
    variant, and sets a wait of 60 to 119 sixtieths of a second (one to two seconds; dividing by gFrameStep turns it
    into frames). Online it then sends event 0x18 (a new action) to the other players' machines. Its actions 0 and 2
-   (func_00548800, func_00548B10), its waiting action (Enemy_WaitLookingForTarget) and Enemy_StepOrDieByHealth call
-   it.
+   (Enemy_StartLurking, Enemy_StepLungeOut), its waiting action (Enemy_WaitLookingForTarget) and
+   Enemy_StepOrDieByHealth call it.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00548D70(Thing *t, u8 state) {
@@ -139,11 +139,11 @@ void func_00548D70(Thing *t, u8 state) {
 }
 
 /* Action 2 of enemy type 51 (not named yet; row 2 of its action table D_007173F0, which Enemy_RunActionTableAndTell
-   runs every frame). Nothing can hit it. Each frame it first runs func_00551560 (what that does is not known yet).
-   Only the machine whose player owns the enemy's room counts its wait down, and only in step 0; when the wait runs
-   out it makes the enemy's next move (func_00551360; which move the player sees is not known yet), sets a new wait
-   of 180 to 299 sixtieths of a second (three to five seconds; dividing by gFrameStep turns it into frames) and tells
-   the other players' machines.
+   runs every frame). Nothing can hit it. Each frame it first runs Enemy_FireAtShotSpots (what that does is not known
+   yet). Only the machine whose player owns the enemy's room counts its wait down, and only in step 0; when the wait
+   runs out it makes the enemy's next move (Enemy_PickShotSpots; which move the player sees is not known yet), sets a
+   new wait of 180 to 299 sixtieths of a second (three to five seconds; dividing by gFrameStep turns it into frames)
+   and tells the other players' machines.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -151,11 +151,11 @@ void Enemy_TickWaitAsRoomOwner(Thing *t) {
     u8 me;
 
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    func_00551560(t); /* (what this does is not known yet) */
+    Enemy_FireAtShotSpots(t); /* (what this does is not known yet) */
     me = gGame.playerNo;
     if (me == get_first_room_owner(t->room) && t->act[1] == 0) {
         if (--*(s16 *)t->unk10 < 0) {
-            func_00551360(t);
+            Enemy_PickShotSpots(t);
             *(s16 *)t->unk10 = (random_number(1) % 0x78 + 0xB4) / gFrameStep;
             t->tellOthers = 1; /* (online) tell the other players' machines */
         }

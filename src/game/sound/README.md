@@ -98,7 +98,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_PlayMotionEventsF2` | Plays the giant bee's sounds as its animations reach set frames (how to read the list: the top of sound.c) |
 | `GiantSpider_PlayMotionEvents` | Plays the giant spider's sounds as its animations reach set frames (how to read the list: the top of sound.c) |
 | `Enemy49_PlayMotionEvents` | Plays enemy type 49's sounds (probably the hornbill, a bird; see docs/VALUES.md) as its animations reach set frames: the crow's list, except that in animation ... |
-| `Job_CreateResourceCallback` | A room script job (job kind 5 of File 2's job table D_00751090): starts a task (func_00715760, not decompiled yet) on the room model that the job's third ... |
+| `Job_CreateResourceCallback` | A room script job (job kind 5 of File 2's job table D_00751090): starts a task (ModelTask_MoveByKeysThenFlag) on the room model that the job's third number ... |
+
+### [sound_at_effect_size_f2.c](sound_at_effect_size_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Task_SoundAtEffectSize` | Plays one of two sounds when an effect grows or shrinks past a size, in one of the three directions; Sound_StartEffectTasks starts it |
+| `Task_SoundWhenSizePasses` | Makes one of two sounds each time one of four sizes of an effect passes an edge, on its way up or down |
 
 ### [sound_footstep_f1.c](sound_footstep_f1.c)
 
@@ -117,6 +126,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `tick_position_sounds` | A room sound task of the scenario "Outbreak" (its table D_006DA3A0): at one fixed place (D_006DA790: 8000, 110, 13655 game units) it plays sound 0x73 once, if ... |
 
 ### [sound_tables.c](sound_tables.c)
+
+### [sound_with_effect_tasks_f2.c](sound_with_effect_tasks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Sound_StartEffectTasks` | Starts a task for each row of a table: a sound at a stage of an effect, or when it drops |
 
 ### [task_announce_when_flag_22F_up_f2.c](task_announce_when_flag_22F_up_f2.c)
 

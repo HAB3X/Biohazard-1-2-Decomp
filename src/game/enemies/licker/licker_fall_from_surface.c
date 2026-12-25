@@ -14,6 +14,7 @@
 #include "object.h"
 #include "alpha_hunter_actions.h"
 #include "dog_f1.h"
+#include "vu0.h"
 #include "game_enemies_licker_decls.h"
 
 #ifdef VERSION_F2
@@ -37,7 +38,9 @@ typedef struct {
     f32 dropHeight;
     u8 padC44[VER(0xD00, 0xD18) - VER(0xC44, 0xC60)];
     f32 refVec[3];
-    u8 padD0C[VER(0xD2C, 0xD44) - VER(0xD0C, 0xD24)];
+    u8 padD0C[VER(0xD18, 0xD30) - VER(0xD0C, 0xD24)];
+    f32 alignQuat[4];
+    u8 padD28[VER(0xD2C, 0xD44) - VER(0xD28, 0xD40)];
     f32 surfaceOfs;
 } HopView;
 
@@ -91,6 +94,77 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
         if (--o->timer1 < 0 || o->pos[1] <= D_00239E80 + v->surfaceOfs) {
             o->pos[1] = D_00239E80 + v->surfaceOfs;
             Licker_ChangeAction(o, 4, 0);
+        }
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
+        break;
+    }
+}
+
+/* Action 3 (hurt), step 3: a hit knocks the licker off the wall or ceiling it holds on to. You see it jerk (motion
+   0x24), fly off the surface turning face down, then drop (motion 0x25) to the floor, where it is down.
+   Runs every frame it is in action 3 (Licker_RunHurtAction), step 3.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+void Licker_KnockedOffSurfaceStep(DrawObjFull *o) {
+    HopView *v = (HopView *)o;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++; /* on to the next piece */
+        Licker_SetMotion(o, 0x24, 0.0f);
+        break;
+    case 1: /* at frame 8 it is pushed off, straight out from the surface */
+        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
+        if (!(o->motionTracks[0].frame < 8.0f)) {
+            o->act[2]++; /* on to the next piece */
+            /* For 16 60ths of a second (a quarter of a second) it flies straight out from the surface at 5 game units a
+               60th; gravity pulls gFrameStep units a frame more each frame. */
+            o->timer0 = 16 / gFrameStep;
+            Vec3_Scale(o->forward, v->refVec, 5.0f * gFrameStep);
+            v->fallSpeed = 0.0f;
+            v->gravity = gFrameStep;
+        }
+        break;
+    case 2: /* flies off, turning to face down, then starts falling to the floor (motion 0x25) */
+        v->fallSpeed -= v->gravity;
+        Vec3_Add(o->pos, o->pos, o->forward);
+        /* While the count runs: tip its up direction down a little each frame, turning it face down; when it ends: stop
+           flying sideways and face fully down. */
+        if (--o->timer0 > 0) {
+            v->refVec[1] -= 0.3f;
+            flvecNormalize(v->refVec);
+            Quat_AlignToAxis(v->alignQuat, v->refVec, 1);
+        } else if (o->timer0 == 0) {
+            o->forward[0] = o->forward[2] = 0.0f;
+            v->refVec[1] = -2.0f;
+            flvecNormalize(v->refVec);
+            Quat_AlignToAxis(v->alignQuat, v->refVec, 1);
+        }
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            f32 height;
+
+            o->act[2]++; /* on to the next piece */
+            v->unkBA5 = 1; /* it is not put on the floor */
+            Licker_SetMotion(o, 0x25, 0.0f);
+            Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+            /* The height to fall: down to a little above the floor; never 0. */
+            height = o->pos[1] - (31.3f + v->surfaceOfs);
+            v->dropHeight = height;
+            if (height == 0.0f) {
+                v->dropHeight = 0.001f;
+            }
+            v->posture = 0;
+            Char_BounceHeadingOffWall((Actor *)o, v->refVec);
+            Licker_StartFall(o, v->dropHeight, v->fallSpeed);
+        }
+        break;
+    case 3: /* falls until it reaches the floor, then is down (action 4, step 0) */
+        v->unkBA5 = 1; /* it is not put on the floor */
+        v->fallSpeed -= v->gravity;
+        o->pos[1] += v->fallSpeed;
+        if (--o->timer1 < 0 || o->pos[1] <= 31.3f + v->surfaceOfs) {
+            Licker_ChangeAction(o, 4, 0); /* to Licker_FallDownStep */
         }
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         break;

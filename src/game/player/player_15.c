@@ -108,7 +108,7 @@ void Players_ResetAllProgress(void) {
 
     for (i = 0; i < gCharacterCount; i++) {
 #ifdef VERSION_F2
-        func_0063F970(&gPlayers[i]);
+        Player_ResetProgressF2(&gPlayers[i]);
 #else
         Player_ResetProgress(&gPlayers[i]);
 #endif

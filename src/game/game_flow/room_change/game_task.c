@@ -28,12 +28,12 @@ void GamePhase_EnterRoom(void);
 #ifdef VERSION_F2
 s32 func_1AC0A0(void);
 void func_1AC0F0(void);
-void func_005CEED0(void);
+void GamePhase_RunPlay(void);
 void GamePhase_PlayMessage(void);
-void func_005CEB70(void);
+void GamePhase_ResumeSuspendedGame(void);
 void func_005CFFF0(void);
-void func_005D3A00(void);
-void func_005D3D80(void);
+void GamePhase_ShowResults(void);
+void GamePhase_ScenarioIntro(void);
 #endif
 
 
@@ -42,8 +42,9 @@ void func_005D3D80(void);
    end-of-frame work; phase 15 (leaving the game) returns before the end-of-frame work. GameTask_Run calls it.
    Name: worked out from what it does.
    How the games differ: File 2 skips the phase on a frame where func_1AC0A0() is not 0, calls func_1AC0F0 after it,
-   and several of its phases are still unnamed (func_005CEED0 is play, func_005CEB70 back in the room, func_005CFFF0
-   the scenario's end, func_005D3A00 the results, func_005D3D80 the scenario's opening).
+   and several of its phases are still unnamed (GamePhase_RunPlay is play, GamePhase_ResumeSuspendedGame back in the
+   room, func_005CFFF0 the scenario's end, GamePhase_ShowResults the results, GamePhase_ScenarioIntro the scenario's
+   opening).
    Games: Both games.
    Versions: Japanese. */
 void GameTask_RunPhase(void) {
@@ -61,7 +62,7 @@ void GameTask_RunPhase(void) {
         break;
     case GAME_PHASE_PLAYING:
 #ifdef VERSION_F2
-            func_005CEED0();
+            GamePhase_RunPlay();
 #else
         GamePhase_Playing();
 #endif
@@ -91,7 +92,7 @@ void GameTask_RunPhase(void) {
         break;
     case GAME_PHASE_RETURN_TO_ROOM:
 #ifdef VERSION_F2
-            func_005CEB70();
+            GamePhase_ResumeSuspendedGame();
 #else
         GamePhase_ReturnToRoom();
 #endif
@@ -105,14 +106,14 @@ void GameTask_RunPhase(void) {
         break;
     case GAME_PHASE_SHOW_RESULTS:
 #ifdef VERSION_F2
-            func_005D3A00();
+        GamePhase_ShowResults();
 #else
         GamePhase_ShowResults();
 #endif
         break;
     case GAME_PHASE_SCENARIO_INTRO:
 #ifdef VERSION_F2
-            func_005D3D80();
+            GamePhase_ScenarioIntro();
 #else
         GamePhase_ScenarioIntro();
 #endif

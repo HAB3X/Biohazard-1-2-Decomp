@@ -53,6 +53,9 @@
 #include "effects_pools_and_room_camera_decls.h"
 #include "enums/condition.h"
 #include "enums/actor_type.h"
+#ifdef VERSION_F2
+#include "effects_pools_and_room_camera_f2_names.h"
+#endif
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
@@ -398,7 +401,6 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
     }
 }
 
-#ifdef VERSION_F1
 /* Action 1, step 0xDF, every frame (reaction 0x19 starts it): the character walks to its stand spot (unless it is
    already within 40 game units of it), slides the last bit into place over a third of a second while its first
    animation plays, then plays a second animation and holds it for about 7 seconds, then plays a third and stands.
@@ -410,7 +412,7 @@ void Char_WalkToDoorSpotThenPlayMotion(DrawObjFull *o) {
    start the slide and the first animation; 3 slide and play it; 4 start the hold; 5 hold; 6 play the hold to its end;
    7 start the last animation; 8 play it; 9 and 0xFF stand.
    Name: worked out from what it does.
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     f32 v[3];
@@ -421,6 +423,9 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
     o->moveFlags |= 0x1D;
     o->unk31[1] = 0xFF; /* set to 0xFF every frame of this step (what it does is not known yet) */
     /* told to change its animation: stand at once */
+#ifdef VERSION_F2
+    o->status |= 0x800;
+#endif
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -459,31 +464,44 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
             o->act[2] = 2;
         }
         break;
+#ifdef VERSION_F2
     case 2: /* start the first animation and the slide into place */
         o->act[2]++; /* on to the next piece */
+        Char_StartMotion(o, 0x2051, 0.0f, ((ActorF2 *)o)->unkBB2 == 2 ? -16.0f : -8.0f);
+        break;
+    case 3:
+        if (((ActorAltF2 *)o)->unk1F1 & 0x10) {
+            o->act[2]++;
+        }
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        break;
+#endif
+    case VER(2, 4):
+        o->act[2]++;
         o->motionKind = 0x10; /* what the other players' machines are told it is doing: move 0x10 (not named yet) */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54D0); /* the first animation, blended in over 10 frames */
+        Char_StartMotionRef(o, 0.0f, VER(10.0f, -8.0f),
+                            D_006D54D0); /* the first animation, blended in over 10 frames */
         /* the slide starts where it stands now, facing as it faces now */
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-        o->unk_C4E = o->rot[1];
+        o->easeHeading = o->rot[1];
         o->timer3 = gOptions.halfRate ? 10 : 20; /* the slide's time: a third of a second either way */
         /* the slide ends where the animation's root bone has carried the character by its frame 20, turned to the
            spot's heading (0x10000 is one full turn) and added to the spot */
         flCalcTransVelocity(0.0f, 20.0f, v, ((void **)((Slot1468 *)o->model)->blockTable)[1]);
-        flvecRotY(v, D_00239D30 * (f32)(s32)(u16)o->moveHeading / 65536.0f);
+        flvecRotY(v, VER(D_00239D30, kGpTwoPi) * (f32)(s32)(u16)o->moveHeading / 65536.0f);
         ((Vec3 *)o->moveStart)->x += ((Vec3 *)v)->x;
         ((Vec3 *)o->moveStart)->y += ((Vec3 *)v)->y;
         ((Vec3 *)o->moveStart)->z += ((Vec3 *)v)->z;
         break;
-    case 3: /* slide a little each frame, easing in and out, while the first animation plays to its end */
+    case VER(3, 5): /* slide a little each frame, easing in and out, while the first animation plays to its end */
         if (o->timer3 != 0) {
             nf = gOptions.halfRate ? 10 : 20;
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
-            Angle_Ease(&o->rot[1], &o->unk_C4E, &o->moveHeading, nf - (f32)o->timer3, nf);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
@@ -496,11 +514,11 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    case 4: /* start the held animation (blended in over 4 frames) */
+    case VER(4, 6): /* start the held animation (blended in over 4 frames) */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54E0);
+        Char_StartMotionRef(o, 0.0f, 4.0f, VER(D_006D54E0, D_006D54D0 + (o->act[3] != 0 ? 2 : 1) * 8));
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         /* for this console's player: turn on the player flag the character carries, when it is one */
         if (*(u16 *)o->unkAD6 < 0x200 && o->kind == gGamePlayerNo[0]) {
@@ -508,29 +526,29 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
         }
         o->timer0 = gOptions.halfRate ? 0xD9 : 0x1B2; /* the hold: 217 frames at 30 a second (434 at 60), about 7 s */
         break;
-    case 5: /* hold: play on until the time runs out */
+    case VER(5, 7): /* hold: play on until the time runs out */
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->timer0-- == 0) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    case 6: /* let the held animation reach its end */
+    case VER(6, 8): /* let the held animation reach its end */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    case 7: /* start the last animation (blended in over 4 frames) */
+    case VER(7, 9): /* start the last animation (blended in over 4 frames) */
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 4.0f, D_006D54F0);
         break;
-    case 8: /* play it to its end, then stand */
+    case VER(8, 10): /* play it to its end, then stand */
         if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 0xFF;
         }
         break;
-    case 9:
+    case VER(9, 11):
     case 0xFF:
         o->motionKind = 0; /* what others see it doing: nothing special */
         o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -540,12 +558,11 @@ void Char_WalkToSpotThenHoldMotionWithFlag(DrawObjFull *o) {
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_StartMotion(o, 0x2050, 0.0f, 10.0f); /* the standing animation, blended in over 10 frames */
-        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+        Char_StartMotion(o, 0x2050, 0.0f, VER(10.0f, -8.0f));
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
-#endif
 
 /* Answers which of the room's 3D models (a door, a shelf, a part of the scenery) sits in place `id` of the room's
    list of 16 parts that scripts can show, hide or move; 0 for a place past 16. The list is in the room's loaded data

@@ -87,7 +87,7 @@ void fill_item_cell_text(u8 *a, StorageCell *out);
 extern Ctrl gMenuPad;
 
 #ifndef VERSION_F2
-void Player_BecomeZombie(DrawObjFull *player);
+void Player_BecomeZombie();
 #endif
 void draw_ui_sprites(UiSprite *list, s32 count, u32 color);
 
@@ -120,11 +120,12 @@ s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
     return 1;
 }
 
+#ifdef VERSION_F1
 /* Writes the drawing commands for one picture of an item message (64 bytes of commands: which picture, then two
    corners, each with the place on the picture sheet it shows) and gives where the commands end. In: uv, when given,
    gets where the sheet places go. Runs when the menu's background picture is drawn (append_background_sprite).
    Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
     ((u64 *)p)[0] = 0x8001 | ((u64)0x64000000 << 32);
@@ -140,6 +141,7 @@ void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
     ((u64 *)p)[7] = ((u64)(u32)s[8] << 32) | (s[2] | ((s64)s[3] << 16));
     return p + 0x40;
 }
+#endif
 
 /* Finds the map's index-th group of door marks (the doors the map draws for a room). With countOut: gives the group's
    marks and how many there are. Without:
@@ -987,7 +989,7 @@ void deactivate_type_four_position_records(void) {
    Name: worked out from what it does.
 
    How the games differ: File 2 skips row 2 and has a row 12 (it runs func_1B3820, not named yet); on quitting it calls
-   func_0063DA40 (not named yet) where File 1 turns the player into a zombie, and also sets a game mark (gGame.unk2A,
+   Player_BecomeZombie where File 1 turns the player into a zombie, and also sets a game mark (gGame.unk2A,
    not named yet). Runs every frame while the page is open (gameplay_ui_update_dispatch).
 
    Games: Both games.
@@ -1265,7 +1267,7 @@ void update_options_screen(void) {
             /* The countdown: when it ends our character is out of the game. */
             if (--menu->phase == 0) {
 #ifdef VERSION_F2
-                func_0063DA40(&gPlayers[gGame.playerNo]);
+                Player_BecomeZombie(&gPlayers[gGame.playerNo]);
 #else
                 Player_BecomeZombie(&gPlayers[gGame.playerNo]);
 #endif
@@ -1382,6 +1384,81 @@ void SuspendScreen_Run(void) {
             break;
         }
         gHasSuspendedGame[0] = 0;
+        menu->step = 0;
+        break;
+    case 3:
+        break;
+    }
+}
+#else
+/* Runs one frame of the suspend question (menu screen 5): asks whether to suspend the game; on yes, saves it to the
+   memory card, clears it and closes the menu, on no, only closes the menu.
+   File 2 only. */
+void SuspendScreen_Run(void) {
+    Menu *menu;
+    Ctrl *pad;
+    u16 action;
+    u32 buttons;
+
+    pad = &gMenuPad;
+    menu = &gMenu;
+    action = gGame.unk_C0;
+    switch (gMenu.step) {
+    case 0:
+        pause_ADXT_channel(0);
+        pause_ADXT_channel(0);
+        hide_virus_meter();
+        register_menu_draw();
+        capture_game_state();
+        build_save_summary_text();
+        menu->suspendChoice = 1;
+        menu->step++;
+        register_unique_render_callback_up(draw_yes_no_question);
+    case 1:
+        buttons = pad->pressed | pad->repeat;
+        if ((buttons & 8) && menu->suspendChoice == 0) {
+            request_bank_zero_sound_event_two();
+            menu->suspendChoice = 1;
+        } else if ((buttons & 4) && menu->suspendChoice == 1) {
+            request_bank_zero_sound_event_two();
+            menu->suspendChoice = 0;
+        } else if (action & 0x20) {
+            if (menu->suspendChoice == 1) {
+                SuspendedGame_Clear();
+                clear_extra_save_block();
+                EnemySet_StepCounter(1);
+                restore_channel_level_and_unpause(0);
+                restore_channel_level_and_unpause(0);
+                request_bank_zero_sound_event_one();
+                unregister_render_callback(draw_yes_no_question);
+                gGame.unk_C7 = 0;
+                gGame.mapOpen = 0;
+                close_status_menu();
+                load_item_message_files(0);
+            } else {
+                request_bank_zero_sound_event_zero();
+                menu->autosave = gAutosaveOn[0];
+                Card_SetUpScreenF2(3, 1);
+                unregister_render_callback(draw_yes_no_question);
+                menu->step++;
+            }
+        }
+        break;
+    case 2:
+        if (SaveScreen_RunF2() != 0) {
+            break;
+        }
+        if (McActResult() >= 0) {
+            SuspendedGame_Clear();
+            clear_extra_save_block();
+            restore_channel_level_and_unpause(0);
+            restore_channel_level_and_unpause(0);
+            gGame.unk_C7 = 0;
+            gGame.mapOpen = 0;
+            close_status_menu();
+            load_item_message_files(0);
+            break;
+        }
         menu->step = 0;
         break;
     case 3:

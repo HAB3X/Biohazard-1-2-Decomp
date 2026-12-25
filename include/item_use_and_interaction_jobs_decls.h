@@ -64,7 +64,7 @@ extern u8 D_0071A005[];
 extern u8 D_0071A001[];
 extern u8 D_0071A003[];
 extern u8 D_0071A004[];
-void func_006C5950(Thing *t, void *rec, s32 kind);
+void Char_PlaceAtDoor();
 void Zone_PlaceActorAtSide();
 
 void Effect_UpdateSimple(Obj250L *p);

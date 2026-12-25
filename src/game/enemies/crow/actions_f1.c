@@ -80,7 +80,7 @@ s32 Crow_TakeHit(Thing *t) {
     t->shadowDef = D_0023AC68[0];
     t->rot[2] = 0;
     t->rot[0] = 0;
-    spawn_actor_effect_c6_with_random_mode_count_candidate(t, 0);
+    Effect_SpawnFallingSpinners(t, 0);
     /* What happens next depends on what it was doing. Attacking: whoever it held is let go (answer 6), the others are
        told of the hit, it stops touching anything, and it dies (func_005B45C0, still machine code) or is hurt.
        Already hurt: in hurt steps 6 and 7, or when it lives, it is knocked about (two pushes picked at random from a
@@ -166,7 +166,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-            spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
+            Effect_SpawnFallingSpinners(t, 1);
         } else if (--t->timer2 <= 0) {
             Crow_StartAction(t, 1, 8);
         }
@@ -183,7 +183,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
                 t->act[2]++; /* on to the next piece */
                 Crow_SetMotion(t, 9, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-                spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
+                Effect_SpawnFallingSpinners(t, 1);
             }
         }
         break;

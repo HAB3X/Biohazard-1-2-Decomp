@@ -25,7 +25,7 @@ int sprintf(char *s, const char *fmt, ...);
 void begin_render_pass_once(void);
 void set_blend_mode(s32 a, s32 b);
 #include "capcom/render_state.h" /* flSetRenderState */
-void decode_ff_xor_message_string(char *s, char *out);
+void decode_ff_xor_message_string();
 void *memcpy(void *dst, const void *src, u32 n);
 
 #endif

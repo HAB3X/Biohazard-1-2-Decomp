@@ -164,7 +164,7 @@ void RegisLicker_AimTongueSlash(Thing *t) {
             tr->blendStep = 0.0f;
             tr->blendPos = w;
         }
-        Char_StartMotionOnTrack(0.0f, (DrawObjFull *)t, 250, 0, 1);
+        Char_StartMotionOnTrack((DrawObjFull *)t, 250, 0, 1, 0.0f);
         Actor_BlendTracks((DrawObjFull *)t, 0, t->motionTracks[0].weight,
                                                                   1.0f - t->motionTracks[0].weight);
         t->act[2] = 2;

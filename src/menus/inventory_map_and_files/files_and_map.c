@@ -50,6 +50,9 @@
 #include "cri/string_2.h"
 #include "enums/scenario.h"
 #include "files_and_map_decls.h"
+#ifdef VERSION_F2
+#include "files_and_map_f2_names.h"
+#endif
 
 
 extern char D_0070D9B0[];   /* "data\\rom\\scene\\item_msg\\" */
@@ -62,7 +65,7 @@ extern u8 D_00723F9E;
 #ifdef VERSION_F2
 extern DrawObjFull gPlayers[8];
 #endif
-extern u8 D_007209B0[0xE8]; /* the text window's state (func_006ABD70 shows a text) */
+extern u8 D_007209B0[0xE8]; /* the text window's state (LoadingText_Show shows a text) */
 extern Entry358F00 gNpcIdRecords[]; /* ends with id 999 */
 
 void reload_map_if_loaded(void);
@@ -255,8 +258,8 @@ void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
         bg->ang[i] = (u16)((random_number(1) & 0xFFFF) % 16 << 12);
         bg->unk42C[i] = 0;
         bg->unk4AC[i] = 0;
-        bg->unk22C[i][0] = 0;
-        bg->unk22C[i][1] = 0;
+        bg->step[i].x = 0;
+        bg->step[i].y = 0;
         bg->unk56C[i] = (random_number(1) & 0xFFFF) % 2;
         bg->vel[i].x = 0.5f * flSin(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);
         bg->vel[i].y = 0.5f * flCos(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);
@@ -303,18 +306,37 @@ s32 Map_LoadFile(void *buf) {
    Name: worked out from what it does.
    Runs when the map is loaded again or the item message files load with the map (reload_map_if_loaded,
    load_item_message_files).
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 s32 open_map_view(MapView *m) {
     u8 cnt[16];
     u8 *buf;
+#ifndef VERSION_F2
     MapFloor *r;
+#endif
     s32 *hdr;
     u8 *q;
     s32 i;
+#ifdef VERSION_F2
+    MapFloor *r;
+    s32 r2;
+#endif
     s32 j;
     s32 f;
 
+#ifdef VERSION_F2
+    s32 old = D_0076A714[0];
+
+    if (D_0076A6C0[0] == 0) {
+        return old;
+    }
+    if (gOptions.unk45 != 1) {
+        return old;
+    }
+    memset(&gMapScreen, 0, 0xD4);
+    hdr = gMapFile[0];
+    m->file = (u8 *)hdr;
+#else
     Movie_SetFullScreenVram();
     /* The map is not ready: the options' screen-effects switch (gOptions.unk45, 1 while the game draws its screen
        effects) is not 1. */
@@ -324,7 +346,7 @@ s32 open_map_view(MapView *m) {
     buf = gOptions.mapBuf;
     memset(&gMapScreen, 0, 0xD4);
     if (gGame.mapLoaded == 0) {
-        if (Map_LoadFile(buf) == 0) {
+        if (VER(Map_LoadFile, func_006B6110)(buf) == 0) {
             return 0;
         }
         gGame.mapLoaded = 1;
@@ -332,6 +354,7 @@ s32 open_map_view(MapView *m) {
     /* Read the header: where the picture, rooms and floors are in the file. */
     m->file = buf;
     hdr = (s32 *)buf;
+#endif
     q = m->file + hdr[0];
     m->unk34 = hdr[1];
     m->unk38 = m->file + hdr[2];
@@ -340,8 +363,13 @@ s32 open_map_view(MapView *m) {
     m->unk40 = hdr[5];
     m->unk42 = hdr[6];
     m->unk44 = m->file + hdr[7];
+#ifdef VERSION_F2
+    r2 = func_006B6110(0, q, gOptions.unk_56, m);
+    r = gMapScreen.floors;
+#else
     initialize_map_texture_three_palettes(0, q, gOptions.unk_56, m);
     r = gMapScreen.floors;
+#endif
     m->nused = 0;
     /* Floors the player has not seen are hidden (255, none). */
     for (i = 0; i < m->nfloors; r++, i++) {
@@ -385,10 +413,10 @@ s32 open_map_view(MapView *m) {
     m->scroll[3] = 0;
     copy_up_to_sixteen_map_view_identifier(m->group);
     m->floorScale = read_selected_map_view_float_scale(m->floor);
-    r = gMapScreen.floors;
+    r = VER(gMapScreen.floors, gMapScreen.floors);
     r += m->floor;
     m->shownLevel = r->level;
-    return load_files_screen_data();
+    return VER(load_files_screen_data(), r2);
 }
 
 /* Sets the map screen (gMapScreen) up from the opened map: its tables, its picture size, three palettes (the second
@@ -515,7 +543,7 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
 }
 #endif
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/cell_kind_and_room_parts_f2.c. */
 /* Lists the map parts (the shapes the map draws) on the room's floor that belong to the room the player is in. Only
    scenario 0 and five more scenarios (the ones the test names) have such parts. Runs when a room is marked seen on
    the map (mark_room_seen).
@@ -749,7 +777,7 @@ void String_CopyInverted(s8 *src, s8 *dst) {
 /* Sets up the text window's loading text. Mode 0 loads the scenario's dlmsg%03d.dat (its name built from the scenario
    number; 1 to 8 KB, from the disc or the scenario archive) and points the loading text at it; any other mode loads
    the scenario's map and points it there. It also sets where the text window's work area is. Nothing happens while
-   the menu is in its mode 1 (D_0023BB98, not named yet). Runs from func_006ABD70 (not named yet), which the game
+   the menu is in its mode 1 (D_0023BB98, not named yet). Runs from LoadingText_Show, which the game
    calls when it changes room and when it shows a message (GamePhase_ChangeRoom, Msg_ShowNext).
    Name: worked out from what it does.
    Games: File 1 only.

@@ -268,7 +268,7 @@ s32 Char_PickFollowUpOrInterrupt(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 2:
-        if (o->unkBCA[3] == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
+        if (o->aimHeight == 1 && (o->ctrl.pressed & CTRL_CONFIRM)) {
             if (!(o->unk1E4 < 14.0f) && o->unk1E4 <= 26.0f) {
                 o->act[2] = 3;
                 return 1;

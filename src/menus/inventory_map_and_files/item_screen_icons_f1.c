@@ -57,8 +57,6 @@ extern u8 *D_0023BFB4;
 
 void decode_message_text_range(void *a, u8 *src, s32 from, s32 to);
 s32 disabled_feature_query_zero(s32 slot);
-extern volatile u8 D_00389742[];
-void mark_own_items_changed(DrawObjFull *o);
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
 extern u8 gItemSelecting[];
 extern u8 D_0070DDC8[];
@@ -341,79 +339,7 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
     }
 }
 
-/* Combines the item in hand (slot) with the item picked in the list, as the player asked from the item screen, and
-   applies the result Item_Combine gives: 0 the items do not go together (a refusal sound), 1 the items change in place,
-   2 the item in hand is used up and the picked one goes to the spare slot, 3 the picked item is used up and the one in
-   hand goes to the spare slot. Any change is sent to the other players online.
-   Name: worked out from what it does.
-
-   match: the chosen slot (D_00389742) is marked volatile, so it is read again for each use, as the original does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void combine_selected_items(DrawObjFull *o, u8 *slot) {
-    o->itemA = *slot;
-    o->itemB = o->extraItems[D_00389742[0]];
-    switch (Item_Combine(*slot, o->extraItems[D_00389742[0]])) {
-    case 0:
-        /* 0: no combine; the refusal sound. */
-        request_bank_zero_sound_event_three();
-        break;
-    case 1:
-        /* 1: the items changed in place; tell the other consoles. */
-        play_bank_sound_default(5, 0);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    case 2:
-        /* 2: the item in hand is used up (put away first when it is held); the picked item moves to the spare slot
-           (0x1C). */
-        play_bank_sound_default(5, 0);
-        if (*slot == o->handItem) {
-            ItemSlot_PutAway(*slot);
-            o->handItem = 0;
-            o->weaponKind = 0;
-        }
-        *slot = 0;
-        o->extraItems[0x1C] = o->extraItems[D_00389742[0]];
-        o->extraItems[D_00389742[0]] = 0;
-        Char_TidyItems(o);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    case 3:
-        /* 3: the picked item is used up; the one in hand moves to the spare slot. */
-        play_bank_sound_default(5, 0);
-        if (o->extraItems[D_00389742[0]] == o->handItem) {
-            ItemSlot_PutAway(o->handItem);
-            o->handItem = 0;
-            o->weaponKind = 0;
-        }
-        o->extraItems[D_00389742[0]] = 0;
-        if (slot != &o->extraItems[0x1C]) {
-            o->extraItems[0x1C] = *slot;
-            *slot = 0;
-        }
-        Char_TidyItems(o);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    }
-}
-
-/* Draws one icon of the item atlas (five icons per row, 48 dots each) from the icon id, n cells
+/* Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells
    wide, at (x, y); mode 1 draws it fully opaque white, any other value half-transparent.
    Name: worked out from what it does.
    Runs each frame an item icon is drawn (draw_item_icon_entry, both games).

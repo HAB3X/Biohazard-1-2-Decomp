@@ -97,7 +97,7 @@ s32 func_005C6CD0(void) {
 
 /* The item screen's "use" check in File 2: refused (1) while character a is too busy to use an item, and for the
    scenario item 0x2CF4 (put down as 0x2CF7 in Desperate Times) while the room's own world flag is off (flag number
-   room + 64 of the world state's flags, which the room's script sets); else the use goes on (func_005C6DD0, not
+   room + 64 of the world state's flags, which the room's script sets); else the use goes on (Item_UsePickedSlot, not
    turned into C yet: File 2's counterpart of File 1's use-on-self-or-near action).
    When it runs: when the player picks "use" on File 2's item screen (from the action table).
 
@@ -115,7 +115,7 @@ s32 func_005C8220(ActorD *a, u8 *p) {
             return 1;
         }
     }
-    return func_005C6DD0(a, p);
+    return Item_UsePickedSlot(a, p);
 }
 
 /* An empty function (it reads the character's type and does nothing with it).

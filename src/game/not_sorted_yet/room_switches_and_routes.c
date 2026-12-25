@@ -88,8 +88,8 @@ void Switch_UpdateAll(void);
 void *Zone_FindDoor(u8 id);
 void *Zone_FindKind1ById(u8 id);
 void Door_ReleaseForPlayer(DrawObjFull *o);
-void func_00550220(s32 a, u8 b, s32 c);
-void func_005508A0(u8 a, s32 b);
+void Char_StartThroughDoor(s32 a, u8 b, s32 c);
+void Actor_PlaceAtSwitch();
 
 /* Runs the route of a record of kind 0: y 0 starts it, y 1 moves it on. Other kinds return 0.
    File 1 only. */
@@ -146,13 +146,13 @@ s32 read_zone_link_endpoint(u8 id, u8 *kind, u8 *room, u8 *bit) {
     return 0;
 }
 
-/* func_00550220 for a below 0x10, func_005508A0 for the rest (from 0).
+/* Char_StartThroughDoor for a below 0x10, Actor_PlaceAtSwitch for the rest (from 0).
    Both games. */
 void Switch_PlaceById(u8 a, s32 b) {
     if (a >= 0x10) {
-        func_005508A0(a - 0x10, b);
+        Actor_PlaceAtSwitch((u8)(a - 0x10), b);
     } else {
-        func_00550220(0, a, b);
+        Char_StartThroughDoor(0, a, b);
     }
 }
 

@@ -25,9 +25,9 @@ typedef struct {
     u8 unk115;               /* 0x115 (flags) */
     u8 pad116[0x1E8 - 0x116];
     f32 unk1E8;              /* 0x1E8: the length of its motion */
-    u8 pad1EC[VER(0xB99, 0xB99) - VER(0x1EC, 0x1EC)];
-    u8 unkB99;               /* 0xB99: part of the key of the place it comes back at */
-    u8 padB9A[VER(0xD00, 0xD18) - VER(0xB9A, 0xB9A)];
+    u8 pad1EC[VER(0xB99, 0xBB1) - 0x1EC];
+    u8 unkB99;               /* 0xB99 (File 2: 0xBB1): part of the key of the place it comes back at */
+    u8 padB9A[0xD00 - 0xB9A];
     f32 normal[3];           /* 0xD00 (File 2: 0xD18): the normal of the surface it holds on to */
     u8 padD0C[0xD18 - 0xD0C];
     f32 tilt[4];             /* 0xD18: the quaternion that turns it to that surface */

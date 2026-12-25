@@ -53,6 +53,16 @@ typedef struct {
     u8 door;            /* 0x0B */
 } SlideMsg;
 
+/* An enemy's action and step, with a wait and its place there. */
+typedef struct {
+    s16 pos[3];         /* 0x00 */
+    u8 unk6[2];
+    s16 yaw;            /* 0x08 */
+    s16 wait;           /* 0x0A */
+    u8 action;          /* 0x0C */
+    u8 step;            /* 0x0D */
+} SlideStepMsg;
+
 /* The same as it is written, after the 4 bytes every message starts with. */
 typedef struct {
     u8 head[4];

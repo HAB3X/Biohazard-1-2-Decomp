@@ -54,12 +54,12 @@ void TentacleTip_GlideToSentPose(Thing *t);
 /* Death. */
 void TentacleTip_DieMotionA(Thing *t);
 void TentacleTip_DieMotionB(Thing *t);
-void func_005BBE30(Thing *t);
+void TentacleTip_StepShrinkAway();
 #endif
 
 /* Hidden. */
 #ifdef VERSION_F2
-void TentacleTip_RespawnF2(Thing *t);
+void TentacleTip_RespawnF2();
 void TentacleTip_DropAndEnterRoom(Thing *t);
 #endif
 

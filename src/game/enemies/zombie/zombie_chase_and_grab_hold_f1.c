@@ -35,26 +35,15 @@
 #include "room_model_turn.h"
 #include "game_enemies_zombie_file_types.h"
 #include "enums/act_zombie.h"
-
+#include "zombie_lie_then_get_up_decls.h"
 
 extern ChaseActorSpeed gEnemySpeeds[];
 
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 void Enemy_EndAction(Thing *t);
-void Enemy_EnterAction(Thing *t, s32 act, s32 step);
-void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 s32 Zombie_CanChaseTarget(Thing *t);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
-
-extern Row60S D_0071A04E[];
-extern u8 gFrameStep;
-void Enemy_ForgetTargets(Thing *t);
-void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
-void Zombie_SetWait();
-void Enemy_SetEventCode(Thing *t, s32 a);
-s32 Enemy_IsRunByThisMachine(Thing *t);
-extern u8 gFrameStep;
 
 typedef struct {
     u8 pad[0xC44];
@@ -134,8 +123,6 @@ void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Enemy_ResetColour(Thing *t);
 void Enemy_SaveOldActionAndEnd(Thing *t);
 extern u16 gOptionsScenario[];
-extern EnemySet gEnemySets[];
-
 /* Chases its target while its first motion plays (at its speed times unkC40, its motion speed); leaves the chase
    when the target is near (within 100 game units) and in front of it (inside half its view each side), when it has
    no target (enemy mark 0x800 off) or when it comes to a slope (unkD45, the slope under it); otherwise, when its
@@ -785,98 +772,6 @@ void Zombie_StepBackAndDie(Thing *t) {
         Enemy_StartReactionTimerAtStep(t, 8);
         gEnemySets[t->set].dead = 1;
         Enemy_EnterAction(t, 4, 8); /* to Zombie_Reappear */
-    }
-}
-
-/* Action 4 (down): lies in its waiting motion; when its own wait (timer1) runs out it gets up (action 4 step 3,
-   Zombie_GetUpNoBlend). A zombie with no health left waits until its enemy set's timer reads 0xFF (gEnemySetTimer:
-   ready to come back), then comes back with the health its set's record keeps (D_0071A04E). Between plays it rests 1
-   to 3 seconds ((a random 0 to 119, plus 60) sixtieths, divided by gFrameStep).
-   Runs every frame it is in action 4 (Zombie_Downed), step 2.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Zombie_LieThenGetUp(Thing *t) {
-    t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->moveFlags = 4;
-    if (t->hp <= 0) {
-        t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    }
-    gEnemySets[t->set].dead &= 0xF7;
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++; /* on to the next piece */
-        t->posture = 1;
-        Enemy_ForgetTargets(t);
-        if (t->act[3] != 0) {
-            Zombie_SetMotionBlend(t, 0x33, 0);
-        } else {
-            Zombie_SetMotion(t, 0x33, 0);
-        }
-        Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        if (t->hp <= 0) {
-            t->act[2] = 3;
-        }
-        break;
-    case 1:
-        if (t->timer1 >= 0) {
-            t->timer1--;
-        }
-        if (Enemy_IsRunByThisMachine(t) && t->timer1 < 0) {
-            gEnemySets[t->set].dead = 0;
-            Enemy_EnterAction(t, 4, 3); /* to Zombie_GetUpNoBlend */
-        } else {
-            if (--t->timer0 < 0) {
-                t->act[2] = 2;
-            }
-        }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
-        return;
-    case 2:
-        if (t->timer1 >= 0) {
-            t->timer1--;
-        }
-        if (Enemy_IsRunByThisMachine(t)) {
-            if (t->timer1 < 0) {
-                gEnemySets[t->set].dead = 0;
-                Enemy_EnterAction(t, 4, 3); /* to Zombie_GetUpNoBlend */
-                Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
-                break;
-            }
-        }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
-            t->act[2] = 1;
-            t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
-        }
-        break;
-    case 3:
-        if (Enemy_IsRunByThisMachine(t)) {
-            if (gEnemySetTimer[t->set] == 0xFF) {
-                gEnemySets[t->set].dead = 0;
-                t->hp = D_0071A04E[t->set].v;
-                t->prevAct[0] = t->act[0];
-                t->prevAct[1] = t->act[1];
-                t->act[0] = ZOMBIE_ACT_DOWNED;
-                t->act[1] = 3;
-                t->act[2] = 0;
-                Zombie_SetWait(t);
-                Enemy_SetEventCode(t, 3);
-            }
-        }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
-        break;
-    case 5:
-        t->act[2] = 3;
-        Zombie_SetMotionBlend(t, 0x33, 0);
-        t->posture = 1;
-        break;
-    case 6:
-        t->act[2] = 1;
-        t->timer1 = Enemy_RollWaitByDifficulty(t, t->unkC2A);
-        t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
-        Zombie_SetMotionBlend(t, 0x33, 0);
-        t->posture = 1;
-        break;
     }
 }
 

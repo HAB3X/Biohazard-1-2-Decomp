@@ -294,8 +294,8 @@ static inline void start_surface_turn(Enemy *t, s32 step) {
    wall it can climb (a surface kind with bits 1 and 0x100000). When outNormal or outHit is not NULL, it fills in the
    wall's facing direction and the point hit. It answers the turn from its heading to that wall (0x10000 is a full
    turn), or 0 with no wall. The search starts from 10000 game units, further than any line.
-   Called by the spider's set-up (GiantSpider_Init in File 1, func_006ACEC0 in File 2, both still in assembly) when a
-   spider is set up; you see it start out clinging to the nearest wall.
+   Called by the spider's set-up (GiantSpider_Init in File 1, GiantSpider_StartF2 in File 2, both still in assembly)
+   when a spider is set up; you see it start out clinging to the nearest wall.
    Name: worked out from what it does.
 
    Games: Both games.

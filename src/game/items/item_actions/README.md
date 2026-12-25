@@ -117,6 +117,14 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 |---|---|
 | `Job_StepStoryFlagQuestion` | Asks the player a yes-or-no question, and on a yes sets a story flag |
 
+### [item_use_selected_f2.c](item_use_selected_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_UsePickedSlot` | Uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to it first |
+
 ### [report_item_transfer_f2.c](report_item_transfer_f2.c)
 
 **File 2 only.**
@@ -124,5 +132,14 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 | Function | What it does |
 |---|---|
 | `Item_ReportTransferF2` | Notes in the game's record of the play that an item changed hands |
+
+### [use_at_spot_and_swing_f2.c](use_at_spot_and_swing_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_UseAtSpotWithServer` | Runs the use of an item at a spot, asking the server first when we play together |
+| `Task_MoveItemAlongKeyCurves` | Moves an item in the room along two curves, how it turns and how high it is, while its owner's motion runs |
 
 Made by `tools/signs.py`.

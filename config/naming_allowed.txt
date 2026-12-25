@@ -1785,9 +1785,7 @@ receive_lobby_packet
 receive_session_packets
 reconcile_enemy_asset_caches
 record_battle_result
-record_hit_on_target
 record_pool_reserve
-record_volume_hit
 recycle_model_node_arrays
 redraw_movie_frame
 refresh_joined_player_flags

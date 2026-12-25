@@ -93,7 +93,7 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         o->grabSignal = 0;
         o->unkB9D[2] = 0;
         o->timer1 = gOptions.halfRate ? 5 : 10;
-        o->unk_C4E = (s16)((u16)(by->rot[1] + 0x8000) - (u16)o->rot[1]) / o->timer1;
+        o->easeHeading = (s16)((u16)(by->rot[1] + 0x8000) - (u16)o->rot[1]) / o->timer1;
         by = (Enemy *)Char_Get(o->hitterType, o->hitterIndex);
         if (by == NULL) {
             stand_again(o, 10.0f);
@@ -126,7 +126,7 @@ void Char_HeldByNeptune(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5]);
         } else if (o->timer1 != 0) {
             o->timer1--;
-            o->rot[1] += o->unk_C4E;
+            o->rot[1] += o->easeHeading;
             if (o->timer1 == 0) {
                 o->rot[1] = by->rot[1] + 0x8000;
             }

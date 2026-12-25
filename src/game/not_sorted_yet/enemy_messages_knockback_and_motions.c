@@ -66,7 +66,7 @@ void Actor_StartMotionTrack(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 s
 #ifdef VERSION_F2
 #else
 #endif
-void Enemy_PublishNetMessage(Thing *t);
+void Enemy_PublishNetMessage();
 s32 Room_EnemyIsOurs(Thing *t);
 void Quat_FromDirections(const f32 *a, const f32 *b, f32 *q);
 s8 Enemy_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);

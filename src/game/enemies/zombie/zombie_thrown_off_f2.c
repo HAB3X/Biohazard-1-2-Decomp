@@ -102,7 +102,7 @@ void Zombie_ThrownOff(ActorF2 *a) {
             } else if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xA);
             } else {
-                Enemy_EnterAction(a, 4, 0); /* to func_0067D020 */
+                Enemy_EnterAction(a, 4, 0); /* to Zombie_LieDowned */
             }
         } else if (a->timer2 != 0 && !(a->motionTracks < (f32)a->timer2)) {
             a->timer2 = 0;

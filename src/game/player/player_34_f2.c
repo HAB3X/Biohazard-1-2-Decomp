@@ -84,15 +84,15 @@ typedef struct {
     f32 goal[3]; /* 0xD84 */
 } ActorGoalF2;
 
-s32 func_00659200();
+void Enemy18_SetStepTimer();
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
 void Enemy_TurnTowardPoint(ActorF2 *a, f32 *pos, s16 step);
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
 void route_claim_slot_owner_timer_update(s32 slot, s32 owner, s32 a, s32 b);
 extern void (*D_0074FF70[])(ActorF2 *);
 s8 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
-void func_0070E6D0(ActorF2 *a, s32 x, s32 y);
-s8 func_0070E890(Thing *t, f32 speed);
+void Enemy44_PickMotion(ActorF2 *a, s32 x, s32 y);
+s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
@@ -124,7 +124,7 @@ void Enemy_StartMotionF2(ActorF2 *a, s16 motion, f32 start, f32 blend);
    clears what the old room left: its movement, the model's animation links and the animation's move, all twelve
    animation layers, three words whose use is not known yet (unkCF0 to unkCF8), a held hit and a waiting reaction. Then
    it places the character in the room: offline, this machine's player through Player_RoomStartOwn and the others
-   through func_0063FE30 (not named yet), and a computer partner also joins the room (Partner_EnterOrLeaveRoom); online,
+   through Char_PlaceInNewRoom, and a computer partner also joins the room (Partner_EnterOrLeaveRoom); online,
    only this machine's own player uses Player_RoomStartOwn. Last it tells the game mode program the player is in the
    room.
    In: a, the character. Out: nothing.
@@ -168,7 +168,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
             if (a->kind == 0) {
                 Player_RoomStartOwn(a);
             } else {
-                func_0063FE30(a);
+                Char_PlaceInNewRoom(a);
             }
             if (a->unkBB4 != 0) {
                 Partner_EnterOrLeaveRoom(a, 0);
@@ -176,7 +176,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
         } else if (a->kind == gGamePlayerNo[0]) {
             Player_RoomStartOwn(a);
         } else {
-            func_0063FE30(a);
+            Char_PlaceInNewRoom(a);
         }
         route_session_op_two_zero_args(a->kind);
     }
@@ -1223,7 +1223,7 @@ void Enemy_UpdateClassA(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -1262,7 +1262,7 @@ void Enemy_UpdateClassB(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -1300,7 +1300,7 @@ void Enemy_UpdateClassC(ActorF2 *a) {
                 Enemy_ChangeShape(a, 0);
             }
             size = Enemy_GetScale(a);
-            a->unkB4 = a->unkB8 = a->unkBC = size;
+            a->scaleX = a->scaleY = a->scaleZ = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
             a->weight = Actor_GetPushWeight(a);
@@ -1435,8 +1435,8 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
 /* Action 5, step 1 of the same monster family (D_007201D0): a monster comes back. Runs once a frame while the step
    lasts; walls do not stop it. The player sees it appear (motion 0xA), fall (motion 2) and land (motion 0xB).
    Pieces (act[2]):
-     0     show it, give it full health, tell the other machines (messages 8 and 0x32); when func_0065A7E0 (not named
-           yet) says it may come, start motion 0xA, else piece 0xFF (it waits there); it forgets its old targets
+     0     show it, give it full health, tell the other machines (messages 8 and 0x32); when Enemy18_ClingToWall (not
+     named yet) says it may come, start motion 0xA, else piece 0xFF (it waits there); it forgets its old targets
      1     when the animation ends, move it 150 game units down (times its size) and start motion 2 (the fall)
      2     when it is within 116 game units (times its size) of the floor, start the landing, motion 0xB
      3     when that ends, tell the other machines again and pick its next action (Enemy_PickNextAction)
@@ -1458,7 +1458,7 @@ void Enemy_Revive(ActorF2 *a) {
         Enemy_SendChangedMessage(a, 8);
         Enemy_ChangeShape(a, 0);
         ((ActorAltF2 *)a)->unkBBB = 0;
-        if ((s8)func_0065A7E0(a) != 0) {
+        if ((s8)Enemy18_ClingToWall(a) != 0) {
             Actor_ChangeMotion(a, 0xA, 0.0f);
             a->unkC48 = 0;
             gEnemySets[a->set].hiddenStep = 0;
@@ -1472,13 +1472,13 @@ void Enemy_Revive(ActorF2 *a) {
     case 1:
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             a->act[2]++; /* on to the next piece */
-            a->pos[1] += -150.0f * a->unkBC;
+            a->pos[1] += -150.0f * a->scaleZ;
             Actor_ChangeMotion(a, 2, 10.0f);
             Actor_SetTrackRestartMarks(a); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        if (a->pos[1] < a->floorY + 116.0f * a->unkBC) {
+        if (a->pos[1] < a->floorY + 116.0f * a->scaleZ) {
             a->act[2]++; /* on to the next piece */
             Actor_ChangeMotion(a, 0xB, 0.0f);
         }
@@ -1500,7 +1500,8 @@ void Enemy_Revive(ActorF2 *a) {
 
 /* Picks what a monster of this family does next. It notes the action and step it was in, starts the next one from its
    first piece, lets the chooser for its variant (D_00720238, by the variant byte unk5) pick the action, and sets the
-   waits that go with it (func_00659200). Runs when a step ends: after it comes back, follows a route or wakes others.
+   waits that go with it (Enemy18_SetStepTimer). Runs when a step ends: after it comes back, follows a route or wakes
+   others.
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -1515,7 +1516,7 @@ void Enemy_PickNextAction(ActorF2 *a) {
     a->act[2] = 0;
     a->act[3] = 0;
     table.fn[a->unk5](a);
-    func_00659200(a);
+    Enemy18_SetStepTimer(a);
     a->unkC54 = 1;
 }
 
@@ -1557,7 +1558,7 @@ void Boss_ChooseNextAction(ActorF2 *a, void *p) {
    out whether the hit came from in front or behind (unkB37: 0 front, 1 behind), plays the hit's effect for the kind of
    hit (gHitEffects), and when the hit did damage clears the attacker's frame count (Player_ClearFrameCounterD2C). Last
    it runs the hit answer for the monster's variant (D_00720258) and gives back that answer.
-   Called from func_006541C0 (still in assembly), this family's per-frame update.
+   Called from Enemy18_Update (still in assembly), this family's per-frame update.
    In: a, the monster. Out: the variant's answer.
    Name: worked out from what it does.
 
@@ -1694,7 +1695,7 @@ s8 Boss_PickLineAttack(ActorF2 *a) {
 
 /* Hides a monster (not variant 2) in a room already cleared: in the Showdown scenarios (1 to 3) when the room's event
    flag (bank 6, flag number = room number) is up, and in the Underbelly's room 0x20 while camera 3 is in use
-   (gRoomCamerasCurrent). Called from func_006541C0 (still in assembly), this family's per-frame update.
+   (gRoomCamerasCurrent). Called from Enemy18_Update (still in assembly), this family's per-frame update.
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -2018,9 +2019,8 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
 /* One action of a File 2 monster that walks between rooms (entry 5 of the action table D_0074FF30; its steps are in
    D_0074FF70, and func_00702220 is a copy of Thanatos's move picker). Once a frame it runs the current step, but first,
    while it is free to pick (unkD6B 0) and finds a target (Enemy_PickTarget, with 250 as the interest a target must
-   hold), it decides: with the target within 150 game units and half a turn of its view (Enemy_NoticeBrainTargetA, not
-   named yet),
-   func_00702300 (not named yet) may start an attack; else it picks one of sixteen moves at random (func_00702220).
+   hold), it decides: with the target within 150 game units and half a turn of its view (Enemy_NoticeBrainTargetA),
+   Enemy41_PickCloseAttack may start an attack; else it picks one of sixteen moves at random (func_00702220).
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -2029,7 +2029,7 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
 void Enemy_UpdateBrain(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
         if (Enemy_NoticeBrainTargetA(a, 0x8000, 150.0f) != 0) {
-            if (func_00702300(a) != 0) {
+            if (Enemy41_PickCloseAttack(a) != 0) {
                 return;
             }
         } else {
@@ -2162,7 +2162,7 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
 }
 
 /* Online: the same glide as Enemy_SlideToSavedPos10, over 20 frames (two thirds of a second), for another monster
-   (entry 8 of D_007507F0); its own motion routines (func_0070E6D0 and func_0070E890, not named yet) start and play the
+   (entry 8 of D_007507F0); its own motion routines (Enemy44_PickMotion and Enemy44_AdvanceMotions) start and play the
    animation.
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
@@ -2182,10 +2182,10 @@ void Enemy_SlideToSavedPos20C(ActorF2 *a) {
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
-        func_0070E6D0(a, 0, 0);
+        Enemy44_PickMotion(a, 0, 0);
         break;
     case 1:
-        func_0070E890((Thing *)a, 1.0f);
+        Enemy44_AdvanceMotions((Thing *)a, 1.0f);
         Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] = a->rot[1] + a->unkCD8;
         n = a->unkCD4 - 1;

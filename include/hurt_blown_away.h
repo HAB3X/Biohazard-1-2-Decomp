@@ -26,7 +26,7 @@ extern Vec3 gBlownDirection;
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void request_class0_actor_sound(DrawObjFull *o, s32 kind);
 void request_random_actor_sound_variant(DrawObjFull *o);
-void Effect_HitOnRandomBodyPart(DrawObjFull *o);
+void Effect_HitOnRandomBodyPart();
 s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist);
 s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 x);
 u16 select_hit_response_motion(DrawObjFull *o, u8 back);

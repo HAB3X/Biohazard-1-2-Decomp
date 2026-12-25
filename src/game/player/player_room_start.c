@@ -379,11 +379,10 @@ void nudge_actor_by_surface_offset(DrawObjFull *p);
         (Partner_StepFrame).
      2. Out of the room shown: hidden; offline its bleeding and poison still go on (Player_UpdateStatusEffects).
      3. Its face, its controls (online, another machine's player gets none here), its held-still check and its step
-        (Player_Step); then its movement (an online slide, Char_StepNetPush's copy func_00638990, or its own move),
-        its collision sphere and drawing.
+        (Player_Step); then its movement (an online slide, Char_StepNetPush's copy Player_StepBeingMoved, or its own
+        move), its collision sphere and drawing.
      4. Standing on a room object (a box, a lift: Grid_FindOccupantUnder finds it): its height is added, walls do not
-     stop
-        it; on stepping off (or at once with status bit 0x100, which keeps it hidden as well; not named yet), players
+     stop it; on stepping off (or at once with status bit 0x100, which keeps it hidden as well; not named yet), players
         the object lists send the server notice kind 6 (clear_answer_and_send_item_message).
      5. Its colour fade; the item events of the frame are sent to the others (update kind 7).
      6. Last, for the next frame: one byte at 0x10D1 cleared; status bit 0x10000000 (cannot be hurt) set or cleared by
@@ -462,7 +461,7 @@ void Players_Update(void) {
         }
         Player_StepHeldStill(p);
         Player_Step(p);
-        if (func_00638990(p) != 0) {
+        if (Player_StepBeingMoved(p) != 0) {
             Char_UpdateMatrix(p);
             p->moveFlags |= 4; /* for this frame: nothing can hit it */
         } else {
@@ -683,7 +682,7 @@ void Players_AfterUpdate(void) {
         }
         /* In the room shown: floor switches, then the head look by what it is doing. */
         Zone_CheckFloorSwitches(p);
-        Char_RemapStep(p);
+        VER(Char_RemapStep, Char_SwapWadingWalkF2)(p);
         if (p->type == ACTOR_TYPE_PLAYER) {
             if (p->act[0] == 1 && !(p->status & 0x80)) {
                 switch (p->motionKind) {

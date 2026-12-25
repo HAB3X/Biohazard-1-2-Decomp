@@ -75,7 +75,7 @@ typedef struct {
 
 /* Action 1's step tables (0x20 bytes per set, by Char_CheckWalk's a). */
 typedef struct {
-    u16 s[16];          /* 1, 2 turning (left, right); 3 forward; 4, 5 turning on the spot (or
+    u16 s[VER(16, 12)];          /* 1, 2 turning (left, right); 3 forward; 4, 5 turning on the spot (or
                            walking: 8 and 4); 6 running; 9 backing away (5: while aiming); 7, 8,
                            10, 11, 13, 14 turning in the other motions */
 } StepSet;
@@ -277,7 +277,7 @@ void Char_GetBonePos(DrawObjFull *o, u8 b, f32 *out) {
    and y then hold the new turn, and the neck bone is read once through a local. */
 #pragma push
 #pragma opt_common_subs off
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* Turns the character's head a step towards a set turn, then poses the head bone. The turn is spread over the frames
    left in lookTime, so the head moves smoothly; it stops at 0x17FF up or down and 0x1FFF to each side (about a tenth
    and an eighth of a full turn: 34 and 45 degrees; 0x10000 is a full turn).
@@ -1150,7 +1150,7 @@ void hit_cap_pk(Capsule *c, CapsuleInfo *out) {
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x0028CE50
-u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
+static u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
     f32 r = ra + rb;
     f32 dx = a[0] - b[0];
     f32 dy = a[1] - b[1];
@@ -1172,8 +1172,18 @@ u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
 
    Games: Both games.
    Versions: Japanese. */
+/* match: level 4, and the test of the two spheres has to be static. */
+#pragma push
+#pragma optimization_level 4
 // src: MH2 0x003C0230
-#ifdef NON_MATCHING   /* 2 words under 3.0b52 -O4,s (the file's 3.0b38 -O3 is much further off): prologue order */
+/* Coll_SphereCapsule: Coll_ stands for collision.
+   Answers 1 when a ball (centre p, radius r) touches a capsule c (see hit_cap_pk), else 0. When it does, out is
+   where the centre is pushed out to: the capsule's radius from its middle line, or from the end it is past.
+   When the game runs it: for Cindy's hanging bones (Char_UpdateHangingBones).
+   Name: worked out from what it does (the code follows Monster Hunter 2's function at 0x003C0230).
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     f32 dist;
     f32 n[3];
@@ -1284,7 +1294,7 @@ s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
     out[2] = q[2] + t[2];
     return 1;
 }
-#endif
+#pragma pop
 /* Moves Cindy's hanging bones (character 7, first costume, her own model): two pairs of bones that hang between two
    other bones and move with them (which part of her model they are is not known yet; the player sees that part
    swing as she moves). Each hangs from two points
@@ -1691,7 +1701,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* Bleeding and poison for the frame. They never take a character's last point of health.
 
    What the player sees: a bleeding character loses 1 health every third of a second (10 frames at 30 a second) and the
@@ -2067,7 +2077,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
             }
         } else {
 #ifdef VERSION_F2
-            func_00633540(o, 2);
+            Player_CollapseOfVirus(o, 2);
 #else
             Char_EnterDownOrDead(o, 2);
 #endif
@@ -2095,7 +2105,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 }
 #pragma pop
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* A character takes an enemy's hit of a set kind: health damage, a rise in the virus gauge, and a chance of poison.
    The amounts come from the kind's row of a table of enemy hit kinds: a damage set and a virus set, each picked at
    random from eight
@@ -2302,7 +2312,7 @@ s32 Char2_IsInMotion41(DrawObjFull *o) {
     return o->motionKind == 0x41;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_hits_bleeding_and_head_turn_f2.c. */
 /* Mark's guard (character 1, his special action: motion kind 0x41 or animation 0x1049) blocks a hit from in front: the
    hit is marked blocked (hit flag 1) and its damage dropped. A hit of strength 2 gets through. The player sees Mark
    block the blow with his guard.
@@ -5692,7 +5702,7 @@ void Char_StepDoor(DrawObjFull *o) {
 #endif
 #ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 319) */
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/walk_through_door_steps_f2.c. */
 /* Gets the character to a door's spot by sliding it there smoothly while it turns to the door's heading. With status
    bit 0x80 it walks there over 8 frames (about a quarter of a second at 30 a second). Within 40 game units it plays
    the door's animation and slides there over the same 8 frames (16 only at 60 a second); further away it side-steps

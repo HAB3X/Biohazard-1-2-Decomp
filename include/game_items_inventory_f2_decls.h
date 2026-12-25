@@ -3,10 +3,11 @@
 #define GAME_ITEMS_INVENTORY_F2_DECLS_H
 
 #include "common.h"
+#include "row_views_f2.h"
 #include "item.h"
 
 void ItemSlot_UseUp();
-s32 func_00586DD0(ItemSlot *it, DrawObjFull *o);
+s32 Item_PutDownWithinLimit();
 s32 is_session_offline(void);
 extern s16 D_007183E8[];
 s8 Item_CanUseInRoom(ItemSlot *a, DrawObjFull *who);
@@ -16,5 +17,10 @@ void Item_PutDownPlaced(DrawObjFull *o, s32 slot, f32 *pos);
 s32 ItemSlot_TurnIntoNextItem(DrawObjFull *o, s32 slot);
 void TimeBomb_GoOff(u8 slot);
 void TimeBomb_End(DrawObjFull *o, s32 slot);
+
+extern WeaponFlags gWeapons[];
+
+s32 ItemSlot_SpendCount(ItemSlot *e, s16 step);
+s8 ItemSlot_UseUpShots(s32 slot, DrawObjFull *o, s16 shots);
 
 #endif

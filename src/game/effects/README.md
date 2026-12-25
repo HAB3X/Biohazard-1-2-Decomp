@@ -20,6 +20,26 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [actor_swell_by_keys_f2.c](actor_swell_by_keys_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Task_SwellActorByKeys` | Makes an enemy grow in all three directions by three tables of keys while its motion 0x104 runs, and turns it red as it grows |
+
+### [contact_effects_and_flicker_f2.c](contact_effects_and_flicker_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SetBlastSize` | Sets how big an effect is, and how it is drawn in room 7 of scenario 40 |
+| `Effect_SpawnContactByKind` | Makes the effect of a contact of kind `kind` (1 to 14) at a spot; none for two weapons when rule bit 1 is set and we play together |
+| `Effect_SpawnWithFloorMark` | Makes two effects at a spot and one that fades out on the floor before it, all as big as `size` says, with a sound |
+| `Effect_SpawnFallingSpinners` | Makes up to four effects that spin as they fall: two to four that fly up (kind 0), or none to two (kinds 1 and 2) |
+| `Task_FlickerThenFadeLight` | Makes a light flicker, fades it out and frees it |
+
 ### [effect_drifting_fragment_and_fade_f1.c](effect_drifting_fragment_and_fade_f1.c)
 
 **File 1 only.**
@@ -83,6 +103,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Effect_SampleTrackPose` | Reads where an effect's part is at the effect's frame |
+
+### [effect_parts_and_fragments_f2.c](effect_parts_and_fragments_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_UpdateTimedParts` | Updates an effect of parts that follows its target's matrix, two frames at a time; at its end it starts again or is freed |
+| `Effect_UpdateFragmentShower` | Throws a fragment every 1 to 10 frames until 80 frames have gone |
+| `Effect_UpdateFallingFlare` | Falls, turning, from one of five points of its source, then fades out |
+| `Task_SoundWhenSwingPasses` | Makes one of two sounds when an effect that swings passes a point: up or down, in one of its two directions |
 
 ### [effect_random_angle_and_follow_f2.c](effect_random_angle_and_follow_f2.c)
 
@@ -177,6 +208,26 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Effect_InitSpark` | Starts a drifting spark: it shows at its start point with two random spins, rises at 5 game units a frame, drifts sideways at random (up to 3.5 game units a ... |
 
+### [effect_spawns_and_flash_f2.c](effect_spawns_and_flash_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnForEnemy` | Starts the effects of an enemy's death or arrival, by its type |
+| `Effect_SpawnRolledFragment` | Starts a fragment, rolled from the eight of a set, that is thrown any way and falls |
+| `Task_FlickerLightThenFade` | Flickers a light until its character's motion comes to one of three, then fades it out over a third of a second and ends |
+
+### [effect_spawns_by_kind_f2.c](effect_spawns_by_kind_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnAtBoneByKind` | Starts the effect of number n for its owner, at its place from a bone; effects 10 and 14 are left out online under rule 1 |
+| `Effect_SpawnTintedGlintInTurn` | Starts one of three glints by chance at a place, tinted, and works out how long until the next of three turns |
+| `Char_SetPulseLight` | Lights a character brighter and darker again over 14 frames, in the colour of its pulse |
+
 ### [effect_texture_offsets_and_spinners.c](effect_texture_offsets_and_spinners.c)
 
 | Function | What it does |
@@ -239,6 +290,16 @@ Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 | `Effect_UpdateDriftingFragment` | Moves a drifting spark or fragment one frame: it turns, moves and speeds up; after its life it fades out (its see-through level drops by its fade step each ... |
 | `Effect_ResetModelAndScale` | Gives a new effect its model and resets to 1: its three sizes; its colour (the four numbers at 0x208: red, green, blue and see-through level); two more values ... |
 | `Effect_AdjustPartFade` | Fades an effect's parts by adding delta to each of their colour values (a list for each part), kept between 0 and 1 (0 gone, 1 full) |
+
+### [effects_of_hits_and_sprays_f2.c](effects_of_hits_and_sprays_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_HitOnRandomBodyPart` | Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it |
+| `Effect_UpdateStepSplashes` | Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than every half second |
+| `Effect_UpdateHeldSpray` | Keeps a spray at the muzzle of what a character holds, in four turns, and ends when the character stops |
 
 ### [landing_effects_f2.c](landing_effects_f2.c)
 

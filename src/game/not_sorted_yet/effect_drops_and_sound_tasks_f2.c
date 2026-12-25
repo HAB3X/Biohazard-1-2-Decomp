@@ -210,7 +210,8 @@ void func_005541A0(SoundFx *fx) {
 /* A room sound task that follows an effect (found by its kind): each time the effect's height falls through the
    watched level, it plays one of two sounds of bank 2 (the task's sound number or the next one, at random) where the
    effect is, so the sound comes as the effect passes that height. Task_StartRoomSoundA
-   and Task_StartRoomSoundB start it through File 2's room-sound starter (func_005AAE20); it then runs every frame.
+   and Task_StartRoomSoundB start it through File 2's room-sound starter (Sound_StartEffectTasks); it then runs every
+   frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -246,7 +247,7 @@ void Task_SoundWhenEffectDrops(FollowTask *t) {
 /* A room sound task that follows an effect (found by its kind): every frame the effect's stage counter (a number in
    the effect's record that says how far through its play it is) equals the watched number, it plays one of two
    sounds of bank 2 (the task's sound number or the next one, at random). Task_StartRoomSoundA and
-   Task_StartRoomSoundB start it through File 2's room-sound starter (func_005AAE20); it then runs every frame.
+   Task_StartRoomSoundB start it through File 2's room-sound starter (Sound_StartEffectTasks); it then runs every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -274,7 +275,8 @@ void Task_SoundAtEffectStage(FollowTask *t) {
 /* Starts effect 0x41 under a bone of an actor: at the bone's place across the floor, at the actor's own height,
    scaled by scale unless that is 1 (full size). Actor_StartBoneEffectOnFrame (an animation event),
    Effect_Spawn41AtActor (the fall, knock-down and grab steps) and three File 2 routines not yet turned into C
-   (func_005EC680, func_005ED090, func_0067C850) call it; which picture effect 0x41 is has not been checked in the game.
+   (AlphaHunter_KnockBackStepF2, func_005ED090, Zombie_FallBySide) call it; which picture effect 0x41 is has not been
+   checked in the game.
    Name: worked out from what it does. Games: File 2 only. Versions: Japanese.
    Games: File 2 only.
    Versions: Japanese. */
@@ -353,8 +355,9 @@ void Effect_SpawnTintedAtSurface(DrawObjFull *t, f32 *pos) {
 
 /* Starts an effect as Effect_SpawnWithDelay does, then scales it when scale is not 1 (full size), and tints it when
    a tint is given. The tint is four numbers: three tint numbers and a fourth that, when not
-   1, sets the effect's drawn size too. Four File 2 routines not yet turned into C call it (func_00653900,
-   Enemy_SpawnStepDustAtFrame, func_00709870 and func_00710D60), so what the player sees is not worked out yet.
+   1, sets the effect's drawn size too. Four File 2 routines not yet turned into C call it (Enemy18_StepFallOutInTurn,
+   Enemy_SpawnStepDustAtFrame, Enemy44_StepShrinkAndGrow and func_00710D60), so what the player sees is not worked out
+   yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -401,9 +404,10 @@ Obj250L *Effect_SpawnWithDelay(s32 id, Mat44 *m, f32 *ofs, s16 life) {
     return fx;
 }
 
-/* Starts effect 0x6D at a point and, with it, effect 0x75 (an effect of kind 0x35, moved each frame by func_00563A60,
-   not turned into C yet), which waits a random 0 to 9 frames (30 a second) first. Two File 2 routines not yet turned
-   into C call it (func_0062AF50 and func_0062B160), so what the player sees is not worked out yet.
+/* Starts effect 0x6D at a point and, with it, effect 0x75 (an effect of kind 0x35, moved each frame by
+   Effect_UpdateFragmentShower), which waits a random 0 to 9 frames (30 a second) first. Two
+   File 2 routines not yet turned into C call it (Scissortail_StepCallOut and Scissortail_StepComeOut), so what the
+   player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -415,7 +419,7 @@ void Effect_StartPairAtPoint(f32 *pos) {
     if ((fx = Effect_AllocForId(0x75)) != NULL) {
         fx->active = 1;
         fx->visible = 0; /* not drawn */
-        fx->update = func_00563A60;
+        fx->update = Effect_UpdateFragmentShower;
         fx->draw = Actor_DrawByKind;
         fx->kind = 0x35;
         fx->pos = *(Vec3 *)pos;

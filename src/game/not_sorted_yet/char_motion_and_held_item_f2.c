@@ -4,8 +4,8 @@
    item shown in the hand, the hit softened on Easy or by the charm, and whether an enemy may still pick a character.
    Words: a character's action is four small numbers (act[0] the action, act[1] its step, docs/VALUES.md, "Player
    actions"): action 1 is the normal actions (standing, walking, using things), action 3 the hurt action (being hit,
-   knocked down), action 4 the dead action. In File 2, func_0059CC00 runs action 3 and func_0059D250 action 4; neither
-   is turned into C yet. A "motion kind" is the short code others read to see what a character is doing
+   knocked down), action 4 the dead action. In File 2, func_0059CC00 runs action 3 and Char_RunDeathAction action 4;
+   neither is turned into C yet. A "motion kind" is the short code others read to see what a character is doing
    (docs/VALUES.md, "Motion kinds").
    Games: File 2 only.
    Versions: Japanese. */
@@ -183,9 +183,11 @@ void Char_ForwardSetModel(void *o, u8 model) {
     Char_StepStruckF2(o);
 }
 
-/* Runs func_005A36D0 (not turned into C yet; what it does is not worked out) for a character in two steps only: step
+/* Runs Char_PlaceOnHoldingEnemy (not turned into C yet; what it does is not worked out) for a character in two steps
+   only: step
    0xBA (186) of action 1, which plays a hold motion and stays in it (Char_PlayHoldMotion1 in File 1), and step 9 of
-   action 4, the dead action. Nothing happens in any other step. Players_PoseSkeletons calls it every frame for each
+   action 4, the dead action. Nothing happens in any
+   other step. Players_PoseSkeletons calls it every frame for each
    player.
    Games: File 2 only.
    Versions: Japanese. */
@@ -194,14 +196,14 @@ void func_005A39E0(Thing *t) {
     case 1:
         switch (t->act[1]) {
         case 0xBA:
-            func_005A36D0(t);
+            Char_PlaceOnHoldingEnemy(t);
             break;
         }
         break;
     case 4:
         switch (t->act[1]) {
         case 9:
-            func_005A36D0(t);
+            Char_PlaceOnHoldingEnemy(t);
             break;
         }
         break;
@@ -238,7 +240,7 @@ void Char_CancelHitReactionOnEasy(HitView *o) {
    by one frame at the given speed, mixes them by weight w (a share from 0 to 1: w for the new motion, 1 - w for the
    old) and, for a player, notes two things in one number: 0x80 when the motion has passed its marked frame, and,
    for our own player, 0x40 when a move button is held. Answers what the last track step answers (2 at the motion's
-   end). Char_HeldAtBone and a File 2 routine not yet turned into C (func_0061BC80) call it every frame.
+   end). Char_HeldAtBone and a File 2 routine not yet turned into C (Char_HeldAtBoneThenThrown) call it every frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */

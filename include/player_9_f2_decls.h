@@ -16,8 +16,8 @@ s32 get_first_room_owner(s32 room);
 void Enemy_PlaceFourOfKind63(ActorF2 *a);
 s8 Enemy_CountActiveKind3F(ActorF2 *a);
 void Npc_PickRouteSpot(ActorF2 *a, s32 node, s32 slot);
-void func_00701600(ActorF2 *a, f32 *pos, s32 x);
-void func_00707800(ActorF2 *a, f32 *pos, s32 x);
+void Enemy41_GlideToDoor();
+void Enemy41_GlideToDoorB();
 s8 Boss_NearestMarkerLine(ActorF2 *a, f32 *x);
 
 #endif

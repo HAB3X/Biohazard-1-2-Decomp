@@ -36,7 +36,7 @@ extern u8 D_00766730[];
    as the original does (match: the angle parameter is declared s16 here, which gives the original's argument
    order). */
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
-s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
+s32 Enemy_GetSideInView(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 s32 Char_IsOutOfGame(ActorD *p, s32 a);
 f32 Enemy_MeasureNpcDistance(ActorD *t, s8 n);
 s32 Char2_IsInMotion41(ActorD *a);
@@ -116,7 +116,7 @@ s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
 }
 
 /* Tells whether an enemy notices someone, but only on the machine that runs the enemy: on any other player's machine
-   it answers 0. The test itself is func_00611900, still in machine code, not decompiled yet (File 2's Enemy_Notices is
+   it answers 0. The test itself is Enemy_GetSideInView (File 2's Enemy_Notices is
    another function, at 0x611720).
 
    When the game runs it: from room scripts that look for a player near an actor. In: t, the enemy; p, whom to test;
@@ -131,7 +131,7 @@ s8 Enemy_NoticesIfRunHere(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
     }
-    return func_00611900((ActorF2 *)t, (ActorF2 *)p, a, b, c);
+    return Enemy_GetSideInView((ActorF2 *)t, (ActorF2 *)p, a, b, c);
 }
 
 /* Looks for a partner (NPC) for an enemy to go for.

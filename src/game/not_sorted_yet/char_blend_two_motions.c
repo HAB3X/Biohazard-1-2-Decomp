@@ -27,7 +27,7 @@ void Char_UnpackMotionRef(DrawObjFull *o, MotInfoCopy *info, MotRefCopy *m);
 void *Char_GetMotionSet(DrawObjFull *o, s8 set);
 
 #ifdef VERSION_F2
-void func_005A5000(DrawObjFull *o, void *ref, s32 a, f32 b, f32 c);
+void func_005A5000(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
 #endif
 
 /* Plays two motions on a character at once, mixed. ref1 and ref2 each name a motion (which motion set, and the frames
@@ -35,7 +35,7 @@ void func_005A5000(DrawObjFull *o, void *ref, s32 a, f32 b, f32 c);
    ref1 goes on the character's main tracks and motion ref2 on its second set of tracks, and the two are mixed by
    weight w (a share from 0 to 1: w of one and 1 - w of the other). Char_HeldAtBone calls it every frame while a
    character is held by an enemy, so the player sees a pose between the two; so do Char_StepPairedGrab18 (File 1) and
-   a File 2 routine not yet turned into C (func_0061BC80).
+   a File 2 routine not yet turned into C (Char_HeldAtBoneThenThrown).
    Name: worked out from what it does.
    How the games differ: File 2 starts ref1 with its own copy of Char_ApplyMotionRef (func_005A5000, not turned into C
    yet), which takes one more value (0xFF here).
@@ -47,7 +47,7 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
     f32 inv;
 
 #ifdef VERSION_F2
-    func_005A5000(o, ref1, 0xFF, 0.0f, 0.0f);   /* File 2's version takes one more argument */
+    func_005A5000(o, ref1, 0.0f, 0.0f, 0xFF);   /* File 2's version takes one more argument */
 #else
     Char_ApplyMotionRef(o, ref1, 0.0f, 0.0f);
 #endif
@@ -57,8 +57,8 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
     Char_UnpackMotionRef(o, &info, ref2);
     set = Char_GetMotionSet(o, info.set);
     if (set != NULL) {
-        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame1, 1, 1);
-        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame0, 0, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.frame1, 1, 1);
+        Actor_StartTrackOfBank(0.0f, o, set, info.frame0, 0, 1);
         o->unk1F8 = w;
         inv = 1.0f - w;
         o->unk218 = w;

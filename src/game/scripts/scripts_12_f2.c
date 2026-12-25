@@ -52,7 +52,7 @@ s32 Enemy_PickTarget(Thing *t, s32 a);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_RecoverFromHit(Thing *t);
-void func_006D3B60(Thing *t);
+void Thanatos_PickActionFromTable();
 
 extern void (*D_0074DA90[])(Thing *);
 extern void (*D_0074C878[])(Thing *);
@@ -584,13 +584,13 @@ void Enemy_StepWaitThenAct(Thing *t) {
 
 /* The room script Thanatos's version of Thanatos_StepMain: once his own step number (act[2]) is past its start, and
    a mark of his is clear (not known yet), he looks for a target up to 250 game units away and, on finding one, goes
-   on to his spotted step (func_006D3B60, not named yet). Otherwise it sets one of his contact marks and runs this
+   on to his spotted step (Thanatos_PickActionFromTable). Otherwise it sets one of his contact marks and runs this
    frame's sub-step (from his list of steps, by act[1]). Runs every frame while he is in this action.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006DB4C0(Thing *t) {
     if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
-        func_006D3B60(t);
+        Thanatos_PickActionFromTable(t);
         return;
     }
     t->parts[33] |= 1;
