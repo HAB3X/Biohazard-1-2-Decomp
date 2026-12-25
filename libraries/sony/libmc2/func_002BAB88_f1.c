@@ -12,6 +12,7 @@ extern void *memset(void *, int, unsigned int);
 extern int _sceMcCoreWritePage(int, char *, int, int);
 
 /* Writes a memory card's header back to its first page. In: `idx`, the card. Out: 1 when written, 0 on a card error.
+   Name: Sony's, from Viewtiful Joe's symbol list. Formatting a card calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BAB88.c _sceMcpWriteSysInfo

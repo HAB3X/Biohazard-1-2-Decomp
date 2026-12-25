@@ -77,7 +77,7 @@ void LightKey_Bind(LightKey *m, s8 i) {
             if ((s8)m->unk1 == 0) {
                 start.unk2C = 0.0f;
             }
-            find_floor_with_local_scratch(pos, &floorClass, 0xFF);
+            Coll_GetFloorSubKind(pos, &floorClass, 0xFF);
             slot = &D_007122A0[i & 0x1F];
             memcpy(*slot + 4, &start, 0x34);
             (*slot)[1] = floorClass;

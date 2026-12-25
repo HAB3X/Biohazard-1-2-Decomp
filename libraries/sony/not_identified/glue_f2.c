@@ -14,6 +14,8 @@ extern int *__errno(void);
 /* The standard "open a file" function (the C library's open). On the console it is a stand-in that always fails:
    it gives -1 and sets the error number to 5, "input/output error". The game opens files with Sony's own function
    (sceOpen) instead. File 2 has two copies of it, each under its own name.
+   Called by cvFsOpen.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/glue.c open

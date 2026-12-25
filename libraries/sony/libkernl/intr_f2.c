@@ -5,9 +5,12 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libkernl/eekernel_4.h"
+/* SYNC waits until every write so far has reached the hardware, so the change is in force before the code goes on. */
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 
-/* Switches on one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
+/* Switches on one kind of interruption. The form for use inside an interruption handler.
+   In: `cause`, the kind. Out: the console's answer.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
@@ -17,7 +20,9 @@ int iEnableIntc(int cause) {
     return r;
 }
 
-/* Switches off one kind of interruption. Form for signal handlers. In: `cause`, the kind. Out: the console's answer.
+/* Switches off one kind of interruption. The form for use inside an interruption handler.
+   In: `cause`, the kind. Out: the console's answer.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc

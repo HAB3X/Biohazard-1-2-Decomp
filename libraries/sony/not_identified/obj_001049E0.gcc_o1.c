@@ -12,6 +12,8 @@ void WatchDma(sceDmaChan *chan, unsigned int addr, int timeout);
    checks whether it has, so the game can refill the part already copied. The body is Sony's sceDmaWatch. In: `chan`,
    the channel; `addr`; `mode`, 1 to check, anything else to wait; `timeout`, passed on to WatchDma, which keeps waiting
    however long it takes. Out: when checking, 1 while the copy is still before the address; otherwise 0.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_001049E0.gcc_o1.c sceDmaWatch

@@ -15,6 +15,8 @@ extern int strcmp(const char *a, const char *b);
    character and "*" for any run of characters. The
    save screens use patterns to list only this game's saves. In: `s`, the name; `p`, the pattern. Out: 1 when it fits,
    0 when not.
+   Called by _sceMcFatGetDir.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6518.c isWildFit

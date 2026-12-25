@@ -1,7 +1,8 @@
 /* BOTH GAMES | game > player > initialize_scene_record_request.c */
-/* GAME.BIN: first-half functions that behave like the original but do not match yet. Each is guarded by NON_MATCHING
-   with what
-   differs; the original assembly still builds. */
+/* Setting a room mark's timers again when it loses its owner (online).
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -13,8 +14,14 @@
 void NpcMark_InitTimers(u8 *o);
 void EnemySetMark_InitTimers(u8 *o);
 
-/* Runs the setup for a scene record by its type.
-   Both games. */
+/* Sets a room mark's timers again by its kind: 1 an NPC's mark (NpcMark_InitTimers), 2 an enemy set's mark
+   (EnemySetMark_InitTimers), 0 nothing. Claim_SendChanges calls it once a frame for each mark that has just lost its
+   owner (owner 0xFF), so the mark's countdowns start over on this machine. The mark's kind is its second byte, which
+   the character type used here calls `visible`.
+   Name: worked out from what it does (a guess: it starts over a mark's timers, not a request).
+
+   Games: Both games.
+   Versions: Japanese. */
 void initialize_scene_record_request(DrawObjFull *o) {
     switch ((u8)o->visible) {
     case 1:

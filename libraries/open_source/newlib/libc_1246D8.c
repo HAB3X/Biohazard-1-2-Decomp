@@ -22,6 +22,7 @@ extern int fflush(FILE_X* fp);
 
 /* Gives the current read/write position in a file (the C library's ftell). In: `fp`. Out: the position in bytes from
    the start, or -1 on failure.
+   Name: worked out from what it does (the C library's name for it is ftell).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_1246D8.c Libc_Ftell
@@ -30,14 +31,15 @@ long Libc_Ftell(register FILE_X * fp)  {
 
   CHECK_INIT (fp);
 
-  /* A file that cannot seek gives error 29. */
+  /* A file that cannot move its position gives error 29 (ESPIPE in newlib: "this file cannot seek"). */
   if (fp->_seek == 0)
     {
       fp->_data->_errno = 29;
       return -1L;
     }
 
-  /* Send pending writes, then take the system's position (a remembered one when there is one). */
+  /* Send pending writes, then take the system's position: the one the file record remembers when its mark 0x1000
+     (newlib's __SOFF, "position known") is set, else ask the system (seek 0 bytes from where it is, mode 1). */
   fflush (fp);
   if (fp->_flags & 0x1000)
     pos = fp->_offset;
@@ -47,8 +49,8 @@ long Libc_Ftell(register FILE_X * fp)  {
       if (pos == -1L)
 	return pos;
     }
-  /* Correct it: when reading, the system is ahead by what is read but not yet used; when writing, behind by what is
-     waiting to be written. */
+  /* Correct it: when reading (mark 0x0004), the system is ahead by what is read but not yet used; when writing (mark
+     0x0008), behind by what is waiting to be written. */
   if (fp->_flags & 0x0004)
     {
       pos -= fp->_r;
@@ -87,12 +89,15 @@ int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *)) __asm__("_fwalk");
 
 /* Calls a function on every open file of the C library (newlib's _fwalk). It is how all files are written out when the
    program ends. In: `ptr`, the library's working record; `function`. Out: all the function's results combined.
+   Name: newlib's _fwalk (the symbol it is linked under); Newlib_Fwalk is our C name for it.
    Games: Both games.
    Versions: Japanese. */
 int Newlib_Fwalk(char *ptr, int (*function)(F00124BC0 *))  {
     F00124BC0 *fp;
     int n, ret = 0;
     G00124BC0 *g;
+    /* The open-file lists start at byte 0x1D8 of the working record (newlib's __sglue); each list holds a row of
+       file records, and a record with no marks (flags 0) is not open. */
     for (g = (G00124BC0 *)(ptr + 0x1D8); g != 0; g = g->_next)
         for (fp = g->_iobs, n = g->_niobs; --n >= 0; fp++)
             if (fp->_flags != 0) ret |= (*function)(fp);

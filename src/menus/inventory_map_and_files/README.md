@@ -33,9 +33,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `draw_file_reader_page` | Draws the file reader page: the frame, then the open file's icon and text (page 3), or else up to six file titles taken from the scenario's document pack (the ... |
-| `Inventory_DrawVirusPercent` | Draws the item message background (unless gMenuDrawRegistered is set), then the local player's virus percentage as sprite digits, unless the player's flag ... |
-| `draw_special_item_list_page` | Draws the file list page: the frame, then either the chosen entry's name and description or up to six names of the list from the scroll position, with the ... |
+| `draw_file_reader_page` | Draws the file reader page, every frame while it is up: the frame, then the open file's icon and text (page step 3), or else up to six file titles taken from ... |
+| `Inventory_DrawVirusPercent` | Draws the item screen's background (unless gMenuDrawRegistered is set), then the local player's virus percentage as digit pictures, right-aligned to end near x ... |
+| `draw_special_item_list_page` | Draws the file list page, every frame while it is up: the frame, then either the chosen entry's name and description (page step 3) or up to six names of the ... |
 
 ### [files_and_map.c](files_and_map.c)
 
@@ -363,6 +363,10 @@ Drafts that do not match the game yet: `draw_screen_tab_strip`, `place_inventory
 
 ### [map_doors_draw.c](map_doors_draw.c)
 
+| Function | What it does |
+|---|---|
+| `Map_DrawDoors` | Draws the doors of the rooms you have seen on floor floor of the map screen |
+
 ### [map_screen_control.c](map_screen_control.c)
 
 | Function | What it does |
@@ -412,18 +416,18 @@ Drafts that do not match the game yet: `load_door_records_f2`, `setup_file_image
 
 | Function | What it does |
 |---|---|
-| `init_in_game_menu` | Clears a work area and resets the pointers and flags of the first player's state |
-| `clear_item_message` | Clears the scene text counter and its first byte |
-| `register_menu_draw` | Once: MenuPage_SetShown 1 and the per-frame hook draw_menu_page |
-| `draw_ui_sprites` | Draws n sprites in color |
-| `run_item_action_handler` | Runs handler i for o; an item event it left (unkD92) is passed on (Char_SendUpdate 7) and cleared |
-| `mark_own_items_changed` | For our own player: item event 0x80 and gItemsCombined set |
-| `clear_position_records` | Clears the pool of 64 position records |
-| `set_item_message` | Keeps v (scaled down by gOptions.unkC) and 0x80 bytes of text from src, ending it with 0 |
-| `find_room_message_block` | The record of D_0023BFC4's four whose first byte is id; NULL when none (or no records) |
-| `decode_message_text_range` | String_CopyInverted with a and the text src[from..to) as a string |
-| `set_window_text_jp` | Like set_window_text_en for the Japanese text: the text after the marker line gets a bar in front of it |
-| `deactivate_first_position_record` | Clears bit 0x80 of the first of gPositionRecords's 0x40 entries that has it with id in its byte 1 |
+| `init_in_game_menu` | Clears the in-game menu's state (gMenu) and the item notices, and points gUiScreen and gMapDefinition at their work areas |
+| `clear_item_message` | Takes the item message off the screen: clears its timer and its text |
+| `register_menu_draw` | Starts drawing the menu every frame (draw_menu_page becomes a render hook) and marks the menu page shown; only once until it is taken off again |
+| `draw_ui_sprites` | Draws n menu sprites in colour: a sprite of kind 0 is a picture from the menu's icon sheet (gMenuIcons; flip mirrors it left to right), any other kind a plain ... |
+| `run_item_action_handler` | Runs item action i (equip, use, combine and the like, from the table D_006FFEB0) for character o, then sends the other players any change it made to the ... |
+| `mark_own_items_changed` | For the local player's character only: marks its items as changed (item event 0x80) and sets gItemsCombined |
+| `clear_position_records` | Clears all 64 position records (the map's marks) |
+| `set_item_message` | Shows an item message: keeps its time v (frames at 60 a second, halved when the game runs at 30) and up to 127 bytes of its text |
+| `find_room_message_block` | Answers the room message block (of the four loaded, 0x1084 bytes each) whose first byte is id; NULL when none is or nothing is loaded |
+| `decode_message_text_range` | Decodes the inverted text src[from] to src[to - 1] into a (each byte XOR 0xFF) |
+| `set_window_text_jp` | Sets a message window's text from an inverted text, in Japanese: when the player owns the current flag and the text's first line is the marker line ... |
+| `deactivate_first_position_record` | Takes one mark off the map: clears the in-use bit (0x80) of the first of the 64 position records with this id in its second byte |
 
 ### [menu_sprite_packets_f1.c](menu_sprite_packets_f1.c)
 

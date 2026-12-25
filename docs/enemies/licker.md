@@ -65,7 +65,7 @@ These tables are made from the enemy's step tables in the code; each row number 
 
 ### The actions
 
-Source: File 1: `D_006DBBA0` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `D_0071D860` in `src/game/enemies/licker/step_tables_f2.c`.
+Source: File 1: `gLickerActions` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `gLickerActions` in `src/game/enemies/licker/step_tables_f2.c`.
 
 | Action (act[0]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -78,7 +78,7 @@ Source: File 1: `D_006DBBA0` in `src/game/enemies/licker/step_tables_f1.c`; File
 
 ### The steps of action 1
 
-Source: File 1: `D_006DBBC0` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `D_0071D880` in `src/game/enemies/licker/step_tables_f2.c`.
+Source: File 1: `gLickerMoveSteps` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `gLickerMoveSteps` in `src/game/enemies/licker/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Source: File 1: `D_006DBBC0` in `src/game/enemies/licker/step_tables_f1.c`; File
 
 ### The steps of action 2
 
-Source: File 1: `jtbl_006DBC20` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `jtbl_0071D8C0` in `src/game/enemies/licker/step_tables_f2.c`.
+Source: File 1: `gLickerAttackSteps` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `gLickerAttackSteps` in `src/game/enemies/licker/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -118,7 +118,7 @@ Source: File 1: `jtbl_006DBC20` in `src/game/enemies/licker/step_tables_f1.c`; F
 
 ### The steps of action 3
 
-Source: File 1: `jtbl_006DBC30` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `jtbl_0071D8D0` in `src/game/enemies/licker/step_tables_f2.c`.
+Source: File 1: `gLickerHurtSteps` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `gLickerHurtSteps` in `src/game/enemies/licker/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -131,7 +131,7 @@ Source: File 1: `jtbl_006DBC30` in `src/game/enemies/licker/step_tables_f1.c`; F
 
 ### The steps of action 4
 
-Source: File 1: `jtbl_006DBC50` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `jtbl_0071D8F0` in `src/game/enemies/licker/step_tables_f2.c`.
+Source: File 1: `gLickerDownSteps` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `gLickerDownSteps` in `src/game/enemies/licker/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -147,7 +147,7 @@ Source: File 1: `jtbl_006DBC50` in `src/game/enemies/licker/step_tables_f1.c`; F
 
 ### The steps of action 5
 
-Source: File 1: `jtbl_006DBC80` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `jtbl_0071D920` in `src/game/enemies/licker/step_tables_f2.c`.
+Source: File 1: `gLickerHiddenSteps` in `src/game/enemies/licker/step_tables_f1.c`; File 2: `gLickerHiddenSteps` in `src/game/enemies/licker/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|

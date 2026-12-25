@@ -4,6 +4,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -67,7 +71,7 @@ static inline s32 IdS32(s32 v) {
 }
 extern u16 D_007268C0[];
 void Enemy_UpdateRouteGoal();
-s32 probe_rotated_offset_against_grid(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
+s32 Coll_DoorLockAhead(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
                                                                   Vec3 *normal);
 
 typedef struct {
@@ -104,9 +108,10 @@ extern f32 D_24918C;
 void Enemy_ForgetTargets();
 f32 Enemy_GetScale(ActorF2 *a);
 
-/* First step of a chase: sets the motion speed from D_249280 and picks the motion from gZombieChaseMotions. Motion 2
-   starts at once; any other is stored and follows motion 3. After state 1 step 4 it goes straight on with step 2 and
-   the motion it has.
+/* First piece of a chase: sets the motion speed from D_249280 and picks the motion from gZombieChaseMotions. Motion 2
+   starts at once; any other is stored and follows motion 3. After action 1 step 4 (Zombie_Chase) it goes straight on
+   with piece 2 and the motion it has.
+   Runs every frame it is in action 1 (Zombie_Move), step 4 (Zombie_Chase), piece 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -139,10 +144,10 @@ void Zombie_ChaseStart(ActorF2 *a) {
     Enemy_UpdateChaseGoal(a, 0);
 }
 
-/* Chase step: plays its motion at the chase speed, keeps its goal and turns toward it. It picks the next action when
+/* Chase piece: plays its motion at the chase speed, keeps its goal and turns toward it. It picks the next action when
    the target is within 100 game units and half the angle at 0xCA8, or when flag 0x800 at 0xCB0 is gone; otherwise the
-   stored
-   motion follows when this one ends.
+   stored motion follows when this one ends.
+   Runs every frame it is in action 1 (Zombie_Move), step 4 (Zombie_Chase), piece 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -171,9 +176,10 @@ void Zombie_ChaseSetOff(ActorF2 *a) {
     }
 }
 
-/* Chase step after Zombie_ChaseSetOff: the same, but when flag 0x800 is gone it goes to state 1 step 5, or step 0 when
-   the
-   stored motion is 2, and it also picks the next action when the timer has counted enough ends of the motion.
+/* Chase step after Zombie_ChaseSetOff: the same, but when flag 0x800 is gone it goes to action 1 step 5 (Zombie_Rush),
+   or step 0 when the stored motion is 2, and it also picks the next action when the timer has counted enough ends of
+   the motion.
+   Runs every frame it is in action 1 (Zombie_Move), step 4 (Zombie_Chase), piece 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -193,10 +199,10 @@ void Zombie_ChaseLoop(ActorF2 *a) {
         }
         if (!(a->enemyFlags & 0x800)) {
             if (a->unkD7A != 2) {
-                Enemy_EnterAction(a, 1, 5);
+                Enemy_EnterAction(a, 1, 5); /* to Zombie_Rush */
                 return;
             }
-            Enemy_EnterAction(a, 1, 0);
+            Enemy_EnterAction(a, 1, 0); /* to Zombie_Idle */
             return;
         }
         if (ended == 1) {
@@ -209,9 +215,10 @@ void Zombie_ChaseLoop(ActorF2 *a) {
     }
 }
 
-/* First step of a walk: picks its motion from D_007268C0 by the timer at 0xC and byte 0xBC5, or keeps the stored one
-   after state 1 step 10. Motion 2 starts at once; any other is stored and follows motion 3. Then it picks a route
-   goal.
+/* First piece of a walk: picks its motion from D_007268C0 by the timer at 0xC and byte 0xBC5, or keeps the stored one
+   after action 1 step 10 (Zombie_Patrol). Motion 2 starts at once; any other is stored and follows motion 3. Then it
+   picks a route goal.
+   Runs every frame it is in action 1 (Zombie_Move), step 10 (Zombie_Patrol), piece 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -240,9 +247,10 @@ void Zombie_PatrolStart(ActorF2 *a) {
     Enemy_UpdateRouteGoal(a, 0, a->unkBB5);
 }
 
-/* Action handler: turns the actor toward the heading at 0x10, three times as fast and with a faster animation once the
-   mark at 0xC55 is set; when the turn is done it goes to the next step, the first time starting motion 3 and setting
+/* Turns the actor toward the heading at 0x10, three times as fast and with a faster animation once the
+   mark at 0xC55 is set; when the turn is done it goes to the next piece, the first time starting motion 3 and setting
    the mark.
+   Runs every frame it is in action 1 (Zombie_Move), step 13 (Zombie_ChaseAround), piece 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -266,10 +274,10 @@ void Zombie_ChaseAroundTurn(ActorF2 *a) {
     }
 }
 
-/* Chase step: plays its motion at the chase speed and counts the timer at each end of it, starting the stored motion
-   after motion 3. It moves to the next step when the target is within 100 game units and half the angle at 0xCA8, when
-   the
-   timer is spent, when its goal at 0xC60 is within 50, or when flag 0x800 at 0xCB0 is gone.
+/* Chase piece: plays its motion at the chase speed and counts the timer at each end of it, starting the stored motion
+   after motion 3. It moves to the next piece when the target is within 100 game units and half the angle at 0xCA8, when
+   the timer is spent, when its goal at 0xC60 is within 50, or when flag 0x800 at 0xCB0 is gone.
+   Runs every frame it is in action 1 (Zombie_Move), step 13 (Zombie_ChaseAround), piece 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -306,8 +314,9 @@ void Zombie_ChaseAroundWalk(ActorF2 *a) {
     }
 }
 
-/* Action handler: slows the animation by D_249310 a frame down to 1.0; hands over to the category control handler when
+/* Slows the animation by D_249310 a frame down to 1.0; hands over to the category control handler when
    the animation has ended often enough (timer at 0xE) or the mark at 0xD5D is set.
+   Runs every frame it is in action 1 (Zombie_Move), step 13 (Zombie_ChaseAround), piece 4.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -330,8 +339,10 @@ void Zombie_ChaseAroundSlowDown(ActorF2 *a) {
     }
 }
 
-/* Walks the enemy toward its goal at 0xC60: goes to action 1 step 18 when the door ahead (probed 100 game units out at
-   height 110) is in lock state 1, and picks the next action when it is within 50 of the goal.
+/* Walks the enemy toward its goal at 0xC60: goes to action 1 step 18 (Zombie_ApproachObstacle) when the door ahead
+   (probed 100 game units out at height 110) is in lock state 1, and picks the next action when it is within 50 of the
+   goal.
+   Held in row 1 of D_00249D80.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -346,7 +357,7 @@ void Zombie_WalkToBarrierOrPoint(ActorF2 *a) {
         probe.x = 0.0f;
         probe.y = 110.0f;
         probe.z = 100.0f;
-        if (probe_rotated_offset_against_grid(a, &probe, a->rot[1], &hit, &normal) == 1) {
+        if (Coll_DoorLockAhead(a, &probe, a->rot[1], &hit, &normal) == 1) {
             Enemy_EnterAction(a, 1, 0x12);
             return;
         }
@@ -356,9 +367,10 @@ void Zombie_WalkToBarrierOrPoint(ActorF2 *a) {
     }
 }
 
-/* Step at a door: while the door ahead (probed 150 game units out at height 110) is in lock state 1 it keeps the enemy
+/* Piece at a door: while the door ahead (probed 150 game units out at height 110) is in lock state 1 it keeps the enemy
    within 40 of the point at 0xC60 and lets f2_func_00687AD0 look for a target after each pass of the motion. Once the
-   door is in another state it starts motion 0x34 on the next step.
+   door is in another state it starts motion 0x34 on the next piece.
+   Runs every frame it is in action 1 (Zombie_Move), step 18 (Zombie_ApproachObstacle), piece 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -371,7 +383,7 @@ void Zombie_WaitAtLockedDoor(ActorF2 *a) {
         off.x = 0.0f;
         off.y = 110.0f;
         off.z = 150.0f;
-        if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) != 1) {
+        if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) != 1) {
             a->act[2]++; /* on to the next piece */
             a->contactFlags |= 1;
             Zombie_SetMotionBlend(a, 0x34, 0);
@@ -382,9 +394,9 @@ void Zombie_WaitAtLockedDoor(ActorF2 *a) {
     }
 }
 
-/* First step of a straight chase: like Zombie_ChaseStart at speed 1.5, except that after state 1 step 19 it goes on
-   with
-   step 2 and takes the target's own position as its goal.
+/* First piece of a straight chase: like Zombie_ChaseStart at speed 1.5, except that after action 1 step 19
+   (Zombie_ChaseNearHome) it goes on with piece 2 and takes the target's own position as its goal.
+   Runs every frame it is in action 1 (Zombie_Move), step 19 (Zombie_ChaseNearHome), piece 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -416,9 +428,10 @@ void Zombie_ChaseDirectStart(ActorF2 *a) {
     Enemy_UpdateChaseGoal(a, 0);
 }
 
-/* Step of an enemy shaken off: from the frame at 0x10 on it loses 500 health once (down to 1 at the least) with a
-   visual effect. When the motion ends it enters state 4 step 1 after answer 5 (byte 0xB36), otherwise it picks the next
-   action.
+/* Piece of an enemy shaken off: from the frame at 0x10 on it loses 500 health once (down to 1 at the least) with a
+   visual effect. When the motion ends it enters action 4 step 1 (Zombie_GetUpPoseA) after answer 5 (byte 0xB36),
+   otherwise it picks the next action.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 0 (Enemy_RunStepWhileTargetInMotionB0), piece 6.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -426,7 +439,7 @@ void Zombie_ShakenOffStep(ActorF2 *a) {
     a->moveFlags &= 0xFFDF;
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
         if (a->unkB36 == 5) {
-            Enemy_EnterAction(a, 4, 1);
+            Enemy_EnterAction(a, 4, 1); /* to Zombie_GetUpPoseA */
             return;
         }
         Enemy_StartAction1ByOnline(a);
@@ -444,6 +457,7 @@ void Zombie_ShakenOffStep(ActorF2 *a) {
 }
 
 /* The same grab step as Zombie_FirstGrabConnect with its own place beside the target.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_SecondGrab), piece 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -472,6 +486,7 @@ void Zombie_SecondGrabConnect(ActorF2 *a) {
 }
 
 /* The same step as Zombie_FirstGrabPullIn, after Zombie_SecondGrabConnect.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_SecondGrab), piece 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -499,10 +514,11 @@ void Zombie_SecondGrabPullIn(ActorF2 *a) {
     }
 }
 
-/* Grab step: keeps the enemy at its place beside the target and follows the target's answer (byte 0xB36): 5 enters
-   state 3 step 5, 3 starts motion 0x28 turned toward the target, 4 and 6 go to step 6 with motion 0x20. Otherwise
-   motions 0x1E and 0x1F take turns until the count at 0xE runs out; then it answers the target with 0x63 and goes to
-   step 6.
+/* Grab piece: keeps the enemy at its place beside the target and follows the target's answer (byte 0xB36): 5 enters
+   action 3 step 5 (Zombie_ThrownOff), 3 starts motion 0x28 turned toward the target, 4 and 6 go to piece 6 with motion
+   0x20. Otherwise motions 0x1E and 0x1F take turns until the count at 0xE runs out; then it answers the target with
+   0x63 and goes to piece 6.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_SecondGrab), piece 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -546,6 +562,7 @@ void Zombie_SecondGrabHold(ActorF2 *a) {
 }
 
 /* The same holding step as Zombie_GrabHold, for the grab that Zombie_SecondGrabConnect starts.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_SecondGrab), piece 5.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -592,6 +609,7 @@ void Zombie_SecondGrabHoldB(ActorF2 *a) {
 }
 
 /* The same step as Zombie_ShakenOffStep, for the grab that Zombie_SecondGrabConnect starts.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_SecondGrab), piece 6.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -599,7 +617,7 @@ void Zombie_SecondGrabRelease(ActorF2 *a) {
     a->moveFlags &= 0xFFDF;
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
         if (a->unkB36 == 5) {
-            Enemy_EnterAction(a, 4, 1);
+            Enemy_EnterAction(a, 4, 1); /* to Zombie_GetUpPoseA */
             return;
         }
         Enemy_StartAction1ByOnline(a);
@@ -616,8 +634,9 @@ void Zombie_SecondGrabRelease(ActorF2 *a) {
     }
 }
 
-/* Grab step: waits for the target to reach state 0xB0 (byte 0x54B), then starts motion 0x24 beside the target and
-   answers it with 0x62. When the timer at 0x10 runs out first, it enters state 1 step 25.
+/* Grab piece: waits for the target to reach state 0xB0 (byte 0x54B), then starts motion 0x24 beside the target and
+   answers it with 0x62. When the timer at 0x10 runs out first, it enters action 1 step 25 (Zombie_LieWait).
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 2 (Zombie_ThirdGrab), piece 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -643,10 +662,10 @@ void Zombie_ThirdGrabConnect(ActorF2 *a) {
     }
 }
 
-/* Attack step: answer 1 (byte 0xB36) that Enemy_TakeCachedTarget accepts starts the grab, with a sound and state 2
-   step 0 or 1
-   by the side the target is on (0xB37). Without an answer it enters state 1 step 6 when the motion ends and goes to the
-   next step once it has turned to the heading at 0x10.
+/* Attack piece: answer 1 (byte 0xB36) that Enemy_TakeCachedTarget accepts starts the grab, with a sound and state 2
+   step 0 or 1 by the side the target is on (0xB37). Without an answer it enters action 1 step 6 (Zombie_Pause) when the
+   motion ends and goes to the next piece once it has turned to the heading at 0x10.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 6 (Zombie_HalfTurnGrab), piece 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -657,16 +676,16 @@ void Zombie_TurnGrabReach(ActorF2 *a) {
             a->unkC9E = 1;
             a->enemyFlags |= 0x2000;
             if (a->unkB37 == 0) {
-                Enemy_EnterAction(a, 2, 0);
+                Enemy_EnterAction(a, 2, 0); /* to Enemy_RunStepWhileTargetInMotionB0 */
             } else {
-                Enemy_EnterAction(a, 2, 1);
+                Enemy_EnterAction(a, 2, 1); /* to Zombie_SecondGrab */
             }
         }
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
         return;
     }
     if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-        Enemy_EnterAction(a, 1, 6);
+        Enemy_EnterAction(a, 1, 6); /* to Zombie_Pause */
         return;
     }
     if (Enemy_TurnYawLimited(&a->actor, a->timer2 - a->rot[1], 0x800) != 0) {
@@ -675,8 +694,8 @@ void Zombie_TurnGrabReach(ActorF2 *a) {
 }
 
 /* The same attack step at the speed from gEnemySpeedsColumn2, without the turn; it picks the next action when the
-   motion
-   ends.
+   motion ends.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 6 (Zombie_HalfTurnGrab), piece 4.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -687,9 +706,9 @@ void Zombie_TurnGrabFinish(ActorF2 *a) {
             a->unkC9E = 1;
             a->enemyFlags |= 0x2000;
             if (a->unkB37 == 0) {
-                Enemy_EnterAction(a, 2, 0);
+                Enemy_EnterAction(a, 2, 0); /* to Enemy_RunStepWhileTargetInMotionB0 */
             } else {
-                Enemy_EnterAction(a, 2, 1);
+                Enemy_EnterAction(a, 2, 1); /* to Zombie_SecondGrab */
             }
         }
         /* move the animation on by one frame */
@@ -702,7 +721,9 @@ void Zombie_TurnGrabFinish(ActorF2 *a) {
 }
 
 /* Waits for the target to reach state 0xB0 (byte 0x54B), then starts motion 0x3B at an offset from the place of its
-   enemy set and answers the target with 0x62. When the timer at 0x10 runs out first, it enters state 2 step 7.
+   enemy set and answers the target with 0x62. When the timer at 0x10 runs out first, it enters action 2 step 7
+   (func_0067B130).
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 8 (Zombie_PlacedGrab), piece 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -722,13 +743,14 @@ void Zombie_PlacedGrabWait(ActorF2 *a) {
         return;
     }
     if (--a->timer2 <= 0) {
-        Enemy_EnterAction(a, 2, 7);
+        Enemy_EnterAction(a, 2, 7); /* to func_0067B130 */
         a->enemyFlags &= ~0x2000;
     }
 }
 
 /* Moves the enemy by a fixed offset turned to its heading while its motion plays; when the motion ends, raises flag 1
-   of its set and enters state 4 step 8.
+   of its set and enters action 4 step 8 (Zombie_Reappear).
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 8 (Zombie_PlacedGrab), piece 5.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -746,15 +768,16 @@ void Zombie_CollapseWithShift(ActorF2 *a) {
         Enemy_StartReactionTimerAtStep(a, 8);
         row = a->set;
         gEnemySets[row].dead = 1;
-        Enemy_EnterAction(a, 4, 8);
+        Enemy_EnterAction(a, 4, 8); /* to Zombie_Reappear */
         a->enemyFlags &= ~0x2000;
     }
 }
 
 /* Action handler of a fall: clears flag 8 of the enemy's set. Step 0 starts motion 0x11 from frame 16; step 1 plays it
-   and goes to state 4, step 11 when Zombie_IsDeadToRespawnB says so and step 2 otherwise, and runs func_00687210
-   after frame
-   100 when byte 0xD5D is set. Without health it also sets flags 0x201 at 0xCB0 and byte 0x32.
+   and goes to action 4 step 11 (Zombie_RunWaitStepB) when Zombie_IsDeadToRespawnB says so and step 2 otherwise, and
+   runs func_00687210 after frame 100 when byte 0xD5D is set. Without health it also sets flags 0x201 at 0xCB0 and byte
+   0x32.
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -777,7 +800,7 @@ void Zombie_FallAction(ActorF2 *a) {
             if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
-                Enemy_EnterAction(a, 4, 2);
+                Enemy_EnterAction(a, 4, 2); /* to func_0067D4E0 */
             }
         } else if (((ActorAltF2 *)a)->unkD5D != 0 && !(a->motionTracks <= 100.0f)) {
             func_00687210(a, 1, 0);
@@ -787,6 +810,7 @@ void Zombie_FallAction(ActorF2 *a) {
 }
 
 /* The same steps as Zombie_FallAction, with motion 0x11 from its first frame.
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -809,7 +833,7 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
             if (Zombie_IsDeadToRespawnB(a) != 0) {
                 Enemy_EnterAction(a, 4, 0xB);
             } else {
-                Enemy_EnterAction(a, 4, 2);
+                Enemy_EnterAction(a, 4, 2); /* to func_0067D4E0 */
             }
         } else if (((ActorAltF2 *)a)->unkD5D != 0 && !(a->motionTracks <= 100.0f)) {
             func_00687210(a, 1, 0);
@@ -822,6 +846,7 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
    and, once it reaches the limit, hides the actor, restores its full health and its kind's scale and moves it to a
    random one of four spots; step 6 counts down, then shows the actor, starts the attached effect and enters action
    1.
+   Runs every frame it is in action 4 (Zombie_Downed), step 7.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -865,7 +890,7 @@ void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
             a->visible = 1; /* drawn */
             Actor_StartFollowEffect(a, 3);
             ((ActorAltF2 *)a)->unkBBB = 0;
-            Enemy_EnterAction(a, 1, 0);
+            Enemy_EnterAction(a, 1, 0); /* to Zombie_Idle */
         }
         break;
     }
@@ -873,8 +898,9 @@ void Zombie_RespawnAtRandomSpot(ActorF2 *a) {
 
 /* Action handler of an enemy that appears later: step 0 keeps it hidden until its set's byte 0x2E is raised, then sets
    a timer of as many seconds as the set's byte 0x41 says and publishes the action record; step 1 counts it down and
-   shows the enemy with the attached effect and motion 6; step 2 goes to state 4 step 12 after four passes of the
-   motion.
+   shows the enemy with the attached effect and motion 6; step 2 goes to action 4 step 12 (Zombie_GetUpBlendF2) after
+   four passes of the motion.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 18.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -925,6 +951,7 @@ void Zombie_AppearLaterAction(ActorF2 *a) {
 /* Action handler of an enemy that appears later: step 0 keeps it hidden until its set's byte 0x2E is raised, then sets
    a timer of as many seconds as the set's byte 0x41 says and publishes the action record; step 1 counts it down, then
    shows the enemy and picks its first action.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 19.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -961,10 +988,10 @@ void Zombie_WaitThenAppear(ActorF2 *a) {
     }
 }
 
-/* Step of an enemy that looks for a door: probes a 50 unit sphere 70 game units ahead. When something is there (0xAB8),
-   kind
-   7 moves to the next step with motion 3 and a timer of 120 ticks over gFrameStep; any other kind picks the next
-   action.
+/* Piece of an enemy that looks for a door: probes a 50 unit sphere 70 game units ahead. When something is there
+   (0xAB8), kind 7 moves to the next piece with motion 3 and a timer of 120 ticks over gFrameStep; any other kind picks
+   the next action.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 1 (Zombie_OpenDoor), piece 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -998,9 +1025,10 @@ void Zombie_OpenDoorWait(ActorF2 *a) {
     }
 }
 
-/* Step of leaving through a door: waits out the timer, then looks up the other side of the door at 0xAD0 and goes there
-   through Zombie_MoveThroughDoor. Without an other side it enters state 7 step 2, and with a zero bank it picks another
-   action.
+/* Piece of leaving through a door: waits out the timer, then looks up the other side of the door at 0xAD0 and goes
+   there through Zombie_MoveThroughDoor. Without an other side it enters action 7 step 2 (Zombie_DoorDelay), and with a
+   zero bank it picks another action.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 1 (Zombie_OpenDoor), piece 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1016,7 +1044,7 @@ void Zombie_OpenDoorLeave(ActorF2 *a) {
     if (--a->timer1 <= 0) {
         if (read_zone_link_endpoint(a->doorId + 0x10, &bank, &node,
                                                                            &unused) == 0) {
-            Enemy_EnterAction(a, 7, 2);
+            Enemy_EnterAction(a, 7, 2); /* to Zombie_DoorDelay */
             return;
         }
         if (bank == 0) {
@@ -1027,8 +1055,9 @@ void Zombie_OpenDoorLeave(ActorF2 *a) {
     }
 }
 
-/* Entrance step: sets the timer from D_00726CF0 by the halfword at 0x3E of its set, starts motion 0x1B from frame 22,
+/* Entrance piece: sets the timer from D_00726CF0 by the halfword at 0x3E of its set, starts motion 0x1B from frame 22,
    attaches contact descriptor 0x93 and picks the scene program for the set's byte 0x24.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInByDoor), piece 11.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1045,6 +1074,7 @@ void Zombie_EntranceStart(ActorF2 *a) {
 
 /* Entrance step of an enemy coming out of a door: shows it with the attached effect (and the growing model when its set
    has flag 8), puts it at the place and heading at 0xABC and 0xAC8 and starts motion 3 with a timer from D_00726CF0.
+   Held in row 0 of D_00249DE8.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1068,6 +1098,7 @@ void Zombie_AppearAtDoorStart(ActorF2 *a) {
 /* Entrance action handler: step 0 shows the enemy with the attached effect and motion 3, sets its set's halfword at
    0x3E to the set's byte 0x41 modulo 8 and takes the timer from D_00726D80 by it; step 1 plays the motion and picks the
    first action when the timer runs out.
+   Runs every frame it is in action 10 (Zombie_ReturnToRoom), step 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1103,7 +1134,8 @@ void Zombie_EntranceWait(ActorF2 *a) {
 }
 
 /* Entrance action handler: step 0 shows the enemy with the attached effect and starts motion 0x14; motions 3 and 0x37
-   follow, and after them it goes to state 4 step 12.
+   follow, and after them it goes to action 4 step 12 (Zombie_GetUpBlendF2).
+   Runs every frame it is in action 10 (Zombie_ReturnToRoom), step 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1147,6 +1179,7 @@ void Zombie_EntranceGetUp(ActorF2 *a) {
 
 /* Entrance action handler: step 0 shows the enemy with the attached effect and motion 6; step 1 goes to state 4 step
    0xC after four passes of the motion.
+   Runs every frame it is in action 10 (Zombie_ReturnToRoom), step 4.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1182,7 +1215,7 @@ void Zombie_ReturnSlowWalk(ActorF2 *a) {
 }
 
 /* Action handler: probes the point (0, 110, 120) from the actor's heading; when it hits something the actor enters
-   action 1 step 18, otherwise step 0 or 10 at random.
+   action 1 step 18 (Zombie_ApproachObstacle), otherwise step 0 or 10 at random.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1194,7 +1227,7 @@ void Zombie_ChooseIdleOrPatrol(ActorF2 *a) {
     off.y = 110.0f;
     off.x = 0.0f;
     off.z = 120.0f;
-    if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) == 1) {
+    if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) == 1) {
         Enemy_EnterAction(a, 1, 0x12);
         return;
     }
@@ -1212,7 +1245,8 @@ void Zombie_ChooseIdleOrPatrol(ActorF2 *a) {
 }
 
 /* Action handler: probes the point (0, 110, 120) from the actor's heading; when it hits something the actor enters
-   action 1 step 18, otherwise step 0 or 10 at random.
+   action 1 step 18 (Zombie_ApproachObstacle), otherwise step 0 or 10 at random.
+   Held in row 8 of gZombieChoosersAfterMove, which Enemy_SaveOldActionAndEnd runs.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1224,7 +1258,7 @@ void Zombie_ChooseStepByProbe(ActorF2 *a) {
     off.y = 110.0f;
     off.x = 0.0f;
     off.z = 120.0f;
-    if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) == 1) {
+    if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) == 1) {
         Enemy_EnterAction(a, 1, 0x12);
         return;
     }
@@ -1241,9 +1275,9 @@ void Zombie_ChooseStepByProbe(ActorF2 *a) {
     Enemy_SetEventCode(a, 0);
 }
 
-/* Picks the next idle step: state 1 step 18 when the door ahead (probed 120 game units out at height 110) is in lock
-   state
-   1; otherwise step 0 or 1 at random, or 0 or 32 when byte 0xBB2 is set.
+/* Picks the next idle step: action 1 step 18 (Zombie_ApproachObstacle) when the door ahead (probed 120 game units out
+   at height 110) is in lock state 1; otherwise step 0 or 1 at random, or 0 or 32 when byte 0xBB2 is set.
+   Held in row 10 of gZombieChoosersAfterMove, which Enemy_SaveOldActionAndEnd runs.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1255,7 +1289,7 @@ void Zombie_ChooseIdleStep(ActorF2 *a) {
     off.y = 110.0f;
     off.x = 0.0f;
     off.z = 120.0f;
-    if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) == 1) {
+    if (Coll_DoorLockAhead(a, &off, a->rot[1], &hit, &normal) == 1) {
         Enemy_EnterAction(a, 1, 0x12);
         return;
     }
@@ -1279,8 +1313,10 @@ void Zombie_ChooseIdleStep(ActorF2 *a) {
 }
 
 /* Picks the next action toward the target. While the enemy is hardly aware of it (below 4000 in the table at 0xC00)
-   that is state 1 step 25; otherwise, unless f2_func_00687AD0 takes over, step 28 within 150 game units and 27
-   beyond.
+   that is action 1 step 25 (Zombie_LieWait); otherwise, unless f2_func_00687AD0 takes over, step 28 within 150 game
+   units and 27 beyond.
+   Held in row 9 of gZombieChoosersAfterAction and gZombieChoosersOnWander, which Enemy_EndAction and Zombie_StartWander
+   runs.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1315,6 +1351,7 @@ void Zombie_ChooseReachStep(ActorF2 *a) {
 
 /* Action handler: picks a random id from one of two lists (by the byte at 0xB37), turns it into a variant (0x12D,
    0x12E, 0x136, 0x137: 0 to 3) and starts step 0 with it.
+   Called by Zombie_EnterHitReactionByKind.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

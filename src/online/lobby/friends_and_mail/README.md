@@ -80,16 +80,16 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Mailbox_Open` | Opens the received mail screen from the floor menu, at its first step |
-| `Mailbox_Run` | Runs one frame of the received mail screen: the step it is on |
-| `Mailbox_Close` | Leaves the received mail screen for the floor menu |
-| `Mailbox_StepBuildList` | Puts the cursor on the first mail, or on the write mail row when there is none, and builds the list |
-| `Mailbox_StepBuildMessageMenu` | After a short wait, builds the menu for the mail picked |
-| `Mailbox_ClampCursor` | Keeps the cursor on a kept mail or a row below the list: up from there goes to the last mail, down past the last mail leaves the list |
-| `Mailbox_StepWriteMail` | Runs the write mail screen; when it ends, goes back to the menu of the mail picked |
-| `Mailbox_StepUserSearch` | Runs the user search screen; when it ends, goes back to the mail list |
-| `Mailbox_BuildWidgets` | Builds the widgets of the received mail screen from one of its two tables |
-| `Mailbox_DrawCursor` | Widget callback: the cursor beside the chosen row (8 is write mail, 9 is user search), with its scrolling shine |
+| `Mailbox_Open` | Opens the received mail screen (screen 3 of the floor's second screens) at its first step |
+| `Mailbox_Run` | Runs one frame of the received mail screen: the step it is on (D_005FE658's first byte) |
+| `Mailbox_Close` | Closes the received mail screen and goes back to the floor menu at its first step |
+| `Mailbox_StepBuildList` | Step 0: builds the mail list (a copy of the friend data, the rows and their widgets) and moves to step 1 |
+| `Mailbox_StepBuildMessageMenu` | Step 2: after its wait (d->timer, in frames) runs out, builds the picked mail's menu (three choices, the first chosen) and moves to step 3 |
+| `Mailbox_ClampCursor` | Keeps the list's cursor on a real row as it moves from row cur to row idx (rows 0 to 7 are mails, 8 write mail, 9 user search) |
+| `Mailbox_StepWriteMail` | Step 4: runs the write mail screen; when it ends, goes back to step 2, the picked mail's menu |
+| `Mailbox_StepUserSearch` | Step 5: runs the user search screen; when it ends, goes back to step 0, the mail list |
+| `Mailbox_BuildWidgets` | Makes the received mail screen's widgets (the pictures and texts on screen, each with its own small task) from one of its two tables (kind 0 the list, 1 the ... |
+| `Mailbox_DrawCursor` | Each frame: draws the cursor beside the chosen row: an arrow on the left of a mail, a wider bar for the write mail and user search rows (8 and 9) |
 
 ### [member_list.c](member_list.c)
 

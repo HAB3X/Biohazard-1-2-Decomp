@@ -37,6 +37,7 @@ extern E2BB520 *SyncDma(int);
 /* Asks a memory card for its measurements: how big a page is, how many pages make an erase-block, and how many pages
    it has. Everything else the library does with the card is worked out from these.
    In: `i`, the card connection; `dst`, where to put the measurements. Out: 1 when read, 0 when no card answers.
+   Name: Sony's, from Viewtiful Joe's symbol list. Its only caller is func_001865E0.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB9C8.c _sceMcCoreGetCardSpec

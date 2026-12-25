@@ -1,7 +1,10 @@
 /* FILE 2 ONLY | online > lobby > network settings > settings_drawing_f2.c */
-/* NETWK.BIN, File 2: the settings screens' drawing that differs from the shared settings_drawing.c: the two settings
-   entries with their device, the line printer that puts the card slot's number in a line, and the copy that shortens
-   long names for display. */
+/* NETWK.BIN, File 2: the network settings screens' drawing that differs from the shared settings_drawing.c: the list of
+   saved connection settings (Sony's network configuration file on the memory card, netcnf) with the adapter chosen, the
+   summary of one setting, the line printer that puts the card slot's number in a line, and the copy that shortens long
+   names for display. yn_ is Capcom's prefix for these screens. Places are screen dots; lines are 25 or 26 dots apart.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_yn.h"
@@ -20,8 +23,13 @@ s32 yn_mc_get_current(u8 *);
    access adds in another order) */
 #define SETTING_NAME(n) ((char *)gNetSettingsWork + (n) * 0x1340 + 0xAF00)
 
-/* Draws the two settings entries shown (greyed when not usable) and, once there are two or more, the device chosen.
-   File 2 only. */
+/* Draws two rows of the saved settings list from the first row shown, each "number name": in colour 0x80000080 when
+   the entry is empty or its dial-up setting has no PPPoE, 0x80404040 when it cannot be used, and a stand-in text
+   (D_005FC5F8) when its name is not found; then, once two or more are listed, the adapter chosen (its name and maker).
+   Runs every frame while the settings list is up.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 void yn_connect_font_sub(void) {
     char name[256];
     char text[256];
@@ -32,6 +40,7 @@ void yn_connect_font_sub(void) {
     s32 off; /* match: the offset is its own local so that the sum reads it first (addu a0,v0,a0) */
 
     yn_set_pal(0x80808080);
+    /* Two rows: the colour by the entry's state, then its shortened name (turned from UTF-8 into Shift-JIS). */
     for (i = 0; i < 2; i++) {
         if (gNetSettingsWork->unk1E + i >= gNetSettingsWork->entryCount) {
             break;
@@ -59,6 +68,7 @@ void yn_connect_font_sub(void) {
         yn_printf(0x2C, i * 0x1A + 0xCC, text);
         yn_set_pal(0x80808080);
     }
+    /* The adapter of the entry the cursor is on. */
     if (gNetSettingsWork->listDetail >= 2) {
         s32 n = gNetSettingsWork->cursor;
         s32 st = gNetSettingsWork->entries[n].state;
@@ -73,8 +83,12 @@ void yn_connect_font_sub(void) {
     }
 }
 
-/* The summary of the chosen connection settings: its name, kind, login or addresses.
-   File 2 only. */
+/* Draws the summary of the chosen setting, one line under another from y 130: the adapter (name and maker), the kind of
+   connection, then the login name (PPPoE), the host name (DHCP) or the address, netmask and router, and the two name
+   servers (a stand-in text, D_005FA330, when empty). Runs every frame while the summary is up.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 2 only.
+   Versions: Japanese. */
 void yn_dialog_font_setting(void) {
     char raw[512];
     char text[512];
@@ -88,6 +102,7 @@ void yn_dialog_font_setting(void) {
     y = 0x82;
     e = &gNetSettingsWork->entries[gNetSettingsWork->cursor];
     config = (NetcnfData *)e->config;
+    /* The adapter line, or a stand-in line (f2_D_005FC890) in colour 0x80000080. */
     if (e->state == 1 &&
         ((off = gNetSettingsWork->cursor * 0x1340, dev = (u8 *)(off + (s32)gNetSettingsWork), HAS_PHONE(dev) == 0) ||
          IFC_TYPE(dev) != 2 || PPPOE(dev) != 0xFF)) {
@@ -104,6 +119,7 @@ void yn_dialog_font_setting(void) {
         (e->state != 1 ||
          (off = gNetSettingsWork->cursor * 0x1340, dev = (u8 *)(off + (s32)gNetSettingsWork), HAS_PHONE(dev) == 0) ||
          IFC_TYPE(dev) != 2 || PPPOE(dev) != 0xFF)) {
+        /* The kind of connection (its text from D_005EBD50). */
         switch (config->phyConfig) {
         case 1:
             kind = 0;
@@ -125,6 +141,7 @@ void yn_dialog_font_setting(void) {
         Yn_CopyForPrint(text, (u8 *)raw, 0x2C);
         yn_printf(0x44, y, text);
         y += 0x19;
+        /* PPPoE: the login name; DHCP: the host name; else the fixed addresses. */
         if (config->pppoe == 1) {
             Yn_CopyForPrint(raw, (u8 *)config->authName, 0x1C);
             sceNetcnfifConvAuthname(raw, text, 0x100);
@@ -154,6 +171,7 @@ void yn_dialog_font_setting(void) {
             yn_printf(0x44, y, raw);
             y += 0x19;
         }
+        /* The two name servers. */
         if (config->dns1Address[0] == 0) {
             strcpy(raw, D_005FA330);
         } else {
@@ -175,9 +193,11 @@ void yn_dialog_font_setting(void) {
     }
 }
 
-/* Draws a message line; a D_005FC9A8 mark in it is replaced by the card slot's number (converted unless
-   gOptions.language is set) between two wrappers.
-   File 2 only. */
+/* Draws a message line at (x, y); a D_005FC9A8 mark in it is replaced by the memory card slot's number (in full-width
+   digits when the language is Japanese), between two colour tags. The settings screens use it for their card messages.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Yn_PrintSlotLine(s16 x, s16 y, char *msg) {
     char name[16];
     char mark[16];
@@ -207,8 +227,11 @@ void Yn_PrintSlotLine(s16 x, s16 y, char *msg) {
     draw_tagged_text_line(x, y, out, 0);
 }
 
-/* Copies src to dst for display, doubling %, and ends it with ".." once it passes max - 3 characters.
-   File 2 only. */
+/* Copies a name from src to dst for display, doubling each % (so the printer shows it), and ends it with ".." once it
+   passes max - 3 letters (a 3-byte UTF-8 letter counts as 2). yn_connect_font_sub uses it for the settings' names.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Yn_CopyShortened(u8 *dst, u8 *src, s32 max) {
     s32 i;
     s32 n;
@@ -216,6 +239,7 @@ void Yn_CopyShortened(u8 *dst, u8 *src, s32 max) {
 
     if (src != NULL) {
         n = 0;
+        /* Letter by letter: a 3-byte letter whole, else one byte (a % twice). */
         while (*src != 0) {
             last = dst;
             if (*src >= 0x80) {
@@ -232,6 +256,7 @@ void Yn_CopyShortened(u8 *dst, u8 *src, s32 max) {
                 n++;
                 *dst++ = *src++;
             }
+            /* Too long: back to the last whole letter and end with "..". */
             if (n > max - 3) {
                 dst = last;
                 for (i = 0; i < 2; i++) {

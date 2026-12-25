@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > rooms > objects > grid_constrain_move_f1.c */
-/* A move held against the objects of the room (doors, crates) on their grid. */
+/* GAME.BIN (File 1 only): Grid_ConstrainMove, which stops a player walking through the room objects (boxes,
+   cabinets) that stand on the room's grid.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -9,9 +13,8 @@
 #include "engine_maths_decls.h"
 #include "grid_constrain_move_f1.h"
 
-/* Asks what stands at q, on the floor walked: 2 and up is in the way. PROBE_AGAIN moves q first, and only when nothing
-   was in the way yet.
-   File 1 only. */
+/* PROBE asks what stands at point q on the floor level being walked (hit: 2 or more is in the way). PROBE_AGAIN
+   moves q and asks again, but only while nothing was in the way yet. */
 #define PROBE() hit = Grid_ProbeGridFor(&cell, q, floor)
 #define PROBE_AGAIN(move) \
     if (hit < 2) {        \
@@ -19,11 +22,22 @@
         PROBE();          \
     }
 
-/* Holds a character's move from one place to another against the objects of the room, and gives where it ends. When
-   there is no floor above 50 to stand on, the move stops at the nearest side of the object it runs into, 49.5 away.
-   On such a floor it goes from one side of the grid's cells to the next (4 at most), 20 around it, and slides along
-   what is in the way.
-   File 1 only. */
+/* Holds a player's move this frame against the room objects, so the player cannot walk through a box. Runs every
+   frame a player moves (player.c), with where it stood (from) and where it would go (to). Out: out, where the move
+   really ends.
+
+   Steps:
+   1. No room objects placed: the move goes as asked.
+   2. Is the player up on an object (more than 50 game units over the grid's floor, on a taken square)? Then its body
+      counts as 20 game units round, else 49.5.
+   3. A point one body width ahead hits an object: the player stops at the nearest of the object's four sides.
+   4. On the floor (not up on an object) and nothing ahead: the move goes as asked.
+   5. Up on an object: walk the move from grid line to grid line (squares of 50 game units), at most 4 times. At each
+      line, probe the squares just past it; where the way is blocked the player slides along the line instead (so it
+      does not walk off the edge or into a taller object).
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     s8 floor;
     MoveGridCell cell;
@@ -38,7 +52,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     s8 side;
     s8 i;
     s8 k;
-    MoveObstacle *o;
+    RoomExtraSlot *o;
     f32 dd;
     f32 bx;
     f32 bz;
@@ -62,15 +76,18 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     tries = 0;
     lift = 0;
     floor = -1;
-    r = 49.5f;
+    r = 49.5f; /* the body's half-width, in game units */
+    /* 1. nothing placed */
     if (gRoomObjectsPlaced == 0) {
         *(MovePoint *)out = *(MovePoint *)to;
         return;
     }
+    /* 2. up on an object */
     if (gGridHasFloors != 0 && from[1] - gRoomGrid.y > 50.0f && (s8)Grid_GetCell(&cell, from) == 1) {
         lift = 1;
         r = 20.0f;
     }
+    /* the direction of the move, flat (no height); no move at all goes as asked */
     PointToPoint(dir.v, to, from);
     dir.v[1] = 0.0f;
     if (flvecCalcLength(dir.v) == 0.0f) {
@@ -78,6 +95,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         return;
     }
     flvecNormalize(dir.v);
+    /* 3. the point one body width ahead */
     e[0] = from[0] + dir.v[0] * r;
     e[1] = from[1];
     e[2] = from[2] + dir.v[2] * r;
@@ -89,11 +107,13 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         if (k < 0) {
             return;
         }
+        /* the object's four sides, moved out by the body width: low z, high z, low x, high x */
         o = &gRoomObjects[k];
-        lim[0] = gRoomGrid.z + 50.0f * o->z - (1.0f + r);
-        lim[1] = (1.0f + r) + (gRoomGrid.z + 50.0f * (o->z + o->d));
+        lim[0] = gRoomGrid.z + 50.0f * o->y - (1.0f + r);
+        lim[1] = (1.0f + r) + (gRoomGrid.z + 50.0f * (o->y + o->h));
         lim[2] = gRoomGrid.x + 50.0f * o->x - (1.0f + r);
         lim[3] = (1.0f + r) + (gRoomGrid.x + 50.0f * (o->x + o->w));
+        /* the side nearest where the player stood */
         for (i = 0; i < 4; i++) {
             if (i < 2) {
                 dd = flAbs(lim[i] - from[2]);
@@ -105,6 +125,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
                 side = i;
             }
         }
+        /* stop on that side: only x or z is held, the other goes as asked */
         if (side < 2) {
             out[2] = lim[side];
         } else if (side < 4) {
@@ -112,10 +133,13 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         }
         return;
     }
+    /* 4. on the floor */
     if (lift == 0) {
         *(MovePoint *)out = *(MovePoint *)to;
         return;
     }
+    /* 5. Up on an object. A move that leaves the grid goes as asked, unless the end point is on a square of kind 3:
+       then the player stays where it was. */
     right = gRoomGrid.x + 50.0f * gRoomGrid.w;
     back = gRoomGrid.z + 50.0f * gRoomGrid.d;
     if (to[0] + r < gRoomGrid.x || to[0] - r >= right || to[2] + r < gRoomGrid.z || to[2] - r >= back) {
@@ -126,6 +150,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         }
         return;
     }
+    /* p: where the walk has got to; sx, sz: the body width signed the way the move goes along x and z */
     *(MovePoint *)p = *(MovePoint *)from;
     d0.s = dir.s;
     sx = sz = 0.0f;
@@ -143,10 +168,12 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     }
     e[0] = e[2] = q[0] = q[2] = 0.0f;
     q[1] = e[1] = from[1];
-    Grid_FindUnder(&floor, from);
+    Grid_FindUnder(&floor, from); /* the level of the object the player stands on */
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: read once here and once
        from d0, for the sides along z. */
     dz = d0.v[2];
+    /* each pass: from p to the next grid line along x or z, whichever comes first (tx, tz: how far along the move;
+       1000 is none) */
     do {
         bx = bz = 0.0f;
         tx = tz = 1000.0f;
@@ -197,17 +224,19 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
             zfirst = 0;
             tz = 1000.0f;
         }
-        if (tx == 1000.0f && tz == 1000.0f) {
+        if (tx == 1000.0f && tz == 1000.0f) { /* no grid line ahead */
             break;
         }
         if (!(zfirst & 1)) {
             /* the side along x comes first */
             e[0] = bx - sx;
             e[2] = p[2] + dir.v[2] * ((e[0] - p[0]) / dir.v[0]);
+            /* the move ends before the line: it goes as asked */
             if ((dir.v[0] > 0.0f && e[0] >= to[0]) || (dir.v[0] < 0.0f && e[0] <= to[0])) {
                 *(MovePoint *)out = *(MovePoint *)to;
                 return;
             }
+            /* probe five points just past the line (the body's corners and middle) */
             q[0] = bx + d0.v[0];
             q[2] = sz + (e[2] + dz);
             PROBE();
@@ -216,6 +245,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
             PROBE_AGAIN((q[2] = sz + (e[2] + dz), q[0] -= sx));
             PROBE_AGAIN(q[0] -= sx);
             if (hit >= 2) {
+                /* blocked: stop at the line and slide along it in z, as far as the way along it is free */
                 p[0] = e[0] - d0.v[0];
                 q[0] = bx - d0.v[0];
                 q[2] = to[2] + sz;
@@ -233,7 +263,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
                 }
                 break;
             }
-            *(MovePoint *)p = *(MovePoint *)to;
+            *(MovePoint *)p = *(MovePoint *)to; /* free: on to the end point */
         } else {
             /* the side along z comes first */
             e[2] = bz - sz;
@@ -242,6 +272,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
                 *(MovePoint *)out = *(MovePoint *)to;
                 return;
             }
+            /* the same five probes past the line, then the slide along it in x */
             q[2] = bz + d0.v[2];
             q[0] = sx + (e[0] + d0.v[0]);
             PROBE();
@@ -269,6 +300,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
             }
             *(MovePoint *)p = *(MovePoint *)to;
         }
+        /* a slide that ends up behind where the player stood: it stays where it was */
         if ((dir.v[0] > 0.0f && p[0] <= from[0]) || (dir.v[0] < 0.0f && p[0] >= from[0])) {
             *(MovePoint *)p = *(MovePoint *)from;
             break;

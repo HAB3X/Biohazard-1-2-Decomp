@@ -44,6 +44,12 @@ typedef struct {
 } SpriteAt;
 
 extern SpritePicW D_006D8F80[];
+/* gNpcIdRecords: one 12-byte row for each NPC character (id, a character number, its health and speed
+   bands, a float), ending with id 999. Its readers settle what it is: this file and the results screens find a row by
+   an NPC's model number (npcModel - 1) for its name, initialize_custom_actor (player_25_f1.c) gives an NPC its health
+   and speed from it, and the title screen's extra characters read their character and model from it. An outside
+   File 2 write-up calls the same table (File 2 0x35A080) the scenario list; the readers show NPC rows, so the name
+   stays. */
 extern Entry358F00 gNpcIdRecords[];        /* ends with id 999 */
 extern SpritePicW gPlayersListRows[];
 s32 Sprite2D_DrawTexRectScreen();

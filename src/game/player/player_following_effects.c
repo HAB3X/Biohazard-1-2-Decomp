@@ -1,6 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > player > player_following_effects.c */
-/* Making effects. */
+/* Making following effects (Effect_StepFollowing runs them), and the seven of one room.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -19,8 +22,13 @@
 #define D_00341EB0 Actor_DrawByKind
 #endif
 
-/* A new effect in list 1 for target, updated by Effect_StepFollowing, with b.
-   Both games. */
+/* Makes a following effect of number b (Effect_StepFollowing picks its update by the number) that follows target.
+   Answers the effect, or NULL when none is free. effect_and_shot_tasks_f1.c makes number 0; Effect_SpawnRoom14Followers
+   numbers 1 to 7.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 Obj250L *Effect_NewFollowing(void *target, s32 b) {
     Obj250L *e = Effect_Alloc(NULL, 1, 0);
 
@@ -38,9 +46,13 @@ Obj250L *Effect_NewFollowing(void *target, s32 b) {
     return e;
 }
 
-/* In room 0x14 of scenario 1, with at least 8 effects free: makes the seven effects 1 to 7 of
-   Effect_NewFollowing (stopping when one can't be made).
-   Both games. */
+/* In the scenario "Outbreak", room 0x14, with at least 8 effects free: makes the seven following effects 1 to 7
+   (stopping when one cannot be made). Runs when the room's effects start (effects_pools_and_room_camera.c). What they
+   look like in the game is not shown here.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_SpawnRoom14Followers(void) {
     s32 i;
 

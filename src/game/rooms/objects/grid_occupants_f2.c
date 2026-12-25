@@ -1,5 +1,14 @@
 /* FILE 2 ONLY | game > rooms > objects > grid_occupants_f2.c */
-/* Objects in the room, the grid they stand on, and pushing them. */
+/* GAME.BIN (File 2 only): room objects players push or climb (boxes, cabinets): who may start a push, who stands on
+   an object, which object covers a grid square, and putting objects back at rest.
+
+   File 2 keeps in each object's own record (gRoomObjects, 16 of them, 0x40 bytes each) what File 1 reads from the
+   object's kind: byte 5 is its push sound, byte 0x24 the most players who may stand on it (grid_placements_f2.c has
+   the other limits). Byte 0x19 has one bit for each player standing on it, byte 0x27 one for each player pushing it.
+   These functions read the record through RoomObjRec (actor_f2.h), whose members still have offset names.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -24,41 +33,24 @@
 #include "player_start_action_steps_decls.h"
 
 
-/* One of the room's grid objects (0x3C bytes each, 32 of them). */
-typedef struct {
-    s8 used;            /* 0x00 */
-    u8 room;            /* 0x01 */
-    u8 pad2[0x1A - 2];
-    u8 sides;           /* 0x1A: which sides it is reached from */
-    u8 unk1B;
-    s8 push;            /* 0x1C: how long it has been pushed */
-    u8 move;            /* 0x1D: the way it is pushed */
-    u8 unk1E;           /* 0x1E: the way it is claimed from the second input */
-    u8 pad1F[0x20 - 0x1F];
-    s32 flags;          /* 0x20 */
-    u8 pad24[0x2C - 0x24];
-    void *obj;          /* 0x2C: its thing */
-    u8 pad30[0x40 - 0x30];
-} GridPartF2;
 
-GridPartF2 *Grid_FindById(s8 id);
-void Grid_MakeActor(GridPartF2 *o);
+RoomExtraSlot *Grid_FindById(s8 id);
+void Grid_MakeActor(RoomExtraSlot *o);
 extern u32 gCharacterCount;
 extern u8 gPlayers[];
 extern RoomObjRec gRoomObjects[];
-#define D_0039721C (*(s16 *)0x39721C)
-#define D_0039721E (*(s16 *)0x39721E)
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: no prototype, one caller
-   passes one argument and another two. */
-
-/* The bit of cell z in its word of the grid.
-   File 2 only. */
+#define D_0039721C (*(s16 *)0x39721C) /* the room grid's width, in squares */
+#define D_0039721E (*(s16 *)0x39721E) /* the room grid's depth, in squares */
+/* The bit of grid square z in its 32-bit word of a grid row.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 CellBit(s32 z) {
     return 1 << (z & 0x1F);
 }
 
-/* Empties the occupant mask of every room object record in use.
-   File 2 only. */
+/* Forgets who stands on each of the 16 room objects (byte 0x19, one bit per player).
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline void Rooms_ClearOccupants(void) {
     s32 i;
 
@@ -69,36 +61,28 @@ static inline void Rooms_ClearOccupants(void) {
     }
 }
 
-/* The message Grid_ReleasePusher answers: the number of the bit to clear. */
+/* What Grid_ReleasePusher reads from the player who lets go: byte 3, the player's bit number. */
 typedef struct {
     u8 pad0[3];
     u8 bit; /* 0x03 */
 } BitMsg;
-void func_00688950(RoomObjRec *r);
+void func_00688950(RoomObjRec *r); /* moves an object's model to where it stands (File 1's Grid_UpdatePos) */
 
 #ifdef NON_MATCHING
 extern f32 D_006E5820[8];
 extern f32 D_006E5840[4];
 extern f32 D_006E5850[4];
 
-/* A room object as the quad builder reads it (File 2 layout), named by offset. */
-typedef struct RoomGridView {
-    s8 active; /* 0x00 */
-    u8 pad01[0x14 - 0x1];
-    u16 unk14; /* 0x14: quarter turns of its yaw */
-    u8 pad16[0x1D - 0x16];
-    s8 unk1D; /* 0x1D: width in cells */
-    u8 pad1E;
-    s8 unk1F; /* 0x1F: depth in cells */
-} RoomGridView;
 
-/* OTHER | 74 words off (144 vs 136) | confidence medium | next: the original uses the EE multiply-add (adda.s / madd.s)
-   for the ten-times terms; the C form has the same value but not the same rounding of the product.
-   Builds the two offset quads (four corners each, as integer x and z pairs) around a room grid object: the corner
-   offsets are scaled by the object's
-   size in 50-unit cells, turned by its yaw and added to its position plus the offset tables.
-   File 2 only. */
-void Grid_GetSideAreaQuads(RoomGridView *obj, s32 (*quadA)[2], s32 (*quadB)[2]) {
+/* The two side areas of room object obj, four corners (x, z) each, into quadA and quadB: its corners, sized by its
+   width and depth (squares of 50 game units), turned the way it faces and moved to its middle, then pushed out 10
+   game units on one side. A player inside one can push the object from that side.
+   NOT MATCHING (the original assembly builds): 74 words off (144 vs 136), confidence medium. The original uses the
+   PS2's multiply-add instruction for the ten-times terms; the C gives the same value with other rounding.
+   Name: from a community label (not checked against the game).
+   Games: File 2 only.
+   Versions: Japanese. */
+void Grid_GetSideAreaQuads(RoomExtraSlot *obj, s32 (*quadA)[2], s32 (*quadB)[2]) {
     f32 corner[8];
     f32 tableC[4];
     f32 tableB[4];
@@ -119,14 +103,14 @@ void Grid_GetSideAreaQuads(RoomGridView *obj, s32 (*quadA)[2], s32 (*quadB)[2]) 
     if (obj == NULL) {
         return;
     }
-    if (obj->active == 0) {
+    if (obj->used == 0) {
         return;
     }
-    scaleX = 50.0f * (f32)obj->unk1D;
-    scaleZ = 50.0f * (f32)obj->unk1F;
-    Grid_GetPos(pos, (RoomExtraSlot *)obj);
+    scaleX = 50.0f * (f32)obj->w;
+    scaleZ = 50.0f * (f32)obj->h;
+    Grid_GetPos(pos, obj);
     for (i = 0; i < 4; i++) {
-        Mtx_SetAngles(0, obj->unk14 << 14, 0, (Mat44 *)mat);
+        Mtx_SetAngles(0, obj->dir << 14, 0, (Mat44 *)mat); /* its quarter turns; << 14 makes 0x4000 each */
         offset[0] = scaleX * corner[i * 2];
         offset[1] = 0.0f;
         offset[2] = scaleZ * corner[i * 2 + 1];
@@ -139,11 +123,13 @@ void Grid_GetSideAreaQuads(RoomGridView *obj, s32 (*quadA)[2], s32 (*quadB)[2]) 
 }
 #endif
 
-/* Marks the grid object with the given id as placed and, when it belongs to the current room and has no thing yet,
-   makes its thing; then rebuilds the collision.
-   File 2 only. */
+/* Puts room object id back in the room (as File 1's): marks it placed (flag 1); when it is in the player's room and
+   has no model yet, makes one; then rebuilds the room's walls. A room script runs it (scripts_11_f2.c).
+   Name: from a community label (not checked against the game).
+   Games: File 2 only.
+   Versions: Japanese. */
 void Grid_EnableById(s8 id) {
-    GridPartF2 *o;
+    RoomExtraSlot *o;
 
     o = Grid_FindById(id);
     if (o == NULL || o->used == 0) {
@@ -156,8 +142,12 @@ void Grid_EnableById(s8 id) {
     Grid_AddAllCollision();
 }
 
-/* A character may start a push if the slot accepts another person and the cell is clear.
-   File 2 only. */
+/* May player slot, standing at pos, start pushing room object id? Runs when a player walks into an object's push
+   area (push_zone.c). Out: 1 yes; 0 when the object is not in use, is already moving (flag 2) or is held still (flag
+   0x40), when more players stand on it than byte 0x24 allows, or when the player's grid square is blocked.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Grid_CanStartPush(s32 id, f32 *pos, s32 slot) {
     s32 cell[2];
     s32 x;
@@ -171,7 +161,7 @@ s32 Grid_CanStartPush(s32 id, f32 *pos, s32 slot) {
     if (r->flags & 2) {
         return 0;
     }
-    if ((s8)Grid_CountStandingPlayers(r, slot) > r->unk24) {
+    if ((s8)Grid_CountStandingPlayers(r, slot) > r->unk24) { /* byte 0x24: the most players on it */
         return 0;
     }
     if (r->flags & 0x40) {
@@ -180,16 +170,19 @@ s32 Grid_CanStartPush(s32 id, f32 *pos, s32 slot) {
     if (world_position_to_grid_cell(cell, pos) != 0) {
         z = cell[1];
         x = cell[0];
-        if (gRoomGridMask[x][z >> 5] & CellBit(z)) {
+        if (gRoomGridMask[x][z >> 5] & CellBit(z)) { /* the square the player stands on is blocked */
             return 0;
         }
     }
     return 1;
 }
 
-/* Half of byte 0x1E of the room object record at 0xCC0, when the record is in use and its byte 0x19 is set; otherwise
-   0.
-   File 2 only. */
+/* How far player a climbs down from the room object it stands on (its number is at the player's 0xCC0): half the
+   object's height (byte 0x1E, in steps of 50 game units). 0 when the player is on none, or no one stands on it (byte
+   0x19). File 2's twin of File 1's Grid_ExitHalfHeight; runs when a player asks to climb down (action_checks.c).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Grid_GetStandHeight(ActorF2 *a) {
     s32 id = ((ActorAltF2 *)a)->unkCC0;
     RoomObjRec *r;
@@ -204,9 +197,11 @@ s8 Grid_GetStandHeight(ActorF2 *a) {
     return r->value / 2;
 }
 
-/* Returns the number of the room object record of the current room that covers the grid cell (x, y), or -1 when there
-   is none or the cell lies outside the grid.
-   File 2 only. */
+/* Which room object covers grid square (x, y) in the player's room: its number, or -1 when none does or the square
+   is off the grid. Only placed objects (flag 1) count; each covers w x h squares from its corner (bytes 0x16, 0x17).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Grid_FindOccupant(s8 x, s8 y) {
     s32 i;
     RoomObjRec *r;
@@ -223,6 +218,7 @@ s8 Grid_FindOccupant(s8 x, s8 y) {
     r = gRoomObjects;
     for (i = 0; i < 16; i++, r++) {
         if (r->used != 0 && (r->flags & 1) && r->room == gOptionsRoom[0]) {
+            /* the squares it covers, x0 to x1 and y0 to y1 */
             x0 = r->unk16;
             x1 = x0 + r->unk1D - 1;
             y0 = r->unk17;
@@ -235,8 +231,12 @@ s8 Grid_FindOccupant(s8 x, s8 y) {
     return -1;
 }
 
-/* Clears one player's bit in a room object record, then releases the object when flag 2 is set or no bits are left.
-   File 2 only. */
+/* Player msg lets go of room object id: its bit in the pushers (byte 0x27) is cleared. When no one is left pushing,
+   or the object has finished a move (flag 2), the push is over and the object's model is put where it stands. Runs as
+   a push ends (door_entry_and_revive.c).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Grid_ReleasePusher(u8 id, BitMsg *msg) {
     RoomObjRec *r = &gRoomObjects[id & 0x1F];
 
@@ -250,9 +250,12 @@ void Grid_ReleasePusher(u8 id, BitMsg *msg) {
     }
 }
 
-/* Returns byte 5 of a room object's record, 0 when it is not in use.
-   File 2 only. */
-u8 func_0068C420(u8 i) {
+/* The sound number room object i's push plays: byte 5 of its record (0 when it is not in use). File 2's twin of File
+   1's Grid_GetPushSound, which reads it from the object's kind; the push steps pass it to the sound call.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+u8 Grid_GetPushSoundF2(u8 i) {
     RoomObjRec *r = &gRoomObjects[i];
 
     if (r->used == 0) {
@@ -261,9 +264,11 @@ u8 func_0068C420(u8 i) {
     return r->pad4[1];
 }
 
-/* Puts a room object in use back at rest: clears flags 0x82 and its counters, hands it to func_00688950 when it is in
-   the room we see, and builds the collision of all objects again.
-   File 2 only. */
+/* Ends any push on room object i: clears flags 0x80 and 2 (moving) and its push bytes (0x1B, 0x1C, 0x27, 0x28),
+   puts its model where it stands when it is in the player's room, and rebuilds the room's walls.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Grid_ResetPush(u8 i) {
     RoomObjRec *r = &gRoomObjects[i];
 
@@ -280,9 +285,11 @@ void Grid_ResetPush(u8 i) {
     }
 }
 
-/* Rebuilds the room objects' mask of which actors stand in them: clears it on every used record, then sets one bit per
-   flagged actor in the record named by the actor's byte at 0xCC0.
-   File 2 only. */
+/* Works out who stands on each room object: clears every object's standers (byte 0x19), then gives each player in
+   play with flag 0x01000000 (standing on an object) its bit in the object whose number is at the player's 0xCC0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomObjects_UpdateStanders(void) {
     RoomObjRec *r;
     u8 *p = gPlayers;
@@ -292,7 +299,7 @@ void RoomObjects_UpdateStanders(void) {
 
     Rooms_ClearOccupants();
     count = gCharacterCount;
-    for (j = 0; j < count; j++, p += 0x1100) {
+    for (j = 0; j < count; j++, p += 0x1100) { /* each player's record is 0x1100 bytes */
         if (((ActorF2 *)p)->active != 0 && (((ActorF2 *)p)->unkBB8 & 0x01000000)) {
             n = ((ActorAltF2 *)p)->unkCC0;
             if (n > 0) {
@@ -303,8 +310,10 @@ void RoomObjects_UpdateStanders(void) {
     }
 }
 
-/* Clears flags 0x82 and the counters of every room object whose room no player is in.
-   File 2 only. */
+/* Ends the pushes on every room object in a room no player is in (as Grid_ResetPush, without moving the model).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomObjects_ResetUnwatched(void) {
     s32 i;
     u32 j;
@@ -328,8 +337,12 @@ void RoomObjects_ResetUnwatched(void) {
     }
 }
 
-/* Checks the next grid cell against the padded wall mask, then against the things in the room.
-   File 2 only. */
+/* Is the grid square next to pos, in push direction dir (1 +z, 2 +x, 4 -z, 8 -x), free? Out: 1 when the room does
+   not block it and no room object covers it, else 0. Runs while a player pushes (push_zone.c). The blocked-square
+   grid (gRoomGridMask) has a border of one square, so its squares are one more than the room's.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Grid_CanPushFromCell(f32 *pos, s32 dir) {
     s32 cell[2];
     s8 x;

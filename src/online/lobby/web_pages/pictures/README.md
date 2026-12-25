@@ -12,9 +12,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `CheckHTMLSource` | Takes the page's answer once it came |
-| `request_page_images` | Asks for the page's images, PAGE_IMG_MAX at most; the others fail, and an image without an address counts as loaded |
-| `CheckAllImages` | Polls the page's image requests: each image answered gets its texture slot (PAGE_IMG_LOADED) or fails (PAGE_IMG_FAILED) |
+| `CheckHTMLSource` | Takes the page's answer from the server once it has come |
+| `request_page_images` | Asks the server for the page's pictures, PAGE_IMG_MAX at most (the others fail), one request each; a picture with no address counts as loaded |
+| `CheckAllImages` | Looks at the page's picture requests: each picture that has come gets its texture place (PAGE_IMG_LOADED) or fails (PAGE_IMG_FAILED); a size-16 picture as tall ... |
 
 ### [image_heap.c](image_heap.c)
 

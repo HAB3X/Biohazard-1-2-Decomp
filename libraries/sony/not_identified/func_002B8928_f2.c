@@ -19,6 +19,7 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    follows which.
    In: `idx`, the card; `ent`, the entry; `cl`, the folder's first block; `n`, which entry, counting from 0. Out: 0 when
    written, 0x8101006F on a card error or when the folder is shorter than that.
+   Name: from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8928.c _SetEntryByPos

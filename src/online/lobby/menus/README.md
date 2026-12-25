@@ -160,23 +160,23 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Screen_GfxReset` | Resets the screen's graphics and turns the font back on |
-| `Menu_State3Step` | Runs the connecting screen |
-| `FrontEnd_ClearFlags` | Clears the online front end's two state flags |
-| `FrontEnd_Setup` | Sets the online front end up from scratch: clears its work, sets up sound, palette, avatars and overlay callbacks, and installs draw_overlay_pool_and_avatars ... |
-| `FrontEnd_Restart` | Sets the online front end up again without reloading the lobby connection's data |
-| `FrontEnd_LoadAssets` | Loads the front end's picture, font and conversion dictionary, a step a frame |
-| `Lobby_RunFrontEnd` | Runs one frame of the lobby front end |
-| `FrontEnd_OpenGameStart` | Frees the lobby's pictures and effects and goes to the game start screen |
-| `read_boot_state_byte` | Returns the low byte of the main program's boot state |
-| `SoftkeyTextureSet` | SoftkeyTextureSet: soft key texture set |
-| `SetBlendingMode` | SetBlendingMode: set blending mode |
-| `draw_two_overlay_chains` | Updates and draws the two overlay chains |
-| `get_boot_state` | Returns the main program's boot state |
-| `Lobby_ClearFrameCallbacksF2` | Clears the frame callbacks (clear_frame_callbacks): File 2's Lobby_ClearFrameCallbacks |
-| `LobbyPage_RequestReload` | Goes to the screen that reloads the lobby page, at its first step |
-| `ImageHeap_Init` | Initializes the image heap |
-| `gs_free_texture_handle` | Frees a texture: both its halves when it has two |
+| `Screen_GfxReset` | Closes the lobby's web page view and turns the lobby's font back on (the eighth font, loaded into its own memory) |
+| `Menu_State3Step` | The "connecting" screen, one step a frame: step 0 starts the connection to the lobby server, step 1 waits for it |
+| `FrontEnd_ClearFlags` | Sets gLobbyScreen and gLobbyScreenStep to 0, so the lobby starts from its first screen |
+| `FrontEnd_Setup` | Sets the online front end up from scratch when you go online: clears its work (0x79F4 bytes), fades the screen to black, loads the backdrop, the font and ... |
+| `FrontEnd_Restart` | Sets the online front end up again when the lobby page is reloaded (LobbyPage_Reload): the same as FrontEnd_Setup, but first it clears the lobby's records ... |
+| `FrontEnd_LoadAssets` | Loads the front end's font and Japanese typing dictionary, one step a frame, with the loading picture drawn each frame |
+| `Lobby_RunFrontEnd` | Runs one frame of the lobby's screens (FrontEnd_RunFrame) |
+| `FrontEnd_OpenGameStart` | Leaves the lobby for the game start screen (lobby screen 5, at its first step): frees the lobby's web pictures, models and the boxes drawn over the screen, and ... |
+| `read_boot_state_byte` | Answers the low byte of the main program's start-up state (get_boot_state) |
+| `SoftkeyTextureSet` | Makes the on-screen keyboard's picture (resource 0x4100) the texture to draw with, when it is loaded |
+| `SetBlendingMode` | Does nothing in Outbreak; the keyboard's drawing (DispSoftkeyboard) still calls it, as Monster Hunter's does |
+| `draw_two_overlay_chains` | Moves the pictures of the lobby's two overlay chains (D_006357F0 and D_00635844: lists of boxes drawn over the screen) and draws them |
+| `get_boot_state` | Answers the main program's start-up state (func_1BBD90) |
+| `Lobby_ClearFrameCallbacksF2` | Clears the list of functions the game runs every frame (clear_frame_callbacks): File 2's Lobby_ClearFrameCallbacks |
+| `LobbyPage_RequestReload` | Goes to lobby screen 10, which reloads the lobby page, at its first step (the screen's 12 bytes of state at D_00696DD0 cleared) |
+| `ImageHeap_Init` | Sets up the image heap (Img_InitHeap), the memory the lobby's web pictures load into |
+| `gs_free_texture_handle` | Frees a texture in the graphics chip's memory: the low half of handle is the picture, the high half its palette (the colour table, 0 when it has none) |
 
 ### [front_subscreen_f1.c](front_subscreen_f1.c)
 
@@ -223,9 +223,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `func_00549C10` | The same code as evaluate_cosine_radial_light_weight, other symbols |
-| `LobbyLights_PickTwo` | The two strongest of the lobby's eight lights at p become the renderer's second and third lights (commands 0x5B and 0x5C), each colour scaled to its strength ... |
-| `AvatarGrid_SlideStep` | Where an avatar that wants to step from prev to want ends up on the fifty-unit grid g: want itself when the step is clear, else the step is walked cell edge by ... |
+| `func_00549C10` | Answers how strongly light l shines at point p: 0 past its range (l[12], in game units), else a cosine fall-off with the distance (D_00239CDC times the share ... |
+| `LobbyLights_PickTwo` | Lights an avatar standing at p: the two strongest of the lobby's eight lights there become the renderer's second and third lights, each colour scaled to its ... |
+| `AvatarGrid_SlideStep` | Where an avatar that wants to step from prev to want ends up on the lobby's grid g (cells 50 units square): want itself when the step is clear, else the step ... |
 
 ### [lobby_music_f2.c](lobby_music_f2.c)
 
@@ -265,13 +265,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `func_00546CA0` | Widget task: the cursor beside the chosen row; widget 0 scrolls it |
-| `Widget_CbRowHighlight` | Widget task: a row's highlight, bright while it is the chosen row |
-| `Widget_AlphaFadeOut` | Once the row is left, fades the highlight out over 16 frames |
-| `Widget_AlphaFadeIn` | Once the row is chosen, fades the highlight in over 16 frames |
-| `Backdrop_Scroll` | Widget task: the backdrop, scrolled up one line every frame |
-| `Menu_SetUpBackdropWidgets` | Sets up File 2's two backdrop widgets at D_006357F0 |
-| `Widget_ScrollTexture` | Widget task: scrolls its texture by D_0024A630 for its row each frame, back to 0 past 0x200 |
+| `func_00546CA0` | Each frame: the cursor over the area row the player has chosen (gLobbySelection) |
+| `Widget_CbRowHighlight` | Each frame: one area row's highlight in the plaza list, bright on the chosen row |
+| `Widget_AlphaFadeOut` | Once the cursor leaves the highlight's row, fades it out over 16 frames (half a second), from fully seen to clear; then it waits to fade in again |
+| `Widget_AlphaFadeIn` | Once the cursor comes to the highlight's row, fades it in over 16 frames (half a second), from clear to fully seen; then it waits to fade out again |
+| `Backdrop_Scroll` | Each frame: the plaza list's backdrop picture (512 by 352 dots, a little see-through), which scrolls up one line a frame and starts again after 512 lines ... |
+| `Menu_SetUpBackdropWidgets` | Clears File 2's two backdrop widgets of the online screens (D_006357F0) and gives them their numbers (0 and 1), full colour and drawing depth |
+| `Widget_ScrollTexture` | Each frame: scrolls one backdrop widget's picture by its own speed (D_0024A630, by its number), starting again after 512 steps |
 
 ### [menu_input_f2.c](menu_input_f2.c)
 
@@ -293,10 +293,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `func_005AF620` | Builds the menu screen from D_005E8520 with its cursor (rows 0xE or 0xD when unk976) |
-| `func_005AF780` | Builds the menu screen from D_005E8610 with its cursor (rows 0x1E or 0x1D when unk976) |
-| `func_005B00C0` | Builds the menu screen from D_005E8760, with the cursor at the first row |
-| `RoomDetail_DrawText` | The room detail page's text: the page title with the room's number, the heading, the two name lines with the names beside them, the entry line with the ... |
+| `func_005AF620` | Builds a lobby menu screen from the table D_005E8520 (10 widgets), with its caption and its menu cursor: with unk976 set, picture 0x55, caption 9 and menu ... |
+| `func_005AF780` | Builds a lobby menu screen from the table D_005E8610 (12 widgets, each with its channel), with its caption and menu cursor: with unk976 set, picture 0x55, ... |
+| `func_005AF8F0` | Widget task for a menu entry: greys its picture when the screen is busy (gNetFrontStep4) or the widget is on another channel, and otherwise greys every entry ... |
+| `func_005B00C0` | Builds a lobby menu screen from the table D_005E8760 (12 widgets; picture 0x67 gets index 1), with caption 13 and menu table 0x1C, the cursor on the first row |
+| `RoomDetail_DrawText` | Widget task that draws the room detail page's text: the page title with the number of players, the heading, the two name lines with the names beside them, the ... |
 | `FrontMenu_FirstStep` | Starts a list screen: sets its list widget up and makes the widgets of its first list |
 | `MenuScreen_Open` | Goes to screen 10, at its first step |
 
@@ -686,7 +687,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `func_005B8390` | Widget task: one line of the ranking list, by slot |
+| `func_005B8390` | Each frame the ranking list is open: draws one line of it (a widget's task, by its slot) |
 
 ### [screen_widgets_f2.c](screen_widgets_f2.c)
 

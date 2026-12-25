@@ -1,7 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > send_char_update.c */
 /* Online: telling the other machines about a character this one runs, in messages of a few kinds (char_update_msg.h).
-   In an offline game the parts that concern other characters are done here at once. */
+   In an offline game the parts that concern other characters are done here at once.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -15,9 +18,9 @@
 #include "game_player_decls.h"
 #include "send_char_update.h"
 
-/* Marks in the status whether the character stands (File 2 also: whether it aims).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: a macro: the original reads
-   the status again after each step. */
+/* Marks in the status whether the character is in a standing step (File 1 bit 0x8000000; File 2 bit 0x20000, and
+   bit 0x40000 when it also aims), so the other machines know. Code note (match): a macro, as the original reads the
+   status again after each step. */
 #ifdef VERSION_F2
 #define MARK_STANDING(o)                    \
     if (func_00638BB0(o)) {                 \
@@ -43,18 +46,40 @@
     }
 #endif
 
-/* Sends the other machines a message of a kind about a character this one runs (our player, or an NPC whose status
-   says so): 1 its whole state, 2 where it is, 3 the door it goes through, 4 what it picks up, 5 the hit it took, 6
-   where it is moved to (File 2: what it holds), 7 what happens to items, 8 a joint action, 9 the object it pushes, 10,
-   12 and 15 what it carries, 11 what it says, 14 its health. Not while a message plays, nor when the last one was of
-   the same kind.
-   Both games. */
+/* Tells the other machines something about a character this machine runs: this machine's own player, or a
+   computer character marked as run here (status bit 0x10000000; File 2 0x80000). The message kinds:
+     1   its whole state (step, place, health, status, items, aim, virus band)
+     2   where it is (and its status)
+     3   the door it goes through          4   what it picks up
+     5   the hit it took (who hit it, how hard, which way)
+     6   where it is moved to (File 2: the held item and a count of shots used)
+     7   what happens to items between characters
+     8   a joint action with another character
+     9   the room object it pushes          10, 12, 15  what it carries
+     11  what it says (and whether its virus gauge is at 90% or more)
+     14  its health                         0, 13  nothing is sent
+   Sends only in sessions of sub-mode 1 or 2 (gOptions.unk3B), not while a message plays, not while status bit 4
+   (File 2 0x200) is set, and not a kind 1 or 5 message right after another of the same kind (D_0023BF0C keeps the
+   last; player_room_start.c and others clear it). Offline, kinds 7 and 8 do their part for the other character at
+   once instead.
+   Runs whenever a character's step changes or something above happens: steps call it as they start (as "send its
+   new step"). In: o, the character; kind, as above. Out: nothing.
+   Name: worked out from what it does.
+
+   How the games differ: File 2's messages pack the place differently (kind 1: x and z as whole numbers), kind 6
+   sends the held item and its shots used instead of where it is moved, kind 9 adds a byte of the object, kind 11
+   one more byte, and File 2 sets a weapon chance (roll_eight_chances) before kind 1 in session mode 1. Message
+   lengths are in bytes.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_SendUpdate(DrawObjFull *o, u8 kind) {
     CharUpdateMsg m;
     s32 pri = 4;
     DrawObjFull *p;
 
     if (is_session_submode_1_or_2() && gGame.msgPlaying == 0) {
+        /* Only characters this machine runs. */
         switch (o->type) {
         case ACTOR_TYPE_PLAYER:
             if (o->kind != gGame.playerNo) {
@@ -72,9 +97,11 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
         if (!(o->status & VER(4, 0x200)) && D_0023BF0C != kind) {
             m.unk3 = 0;
             m.unk2 = 0;
+            /* Fill the message for its kind; pri is how urgent it is (2 for a place, 4 for the rest). */
             switch (kind) {
             case 0:
                 return;
+            /* Kind 1: the whole state, 0x2C bytes; a computer character adds its model. */
             case 1:
                 pri = 4;
                 MARK_STANDING(o);
@@ -137,6 +164,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 }
                 D_0023BF0C = kind;
                 break;
+            /* Kind 2: where it is and its status. */
             case 2:
                 pri = 2;
                 MARK_STANDING(o);
@@ -158,18 +186,23 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
 #endif
                 m.u.place.virusBand = Player_GetVirusBandLocal();
                 break;
+            /* Kind 3: the door it is going through, as the door step keeps it (doorPending). */
             case 3:
                 m.kind = kind;
                 pri = 4;
                 m.len = 0x20;
                 m.u.door = *(CharDoorMsg *)&o->doorPending;
                 break;
+            /* Kind 4: what it asked to pick up. */
             case 4:
                 m.kind = kind;
                 m.len = 8;
                 pri = 4;
                 m.u.pickUp = *(CharPickUpMsg *)&o->pickUpAsked;
                 break;
+            /* Kind 5: the hit it took: its step, place, health and status, who hit it (and who owns that), how hard,
+               with which animation and weapon (File 2), and from which way. File 2 first clears status bits 0x20000
+               and 0x40000 (standing and aiming). */
             case 5:
 #ifdef VERSION_F2
                 pri = 4;
@@ -218,6 +251,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 }
                 D_0023BF0C = kind;
                 break;
+            /* Kind 6: File 1 where it is being moved to and the heading; File 2 the held item and its shots used. */
             case 6:
                 m.kind = kind;
                 m.len = VER(0x14, 8);
@@ -232,6 +266,9 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.move.heading = o->moveHeading;
 #endif
                 break;
+            /* Kind 7: what happens to items between characters. Offline, it also tells the other player at once to
+               take the item: item event 1 (to itemB) and 0x100 (to the holder) with the item, at height 0; event 4
+               (to the holder) at height 1. */
             case 7:
                 m.kind = kind;
                 m.len = 0xC;
@@ -259,6 +296,9 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                     }
                 }
                 break;
+            /* Kind 8: a joint action with another character (unkC64). Offline, it is written straight into the other
+               character (a player, or a computer character found by model when the top bit 0x8000 is set); none
+               found: nothing is sent. */
             case 8:
                 m.kind = kind;
                 m.len = 0xC;
@@ -280,6 +320,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                     p->unkC66 = o->kind;
                 }
                 break;
+            /* Kind 9: the room object it pushes and where that object is on the grid. */
             case 9:
                 m.kind = kind;
                 m.len = 8;
@@ -291,6 +332,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.push.unk3 = gRoomObjects[o->unkCB0].unk1B;
 #endif
                 break;
+            /* Kind 10: the item being loaded and what with, and its four carried items. */
             case 10:
                 pri = 4;
                 m.kind = kind;
@@ -299,6 +341,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.carry.unkCAA[1] = o->loadWith;
                 flMemcpy(m.u.carry.items, o->items, 4);
                 break;
+            /* Kind 11: what it says: the talk entry, who listens, what was picked, and whether its virus gauge is at
+               90% or more (kept in unk_DB8 too). */
             case 11:
                 m.kind = kind;
                 m.len = 0x14;
@@ -315,6 +359,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.talk.infected = Player_GetVirusPercent() >= 90.0f ? 1 : 0;
                 o->unk_DB8 = m.u.talk.infected;
                 break;
+            /* Kind 12: its four carried items. */
             case 12:
                 pri = 4;
                 m.kind = kind;
@@ -323,6 +368,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 break;
             case 13:
                 return;
+            /* Kind 14: its status and health. */
             case 14:
                 m.kind = kind;
                 m.len = 0xC;
@@ -330,6 +376,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.health.status = o->status;
                 m.u.health.hp = o->hp;
                 break;
+            /* Kind 15: its four extra items (from extraItems[1]). */
             case 15:
                 pri = 4;
                 m.kind = kind;
@@ -337,6 +384,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 flMemcpy(m.u.items, &o->extraItems[1], 4);
                 break;
             }
+            /* Send it, with the player's number + 1 (a computer character: the room's first owner + 1) and the
+               urgency. */
             switch (o->type) {
             case ACTOR_TYPE_PLAYER:
                 Session_SendMessage(o->kind + 1, &m, 0, pri);

@@ -104,7 +104,8 @@ char D_0056BC50[] = "GALLERY.DAT";
 u32 flPS2GetSystemBuffAdrs(void *handle);
 
 /* Starts the Collection menu in the task's memory: the shop's work, then its own (gCollectionWork) with the draw
-   buffers, and the list file loaded after them with the arrays its counts ask for; then the file loads.
+   buffers, and the list file loaded after them with the arrays its counts ask for; then the file loads. First it
+   sets the game to 60 frames a second (Options_SetFrameWait(0)); the rest of the game runs at 30.
    File 2 only. */
 void Collection_Start(u8 *w) {
     u8 *buf;
@@ -1399,8 +1400,8 @@ s32 Collection_CancelPressed(void) {
     return (gCollectionWork->pressed & 0x10) != 0;
 }
 
-/* Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams and resets its
-   pointer.
+/* Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams, resets its
+   pointer and sets the game back to 30 frames a second (Options_SetFrameWait(1)).
    File 2 only. */
 void Collection_Close(void) {
     gShopPoints[0] = gShopWork->points;

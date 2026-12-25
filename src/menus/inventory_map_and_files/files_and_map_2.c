@@ -555,8 +555,9 @@ void unregister_menu_draw(void) {
 }
 
 /* Takes an item's mark off the map: finds the first in-use place record (of 64) with this id (the item's slot), marks
-   it free and moves every record after it up one. The last record stays as it was, so it is then in two places. The
-   game calls it when the item is picked up. Name: worked out from what it does.
+   it free and moves every record after it up one. The game calls it when the item is picked up.
+   Name: worked out from what it does.
+   @bug: the last record (63) is not cleared after the move, so it is then in the list twice.
    Games: Both games.
    Versions: Japanese. */
 void remove_first_position_record_id(s32 id) {

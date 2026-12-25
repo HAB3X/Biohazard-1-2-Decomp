@@ -47,7 +47,10 @@ void sdfUnpackDouble(const double *x, fp_number_type_df *u) __asm__("__unpack_d"
 
 /* Splits a stored single-precision number into its parts (class, sign, exponent, digits) for the software maths. As on
    the console's own number circuitry, a stored exponent of 0 counts as zero, and there is no infinity or "not a
-   number". In: `input`, the stored number; `number`, the parts.
+   number". The parts' kinds: 2 zero, 3 an ordinary number. In: `input`, the stored number; `number`, the parts. The
+   float sums of libgcc call it first.
+   Name: libgcc's __unpack_f, the symbol it is linked under; sdfUnpackFloat is the name in Shin Megami Tensei III's
+   decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libgcc.c sdfUnpackFloat
@@ -64,13 +67,18 @@ void sdfUnpackFloat(const void *input, fp_number_type *number)  {
         number->class = 2;
         return;
     }
+    /* An ordinary number (kind 3): take off the 127 the stored exponent has added; put back the leading 1 the stored
+       form leaves out, at bit 30 (0x40000000), with the 23 stored digits moved up 7 places for rounding room. */
     number->normal_exp = exponent - 127;
     number->class = 3;
     number->fraction = (fraction << 7) | 0x40000000;
 }
 
-/* Splits a stored double-precision number into its parts for the software double routines. In: `x`, the stored number;
-   `u`, the parts.
+/* Splits a stored 8-byte decimal number (a double) into its parts for the software double routines. Kinds: 0 a
+   signalling "not a number" (meant to report an error), 1 a quiet "not a number" (passed on by sums), 2 zero, 3 an
+   ordinary number, 4 infinity. In: `x`, the stored number; `u`, the parts. Every double sum calls it first.
+   Name: libgcc's __unpack_d, the symbol it is linked under; sdfUnpackDouble is the name in Shin Megami Tensei III's
+   decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libgcc.c sdfUnpackDouble
@@ -83,10 +91,11 @@ void sdfUnpackDouble(const double *x, fp_number_type_df *u)  {
     exponent = input.fields.exponent;
     fraction = input.fields.fraction;
     u->sign = input.fields.sign;
-    /* A stored exponent of 0 counts as zero. */
+    /* A stored exponent of 0 counts as zero (kind 2). */
     if (exponent == 0) {
         u->class = 2;
-    /* The highest exponent marks infinity (no digits) or "not a number" (some digits). */
+    /* The highest exponent, 0x7FF, marks infinity (kind 4, no digits) or "not a number" (some digits): quiet (1) when
+       digit bit 51 is set, else signalling (0). 0x3FF (1023) is the largest exponent an ordinary number has. */
     } else if (exponent == 0x7FF) {
         u->normal_exp = 0x3FF;
         if (fraction == 0) {
@@ -100,7 +109,8 @@ void sdfUnpackDouble(const double *x, fp_number_type_df *u)  {
             }
             u->fraction = fraction;
         }
-    /* Otherwise take the fixed amount off the exponent, and put back the leading 1 that the stored form leaves out. */
+    /* Otherwise an ordinary number (kind 3): take off the 1023 (0x3FF) the stored exponent has added, and put back
+       the leading 1 the stored form leaves out, at bit 60, with the 52 stored digits moved up 8 places. */
     } else {
         fraction = (fraction << 8) | ((u64)1 << 60);
         u->normal_exp = exponent - 0x3FF;

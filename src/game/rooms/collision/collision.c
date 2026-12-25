@@ -62,7 +62,7 @@ extern u16 D_00470928[];
 
 s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open);
 s16 Coll_ResolveHits(CollSweep *s, f32 *push);
-s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
+s32 Coll_DoorLockAhead(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
 
 s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
 void func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
@@ -376,10 +376,10 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want) {
 }
 
 /* The height of the floor under point p, like Coll_GetFloorHeight, but sub gets the floor's sub-kind instead.
-   Name: from a community label (not checked against the game).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
-f32 find_floor_with_local_scratch(const f32 *p, u8 *sub, s32 want) {
+f32 Coll_GetFloorSubKind(const f32 *p, u8 *sub, s32 want) {
     f32 m[16];
     f32 normal[3];
     u16 id;
@@ -421,10 +421,10 @@ s32 Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n) {
    Out: the door's lock state (0 to 3, two bits per door in D_00470928) when the line from the enemy (raised by off's
    height) to that place hits a door triangle (flag 0x4000) of a door the room has; 0 otherwise. hit and normal get
    where the line stopped and the way that wall faces.
-   Name: from a community label (not checked against the game).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
-s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
+s32 Coll_DoorLockAhead(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
     f32 m[16];
     f32 from[3];
     f32 to[3];

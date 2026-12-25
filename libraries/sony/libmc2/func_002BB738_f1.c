@@ -9,6 +9,7 @@ extern int D_0026DDC0[];
 extern void DeleteSema(int);
 
 /* Shuts down the lowest layer of the memory card library by deleting its two locks. Out: 1.
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2End calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB738.c _sceMcCoreEnd

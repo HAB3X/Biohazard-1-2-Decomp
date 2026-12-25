@@ -73,21 +73,21 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `BcdToDec` | Binary-coded decimal to a number |
-| `pack_card_timestamp` | The console's clock (BCD) as a save stamp: weekday, second, minute, hour, day, month, year |
-| `fill_save_header` | Copies the options and the autosave switch into the save image's header |
-| `reset_save_image` | Clears the first 64 KB of the save image's sections and copies the game records to their start |
-| `write_suspended_game_to_save` | Copies the suspended game, and whether there is one, into the save image |
-| `write_update_patch_to_save` | Copies the update patch and its header into the save image |
-| `build_save_image` | Builds the save image in buf1 (time stamp, options, game records, suspended game, update patch) and scrambles it |
-| `read_options_from_save` | Puts the saved options back and applies them, with the autosave switch and whether there is a suspended game |
-| `read_game_records_from_save` | Puts the saved game records back |
-| `read_suspended_game_from_save` | Puts the saved suspended game back |
-| `read_update_patch_from_save` | Puts the saved update patch and its header back |
-| `unscramble_and_read_save_image` | Unscrambles the save image in buf2 and puts each of its sections back; -1 when it is not a good save |
-| `clear_suspended_game_from_menus` | Clears the suspended game when the save screen was opened from the boot check or the title menus (modes 0 and 1); the other modes keep it |
-| `scramble_save_image` | Scrambles the save image: header (magic 0x6756, key, sum of the plain halfwords), then each halfword xored with a key that steps through key \* 0xB0 mod 0xFF53 |
-| `unscramble_save_image` | Unscrambles the save image: 0 good, -1 not a save, -2 the sum is wrong |
+| `BcdToDec` | Turns a number the console's clock gives in BCD (each half of the byte is one decimal digit: 0x59 is 59) into a plain number |
+| `pack_card_timestamp` | Writes when the save is made into its heading: the console's clock (or, when the clock cannot be read, the time the card was opened), turned to local time: ... |
+| `fill_save_header` | Copies the options (16 bytes) and the autosave switch into the save's heading; the suspended game marker is cleared until write_suspended_game_to_save sets it |
+| `reset_save_image` | Clears the first 64 KB (65,536 bytes) of the save's sections and copies the game records (16,948 bytes) to their start |
+| `write_suspended_game_to_save` | Copies the suspended game (28,672 bytes), the start-up details that go with it (48 bytes) and whether there is one into the save |
+| `write_update_patch_to_save` | Copies the update patch (32 KB) and its heading (64 bytes) into the save |
+| `build_save_image` | Builds the whole save in buf1: the time it was saved, the options, the game records, the suspended game and the update patch, then scrambles it with its check ... |
+| `read_options_from_save` | Puts the saved options back and applies them, with the autosave switch and whether the save has a suspended game |
+| `read_game_records_from_save` | Puts the saved game records (16,948 bytes) back |
+| `read_suspended_game_from_save` | Puts the saved suspended game and its start-up details back, and marks whether one was loaded |
+| `read_update_patch_from_save` | Puts the saved update patch and its heading back |
+| `unscramble_and_read_save_image` | Reads a save loaded into buf2: unscrambles it and checks its check sum, then puts each section back (options, game records, suspended game, update patch) |
+| `clear_suspended_game_from_menus` | Throws the suspended game away when the save screen was opened from the start-up card check or the title menus (modes 0 and 1); from the other screens (modes 2 ... |
+| `scramble_save_image` | Scrambles the save so it cannot be read or changed by hand: writes the heading (the mark 0x6756, the key, the check sum of the plain contents), then changes ... |
+| `unscramble_save_image` | Undoes scramble_save_image and checks the result |
 
 ### [save_screens.c](save_screens.c)
 

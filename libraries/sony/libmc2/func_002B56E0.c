@@ -19,6 +19,7 @@ extern void Libc_Strcpy__as_strcpy(char *, char *);
    In: `a`, the connection; `name`, the folder or a pattern; `c`, where the list goes; `d`, which entry to start at;
    `e`, the most entries; `f`, where to put how many were found. Out: 0 when started. 0x81018001, 0x81018002,
    0x81010010 as sceMc2GetInfoAsync. 0x8101005B when the name is 128 characters or more.
+   Name: from Syphon Filter's decomp. The game's mc_get_dir and mc_delete_dir call it.
    Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B56E0.c sceMc2GetDirAsync

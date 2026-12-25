@@ -17,6 +17,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -44,6 +48,7 @@
 
 /* Action 1, step 3: idles (with the treading-water motion when it is in water) and, when the motion ends, chooses
    its next action toward its target.
+   Where it sits: action 1 (GammaHunter_Move), step 3 in File 1, and row 1 of D_00718440, step 3 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -67,6 +72,13 @@ void GammaHunter_IdleStep(Thing *t) {
 }
 
 /* Action 2: runs the attack step the gamma hunter is in.
+   Where it sits: action 2 in File 1, and row 2 of D_00718440 in File 2.
+   File 1: Steps (jtbl_006D6280): 0 GammaHunter_BehindAttackStep, 1 GammaHunter_LungeFromWaterStep, 2
+   GammaHunter_StepSwallowPull, 3 GammaHunter_GrabAttackStep, 4 GammaHunter_GrabSwallowFront, 5
+   GammaHunter_GrabAttackOtherStep, 6 GammaHunter_GrabSwallowJump, 7 GammaHunter_SwipeStep. File 2: Steps
+   (jtbl_006D6280): 0 GammaHunter_BehindAttackStep, 1 GammaHunter_LungeFromWaterStepF2, 2 GammaHunter_StepSwallowPull, 3
+   GammaHunter_GrabAttackStep, 4 GammaHunter_GrabSwallowFront, 5 GammaHunter_GrabAttackOtherStep, 6
+   GammaHunter_GrabSwallowJump, 7 GammaHunter_SwipeStep.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -76,6 +88,7 @@ void GammaHunter_Attack(Thing *t) {
 
 /* While it has a target, turns to the target's back and attacks with one motion, reaching as far as the target is
    tall (at most 2.5 times); then goes back to action 1, step 3.
+   Where it sits: action 2 (GammaHunter_Attack), step 0 in File 1, and row 2 of D_00718440, step 0 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -116,6 +129,7 @@ void GammaHunter_BehindAttackStep(Thing *t) {
    (action 2, step 2). Then it springs back down under the water over 16 game frames (motion 0x12) and goes back to
    action 1, step 3; with nothing in the way it goes straight back.
    File 2 hits with bank 0x4F and also sets status bit 0x2000 when it grabs.
+   Runs every frame it is in action 2 (GammaHunter_Attack), step 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -202,7 +216,8 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
 /* Action 2, step 2. Traces wall clearance behind its target, pulls into alignment over 5 ticks in motion 0x11, then
    retreats into the water in motion 0x12 before resuming action 1 or 3 by health.
    File 2 also sets status bit 0x2000.
-   Name: from a community label, not checked against the game.
+   Where it sits: action 2 (GammaHunter_Attack), step 2 in File 1, and row 2 of D_00718440, step 2 in File 2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void GammaHunter_StepSwallowPull(Thing *t) {
@@ -283,6 +298,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
 
 /* Action 2, step 7: swipes at the target with one attack motion and its hit sound, then goes back to action 1, step
    3.
+   Where it sits: action 2 (GammaHunter_Attack), step 7 in File 1, and row 2 of D_00718440, step 7 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -304,6 +320,9 @@ void GammaHunter_SwipeStep(Thing *t) {
 
 /* Action 3, being hurt: sets bit 0x10 of its enemy set's dead byte (not known what it is for) and runs the hurt step
    it is in.
+   Where it sits: action 3 in File 1, and row 3 of D_00718440 in File 2.
+   Steps (jtbl_006D62A0): 0 GammaHunter_Flinch, 1 GammaHunter_FlinchBySide, 2 GammaHunter_FinishFall, 3
+   GammaHunter_KnockbackFlyStep.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -318,6 +337,7 @@ void GammaHunter_Hurt(Thing *t) {
 }
 
 /* Action 3, step 0: flinches with one of two motions (a different pair in water), then chooses its next action.
+   Where it sits: action 3 (GammaHunter_Hurt), step 0 in File 1, and row 3 of D_00718440, step 0 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -340,6 +360,8 @@ void GammaHunter_Flinch(Thing *t) {
 }
 
 /* Action 4, being down: runs the step the downed gamma hunter is in.
+   Where it sits: action 4 in File 1, and row 4 of D_00718440 in File 2.
+   Steps: None, listed at GammaHunter_Attack above.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -354,6 +376,7 @@ void GammaHunter_Down(Thing *t) {
 
 /* Action 4, step 0: lies on the ground until its wait ends and then gets up (action 4, step 1).
    In File 1 a negative starting timer makes it wait for the enemy set to restart instead.
+   Where it sits: action 4 (GammaHunter_Down), step 0 in File 1, and row 4 of D_00718440, step 0 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -407,6 +430,7 @@ void GammaHunter_LieDownStep(Thing *t) {
 
 /* Action 3, step 1: flinches with one of four motions, chosen by whether it is in water and by the side the hit
    came from, then chooses its next action.
+   Where it sits: action 3 (GammaHunter_Hurt), step 1 in File 1, and row 3 of D_00718440, step 1 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -439,6 +463,7 @@ void GammaHunter_FlinchBySide(Thing *t) {
 /* NOT USED BY FILE 2: its own is in game/enemies/gamma_hunter/gamma_hunter_f2.c. */
 /* Picks at random which of its two motion variants a step will use (in action 1 steps 0, 2, 6 and 7, and action 3
    step 0).
+   Called by GammaHunter_SetStepTimers.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in gamma_hunter_f2.c.
@@ -471,6 +496,7 @@ void GammaHunter_RollVariant(Thing *t) {
    Both games. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: a one-sided case list in the
    original's compare order (2 and 5 last); the unkE store of the countdown families matches without tricks.
+   Called by GammaHunter_ChooseAction, GammaHunter_Init, GammaHunter_StartAction and 2 others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

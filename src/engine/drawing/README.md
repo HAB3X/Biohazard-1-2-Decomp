@@ -42,16 +42,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `DrawList_PublishMain` | Closes the main draw list (the one the font and 2D primitives are added to) with an end tag, queues it on the VIF1 channel when it holds anything, and flips it ... |
-| `DrawList_BuildSecond` | Builds the second list (GAME.BIN fills it) and closes it |
-| `DrawList_SendFrame` | Sends the frame's draw lists |
-| `Text_WidenToDoubleByte` | Copies Shift-JIS text to dst, turning each single-byte character into its double-byte form (gDoubleByteForms) and copying double-byte characters as they are, ... |
+| `select_draw_list` | Chooses the list that text and shapes are added to: 0 the main list, anything else the second one |
+| `DrawList_PublishMain` | Closes the main draw list with an end mark, queues it on the VIF1 channel when it holds anything, and flips it to its other buffer |
+| `DrawList_BuildSecond` | Builds the second list: GAME.BIN's code (func_6AC010) adds its commands to it, then it is closed with an end mark |
+| `DrawList_SendFrame` | Sends the frame's draw lists, once a frame at the end of drawing (draw_frame, Frame_RunSystemFrames) |
+| `Text_WidenToDoubleByte` | Copies Shift-JIS text (the Japanese text code: one byte for plain letters, two for kana and kanji) to dst, turning each one-byte letter into its two-byte, ... |
 
 ### [effect_draw.c](effect_draw.c)
 
 | Function | What it does |
 |---|---|
-| `Effect_Draw` | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it ... |
+| `Effect_Draw` | Draws one effect, each frame it is on screen: the right part of its model (for its current animation frame, or a fixed part when flag 0x4000 is set), with its ... |
 
 ### [fade.c](fade.c)
 
@@ -212,14 +213,15 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Angle_SinEighthTurns` | sin of an angle in eighths of a turn (as Angle_SinEighthTurns) |
-| `Angle_Sin16F2` | sin of a 16-bit angle |
-| `Angle_Cos16F2` | cos of a 16-bit angle (as Angle_Cos16) |
-| `Mtx_RotAnglesZYX` | Rotates m by three 16-bit angles (File 2's copy of Mtx_RotAnglesZYX) |
-| `Mtx_SetAnglesF2` | A rotation matrix from three 16-bit angles (File 2's copy of Mtx_SetAngles) |
-| `Ingame_RenderFrameF2` | Draws one in-game frame, File 2's form of Ingame_RenderFrame: the shadows of players, partners and enemies (only of those more than 0x30 opaque), the ... |
-| `RoomItem_DrawF2` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part, with the materials of its picture set when the ... |
-| `Effect_DrawCallbackF2` | Render callback: runs Effect_Draw on the callback's argument |
+| `Angle_SinEighthTurns` | Answers the sine of an angle given in eighths of a turn (a times pi/4 radians) |
+| `Angle_Sin16F2` | Answers the sine of an angle in the game's units (0x10000 a full turn) |
+| `Angle_Cos16F2` | Answers the cosine of an angle in the game's units |
+| `Mtx_RotAnglesZYX` | Turns matrix m by three angles in the game's units (around z, then y, then x) |
+| `Mtx_SetAnglesF2` | Makes m a rotation matrix from three angles in the game's units |
+| `Ingame_RenderFrameF2` | Draws one frame of play, every frame during a game: the shadows of the players, partners and enemies (only of those more than 0x30 of 0xFF opaque, and not ... |
+| `Actor_DrawByKindF2` | Draws one thing by its type: a player (with its lights, between func_0068FD80 and publish_base_lighting_block), a computer character or an enemy through their ... |
+| `RoomItem_DrawF2` | Draws an item lying in the room: each of its bones into place (from the room's object model's poses), then its model, with the materials of its picture set ... |
+| `Effect_DrawCallbackF2` | Render callback that draws the effect it was given (Effect_Draw) |
 
 ### [logo.c](logo.c)
 
@@ -241,16 +243,16 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `DrawCb_Init` | Fills the free list of 0x100 callback ids (from 0xFF down) and starts the pool |
-| `DrawCb_ResetAndRun` | Resets the callback pool, then runs every registered render callback |
-| `DrawCb_Reset` | Fills the free list of callback ids as DrawCb_Init does, and clears the callbacks |
-| `DrawCb_AddByDepth` | Queues fn(arg) in bucket 0x9F - depth: depth, or -1 when depth is 0x100 or more or the pool is empty |
-| `DrawCb_AddByDistance` | Queues fn(arg) at distance dist (0 to 50000) from the camera |
-| `DrawCb_RunFrame` | Runs this frame's draw callbacks |
-| `DrawCb_Take` | Takes a callback from the pool (cleared), NULL when none is left |
-| `DrawCb_Return` | Gives back the callback just taken: it steps the id stack back, so only the latest take can be returned |
-| `DrawCb_InsertByDistance` | Links e into the list at head, before the first entry that is nearer than it or as near (the list runs far to near) |
-| `DrawCb_AddByCameraDistance` | Queues fn(arg) to be drawn back to front by the distance of pos from the camera (within 50000) |
+| `DrawCb_Init` | Empties the draw list: sets up the 0xA0 buckets (plplInit) and puts all 256 entry numbers back on the free stack (255 on the bottom, 0 on top) |
+| `DrawCb_ResetAndRun` | Runs every frame (30 a second) from run_frame_tasks: empties the draw list (DrawCb_Init), then runs every function on the frame callback list (gFrameCallbacks, ... |
+| `DrawCb_Reset` | Puts all 256 entry numbers back on the free stack, as DrawCb_Init does, and is meant to clear the entries |
+| `DrawCb_AddByDepth` | Queues fn(arg) to be drawn at depth depth (0 to 0x9F; a bigger depth is drawn earlier, further back), in bucket 0x9F minus depth |
+| `DrawCb_AddByDistance` | Queues fn(arg) at distance dist from the camera (0 to 50,000 game units; below 0 counts as 0), sorted among the entries of its bucket |
+| `DrawCb_RunFrame` | Draws the frame: walks the draw list from the far end to the near and runs each entry's function |
+| `DrawCb_Take` | Takes a free entry from the pool (its number off the top of the free stack), cleared; NULL when none is left |
+| `DrawCb_Return` | Gives back the entry just taken, by stepping the free stack back one (only the latest take can be returned) |
+| `DrawCb_InsertByDistance` | Links entry e into the list at head, in front of the first entry that is as near as it or nearer, so the list stays far to near |
+| `DrawCb_AddByCameraDistance` | Queues fn(arg) by how far pos is from the camera (gCamera.pos), as DrawCb_AddByDistance does with that distance |
 
 ### [projection.c](projection.c)
 

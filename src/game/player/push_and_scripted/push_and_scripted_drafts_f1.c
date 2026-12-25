@@ -18,7 +18,7 @@
 #include "game_rooms_objects_f1_decls.h"
 #include "push_and_scripted_drafts_f1_decls.h"
 
-s8 Grid_GetParameter4(u8 type, s32 a);
+s8 Grid_GetMostPushers(u8 type, s32 a);
 s32 Grid_ClassifyPush(s32 id, Actor *o);
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: macros, not functions: the
@@ -54,7 +54,7 @@ s32 Grid_ClassifyPush(s32 id, Actor *o);
    In: o, the character (unkCB0, the object's slot in gRoomObjects). Out: 1 when it started a new step, else 0.
    What the player sees:
    - answer "yes" (1): with a number of pushers the object allows, the character gets ready to push (step 0xAF); with
-     too many (more than the object type's byte 4) or too few (fewer than its byte 2, Grid_GetRequestThreshold) it lets
+     too many (more than the object type's byte 4) or too few (fewer than its byte 2, Grid_GetFewestPushers) it lets
      go and stands;
    - answer "no" (2): when the object cannot move (Grid_ClassifyPush answers 1) the character still goes to step 0xAF;
      otherwise it lets go;
@@ -80,13 +80,13 @@ s32 route_grid_slot_request_by_answer(DrawObjFull *o) {
     switch (o->serverAnswer) {
     case 1: /* "yes": check the number of pushers, this character included */
         o->serverAnswer = 0;
-        limit = Grid_GetParameter4(o->unkCB0, 1); /* the most the object's type allows (its byte 4) */
+        limit = Grid_GetMostPushers(o->unkCB0, 1); /* the most the object's type allows (its byte 4) */
         if (limit < (u8)count_other_actors_in_motion_8(o) + 1) {
             o->pushFrames = 0;
             RELEASE_GRID_SLOT(o);
             return 1;
         }
-        limit = Grid_GetRequestThreshold(o->unkCB0); /* the fewest (its byte 2) */
+        limit = Grid_GetFewestPushers(o->unkCB0); /* the fewest (its byte 2) */
         if ((u8)count_other_actors_in_motion_8(o) + 1 < limit) {
             o->pushFrames = 0;
             RELEASE_GRID_SLOT(o);

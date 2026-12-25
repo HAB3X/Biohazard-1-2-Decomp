@@ -15,6 +15,8 @@ extern int _GetFreeEntrySize(int, int, int, int *);
    own name is still its place in memory (Sony's name is not known); func_00183D48 is the name check in
    func_002B8188_f1.c. In: `a`, the card; `b`, the folder's name. Out: the count, or an error code: 0x81010014 when the
    name is not a folder.
+   Called by basic_thread.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186510.c func_00186510

@@ -13,6 +13,8 @@ extern int sce_delete_sema(void);
 
 /* Collects the network settings driver's answer. In: `mode`, 0 to wait for it, 1 to check without waiting. Out: 0 when
    the answer is in (the lock is then deleted), 1 when not yet, -1 when no request is out, -101 for a bad mode.
+   Called by sceNetcnfifSync, sceNetcnfifCheck, sceNetcnfifTerm.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D438.c sce_sync

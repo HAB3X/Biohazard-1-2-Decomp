@@ -12,6 +12,7 @@ extern void* memset(void* s, int c, unsigned int n);
 
 /* Clears the settings library's record of its memory card connection (include/sdk/libnetcnfif.h): no connection, no
    users. It runs when the card service starts and when the last user lets go.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC828.c initialize_mc2_socket

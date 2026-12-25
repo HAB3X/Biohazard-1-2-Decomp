@@ -18,6 +18,7 @@ extern char D_0021FD58[]; /* "sceMpegGetPicture is aborted\n" */
 /* Decodes the movie until one picture is ready to show. This is the heart of playing a movie: the game calls it once
    for every picture it shows (through sceMpegGetPicture).
    In: `mp`, the movie. Out: 1 when a picture is ready or the movie has ended, -1 on an error.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_0010B690.c _getpic

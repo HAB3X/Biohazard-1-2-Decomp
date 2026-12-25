@@ -1,16 +1,23 @@
 /* BOTH GAMES | engine > memory > block_copy.c */
-/* The Capcom library's fast memory copies and fills in 4, 16, 32 and 64-byte steps (flPS2_Mem_move...,
-   flPS2_Clear_Mem...,
-   flPS2_Fill_Mem...), and flMemset. Each takes a count of steps, not of bytes. */
+/* The Capcom library's fast memory copies and fills, in steps of 4, 16, 32 and 64 bytes (flPS2_Mem_move...,
+   flPS2_Clear_Mem..., flPS2_Fill_Mem...), and flMemset and flMemcpy. Each fast one takes a count of steps, not of
+   bytes, and the count must be at least 1 (0 would run on through memory). They are written by hand in the PS2's own
+   instructions (asm): a word is 4 bytes, a doubleword 8, a quadword 16. Many have no caller in the C yet.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 
 void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n);
 void flPS2_Mem_move64(u128 *src, u128 *dst, s32 n); /* copies n matrices (assembly) */
 
 void flPS2_Mem_move(u32 *src, u32 *dst, u32 count);
-/* Copies count words from src to dst; count must be at least 1.
+/* Copies count words (4 bytes each) from src to dst; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
    match: hand-written in the original (no compiler pads a loop this way)
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move(u32 *src, u32 *dst, u32 count) {
     .set noreorder
 L_loop:
@@ -25,9 +32,13 @@ L_loop:
 }
 
 void flPS2_Mem_move16(u32 *src, u32 *dst, s32 count);
-/* Copies count 16-byte blocks (count at least 1) from src to dst, one block per pass.
+/* Copies count 16-byte blocks from src to dst, four words at a time; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
    match: hand-written in the original (no compiler pads a loop this way)
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move16(u32 *src, u32 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -54,9 +65,14 @@ typedef struct {
 } Block16;
 
 void flPS2_Mem_move16_8A(Block16 *src, Block16 *dst, s32 count);
-/* Copies count 16-byte blocks (count is at least 1), moving each as two doublewords.
+/* Copies count 16-byte blocks, each as two doublewords (src and dst on 8-byte bounds); count must be at least 1. No
+   caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
    match: hand-written in the original (no compiler pads a loop this way)
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move16_8A(Block16 *src, Block16 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -72,9 +88,14 @@ L_loop:
     nop
 }
 
-/* Copies n 16-byte units from src to dst; n must be at least 1.
-   Both games. */
-/* match: hand-written in the original (no compiler pads a loop this way) */
+/* Copies count 16-byte blocks, each as one quadword (src and dst on 16-byte bounds); count must be at least 1. The
+   frame, the mesh packets and the lobby's sprites use it.
+   Name: from Monster Hunter 1's symbols.
+
+   match: hand-written in the original (no compiler pads a loop this way)
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n) {
     .set noreorder
 L_loop:
@@ -89,9 +110,13 @@ L_loop:
 }
 
 void flPS2_Mem_move32(u32 *src, u32 *dst, s32 count);
-/* Copies count 32-byte blocks (count at least 1) from src to dst, one block per pass.
+/* Copies count 32-byte blocks from src to dst, eight words at a time; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
    match: hand-written in the original (no compiler pads a loop this way)
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move32(u32 *src, u32 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -119,9 +144,13 @@ L_loop:
     nop
 }
 
-/* Copies count 32-byte blocks (count is at least 1), moving each as four doublewords.
-   Both games. */
-/* match: hand-written in the original (no compiler pads a loop this way) */
+/* Copies count 32-byte blocks, each as four doublewords; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
+   match: hand-written in the original (no compiler pads a loop this way)
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move32_8A(u64 *src, u64 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -142,9 +171,13 @@ L_loop:
 }
 
 void flPS2_Mem_move32_16A(u128 *src, u128 *dst, s32 count);
-/* Copies count blocks of two 16-byte units from src to dst; count must be at least 1.
+/* Copies count 32-byte blocks, each as two quadwords; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
    match: hand-written in the original (no compiler pads a loop this way)
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move32_16A(u128 *src, u128 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -160,9 +193,14 @@ L_loop:
     nop
 }
 
-/* Copies count 64-byte blocks (count is at least 1), moving each as four quadwords.
-   Both games. */
-/* match: hand-written in the original (no compiler pads a loop this way) */
+/* Copies count 64-byte blocks (a 4 by 4 matrix each), each as four quadwords; count must be at least 1. The skeleton
+   and movie code use it.
+   Name: from Monster Hunter 1's symbols.
+
+   match: hand-written in the original (no compiler pads a loop this way)
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Mem_move64(u128 *src, u128 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -182,9 +220,13 @@ L_loop:
     nop
 }
 
-/* Zeroes count words starting at dst; count must be at least 1.
-   Both games. */
-/* match: hand-written in the original (no compiler pads a loop this way) */
+/* Zeroes count words (4 bytes each) from dst on; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
+   match: hand-written in the original (no compiler pads a loop this way)
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Clear_Mem(u32 *dst, u32 count) {
     .set noreorder
 L_loop:
@@ -196,9 +238,13 @@ L_loop:
     nop
 }
 
-/* Zeroes count quadwords starting at dst; count must be at least 1.
-   Both games. */
-/* match: hand-written in the original (no compiler pads a loop this way) */
+/* Zeroes count quadwords (16 bytes each) from dst on; count must be at least 1. The display code uses it.
+   Name: from Monster Hunter 1's symbols.
+
+   match: hand-written in the original (no compiler pads a loop this way)
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Clear_Mem16_16A(u128 *dst, s32 count) {
     .set noreorder
 L_loop:
@@ -211,9 +257,13 @@ L_loop:
 }
 
 void flPS2_Fill_Mem(u32 *dst, s32 count, u32 value);
-/* Stores a 32-bit value into count consecutive words (count is at least 1).
+/* Stores the 32-bit value into count words in a row; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
    match: hand-written in the original (no compiler pads a loop this way)
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Fill_Mem(u32 *dst, s32 count, u32 value) {
     .set noreorder
 L_loop:
@@ -225,9 +275,13 @@ L_loop:
     nop
 }
 
-/* Stores a quadword pattern into count quadwords (count is at least 1).
-   Both games. */
-/* match: hand-written in the original (no compiler pads a loop this way) */
+/* Stores the 16-byte value into count quadwords in a row; count must be at least 1. No caller in the C yet.
+   Name: from Monster Hunter 1's symbols.
+
+   match: hand-written in the original (no compiler pads a loop this way)
+
+   Games: Both games.
+   Versions: Japanese. */
 asm void flPS2_Fill_Mem16_16A(u128 *dst, s32 count, u128 value) {
     .set noreorder
 L_loop:
@@ -239,9 +293,12 @@ L_loop:
     nop
 }
 
-/* flMemset: Capcom's low-level library, memset.
-   Fills size bytes at p with value.
-   Both games. */
+/* flMemset: fl stands for Capcom's low-level library.
+   Fills size bytes at p with value, one byte at a time. The engine uses it to clear its records (system_work_init,
+   flPS2VramInit and others).
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese. */
 void flMemset(void *p, u8 value, s32 size) {
     u8 *dst = p;
     s32 i;
@@ -251,9 +308,11 @@ void flMemset(void *p, u8 value, s32 size) {
     }
 }
 
-/* flMemcpy: Capcom's low-level library, memcpy.
-   Copies n bytes.
-   Both games. */
+/* flMemcpy: fl stands for Capcom's low-level library.
+   Copies n bytes from src to dst, one byte at a time. The engine and the game use it for small copies.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017FEB0
 // src: MH1-SYM 0x0016F680
 void flMemcpy(void *dst, void *src, s32 n) {

@@ -91,7 +91,7 @@ s32 func_006C6E50(u8 *buf, s32 len) {
             p = buf + func_006C3020(buf);
         }
     }
-    /* Step over each part in turn, then compare. */
+    /* Step over each part in turn, then compare. A length that does not add up gives -0x6A (-106). */
     p = p + func_006C3100(p);
     return (len == p - buf) ? (s32)(p - buf) : -0x6A;
 }
@@ -123,7 +123,8 @@ s32 func_006C53E8(u8 *buf) {
         p[i] = src[i];
     }
     p += n;
-    /* Step 3. Ask whether the further parts are needed. An error here ends the message with one empty part. */
+    /* Step 3. Ask whether the further parts are needed. On an error it measures an empty part in a one-byte spot of
+       its own (`empty`, not the message) and returns only that size; nothing more is added to the message. */
     n = func_0072B0C0();
     if (n < 0) {
         empty = 0;

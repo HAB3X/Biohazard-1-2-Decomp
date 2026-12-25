@@ -92,16 +92,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `delete_hdd_partition` | Deletes the game's HDD partition and forgets it: 0 done, -4 for sceRemove's -2, -1 for -0x13, else -0x63 |
-| `switch_file_source_hdd_or_disc` | Switches the files' source to the HDD (hdd 1) or back to the disc (0), when an HDD with the game's partition is there: mounts or unmounts it and sets the file ... |
-| `delete_game_partition` | Deletes the game's HDD partition |
-| `mount_hdd_partition_pfs0` | Mounts the game's HDD partition as pfs0: (flag 4 added to mode) |
-| `unmount_pfs0` | Unmounts the pfs0 file system |
-| `build_disc_path` | "cdrom0:\NAME;1", with NAME upper-cased |
-| `build_hdd_file_path` | "pfs0:NAME" (HDD install) |
-| `build_partition_name` | "hdd0:&lt;name>," and an 8-character password made from key (digits and letters) |
-| `begin_resource_root_switch` | Asks for the files' source to change (hdd 0 disc, 1 HDD); service_resource_root_switch does it |
-| `service_resource_root_switch` | Switches the files' source to the one asked for: 0 when there's nothing to switch or it's done, 1 while switching, -1 when it failed |
+| `delete_hdd_partition` | Deletes the game's HDD partition and forgets it |
+| `switch_file_source_hdd_or_disc` | Switches where the game reads its files from: the HDD (hdd 1) or the disc (0), when an HDD with the game's partition is there |
+| `delete_game_partition` | Deletes the game's HDD partition (gGamePartitionName, with its password) |
+| `mount_hdd_partition_pfs0` | Mounts the game's HDD partition as pfs0: (the name the game's file paths use), with its password; mode plus 4 |
+| `unmount_pfs0` | Unmounts pfs0:, the game's HDD partition |
+| `build_disc_path` | Writes a file's disc path into dst: "cdrom0:\NAME;1", with NAME in capitals |
+| `build_hdd_file_path` | Writes a file's path on the installed game into dst: "pfs0:NAME". Name: worked out from what it does (first given by a fan's label list) |
+| `build_partition_name` | Writes the partition's full name into dst: "hdd0:" and name, a comma, then an 8-letter password made from key (each letter a digit or a letter, from the same ... |
+| `begin_resource_root_switch` | Asks for the files' source to change (hdd 0 the disc, 1 the HDD) and starts the switch from its first step; service_resource_root_switch does it over the next ... |
+| `service_resource_root_switch` | Runs the switch begin_resource_root_switch asked for, one step a frame |
 
 ### [iop_modules.c](iop_modules.c)
 

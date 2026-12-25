@@ -1,26 +1,24 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libusbkb > func_00223B90.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/usbkb/func_00223B90.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
-   symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
-   Everything else of the file is a
-   declaration here.
+   The functions below compile to the same bytes as Outbreak's, under the game's names for them.
+   Everything else of the file is a declaration here. The keyboard record is in include/sdk/libusbkb.h.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-typedef struct { char pad[0x10]; unsigned short s10; unsigned short buf[4]; char pad2[2]; int wr; int rd; int count; } Q223B90;
-typedef struct { int f0; int f4; int f8; int fc; Q223B90 q; } E223B90;
-extern E223B90* D_00322784;
+#include "sdk/libusbkb.h"
 
-/* Adds a key to a keyboard's short line of keys waiting to be reported again (key repeat). The line holds four. In:
-   `i`, which keyboard; `v`, the key. Out: 0 when added, -1 when the line is full.
+/* Adds a key to a keyboard's queue of keys waiting to be reported again (key repeat). The queue holds four. The key
+   reading (SetResult_Read) calls it when a repeat is due. In: `i`, which keyboard; `v`, the key (0 for an empty
+   report). Out: 0 when added, -1 when the queue is full. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/func_00223B90.c push_repbuf
 int push_repbuf(int i, unsigned short v) {
-    Q223B90* q = &D_00322784[i].q;
-    if (q->count >= 4) return -1;
-    q->buf[q->wr++] = v;
-    if (q->wr >= 4) q->wr = 0;
-    q->count++;
+    UsbKbRepeat* q = &USBKB_dev[i].repeat;
+    if (q->queued >= 4) return -1;
+    /* After the last of the four places, the next key goes in the first again. */
+    q->queue[q->queueIn++] = v;
+    if (q->queueIn >= 4) q->queueIn = 0;
+    q->queued++;
     return 0;
 }

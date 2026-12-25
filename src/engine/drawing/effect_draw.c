@@ -1,9 +1,12 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | engine > drawing > effect_draw.c */
-/* The drawing of one effect. It stands in a file of its own because the original compiled it with no prototype for
-   get_pitch_between_points and get_yaw_between_points in sight: Effect_Draw uses their results as plain ints, with no
-   mask, while every caller that sees the prototypes (ingame.c, through angles_between_points.h) masks the u16 they
-   return. So this file must not include that header. */
+/* The drawing of one effect (a visual effect: a spark, a splash of blood, smoke, a flash). It stands in a file of its
+   own because the original compiled it with no prototype (the line that tells the compiler a function's types) for
+   get_pitch_between_points and get_yaw_between_points in sight: Effect_Draw uses their answers as plain whole numbers,
+   with no mask, while every caller that sees the prototypes (ingame.c, through angles_between_points.h) masks the
+   16-bit angles they return. So this file must not include that header.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "world_state.h"
@@ -26,10 +29,22 @@
 #pragma push
 /* match: level 4 (it keeps 0.0f in a saved float register across the calls, as the original) */
 #pragma optimization_level 4
-/* Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with
-   its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the
-   camera for 0x800 (upright for 0x1000), in the room's space for 0x4000.
-   Both games. */
+/* Draws one effect, each frame it is on screen: the right part of its model (for its current animation frame, or a
+   fixed part when flag 0x4000 is set), with its colour and see-through level, its picture's scrolling, and its place,
+   turn and size. The effect drawing callbacks (Effect_DrawCallback, and File 2's own and room items) run it.
+
+   Flags (e->flags): 0x40 own colour; 0x80 own see-through level; 0x200 its picture scrolls; 0x400 another blend (how
+   its colours mix with what is behind); 0x800 always faces the camera (0x1000: turns only round the upright line, so it
+   stays standing); 0x4000 a fixed part, placed in the room's space; 0x8000 drawn; 0x10000 does not hide what is drawn
+   behind it later (no depth write).
+
+   Step map: set up the lights, the picture's scrolling and the blend; pick the model part; its colour and materials
+   (the surface settings of each picture); work out its matrix (the numbers that place, turn and size it), facing the
+   camera when asked; then draw it.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Effect_Draw(void *e0) {
     EffDraw *e = e0;
     EffDef *def;
@@ -51,6 +66,7 @@ void Effect_Draw(void *e0) {
     Mat44 m3;
     EffMat mat;
 
+    /* Lights on; no picture scrolling yet; see-through pixels are left out. */
     Lights_SetMode(1);
     reset_texture_matrix();
     def = e->def;
@@ -58,6 +74,7 @@ void Effect_Draw(void *e0) {
     flmatInit(&m);
     flSetRenderState(RS_ALPHA_TEST, 5);
     flSetRenderState(RS_ALPHA_REF, (u32)NULL);
+    /* A scrolling picture: move, turn and size the picture on the model (0x200). */
     if (e->flags & 0x200) {
         flmatMakeTrans(&m3, e->uv[0] + e->uvOfs[0], e->uv[1] + e->uvOfs[1], 0.0f);
         flmatSetXYZ33(&m3, 0.0f, 0.0f, e->uvRot);
@@ -67,11 +84,13 @@ void Effect_Draw(void *e0) {
         flmatSetXYZ33(&m3, 0.0f, 0.0f, 0.0f);
     }
     flSetRenderState(RS_UV_MTX, (u32)&m3);
+    /* How its colours mix with what is behind it. */
     if (e->flags & 0x400) {
         set_blend_mode(4, 1);
     } else {
         set_blend_mode(4, 5);
     }
+    /* Only an effect that is on, seen and marked to draw (0x8000). */
     if (e->active != 0 && e->visible != 0 && (e->flags & 0x8000)) {
         if (e->flags & 0x4000) {
             k = e->part;
@@ -80,6 +99,7 @@ void Effect_Draw(void *e0) {
                indexing adds in another order) */
             k = ((s16 (*)[16])((EffModel *)def->model)->frameParts)[e->frame][e->part];
         }
+        /* The part has a model: its colour (its own with 0x4000 and 0x40, else full white). */
         if (md->parts[k].model != -1 && md->parts[k].model != 0) {
             if ((e->flags & 0x4000) && (e->flags & 0x40)) {
                 col = (u32)(255.0f * e->col[3]) << 24;
@@ -92,6 +112,7 @@ void Effect_Draw(void *e0) {
             if (md->parts[k].unk88 != 0) {
                 apply_part_render_state(&md->parts[k], &col);
             }
+            /* Each picture's material, with the effect's own see-through level (0x80) and colour (0x40). */
             for (i = 0; i < md->parts[k].nTex; i++) {
                 memcpy(&mat, gMaterials[md->materialIds[md->parts[k].tex[i]]], 0x4C);
                 if (e->flags & 0x80) {
@@ -111,6 +132,7 @@ void Effect_Draw(void *e0) {
             p[1] = 0.0f;
             p[2] = 0.0f;
             if (e->flags & 0x4000) {
+                /* Room-space part: facing the camera (0x800), upright (0x1000), or following what it is tied to. */
                 if (e->flags & 0x800) {
                     if (e->flags & 0x1000) {
                         flmatGetTrans(p, e->mtx);
@@ -138,12 +160,14 @@ void Effect_Draw(void *e0) {
                 } else {
                     flmatInit(&m2);
                 }
+                /* Its size, turn and place, then the place of what it follows. */
                 flmatInit(&m);
                 flmatScaleVector33((f32 *)&m, e->scale);
                 Mtx_RotAngles(e->rot[0], e->rot[1], e->rot[2], &m);
                 flmatMul33_2(&m, &m2);
                 add_matrix_translation_xyz(&m, e->pos[0], e->pos[1], e->pos[2]);
                 add_matrix_translation_xyz(&m, p[0], p[1], p[2]);
+                /* Upright and facing the camera: turn it round the upright line only, towards the camera. */
                 if ((e->flags & 0x800) && (e->flags & 0x1000)) {
                     flmatInvert(&m3, &m);
                     flmatGetTrans(v, &m);
@@ -166,6 +190,7 @@ void Effect_Draw(void *e0) {
                     flmatSetTrans(&m, d[0], d[1], d[2]);
                 }
             } else {
+                /* Not a room-space part: facing the camera (the view turned back), or following its matrix. */
                 flmatInit(&m);
                 if (e->flags & 0x800) {
                     flmatInvert(&m2, (Mat44 *)&gViewMatrix);
@@ -184,10 +209,12 @@ void Effect_Draw(void *e0) {
                 add_matrix_translation_xyz(&m, e->pos[0], e->pos[1], e->pos[2]);
                 add_matrix_translation_xyz(&m, p[0], p[1], p[2]);
             }
+            /* Room-space parts are moved by the room's offset (D_00470910). */
             if (e->flags & 0x4000) {
                 flmatAddTrans2(&m, D_00470910);
             }
             flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
+            /* The lights it takes, then draw it (with no depth write for 0x10000). */
             if (md->parts[k].unk90[0] == 2) {
                 route_global_light_publication(e->unk238, 1);
             } else {

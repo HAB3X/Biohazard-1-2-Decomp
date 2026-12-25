@@ -1,43 +1,33 @@
 /* FILE 1 ONLY | game > rooms > objects > grid_reset_request_f1.c */
-/* GAME.BIN (File 1 only): the grid object reset that republishes the geometry. */
+/* GAME.BIN (File 1 only): Grid_ResetRequest, which ends a push on a room object (a box, a cabinet).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
 #include "game_rooms_objects_f1_decls.h"
 
-/* One of the room's extra object slots (gRoomObjects[32], 0x3C bytes): the grid objects. */
-typedef struct {
-    s8 active;
-    u8 room;
-    u8 unk2[2];
-    u16 type;
-    u8 unk6[0x14];
-    u8 dirMask;
-    s8 count;
-    s8 request;
-    u8 direction;
-    u8 unk1E;
-    u8 unk1F[5];
-    s32 flags;
-    s32 unk28;
-    u8 unk2C[0x10];
-} GridObject;
+extern RoomExtraSlot gRoomObjects[32];
 
-extern GridObject gRoomObjects[32];
+void Grid_UpdatePos(RoomExtraSlot *s);
 
-void Grid_UpdatePos(GridObject *g);
-
-/* Clears a room grid object's request and direction, updates its position when it is in the current room and
-   rebuilds the collision.
-   File 1 only. */
+/* Ends any push on room object id: it forgets the push and its direction, moves its model to where it now stands
+   when it is in the player's room, and rebuilds the room's walls so characters bump into it there. Runs when the
+   player pushing it is taken out of play (Player_BecomeZombie).
+   Name: from a community label (not checked against the game).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Grid_ResetRequest(u8 id) {
-    GridObject *g = &gRoomObjects[id];
+    RoomExtraSlot *g = &gRoomObjects[id];
 
-    if (g->active != 0) {
+    if (g->used != 0) {
+        /* forget the push: flag 2 (being moved), its length in frames and both directions */
         g->flags &= ~2;
-        g->request = 0;
-        g->direction = 0;
-        g->unk1E = 0;
+        g->push = 0;
+        g->move = 0;
+        g->helperSide = 0;
+        /* flag 1: placed; only an object in the player's room has a model to move */
         if ((g->flags & 1) && g->room == gOptions.room) {
             Grid_UpdatePos(g);
         }

@@ -2842,8 +2842,8 @@ netcnfif_card_link = 0x006B9640;
 netcnfif_card_socket = 0x006B9660;
 // src: SYPHON
 netcnfif_card_buffer = 0x006B9680;
-// src: PES6
-D_006B9780 = 0x006B9780;
+// src: BEHAVIOUR the connection record to the network settings driver: sceNetcnfifSetup binds it and every request is sent through it
+netcnfif_driver = 0x006B9780;
 // src: PES6
 D_006BA840 = 0x006BA840;
 // src: SYPHON

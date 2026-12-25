@@ -13,6 +13,7 @@ void WaitDma(sceDmaChan *chan);
    graphics chip, the sound chip and so on). The game waits before it reuses memory a copy is still reading. The body is
    Sony's sceDmaSync. In: `chan`, the channel; `mode`, 1 to check, anything else to wait; `timeout` is not used. Out:
    when checking, 1 while it still runs; otherwise 0.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_001049E0.gcc.c sceDmaSync

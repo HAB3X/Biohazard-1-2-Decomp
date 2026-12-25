@@ -1,16 +1,24 @@
 /* FILE 2 ONLY | online > lobby > menus > ranking_line_f2.c */
-/* NETWK.BIN, File 2: one line of the online ranking list, with the record's other players (File 1's is
-   ranking_line_f1.c). */
+/* NETWK.BIN, File 2: one line of the online ranking list (the best scores and times on the server), with the record's
+   other players. File 1's is ranking_line_f1.c.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "netwk_ranking.h"
 
 #pragma push
 /* match: built at optimisation level 4, as File 1's twin func_005C04F0. */
 #pragma optimization_level 4
-/* Widget task: one line of the ranking list, by slot. It draws the record's profile name, its rank (or OUT OF
-   RANKING), the character, the points (view 0) or the time, and under them up to three other players: a word by
-   their state, their character, "HN:" with the handle and "ID:" with the id. View 2 shows the records from the
-   sixth on. A row with no record is handed to Widget_DrawTitle.
-   File 2 only. */
+/* Each frame the ranking list is open: draws one line of it (a widget's task, by its slot). The line shows the record's
+   profile name, its rank (or OUT OF RANKING), the character played, one of two words by the record's flag, the points
+   (view 0) or the time, and under them up to three other players of that game: a word by their state, their character,
+   "HN:" with the handle (on-screen name) and "ID:" with the id. View 2 shows the records from the sixth on. A line with
+   no record (or no profile name) is drawn by Widget_DrawTitle instead. The ranking list's widget table (D_005E8A90)
+   runs it.
+
+   Times are in frames, at 30 a second: 108,000 frames are an hour, 1,800 a minute.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005B8390(NetWidget *w) {
     s32 value;
     s32 view;
@@ -29,6 +37,7 @@ void func_005B8390(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* The first frame: its size and place for its slot. Runs on into the drawing (no break). */
         w->step++;
         w->flags |= 0x200;
         w->unk3C = D_24AA38[w->index];
@@ -38,6 +47,7 @@ void func_005B8390(NetWidget *w) {
         w->unk39 = v->choice;
         w->unk44 = v->scale;
     case 1:
+        /* The list scrolled or grew: move to the new place (the grow scale is a percent of 144 dots). */
         if (w->unk39 != v->choice) {
             w->y = D_005E8BC0[(u8)w->unk38][w->index];
             w->unk39 = v->choice;
@@ -46,6 +56,7 @@ void func_005B8390(NetWidget *w) {
             w->y = (s16)(144.0f * ((f32)v->scale / 100.0f)) + D_005E8BC0[(u8)w->unk38][w->index];
             w->unk44 = v->scale;
         }
+        /* Only widget 0 draws; which record its slot shows (slots 4 and 5 are the ones scrolling in). */
         if (w->index != 0) {
             break;
         }
@@ -66,6 +77,7 @@ void func_005B8390(NetWidget *w) {
         if (i >= v->total) {
             break;
         }
+        /* View 2 starts at the sixth record; a slot with no record shows the title line. */
         view = v->view;
         if (view == 2) {
             i += 5;
@@ -83,6 +95,7 @@ void func_005B8390(NetWidget *w) {
         ui_draw_set_size(24);
         x = w->x;
         y = w->y - 24;
+        /* The profile name, 24 dots high. */
         nm = resolve_profile_record_name(v->name[i]);
         if (nm != NULL) {
             draw_lobby_text(x, y, 0, nm);
@@ -93,6 +106,7 @@ void func_005B8390(NetWidget *w) {
         }
         ui_draw_set_color(10);
         ui_draw_set_size(24);
+        /* The rank, the value and the character, for points (view 0) or time. */
         if (v->view == 0) {
             rank = v->row[i].pointsRank;
             value = v->row[i].points;
@@ -102,6 +116,7 @@ void func_005B8390(NetWidget *w) {
             value = v->row[i].frames;
             chr = v->row[i].timeChar;
         }
+        /* "1st", "2nd", "3rd" or "Nth", or OUT OF RANKING when it has no rank. */
         if (rank != 0) {
             switch (rank) {
             case 1:
@@ -124,6 +139,7 @@ void func_005B8390(NetWidget *w) {
         }
         ui_draw_set_size(20);
         ui_draw_set_color(0);
+        /* The character played (numbers from 8 are the alternate characters), then the word for the record's flag. */
         if (chr >= 8) {
             nm = get_alternate_character_name(lookup_id_to_index(chr - 8));
             if (nm != NULL) {
@@ -137,6 +153,7 @@ void func_005B8390(NetWidget *w) {
         } else {
             draw_lobby_text(x + 244, y + 32, 0, *D_005DCE8C[0]);
         }
+        /* The points, or the time as hours, minutes and seconds. */
         if (v->view == 0) {
             sprintf(buf, f2_D_005F9478, value);
         } else {
@@ -147,6 +164,7 @@ void func_005B8390(NetWidget *w) {
         y += 64;
         ui_draw_set_size(16);
         x += 144;
+        /* The other players, one line of 16-dot text each (18 dots apart); an empty place is skipped. */
         for (j = 0; j < RANK_MATES; j++) {
             if (v->view == 0) {
                 st = row->pointsMates.state[j];

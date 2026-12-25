@@ -28,7 +28,7 @@
 
 u8 Leechman_FindTargetOrItem(Thing *t);
 s32 Leechman_CanAttackNearTarget(Thing *t);
-s32 probe_rotated_offset_against_grid(Thing *t, f32 *off, s16 ang, f32 *hit,
+s32 Coll_DoorLockAhead(Thing *t, f32 *off, s16 ang, f32 *hit,
                                                                   f32 *normal);
 void Leechman_ChooseIdleStep(Thing *t);
 void Leechman_StartAction(Thing *t, s32 act, s32 step);
@@ -181,7 +181,7 @@ void Leechman_ChooseAction(Thing *t) {
     }
     /* Something stands in the way of a target close by: beat on it (step 14). */
     if ((p->status & 0x20000000) && t->targetDist <= 350.0f &&
-        probe_rotated_offset_against_grid(
+        Coll_DoorLockAhead(
             t, off.v, (s16)Enemy_GetBearingToPlayer(t, p->kind), hit, normal) == 2) {
         Leechman_StartAction(t, 1, 14);
         return;

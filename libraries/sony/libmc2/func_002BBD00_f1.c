@@ -19,6 +19,7 @@ extern char *SyncDma(int);
 
 /* Asks whether the card in a slot has been changed since the last time this was asked. In: `i`, the card connection.
    Out: non-zero when it is a new card; 0 when it is the same one or nothing answers.
+   Name: Sony's, from Viewtiful Joe's symbol list. delegate_libmc2_card_device_status_query calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBD00.c _sceMcCoreCheckNewCard

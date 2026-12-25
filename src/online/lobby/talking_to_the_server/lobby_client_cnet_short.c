@@ -1,37 +1,53 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lobby_client_cnet_short.c */
-/* NETWK.BIN: small answers and jobs of the lobby client: entering a plaza, lobby or room, making a room, the
- * permissions for a room's name and password, and the job that reads the player's record.
- * Start at cnLBS_Read_PersonalRecord; its job (__cnet_bgProg_ReadPersonalRecord) and sender
- * (__cnet_SendReq_PersonalRecord) follow. The others stand alone. */
+/* NETWK.BIN: small pieces of the lobby client (the part of the game that talks to Capcom's lobby server, the computer
+   that runs the online plazas, lobbies and rooms). They handle the server's short answers when the player enters a
+   plaza, lobby or room or makes a room, keep File 1's name and password permissions for rooms, and run the job that
+   reads the player's personal records (their best scores per scenario) at the end of the login. Start at
+   cnLBS_Read_PersonalRecord; its job (__cnet_bgProg_ReadPersonalRecord) and its request (__cnet_SendReq_PersonalRecord)
+   follow. The others stand alone.
+
+   How the games differ: the battle result request and the two permission answers are in File 1 only. File 1 asks for up
+   to 48 records and two parts of each; File 2 for up to 11 and one part.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
 #include "lobby_talking_to_the_server_decls.h"
 #include "lobby_client_cnet_short_decls.h"
 #include "capcom/lobby_cmd.h"
 
-/* The settings of a room to make: its name, password and rules. */
-
 void __cnet_bgProg_ReadPersonalRecord(int);
-/* _cnet_RecvFromLbs_RequestBattleResult: message from the lobby server, request battle result.
-   The server's request 0x6138: sends the record of the match just played, during the login only.
-   File 1 JP/US only. */
+/* The server's message 0x6138 asks for the record of the game just played: the game sends it (Lbs_AnswerMatchRecord),
+   but only while the login job (burst job 0) runs. Runs when the message comes in, from the lobby client's message
+   table (gLobbyCmdHandler).
+   Name: from Monster Hunter 1's symbols.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void _cnet_RecvFromLbs_RequestBattleResult(void) {
     if (CnetSys_w.burst[0].state != 0) {
         Lbs_AnswerMatchRecord();
     }
 }
 
-/* cnLBS_Read_PersonalRecord: lobby server request, read personal record.
-   Asks for up to 48 entries (File 2: 11) of the player's record by their numbers, reporting to cb; -1 while this is
-   already going on.
+/* Starts burst job 8 (a burst job is one of the lobby client's background jobs, run one step a frame), which asks the
+   server for the player's personal records. n is how many records, numbers the record numbers (File 1 at most 48, File
+   2 at most 11), cb the function told when all the answers are in. Answers 0 when the job started, -1 when it is
+   already running. The last login screen (LoginFinish_RunStep) runs it.
+   Name: worked out from what it does.
+
    match: D_006876D9 is filled through CnetSys_w; by its own name the store is two instructions shorter.
-   File 1 JP/US + File 2 only. */
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 cnLBS_Read_PersonalRecord(u8 n, u8 *numbers, void (*cb)()) {
     s32 i;
 
     if (CnetSys_w.burst[8].state == 0) {
+        /* Clear the list of numbers and the place the answers go (26,892 bytes in File 1, 3,084 in File 2). */
         memset(D_006876D9, 0, BY_GAME(0x30, 0xB));
         memset(D_0067E7C4, 0, BY_GAME(0x690C, 0xC0C));
+        /* Keep the count to the most the list holds, then copy the numbers in. */
         if (n > BY_GAME(0x30, 0xB)) {
             n = BY_GAME(0x30, 0xB);
         }
@@ -40,6 +56,7 @@ s32 cnLBS_Read_PersonalRecord(u8 n, u8 *numbers, void (*cb)()) {
         for (i = 0; i < n; i++) {
             ((u8 *)&CnetSys_w + i)[BY_GAME(0x3C029, 0x36755)] = numbers[i];
         }
+        /* Start the job at its first step. */
         CnetSys_w.burst[8].cb = cb;
         CnetSys_w.burst[8].state = 1;
         CnetSys_w.burst[8].run = __cnet_bgProg_ReadPersonalRecord;
@@ -49,9 +66,11 @@ s32 cnLBS_Read_PersonalRecord(u8 n, u8 *numbers, void (*cb)()) {
     return -1;
 }
 
-/* __cnet_SendReq_PersonalRecord: request to the lobby server, personal record.
-   Asks for one entry of a part of the player's record (request 0x6145).
-   File 1 JP/US + File 2 only. */
+/* Sends the server request 0x6145: one part (part) of one personal record (entry). The record job sends one or two each
+   frame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void __cnet_SendReq_PersonalRecord(s32 part, s32 entry) {
     SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_RECORD);
     SetSendData8(&send_work, part);
@@ -60,8 +79,12 @@ void __cnet_SendReq_PersonalRecord(s32 part, s32 entry) {
     Write_Socket(&send_work);
 }
 
-/* Clears the start of the lobby work, the request slots and the jobs.
-   File 1 JP/US + File 2 only. */
+/* Clears the lobby client's state: not connected, its words at bytes 4 to 0x13 and 0x1469 (not named yet), and every
+   request slot and burst job. Runs when the online screens start or start again (FrontEnd_Reset, FrontEnd_Setup,
+   FrontEnd_Restart). Answers 0.
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 reset_net_session_state(void) {
     CnetSys_w.active = 0;
     CnetSys_w.x14 = 0;
@@ -76,9 +99,12 @@ s32 reset_net_session_state(void) {
     return 0;
 }
 
-/* _cnet_RecvFromLbs_AnswerPlazaEntry: message from the lobby server, answer plaza entry.
-   The answer to request 0x6207: the player is in the plaza asked for.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerPlazaEntry: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to request 0x6207 (enter a plaza): when it worked (result 0) the plaza becomes the one the player
+   is in. Either way the request's caller is told (_cnet_Return_CallBack). Runs when the answer comes in.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerPlazaEntry(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(0);
@@ -86,9 +112,12 @@ void _cnet_RecvFromLbs_AnswerPlazaEntry(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerPlazaExit: message from the lobby server, answer plaza exit.
-   The answer to request 0x6306: the player has left the plaza.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerPlazaExit: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to request 0x6306 (leave the plaza): when it worked, the player is in no plaza now. Either way
+   the request's caller is told.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerPlazaExit(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_ClearEntryFloorInfo(0);
@@ -96,9 +125,11 @@ void _cnet_RecvFromLbs_AnswerPlazaExit(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerLobbyEntry: message from the lobby server, answer lobby entry.
-   The answer to request 0x6305: the player is in the lobby asked for.
-   File 1 JP/US + File 2 only. */
+/* The server's answer to request 0x6305 (enter a lobby): when it worked, the lobby becomes the one the player is in.
+   Either way the request's caller is told.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerLobbyEntry(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(1);
@@ -106,9 +137,12 @@ void _cnet_RecvFromLbs_AnswerLobbyEntry(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomCreate: message from the lobby server, answer room create.
-   The answer to request 0x6407: the player is in the room made.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerRoomCreate: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to request 0x6407 (make a room): when it worked, the new room becomes the one the player is in.
+   Either way the request's caller is told.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(2);
@@ -116,9 +150,13 @@ void _cnet_RecvFromLbs_AnswerRoomCreate(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* Keeps the settings of the room to make and starts the job that sends them, reporting to cb; -1 while it is already
-   going on.
-   File 1 JP/US + File 2 only. */
+/* Makes a room: keeps the room's settings (name, password and rules) and starts burst job 6
+   (__cnet_bgProg_RoomSetRule), which sends them to the server, telling cb when it is done. Answers 0 when the job
+   started, -1 when it is already running (the settings are copied either way). Runs when the player makes a room
+   (Room_Make, and QuickEntry_MakeRoom for a quick game).
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 create_slot_sm_arm(NetRoomMake *settings, void (*cb)()) {
     CnetSys_w.rule = *settings;
     if (CnetSys_w.burst[6].state == 0) {
@@ -131,9 +169,12 @@ s32 create_slot_sm_arm(NetRoomMake *settings, void (*cb)()) {
     return -1;
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomEntry: message from the lobby server, answer room entry.
-   The answer to request 0x6406: the player is in the room asked for.
-   File 1 JP/US + File 2 only. */
+/* _cnet_RecvFromLbs_AnswerRoomEntry: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to request 0x6406 (enter a room): when it worked, the room becomes the one the player is in.
+   Either way the request's caller is told.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void _cnet_RecvFromLbs_AnswerRoomEntry(void) {
     if (CnetSys_w.rres == 0) {
         __cnet_SetEntryFloorInfo(2);
@@ -141,9 +182,12 @@ void _cnet_RecvFromLbs_AnswerRoomEntry(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomNamePermission: message from the lobby server, answer room name permission.
-   The answer to request 0x6601: keeps its byte as the permission for a room's name.
-   File 1 JP/US only. */
+/* _cnet_RecvFromLbs_AnswerRoomNamePermission: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to request 0x6601: when it worked, keeps its one byte, the permission for a room's name, in the
+   rule table. Either way the request's caller is told.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void _cnet_RecvFromLbs_AnswerRoomNamePermission(void) {
     u8 permission;
 
@@ -154,9 +198,12 @@ void _cnet_RecvFromLbs_AnswerRoomNamePermission(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* _cnet_RecvFromLbs_AnswerRoomPasswordPermission: message from the lobby server, answer room password permission.
-   The answer to request 0x6602: keeps its byte as the permission for a room's password.
-   File 1 JP/US only. */
+/* _cnet_RecvFromLbs_AnswerRoomPasswordPermission: _cnet_RecvFromLbs_ stands for message from the lobby server.
+   The server's answer to request 0x6602: when it worked, keeps its one byte, the permission for a room's password, in
+   the rule table. Either way the request's caller is told.
+   Name: from Monster Hunter 1's symbols.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void _cnet_RecvFromLbs_AnswerRoomPasswordPermission(void) {
     u8 permission;
 
@@ -167,10 +214,18 @@ void _cnet_RecvFromLbs_AnswerRoomPasswordPermission(void) {
     _cnet_Return_CallBack(0);
 }
 
-/* The job cnLBS_Read_PersonalRecord starts. Step 1 asks for one entry a frame: both parts of it in File 1; File 2 asks
-   for part 0
-   only and by its place in the list. Step 2 waits for all the answers, which res counts, and step 3 reports.
-   File 1 JP/US + File 2 only. */
+/* Burst job 8, one step each frame: asks for each personal record in turn, waits for every answer, then tells the
+   caller. job->a0C counts the records asked for; job->res counts the answers (the answer code adds to it).
+
+   Step map (job->x21): 0 clear the counts; 1 ask for one record a frame until all are asked; 2 wait until all answers
+   are in; 3 stop the job and tell the caller (result 0).
+   Name: worked out from what it does.
+
+   How the games differ: File 1 asks for parts 0 and 1 of each record by its number, so it waits for twice the count of
+   answers; File 2 asks for part 0 only, by the record's place in the list.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void __cnet_bgProg_ReadPersonalRecord(int slot) {
     CNET_RES res;
     s32 i;
@@ -181,11 +236,13 @@ void __cnet_bgProg_ReadPersonalRecord(int slot) {
     if (job->state != 0) {
         switch (job->x21) {
         case 0:
+            /* Step 0: no records asked for yet, no answers yet. */
             job->x21++;
             job->res = 0;
             job->a0C = 0;
             break;
         case 1:
+            /* Step 1: ask for the next record; after the last, go on to step 2. */
 #ifdef VERSION_F2
             k = job->a0C;
             __cnet_SendReq_PersonalRecord(0, k);
@@ -206,11 +263,13 @@ void __cnet_bgProg_ReadPersonalRecord(int slot) {
 #endif
             break;
         case 2:
+            /* Step 2: wait until every answer has come. */
             if (job->res >= BY_GAME(D_006876D8[0] * 2, D_006876D8[0])) {
                 job->x21++;
             }
             break;
         case 3:
+            /* Step 3: stop the job and tell the caller it worked. */
             job->state = 0;
             job->x21 = 0;
             res.val = 0;

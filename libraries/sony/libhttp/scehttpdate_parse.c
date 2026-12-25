@@ -36,6 +36,7 @@ const char D_0071A700[] = " GMT";
 /* Turns a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37 GMT") into a count of seconds. The
    library uses it for the expiry dates of pages and cookies. In: `str`, `len`, the text; `out`, where to put the
    seconds. Out: 0, or -1 when the text is not a date of that form.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt2
@@ -69,7 +70,7 @@ long long rfc_date2time(const char *str, int len, long long *out) {
     }
     str += 2;
     if (*str != sep1 && *str != '-') {
-    bad: /* match: the shared failure sits here */
+    bad: /* every failure above comes here (match: the one shared failure exit sits here) */
         return -1;
     }
     sep2 = *str++;
@@ -153,6 +154,7 @@ gotleap:
 /* Turns a date written the older way some servers use ("Sun Nov 06 1994 08:49:37") into a count of seconds. It differs
    from rfc_date2time in the order of the parts: no comma, month before day, and no "GMT". In: `str`, `len`, the text;
    `out`, where to put the seconds. Out: 0, or -1 when the text is not a date of that form.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c http_parse_date_fmt1
@@ -167,6 +169,7 @@ long long asctime_date2time(const char *str, int len, long long *out) {
         goto bad;
     }
     len -= end - str;
+    /* 21 characters is the shortest such date can be. */
     if (len < 21) {
         return -1;
     }
@@ -255,7 +258,7 @@ notleap:
     leap = 0;
 gotleap:
     if (ndays[leap][month - 1] < day) {
-    bad: /* match: the shared failure sits here */
+    bad: /* every failure above comes here (match: the one shared failure exit sits here) */
         return -1;
     }
     /* Step 5. Turn it all into seconds. */
@@ -263,17 +266,16 @@ gotleap:
     return 0;
 }
 
-/* Formats t (seconds since the epoch, UTC) as an RFC 1123 date in a new
-   32-byte buffer. */
 const char D_0071A708[] = "%s, %02d %s %4d %02d:%02d:%02d GMT";
 
 /* Turns a count of seconds since 1970 into a date written the way web headers write it ("Sun, 06 Nov 1994 08:49:37
    GMT"). Out: the text in newly got memory (the caller frees it), or 0 when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibTimeToDate
 char *sceHTTPLibTimeToDate(long long when) {
-    unsigned int t; /* match: the time is split up as 32-bit */
+    unsigned int t; /* match: (for programmers) the seconds are kept in a 4-byte number */
     char *buf;
     int sec, min, hour;
     int wday, years, yday, mon, leap;
@@ -301,6 +303,7 @@ char *sceHTTPLibTimeToDate(long long when) {
     yday = t - (years * 365 + (years + 1) / 4);
 
     /* Step 3. Walk through the months, taking each one's days off, to find the month and the day of the month. */
+    /* Counting from 1970, every fourth year from the third (1972) is a leap year. */
     leap = years % 4 == 2;
     mon = 0;
     yday -= ndays[leap][0];
@@ -318,6 +321,6 @@ char *sceHTTPLibTimeToDate(long long when) {
     /* Step 4. Write the text. */
     sprintf(buf, D_0071A708 /* "%s, %02d %s %4d %02d:%02d:%02d GMT" */, wdaystr[wday], yday, monstr[mon],
             years + 1970, hour, min, sec);
-    buf[29] = 0;
+    buf[29] = 0; /* the text is 29 characters long; end it there */
     return buf;
 }

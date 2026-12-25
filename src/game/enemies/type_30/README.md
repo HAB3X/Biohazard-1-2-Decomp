@@ -87,7 +87,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy30_PlaceSlotsOnBones` | Keeps a clinging enemy on its place on the target's body: places 0 to 5 follow one bone (a bone is one moving part of the model), places 6 to 9 sit midway ... |
 | `Enemy30_OnHit` | What happens when enemy type 30 is hit: it takes the damage and reacts |
 | `Enemy30_LeapAtTarget` | Action 2, step 0: the enemy crouches and leaps at its target; it latches on in the air when it touches a character with a free place on its body, else it lands ... |
-| `Enemy30_FallOffTarget` | Action 3, step 2: the enemy is thrown off the character it held and falls to the floor (animation 13), then lies down (action 4, step 0) or, without health, ... |
+| `Enemy30_FallOffTarget` | Action 3, step 2: the enemy is thrown off the character it held and falls to the floor (animation 13), then lies down (action 4 step 0, Enemy30_LieDown) or, ... |
 
 ### [flight_offsets.c](flight_offsets.c)
 

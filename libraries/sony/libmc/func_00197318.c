@@ -17,6 +17,7 @@ void GetOsdConfigParam(s32 *buf);
 
 /* Gives the console's digital sound output setting. It does what Sony's sceScfGetSpdif does. On a developer's test
    console a fixed value is given.
+   Name: Sony's, from Monster Hunter's symbol list. No code in the game calls it; it comes with the library.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/sceScfGetSpdif.c sceScfGetSpdif

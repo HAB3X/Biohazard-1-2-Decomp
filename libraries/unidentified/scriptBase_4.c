@@ -84,6 +84,7 @@ int* At(V76D0* v, unsigned int i);
    the game's store of named functions, classes and lists that scripts can call. The original code had this helper
    written out inside its callers; writing it as a helper gives the same bytes. AllocGuard (include/other/
    alloc_guard.h) holds the memory manager's lock while it works.
+   Name: worked out from what it does (the original wrote it inside its callers).
    Games: Both games.
    Versions: Japanese. */
 static inline void* ScriptAlloc(int n, int line) {
@@ -120,6 +121,8 @@ static inline void merge_flush_func_003D7910(void) {}
 /* Does nothing: the script library's developers' print (the game's scripts' messages for its makers), emptied in the
    released game. It takes any number of values
    and ignores them.
+   Called by Effect_FreePart, Char_LoadFaceMotion, record_pool_reserve, combine_sound_payloads.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/Libs/SFOLib/Source/scriptBase_4.c cScriptBase_sm_printf

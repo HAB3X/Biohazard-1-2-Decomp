@@ -18,7 +18,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Scissortail_GoToProbePoint` | Walks in motion 8 toward the probe point in D_006DE6C0 selected by its step and probeIndex, then picks its target response once within 100 game units |
 | `Scissortail_DropInOnTarget` | Waits hidden until this machine owns the room and selects a target, then drops to the floor in motion 0x2C, plays landing motion 0x15, and chooses its next ... |
 | `Scissortail_LeapInAndLand` | Enters at full health in motion 0x14 while advancing forward, snaps to floorY for landing motion 0x15, clears its set's respawn byte, and picks a target ... |
-| `Scissortail_ClingToWall` | In action 5, step 0, probes forward for a climbable wall (flag 0x100001), aligns the scissortail's pose and quaternion to that surface, caches the hit point ... |
+| `Scissortail_ClingToWall` | In action 5 step 0 (Scissortail_WaitToPounce), probes forward for a climbable wall (flag 0x100001), aligns the scissortail's pose and quaternion to that ... |
 | `Scissortail_BitSet` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Scissortail_CheckRoom12Gate` | Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gWorldState.flagBanks[6] |
 | `Scissortail_PitchToSlope` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
@@ -83,7 +83,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | Function | What it does |
 |---|---|
 | `Scissortail_Update` | The scissortail's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves it and keeps it ... |
-| `Scissortail_FadeOut` | Fades it out over a second, with sound 0x11; then starts action 5, step 6, notes 7 in its enemy set and tells the others |
+| `Scissortail_FadeOut` | Fades it out over a second, with sound 0x11; then starts action 5 step 6 (Scissortail_Respawn), notes 7 in its enemy set and tells the others |
 | `Scissortail_Respawn` | Hides it with full health, then, once gEnemySetTimer has no entry for its set, puts it at its respawn point (number 0xBB5) and starts the step of action 5 that ... |
 | `Scissortail_ChooseActionFromResponse` | Picks the next action from what it can do to its target: come closer, wait near it or attack, at random for some of the answers |
 | `Scissortail_MaybeHide` | On the floor with byte 0xC38 set, one that is ours to run sometimes goes into hiding (action 1, step 13, Scissortail_GoIntoHiding): 4, 8, 20 or 80 times in ... |

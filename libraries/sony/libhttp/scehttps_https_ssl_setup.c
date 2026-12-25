@@ -39,6 +39,7 @@ extern char D_0071A9C8[];
 /* Starts the SSL library for secure connections: gives it the memory functions to use, loads its error messages, and
    picks the protocol version. In: `mode`, 0 for "any version the server accepts", 1 for SSL 2, 2 for SSL 3, 3 for TLS
    1. Out: 0, or a negative number on failure or an unknown mode.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_ssl_setup
@@ -51,6 +52,7 @@ int https_init_common(int mode) {
     malloc_func = sceHTTPLibMallocFunction ? sceHTTPLibMallocFunction : xmalloc;
     realloc_func = sceHTTPLibReallocFunction ? sceHTTPLibReallocFunction : xrealloc;
     free_func = sceHTTPLibFreeFunction ? sceHTTPLibFreeFunction : xfree;
+    /* The RSA library (the maths library under the SSL code) takes the same three. */
     R_set_mem_functions((R_MallocFunc)malloc_func, (R_ReallocFunc)realloc_func, free_func);
     /* Step 2. Start the SSL library. */
     SSL_load_error_strings();
@@ -59,7 +61,7 @@ int https_init_common(int mode) {
         scePrintf(D_0071A9A0 /* "SSL_library_init() failed. err = 0x%x\n" */, ERR_get_error());
         return ret;
     }
-    /* Step 3. Pick the protocol version. */
+    /* Step 3. Pick the protocol version (which edition of the secure-connection rules to speak). */
     switch (mode) {
     case 0:
         meth = SSLv23_client_method();
@@ -93,10 +95,13 @@ extern char D_0071B028[];
    store dates with a two-digit year or with four. A two-digit year of 50 or more is read as 19xx, and under 50 as
    20xx. In: `out`, where to write; `type`, 23 for the two-digit form; `data`, `len`, the stored date. Out: 0, or -1
    when the stored date has the wrong length.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_asn1_time_to_str
 int create_cert_time(char *out, int type, const char *data, long len) {
+    /* Type 23 (UTCTime): 13 characters, YYMMDDHHMMSS and a closing "Z". The other form (GeneralizedTime): 15,
+       YYYYMMDDHHMMSS and "Z". */
     if (type == 23) {
         if (len != 13) {
             scePrintf(D_0071B008 /* "invalid UTC time len. len = %d\n" */, (int)len);
@@ -137,10 +142,12 @@ extern char D_0071B088[];
 
 /* Checks that the certificates a server presented are in date, against the console's clock. A player whose console
    clock is badly wrong can fail here.
-   In: `certs`, `ncert`, the certificates; `flags`, which checks to make (bit 0x10: not before its start date; bit
-   0x08: not after its end date; bit 0x20: use the library's own copy of a certificate when it holds one of the same
-   name); `err`, where to put the error number. Out: 0 when all are in date; 10 when one is not (`err` -2005 for not
+   In: `certs`, `ncert`, the certificates (a certificate is a server's signed proof of who it is, with the dates it is
+   good for); `flags`, which checks to make, one switch each (0x10: not before its start date; 0x08: not after its end
+   date; 0x20: use the library's own copy of a certificate when it holds one of the same name); `err`, where to put
+   the error number. Out: 0 when all are in date; 10 when one is not (`err` -2005 for not
    yet valid, -2004 for expired); -1 when the clock or a date could not be read (`err` -2003).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_check_expiration, with the PS2 clock in place of time()
@@ -177,7 +184,7 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     }
     sceScfGetGMTfromRTC(&clock);
     /* Step 3. Write the time as fourteen digits, the same form as the certificates' dates, so the two can be compared
-       as text. */
+       as text. The century is always written as "20" (right until the year 2100). */
     now[0] = '2';
     now[1] = '0';
     now[2] = '0' + (bcd_to_int(&clock.year) + 2000) % 100 / 10;
@@ -193,6 +200,7 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
     now[12] = '0' + bcd_to_int(&clock.second) / 10;
     now[13] = '0' + bcd_to_int(&clock.second) % 10;
     now[14] = 0;
+    /* An empty loop: left where developers' output was taken out; it does nothing. */
     for (i = 0; i < 14; i++) {
     }
 
@@ -206,6 +214,8 @@ int verify_cert_expiration(X509 **certs, int ncert, int flags, int *err) {
                     break;
                 }
             }
+            /* Note: `local` is never set back to 0, so once one certificate matched, every later one is checked
+               against the library's copy at `j` (an original quirk). */
             if (j != ca_num) {
                 local = 1;
             }
@@ -276,6 +286,7 @@ out:
 
 /* Does nothing useful: two empty loops left where developers' output was taken out. Its name (Sony's) says it sends
    output; only the empty loops are left, so callers use it as a short pause.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_busy_wait
@@ -315,8 +326,10 @@ extern char D_0071B270[];
 
 extern char D_0071B290[];
 
-/* Prints a certificate's details for developers: version, the dates it is valid between, key size, serial number, who
-   issued it and to whom. A player never sees it. In: `x`, the certificate.
+/* Prints a certificate's details for developers: version, the dates it is valid between, key size (the length of its
+   secret-number key, in bits), serial number (the issuer's number for it), who issued it and to whom. A player never
+   sees it. In: `x`, the certificate.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_dump_cert
@@ -354,7 +367,8 @@ extern char D_0071B2C8[];
 extern char D_0071B2D0[];
 
 /* Prints the name in a certificate (its owner's or its issuer's) for developers: first on one line, then part by part
-   (country, organisation and so on). In: `name`.
+   (country, organisation and so on; each part's kind is printed as its standard code number, its "oid"). In: `name`.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_dump_name

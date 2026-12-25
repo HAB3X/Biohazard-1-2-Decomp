@@ -22,6 +22,7 @@ void signal_semaphore_from_interrupt(void);
    question; `arg`, its value. Out: 0 when sent, -9 when it could not be sent. The request goes through
    sceSifCallRpc, Sony's way of asking the second processor to do something ("remote procedure call"), in mode 1:
    without waiting.
+   Name: from the game's own text ("SdrGetStateSend: Error: Rpc faild.").
    Games: File 2 only.
    Versions: Japanese. */
 // src: MVC2 src/nh9_a.c func_004238A0

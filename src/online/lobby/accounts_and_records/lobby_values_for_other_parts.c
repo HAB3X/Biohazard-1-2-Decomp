@@ -13,16 +13,20 @@
 #include "lobby_values_for_other_parts_decls.h"
 
 #ifdef VERSION_F2
-/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames (60 a second). In: arg0, where to
-   put it. File 2's copy gives the value the lobby set (D_0062E348); File 1's always gives 15 minutes.
+/* Lobby_GetTimeLimit: gives the lobby's idle limit, how long you may sit in the lobby without pressing a button, in
+   frames (30 a second). FrontEnd_WaitTimers counts it down once a frame, starts it again on any button press, and
+   leaves the lobby (screen 3) when it runs out. In: arg0, where to put it. File 2's copy gives the value the lobby set
+   (D_0062E348); File 1's always gives 30 minutes.
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_GetTimeLimit(s32 *arg0) {
     *arg0 = D_0062E348[0];
 }
 #else
-/* Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames (60 a second). In: arg0, where to
-   put it. File 1's copy always gives 54,000 frames (0xD2F0: 15 minutes); File 2's gives the value the lobby set.
+/* Lobby_GetTimeLimit: gives the lobby's idle limit, how long you may sit in the lobby without pressing a button, in
+   frames (30 a second). FrontEnd_WaitTimers counts it down once a frame, starts it again on any button press, and
+   leaves the lobby (screen 3) when it runs out. In: arg0, where to put it. File 1's copy always gives 54,000 frames
+   (0xD2F0: 30 minutes); File 2's gives the value the lobby set.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Lobby_GetTimeLimit(s32 *arg0) {

@@ -61,16 +61,16 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsNormalMode` | A frame of the browser in normal mode: empties the draw list, runs the mode's frame, then the dialogs' step |
-| `BsInitMain` | Runs the start's current step |
-| `Page_FreeObjs` | Gives the page's works back, up to the first empty entry of their list |
-| `Browser_TakeStartUrl` | Starts a page: takes its address from gBrowserStartUrl, notes whether it is the session or the next address of the account texts, and empties the draw command ... |
-| `Browser_StartFirstPage` | Resets the browser's login form to the default account and shows picture 7 |
-| `Browser_RunLobbyStep` | The lobby's pages' BMODE_RUN: the current step's function (Loading_Request after it is empty) |
-| `Page_RequestStep` | Runs the page's receive step: a page Browser_TakeStartUrl marked has the login posted to it (when gBrowserKeepAccount is 1 or 2), any other is asked for by its ... |
-| `Page_ParseStep` | Parses the received page and notes whether its route is one of the fixed ones whose address pairs are kept |
-| `run_shown_page` | Runs a page whose pictures are still loading: when the page's style has CANCEL and the Start button was pressed, stops the load and cancels the requests; when ... |
-| `Browser_CloseAllDialogs` | Sets the state byte of each dialog object and moves to step 1 |
+| `BsNormalMode` | One frame of the lobby's web browser (the game's own viewer for the online service's web pages) in its normal mode: empties the list of things to draw, runs ... |
+| `BsInitMain` | Runs the browser's start's current step (from the table gBrowserStartSteps) |
+| `Page_FreeObjs` | Gives back every object (a link, a picture, a form box) the last page made, up to the first empty place in the list, and empties those places |
+| `Browser_TakeStartUrl` | A start step: copies the first page's address (gBrowserStartUrl), marks whether it is one of the KDDI account pages (the session or the next address; the ... |
+| `Browser_StartFirstPage` | A start step: sets up the page's frame (scroll bars and status line shown), asks for the first page, clears the six login boxes (17 bytes each) and fills in ... |
+| `Browser_RunLobbyStep` | Mode 1 (running a page): runs the page's current step (from gBrowserLobbySteps), then the picture loader (Loading_Request) |
+| `Page_RequestStep` | Page step 0: asks for the page |
+| `Page_ParseStep` | Page step 2: reads the page that came (its HTML, the text that describes a web page) and marks whether its address is one of the disc's or the game's own index ... |
+| `run_shown_page` | Page step 5: runs a page that is on screen |
+| `Browser_CloseAllDialogs` | End step 0, when the browser closes: marks every box around the page (background, page, status line, scroll bars, menu, keyboard, message box, pointer) to ... |
 
 ### [posting_to_the_server.c](posting_to_the_server.c)
 

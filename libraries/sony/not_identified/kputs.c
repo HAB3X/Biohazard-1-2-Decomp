@@ -10,6 +10,8 @@
 int Deci2Call(int, void *);
 
 /* Prints a line of text down the developer's debugging cable. A player never sees it. In: `s`, the text.
+   Called by deci2Putchar.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SLY2 src/lib/kputs.c kputs

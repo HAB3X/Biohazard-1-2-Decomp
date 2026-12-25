@@ -5,7 +5,7 @@
 #include "common.h"
 #include "roomslot.h"
 
-s8 Grid_GetRequestThreshold(u8 type);
+s8 Grid_GetFewestPushers(u8 type);
 
 s8 *Grid_ResolveRotatedCells(RoomExtraSlot *g);
 extern u16 D_00395E68[];

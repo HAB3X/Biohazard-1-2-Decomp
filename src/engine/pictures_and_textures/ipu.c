@@ -1,9 +1,13 @@
 /* BOTH GAMES | engine > pictures and textures > ipu.c */
-/* Effect movies: short movies (data\rom\eff_mov\eff_NNN.mov) decoded one picture a frame by the IPU, the PS2's MPEG
-   decoder, and written to a texture. load_effect_movie sets one up, decode_effect_movie_picture is the frame step
-   (it calls decode_movie_next_picture), and release_effect_movie lets it go. The IPU and its DMA channels are driven
-   through their registers (HW_REG32). The movie's work, gMovieWork, is shared with the other movie player in
-   engine/movies/movie.c. */
+/* Effect movies: short looping movies (data\rom\eff_mov\eff_NNN.mov) that the game shows as a moving picture on a
+   texture (a picture laid on a surface of the scene), one movie picture each frame. The IPU, the PS2's picture decoder
+   chip (it unpacks MPEG pictures), decodes them; DMA (the console's copier, which moves data without the main chip)
+   feeds the movie in on channel 4 and takes each picture out on channel 3. Both are driven by writing their registers
+   (HW_REG32: 0x10002000 the IPU's command, 0x10002010 its control, 0x1000B000 and 0x1000B400 the two DMA channels).
+   load_effect_movie sets one up, decode_effect_movie_picture is the frame step, release_effect_movie lets it go. The
+   movie's work, gMovieWork, is shared with the other movie player in engine/movies/movie.c.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "ps2mem.h"
@@ -59,8 +63,11 @@ void write_movie_frame_to_texture(); /* SUBMAIN.BIN: write_movie_frame_to_textur
 extern s32 D_0023BCB8;
 
 
-/* Decodes the next picture of the playing movie when one is loaded.
-   File 1 only. */
+/* Decodes the next picture of the effect movie, when one is set up and has its texture. Movie_DecodeFrame runs it every
+   frame (30 a second) while an effect movie plays.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void decode_effect_movie_picture(void) {
     gMovie = &gMovieWork;
     if (gMovie != NULL && gMovie->active != 0 && gMovie->textureAsset != 0) {
@@ -68,13 +75,19 @@ void decode_effect_movie_picture(void) {
     }
 }
 
-/* Decodes the movie's next picture through the IPU (first feeding the whole stream), waits for the picture's DMA,
-   hands it on (store_decoded_picture_in_texture) and counts frames round.
-   File 1 only. */
+/* Decodes the movie's next picture into its texture. On the first picture it feeds the whole movie to the IPU; each
+   picture it reads the picture's first byte for its decoding options, decodes it (the IPU's IDEC command), waits for
+   the copy out to finish, hands it to the texture and counts the picture, back to 0 after the last (the movie loops).
+   decode_effect_movie_picture calls it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void decode_movie_next_picture(u8 *dec) {
     u32 r;
 
     if (gEffectMovieDecoder != NULL) {
+        /* The first picture: build the copy list of the whole movie, reset the IPU and clear its input, start feeding
+           it, then hold the feed. */
         if (gEffectMovieDecoder->frame == 0) {
             build_movie_ipu_ref_dma_chain(gEffectMovieDecoder->chain, gEffectMovieDecoder->stream + 0x10,
                     gEffectMovieDecoder->size);
@@ -86,27 +99,40 @@ void decode_movie_next_picture(u8 *dec) {
             HW_REG32(0x10002010) = 0;
             sceIpuStopDMA(&gEffectMovieDecoder->env);
         }
+        /* Each picture: let the feed go on, and send the decoded picture out to out (width x height blocks of 16 by 16
+           dots). */
         sceIpuRestartDMA(&gEffectMovieDecoder->env);
         start_movie_ipu_output_dma(gEffectMovieDecoder->out, gEffectMovieDecoder->width * gEffectMovieDecoder->height);
+        /* The picture's first byte: its bits set the IPU's options, bit 2 goes into the decode command. */
         r = peek_movie_ipu_byte();
         HW_REG32(0x10002010) = (r & ~4) << 16;
         HW_REG32(0x10002000) = (((r >> 2) & 1) << 24) | 0x10010000;
         sceIpuSync(0, 0);
+        /* Wait while channel 3 is still copying the picture out. */
         while ((HW_REG32(0x1000B000) >> 8) & 1) {
         }
+        /* Skip 32 bits of the stream (the next picture's start), hold the feed, and store the picture. */
         HW_REG32(0x10002000) = 0x40000020;
         sceIpuSync(0, 0);
         sceIpuStopDMA(&gEffectMovieDecoder->env);
         store_decoded_picture_in_texture(gEffectMovieDecoder);
+        /* The next picture; after the last, back to the first. */
         if (++gEffectMovieDecoder->frame >= gEffectMovieDecoder->frames) {
             gEffectMovieDecoder->frame = 0;
         }
     }
 }
 
-/* match: one variable walks the buffers (the file's end, then each buffer aligned to 64 bytes in turn) */
-/* Loads picture id's file (gEffectMovieFileFmt) into the work area and lays out the movie's buffers after it.
-   Both games. */
+/* Sets up effect movie number id: reads its file (the name from gEffectMovieFileFmt) into the work memory, reads its
+   header (size, picture width and height in dots, number of pictures), and lays out its buffers after the file, each on
+   a 64-byte boundary: the copy list, the decoded picture and three more of 4 bytes a dot. EffectMovie_StartRequested
+   runs it when the game asks for an effect movie.
+   Name: worked out from what it does.
+
+   match: one variable walks the buffers (the file's end, then each buffer aligned to 64 bytes in turn).
+
+   Games: Both games.
+   Versions: Japanese. */
 void load_effect_movie(s32 id) {
     char path[256];
     u8 *file;
@@ -116,13 +142,16 @@ void load_effect_movie(s32 id) {
     u32 n;
 
     gMovie = &gMovieWork;
+    /* The texture the pictures go to, and the decoder's notes at the start of the work memory. */
     gMovie->textureAsset = D_0023BCB8;
     gEffectMovieDecoder = (IpuMovie *)(work = gOptions.workMemory);
     memset(gEffectMovieDecoder, 0, 0x64);
     file = (u8 *)((work + 0xA3) & ~0x3F);
+    /* Read the file. */
     sprintf(path, gEffectMovieFileFmt, id);
     size = flFileLength(path);
     gfx_decode_image_dispatch(path, file, 1, size);
+    /* The header: the stream's size, the picture's size (in 16-dot blocks too) and how many pictures. */
     gEffectMovieDecoder->stream = (u32)file;
     gEffectMovieDecoder->size = *(u32 *)(file + 4) - 8;
     gEffectMovieDecoder->pictureWidth = *(s16 *)(file + 8);
@@ -131,6 +160,7 @@ void load_effect_movie(s32 id) {
     gEffectMovieDecoder->frame = 0;
     gEffectMovieDecoder->width = gEffectMovieDecoder->pictureWidth >> 4;
     gEffectMovieDecoder->height = gEffectMovieDecoder->pictureHeight >> 4;
+    /* The buffers after the file. */
     next = (u32)file + size;
     next = (next + 0x3F) & ~0x3F;
     gEffectMovieDecoder->chain = next;
@@ -147,17 +177,23 @@ void load_effect_movie(s32 id) {
     gMovieWork.active = 1;
 }
 
-/* Starts DMA channel 4 (to the IPU) in chain mode from the tag at addr.
-   File 1 only. */
+/* Starts DMA channel 4 (to the IPU) following the copy list at addr (chain mode: it reads each link's tag and copies
+   what it names).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void start_movie_ipu_input_chain(u32 addr) {
     HW_REG32(0x1000B430) = addr;
     HW_REG32(0x1000B420) = 0;
     HW_REG32(0x1000B400) = 0x105;
 }
 
-/* Releases the effect movie: frees its texture asset and clears its work. When the other movie player is running
-   (an option is set), that one is stopped instead.
-   Both games. */
+/* Ends the effect movie: frees its texture (asset key 0xFF0) and clears its work. When the other movie player is in use
+   (gOptions.unk15 set), that one is stopped instead (Movie_Destroy). The game runs it when an effect movie is no longer
+   wanted or the room is left.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void release_effect_movie(void) {
     gMovie = &gMovieWork;
     if (gOptions.unk15 != 0) {
@@ -174,8 +210,12 @@ void release_effect_movie(void) {
     }
 }
 
-/* A DMA chain at tag (written uncached) that sends size bytes from addr, at most 0xFFFF0 a link.
-   File 1 only. */
+/* Writes the copy list (a DMA chain) at tag that sends size bytes from addr: one link per 0xFFFF0 bytes at most, each
+   naming its length in 16-byte units; the last link ends the list. It is written through the uncached address (tag |
+   0x20000000) so the copier sees it at once.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void build_movie_ipu_ref_dma_chain(u32 tag, u32 addr, s32 size) {
     u64 *p = (u64 *)(tag | 0x20000000);
     s32 n;
@@ -191,8 +231,10 @@ void build_movie_ipu_ref_dma_chain(u32 tag, u32 addr, s32 size) {
     }
 }
 
-/* Starts DMA channel 3 (from the IPU) into addr for size bytes (counted in 16-byte quadwords).
-   File 1 only. */
+/* Starts DMA channel 3 (from the IPU) into addr for size 16-by-16 blocks (each 1,024 bytes, counted in 16-byte units).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void start_movie_ipu_output_dma(u32 addr, s32 size) {
     HW_REG32(0x1000B010) = addr;
     HW_REG32(0x1000B020) = (u32)(size << 10) >> 4;
@@ -200,9 +242,12 @@ void start_movie_ipu_output_dma(u32 addr, s32 size) {
 }
 
 #ifndef VERSION_F2
-/* Peeks the next byte of the IPU's input (an FDEC of no bits), then takes its eight bits off (File 1 only).
-   From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/game/unsorted/unit_00418390.c, func_00418AE0.
-   File 1 only. */
+/* Answers the next byte of the movie stream without moving on (the IPU's FDEC command with no bits), then skips it
+   (FDEC of 8 bits). decode_movie_next_picture uses it for each picture's first byte. The same code is in Devil May
+   Cry 3's decomp (dmc3-decomp, CC0): src/game/unsorted/unit_00418390.c, func_00418AE0.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 u32 peek_movie_ipu_byte(void) {
     int byte;
 
@@ -216,8 +261,10 @@ u32 peek_movie_ipu_byte(void) {
 }
 #endif
 
-/* Writes the decoded picture to the movie's texture, then flips the flag the next picture waits on.
-   File 1 only. */
+/* Copies the decoded picture into the movie's texture (write_movie_frame_to_texture) and flips m->flag.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void store_decoded_picture_in_texture(IpuMovie *m) {
     s32 w = m->pictureWidth;
     s32 ht = m->pictureHeight;

@@ -27,6 +27,7 @@ int Copy_kernel_wrapper_candidate_0011D820(void *dst, const void *src, int size)
 
 /* Copies a block of memory one byte at a time. It is made to run inside the console's built-in program, where the
    ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `size`, how many bytes. Out: 0.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in libkernl_8_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c kCopy
@@ -44,6 +45,7 @@ void setup(int number, void *handler);
 /* Writes a program's name and its start-up words into the area where the console's built-in program expects them,
    before the game hands over to another program.
    In: `filename`, the program; `argc`, `argv`, the words. Out: the copied name.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c SetArg
@@ -58,6 +60,7 @@ char *SetArg(const char *filename, int argc, char **argv) {
     /* Step 2. Keep no more words than there is room for. */
     if (argc > EXEC_ARGC_MAX) argc = EXEC_ARGC_MAX;
     /* Step 3. The area starts with a list of addresses, then the texts. Write the name's address, then the name. */
+    /* An address takes 4 bytes. */
     Copy_kernel_wrapper_candidate_0011D820(slot, &data, 4);
     slot++;
     length = strlen(filename) + 1;
@@ -75,8 +78,10 @@ char *SetArg(const char *filename, int argc, char **argv) {
 }
 
 
-/* Puts the processor's memory map back to its start-up state, the last step before the game hands the console to
+/* Puts the processor's memory map (its table of which addresses lead to which memory, the TLB; InitTLB is the
+   console's call that resets it) back to its start-up state, the last step before the game hands the console to
    another program.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c TerminateLibrary
@@ -85,10 +90,12 @@ void TerminateLibrary(void) {
 }
 
 
-extern char D_0021A8D0[];
+extern char D_0021A8D0[]; /* an empty text: the program name SetArg stores when none is given */
 
 /* Starts another program that is already in memory, in place of this one. In: `entry`, where it starts; `gp`, its data
-   base register; `argc`, `argv`, its start-up words. Out: the console's result if the hand-over fails.
+   place ($gp, the setting its code uses to find its own data); `argc`, `argv`, its start-up words. Out: the
+   console's result if the hand-over fails.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c ExecPS2
@@ -97,13 +104,14 @@ int ExecPS2(void *entry, void *gp, int argc, char **argv) {
     /* Store the start-up words, reset the memory map, and ask the console to switch. */
     SetArg(D_0021A8D0 /* "" */, argc, argv);
     TerminateLibrary();
-    result = _ExecPS2(entry, gp, argc, (char **)(_kExecArg + 4));
+    result = _ExecPS2(entry, gp, argc, (char **)(_kExecArg + 4)); /* + 4: past the name's address */
     return result;
 }
 
 
 /* Loads another program from the disc and runs it in place of this one. It does not return. In: `filename`, the
    program; `argc`, `argv`, its start-up words.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c LoadExecPS2
@@ -111,11 +119,12 @@ void LoadExecPS2(const char *filename, int argc, char **argv) {
     /* Store the name and start-up words, reset the memory map, and ask the console to load and switch. */
     char *name = SetArg(filename, argc, argv);
     TerminateLibrary();
-    _LoadExecPS2(name, argc, (char **)(_kExecArg + 4));
+    _LoadExecPS2(name, argc, (char **)(_kExecArg + 4)); /* + 4: past the name's address */
 }
 
 
 /* Ends the program and returns to the console's own start screen. In: `status`, a number saying how it ended.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in libkernl_9_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c Exit
@@ -128,11 +137,12 @@ void Exit(int status) {
 extern char D_0021A8D0[];
 
 /* Ends the program and starts the console's own menu. In: `argc`, `argv`, words for the menu.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/exit.c ExecOSD
 void ExecOSD(int argc, char **argv) {
     SetArg(D_0021A8D0 /* "" */, argc, argv);
     TerminateLibrary();
-    _ExecOSD(argc, (char **)(_kExecArg + 4));
+    _ExecOSD(argc, (char **)(_kExecArg + 4)); /* + 4: past the name's address */
 }

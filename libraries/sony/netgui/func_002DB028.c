@@ -16,8 +16,10 @@ extern char sce_cbfunc[];
 
 
 /* Sends one request to the network settings driver without waiting for the answer; every sceNetcnfif request goes
-   through it. In: `arg0`, the connection (D_006B9780); `arg1`, the request area; `arg2`, the request's number
+   through it. In: `arg0`, the connection (netcnfif_driver); `arg1`, the request area; `arg2`, the request's number
    (include/sdk/libnetcnfif.h). Out: 0 when sent, a negative number on failure.
+   Called by sceNetcnfifGetAddr, sceNetcnfifDeleteAll, sceNetcnfifAddEntry, sceNetcnfifGetList and others.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sce_call_rpc.c sce_call_rpc

@@ -17,6 +17,8 @@ void *Newlib_FopenR(void *reent, const char *name, const char *mode);
    ("line-buffered"). The standard functions (the C library) run it over every open file before they read typed
    input, so a question printed first really shows. In: `fp`, the file. Out: the result, or 0 when the
    file is not of that kind.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c lflush
@@ -32,6 +34,7 @@ int lflush(char *fp) {
    when the pool runs out. The body is newlib's _sbrk_r ("reentrant": each job keeps its own error number). In: `reent`,
    the asking job's own record, whose first word takes the error number; `incr`, how many bytes. Out: where the new part
    starts, or -1.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c _sbrk_r
@@ -49,6 +52,8 @@ int _sbrk_r(int *reent, int incr) {
 /* Opens a file for the standard file functions. The body is the C library's fopen: it hands the program's own record
    (_impure_ptr) to Newlib_FopenR, which does the work. In: `name`; `mode`, such as "r"
    or "w". Out: the file, or 0.
+   Called by file_ctrl.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0012A0F0.gcc.c fopen

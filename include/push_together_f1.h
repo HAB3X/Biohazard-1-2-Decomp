@@ -30,7 +30,7 @@ extern u32 gCharacterCount;
 extern u32 D_006DC380[4];   /* the motion of a push */
 
 void Grid_CountPush(u8 id, u16 angle);
-u8 Grid_GetParameter5(u8 id);
+u8 Grid_GetPushSound(u8 id);
 void request_bank2_sound_unremapped(f32 *pos, s32 id, s32 flag);
 void Char_ClearStart(DrawObjFull *o);
 

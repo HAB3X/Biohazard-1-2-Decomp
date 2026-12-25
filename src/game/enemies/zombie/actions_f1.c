@@ -5,6 +5,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -13,8 +17,8 @@
 #include "game_enemies_zombie_decls.h"
 
 /* Steps along its detour goal until facing a close target, timing out, arriving within 50 game units, losing target
-   lock, or
-   switching to a slope step (7 or 8).
+   lock, or switching to a slope step (7 or 8).
+   Runs every frame it is in action 1 (Zombie_Move), step 13 (Zombie_ChaseAround), piece 2 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -54,8 +58,9 @@ void Zombie_ApproachDetourGoal(Thing *t) {
     }
 }
 
-/* Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when
-   grabAnswer 1 claims a candidate target.
+/* Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2 step 8
+   (Zombie_PlacedGrab) when grabAnswer 1 claims a candidate target.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 7 (Zombie_HopToSetPlace), piece 2 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -70,7 +75,7 @@ void Zombie_HoldSetOffset(Thing *t) {
     if (t->grabAnswer == 1) {
         if (Enemy_TakeTouchedAsTarget(t) != 0) {
             request_spatial_actor_sound_bank12((DrawObjFull *)t, 0xE, 0);
-            Enemy_EnterAction(t, 2, 8);
+            Enemy_EnterAction(t, 2, 8); /* to Zombie_PlacedGrab */
         }
     }
     ofs = D_006E5548;
@@ -81,6 +86,7 @@ void Zombie_HoldSetOffset(Thing *t) {
 
 /* Plays recovery motion 0x25 (unkBA3 == 2) or 0x26, adjusts slope posture past frame 100, and routes to the matching
    step of action 4 by health and enemy-set status.
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 4 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -122,8 +128,8 @@ void Zombie_StandUp(Thing *t) {
     }
 }
 
-/* Counts down t->timer1 before entering action 1, step 1, switching between flat (8), uphill (0xC), and downhill (0xE)
-   idle motions as t->unkD45 changes.
+/* Counts down t->timer1 before entering action 1 step 1 (Zombie_WalkRoute), switching between flat (8), uphill (0xC),
+   and downhill (0xE) idle motions as t->unkD45 changes.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -133,7 +139,7 @@ void Zombie_SwitchIdleByIncline(Thing *t) {
     t->moveFlags = 0xC;
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
-        Enemy_EnterAction(t, 1, 1);
+        Enemy_EnterAction(t, 1, 1); /* to Zombie_WalkRoute */
         return;
     }
     switch (z->slopeStep) {
@@ -315,7 +321,7 @@ void Zombie_WaitSlopeAndCrossDoor(Thing *t) {
     Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         if (read_zone_link_endpoint(v->link + 16, &active, &bank, &id) == 0) {
-            Enemy_EnterAction(t, 7, 2);
+            Enemy_EnterAction(t, 7, 2); /* to Zombie_DoorDelay */
             return;
         }
         if (active == 0) {
@@ -383,14 +389,14 @@ void Zombie_ChooseBaseAction(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     if (t->interest[t->targetIsNpc][t->targetIndex] < 4000) {
-        Enemy_EnterAction(t, 1, 0);
+        Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         return;
     }
     if ((((ZombieTargetFlagsView *)target)->targetFlags & 0x20000000) && t->targetDist <= 150.0f) {
         ofs.x = 0.0f;
         ofs.y = 110.0f;
         ofs.z = 120.0f;
-        if (probe_rotated_offset_against_grid(
+        if (Coll_DoorLockAhead(
                 (u8 *)t, &ofs.x, (s16)Geom_HeadingTo(t->pos, target->pos), &hit.x, &nrm.x) == 2) {
             t->spin[1] = Geom_HeadingTo(&nrm.x, &origin.x);
             Enemy_EnterAction(t, 1, 0x1D);
@@ -404,7 +410,7 @@ void Zombie_ChooseBaseAction(Thing *t) {
     ofs.x = 0.0f;
     ofs.y = 110.0f;
     ofs.z = 150.0f;
-    if (probe_rotated_offset_against_grid(
+    if (Coll_DoorLockAhead(
             (u8 *)t, &ofs.x, t->rot[1], &hit.x, &nrm.x) == 1) {
         Enemy_EnterAction(t, 1, 0x12);
         return;
@@ -427,7 +433,9 @@ void Zombie_ChooseBaseAction(Thing *t) {
 /* Picks the zombie's next action by its plan byte (unkD60): mostly chasing its target when it can (else action 1
    step 6, 0xE or 17); plan 1 also steps 13 toward a target in its zone more than 50 away, and plans 3 and 4 take
    action 7 (step 0 or 1) within 50 of their goal at 0xD48. Then sets its wait and clears its event code.
-   Name: from a community label, not checked against the game.
+   Held in row 1 of gZombieChoosersAfterAction, gZombieChoosersAfterMove and gZombieChoosersOnWander, which
+   Enemy_EndAction, Enemy_SaveOldActionAndEnd and Zombie_StartWander runs.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChooseNextAction(Thing *t) {
@@ -613,7 +621,8 @@ void Zombie_TickScriptWait(Thing *t) {
 
 /* Waits out the enemy set's initial gZombieWaitTimes start delay while matching flat (8), uphill (0xC), or
    downhill (0xE) idle posture, then enters the zombie's initial authority bank.
-   Name: from a community label, not checked against the game.
+   Runs every frame it is in action 10 (Zombie_ReenterRoom), step 1 in File 1.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitInitialIncline(Thing *t) {

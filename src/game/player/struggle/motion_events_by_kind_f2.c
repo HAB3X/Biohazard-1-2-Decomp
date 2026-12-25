@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > player > struggle > motion_events_by_kind_f2.c */
-/* GAME.BIN, File 2 only: the motion events of things: per kind (D_00718320), the sounds, attacks and effects each
-   motion starts as it passes the listed frames. */
+/* File 2's control checks of action 3 (being hurt). File 1's are in action_three_default_and_step_two_flag.c.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "motionm.h"
 #include "game_player_struggle_f2_decls.h"
@@ -11,9 +13,19 @@ s32 func_00568030(void *t);
 s32 actor_action_three_step_two_flag(void *t);
 s32 Char_TransformHeldItem();
 
-/* Per-frame step of an action: takes a requested motion change, checks the zones, then runs the handler of the action's
-   step. Most steps share func_00567830, which does nothing.
-   File 2 only. */
+/* The control checks of a hurt character: beside each step of action 3 it runs that step's check. Most steps share
+   func_00567830, which does nothing; while getting up (steps 0x10 and 0x11) the character may act again once the
+   animation allows it (actor_action_three_step_two_flag); step 0x14 has its own, also empty (func_00568030); step
+   0x46 (thrown forwards) turns a special item in hand into what it becomes (Char_TransformHeldItem).
+   Runs every frame while the character is in action 3 (entry 3 of File 2's control-check table D_006DEC90), beside
+   the step itself. First, a pending animation change from outside is put back (flag 4) for the step to take, and the
+   check ends; then func_00631CE0 runs (what it does is not known yet), and a zone that takes the character ends the
+   check. In: t, the character. Out: nothing.
+
+   How the games differ: File 1's is Char_RunAction3Step, without func_00631CE0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00567840(MotionActor *t) {
     if (Char_TakeMotionChange(t)) {
         t->unkBBC |= 4;

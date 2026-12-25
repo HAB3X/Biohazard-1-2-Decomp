@@ -1,7 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > held_by_zombie.c */
-/* A character held by a zombie (action 5, step 1), from the front or from behind: bitten until it breaks free, pushes
-   the zombie off or falls to the floor, where it goes on. */
+/* A character held by a zombie (action 5, step 1 in both games), from the front or from behind: bitten until it
+   breaks free, pushes the zombie off or falls to the floor, where it goes on.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "grabbed.h"
 #include "held_by_zombie.h"
@@ -9,26 +12,51 @@
 #include "enums/actor_type.h"
 #include "enums/character.h"
 
-#define FLOOR_MOTIONS VER(7, 5)     /* of gZombieFloorMotions, for each motion group */
+#define FLOOR_MOTIONS VER(7, 5)     /* animations of gZombieFloorMotions for each motion set */
 
-/* Picks a number by whether the zombie holds the character from the front or from behind.
-   Both games. */
+/* Picks a number by whether the zombie holds the character from the front or from behind (act[3] 1).
+   Games: Both games.
+   Versions: Japanese. */
 static inline u8 by_side(DrawObjFull *o, u8 front, u8 behind) {
     return o->act[3] ? behind : front;
 }
 
-/* Action 5, step 1: a zombie has hold of the character. It waits for the zombie to reach it (GRAB_READY), is bitten by
-   the pattern of gZombieBiteOrder, and breaks free, pushes the zombie off or falls, to be bitten on the floor until it
-   dies.
-   The zombie is carried along by the character's own movement.
-   Both games. */
+/* A zombie has hold of the character. It waits for the zombie to reach it, is bitten again and again (each bite one
+   of two animations, as gZombieBiteOrder says), and then breaks free, pushes the zombie off, or falls and is bitten
+   on the floor until it dies or gets away. The zombie is moved along with the character's animation.
+   Runs every frame while the character is in action 5, step 1 (entry 1 of D_006DD850 and D_0071EA20); you see the
+   zombie grab and bite. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]; act[3] is 1 when held from behind):
+     0        pairs with the zombie (grab kind GRAB_KIND_FRONT or GRAB_KIND_BEHIND) and faces it
+     1        waits up to one second for the zombie to be ready
+     2        the caught animation
+     3 to 6   bitten (hit kinds 4 then 5 from the front, 6 then 7 from behind) until health runs out (piece 30) or
+              the zombie sends GRAB_KILL (piece 10 with health left, else 30)
+     10, 11   breaks free (Mark, with hit flag 1, kicks the zombie off: gKickOffMotions)
+     20, 21   pushes the zombie off (set from outside this function)
+     30, 31   falls to the floor (File 1: nothing can hit it meanwhile)
+     32 to 34 bitten on the floor, by the bite order, until the zombie sends GRAB_DEAD (piece 50)
+     35, 36   gets away from the floor; 37, 38 kicks it off from the floor (both set from outside)
+     50 to 52 dies
+     0xFF     one second of not being hit; Mark (this machine's player, hit flag 1, run and aim held) goes straight
+              into his special action (action 2, step 0x15; File 2 0x1F) at piece 10; else stands
+   Animations: gZombieFrontMotions or gZombieBehindMotions, six per motion set (motionGroup), by where this code uses
+   them: 0 caught, 1 and 2 bitten, 3 breaking free, 4 pushing off, 5 falling; gZombieFloorMotions (7 per set in File
+   1, 5 in File 2): 0 and 1 bitten, 2 getting away, 3 kicking off, 4 dying. Frames at 60 a second (halved at 30).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_HeldByZombie(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
     s32 freed;
 
+    /* This frame: its animation moves it its own distance and (File 1) nothing can hit it (actor.h's MOVE_ bits). */
     o->moveFlags |= VER(0xC, 8);
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
@@ -49,6 +77,8 @@ void Char_HeldByZombie(DrawObjFull *o) {
                 freed = 1;
             }
         }
+        /* Let go: while waiting, only an offline game stands; breaking free, falling, on the floor or dying go on;
+           bitten on the floor (33, 34) without GRAB_DEAD: get up (action 3, step 0x10); anything else stands. */
         if (freed) {
             switch (o->act[2]) {
             case 1:
@@ -87,6 +117,8 @@ void Char_HeldByZombie(DrawObjFull *o) {
         Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
+    /* Piece 0: pair with the zombie that hit it, note which side it came from, face it, and give it one second
+       (timer0) to be ready. */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
@@ -123,6 +155,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
+    /* Piece 1: keep facing it. The second runs out: stand. GRAB_READY: the caught animation. */
     case 1:
         o->rot[1] = (o->act[3] ? 0x8000 : 0) + Geom_HeadingTo(o->pos, by->pos);
         if (o->timer0 == 0) {
@@ -147,6 +180,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             }
         }
         break;
+    /* Piece 2: when the caught animation ends, start the bites at the order's second entry. */
     case 2:
         o->rot[1] = (o->act[3] ? 0x8000 : 0) + Geom_HeadingTo(o->pos, by->pos);
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
@@ -155,6 +189,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->timer2 = 1;
         }
         break;
+    /* Pieces 3 and 5: the next bite animation, the one the bite order names. */
     case 3:
     case 5:
         o->act[2]++; /* on to the next piece */
@@ -167,9 +202,12 @@ void Char_HeldByZombie(DrawObjFull *o) {
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
+    /* Piece 4: the first bite's hit. Piece 6: a bite plays; at its end the next one (piece 5) and its hit. The end
+       of the hold (pieces 10 and 30) is sent at once in sessions of sub-mode 1 or 2. */
     case 4:
         o->act[2] = 6;
         Char_TakeHitByKind(o, by_side(o, 4, 6));
+        /* runs on into piece 6 */
     case 6:
         if (o->hp <= 1) {
             o->act[2] = 30;
@@ -202,6 +240,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             }
         }
         break;
+    /* Pieces 10 and 11: tell the zombie "I got away" and play the breaking-free animation to its end. */
     case 10:
         o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
@@ -218,6 +257,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->act[2] = 0xFF;
         }
         break;
+    /* Pieces 20 and 21: tell the zombie "I pushed you off" and play the push to its end. */
     case 20:
         o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_KICKED_OFF;
@@ -232,6 +272,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->act[2] = 0xFF;
         }
         break;
+    /* Pieces 30 and 31: tell the zombie "it has me on the floor" and fall; then the floor bites start. */
     case 30:
         o->act[2]++; /* on to the next piece */
         if (by != NULL) {
@@ -256,11 +297,14 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->timer2 = 1;
         }
         break;
+    /* Pieces 32 to 34: (from behind, turned round half a turn first) bitten on the floor; each bite's animation by the
+       bite order, which starts over when its count (timer1) runs out; GRAB_DEAD from the zombie: health 0, dying. */
     case 32:
         o->act[2]++; /* on to the next piece */
         if (o->act[3] != 0) {
             o->rot[1] += 0x8000;
         }
+        /* runs on into piece 33 */
     case 33:
         o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 0.0f,
@@ -282,6 +326,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->act[2] = 33;
         }
         break;
+    /* Pieces 35 to 38: get away from the floor, or kick the zombie off from it. */
     case 35:
         o->act[2]++; /* on to the next piece */
         if (by != NULL) {
@@ -306,6 +351,8 @@ void Char_HeldByZombie(DrawObjFull *o) {
             o->act[2] = 0xFF;
         }
         break;
+    /* Pieces 50 to 52: the dying animation; then a computer character starts dying (action 4, step 10) and a player
+       picks its end (Char_PickEndAction). */
     case 50:
         o->act[2]++; /* on to the next piece */
         Char_StartMotionRef(o, 0.0f, 0.0f, &gZombieFloorMotions[(u8)o->motionGroup * FLOOR_MOTIONS + 4]);
@@ -346,6 +393,7 @@ void Char_HeldByZombie(DrawObjFull *o) {
         stand_again(o, 15.0f);
         return;
     }
+    /* The zombie moves with the character: it is carried by the character's last move. */
     if (by != NULL) {
         *(Vec3 *)by->carryMove = *(Vec3 *)o->lastMove;
     }

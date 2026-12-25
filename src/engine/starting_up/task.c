@@ -1,5 +1,11 @@
 /* BOTH GAMES | engine > starting up > task.c */
-/* The task slots and the code overlays (PROG/*.BIN) the tasks live in. */
+/* The task slots and the code overlays the tasks live in. A task is one job the game runs once a frame (30 a second):
+   the title screen, the game itself, the lobby, the start-up checks. There are 16 slots (tcb_w); each holds the job's
+   function, its state (TASK_ values in task.h: free, start, run, wait a number of frames, restart) and an optional
+   cleanup function run when the slot is cleared. An overlay is one of the program files in PROG/ (DEMO.BIN, GAME.BIN,
+   NETWK.BIN and the rest), loaded into the same memory one at a time; slot 4 holds the task of the overlay in use.
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define D_540080 Screen_GfxReset
 #endif
@@ -13,8 +19,11 @@
 
 void D_540080(Task *t);          /* DEMO.BIN */
 
-/* Starts a task in the given slot, running the function.
-   Both games. */
+/* Starts the task fn in slot slot, the slot cleared first; it runs from the next frame. The start-up code uses it for
+   the first tasks and the front end.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x00125200
 void Tsk_Execute(void (*fn)(Task *), s16 slot) {
     Task *t = &tcb_w[slot];
@@ -24,8 +33,11 @@ void Tsk_Execute(void (*fn)(Task *), s16 slot) {
     t->fn = fn;
 }
 
-/* Replaces the task in a slot, calling the old one's cleanup first.
-   Both games. */
+/* Replaces the task in slot slot with fn: runs the old task's cleanup first, clears the slot, and starts fn from the
+   next frame. The go_to_ functions below use it to change what the game is doing.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void replace_resident_callback_slot(void (*fn)(Task *), s16 slot) {
     Task *t = &tcb_w[slot];
 
@@ -37,8 +49,11 @@ void replace_resident_callback_slot(void (*fn)(Task *), s16 slot) {
     t->state = TASK_START;
 }
 
-/* Ends the task in a slot, calling its cleanup function, and clears the slot.
-   Both games. */
+/* Ends the task in slot slot: marks it free, runs its cleanup and clears the slot. The start-up sequence uses it when
+   it finishes.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void remove_resident_callback_slot(s16 slot) {
     Task *t = &tcb_w[slot];
 
@@ -49,8 +64,11 @@ void remove_resident_callback_slot(s16 slot) {
     memset(t, 0, sizeof(Task));
 }
 
-/* Clears slots 0-11, calling the cleanup function of the tasks that are running or waiting.
-   Both games. */
+/* Clears slots 0 to 11, running the cleanup of each task that is running, held (state 1) or waiting; slots 12 to 15 are
+   kept. return_to_front_end uses it when the game goes back to the title.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void clear_resident_callback_slots(void) {
     s32 i;
     Task *t;
@@ -71,16 +89,22 @@ void clear_resident_callback_slots(void) {
     }
 }
 
-/* Sets the function called when the task in a slot is ended.
-   Both games. */
+/* Sets the function run when the task in slot slot is ended (onKill). The game and lobby tasks set theirs when they
+   start.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_callback_slot_cleanup(s16 slot, void (*onKill)(void)) {
     Task *t = &tcb_w[slot];
 
     t->onKill = onKill;
 }
 
-/* Requests the next two overlays to load, unless they are already the current ones.
-   Both games. */
+/* Asks for overlays ovl and ovl2 to be loaded at the start of the next frame (run_frame_tasks loads them), unless that
+   one is in use or already asked for; ovl2 -1 asks for no second one. The numbers are in the list below.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void request_overlays(s8 ovl, s8 ovl2) {
     if (ovl != gOptions.ovl54 && gPendingMainOverlay != ovl) {
         gPendingMainOverlay = ovl;
@@ -93,22 +117,35 @@ void request_overlays(s8 ovl, s8 ovl2) {
 /* Overlays: 0 SUBMAIN, 1 DEMO, 2 GAME, 3 NETWK (at 0x540000), 4 NETDNAS, 5 NETHTTP (0x6C0000), 6 EDITOR, 7 NETAQ,
    8 SINGLE (0x820000). File 2's: 6 INSDNAS (0x6C0000), no 7, 8 SINGLE, 9 NETAQ. */
 
-/* Goes to the front end: its task takes over slot 4 once DEMO is loaded.
-   Both games. */
+/* Goes to the front end (the title screen and its menus): the front end's task (in DEMO.BIN) replaces the one in slot
+   4, and DEMO.BIN (overlay 1) is loaded. Runs when you leave a game or the network screens.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void go_to_front_end(void) {
     replace_resident_callback_slot(D_540080, 4);
     request_overlays(1, -1);
 }
 
-/* Goes to the front end as go_to_front_end does, without ending the task that was in slot 4.
-   Both games. */
+/* Goes to the front end as go_to_front_end does, but without running the old slot 4 task's cleanup. The start-up
+   sequence and return_to_front_end use it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void start_front_end_task(void) {
     Tsk_Execute(D_540080, 4);
     request_overlays(1, -1);
 }
 
-/* Goes to the game: its task takes over slot 4 once GAME and NETAQ (online) or SINGLE (offline) are loaded.
-   Both games. */
+/* Starts a game: the game's task (D_5CD580, in GAME.BIN) replaces the one in slot 4, and GAME.BIN is loaded with
+   NETAQ.BIN when playing online (get_session_mode_byte 1) or SINGLE.BIN when offline (0). The title screen and the
+   lobby use it when a game starts.
+   Name: worked out from what it does.
+
+   How the games differ: NETAQ.BIN is overlay 7 in File 1 and 9 in File 2.
+
+   Games: Both games.
+   Versions: Japanese. */
 void go_to_game(void) {
     s32 online = get_session_mode_byte();
 
@@ -124,8 +161,14 @@ void go_to_game(void) {
     }
 }
 
-/* Goes to the network screens: their task takes over slot 4 once NETWK and NETAQ are loaded.
-   Both games. */
+/* Goes to the network screens (connecting and the lobby): their task (D_599570, in NETWK.BIN) replaces the one in slot
+   4, and NETWK.BIN and NETAQ.BIN are loaded. The title screen uses it when you choose to play online.
+   Name: worked out from what it does.
+
+   How the games differ: NETAQ.BIN is overlay 7 in File 1 and 9 in File 2.
+
+   Games: Both games.
+   Versions: Japanese. */
 void go_to_network_screens(void) {
     get_session_mode_byte();
     replace_resident_callback_slot(D_599570, 4);
@@ -136,24 +179,35 @@ void go_to_network_screens(void) {
 #endif
 }
 
-/* Goes to the network screens through their other task, with overlays 3 and 7.
-   File 1 only. */
+/* Goes back to the network screens through their other task (D_599730), with NETWK.BIN and NETAQ.BIN (overlays 3 and
+   7). File 1's GamePhase_LeaveGame uses it after an online game.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void go_to_network_screens_second_task(void) {
     get_session_mode_byte();
     replace_resident_callback_slot(D_599730, 4);
     request_overlays(3, 7);
 }
 
-/* Returns the flag that holds back all tasks but those in slots 13-15.
-   Both games. */
+/* Answers D_003063A0: while it is not 0, only the tasks in slots 13 to 15 run, and the per-frame drawing callbacks and
+   the screen fades stop (run_frame_tasks).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 get_callback_scheduler_gate(void) {
     return D_003063A0[0];
 }
 
-/* Once a frame: loads the overlays asked for, then runs the tasks, the per-frame callbacks and the screen fades. While
-   the game is paused, or the options' unk0 and the game state's unk1C are both set, only slots 0-3 and 13-15 run; while
-   get_callback_scheduler_gate answers, only 13-15 and no callbacks or fades.
-   Both games. */
+/* Runs every frame (30 a second) from the main loop (run_system_frame_step): loads the overlays asked for, then runs
+   the tasks, the per-frame drawing callbacks and the screen fades. A task's state moves it on: start and resume become
+   run (the task runs from the next frame); run calls the task; restart starts it again; wait counts its timer down a
+   frame at a time, then starts it again; free and held (state 1) do nothing. While the game is paused, or while in a
+   game (gOptions.inGame) with gGame.unk1C set, only slots 0 to 3 and 13 to 15 run; while get_callback_scheduler_gate
+   answers not 0, only 13 to 15, with no callbacks or fades.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void run_frame_tasks(void) {
     s32 i;
     s32 lo;
@@ -162,6 +216,7 @@ void run_frame_tasks(void) {
     Task *ovl;
     void (*fn)(Task *);
 
+    /* A main overlay was asked for: load it, and start slot 4's task again from the next frame. */
     if (gPendingMainOverlay != -1) {
         load_overlay(gPendingMainOverlay);
         gOptions.ovl54 = gPendingMainOverlay;
@@ -172,11 +227,13 @@ void run_frame_tasks(void) {
         ovl->fn = fn;
         ovl->state = TASK_START;
     }
+    /* A second overlay was asked for: load it. */
     if (gPendingSecondOverlay != -1) {
         load_overlay(gPendingSecondOverlay);
         gOptions.ovl82 = gPendingSecondOverlay;
         gPendingSecondOverlay = -1;
     }
+    /* Which slots run: all (lo 16, hi -1), or only those below lo and above hi. */
     if (gGamePaused == 0 && (gOptions.inGame == 0 || gGame.unk1C == 0)) {
         lo = 16;
         hi = -1;
@@ -188,6 +245,7 @@ void run_frame_tasks(void) {
         lo = 0;
         hi = 12;
     }
+    /* Each slot that may run, by its state. */
     for (i = 0, t = tcb_w; i < TASK_MAX; i++, t++) {
         if (i < lo || hi < i) {
             switch (t->state) {
@@ -219,13 +277,15 @@ void run_frame_tasks(void) {
             }
         }
     }
+    /* The drawing callbacks and the fades. */
     if (get_callback_scheduler_gate() == 0) {
         DrawCb_ResetAndRun();
         Fade_StepFullAndArea();
     }
 }
 
-/* Empty function.
-   Both games. */
+/* Does nothing (an empty function). init_title_task and return_to_front_end call it.
+   Games: Both games.
+   Versions: Japanese. */
 void func_001B69B0(void) {
 }

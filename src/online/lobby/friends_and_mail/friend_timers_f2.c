@@ -21,7 +21,7 @@ s32 strncmp(const char *, const char *, u32);
 /* FriendTimers_Fill: starts the timers that keep the friend list up to date.
 
    The lobby asks the server now and then what each friend is doing (offline, in a lobby, playing). Each friend has a
-   timer; when it runs out, that friend is asked about again (an answer sets it to 5,400 frames: 90 seconds). This
+   timer; when it runs out, that friend is asked about again (an answer sets it to 5,400 frames: 3 minutes). This
    clears the 50 timers and the note of which friend to ask about next (gFriendCheckId), then switches a timer on for
    each friend in the list, noting the friend's 8-letter id. A new timer holds no time, so every friend is asked
    about soon.

@@ -10,6 +10,7 @@
 
 /* Turns a number from 0 to 99 into "binary-coded decimal", the form the console's clock uses: each decimal digit takes
    four bits, so 59 becomes 0x59. In: the number. Out: the coded form.
+   Name: Sony's, from Monster Hunter's symbol list. converttobcd calls it for each part of a clock reading.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/tobcd.c tobcd

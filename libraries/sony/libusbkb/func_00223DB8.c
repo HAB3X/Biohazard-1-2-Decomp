@@ -9,18 +9,19 @@ extern const unsigned short Keycode_table_101[2][256],Keycode_table_106[2][256],
 extern int scePrintf(const char *,...);
 extern unsigned short cnv_keypad(unsigned char,unsigned char);
 
-/* Turns a key's raw number from a USB keyboard into the character it stands for. The online lobby's typing depends on
-   it.
-   In: `type`, the keyboard layout (three are built in); `mods`, which of Shift, Ctrl and so on are held; `locks`, the
-   Caps Lock and Num Lock lights; `key`, the raw number. Out: the character. Number-pad keys and keys with no character
-   come back marked with a high bit.
+/* Turns a key's raw number from a USB keyboard into the character it stands for. cnv_keycode calls it for each key
+   when the keyboard is set to give characters. In: `type`, the keyboard layout (0 the 101-key table, 1 the 106-key
+   table, 2 the 106-key kana table); `mods`, which of Shift, Ctrl and so on are held; `locks`, the lock lights (1 Num
+   Lock, 2 Caps Lock); `key`, the raw number. Out: the character. A number-pad key comes back with 0x4000 added
+   (cnv_keypad), a key with no character as its raw number with 0x8000 added. Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/usbkb/func_00223DB8.c sceUsbKbCnvRawCode
 unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key) {
  int shift;
  const unsigned short *table=0,v;
- /* Step 1. Is either Shift key held? Pick the layout's table for with or without Shift. */
+ /* Step 1. Is either Shift key held (0x22: bit 1 left Shift, bit 5 right Shift)? Pick the layout's table for with
+    or without Shift. An unknown layout prints an error and leaves no table (step 3 would then read from address 0). */
  shift=(mods&0x22)!=0;
  switch(type){
  case 0:table=Keycode_table_101[shift];break;
@@ -31,12 +32,13 @@ unsigned short sceUsbKbCnvRawCode(int type,int mods,int locks,unsigned short key
  /* Step 2. No key gives nothing; a number of 256 or more is passed through. */
  if(!key)return 0;
  if(key>=256)return key;
- /* Step 3. Look the key up. Number-pad keys are worked out from Num Lock; keys with no character keep their raw number
-    with a mark. */
+ /* Step 3. Look the key up. In the tables 0x4000 marks a number-pad key, worked out from Num Lock; 0x8000 marks a key
+    with no character, which keeps its raw number with 0x8000 added. */
  v=table[key];
  if(v==0x4000)v=cnv_keypad(locks,key);
  if(v==0x8000)v=key|0x8000;
- /* Step 4. Caps Lock turns small letters into capitals, and with Shift held turns capitals back into small letters. */
+ /* Step 4. Caps Lock (light value 2) turns small letters into capitals, and with Shift held turns capitals back into
+    small letters. A letter's capital is 32 below it in the character codes ('a' 97, 'A' 65). */
  if((unsigned short)(v-'a')<26 && (locks&2))v-=32;
  if((unsigned short)(v-'A')<26 && (locks&2) && shift)v+=32;
  return v;

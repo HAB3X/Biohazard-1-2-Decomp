@@ -1,24 +1,50 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > player > held_by_neptune_f1.c */
-/* A character in the jaws of Neptune, the shark (action 5, step 3). */
+/* A character in the jaws of Neptune, the giant shark (action 5, step 3 of File 1).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "grabbed.h"
 #include "held_by_neptune_f1.h"
 #include "enums/actor_type.h"
 
-/* Action 5, step 3: the shark has the character: it is turned round to face it, dragged along (the shark follows the
-   character's motion) and bitten until the shark lets go or it dies.
-   File 1 only. */
+/* The shark has the character: it is turned round to face it, bitten, and then gets away, kicks free or dies. While
+   it is held the shark is moved along with the character's animation.
+   Runs every frame while the character is in action 5, step 3 (entry 3 of File 1's paired-motion table D_006DD850);
+   you see the shark's jaws close on it. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]):
+     0      takes the shark that hit it as its holder and tells it "caught"
+     1      turns round to face the shark over 10 frames, then waits until 16 have passed
+     2      caught, until the shark is ready (or the animation's mark 0x40)
+     3      the first bite (hit kind 0x12)
+     4      bitten (hit kind 0x13 at each mark of the animation) until the shark ends it or health runs out
+     5, 6   gets away
+     7, 8   kicks the shark off (set from outside this function)
+     9, 10  dies of the bites
+     0xFF   one second of not being hit, then stands
+
+   Animations (gHeldByNeptuneMotions, five per motion set, motionGroup), by where this code uses them: 0 caught, 1
+   bitten, 2 dying, 3 getting away, 4 kicking free. Frames at 60 a second (halved at 30); 0x8000 is half a turn.
+
+   How the games differ: File 2's table (D_0071EA20) holds Char_ReturnToStanding at step 3 instead.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_HeldByNeptune(DrawObjFull *o) {
     Enemy *by = NULL;
     u8 step = o->act[2];
 
-    o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
+    o->moveFlags |= 0xC; /* this frame: nothing can hit it; its animation moves it its own distance */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
     }
+    /* After the first piece: is the shark still holding it? A player the shark no longer targets stands. */
     if (o->act[2] != 0) {
         by = &gEnemyPool[gEnemySets[o->grabPartner].obj];
         if (by == NULL) {
@@ -29,6 +55,8 @@ void Char_HeldByNeptune(DrawObjFull *o) {
                 o->act[2] = 0xFF;
             }
         }
+        /* The shark let go (it left its holding action, or was hurt): before the bite, stand; while bitten, be
+           knocked down, unless the shark has just sent GRAB_KILL. */
         if (!Enemy_HasActionTwoFlag(by) || o->grabSignal == GRAB_ENEMY_HURT) {
             switch (o->act[2]) {
             case 0:
@@ -49,6 +77,8 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
     }
     switch (o->act[2]) {
+    /* Piece 0: work out the turn per frame to face the shark over 10 frames (timer1), pair with the shark (its grab
+       kind 4), and wait 16 frames (timer2). The turn is worked out before `by` is set, from an empty `by`. */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xB0; /* what others see it doing: 0xB0, "held by an enemy" */
@@ -80,6 +110,8 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         o->rootMove[1] = 0.0f;
         o->rootMove[2] = 0.0f;
         break;
+    /* Piece 1: turn a little each frame; when the wait is over, face the shark exactly and start the caught
+       animation. */
     case 1:
         if (o->timer2-- == 0) {
             o->act[2]++; /* on to the next piece */
@@ -95,6 +127,8 @@ void Char_HeldByNeptune(DrawObjFull *o) {
             }
         }
         break;
+    /* Piece 2: caught. When the shark says GRAB_READY, or the animation reaches its mark 0x40, start the bitten
+       animation. */
     case 2:
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->grabSignal == GRAB_READY || (o->motionTracks[0].event & 0x40)) {
@@ -107,12 +141,15 @@ void Char_HeldByNeptune(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
         break;
+    /* Piece 3: the first bite, at the animation's first mark. */
     case 3:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x12);
             o->act[2]++; /* on to the next piece */
         }
         break;
+    /* Piece 4: another bite at each mark. Under 2 health points: die (piece 9). GRAB_KILL (99) from the shark: get
+       away (piece 5). */
     case 4:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Char_TakeHitByKind(o, 0x13);
@@ -124,6 +161,7 @@ void Char_HeldByNeptune(DrawObjFull *o) {
             o->act[2]++; /* on to the next piece */
         }
         break;
+    /* Pieces 5 and 6: tell the shark "I got away" and play the getting-away animation to its end. */
     case 5:
         o->act[2]++; /* on to the next piece */
         by->grabAnswer = GRAB_ESCAPED;
@@ -136,6 +174,7 @@ void Char_HeldByNeptune(DrawObjFull *o) {
             o->act[2] = 0xFF;
         }
         break;
+    /* Pieces 7 and 8: play the kick and tell the shark "I pushed you off". */
     case 7:
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
@@ -148,6 +187,7 @@ void Char_HeldByNeptune(DrawObjFull *o) {
             o->act[2] = 0xFF;
         }
         break;
+    /* Piece 9: health 0; the shark is told GRAB_ESCAPED (it lets go) and the dying animation starts. */
     case 9:
         o->act[2]++; /* on to the next piece */
         o->hp = 0; /* no health left */
@@ -156,6 +196,9 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gHeldByNeptuneMotions[(u8)o->motionGroup * 5 + 2]);
         break;
+    /* Piece 10: when the animation ends, a computer character starts dying at once (action 4, step 10) and drops
+       what it holds; a player character picks its end through Char_PickEndAction. Status bit 0x40000 is cleared:
+       what it is for is not known yet. */
     case 10:
         if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->status &= ~0x40000;
@@ -179,6 +222,7 @@ void Char_HeldByNeptune(DrawObjFull *o) {
         stand_again(o, 10.0f);
         return;
     }
+    /* The shark moves with the character: it is carried by the character's last move. */
     if (by != NULL) {
         *(Vec3 *)by->carryMove = *(Vec3 *)o->lastMove;
     }

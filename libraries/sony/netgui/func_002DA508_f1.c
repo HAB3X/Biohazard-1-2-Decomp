@@ -12,13 +12,14 @@ extern s32 sceNetcnfifInit(void);
 extern s32 sce_call_rpc(void *, void *, s32);
 
 extern s32 _f_no_decode[]; /* 1: read settings files as they are (sceNetcnfifSetFNoDecode) */
-extern char D_006B9780[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 
 /* Asks the network settings driver to save a new connection setting. The settings screens call it when the player
    saves a new connection. In: `fname`, the settings file; `type`, the kind; `name`, the setting's name. Out: the
    request's result.
+   Name: from Monster Hunter's symbol table.
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifAddEntry.c sceNetcnfifAddEntry
@@ -31,5 +32,5 @@ s32 sceNetcnfifAddEntry(char *fname, s32 type, char *name) {
     entry->type = type;
     strcpy(entry->name, name);
     buf.noDecode = _f_no_decode[0];
-    return sce_call_rpc(D_006B9780, &buf, NETCNFIF_REQ_ADD_ENTRY);
+    return sce_call_rpc(netcnfif_driver, &buf, NETCNFIF_REQ_ADD_ENTRY);
 }

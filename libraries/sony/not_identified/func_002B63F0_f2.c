@@ -12,6 +12,8 @@
    nothing below 0x20 (the "control characters": invisible codes such as a line break). The test reads each letter as
    a signed number, so every byte of 0x80 or more (a Japanese letter, for example) counts as below 0x20 and is refused
    too. Out: 1 when fine, 0 when not.
+   Called by _sceMcFatRename, func_00183D48.
+   Name: from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B63F0.c isCorrFname

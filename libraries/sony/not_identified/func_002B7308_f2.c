@@ -17,6 +17,8 @@ extern int func_00187860(int, M *); /* File 2's store_libmc2_device_geometry */
    stands for is not known yet. Sony's name for it ("reset problem patch") suggests it was added to fix a problem
    at card start-up; the code only passes these numbers on. In: `x`, the card; `a`, the header. Out: that part's
    answer.
+   Called by _sceMcFatGetInfo.
+   Name: from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7308.c _reset_problem_patch

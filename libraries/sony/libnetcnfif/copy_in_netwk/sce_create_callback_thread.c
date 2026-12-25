@@ -17,6 +17,8 @@ extern int DeleteThread(int th);
 /* Makes and starts the job that serves the network settings driver's memory card requests. In: `arg`, the open, read
    and close steps to use; `stack` and `size`, the job's working memory (its "stack", where it keeps its own notes);
    `prio`, its priority (which jobs run first). Out: the job's number, or -1.
+   Called by sceNetcnfifCreateCallbackThread.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D1D0.c sce_create_callback_thread

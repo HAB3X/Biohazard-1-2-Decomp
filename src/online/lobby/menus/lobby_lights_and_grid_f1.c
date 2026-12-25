@@ -1,9 +1,11 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 JP/US ONLY | online > lobby > menus > lobby_lights_and_grid_f1.c */
-/* NETWK.BIN, File 1: two helpers of the 3D lobby's avatars, built with compiler 3.0b38 at -O3 (the rest of the
+/* NETWK.BIN, File 1: three helpers of the 3D lobby's avatars, built with compiler 3.0b38 at -O3 (the rest of the
    lobby's front end uses 3.0b52). LobbyLights_PickTwo lights an avatar with the two strongest of the scene's eight
    lights where it stands (a smaller copy of the game's select_top_two_eligible_lights). AvatarGrid_SlideStep keeps a
-   walking avatar inside the scene's fifty-unit grid. */
+   walking avatar inside the scene's fifty-unit grid; func_00549C10 is a light's strength at a point.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "capcom/types_4.h"
@@ -43,8 +45,12 @@
 #include "scene.h"
 #include "clearbytes.h"
 
-/* The same code as evaluate_cosine_radial_light_weight, other symbols.
-   File 1 JP/US only. */
+/* Answers how strongly light l shines at point p: 0 past its range (l[12], in game units), else a cosine fall-off with
+   the distance (D_00239CDC times the share of the range) times the light's brightest colour part; -1 when either is
+   missing. The same code as the game's evaluate_cosine_radial_light_weight, under other symbols. LobbyLights_PickTwo
+   asks it for each light.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 f32 func_00549C10(f32 *l, f32 *p) {
     f32 r = 0.0f;
     f32 d;
@@ -71,9 +77,12 @@ f32 func_00549C10(f32 *l, f32 *p) {
     return r;
 }
 
-/* The two strongest of the lobby's eight lights at p become the renderer's second and third lights (commands 0x5B
-   and 0x5C), each colour scaled to its strength there; a light that is missing is sent as zeros.
-   File 1 JP/US only. */
+/* Lights an avatar standing at p: the two strongest of the lobby's eight lights there become the renderer's second and
+   third lights, each colour scaled to its strength there; a light that is missing is sent as zeros. Runs every frame
+   for each avatar drawn in the 3D lobby.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void LobbyLights_PickTwo(u8 *p, u32 pool) {
     f32 best[2];
     Light lights[2];
@@ -92,6 +101,7 @@ void LobbyLights_PickTwo(u8 *p, u32 pool) {
     if (p == NULL) {
         return;
     }
+    /* The two strongest lights in use, strongest first. */
     for (i = 0; i < 8; i++) {
         l = &((LobbyLight *)pool)[i];
         if (l->used == 0 || l->range <= 0.0f) {
@@ -108,6 +118,7 @@ void LobbyLights_PickTwo(u8 *p, u32 pool) {
             idx[1] = i;
         }
     }
+    /* Each picked light, scaled to its strength here, then hand both to the renderer. */
     for (i = 0; i < 2; i++) {
         n = i;
         memset(&lights[n], 0, sizeof(Light));
@@ -136,9 +147,12 @@ void LobbyLights_PickTwo(u8 *p, u32 pool) {
     flSetRenderState(RS_LIGHT(2), (u32)&lights[1]);
 }
 
-/* Where an avatar that wants to step from prev to want ends up on the fifty-unit grid g: want itself when the step
-   is clear, else the step is walked cell edge by cell edge (four at most) and slides along the wall it meets.
-   File 1 JP/US only. */
+/* Where an avatar that wants to step from prev to want ends up on the lobby's grid g (cells 50 units square): want
+   itself when the step is clear, else the step is walked cell edge by cell edge (four at most) and slides along the
+   wall it meets. Runs every frame while an avatar walks in the 3D lobby.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 void AvatarGrid_SlideStep(f32 *want, f32 *prev, f32 *out, s32 grid) {
     NetGridMap *g = (NetGridMap *)grid;
     Vec3 dir;
@@ -157,6 +171,7 @@ void AvatarGrid_SlideStep(f32 *want, f32 *prev, f32 *out, s32 grid) {
     f32 d;
 
     D_0023C048 = 0;
+    /* No grid, no move, already in a blocked cell or the target clear: take want as it is. */
     if (g->w == 0 || g->h == 0) {
         *(Vec3 *)out = *(Vec3 *)want;
         return;
@@ -180,6 +195,7 @@ void AvatarGrid_SlideStep(f32 *want, f32 *prev, f32 *out, s32 grid) {
     *(Vec3 *)&pos = *(Vec3 *)&next;
     maxX = g->x + 50.0f * g->w;
     maxZ = g->z + 50.0f * g->h;
+    /* Walk edge by edge: find the next cell edge on the way (or the grid's edge from outside). */
     do {
         r = xz_to_grid_coords(cell, (f32 *)&pos, g);
         if (r > 0) {
@@ -227,6 +243,7 @@ void AvatarGrid_SlideStep(f32 *want, f32 *prev, f32 *out, s32 grid) {
         if (dz != 0.0f && dir.z != 0.0f) {
             tz = dz / dir.z;
         }
+        /* An x edge comes first: cross it; if the cell beyond is blocked, slide along the wall in z and stop. */
         if (flAbs(tx) < flAbs(tz)) {
             next.x = pos.x + dx;
             next.z = pos.z + dir.z * tx;
@@ -248,6 +265,7 @@ void AvatarGrid_SlideStep(f32 *want, f32 *prev, f32 *out, s32 grid) {
             }
             pos = next;
         } else {
+            /* A z edge comes first: the same, sliding in x. */
             next.x = pos.x + dir.x * tz;
             next.z = pos.z + dz;
             if (AvatarGrid_CheckPosition(cell, (f32 *)&next, g) != 0) {

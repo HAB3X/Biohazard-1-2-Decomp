@@ -12,6 +12,7 @@
 extern void sceMc2Sync2(int a, int b, int *result);
 
 /* Writes data to a file on the memory card and waits until it is done. Out: 0 when written, or an error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -25,6 +26,7 @@ s32 sceMc2WriteFile(s32 socket, const char *name, const void *buf, s32 offset, s
 }
 
 /* Creates a file on the memory card and waits until it is done. Out: 0, or an error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -38,6 +40,7 @@ s32 sceMc2CreateFile(s32 socket, const char *name) {
 }
 
 /* Deletes a file from the memory card and waits until it is done. Out: 0, or an error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -51,6 +54,7 @@ s32 sceMc2Delete(s32 socket, const char *name) {
 }
 
 /* Renames a file on the memory card and waits until it is done. Out: 0, or an error code.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -64,6 +68,7 @@ s32 sceMc2Rename(s32 socket, const char *from, const char *to) {
 }
 
 /* Makes a folder on the memory card and waits until it is done. Out: 0, or an error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -77,6 +82,7 @@ s32 sceMc2Mkdir(s32 socket, const char *name) {
 }
 
 /* Changes the folder that later card commands work in, and waits until it is done. Out: 0, or an error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -97,6 +103,7 @@ s32 sceMc2Chdir(s32 socket, const char *name, char *cur) {
 
 /* Formats a memory card, wiping it and laying down an empty file system, and waits until it is done. Out: 0, or an
    error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -110,6 +117,7 @@ s32 sceMc2Format(s32 socket) {
 }
 
 /* Lists the files in a folder of the memory card and waits for the list. Out: 0, or an error code.
+   Name: from Syphon Filter's decomp.
    Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -124,6 +132,7 @@ s32 sceMc2GetDir(s32 socket, const char *name, s32 offset, s32 max, McDirEntry *
 
 /* Asks a memory card about itself (is one in, its kind, formatted or not, free room) and waits for the answer. Out: 0,
    or an error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -137,6 +146,7 @@ s32 sceMc2GetInfo(s32 socket, McInfo *info) {
 }
 
 /* Reads data from a file on the memory card and waits until it is done. Out: 0, or an error code.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games; File 2 also has its own copy in func_002B6258_1_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod
@@ -150,6 +160,7 @@ s32 sceMc2ReadFile(s32 socket, const char *name, void *buf, s32 offset, s32 size
 }
 
 /* Wipes a memory card's formatting and waits until it is done. Out: 0, or an error code.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod

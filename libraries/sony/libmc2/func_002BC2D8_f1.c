@@ -43,6 +43,7 @@ extern void SyncDCache(void *, void *);
 /* Writes pages to a memory card. Every save to a card ends up here.
    In: `i`, the card connection; `buf`, the data; `sec`, the first page; `n`, how many. Out: `n` when written, 0 on
    failure.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC2D8.c _sceMcCoreWritePage

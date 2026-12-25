@@ -17,6 +17,7 @@ char *strchr(const char *s, int c);
    _SearchEntry's callers). It works on its own copy of the text, so the caller's text is left as it was. In:
    `str`, the text on the first call and 0 after that; `delim`, the separators. Out: the next part, or 0 when there are
    no more.
+   Name: from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B66A0.c _strtok

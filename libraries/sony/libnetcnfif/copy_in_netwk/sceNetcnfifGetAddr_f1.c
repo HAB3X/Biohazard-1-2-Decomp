@@ -8,12 +8,14 @@
 
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
-extern char D_006B9780[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
 extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(int, int, int);
 
 /* Asks the network settings driver where in its own memory it keeps its copy of the loaded settings. Out: the
    request's result; the place itself is collected with sceNetcnfifGetResult.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: File 1 only.
    Versions: Japanese; the USA release also has it. */
 // src: SYPHON src/lib/func_0027CF38.c sceNetcnfifGetAddr
@@ -21,6 +23,6 @@ int sceNetcnfifGetAddr(void) {
     int tmp2;
 
     sceNetcnfifInit();
-    tmp2 = sce_call_rpc((int)D_006B9780, (int)&buf, NETCNFIF_REQ_GET_ADDR);
+    tmp2 = sce_call_rpc((int)netcnfif_driver, (int)&buf, NETCNFIF_REQ_GET_ADDR);
     return tmp2;
 }

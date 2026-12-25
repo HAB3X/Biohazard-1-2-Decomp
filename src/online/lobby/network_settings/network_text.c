@@ -1,6 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > network settings > network_text.c */
-/* NETWK.BIN: text on the network screens (Monster Hunter's ncm/ncm01.c): measuring and centring
-   Shift-JIS strings, the help pages, and starting and running the screens. */
+/* NETWK.BIN: text on the network settings screens (Monster Hunter's ncm/ncm01.c; ncm_ is Capcom's prefix for these
+   screens): measuring and centring Shift-JIS texts (a Japanese letter takes two bytes), drawing them with their %
+   codes, the help pages, and starting and running the screens. Places are screen dots (640 wide).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "netwk_ver.h"
 #include "online_lobby_network_settings_decls.h"
@@ -9,9 +12,10 @@
 s32 func_001B5ED0(s32);
 void *memset(void *, int, int);
 
-/* Where a page's text goes. */
 
-/* The bytes of the first character of s: 2 for a double-byte one, 1 for others, 0 at the end.
+/* Answers how many bytes the first letter of s takes: 2 for a two-byte letter, 1 for others, 0 at the end. The text
+   drawer uses it letter by letter.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x002702D0
@@ -29,7 +33,8 @@ u8 ncm_char_length(u8 *s) {
     return r;
 }
 
-/* Counts the two-byte and the one-byte characters of s, looking at no more than 128 characters.
+/* Counts the two-byte and the one-byte letters of s, looking at no more than 128 letters. ncm_center_x uses it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ncm_get_char_size_num(u8 *s, s32 *wide, s32 *single) {
@@ -51,8 +56,10 @@ void ncm_get_char_size_num(u8 *s, s32 *wide, s32 *single) {
     }
 }
 
-/* The x that centres s on the 640-dot screen, where a two-byte character is `width` dots wide and a one-byte one
-   half of that. The two-thirds branch never runs: the font test it asks always answers 1.
+/* Answers the x that centres s on the 640-dot screen, where a two-byte letter is `width` dots wide and a one-byte one
+   half of that. The help pages use it for a page with no x of its own. The two-thirds branch never runs: the font test
+   it asks always answers 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 ncm_center_x(u8 *s, s32 width) {
@@ -69,9 +76,11 @@ s32 ncm_center_x(u8 *s, s32 width) {
     return (s16)((0x280 - width * wide - single * half) / 2);
 }
 
-/* Draws str at x, y in text colour col. Each two-character code that starts with % is drawn in colour col2 instead:
-   %s the chosen slot's name, %y a number from net_common_w, %1 and %2 slot 1's and slot 2's names (File 2 adds %v);
-   any other code draws a full-width %. A two-byte character is size dots wide and a one-byte one half of that.
+/* Draws str at (x, y) in text colour col. Each two-letter code that starts with % is drawn in colour col2 instead: %s
+   the chosen slot's name, %y a number from net_common_w, %1 and %2 slot 1's and slot 2's names (File 2 adds %v); any
+   other code draws a full-width %. A two-byte letter is size dots wide and a one-byte one half of that. Colours above 4
+   count as 4. The help pages use it for each line, every frame while a network screen is up.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 ncm_str_disp_sub (mh1-xbox src/main/ncm/ncm_nm.c, MIT)
@@ -91,6 +100,7 @@ void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size) {
     } else {
         half = (size * 2) / 3;
     }
+    /* Each % code in turn (at most 200): the text before it, then the code's own text. */
     for (;;) {
         guard++;
         if (guard >= 200) {
@@ -102,6 +112,7 @@ void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size) {
         }
         memset(buf, 0, sizeof(buf));
         w = 0;
+        /* The text before the code, and how wide it is. */
         while (p > s) {
             len = ncm_char_length(s);
             if (len == 0) {
@@ -133,6 +144,7 @@ void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size) {
             col2 = 4;
         }
         set_second_font_color(gNetTextColours[col2]);
+        /* The code, in col2; each moves x on by its width. */
         switch ((s8)p[1]) {
         case 's':
             strcpy((char *)text, D_005E6A88[(s8)net_common_w.unk79 + 1]);
@@ -178,6 +190,7 @@ void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size) {
         }
         s = p + 2;
     }
+    /* The text after the last code. */
     set_active_font_cursor_xy_second_entry((s16)x, (s16)y);
     if (col > 4) {
         col = 4;
@@ -187,7 +200,8 @@ void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size) {
 }
 
 #ifdef VERSION_F1   /* File 2's is in network_screens.c */
-/* Clears the network screens' work and loads their pictures.
+/* Clears the network screens' work and loads their pictures. run_net_screens runs it when the screens open.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void start_net_screens(void) {
@@ -198,8 +212,10 @@ void start_net_screens(void) {
 void start_net_screens(void);
 #endif
 
-/* One frame of the network screens: the first call sets them up for task a, the next ones run the network menus
-   (ms_network_sub) until they end or are left, and after that each frame loads the text font's page.
+/* One frame of the network settings screens: the first call sets them up for task a, the next ones run the network
+   menus (ms_network_sub) until they end or are left, and after that each frame goes back to the front end
+   (Net_ReturnToFrontEnd). Runs every frame while the screens are up.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void run_net_screens(void *a) {
@@ -221,7 +237,9 @@ void run_net_screens(void *a) {
     }
 }
 
-/* Draws help page n's lines.
+/* Draws help page n's lines (pages 1 to 152 in File 1, 153 in File 2), each at the page's place, colours, size and line
+   spacing, or centred when the page's x is -1. Runs every frame while a network screen shows its help.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_help_page(s32 n) {
@@ -255,7 +273,8 @@ void draw_help_page(s32 n) {
     }
 }
 
-/* Draws the lines of short help page n (1 to 13), each at the page's x, or centred when the page gives no x.
+/* Draws the lines of short help page n (1 to 13) in the same way. Runs every frame while a network screen shows it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_short_help_page(s32 n) {

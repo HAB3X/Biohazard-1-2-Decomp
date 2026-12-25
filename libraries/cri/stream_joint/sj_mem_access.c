@@ -22,7 +22,9 @@ typedef struct {
 
 typedef SJMEM_OBJ* SJMEM;
 
-/* Gives the fixed mark that says which kind of pipe this is.
+/* Gives the pipe's kind mark: a 16-byte number every fixed-memory pipe shares, which other pipe code checks to tell
+   this kind of pipe from the others.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetUuid
@@ -30,7 +32,9 @@ UUID* SJMEM_GetUuid(SJMEM sjmem)  {
     return sjmem->uuid;
 }
 
-/* Gives the address of a fixed-memory pipe's data.
+/* Gives where a fixed-memory pipe's data starts in memory. A fixed-memory pipe hands out data that already sits in
+   memory (the ADX player uses one for a sound loaded whole), instead of data streamed from the disc.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufPtr
@@ -38,7 +42,8 @@ Sint8* SJMEM_GetBufPtr(SJMEM sjmem)  {
     return sjmem->buf_ptr;
 }
 
-/* Gives the size of a fixed-memory pipe's data.
+/* Gives the size in bytes of a fixed-memory pipe's data, for the same callers as SJMEM_GetBufPtr.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: SF3 src/anniversary/cri/libadxe/sj_mem.c SJMEM_GetBufSize

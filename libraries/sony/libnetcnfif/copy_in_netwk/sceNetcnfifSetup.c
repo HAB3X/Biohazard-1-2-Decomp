@@ -6,7 +6,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 typedef struct { char pad[0x24]; void* serve; char pad2[0x14]; } Cd27C328;
-extern Cd27C328 D_006B9780;
+extern Cd27C328 netcnfif_driver;
 #include "sdk/libnetcnfif.h"
 extern int ginit; /* 1 once the library is connected to the driver */
 extern int sceSifBindRpc(Cd27C328* cd, unsigned int id, int mode);
@@ -14,6 +14,7 @@ extern int sceSifCheckStatRpc(Cd27C328* cd);
 
 /* Connects to the network settings driver on the second processor (the IOP), so requests can be sent to it. Only the
    first call does anything. Out: 0 when connected, -1 when the request link failed.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C328.c sceNetcnfifSetup
@@ -23,9 +24,9 @@ int sceNetcnfifSetup(void) {
     /* Ask for the driver's service and wait for the reply. `serve` stays empty while the driver is not up yet: then
        run about 65,536 rounds of four do-nothing instructions ("nop") as a short pause, and ask again. */
     while (1) {
-        if (sceSifBindRpc(&D_006B9780, NETCNFIF_SERVICE, 1) < 0) return -1;
-        while (sceSifCheckStatRpc(&D_006B9780));
-        if (D_006B9780.serve != 0) break;
+        if (sceSifBindRpc(&netcnfif_driver, NETCNFIF_SERVICE, 1) < 0) return -1;
+        while (sceSifCheckStatRpc(&netcnfif_driver));
+        if (netcnfif_driver.serve != 0) break;
         i = 0x10000;
         do { i--; __asm__ volatile ("nop"); __asm__ volatile ("nop"); __asm__ volatile ("nop"); __asm__ volatile ("nop"); } while (i != -1);
     }

@@ -15,6 +15,7 @@ extern int sceMc2CreateSocket(NetcnfifCardLink *, void *);
 /* Gets a memory card connection (a "socket": an open line to one card) for the network settings library, which keeps
    the player's connection settings on a card. my_open calls it before it reads a settings file.
    In: `a`, the card port (2 for "mc0", 3 for "mc1"). Out: 0, or -1 when no connection could be opened.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC868.c create_mc2_socket

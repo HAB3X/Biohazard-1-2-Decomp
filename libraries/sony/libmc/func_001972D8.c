@@ -17,6 +17,7 @@ void GetOsdConfigParam(u32 *);
 
 /* Gives the screen shape chosen in the console's settings: 4:3, full or 16:9. It does what Sony's sceScfGetAspect
    does. On a developer's test console a fixed value is given.
+   Name: Sony's, from Monster Hunter's symbol list. No code in the game calls it; it comes with the library.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/sceScfGetAspect.c sceScfGetAspect

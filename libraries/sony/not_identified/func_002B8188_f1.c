@@ -17,6 +17,7 @@ extern int delegate_libmc2_card_device_status_query(int);
    own name is still its place in memory: Sony's name is not known. In: `idx`, the card; `path`, the name;
    `out`, where the full path goes. Out: 0 when fine. 0x81010013 nothing plugged in. 0x8101006F card not readable.
    0x81010016 bad name. 0x8101005B name too long.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00183D48.c func_00183D48

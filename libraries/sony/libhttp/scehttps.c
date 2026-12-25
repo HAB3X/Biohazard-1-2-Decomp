@@ -59,6 +59,7 @@ extern char D_0071ACA0[];
 /* A developers' trace of a secure (SSL) connection being set up. The SSL library calls it at each stage of the opening
    exchange with the server, and it records one character for each stage. A player never sees any of it.
    In: `ssl`, the connection; `where`, `ret`, the SSL library's details of the event.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_info_cb
@@ -218,16 +219,18 @@ void ssl_alert_cb(SSL *ssl, int where, int ret);
 /* A developers' trace of the warnings and errors ("alerts") on a secure (SSL) connection. The SSL library calls it for
    every event; only alerts are traced, each as one character.
    In: `ssl`, the connection; `where`, what kind of event; `ret`, the alert's number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c ssl_alert_cb
 void ssl_alert_cb(SSL *ssl, int where, int ret) {
-    /* Not an alert: nothing to trace. */
+    /* Not an alert (the SSL library's 0x4000 switch in `where`, SSL_CB_ALERT): nothing to trace. */
     if (!(where & 0x4000)) {
         return;
     }
     /* An alert being sent. Each alert number has its own trace character. Two of them (41, "no certificate", and the
-       old protocol's 2) also raise a mark the library checks later. */
+       old protocol's 2) also raise a mark the library checks later. The trace characters are given as numbers: 64 is
+       "@", 65 "A", and so on. (8 in `where`: being sent, SSL_CB_WRITE.) */
     if (where & 8) {
         switch (ret & 0xff) {
         case 0:
@@ -318,7 +321,7 @@ void ssl_alert_cb(SSL *ssl, int where, int ret) {
             break;
         }
     }
-    /* An alert that was received: the same numbers, with trace characters 16 higher. */
+    /* An alert that was received (4 in `where`, SSL_CB_READ): the same numbers, with trace characters 16 higher. */
     if (where & 4) {
         switch (ret & 0xff) {
         case 0:
@@ -439,16 +442,19 @@ void ssl_alert_cb(SSL *ssl, int where, int ret) {
 /* A developers' trace: keeps a copy of the first 255 bytes moving through a secure connection, received bytes in one
    area and sent bytes in another. The SSL library calls it on every read and write. In: `type`, 130 for a read and 131
    for a write; `src`, `len`, the bytes; `ret`, the read or write's result. Out: `ret`, unchanged.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c https_accum
 int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, int ret) {
     int n;
 
+    /* A failed read or write: nothing to keep. */
     if (ret < 0) {
         return ret;
     }
 
+    /* A read (130): add the bytes to the received area until it holds 255. */
     if (type == 130) {
         n = Read_dump_buf_len;
         if (n >= 255) {
@@ -461,6 +467,7 @@ int bio_dump_cb(void *unused1, int type, const char *src, int len, int unused5, 
             memcpy(Read_dump_buf + n, src, 255 - n);
             Read_dump_buf_len = 255;
         }
+    /* A write (131): the same, for the sent area. */
     } else if (type == 131) {
         n = Write_dump_buf_len;
         if (n >= 255) {
@@ -494,6 +501,7 @@ extern void (*free_func)(void *);
 
 /* Shuts down the secure ("https") side of the web library and frees the certificates it loaded. (A certificate is a
    signed statement of who a server is; the library holds those of the authorities it trusts.) Out: 0.
+   Name: from Monster Hunter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c sceHTTPSTerminate
@@ -510,7 +518,8 @@ int sceHTTPSTerminate(void) {
         free_func(x509_list);
         x509_list = 0;
     }
-    /* Free the game's own certificate and private key, if it has them. */
+    /* Free the game's own certificate and private key (the secret half of its key pair, which proves the certificate
+       is its own), if it has them. */
     if (user_cert_X509 != 0) {
         X509_free(user_cert_X509);
         user_cert_X509 = 0;

@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b52-030722 -O3 -sdatathreshold 0 -str readonly
 /* BOTH GAMES | game > player > player_helper_actor.c */
-/* GAME.BIN: the auxiliary actor (a partner's helper) constructor. Its own unit: it matches only with these flags. */
+/* Making an extra person from the NPC model table. The file is its own unit because it rebuilds the original only with
+   the compiler settings on the first line.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "gamedecl.h"
 #include "game_game_flow_game_setup_decls.h"
@@ -9,7 +13,8 @@
 
 typedef struct { f32 x, y, z, w; } Vec4;
 
-/* An auxiliary actor (a partner's helper) and the table of its kinds. */
+/* The extra person, as this file sees an NPC record (offsets in bytes; File 2's are 0x18 more from 0xB98 on, and
+   some earlier ones differ by 2). */
 typedef struct {
     s8 active;              /* 0x0 */
     u8 pad1[0x2 - 0x1];
@@ -105,15 +110,25 @@ extern Vec4 **D_006E7C50[];
 AuxActor *Npc_Alloc(s32 back);
 void reset_player_frame_and_step(void *o);
 
-/* Creates an auxiliary actor of kind `kind` (health, size and look from gNpcModelTable); mode 1 also claims one of the
-   four attachment slots. Returns NULL when no actor is free.
-   Both games. */
+/* Makes an extra person of model kind `kind`: takes a free NPC record (from the back of the pool), gives it the
+   kind's health, size and motions from gNpcModelTable, loads its model, and puts it at 0, 0, 0 with no turn. Its type
+   is 3, or 5 when the kind's byte 2 is set (neither type is named yet). Mode 1 also gives it one of the four
+   attachment slots and shows its model part 1; other modes hide that part.
+   When the game runs it: no caller was found in our C or assembly; it may be reached through a table not decoded yet.
+   In: kind, the row of gNpcModelTable; mode, as above. Out: the new record, or NULL when none is free.
+   Name: worked out from what it does (the "Npc" word: it uses the NPC pool).
+
+   How the games differ: File 1 also copies the kind's byte 3 (unkB9A).
+
+   Games: Both games.
+   Versions: Japanese. */
 AuxActor *Npc_NewWithOptionalAttachment(s16 kind, u8 mode) {
     AuxActor *o;
     AuxKind *k;
     Vec4 **look;
     u8 i;
 
+    /* Take a free record; none free: no person. */
     if ((o = Npc_Alloc(1)) == NULL) {
         return NULL;
     }
@@ -125,7 +140,7 @@ AuxActor *Npc_NewWithOptionalAttachment(s16 kind, u8 mode) {
     o->unk2 = 1;
     o->update = reset_player_frame_and_step;
     o->draw = Actor_DrawByKind;
-    o->model = D_003F3090[o->slot];
+    o->model = D_003F3090[o->slot]; /* the model memory of its record slot */
     o->mode = mode;
     o->child = mode == 1 ? Npc_ClaimAttachmentSlot() : 0xFF;
     Npc_LoadModelSlot(o->slot, (u8)o->variant, o->mode, o->child);
@@ -136,12 +151,15 @@ AuxActor *Npc_NewWithOptionalAttachment(s16 kind, u8 mode) {
     o->health = k->health;
     o->healthMax = o->health;
     o->unkAA8 = k->unkC;
+    /* Show every part of the model (its part count is at byte 0x812 of the model). */
     for (i = 0; i < *(u16 *)(o->model + 0x812); i++) {
         o->partShown[i] = 1;
     }
     if (o->mode != 1) {
         o->partShown[1] = 0;
     }
+    /* Place, turn and size; then its shadow, the first entry of D_006E7C50, its motion banks and its room
+       (gOptionsScenario[1]). */
     o->pos[2] = 0;
     o->pos[1] = 0;
     o->pos[0] = 0;

@@ -122,6 +122,7 @@ void _sceFsSigSema(void);
 /* Moves the place in an open file where the next read or write happens. In: `fd`, the file number; `offset`, how far;
    `whence`, measured from the start (0), the current place (1) or the end (2).
    Out: the new place, counted from the start, or a negative error number. For a no-wait file it returns 0 at once.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek
@@ -171,8 +172,9 @@ int sceLseek(int fd, int offset, int whence)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
-    /* matching construct: manual spelling search — keeps gcse from reusing the first test's result */
-    /* Step 5. No-wait file: return at once. */
+    /* Step 5. No-wait file: return at once. (The same test as before.)
+       match: (for programmers) the (short) makes the compiler test the mode again instead of reusing the first
+       answer, as the original does. */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;
@@ -185,6 +187,7 @@ int sceLseek(int fd, int offset, int whence)  {
 
 /* Writes bytes from memory to an open file. In: `fd`, the file number; `buf`, the bytes; `size`, how many.
    Out: how many were written, or a negative error number. For a no-wait file it returns 0 at once.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceWrite
@@ -234,7 +237,8 @@ int sceWrite(int fd, const void *buf, int size)  {
     if (size < headSize) {
         headSize = size;
     }
-    /* Step 4. Write the data out of the processor's fast copy, then copy the front bytes into the request. */
+    /* Step 4. Write the data out of the processor's fast copy (its cache), unless the file is marked SCE_NOWBDC, then
+       copy the front bytes into the request. */
     if (!(mode & SCE_NOWBDC)) {
         sceSifWriteBackDCache((void *)buf, size);
     }
@@ -256,8 +260,9 @@ int sceWrite(int fd, const void *buf, int size)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
-    /* matching construct: manual spelling search — keeps gcse from reusing the first test's result */
-    /* Step 7. No-wait file: return at once. */
+    /* Step 7. No-wait file: return at once. (The same test as before.)
+       match: (for programmers) the (short) makes the compiler test the mode again instead of reusing the first
+       answer, as the original does. */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;
@@ -271,6 +276,7 @@ int sceWrite(int fd, const void *buf, int size)  {
 /* Moves the place in an open file where the next read or write happens, for files too big for sceLseek (over 2 GB).
    In: `fd`; `offset`; `whence`, from the start, the current place or the end. Out: the new place, or a negative error
    number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceLseek64
@@ -320,8 +326,9 @@ long long sceLseek64(int fd, long long offset, int whence)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
-    /* matching construct: manual spelling search — keeps gcse from reusing the first test's result */
-    /* Step 5. No-wait file: return at once. */
+    /* Step 5. No-wait file: return at once. (The same test as before.)
+       match: (for programmers) the (short) makes the compiler test the mode again instead of reusing the first
+       answer, as the original does. */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;

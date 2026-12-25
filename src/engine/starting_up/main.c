@@ -11,7 +11,7 @@
 
 /* main: the whole game, from switch-on to switch-off.
 
-   What the player sees: everything. It sets the console up once, then draws one frame (one picture, 60 a second)
+   What the player sees: everything. It sets the console up once, then draws one frame (one picture, 30 a second)
    after another for as long as the console is on.
    When the game runs it: once. The console's start-up code calls it and it never comes back.
    In: argc and argv, the words the console started the program with; the first is the program's own place on the

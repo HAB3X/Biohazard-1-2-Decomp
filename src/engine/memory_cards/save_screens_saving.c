@@ -260,7 +260,7 @@ enum SavingStep {
    with Yes and No: "No save data. Create it?", "The card is not formatted. Format it?" or "Overwrite the save
    data?". After Yes: "Formatting" (if needed), "Saving. Do not remove the memory card", and at the end "Save
    finished" or an error. Any button then closes the screen.
-   When the game runs it. Once every frame (60 a second) while this screen is up. The save screens' runner
+   When the game runs it. Once every frame (30 a second) while this screen is up. The save screens' runner
    (SaveScreen_Run) calls it as screen number 2.
 
    How it works. Reading and writing a memory card takes many frames. So each piece of card work is started as a

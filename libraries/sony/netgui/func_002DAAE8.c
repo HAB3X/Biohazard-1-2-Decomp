@@ -24,6 +24,7 @@ extern char sce_callback[];
    driver a service to call when it needs a memory card file opened, read or closed (sce_callback answers each
    call), then waits for and answers those calls for ever. "Service" here: a numbered door on the main processor that
    the second processor (the IOP) can knock on.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sce_callback_function.c sce_callback_function

@@ -28,6 +28,8 @@ extern int flush_libmc2_cluster_cache(int);
    entry's mode bits: 0x8000 in use, 0x20 a folder, 2 may be written.
    In: `dev`, the card; `path`. Out: 0 when deleted. 0x8101000D when the entry may not be written. 0x8101005A when a
    folder is not empty. 0x8101006F on a card error. Other codes from the search.
+   Called by basic_thread.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00185AD0.c func_00185AD0

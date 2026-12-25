@@ -16,6 +16,8 @@ extern int flush_libmc2_cluster_cache(int);
    on a memory card. Card job 13. Its own name is still its place in memory (Sony's name is not known); func_00183D48 is
    the name check in func_002B8188_f1.c. In: `idx`, the card; `path`, the folder; `mode`, the new bits. Out: 0 when
    done. 0x81010014 when the path is not a folder. 0x8101006F on a card error.
+   Called by basic_thread.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186288.c func_00186288

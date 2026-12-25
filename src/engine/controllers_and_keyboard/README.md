@@ -12,14 +12,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flConvertRtoS` | Radians to the game's angle units (0x10000 a turn) |
-| `get_player_dead_zones` | Gives player i's three dead zones (what flPADConfigSetACRtoXX stored) |
-| `rescale_axis_past_dead_zone` | An axis past the dead zone, rescaled to reach 127 |
-| `apply_stick_dead_zone` | A stick with the player's dead zone applied |
-| `update_player_ctrls` | Updates every player's Ctrl from the pad input; a pad that is not connected is cleared first, but its fields are overwritten from the empty port right after, ... |
-| `repeat_menu_directions` | Menu auto-repeat for the directions (0xF000F): 13 frames after the press, then every 3 |
-| `copy_mapped_input_to_actor` | Copies a player's controls for this frame into the player's Ctrl, mapping confirm/cancel/... by the button layout |
-| `build_menu_input_snapshot` | Builds the shared menu controller state from player 1's Ctrl, keeping three frames of history, folds the stick direction bits (16 to 19) into the d-pad bits ... |
+| `flConvertRtoS` | Turns an angle in radians into the game's angle units (0x10000 a full turn, so 0x4000 is a quarter turn), always 0 or more |
+| `get_player_dead_zones` | Gives player i's three stick dead zones (how far a stick may move before it counts; flPADConfigSetACRtoXX stored them) |
+| `rescale_axis_past_dead_zone` | Answers one stick position with the dead zone taken off: 0 inside it, else the distance past it times scale, so a full push still reaches 127, with its sign ... |
+| `apply_stick_dead_zone` | Gives a copy of player's stick which (0 the right, 1 the left) with the player's dead zone taken off its push and its x and y |
+| `update_player_ctrls` | Updates every player's controls from the pads, every frame (charload.c, misc2.c) |
+| `repeat_menu_directions` | The menus' auto-repeat for the directions (pad bits 0xF000F: the d-pad and the stick's directions): a press counts at once, then a held direction counts again ... |
+| `copy_mapped_input_to_actor` | Copies a character's controls for this frame from its pad into the character's Ctrl, with confirm, cancel and the other mapped buttons (pad bits 0x100, 0x10 ... |
+| `build_menu_input_snapshot` | Builds the menus' controls (gMenuPad) from player 1's: three frames of history, pressed and let go, the sticks, the auto-repeat; then folds the stick's ... |
 
 ### [flpad01.c](flpad01.c)
 

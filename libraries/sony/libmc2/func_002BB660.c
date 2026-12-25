@@ -10,6 +10,7 @@ extern int D_0026DDC4;
 
 /* Runs when the second processor has finished sending or fetching memory card data. Wakes the card library's worker,
    which was waiting for that.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB660.c sceMc2SifCallback

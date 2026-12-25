@@ -15,6 +15,8 @@ extern const int dat_0048BE60[][0x61]; /* each card's header record (its "superb
    is wiped in "erase blocks", groups of pages (its smallest pieces) cleared together; a worn-out one is "bad" and is
    not used. Its own name is still its place in memory (Sony's name is not known). In: `i`, the card; `blk`, the block.
    Out: 1 when it is bad, 0 when not.
+   Called by func_00186F18.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186EC0.c func_00186EC0

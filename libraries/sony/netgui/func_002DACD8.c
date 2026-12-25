@@ -13,6 +13,8 @@ extern void printf(const char *, ...);
 /* Prints every field of a connection-settings record to the developer's debug screen: addresses, phone numbers, user
    name and the choices. A player never sees it. In: `p`, the record (include/sdk/libnetcnfif.h's NetcnfData, where each
    field is explained).
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifDataDump.c sceNetcnfifDataDump

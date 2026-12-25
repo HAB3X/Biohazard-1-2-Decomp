@@ -36,6 +36,7 @@ extern void SyncDCache(void *, void *);
 
 /* Erases one erase-block of a memory card (card command 9). A card's memory must be erased, a block at a time, before
    it can be written again. In: `i`, the card connection; `a`, which block. Out: 1 when erased, 0 on failure.
+   Name: Sony's, from Viewtiful Joe's symbol list. Wiping a card's formatting calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC620.c _sceMcCoreBlockErase

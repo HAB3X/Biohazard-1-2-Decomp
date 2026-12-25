@@ -10,6 +10,7 @@
 
 /* Counts the "/" characters in a path, which says how many folders deep it is ("directory nesting"). The card library
    uses it to refuse folders more than one level down and to spot the top folder. In: `s`, the path. Out: the count.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B67C0.c _get_dir_nest

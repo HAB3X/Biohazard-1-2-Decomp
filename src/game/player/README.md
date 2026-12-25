@@ -33,7 +33,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Char_BittenByPattern` | Action 5, step 16: the enemy catches the character from the front or the back; once it is ready the character is hurt with one of two motions after another, as ... |
+| `Char_BittenByPattern` | An enemy catches the character from the front or the back; once it is ready the character is bitten again and again, each time with one of two animations as ... |
 
 ### [char_load_face_motion.c](char_load_face_motion.c)
 
@@ -69,7 +69,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_RampAndStepSheet` | Update of a delayed effect: a scalar ramps from 0 to 1 over 60 frames after a variant-set delay, while a 2 by 4 texture sheet steps |
+| `Effect_RampAndStepSheet` | A following effect of numbers 1 to 4: it waits its number times 200 frames, then its strength (ramp) rises from 0 to 1 over 60 frames, while its picture steps ... |
 
 ### [effect_release_copies_f1.c](effect_release_copies_f1.c)
 
@@ -77,7 +77,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_RampAndStepSheet` | Update of a delayed effect: a scalar ramps from 0 to 1 over 60 frames after a variant-set delay, while a 2 by 4 texture sheet steps |
+| `Effect_RampAndStepSheet` | A following effect of numbers 1 to 4: it waits its number times 200 frames, then its strength (ramp) rises from 0 to 1 over 60 frames, while its picture steps ... |
 
 Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
@@ -89,7 +89,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_HeldAndDragged` | Action 5, step 13: the character is drawn to a spot in front of the enemy and turned round to face it, hurt there again and again, and when the enemy finishes ... |
+| `Char_HeldAndDragged` | The character is pulled to a spot in front of the enemy and turned round to face it, hurt there again and again, and when the enemy finishes with it either ... |
 
 ### [held_and_taken_away_f2.c](held_and_taken_away_f2.c)
 
@@ -97,7 +97,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_HeldAndTakenAway` | Action 5, step 22: the character stands in front of the enemy until it is reached, then is hurt over and over; it is let go, or taken: drawn to the enemy, ... |
+| `Char_HeldAndTakenAway` | The character is held in front of the enemy, hurt over and over, and then either let go or taken: pulled to the enemy, hidden, and put into action 1, step 186 ... |
 
 ### [held_at_bone.c](held_at_bone.c)
 
@@ -109,7 +109,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_HeldByDog` | Action 5, step 8: a dog has jumped at the character: it falls on its back or its face, is bitten while it struggles with the dog, and gets up, kicks the dog ... |
+| `Char_HeldByDog` | A dog has jumped at the character: it falls (one way when the dog is in front, the other when it is behind), is bitten on the floor, and then gets up, kicks ... |
 
 ### [held_by_gamma_hunter.c](held_by_gamma_hunter.c)
 
@@ -123,7 +123,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_HeldByLeechman` | Action 5, step 11: a Leechman has hold of the character: it is pulled into place, squeezed, and lets itself go or falls dead |
+| `Char_HeldByLeechman` | A Leechman has hold of the character: it is pulled into place, squeezed, and then breaks free or falls dead |
 
 ### [held_by_neptune_f1.c](held_by_neptune_f1.c)
 
@@ -131,20 +131,20 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `Char_HeldByNeptune` | Action 5, step 3: the shark has the character: it is turned round to face it, dragged along (the shark follows the character's motion) and bitten until the ... |
+| `Char_HeldByNeptune` | The shark has the character: it is turned round to face it, bitten, and then gets away, kicks free or dies |
 
 ### [held_by_zombie.c](held_by_zombie.c)
 
 | Function | What it does |
 |---|---|
-| `by_side` | Picks a number by whether the zombie holds the character from the front or from behind |
-| `Char_HeldByZombie` | Action 5, step 1: a zombie has hold of the character |
+| `by_side` | Picks a number by whether the zombie holds the character from the front or from behind (act[3] 1) |
+| `Char_HeldByZombie` | A zombie has hold of the character |
 
 ### [initialize_scene_record_request.c](initialize_scene_record_request.c)
 
 | Function | What it does |
 |---|---|
-| `initialize_scene_record_request` | Runs the setup for a scene record by its type |
+| `initialize_scene_record_request` | Sets a room mark's timers again by its kind: 1 an NPC's mark (NpcMark_InitTimers), 2 an enemy set's mark (EnemySetMark_InitTimers), 0 nothing |
 
 ### [interaction_marker_f1.c](interaction_marker_f1.c)
 
@@ -152,7 +152,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 | Function | What it does |
 |---|---|
-| `InteractionJob_QueueMarker` | Sets where the character stands and which way to face, then queues the reaction once |
+| `InteractionJob_QueueMarker` | The first time it runs, puts the character at one of two fixed spots (gInteractionPositions), facing a set way (gInteractionHeadings), and queues its reaction ... |
 
 ### [motion_bind_and_door_walk.c](motion_bind_and_door_walk.c)
 
@@ -239,31 +239,31 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | `Char_TouchZones` | Sets off the room's trigger zones of a kind (Zone_Trigger) at a point by the character, by what: 0 where it stands (within 50 game units), 1 just ahead (46 ... |
 | `Char_RunStep` | File 1's action 1 (the character's normal moving about): runs the control check of its step (gActionOneStepChecks, by act[1]), which may start a new action ... |
 | `Char_StartReaction` | Starts a character's waiting reaction (reactionPending; which one in reaction, from the table D_006DDA80), unless it is busy (status 0x80; File 2 0x20) |
-| `Player_SetStickButtons` | File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function) |
-| `Char_IsActionFree` | likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes) File 2 does not let action 1 steps 0xC to 0xE or 0x32 through, and in ... |
-| `send_own_actor_message_every_30_ticks` | likely: Player_SendWalkUpdate (medium; every 30 frames Char_SendUpdate(o, 2) while walking) |
-| `Player_Step` | A player's frame: the position and angles before the move kept, controls and the action's step (for those we run), then the after-step, breathing and 0xBA0 & ... |
-| `Player_StepReduced` | The reduced per-frame step: the floor, a pending event, death and the action, breathing |
-| `Char_TakePendingHit` | Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve health, otherwise it takes the damage and reacts ... |
+| `Player_SetStickButtons` | Turns the analogue stick into the direction buttons the steps read (ctrl.cur's low bits: CTRL_FORWARD 1, CTRL_BACK 2, CTRL_LEFT 4, CTRL_RIGHT 8, and CTRL_RUN ... |
+| `Char_IsActionFree` | Says whether a player's change of step is a small one that needs no whole-state message: 1 when its new step is one of action 1's ways of moving about ... |
+| `send_own_actor_message_every_30_ticks` | Online: every 30 frames, while this machine's own player stands or moves about (the moving steps listed, as in Char_IsActionFree, plus standing 0 and step ... |
+| `Player_Step` | A player character's whole frame: everything that happens to it once a frame, in order |
+| `Player_StepReduced` | A short frame for some computer characters: the floor under it, a joint request, its own run (Char_StepComputerRun: death, a pending hit, its action), and ... |
+| `Char_TakePendingHit` | Answers the hit a character took this frame (hitPending), so you see it flinch, fall or die |
 | `Char_RunSecondaryAction` | Runs the step of the character's action (act[0]) from the table jtbl_006DECD0: action 0 appears, action 1 runs its step's function, and so on (docs/VALUES.md, ... |
 | `Char_ActAppear` | Action 0: the character appears |
 | `Char_RunKindStep` | Action 1: runs the function of the character's step (act[1]) from the step table jtbl_006DED10 (226 steps; docs/VALUES.md lists them) |
-| `Char_StepTurn` | Kind 1/2 of action 1: turning on the spot (act[1] 1 one way, else the other) |
+| `Char_StepTurn` | Turns the character on the spot: step 1 turns one way (heading down), step 2 the other, by Char_GetTurnSpeed each frame, with the turning animation (0x2003, or ... |
 | `Char_GetDistance` | How far a point is from the character, in game units |
 | `Char_GetFloorDistance` | How far a point is from the character across the floor, its height left out, in game units |
 | `Char_GetLinked` | The character this one is linked to (unkC66): a player character by number, or with bit 0x8000 a computer character by its model (Npc_FindInUseByModel); NULL ... |
 | `Char_GetNetId` | The number that names a character to the other players' machines: a player character's number, or a computer character's model with bit 0x8000 |
 | `Char_IsFloorKind1Ahead` | Answers 1 when the floor 30 game units ahead of the character (behind it when its animation moves it backwards) is of floor kind 1, else 0xFF. out gets the ... |
-| `Char_StartWalkMotion` | Starts walk motion n (0-2) unless it already plays (act[2] = 1), carrying the frame over when the walk kind is the same; on a floor of another kind (or while ... |
-| `Char_StepWalk` | Action 1, steps 3-5: walking (turning left 4, right 5), its motion 0x2003 at the walking speed |
-| `Char_StepTurnRound` | Action 1, step 0x15 (?): turning round on the spot (motion 0x200A, then 0x200B), then standing |
-| `Char_StepRun` | The run steps of action 1: runs ahead with motion 0x2005 (turning left in step 7 and right in step 8 at the turn speed), and goes back to standing when the ... |
-| `Char_StepWalkTrack` | Steps an extra motion layer along with the main one (twice as fast with gOptionsHalfRate set) |
+| `Char_StartWalkMotion` | Picks the walking animation for the floor ahead: on a floor of kind 1 ahead (a slope, as Char_IsFloorKind1Ahead's callers sort it) the slope's own animation ... |
+| `Char_StepWalk` | Walks the character forward with the walking animation (0x2003); step 4 also turns one way and step 5 the other, by Char_GetTurnSpeed each frame |
+| `Char_StepTurnRound` | The quick turn: the character turns round on the spot (animation 0x200A, then half a turn added and 0x200B), then stands (blend 12 frames) |
+| `Char_StepRun` | Runs the character forward with the running animation (0x2005); step 7 also turns one way and step 8 the other, by Char_GetTurnSpeed each frame |
+| `Char_StepWalkTrack` | On a slope (a floor of kind 1 ahead), moves the slope's extra animation layer on with the main one, at the same share of its length (twice as far at 30 frames ... |
 | `OffsetValF32` | Hands back the number it is given |
 | `OffsetValS16` | As OffsetValF32, for a turn added to the heading |
-| `Char_StepScriptedOffset` | Steps a scripted motion's pending 0x23 request, chest bone interpolation, and local displacement vector |
-| `Char_StepPickUp` | Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a carried one's), (3) until the frame it's taken, then asks for ... |
-| `Char_StepTakeInHand` | Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the hand (or put away if it's the one held), its effect's frames; ... |
+| `Char_StepScriptedOffset` | What a cutscene script asks of a character each frame: - a request (bit 2 of reqFlags) to play its scripted animation: action 1, step 0x23 starts; - scaleMove ... |
+| `Char_StepPickUp` | Picks up an item (pickUpItem, from Char_StartPickUp): the character bends for it at its height (or takes it from another character), asks for it (online, the ... |
+| `Char_StepTakeInHand` | Takes an item in hand (useItem, from Char_StartUseItem): it plays the take-in-hand animation and puts the item in its hand (or, when it already holds that ... |
 
 Drafts that do not match the game yet: `Face_UpdateEyes`, `Coll_SphereCapsule`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepDoor`, `Char_SlideToDoorSpot`.
 
@@ -1206,8 +1206,8 @@ Drafts that do not match the game yet: `Net_RecvFlagMsg`.
 
 | Function | What it does |
 |---|---|
-| `Effect_NewFollowing` | A new effect in list 1 for target, updated by Effect_StepFollowing, with b |
-| `Effect_SpawnRoom14Followers` | In room 0x14 of scenario 1, with at least 8 effects free: makes the seven effects 1 to 7 of Effect_NewFollowing (stopping when one can't be made) |
+| `Effect_NewFollowing` | Makes a following effect of number b (Effect_StepFollowing picks its update by the number) that follows target |
+| `Effect_SpawnRoom14Followers` | In the scenario "Outbreak", room 0x14, with at least 8 effects free: makes the seven following effects 1 to 7 (stopping when one cannot be made) |
 
 ### [player_head_look_f2.c](player_head_look_f2.c)
 
@@ -1238,7 +1238,7 @@ Drafts that do not match the game yet: `Net_RecvFlagMsg`.
 
 | Function | What it does |
 |---|---|
-| `Npc_NewWithOptionalAttachment` | Creates an auxiliary actor of kind `kind` (health, size and look from gNpcModelTable); mode 1 also claims one of the four attachment slots |
+| `Npc_NewWithOptionalAttachment` | Makes an extra person of model kind `kind`: takes a free NPC record (from the back of the pool), gives it the kind's health, size and motions from ... |
 
 ### [player_interaction_checks_f2.c](player_interaction_checks_f2.c)
 
@@ -1350,66 +1350,66 @@ Drafts that do not match the game yet: `Players_AfterUpdate`.
 
 | Function | What it does |
 |---|---|
-| `Actor_UpdateActiveBank` | Updates the objects in use among the 16 at D_00360104, when GameState.unk28 is set |
-| `Player_StartAction1StepCFAndTell` | Starts action 1, step 0xCF and tells the others (message 3) |
-| `Player_StartAction1StepCEAndTell` | Starts action 1, step 0xCE and tells the others (message 3) |
-| `Player_StartStepCDOnLeftReleased` | Letting go of left starts action 1, step 0xCD; returns 1 when it did |
-| `Player_StartStepCDOnRightReleased` | Letting go of right starts action 1, step 0xCD; returns 1 when it did |
-| `initialize_numeric_action27_contact` | Plays the looping motion of action 0x27 and ticks its animation |
-| `Char_StepSideRoll` | Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two distances and enters that follow-up substate, or ... |
-| `play_d2_d3_recovery_motion` | Plays the motion of step 0xD2 or 0xD3, turns a quarter turn to that step's side and goes back to step 0xCD |
-| `Effect_SpawnRoom17Scrollers` | Makes the eight scrolling effects of scenario 1's room 0x17, when eight are free |
-| `scroll_room_work_effect` | An effect that starts at a position of the table by its number and moves along z; every 150 frames, if it has reached 0 or less, it jumps back to a fixed far z |
-| `Player_StartAction1StepB9Mash60` | Starts action 1, step 0xB9 with the button-mash count at 60 |
-| `Player_StartAction1StepBEAndTell` | Starts action 1, step 0xBE and tells the others (message 3) |
-| `Player_StartAction1StepC2AndTell` | Starts action 1, step 0xC2 and tells the others (message 3) |
-| `Player_StartAction1StepC3AndTell` | Starts action 1, step 0xC3 and tells the others (message 3) |
-| `func_00558920` | Returns 0 |
-| `func_00558A40` | Returns 0 |
-| `func_00558A50` | Returns 0 |
-| `func_00558BE0` | Returns 0 |
-| `func_00558BF0` | Returns 0 |
-| `func_00558C00` | Returns 0 |
-| `func_00558C10` | Returns 0 |
-| `func_00558D00` | Returns 0 |
-| `func_00558E50` | Returns 0 |
-| `func_00558E60` | Returns 0 |
-| `func_00559000` | Returns 0 |
-| `func_00559010` | Returns 0 |
-| `play_hidden_flag_action30` | Plays motion D_006D5960 without a shadow, then goes on to step 0xC8 |
-| `delay_action3d_motion` | Waits D_0023A7F8 frames, plays motion D_006D5980 without a shadow, completes the event job's request and stands |
-| `play_ba0_flagged_action30` | Plays motion D_006D5988 without a shadow, completes the event job's request and stands |
-| `Enemy_StartMotionOnAllTracks` | Starts a motion of the actor's own motion set on all layers |
-| `Model_SetBoneAngles` | Sets the local matrix of one of the model's bones from three angles |
-| `tick_track_frame` | Advances one animation track by the frame speed (doubled when the flag is set) and applies the frame it reaches to the model |
-| `Char_StartMotionOnTrack` | Starts a motion of the character's own set (motions[2]) on a layer, from frame start |
-| `Char_LookUpMotionVariant` | Looks up a motion's variant in the actor's own motion set |
-| `Items_UpdateAll` | Calls the update of every item object in the list unless a game flag is set, then rebuilds the grid collision if one of them asked for it |
-| `actor_action_one_ce2_f80_transition` | Once the motion is past its cancel frame (0xCE2 & 0x80), any held button of 0xF3F ends it: action 1, step 0 starts and runs at once |
-| `Char_DropHeldAndSetFlag400` | Sets status 0x400 (File 2: 0x10) and, for our own player, drops what it holds |
-| `set_status_bit_or_start_poison` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Char_SetFormAndCostume` | Sets the character and its form (0x54D), with its first costume and a shadow |
-| `get_actor_d90_unsigned_halfword` | The frames left of the push (0xD90) |
-| `Char_GetHitterIndex` | Who hit the character: the owner's index (hitterOwnerIndex) when the hitter has an owner, else the hitter's own index (hitterIndex) |
-| `clear_actor_ba0_bit_80000` | Clears status 0x80000 |
-| `Npc_FindInUseByModel` | The NPC in use with model number id (their model + 1), or NULL |
-| `clear_nonnull_class_zero_actor_d28_word` | Clears a player's word at 0xD28 |
-| `Char_ClassifyByteBCD` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Virus_PointsForLevel` | The virus points at which o's gauge reaches level 0 to 3 (0, 50, 80 and 90 percent) |
-| `Char_ClearTransientCommand` | Clears status 0x200000 |
-| `actor_dispatch_noop` | Empty function |
-| `actor_action_one_step0c_secondary_noop` | Empty function |
-| `actor_action_one_step19_secondary_noop` | Empty function |
-| `actor_action_one_step1f_secondary_noop` | Empty function |
-| `Char_StepDoorMotion` | Walks to the door spot, then plays the door's motion from the table and starts the door at the motion's event frame |
-| `Char_HideAtAction1Step30` | Action 1, step 0x30: the character stays where it is, hidden |
-| `actor_action_one_step32_noop` | Empty function |
-| `actor_action_two_step11` | Levels the gun, plays motion D_0023AC60 and stands |
-| `Char_StepScriptedMotionAtStep23` | Runs the scripted motion while the actor is in step 0x23 |
-| `Char_MotionSpeedFactor` | The animation speed: 1, or a half while byte 0xB40 is set |
-| `Char_BlendTimeFactor` | The factor for blend times: 1, or 2 while byte 0xB40 is set |
-| `clear_room_queue_counts` | Sets both counts of the room's actor payload and owner-change queues to zero |
-| `Char_EnterDownOrDead` | Enters downed state (or action 4 death when idle) after clearing poison/bleed and setting the down timer |
+| `Actor_UpdateActiveBank` | While a message plays (gGame.msgPlaying), moves on each of the 16 actors in the bank at D_00360104 that is in use (each 0x11A0 bytes): its matrix and the ... |
+| `Player_StartAction1StepCFAndTell` | Reaction slot 0x1A: starts action 1, step 0xCF and tells the other machines (message kind 3, the door message) |
+| `Player_StartAction1StepCEAndTell` | Reaction slot 0x1B: starts action 1, step 0xCE and tells the other machines (message kind 3, the door message) |
+| `Player_StartStepCDOnLeftReleased` | The control check of step 0xD0 (moving sideways one way): letting go of CTRL_RIGHT (8) goes back to step 0xCD. Answers 1 when it did |
+| `Player_StartStepCDOnRightReleased` | The control check of step 0xD1 (moving sideways the other way): letting go of CTRL_LEFT (4) goes back to step 0xCD. Answers 1 when it did |
+| `initialize_numeric_action27_contact` | Step 0xCD: the character holds the stance of the sideways moves (motionKind 0x27; animation entry 0 of D_006D57D0), playing it on a loop |
+| `Char_StepSideRoll` | Moves the character sideways from the stance of step 0xCD: step 0xD0 one way, 0xD1 the other (animation entries 3 and 4 of D_006D57D0) |
+| `play_d2_d3_recovery_motion` | Steps 0xD2 and 0xD3, after a sideways move stopped (Char_StepSideRoll): plays animation entry 5 or 6 of D_006D57D0, then turns a quarter turn (0x4000) to that ... |
+| `Effect_SpawnRoom17Scrollers` | In the scenario "Outbreak", room 0x17, makes eight scrolling effects (scroll_room_work_effect), one per place of D_006D5890, when at least eight effects are ... |
+| `scroll_room_work_effect` | One of room 0x17's scrolling effects (Effect_SpawnRoom17Scrollers): it starts at its place of D_006D5890 and moves along z by D_00239DB4 game units a frame; ... |
+| `Player_StartAction1StepB9Mash60` | Reaction slot 0x2A: starts action 1, step 0xB9 with a button-mash count (struggle) of 60 |
+| `Player_StartAction1StepBEAndTell` | Reaction slot 0x13: starts action 1, step 0xBE (the timed button press) and tells the other machines (message kind 3) |
+| `Player_StartAction1StepC2AndTell` | Reaction slot 0x14: starts action 1, step 0xC2 and tells the other machines (message kind 3) |
+| `Player_StartAction1StepC3AndTell` | Reaction slot 0x15: starts action 1, step 0xC3 and tells the other machines (message kind 3) |
+| `func_00558920` | The empty control check of action 1, step 0xB9 (D_006DDB30): answers 0 |
+| `func_00558A40` | The empty control check of action 1, step 0xBC (D_006DDB30): answers 0 |
+| `func_00558A50` | The empty control check of action 1, step 0xBD (D_006DDB30): answers 0 |
+| `func_00558BE0` | The empty control check of action 1, step 0xBF (D_006DDB30): answers 0 |
+| `func_00558BF0` | The empty control check of action 1, step 0xC0 (D_006DDB30): answers 0 |
+| `func_00558C00` | The empty control check of action 1, step 0xC1 (D_006DDB30): answers 0 |
+| `func_00558C10` | The empty control check of action 1, step 0xC2 (D_006DDB30): answers 0 |
+| `func_00558D00` | The empty control check of action 1, step 0xC4 (D_006DDB30): answers 0 |
+| `func_00558E50` | The empty control check of action 1, step 0xC6 (D_006DDB30): answers 0 |
+| `func_00558E60` | The empty control check of action 1, step 0xC7 (D_006DDB30): answers 0 |
+| `func_00559000` | The empty control check of action 1, step 0xC9 (D_006DDB30): answers 0 |
+| `func_00559010` | The empty control check of action 1, step 0xCA (D_006DDB30): answers 0 |
+| `play_hidden_flag_action30` | Step 0xC0: plays the scripted animation D_006D5960 (motionKind 0x30) with no shadow, nothing able to hit it, then goes on to step 0xC8 |
+| `delay_action3d_motion` | Step 0xC4: waits D_0023A7F8 frames, plays the animation D_006D5980 (motionKind 0x3D) with no shadow and nothing able to hit it, then ends the interaction job ... |
+| `play_ba0_flagged_action30` | Step 0xC6: plays the animation D_006D5988 (motionKind 0x30, blend 20 frames) with no shadow and nothing able to hit it, then ends the interaction job for this ... |
+| `Enemy_StartMotionOnAllTracks` | Starts animation `motion` of the actor's own set (motions[2]) on every layer, from frame `start`, blending over `blend` frames |
+| `Model_SetBoneAngles` | Sets one bone of the model (by number) to three angles (0x10000 a full turn): how a head, a neck or a body part is turned by code instead of by the animation ... |
+| `tick_track_frame` | Moves one animation layer on by `speed` frames (twice as far at 30 frames a second) and poses the model at the frame it reaches |
+| `Char_StartMotionOnTrack` | Starts animation `motion` of the character's own set (motions[2]) on layer `layer`, from frame `start`. The Regis Licker's tongue attack uses it ... |
+| `Char_LookUpMotionVariant` | Looks up an animation's variant in the character's own set (motions[2]); pick_random_available_motion calls it |
+| `Items_UpdateAll` | Moves on every item object in the room (the list from gLastItemObj), once a frame, and rebuilds the room's grid collision when one of them asked for it ... |
+| `actor_action_one_ce2_f80_transition` | The control check of action 1 steps 0x13, 0x14, 0x47 and 0x62 (D_006DDB30): once the animation has passed its mark 0x80 (motionPassed), any held button but ... |
+| `Char_DropHeldAndSetFlag400` | Sets status bit 0x400 (File 2 0x10) and drops what the character holds |
+| `set_status_bit_or_start_poison` | Gives the character bleeding (mode 1, status bit 1) or poison (mode 2, status bit 2): poison ticks every 60 frames (poisonTick) and lasts a random 2400 to 8999 ... |
+| `Char_SetFormAndCostume` | Sets the character (which person) and its form, with costume 0 and a shadow |
+| `get_actor_d90_unsigned_halfword` | The frames left of the character's online move (pushTime); Char_ReceiveUpdate reads it |
+| `Char_GetHitterIndex` | Who hit the character: the owner's number (hitterOwnerIndex) when the hitter had an owner (a shot's shooter), else the hitter's own number |
+| `clear_actor_ba0_bit_80000` | Clears status bit 0x80000 (STATUS_PAIRED: one of a pair); Char_TakePendingHit calls it, so a hit ends a pair |
+| `Npc_FindInUseByModel` | The computer character in use whose model number (npcModel) is `id`, or NULL. Online messages name computer characters this way (Char_SendUpdate, ... |
+| `clear_nonnull_class_zero_actor_d28_word` | For a player character, clears its count at 0xD28 (unkD28); Char_TakePendingHit calls it when a hit lands |
+| `Char_ClassifyByteBCD` | In motionKind 0x80, the mode at byte 0xBCD (unkBCA[3]) turned into 1 to 3 (0 is 1, 1 is 2, 2 is 3); otherwise 0 |
+| `Virus_PointsForLevel` | The virus points at which the character's gauge reaches band 0 to 3 (0, 50, 80 and 90 percent of its gauge) |
+| `Char_ClearTransientCommand` | Clears status bit 0x200000 |
+| `actor_dispatch_noop` | Does nothing: the empty entry of the action tables (D_006DEC90 rows 0, 4, 6 to 12; jtbl_006DECD0 rows 8 to 13) |
+| `actor_action_one_step0c_secondary_noop` | Does nothing: action 1 steps 0xC to 0xE in File 1's step table |
+| `actor_action_one_step19_secondary_noop` | Does nothing: action 1 step 0x19 in File 1's step table |
+| `actor_action_one_step1f_secondary_noop` | Does nothing: action 1 step 0x1F in File 1's step table |
+| `Char_StepDoorMotion` | Gets the character to a spot by a door or room part, then plays that door's animation (D_006E78F0 by doorAction) |
+| `Char_HideAtAction1Step30` | Step 0x30: the character stays where it is, not drawn and not able to be hit (motionKind 0x18) |
+| `actor_action_one_step32_noop` | Does nothing: action 1 step 0x32 in File 1's step table |
+| `actor_action_two_step11` | Action 2, step 0x11: levels the gun (aim pitch 0), plays the animation D_0023AC60 (motionKind 0x80), then stands |
+| `Char_StepScriptedMotionAtStep23` | Plays the cutscene's scripted animation (Char_StepScriptedMotion) while the character is in step 0x23 |
+| `Char_MotionSpeedFactor` | The scripted animation's speed: 1, or a half while unkB40 is set |
+| `Char_BlendTimeFactor` | The scripted animation's blend time factor: 1, or 2 while unkB40 is set |
+| `clear_room_queue_counts` | Empties the two queues of room-mark messages (D_0070F8B0: the queued messages and the owner changes) that Claim_SendChanges sends |
+| `Char_EnterDownOrDead` | A player whose health has run out goes down: status bits 8, 0x10 and 0x20 are cleared and 0x80 goes on, deathWait (frames before it falls for good) is set to ... |
 
 Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
@@ -1419,8 +1419,8 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `Player_StartVibration` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `classify_actor_action_A2` | An action request (kind 1) for action 0xA2 or 0xAD: 3 when the actor's byte 0x54F is not 0x16 (0x3B) or it already runs that action, else 1; 0 for every other ... |
+| `Player_StartVibration` | Shakes the controller (pad 0) when the character is this machine's own player, by what happened (a): 3     a hit: shake 1 for damage under 201, 2 under 700, ... |
+| `classify_actor_action_A2` | Online: says how much of another machine's whole-state message to take for a character in a pair |
 
 ### [player_vibration_f2.c](player_vibration_f2.c)
 
@@ -1428,13 +1428,13 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `Player_StartVibration` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Player_StartVibration` | Shakes the controller (pad 0) when the character is this machine's own player, by what happened (selector): 3     a hit: shake 1 for damage under 201, 2 under ... |
 
 ### [push_walk_steps.c](push_walk_steps.c)
 
 | Function | What it does |
 |---|---|
-| `Char_ChoosePushStep` | Picks the walking step that fits how a character is moved to a place (pushStep a frame, pushTurn for its heading): standing, turning on the spot, walking ... |
+| `Char_ChoosePushStep` | Picks the walking step that fits how fast another machine's character is being moved to its place (pushStep, game units a frame) and turned (pushTurn, a frame; ... |
 
 ### [reaction_steps.c](reaction_steps.c)
 
@@ -1462,7 +1462,7 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `Char_ReceiveUpdate` | Takes over a message another machine sent about character number `from` (1 to 4) or an NPC it runs, by kind: 1 its whole state, 2 where it is, 3 the door it ... |
+| `Char_ReceiveUpdate` | Takes over a message another machine sent about its player, number `from` (1 to 4), or a computer character it runs |
 
 ### [recovery_prompt_f1.c](recovery_prompt_f1.c)
 
@@ -1470,9 +1470,9 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `Job_RollRoomPairFlags` | Job: rolls this game's random flags |
-| `Room_StartPairCurveOnce` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Job_AskThenRecoverPlayer` | args[1] is the question |
+| `Job_RollRoomPairFlags` | Rolls a new game's random flags, so each play differs: player flags args[1] and args[2] are each set at random (one chance in two), then one of flags 0x40 to ... |
+| `Room_StartPairCurveOnce` | The first time room pair (room, other) is used in the current room: raises the pair's event flag (0x60 plus its number in D_006D5240), starts its model's curve ... |
+| `Job_AskThenRecoverPlayer` | The script asks this machine's player a question (args[1]); one answer (step 2) cures the poison (Char_Recover 3) and shows text args[2] for 60 frames (one ... |
 
 ### [reload_steps.c](reload_steps.c)
 
@@ -1485,26 +1485,26 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepScriptedMotion` | Starts a scripted actor's motion on its first step and advances it afterwards, applying a pending second track motion |
+| `Char_StepScriptedMotion` | Plays a cutscene's scripted animation: starts it in the first frame, then moves it on each frame; a second-layer animation the script asked for (pendingTrack) ... |
 
 ### [send_char_update.c](send_char_update.c)
 
 | Function | What it does |
 |---|---|
-| `Char_SendUpdate` | Sends the other machines a message of a kind about a character this one runs (our player, or an NPC whose status says so): 1 its whole state, 2 where it is, 3 ... |
+| `Char_SendUpdate` | Tells the other machines something about a character this machine runs: this machine's own player, or a computer character marked as run here (status bit ... |
 
 ### [shoulder_partner.c](shoulder_partner.c)
 
 | Function | What it does |
 |---|---|
-| `Char_ShoulderPartner` | Action 1, step 0x97: waits for the partner, steps beside it while both turn, plays the motions that put its arm over the character's shoulder, and goes on to ... |
+| `Char_ShoulderPartner` | Takes a partner on the shoulder: waits for the partner, steps beside it while both turn, plays the animations that put the partner's arm over the character's ... |
 
 ### [step_to_door_spot.c](step_to_door_spot.c)
 
 | Function | What it does |
 |---|---|
-| `turn_left` | How far a character still has to turn |
-| `Char_StepToDoorSpot` | Brings a character to the spot (moveStart) and heading (moveHeading) from which it goes through a door, a step a call; `how` is 0 when it walks, 1 to slide ... |
+| `turn_left` | How far a character still has to turn to reach moveHeading (0x10000 is a full turn) |
+| `Char_StepToDoorSpot` | Brings a character to the spot (moveStart) and heading (moveHeading) from which it works a door, a little each call |
 
 ### [surface_change_and_knock_down_f2.c](surface_change_and_knock_down_f2.c)
 

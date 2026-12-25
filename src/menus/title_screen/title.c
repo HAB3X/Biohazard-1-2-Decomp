@@ -6,7 +6,7 @@
    memory card question, then the scenario, character, partner and difficulty steps); the COLLECTION's loading and
    its movies; the records and options entries; the hard disk install page; and the sliding puzzle.
 
-   Words used below. A "frame" is one picture the game draws, 60 a second; every step function here runs once a frame.
+   Words used below. A "frame" is one picture the game draws, 30 a second; every step function here runs once a frame.
    The "title work" (TitleWork, gTitleWork) and the "select work" (SelectWork) are the blocks of memory where these
    screens keep their notes between frames. A "state", "sub" and "step" are three levels of "where am I": the state is
    the screen, the sub the part of it, the step the stage inside that part. Fade 8 fades the picture in from black and
@@ -605,7 +605,7 @@ void run_opening_movie_and_title(TitleWork *w) {
         AreaFade_Start(8);
         break;
     case 2:
-        /* Step 2: after the 20 frames, put 0x3C0 frames (16 seconds) on the clock for the title screen. */
+        /* Step 2: after the 20 frames, put 0x3C0 frames (960: 32 seconds) on the clock for the title screen. */
         if (--w->timer == 0) {
             w->timer = 0x3C0;
             w->step++;
@@ -838,7 +838,7 @@ void func_0054FE60(TitleWork *w) {
         AreaFade_Start(8);
         break;
     case 1:
-        /* Step 1: wait for the movie to start, then put 0x1842 frames (about 104 seconds) on the clock. */
+        /* Step 1: wait for the movie to start, then put 0x1842 frames (6,210: about 3.5 minutes) on the clock. */
         w->timer--;
         if (disabled_feature_query_zero(0xE) != 0) {
             if (w->timer <= 0) {

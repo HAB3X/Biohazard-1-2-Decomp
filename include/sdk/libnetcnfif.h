@@ -12,6 +12,10 @@
    reads memory cards for the driver) answers under the same number. */
 #define NETCNFIF_SERVICE 0x80001101
 
+/* netcnfif_driver, declared by each request file: the connection record to the driver (a sceSifClientData).
+   sceNetcnfifSetup fills it in when it connects, and every request is sent through it. Name: worked out from what it
+   is. */
+
 /* The request numbers, sent with sce_call_rpc or sceSifCallRpc. */
 #define NETCNFIF_REQ_GET_COUNT              0   /* sceNetcnfifGetCount: how many saved settings of one kind */
 #define NETCNFIF_REQ_GET_LIST               1   /* sceNetcnfifGetList: the list of saved settings */

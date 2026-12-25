@@ -6,6 +6,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -17,6 +21,7 @@
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip; act[3] holds the item's number.
    Out: nothing.
+   Runs every frame it is in action 1 (TentacleTip_RunMoveAction), step 7 in File 1.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -77,6 +82,7 @@ void TentacleTip_SeekItem(Thing *t) {
    0x81) it floats 3 game units below the surface with no shadow; over dry ground it has its normal floor and shadow.
 
    When the game runs it: once a frame, from TentacleTip_Update. In: t, the tentacle tip. Out: nothing.
+   Called by TentacleTip_Update.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -126,6 +132,7 @@ void TentacleTip_CheckPoolFloor(Thing *t) {
    and fades out (step 3).
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 4 (TentacleTip_RunDyingAction), step 4 in File 1.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -199,6 +206,7 @@ void TentacleTip_FallDead(Thing *t) {
    (animation 0x10), then is back in play and idles.
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 5 (TentacleTip_RunHiddenAction), step 1 in File 1.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -271,6 +279,7 @@ void TentacleTip_ClimbOutAndDrop(Thing *t) {
    the floor, it falls the rest of the way; then the animation ends and it waits (action 1, step 0).
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 5 (TentacleTip_RunHiddenAction), step 3 in File 1.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -330,7 +339,8 @@ void TentacleTip_DropFromCeiling(Thing *t) {
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip; act[3] holds the item's number.
    Out: nothing.
-   Name: from a community label, not checked against the game.
+   Runs every frame it is in action 5 (TentacleTip_RunHiddenAction), step 5 in File 1.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -412,6 +422,7 @@ void TentacleTip_LeapToItem(Thing *t) {
 
    When the game runs it: once a frame while it clings. In: t, the tentacle tip (target is the player, attachPlayer
    which player, attachNode which point). Out: 1 when it was placed; 0 when it clings to no one.
+   Called by TentacleTip_ClingAndBite.
    Name: worked out from what it does.
 
    Games: File 1 only.

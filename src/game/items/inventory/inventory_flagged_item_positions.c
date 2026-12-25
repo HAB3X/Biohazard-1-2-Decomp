@@ -79,7 +79,7 @@ void convert_item_3201_to_3200(DrawObjFull *o, s32 index, f32 *at) {
                 obj->flags = item->flags;
                 obj->index = item->index;
                 item->obj = obj;
-                find_floor_with_local_scratch(obj->pos, obj->unk241, 0xFF);
+                Coll_GetFloorSubKind(obj->pos, obj->unk241, 0xFF);
             }
         }
     }

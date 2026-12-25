@@ -83,7 +83,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_GetTimeLimit` | Lobby_GetTimeLimit: gives the time limit of an online game, counted in frames (60 a second) |
+| `Lobby_GetTimeLimit` | Lobby_GetTimeLimit: gives the lobby's idle limit, how long you may sit in the lobby without pressing a button, in frames (30 a second) |
 | `Match_TakeRoomMembers` | Match_TakeRoomMembers: hands the list of players in a lobby room over to the game about to start |
 | `func_005BE100` | func_005BE100: gives one of two lobby settings: D_0062E6C9 when D_0062E6C8 is set, D_0062E6CA when not |
 | `func_005BE130` | func_005BE130: gives the lobby setting D_0062E6CB. What it is is not known, so the function keeps its address name |

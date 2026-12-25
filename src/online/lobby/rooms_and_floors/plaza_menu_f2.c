@@ -1,6 +1,10 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > plaza_menu_f2.c */
-/* NETWK.BIN, File 2: the menu shown inside a plaza: one row for each lobby to enter, then the received mail, friends,
-   players, user search, shared menu and personal data pages (PlazaMenu_TakeChoice), and its widgets. */
+/* NETWK.BIN, File 2: the menu shown inside a plaza: one row for each lobby to enter (six at most), then the received
+   mail, friends, players, user search, the menu screen and personal data (PlazaMenu_TakeChoice), its widgets, and the
+   friend marks. A widget is a record in the lobby's pool of on-screen helpers; its task runs every frame while it is
+   up.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
@@ -19,9 +23,10 @@ s32 find_first_name_row(NetF2Friend *, s32, F2Mark *);
 s32 FriendTimers_Find(F2Mark *, NetF2Friend *);
 void PlazaMenu_DrawPlayerCounts(NetWidget *w);
 
-/* Takes the menu choice: row 0 asks the server to enter the first lobby; the other lobby rows go to
-   LobbyListScreen_Open; the rows after them open the mailbox, the friends page, the players page, the user search,
-   the menu screen or the personal data.
+/* Acts on the plaza menu's choice: row 0 asks the server to enter the first lobby (step 4); the other lobby rows open
+   that lobby's list (LobbyListScreen_Open); the six rows after them open the mailbox, the friends page, the players
+   page, the user search, the menu screen or the personal data. Runs when the player confirms a row.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaMenu_TakeChoice(NetF2Work *w) {
@@ -33,6 +38,7 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         w->step3 = 0;
         return;
     }
+    /* How many lobby rows there are (six at most). */
     n = gLobbyCount[0];
     if (n > 6) {
         n = 6;
@@ -43,6 +49,7 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         LobbyListScreen_Open(w);
     } else {
         w->unk1046 = w->menuCursor;
+        /* The rows after the lobbies. */
         switch (w->menuCursor - n) {
         case 0:
             Mailbox_Open(w);
@@ -66,7 +73,9 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
     }
 }
 
-/* Builds the floor menu's widgets.
+/* Makes the plaza menu's widgets: three for the player counts, the menu rows' cursor, two panels, two list cursors, the
+   twelve tabs, the heading (5), the clock and the dark backing. Runs when the plaza menu opens.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaMenu_Build(NetF2Work *w) {
@@ -123,7 +132,9 @@ void PlazaMenu_Build(NetF2Work *w) {
     enable_special_black_overlay_pass();
 }
 
-/* Widget task: the first widget prints the plaza's two player counts, the second is shown on screens 2 and 14.
+/* Widget task: widget 0 draws the plaza's two player counts and the chat rows; widget 1 shows picture 0x37 on screens 2
+   and 14 while the chat line does not have the focus. Runs every frame while the plaza menu is up; step 2 removes it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
@@ -133,6 +144,7 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0 runs on into step 1, every frame. */
         w->step++;
     case 1:
         k = w->channel;
@@ -160,9 +172,11 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
     }
 }
 
-/* Widget task of the menu's tabs. Tabs 0 to 5 are the lobby rows: tab 0 shows the first lobby's player count, tabs 1
-   to 5 the row's scenario name or ???. Once a room number is set, the picked lobby's tab gets another picture and no
-   text. Tab 6 shows whether there is received mail; tabs 7 to 11 are only drawn.
+/* Widget task of the menu's twelve tabs. Tabs 0 to 5 are the lobby rows: tab 0 shows the first lobby's player count,
+   tabs 1 to 5 the row's scenario name or ???. Once a room number is set, the chosen lobby's tab moves and gets another
+   picture. Tab 6 shows whether there is unread mail (picture 0x10A, else 0x109); tabs 7 to 11 are only drawn. Runs
+   every frame while the plaza menu is up.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaMenu_DrawLobbyTab(NetWidget *w) {
@@ -172,6 +186,7 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: its place and picture; runs on into step 1. */
         w->step++;
         w->inUse = 1;
         w->drawn = 1;
@@ -179,6 +194,7 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
         w->y = f2_D_005E8172[w->index][0];
         w->pic = D_005E81D0[w->index];
     case 1:
+        /* The mail tab: lit while a mail is unread. */
         if (w->index == 6) {
             for (i = 0, n = 0; i < D_0062EBB0[0]; i++) {
                 if ((u8)((NetF2Work *)gNetFront)->line[i].unread != 0) {
@@ -191,6 +207,7 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
                 w->pic = 0x109;
             }
         }
+        /* A lobby tab: open (with a scenario), chosen, or closed. */
         if (w->index < 6) {
             if (gLobbyRowScenarios[w->index] != 0xFF && gLobbyRowScenarios[w->index] != 0) {
                 if (gLobbyFloor[0] != 0 && gLobbyArea[0] - 1 == w->index) {
@@ -239,8 +256,12 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
     }
 }
 
-/* Moves the friend marks to their friend's new place in the list and gives new friends a mark.
+/* Moves the friend marks (50, each with its own frame count) to their friend's new place in the friend list, drops the
+   marks of friends no longer there, and gives each new friend a mark. Runs when the friend list changes (after a save).
+   Name: worked out from what it does.
+
    @bug: spins for ever when a new friend's place already holds a mark.
+
    Games: File 2 only.
    Versions: Japanese. */
 void FriendMarks_Update(NetF2Friend *list) {
@@ -248,6 +269,7 @@ void FriendMarks_Update(NetF2Friend *list) {
     s32 j;
     NetF2Friend *f;
 
+    /* Move or drop each mark. */
     for (i = 0; i < 50; i++) {
         F2Mark *t = &gFriendTimers[i];
 
@@ -261,6 +283,7 @@ void FriendMarks_Update(NetF2Friend *list) {
             }
         }
     }
+    /* A mark for each friend that has none. */
     for (i = 0, f = list; i < 50; i++, f++) {
         if (f->id[0] != 0 && FriendTimers_Find(gFriendTimers, f) == -1) {
             F2Mark *t = &gFriendTimers[i];

@@ -13,6 +13,7 @@ extern int _sceMcFatGetNextClust(int ctx, int id, int* status);
    says which 1,024-byte block of the card follows which). The card library uses it to work out a file's size on the
    card. In: `ctx`, the card; `id`, the chain's first block. Out: the count (0 for
    a file with no block); 0x81019002 when the chain is broken; another error code from the card.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B7260.c _fat_chain_trace

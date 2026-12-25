@@ -35,6 +35,7 @@ extern struct topArg topArg;
    itself: it leaves a note for a helper job that does it at once afterwards (the helper is set up by InitThread,
    libraries/sony/libkernl). The player notices nothing; jobs of equal rank simply take turns. In: `prio`, 0 to 127.
    Out: `prio`, or -1 for a bad priority or when there is no helper job.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/thread.c iRotateThreadReadyQueue

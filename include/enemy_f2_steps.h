@@ -33,7 +33,7 @@ void Enemy_StartAction1ByOnline(ActorF2 *a);
 void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step);
 f32 Enemy_GetScale(ActorF2 *a);
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
-s32 probe_rotated_offset_against_grid(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
+s32 Coll_DoorLockAhead(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
                                                                   Vec3 *normal);
 s32 Npc_MayInteractWith(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
 

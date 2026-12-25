@@ -14,6 +14,8 @@ int bzero();
 
 /* Fills a connection-settings record with its defaults: every text empty and every choice "not chosen". The settings
    screens start a new connection from this. In: `o`, the record (include/sdk/libnetcnfif.h's NetcnfData).
+   Called by yn_netcnf_work_to_ifc, yn_netcnf_work_to_dev, yn_netcnf_net_allload, yn_netcnf_magicno_check_sub.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 void sceNetcnfifDataInit(NetcnfData *o) {

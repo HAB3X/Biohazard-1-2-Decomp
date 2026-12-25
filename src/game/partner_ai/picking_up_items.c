@@ -1,7 +1,20 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > partner ai > picking_up_items.c */
-/* SINGLE.BIN, the computer-controlled partner: which of the room's items it wants, whether it has room for one, what it
-   gives up for it, and picking it up. */
+/* SINGLE.BIN, the computer-controlled partners offline: picking up items, changing weapon and reloading. You see a
+   partner walk to an item and take it, drop one of its own to make room, take an item from the player, change to a
+   better weapon or load the one in hand.
+
+   How it fits together: something sets one of the partner's item requests (inventoryEvents);
+   Partner_ServiceInventoryEvents turns it into a goal: 7 pick up (moving step 4), 8 change weapon (step 5), 9 reload
+   (step 6). Before a pick-up, classify_item_capacity_or_combine and plan_single_inventory_keep_or_replace decide how
+   the item fits and what to give up; apply_inventory_admission does it when the partner gets there.
+
+   Item numbers: flag 0x20000 a large item (two slots), flag 2 or 0xC00 ammunition, flag 4 medicine, flag 1 a weapon.
+   Info byte 0x15 above 0: an item the partner must keep; byte 0x16 not 0: an item partners leave on the floor.
+   Yoko (CHARACTER_YOKO) has four extra slots, her backpack. Distances are in game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "partner_ai.h"
 #include "game_items_decls.h"
 #include "game_partner_ai_decls.h"
@@ -19,10 +32,16 @@ s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at);
 s8 ItemSlot_SwapContents(u8 item, u8 at);
 s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at);
 
-/* Whether the partner can take item: 1 when it has room (Char_GetItemRoom, two for 0x20000 items), 3 when character
-   6's extra slots have room, 4 when it combines with a carried item (stored in *at), 2 when giving up one of its own
-   items would make room, 0 when it cannot.
-   Both games. */
+/* Whether the partner has room for a room item, and how it would take it. Called when the partner looks at an
+   item lying in its room (Partner_FindItemInZones, admit_single_inventory_item). Answers:
+     1 a free item slot (Char_GetItemRoom; a large item, flag 0x20000, needs two);
+     3 Yoko's extra slots (her backpack) have room;
+     4 it joins an item she or he carries (combine kind 3; that item goes in *at);
+     2 giving up one of its own items would make room (one it need not keep: info byte 0x15 is 0);
+     0 no way to take it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
     s32 need;
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: declared before room; any
@@ -33,22 +52,26 @@ s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
     u8 k;
     u8 *p;
 
+    /* A large item (flag 0x20000) takes two slots. 1: a free slot is enough. */
     need = ItemSlot_TestFlags(item, 0x20000) != 0 ? 2 : 1;
     room = Char_GetItemRoom(obj);
     if (room >= need) {
         return 1;
     }
+    /* 3: Yoko's extra slots (her backpack) have room. */
     if (obj->character == CHARACTER_YOKO) {
         extra = Char_ExtraRoomForItem(obj, item);
         if (extra >= need) {
             return 3;
         }
     }
+    /* 4: it carries the same kind of item and the two join (combine kind 3). */
     k = find_single_carried_item_id_by_type(obj, gRoomItems[item].itemId);
     if ((s32)k > 0 && (s16)Item_GetCombineKind(item, k) == 3) {
         *at = k;
         return 4;
     }
+    /* 2: giving up one of its four items it need not keep (info byte 0x15) would make room. */
     for (i = 0; i < 4; i++) {
         p = &obj->items[i];
         if (*p != 0 && ItemSlot_GetInfo(*p)[0x15] <= 0) {
@@ -60,6 +83,7 @@ s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
             }
         }
     }
+    /* 2 also when giving up one of Yoko's extra items would. */
     if (obj->character == CHARACTER_YOKO) {
         for (i = 0; i < 4; i++) {
             if (obj->items[i] != 0 && ItemSlot_GetInfo(obj->extraItems[i + 1])[0x15] <= 0) {
@@ -75,17 +99,30 @@ s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
     return 0;
 }
 
-/* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: find_weapon_taking_ammo)
-   never set it. */
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: only -O4 keeps this
    function's local array addresses as the original does. */
 #pragma push
 #pragma optimization_level 4
-/* With no room for item: which of the partner's items to give up for it. Items it must keep
-   (ItemSlot_GetInfo's byte 0x15) go into keep first; the rest fill the room left in the order its
-   character's rules (D_00839D20, rule 0 the weakest weapon) pick. 1 nothing to give up, 2 give up
-   *at, 0 leave item.
-   Both games. */
+/* With no room for an item it wants: which of its own items the partner gives up for it. You see the partner
+   drop one item and pick up the new one, or leave the new one where it lies. Called after
+   classify_item_capacity_or_combine answers 2.
+   It sorts every item (its own and the new one) into "keep" and "could drop". Items it must keep (info byte 0x15)
+   go to "keep" first, and so does the new item when it helps now (below). Then its character's rules (D_00839D20, up
+   to five per character) move the rest to "keep" one at a time until its four slots (Yoko: eight) are full: rule 1 the
+   best weapon that takes rounds, 2 the best weapon, 3 the best medicine, 4 the best ammunition, 5 the best item of
+   flags 0x218, 0 the best-ranked item left. Answers 1 when all fit, 2 when exactly one of its own is left over (that
+   item goes in *at), 0 when the new item is the one left over or two or more are.
+   When the new item helps now: File 1 only for an item a player holds, when classify_single_item_combine_or_consume
+   says so (a stack it tops up is kept too, and rule 1 or 2 is skipped once). File 2 for a held scenario item or one it
+   must keep, a cure the partner needs (does_cure_help_partner), or rounds for its best weapon (the weapon and the
+   stack are kept too, and one of rules 1 and 2 and rule 4 are skipped once).
+   @bug: the rules loop reads r even when File 1's classify_single_item_combine_or_consume (File 2's
+   find_weapon_taking_ammo) never ran to set it.
+   How the games differ: File 2's rules 5 to 7 differ: 5 the best of the characters' own things (Tourniquet, Lucky
+   Coin, Charm), 6 the best item of flags 0x218, 7 the best capsule shooter.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
     s32 ndrop = 0;
 #ifdef VERSION_F2
@@ -118,6 +155,7 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
     if (want == 0) {
         return 0;
     }
+    /* Room for four items (Yoko eight); list everything it carries. */
 #ifdef VERSION_F2
     room = obj->character == CHARACTER_YOKO ? 8 : 4;
     count = flatten_single_actor_carried_item_ids(obj, items, 9);
@@ -128,6 +166,7 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
     room = obj->character == CHARACTER_YOKO ? 8 : 4;
     count = flatten_single_actor_carried_item_ids(obj, items);
 #endif
+    /* Items it must keep (info byte 0x15) go to "keep"; the rest to "could drop". */
     for (i = 0; i < count; i++) {
         u8 *p = &items[i];
 
@@ -139,6 +178,7 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
             }
         }
     }
+    /* Where the new item goes: "keep" when it belongs with something, else "could drop". */
 #ifdef VERSION_F2
     x = 0;
     y = 0;
@@ -208,6 +248,7 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
         drop[ndrop++] = item;
     }
 #endif
+    /* The must-keep items alone overfill it: offer the worst-ranked of them (0 when that is the new item). */
     if (need > room && ndrop == 0) {
         best = 0;
         k = -1;
@@ -229,11 +270,13 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
         }
         return 0;
     }
+    /* Its character's rules move one item at a time from "could drop" to "keep" until it is full. */
     n = ndrop;
     for (j = 0; ndrop > 0; j++) {
         rule = j < 5 ? D_00839D20[obj->character][j] : 0;
         if (rule != 0) {
 #ifdef VERSION_F2
+            /* A weapon and its rounds are kept already: skip one weapon rule and one ammunition rule. */
             if (r == 2) {
                 if (!(done & 1) && (rule == 1 || rule == 2)) {
                     done |= 1;
@@ -251,6 +294,8 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
             }
 #endif
             k = (s8)D_0083A1D0[rule - 1](obj, drop, n);
+        /* After the rules (or rule 0): the best-ranked item left (rank 0xFF, "never", counts when nothing better is
+           left). */
         } else {
             worst = 0xFF;
             k = -1;
@@ -270,6 +315,7 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
                 break;
             }
         }
+        /* Keep it while it still fits. */
         if (k >= 0) {
             cost = ItemSlot_TestFlags(drop[k], 0x20000) ? 2 : 1;
 #ifdef VERSION_F2
@@ -295,6 +341,8 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
         }
 #endif
     }
+    /* Two or more left over: leave the new item. None: everything fits. One: give that one up (unless it is the new
+       one). */
     if (ndrop > 1) {
         return 0;
     }
@@ -315,10 +363,18 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
 
 #pragma pop
 
-/* Picks the first item zone in the list whose item lies free in our room, may go to this partner and fits its
-   inventory (classify_item_capacity_or_combine); returns how it fits (0 none) and the zone in *found.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the owner read as u16
-   Both games. */
+/* Looks through the room's item spots for an item the partner wants. Called when the partner is asked to look for
+   items (Partner_ServiceInventoryEvents, request 1). It takes the first spot in the list (kind 0x80, an item spot)
+   whose item lies free on the floor, that this partner may take (test_zone_who_matches, Item_CanTake), and that it has
+   room for. Answers how it takes it (classify_item_capacity_or_combine's number, or
+   plan_single_inventory_keep_or_replace's when it must give one up), with the spot in *found; 0 when none. Only in the
+   room the game shows. Written this way so it rebuilds the original exactly; the game plays the same. match: the owner
+   read as u16.
+   How the games differ: File 2 does nothing while the partner has flag 0x2000000 or bit 1 of f2_unk10BA (both not
+   known yet), and asks can_partner_use_item_entry instead of the item's info byte 0x16.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
     s8 r = 0;
     u8 k;
@@ -326,8 +382,6 @@ s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, 
     Zone *z;
     ItemSlot *it;
 
-/* File 2: not with flag 0x2000000 or its unk10BA 1, and asks can_partner_use_item_entry instead of the item's info
-   byte 0x16 */
 #ifdef VERSION_F2
     if (obj->flags & 0x2000000) {
         return 0;
@@ -336,11 +390,13 @@ s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, 
         return 0;
     }
 #endif
+    /* Only in the room the game shows. */
     if (gOptionsRoom[0] != obj->room) {
         return 0;
     }
     *at = 0;
     for (i = 0; i < n; i++) {
+        /* An item spot (kind 0x80) whose item is in use and lies free on the floor. */
         z = zones[i];
         if (z == NULL || z->kind != 0x80) {
             continue;
@@ -350,6 +406,7 @@ s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, 
         if (k == 0 || *(s8 *)it == 0 || *(u16 *)&it->owner != 0) {
             continue;
         }
+        /* This partner may take it, and the item is open to partners. */
         if (!test_zone_who_matches(z, obj)) {
             continue;
         }
@@ -365,6 +422,7 @@ s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, 
         if (!Item_CanTake(obj->kind, k)) {
             continue;
         }
+        /* It has room, or can make room by giving one up. */
         r = classify_item_capacity_or_combine(obj, k, at);
         if (r == 0) {
             continue;
@@ -379,10 +437,12 @@ s8 Partner_FindItemInZones(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, 
 }
 
 #ifndef VERSION_F2   /* File 2 has its own (Partner_TakeItem) */
-/* Takes item into a free slot (Char_AddItem), or character 6's extra slots; with none free first
-   gives up one of its own it need not keep (the last usable one). floor above 0 goes to
-   ItemPlace_Take. 1 when taken.
-   File 1 only. */
+/* Puts an item into the partner's hands: a free item slot (Char_AddItem), or Yoko's extra slots. With neither free,
+   it first throws away one of its own it need not keep (the last one of rank above 0). Answers 1 when it took the item.
+   floor above 0 is the floor place the item came from: ItemPlace_Take empties it.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: room and extra are kept
        as s32 and sign-extended again at each use. */
@@ -397,6 +457,7 @@ s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
             obj, item) : 0;
     s32 j;
 
+    /* No room anywhere: throw away the last item it need not keep (rank above 0), in its slots or Yoko's extra ones. */
     if ((s16)room + (s16)extra <= 0) {
         got = 0;
         drop = 0;
@@ -425,6 +486,7 @@ s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
     } else if ((s16)extra > 0) {
         how = 2;
     }
+    /* Put the item in: 1 its own slots, 2 the extra slots. */
     switch (how) {
     case 1:
         Char_AddItem(obj, item);
@@ -435,6 +497,7 @@ s32 Partner_TakeItem(DrawObjFull *obj, u8 item, s16 floor) {
     default:
         return 0;
     }
+    /* Empty the floor place it came from. */
     if (floor > 0) {
         ItemPlace_Take(floor);
     }
@@ -453,10 +516,18 @@ extern ItemIds6 D_0083A200;     /* by condition, in the order classify_single_it
 extern ItemIds10s D_0083A210;
 extern ItemIds3 D_0023B988;
 
-/* Whether the partner wants item: for an item with flag 2, 2 (and *at) when it has a stack of it
-   that isn't full; for flag 4 (a cure), 1 when it helps what ails it (bleeding, status 1, the
-   virus level, or health under its character's share).
-   File 1 only. */
+/* Whether a room item helps the partner right now. Called by plan_single_inventory_keep_or_replace.
+     - Ammunition (item flag 2): answers 2 when it carries a stack of the same rounds that is not full (that stack goes
+       in *at), so the new rounds top it up.
+     - Medicine (item flag 4): answers 1 when it cures what ails the partner, in this order: the Hemostat while it
+       bleeds (status bit 2); a poison cure while poisoned (status bit 1, list D_0083A200); a virus medicine (list
+       D_0023B988) when its virus level is at or above its character's line in D_0083A1B0 and no virus hold is on;
+       a healing item (list D_0083A210) when its health is at or under its character's percent.
+     Each character's flags in D_0083A1B0 say whether to try each list from the end.
+   Answers 0 otherwise.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
     u8 slots[8];
     s32 i;
@@ -465,6 +536,7 @@ s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
     s32 n;
     PartnerHeal *h;
 
+    /* Ammunition: find its fullest stack of the same rounds; answer 2 when that stack is not full. */
     if (ItemSlot_TestFlags(item, 2)) {
         best = 0;
         count = -1;
@@ -484,10 +556,12 @@ s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
             *at = best;
             return 2;
         }
+    /* Medicine. The Hemostat while it bleeds. */
     } else if (ItemSlot_TestFlags(item, 4)) {
         if ((obj->status & 2) && gRoomItems[item].itemId == 0x137) {
             return 1;
         }
+        /* A poison cure while poisoned. */
         if (obj->status & 1) {
             ItemIds6 cure = D_0083A200;
 
@@ -497,6 +571,7 @@ s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
                 }
             }
         }
+        /* A virus medicine when its virus level is at or above its character's line (flag 0x1000 not known yet). */
         if (!(obj->flags & 0x1000) && obj->virusHold1 == 0 && obj->virusHold2 == 0 && obj->virusHold3 == 0) {
             h = &D_0083A1B0[obj->character];
             if (!(Player_GetVirusPercent() < h->hp)) {
@@ -509,6 +584,7 @@ s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
                 }
             }
         }
+        /* A healing item when its health is at or under its character's percent. */
         if (100.0f * ((f32)obj->hp / (f32)obj->maxHp) <= D_0083A1B0[obj->character].pct) {
             ItemIds10s rest = D_0083A210;
 
@@ -534,17 +610,22 @@ extern ItemIds6 D_007EFF40;     /* by condition, in the order asked for */
 extern ItemIds10s D_007EFF50;
 extern ItemIds2 D_0024AB58;
 
-/* 1 when a cure (item flag 4) helps what ails the partner (bleeding, status 1, the virus level, or health
-   under its character's share).
-   File 2 only. */
+/* File 2's medicine half of File 1's classify_single_item_combine_or_consume: answers 1 when a medicine (item flag 4)
+   cures what ails the partner (the Hemostat while it bleeds; a poison cure while poisoned; a virus medicine when its
+   virus level is at its character's line; a healing item when its health is at or under its character's percent).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 does_cure_help_partner(DrawObjFull *obj, u8 item) {
     s32 i;
     PartnerHeal *h;
 
     if (ItemSlot_TestFlags(item, 4)) {
+        /* The Hemostat while it bleeds. */
         if ((obj->status & 2) && gRoomItems[item].itemId == 0x137) {
             return 1;
         }
+        /* A poison cure while poisoned. */
         if (obj->status & 1) {
             ItemIds6 cure = D_007EFF40;
 
@@ -554,6 +635,7 @@ s32 does_cure_help_partner(DrawObjFull *obj, u8 item) {
                 }
             }
         }
+        /* A virus medicine when its virus level is at or above its character's line. */
         if (!(obj->flags & 0x1000) && obj->virusHold1 == 0 && obj->virusHold2 == 0 && obj->virusHold3 == 0) {
             h = &D_0083A1B0[obj->character];
             if (!(Player_GetVirusPercent() < h->hp)) {
@@ -566,6 +648,7 @@ s32 does_cure_help_partner(DrawObjFull *obj, u8 item) {
                 }
             }
         }
+        /* A healing item when its health is at or under its character's percent. */
         if (100.0f * ((f32)obj->hp / (f32)obj->maxHp) <= D_0083A1B0[obj->character].pct) {
             ItemIds10s rest = D_007EFF50;
 
@@ -579,9 +662,13 @@ s32 does_cure_help_partner(DrawObjFull *obj, u8 item) {
     return 0;
 }
 
-/* For ammunition (item flags 0xC02): when the weapon picked from what the partner holds takes it
-   (Item_GetCombineKind 1, 7, 0xC or 0x16), 2 with the weapon in *ammo and the fullest such stack in *at.
-   File 2 only. */
+/* File 2's ammunition half of File 1's classify_single_item_combine_or_consume. For ammunition (item flags 0xC02): when
+   the partner's best weapon (select_index_by_compat_priority) takes rounds (weapon flag 0x10), it looks at the new item
+   and the partner's items for rounds that weapon takes (combine kinds 1, 7, 0xC, 0x16). Answers 2 with the weapon in
+   *ammo and the fullest such stack in *at; else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 find_weapon_taking_ammo(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
     u8 slots[8];
     s32 t;
@@ -593,12 +680,14 @@ s32 find_weapon_taking_ammo(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
 
     if (ItemSlot_TestFlags(item, 0xC02)) {
         best = 0;
+        /* Its best weapon, when that weapon takes rounds (weapon flag 0x10). */
         n = flatten_single_actor_carried_item_ids(obj, slots, 8);
         weapon = slots[(s8)select_index_by_compat_priority(obj, slots, n)];
         if (weapon > 0) {
             t = ItemSlot_GetWeapon(weapon);
             count = -1;
             if (t > 0 && (gWeapons[t].flags & 0x10)) {
+                /* The fullest stack of rounds for it, counting the new item. */
                 slots[n] = item;
                 for (i = 0; i < n + 1; i++) {
                     u8 *p = &slots[i];
@@ -627,8 +716,10 @@ s32 find_weapon_taking_ammo(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
 }
 #endif
 
-/* Returns its argument unchanged; keeps the compiler from folding the value away.
-   Both games. */
+/* Gives back the number it is given; it only makes the compiler read the value at that point, as the original does.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline u16 Identity_U16(u16 v) { return v; }
 
 /* Who did it, as the event log's third value: the character, and in File 2 the character's model with it. */
@@ -638,12 +729,14 @@ static inline u16 Identity_U16(u16 v) { return v; }
 #define LOG_WHO(o) ((o)->character)
 #endif
 
-/* The partner takes item (at 0) or combines it with at: from the floor or from the player who
-   holds it (unkD92 says which, for the others online).
-   Both games. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the result is an s8 (callers
+/* The partner takes an item: picks it up (at 0), or swaps it for its own item at. You see the partner pick the item up
+   off the floor or take it from the player. Called by apply_inventory_admission. Answers 1 when it took the item.
+   When someone held it, that player lets go of it, the partner's itemEvents bits note it (1 taken, 4 swapped) for the
+   other players online, and the event log counts it.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the result is an s8 (callers
    cast it anyway), the owner is read through Identity_U16 (a load before the item's other reads), and
    Log_EventRecordWithValues takes its second argument as u16.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
@@ -652,6 +745,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
     DrawObjFull *p;
     u8 k;
 
+    /* Pick it up. When a player held it, that player lets go; this machine logs it (event 10, taken). */
     if (at == 0) {
         if ((s8)ItemSlot_PickUp(item, obj->kind) == 1) {
             Char_AddItem(obj, item);
@@ -669,12 +763,14 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
             obj->itemA = item;
             obj->itemB = own;
         }
+    /* Swap: put away its own item at (empty-handed when that was in hand). */
     } else {
         if (obj->handItem == at) {
             obj->handItem = 0;
             obj->weaponKind = 0;
         }
         ItemSlot_PutAway(at);
+        /* From the floor: at goes down, the new item goes where at was (Yoko: her slots or her backpack). */
         if (own == 0) {
             if ((s8)Item_SwapHeldWithRoomItem(item, at) == 1) {
                 if (obj->character == CHARACTER_YOKO) {
@@ -691,6 +787,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
                 }
                 r = 1;
             }
+        /* From a player: the two swap hands, logged as taken (10) and given (11). */
         } else if ((s8)ItemSlot_SwapContents(item, at) == 1) {
             r = 1;
             obj->itemEvents |= 4;
@@ -708,9 +805,14 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
     return r;
 }
 
-/* The partner does what it picked up item for (how: 1 take it, 2 with at, 3, 4 ...), then the
-   reservations go; single_inventory_refresh_main_thunk if it did.
-   Both games. */
+/* Carries out the way of taking an item that was chosen before. Runs once when the partner reaches the item (moving
+   step 4). how: 1 pick it up, 2 swap it for its own item at, 3 into Yoko's extra slots, 4 combine it with item at.
+   Then both items are freed for others to take, and the partner's items are tidied when it got one. Answers 1 when it
+   took the item.
+   How the games differ: File 2 does nothing while the partner has flag 0x2000000 (not known yet).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 apply_inventory_admission(DrawObjFull *obj, u8 item, u8 at, s8 how) {
     s32 r = 0;
 
@@ -722,6 +824,7 @@ s32 apply_inventory_admission(DrawObjFull *obj, u8 item, u8 at, s8 how) {
     if (item == 0) {
         return 0;
     }
+    /* Take it the way that was chosen. */
     switch (how) {
     case 1:
         r = (s8)acquire_or_replace_single_inventory_item(obj, item, 0);
@@ -736,12 +839,14 @@ s32 apply_inventory_admission(DrawObjFull *obj, u8 item, u8 at, s8 how) {
         r = (s8)combine_item_with_partner(obj, item, at);
         break;
     }
+    /* Free both items for others to claim again (0xFF: no one). */
     if (item != 0) {
         ItemSlot_Release(item, 0xFF);
     }
     if (at != 0) {
         ItemSlot_Release(at, 0xFF);
     }
+    /* It got one: tidy its items. */
     if ((s8)r != 0) {
 #ifdef VERSION_F2
         Char_TidyItems(obj);
@@ -752,9 +857,16 @@ s32 apply_inventory_admission(DrawObjFull *obj, u8 item, u8 at, s8 how) {
     return r;
 }
 
-/* Whether the partner should load the weapon in hand (the ammunition Partner_FindReloadItem finds into
-   *at): with no enemy, or with few rounds left and its enemy out of gPartnerKeepRange's range.
- * Both games. */
+/* Whether the partner should load the weapon in its hand now. You see the partner reload. Called by
+   Partner_ServiceInventoryEvents (request 8). With no dangerous enemy, it loads when it carries rounds for the weapon
+   (Partner_FindReloadItem). With one, only when the rounds left are at or under its character's number
+   (gPartnerReloadBelow) and the enemy is farther than its character's keep-away distance (gPartnerKeepRange, 200 to
+   500 game units). Answers 1 with the weapon in *item and the rounds in *at; else 0.
+   How the games differ: File 2 does nothing while the partner has flag 0x2000000 or bit 8 of f2_unk10BA (not known
+   yet), and first loads with *at when it already fits the weapon.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
     s32 r = 0;
     u8 a;
@@ -771,6 +883,7 @@ s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
         return 1;
     }
 #endif
+    /* No dangerous enemy (0xFF): load whenever it has rounds for the weapon in hand. */
     if ((u8)obj->dangerEnemy == 0xFF) {
         if (obj->handItem != 0) {
             a = Partner_FindReloadItem(obj, obj->handItem);
@@ -780,6 +893,7 @@ s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
                 *at = a;
             }
         }
+    /* An enemy near: load only when few rounds are left and the enemy is beyond its keep-away distance. */
     } else {
         if (obj->handItem == 0) {
             return 0;
@@ -797,11 +911,23 @@ s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
 }
 
 #ifdef VERSION_F2
-/* The partner's requests (inventoryEvents: 1 pick up an item, 2 ..., 4, 8 items, 0x10, and 0x20 for an item the
-   player asks about), each taken once: 1 when one starts its thinking step (7, 8, 9 or 0x10); none while
-   Partner_IsBusy. Request 0x20 is answered first: func_007E74C0 says what to do with the item, which becomes another
-   request and an ad-lib (0xF, or ad-lib 9 through 0x89).
-   File 2 only. */
+/* The partner's item requests: whether to pick up, change weapon, reload or look over its items now. You see the
+   partner start one of those goals. Called by the goals and fight plans that set requests (inventoryEvents) when the
+   partner should think about its items. Each request bit is taken once, in this order:
+     0x20 an item of its own (f2_unk10B6) to deal with: func_007E74C0 says what, which becomes request 4, 8 or 0x10
+          and an ad-lib (0xF when nothing, else 0x89);
+     4    change weapon (goal 8): at once after request 0x20, which also starts a wait of 100 to 130 seconds
+          (f2_unk10B8); otherwise only once that wait is over and Partner_ChooseWeapon picks one;
+     8    load the weapon in hand (goal 9) when select_item_partner_action says so;
+     1    pick up an item (goal 7): from the room's item spots, or, off screen, where it waits;
+     2    look over its items (service_inventory_auto_actions: heal, cure);
+     0x10 goal 16.
+   The goal requests need the partner in action 1 and status bit 8 clear (not known yet). Answers 1 when a goal
+   started; nothing while Partner_IsBusy (it clears every request).
+   Name: worked out from what it does.
+   How the games differ: File 1 has no requests 0x10 and 0x20 or the wait, and takes them in the order 1, 2, 4, 8.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
     s32 busy = 0;
     u8 with = 0;
@@ -815,11 +941,13 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
         obj->inventoryEvents = 0;
         return 0;
     }
+    /* Request 0x40 keeps itemPlace for this frame; without it itemPlace is cleared. */
     if (obj->inventoryEvents & 0x40) {
         obj->inventoryEvents &= ~0x40;
     } else {
         obj->itemPlace = 0;
     }
+    /* Request 0x20: what to do with its own item. */
     if (obj->inventoryEvents & 0x20) {
         if (Char_GetItemPlace(obj, obj->f2_unk10B6) != 0xFF) {
             switch ((s8)func_007E74C0(obj, obj->f2_unk10B6, &with)) {
@@ -862,6 +990,8 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
         }
         Partner_QueueAdLib(obj, say);
     }
+    /* Request 4: change weapon. The wait is in 60ths of a second (halved at half rate): 6000 to 7799, 100 to 130
+       seconds. */
     if (obj->inventoryEvents & 4) {
         obj->inventoryEvents &= ~4;
         if (!(obj->status & 8) && obj->act[0] == 1) {
@@ -879,6 +1009,7 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
             }
         }
     }
+    /* Request 8: load the weapon in hand. */
     if (obj->inventoryEvents & 8) {
         obj->inventoryEvents &= ~8;
         if (!(obj->status & 8) && obj->act[0] == 1 && (s8)select_item_partner_action(obj, &obj->wantItem,
@@ -887,6 +1018,7 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
             return 1;
         }
     }
+    /* Request 1: pick up an item, in the room on screen or (unk105B) off screen. */
     if (obj->inventoryEvents & 1) {
         obj->inventoryEvents &= ~1;
         if (!(obj->status & 8) && obj->act[0] == 1) {
@@ -907,12 +1039,14 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
             }
         }
     }
+    /* Request 2: look over its items. */
     if (obj->inventoryEvents & 2) {
         obj->inventoryEvents &= ~2;
         if (obj->act[0] == 1) {
             service_inventory_auto_actions(obj);
         }
     }
+    /* Request 0x10: goal 16. */
     if (obj->inventoryEvents & 0x10) {
         obj->inventoryEvents &= ~0x10;
         if (!(obj->status & 8) && obj->act[0] == 1) {
@@ -923,9 +1057,15 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
     return 0;
 }
 #else
-/* The partner's requests (0x1096: 1 pick up an item, 2 ..., 4, 8 items), each taken once: 1 when
-   one starts its thinking step (7, 8, 9); none while Partner_IsBusy.
-   File 1 only. */
+/* The partner's item requests: whether to pick up, look over its items, change weapon or reload now. You see the
+   partner start one of those goals. Called by the goals and fight plans that set requests (inventoryEvents). Each
+   request bit is taken once, in this order: 1 pick up an item (goal 7), 2 look over its items
+   (service_inventory_auto_actions), 4 change weapon (goal 8, when Partner_ChooseWeapon picks one), 8 load the weapon
+   in hand (goal 9, when select_item_partner_action says so). The goal requests need the partner in action 1 and status
+   bit 8 clear (not known yet). Answers 1 when a goal started; nothing while Partner_IsBusy (it clears every request).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
     s32 busy = 0;
     Zone *found;
@@ -937,6 +1077,7 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
         obj->inventoryEvents = 0;
         return 0;
     }
+    /* Request 1: pick up an item, in the room on screen or (unk105B) off screen. */
     if (obj->inventoryEvents & 1) {
         obj->inventoryEvents &= ~1;
         if (!(obj->status & 8) && obj->act[0] == 1) {
@@ -957,12 +1098,14 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
             }
         }
     }
+    /* Request 2: look over its items. */
     if (obj->inventoryEvents & 2) {
         obj->inventoryEvents &= ~2;
         if (obj->act[0] == 1) {
             service_inventory_auto_actions(obj);
         }
     }
+    /* Request 4: change weapon. */
     if (obj->inventoryEvents & 4) {
         obj->inventoryEvents &= ~4;
         if (!(obj->status & 8) && obj->act[0] == 1 && (s8)Partner_ChooseWeapon(obj,
@@ -971,6 +1114,7 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
             return 1;
         }
     }
+    /* Request 8: load the weapon in hand. */
     if (obj->inventoryEvents & 8) {
         obj->inventoryEvents &= ~8;
         if (!(obj->status & 8) && obj->act[0] == 1 && (s8)select_item_partner_action(obj, (u8 *)&obj->wantItem,
@@ -983,15 +1127,20 @@ s32 Partner_ServiceInventoryEvents(DrawObjFull *obj) {
 }
 #endif
 
-/* Thinking step 0 (idle): on first entry Partner_SetAction 4; when it isn't moving,
-   Partner_ServiceInventoryEvents
-   on unk1096 (1 if that acted), else back to step 0.
-   Both games. */
+/* Goal 7: pick up an item. You see the partner walk to an item and pick it up. Runs every frame while the goal is on.
+   The first frame starts moving step 4 (pick up). When that step ends, the partner looks at its requests again
+   (Partner_ServiceInventoryEvents) and, with none to start, ends the goal. Answers 1 when a request started a new goal.
+   The name is older than what the code shows: it picks up, it does not use.
+   How the games differ: File 2 also queues ad-lib 0x10 when the step ends.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_GoalUseItemA(DrawObjFull *obj) {
     if (obj->thinkStep[0] == 0) {
         obj->thinkStep[0]++;
         Partner_SetAction(obj, 4);
     }
+    /* The moving step has ended: start another request, or end the goal. */
     if (obj->aiStep == 0) {
 #ifdef VERSION_F2
         Partner_QueueAdLib(obj, 0x10);
@@ -1004,8 +1153,11 @@ s32 Partner_GoalUseItemA(DrawObjFull *obj) {
     return 0;
 }
 
-/* The same with Partner_SetAction 5.
-   Both games. */
+/* Goal 8: change to the weapon Partner_ChooseWeapon picked. The same as goal 7 (Partner_GoalUseItemA) but it starts
+   moving step 5 (use the item; using a weapon takes it in hand). Runs every frame while the goal is on.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 run_single_actor_goal_eight_action_five(DrawObjFull *obj) {
     if (obj->thinkStep[0] == 0) {
         obj->thinkStep[0]++;
@@ -1020,8 +1172,12 @@ s32 run_single_actor_goal_eight_action_five(DrawObjFull *obj) {
     return 0;
 }
 
-/* The same with Partner_SetAction 6.
-   Both games. */
+/* Goal 9: load the weapon in hand. The same as goal 7 (Partner_GoalUseItemA) but it starts moving step 6 (combine
+   the rounds with the weapon). Runs every frame while the goal is on.
+   How the games differ: File 2 also queues ad-lib 0x11 when the step ends.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 run_single_actor_goal_nine_action_six(DrawObjFull *obj) {
     if (obj->thinkStep[0] == 0) {
         obj->thinkStep[0]++;
@@ -1039,9 +1195,15 @@ s32 run_single_actor_goal_nine_action_six(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step: (0) until Char_StartPickUp says no for item unk1090 (then step 0), and on to 1 at
-   motion 9; (1) step 0 once out of motion 9; each frame apply_actor_steering_flags.
-   Both games. */
+/* Moving step 4 in the room on screen: pick up the item. You see the partner bend down and take it. Runs every
+   frame while step 4 is on.
+     part 0: ask the partner to start picking up wantItem (Char_StartPickUp) every frame until it does (motion kind 9);
+             when it cannot (the item is gone, or it is too busy), the step ends;
+     part 1: wait until the pick-up motion ends, then end the step.
+   Every frame it also turns the step's wishes into stick and buttons (apply_actor_steering_flags).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void run_single_actor_request_669340(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -1062,8 +1224,11 @@ void run_single_actor_request_669340(DrawObjFull *obj) {
     apply_actor_steering_flags(obj, -1);
 }
 
-/* Moving step: apply_inventory_admission with the found item, then step 0.
-   Both games. */
+/* Moving step 4 while the partner is in a room off screen: it takes the item at once (apply_inventory_admission), and
+   the step ends on the next frame. No one sees it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void run_single_off_room_request_824120(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
@@ -1076,9 +1241,13 @@ void run_single_off_room_request_824120(DrawObjFull *obj) {
     }
 }
 
-/* Looks for a free item of the room lying where the partner stands (within 50 across, from 20 above
-   the item's height to 180 below it) and notes it with where it is.
-   Both games. */
+/* Finds an item lying where the partner waits, for a partner in a room off screen (it has no real position there, so
+   it uses its waiting place, waitPlace). The item must be on the floor of that room, free, within 50 game units across
+   and from 180 game units below to 20 above the place's height. It notes the first one found (wantItem) and how it
+   would take it (itemFound, itemPlace: admit_single_inventory_item); itemFound stays 0 when there is none.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void select_nearby_unclaimed_room_record(DrawObjFull *obj) {
     Vec3 pos;
     Vec3 stand;
@@ -1092,6 +1261,7 @@ void select_nearby_unclaimed_room_record(DrawObjFull *obj) {
     stand.y = 0;
     obj->itemFound = 0;
     for (i = 0; i < 256; i++, s++) {
+        /* An item of that room that is in use, takeable (flag 1) and free; within 50 across and the height band. */
         if (s->active != 0 && (u8)s->room == obj->room && (s->flags & 1) && (u16)s->owner == 0) {
             at = *(Vec3 *)s->pos;
             at.y = 0;
@@ -1107,10 +1277,15 @@ void select_nearby_unclaimed_room_record(DrawObjFull *obj) {
     }
 }
 
-/* Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake):
-   classify_item_capacity_or_combine's
-   result (2: then plan_single_inventory_keep_or_replace's); at gets where it goes.
-   Both games. */
+/* Whether the partner can take one room item, and how. The item must be in use and takeable (flag 1); a free one must
+   lie in the partner's room and not be closed to partners (info byte 0x16); one that someone holds needs the partner in
+   the room the game shows. Then the answer is classify_item_capacity_or_combine's (when that is 2, "give one up",
+   plan_single_inventory_keep_or_replace's); where it goes is in *at. 0 when it cannot.
+   How the games differ: File 2 does nothing while the partner has flag 0x2000000 or bit 1 of f2_unk10BA (not known
+   yet).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at) {
     ItemSlot *it;
     s32 r;
@@ -1127,6 +1302,7 @@ s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at) {
     if (item == 0) {
         return 0;
     }
+    /* In use and takeable; a free one in its room and open to partners; a held one only in the room on screen. */
     it = &gRoomItems[item];
     if (!it->active || !(it->flags & 1)) {
         return 0;
@@ -1144,6 +1320,7 @@ s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at) {
     if (!Item_CanTake(obj->kind, item)) {
         return 0;
     }
+    /* How it fits; 2, "give one up", asks which one. */
     r = (s8)classify_item_capacity_or_combine(obj, item, at);
     if (r != 0 && r == 2) {
         r = (s8)plan_single_inventory_keep_or_replace(obj, item, at);
@@ -1151,8 +1328,13 @@ s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at) {
     return r;
 }
 
-/* The one with two hands for items (unkB98 6) takes item into its second set; its owner (if any) gives it up.
-   Both games. */
+/* Yoko takes an item into her extra slots (her backpack). When a player held it, that player lets go of it; the
+   partner's itemEvents bit 1 notes it for the others online, and the event log counts it. Answers 1 when she took it;
+   0 for any other character or when the pick-up fails.
+   How the games differ: File 2's event log notes the character and its model together.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
     s32 r = 0;
     u16 own;
@@ -1167,6 +1349,7 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
        read into a local before the call, and `own` is reused for unkB98 in the last call; without them the two
        argument loads of that call are scheduled the other way round. */
     kind = obj->kind;
+    /* Pick it up into the backpack; a player who held it lets go (logged as event 10 on that player's machine). */
     if ((s8)ItemSlot_PickUp(item, kind) == 1) {
         Char_AddExtraItem(obj, item);
         if (own != 0) {
@@ -1200,10 +1383,15 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
    that disagrees with the definition. */
 s8 Item_UseOnCharacter(u8 slot, DrawObjFull *o);
 
-/* What the partner does with its item when the player asks about it: 0 nothing, 1 it used or combined it itself, 2 it
-   takes it in hand, 3 or 6 it combines it with *out (3 when that one is in hand), 4 for an item with flag 0x10, 5 it
-   used one of the scenario's own items (ids 0xA0, 0x2B02, 0x2CF4).
-   File 2 only. */
+/* What the partner does with one of its own items (f2_unk10B6) when request 0x20 asks about it. Called by File 2's
+   Partner_ServiceInventoryEvents, which turns the answer into a new request and an ad-lib. Answers:
+     0 nothing;    1 it used the item, or combined it with another of its own, there and then;
+     2 it takes the weapon in hand;    3 it should combine the item with *out, which is in its hand;
+     4 an item of flag 0x10;    5 it used a scenario item (ids 0xA0, 0x2B02, 0x2CF4) on itself;
+     6 it should combine the item with *out, which it carries but does not hold.
+   Nothing while the partner has flag 0x2000000 or bit 0x80 of unk10BA (not known yet).
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
     s8 r = 0;
     s8 found = 0;
@@ -1230,6 +1418,8 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
     }
     count = gRoomItems[item].count;
     id = gRoomItems[item].itemId;
+    /* Rounds: top up a stack it carries (kinds 2, 0x17: combine it later, 3 or 6), or else join one there and then
+       (kind 0xE, answer 1). */
     if (ItemSlot_TestFlags(item, 2)) {
         ItemSlot *e;
         u8 *p;
@@ -1267,6 +1457,8 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
         if (r == 1) {
             combine_inventory_pair(o, item, pick);
         }
+    /* Items of flags 0xC00: join it with the one of its items (flags 3) with the fewest left (kind 0xD, answer 1), or
+       else combine later (kind 0xB, 3 or 6). */
     } else if (ItemSlot_TestFlags(item, 0xC00)) {
         u8 *p;
         ItemSlot *e;
@@ -1300,6 +1492,7 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
         if (r == 1) {
             combine_inventory_pair(o, item, pick);
         }
+    /* A scenario item: use it (0x2CF4 only once the room's world flag, number room + 0x40, is set). */
     } else if (id == 0x2CF4 || id == 0x2B02 || id == 0xA0) {
         if (id == 0x2CF4 && !(gWorldState.flags[(o->room + 0x40) >> 5] & (1 << ((o->room + 0x40) & 0x1F)))) {
             return 0;
@@ -1308,6 +1501,8 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
             r = 5;
             Char_TakeOutItem(o, item);
         }
+    /* Recovery Medicine, Hemostat, Antidote, Antivirus: combine with what pick_partner_item_for_request picks, or else
+       use it. */
     } else if ((u32)(id - 0x136) <= 1 || id == 0x13A || id == 0x13C) {
         if ((u8)pick_partner_item_for_request(o, item, &pick) == 0) {
             switch (Item_UseOnCharacter(item, o)) {
@@ -1328,6 +1523,7 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
                 r = 3;
             }
         }
+    /* Not a weapon (or the First Aid Spray, the Lighter): use it. */
     } else if ((s8)ItemSlot_GetWeapon(item) == 0 || id == 0x135 || id == 0x1C2) {
         switch (Item_UseOnCharacter(item, o)) {
         case 1:
@@ -1339,6 +1535,7 @@ s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
             Char_TakeOutItem(o, item);
             break;
         }
+    /* A weapon with rounds left: take it in hand (2), but never the Mine Detector or the Detonator Switch. */
     } else if (ItemSlot_TestFlags(item, 1) && count > 0) {
         if (id == 0x13) {
             return 0;

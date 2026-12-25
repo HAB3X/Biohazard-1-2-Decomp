@@ -14,6 +14,7 @@ extern void *EndOfHeap(void);
    "heap", by a number of bytes. They call it when the pool runs out, for example when the game asks for memory with
    malloc. In: `incr`, how many bytes. Out: where the new part starts, or -1 when it would run past the memory
    set aside for the pool.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/glue.c sbrk

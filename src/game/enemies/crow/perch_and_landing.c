@@ -4,6 +4,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -22,6 +26,7 @@ void Crow_TakeOffOrChooseNextStepF2(Thing *t);
 
 /* Plays motion 5 or 0x1B once at random before picking the next idle step, or waits out its reaction timer when it
    notices a target.
+   Where it sits: row 1 of D_006D7F90, step 5 in File 1, and row 5 of D_0071A190 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -66,8 +71,8 @@ void Crow_IdlePeckOrLook(Thing *t) {
 }
 
 /* Levels the crow's roll and pitch while descending at 4.5 game units a frame, switches to landing motion 8 near the
-   floor,
-   and enters action 1, step 0 once landed.
+   floor, and enters action 1, step 0 once landed.
+   Where it sits: row 1 of D_006D7F90, step 9 in File 1, and row 9 of D_0071A190 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -115,6 +120,7 @@ void Crow_DescendAndLand(Thing *t) {
 
 /* Drops to its recorded floor height during motion 0x1A while accelerating upward, then switches to motion 7 and climbs
    into action 1, step 8 once its upward speed reaches 1.
+   Where it sits: row 1 of D_006D7F90, step 11 in File 1, and row 11 of D_0071A190 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -159,6 +165,7 @@ void Crow_DropAndTakeOff(Thing *t) {
 #ifdef VERSION_F1
 /* Action 1, step 12: flies from route node to route node while banking around walls and holding cruising altitude,
    switching to chase flight at step 8 as soon as a target enters range.
+   Where it sits: row 1 of D_006D7F90, step 12.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -295,6 +302,7 @@ void Crow_RoamFlyStep(Thing *t) {
 
 /* Slides along glideYaw during the first half of hurt motion 0x12 and reverses direction for the second half, then
    starts motion 7 from frame 20 and enters action 1, step 8.
+   Where it sits: row 3 of D_006D7F90, step 3 in File 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -392,6 +400,7 @@ static inline u32 CrowFlagBit(u32 word, u32 mask) {
 /* Keeps the crow hidden until its enemy set is released and its start delay runs out, then sets its event flag, starts
    motion 7 from frame 20, picks a route node, and enters action 1, step 8. File 2 also keeps it hidden every frame
    it waits for the release.
+   Where it sits: row 5 of D_006D7F90, step 2 in File 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
