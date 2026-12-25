@@ -27,6 +27,7 @@ s32 random_number(s32 n);
    0 to 10 of action 1, two marks are clear (bytes 0xBBB and 0xCE3, not read yet; the same marks as File 1's), and
    it is more than 10 and less than 500 units from that position. Otherwise 0. The field names are File 1's
    (online.c), where the same fields have names.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. File 1's test also allows movements 11 to 13 and 18 to 20. */
@@ -78,6 +79,7 @@ s32 Licker_CheckSavedPose(ActorF2 *o) {
    consoles. Which movement that is is not known yet, and so neither is the 2B (another number) in its name; the
    in-game tables of File 2 list it among the movement starters (game_extra_tables_f2.c).
    In: t, the character.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Reaction2B_EnterStepB9(Thing *t) {
@@ -97,6 +99,7 @@ void Reaction2B_EnterStepB9(Thing *t) {
    deep it is (gScriptIfDepth, one per script: D_00491291 holds the number of the script running now). This lowers
    that script's counter by one. Out: always 0. File 1's command raises the counter instead, which its skipping
    code puts up with.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Scr_EndIfF2(void) {

@@ -1,12 +1,15 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > browser steps > page_has_arrived.c */
-/* NETWK.BIN: what the browser does once a page has been fetched.
-   One function, lay_out_arrived_page: it takes the fetch result, gives the page its scroll bars and background, asks
-   for the page's pictures and scrolls to the anchor the address named.
-   src: MH2-DECOMP (CC0) src/lobby/portal_steps.c Portal_PageReady and Page_ClampScroll, with Outbreak's differences.
+/* NETWK.BIN: what the lobby browser does once a page has arrived and been read. One function, lay_out_arrived_page: it
+   acts on a data page's result, gets the page's background and pictures ready and scrolls to the place (anchor) the
+   address named. src: MH2-DECOMP (CC0) src/lobby/portal_steps.c Portal_PageReady and Page_ClampScroll, with Outbreak's
+   differences.
 
    Page step 4 (BrowserState.step while BrowserState.mode is BMODE_RUN): lay_out_arrived_page. Portal_ShowErrorPage and
-   request_page_images are called by it. */
+   request_page_images are called by it.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "browser_calls.h"
 #include "netwk_browser.h"
@@ -18,8 +21,11 @@
 #include "online_lobby_web_pages_dialogs_decls.h"
 #include "online_lobby_web_pages_pictures_decls.h"
 
-/* Keeps a scroll position at most max; one within it is pulled back by back pixels.
-   File 1 JP/US + File 2 only. */
+/* Keeps scroll position *pos at most max; a position within it is pulled back by back pixels, so the anchor shows a
+   little in from the edge.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 static inline void Page_ClampScroll(s32 *pos, s32 max, s32 back) {
     if (max < *pos) {
         *pos = max;
@@ -28,14 +34,20 @@ static inline void Page_ClampScroll(s32 *pos, s32 max, s32 back) {
     }
 }
 
-/* Takes the fetch result, then lays the new page out and scrolls to the anchor its address named.
-   File 1 JP/US + File 2 only. */
+/* Page step 4: runs once the page has been read. A data page (the service's sign-in and account pages) first has its
+   result handled; an error shows the error page. Then it finds whether the page has a background picture, closes the
+   loading box, asks for the page's pictures, scrolls to the address's anchor (the page view is 584 by 380 pixels),
+   draws, goes on to the next step and fades the page in over 16 frames (about half a second at 30 a second).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void lay_out_arrived_page(void) {
     u16 i;
     u8 used;
     u8 *layer;
     BrowserObj *item;
 
+    /* The scroll bars' thumbs (the parts that slide) are at least 1 long and start 16 pixels in. */
     if (gBrowserState->vThumbLen == 0) {
         gBrowserState->vThumbLen = 1;
     }
@@ -44,6 +56,8 @@ void lay_out_arrived_page(void) {
     }
     gBrowserState->vThumbY = 16;
     gBrowserState->hThumbX = 16;
+    /* A data page: 0 and 1 wait (come back next frame); 2 is fine; -1 and -2 show the error page; -9 drops the data
+       mode. */
     if (gBrowserState->pageMode != 0) {
         switch (Portal_HandleData()) {
         case 0:
@@ -70,6 +84,7 @@ void lay_out_arrived_page(void) {
             break;
         }
     }
+    /* Does the page have a background picture (an image object in use 1)? */
     gBrowserWork->dlgBackImgState = BDLG_BACK_NONE;
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         item = (BrowserObj *)gBrowserWork->pageObj[i];
@@ -87,7 +102,10 @@ void lay_out_arrived_page(void) {
         *layer = BDLG_KIND_NONE;
         break;
     }
+    /* Ask for the page's pictures. */
     request_page_images();
+    /* Scroll to the anchor the address named: 20 pixels in from the left, 40 from the top, never past the page's end.
+       */
     if (strlen(gBrowserState->urlAnchor) != 0) {
         for (i = 0; i < PAGE_OBJ_COUNT; i++) {
             item = (BrowserObj *)gBrowserWork->pageObj[i];
@@ -109,6 +127,7 @@ void lay_out_arrived_page(void) {
             }
         }
     }
+    /* Draw, go on, and fade in unless the page is the service's MMBB address. */
     MoveAndTransSet();
     gBrowserState->step++;
     gBrowserWork->firstPage = 0;

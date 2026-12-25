@@ -55,6 +55,7 @@ u8 gClutOrder[32] = {
 
 /* Finds a free cell of the image heap's list (64 cells); NULL when all are used. The image heap is the memory the
    picture reader borrows while it unpacks a picture.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 static ObPoolSlot *pool_find_free_slot(void) {
@@ -70,6 +71,7 @@ static ObPoolSlot *pool_find_free_slot(void) {
 
 /* Gives back the image heap's block with the given address (id) by taking its cell out of the list (the browser's
    BsMemFree, for this heap). In: a0, not read.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void pool_free(s32 a0, s32 id) {
@@ -93,6 +95,7 @@ void pool_free(s32 a0, s32 id) {
 }
 
 /* Gives v back unchanged.
+   Name: worked out from what it does.
 
    match: reading the cell's address through this makes the call load it before the size.
 
@@ -105,6 +108,7 @@ static inline u32 U32Val(u32 v) {
 /* Gives out n cleared bytes of the image heap: the memory zlib (the unpacking library) asks for. It looks for the first
    gap between two blocks (in address order) big enough, takes a free cell for it and links it in. n is rounded up to
    the next 16 (always at least one more byte). Out: the block, or NULL when no cell is free or no gap is big enough.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void *zcalloc(void *opaque, u32 items, u32 size) {
@@ -145,6 +149,7 @@ void *zcalloc(void *opaque, u32 items, u32 size) {
 }
 
 /* Gives n cleared bytes of the image heap.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007513D0
@@ -155,6 +160,7 @@ void *_png_malloc(u32 n) {
 
 /* Copies the next n bytes of the PNG file into dst (fewer at its end). Out: the bytes copied; at the end of the file, 0
    and error -3.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007513F0
@@ -175,6 +181,7 @@ s32 Png_ReadInto(PngState *s, u8 *dst, s32 n) {
 
 /* Steps over the next n bytes of the PNG file (fewer at its end) and points s->ptr at them, without copying (not a PNG
    chunk, whatever Capcom's name says). Out: the bytes stepped over; at the end of the file, 0 and error -3.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00751480
@@ -198,6 +205,7 @@ static s32 _png_read_chunk(PngState *s, s32 n) {
    says which (the row's first byte): 0 none, 1 from the pixel to the left (Sub), 2 from the pixel above (Up), 3 from
    the average of the two (Average), 4 from whichever of left, above and above-left is nearest a guess (Paeth). In: row,
    the row's bytes; prev, the row above (zeros for the first row). An unknown filter clears the row's first byte.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007514E0
@@ -291,6 +299,7 @@ void Png_FilterRow(PngRowInfo *info, u8 *row, u8 *prev, s32 filter) {
 
 /* Gets ready to read a PNG picture's rows: notes the rows and width, and takes a row buffer (with 32 bytes of room
    before it) and a cleared copy of the previous row.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00751C60
@@ -314,6 +323,7 @@ void _png_read_start_row(void) {
 }
 
 /* Moves on to the next row; after the last one, resets zlib.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00751D50
@@ -331,6 +341,7 @@ void _png_read_finish_row(void) {
 /* Reads the next row of the PNG picture into dst (as libpng's png_read_row). The picture's pixels are packed with zlib
    in IDAT chunks; this feeds them to zlib until a whole row is unpacked, then undoes the row's filter. When the file
    ends early it stops; an unpacking error is kept in gPng.err.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Png_ReadRow (mh2-decomp image_decode.c, CC0): the same steps
@@ -402,6 +413,7 @@ done:
 
 /* Gives the texture width for a picture w wide: as Img_TexSize, except that an 8-bit picture whose height is not 32 or
    64 gets at least 128.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007520C0
@@ -433,6 +445,7 @@ s32 Img_TexWidth(s32 w, s32 h) {
    see-through colour), PLTE (the palette). The texture's size is rounded up to 32, 64, 128, 256 or 512. Out: 1, or 0
    when it is not a PNG, zlib fails, or the picture is not one this reads (8 bits a channel, at most 256 by 256, RGB or
    palette).
+   Name: from the game's own text ("@plPNGSetContextFromImage").
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 plPNGSetContextFromImage (mh2-decomp image_decode.c, CC0): the same steps
@@ -569,6 +582,7 @@ s32 plPNGSetContextFromImage(Image *img, u8 *data) {
 }
 
 /* Gives a texture size for n: n itself for 32, 64, 128, 256 or 512, else the next of them up (512 at most).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00752860
@@ -601,6 +615,7 @@ static s32 Img_TexSize(s32 n) {
 /* Reads the PNG picture's rows into dst, a texture of img's size. An RGB picture becomes 4 bytes a pixel (alpha 0x80,
    or 0 for the see-through colour); a palette picture stays 1 byte a pixel. The texture's room past the picture is
    cleared (black). It stops on an unpacking error.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Png_ReadImage (mh2-decomp image_decode.c, CC0): the same steps
@@ -701,6 +716,7 @@ void Png_ReadImage(Image *img, u8 *dst) {
    header, unpacks the rows into the texture's memory and, for a palette picture, makes its palette. Out: the texture
    handle (the palette's handle in the high half) and the picture's size in w and h; -1 no free texture, -2 not a PNG
    this reads (or bad data), -3 the texture could not be described.
+   Name: worked out from what it does.
 
    How the games differ: File 1 gives the texture back at once (-1) when its record is of mode 4; File 2 instead gives
    up (-1) when the memory or the palette fails.
@@ -792,6 +808,7 @@ s32 load_png_texture(u8 *data, s32 size, s32 mode, u16 *w, u16 *h) {
 
 /* Reads a BMP picture's header and describes it in img: 24-bit RGB (3 bytes a pixel) or an 8-bit palette. Out: 1, or 0
    when it is not a BMP ("BM") or has another depth.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00753040
@@ -835,6 +852,7 @@ s32 plBMPSetContextFromImage(Image *img, BmpHeader *bmp) {
 }
 
 /* Gives where the pixels of the BMP at p start (the offset at byte 0xA); NULL when it is not a BMP.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 u8 *bmp_pixel_data_offset(u8 *p) {
@@ -847,6 +865,7 @@ u8 *bmp_pixel_data_offset(u8 *p) {
 /* Copies a BMP's pixels into the texture dst. A BMP keeps its rows bottom to top, each padded to 4 bytes; this turns
    them top to bottom. 24-bit pixels go from BGR to RGB; 8-bit palette numbers are copied. Room past the picture's w by
    h is cleared.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16 h, BmpHeader *bmp) {
@@ -926,6 +945,7 @@ void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16
 
 /* Makes the palette of an 8-bit BMP picture: 256 colours, from the BMP's blue-green-red order and in the order the
    graphics chip wants (gClutOrder), each fully shown (alpha 0x80). Out: the palette's handle, or 0 when none is free.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2 also gives up (0) when there is no memory, and keeps the memory afterwards.
 
@@ -986,6 +1006,7 @@ u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
 #pragma optimization_level 4
 /* Makes the palette of an 8-bit PNG picture: its colours in the order the graphics chip wants (gClutOrder), see-through
    (alpha 0) where the tRNS chunk says so, else fully shown (0x80). Out: the palette's handle, or 0 when none is free.
+   Name: from Monster Hunter 2's decomp.
 
    match: built at optimization level 4 (the masked colour number is shared between the loop test and the body).
 
@@ -1053,6 +1074,7 @@ u32 Png_CreatePalette(s32 mode) {
 /* Makes a texture (and, for an 8-bit picture, a palette) from a BMP picture. When the game runs it: as the lobby's web
    pages show a BMP. Out: the handle and the picture's size in w and h; -1 no free texture (or it cannot be used), -2
    not a BMP, -3 the texture could not be described.
+   Name: worked out from what it does.
 
    How the games differ: File 1 gives the texture back at once (-1) when its record is of mode 4; File 2 keeps the
    pixels and gives up when the memory or the palette fails.
@@ -1138,6 +1160,7 @@ s32 load_bmp_texture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
    the load; 4 its answer, unpack; 5 "loaded" (0x7D) for up to 300 frames; 6 done. 10 to 12 no card; 20 to 22 no file;
    30 to 32 a broken save; 40 to 42 the card in the other port is broken (0x86, then 0x7E). In each, wait holds the card
    job's answer and the first step counts it down before the message's wait.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 NetAutoLoad (mh1-xbox netfile2l.c): the same steps for one card port

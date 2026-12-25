@@ -34,6 +34,7 @@ extern char gPfsIrxArgs[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
    driver; tries, how many times to try (0: try once).
    Out: nothing. When every try fails it writes "Can't load module" and the file's name to the developers' log and
    carries on.
+   Name: from Monster Hunter 1's symbols.
 
    Games: Both games.
    Versions: Japanese. */
@@ -70,6 +71,7 @@ void flPS2IopModuleLoad(char *path, s32 argLen, char *args, s32 tries) {
    on it, 1 on it, 2 on it but a file is out of date).
 
    File 2 also sets how long the drive waits before it spins down.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void set_up_hdd_driver_stack(void) {
@@ -111,6 +113,7 @@ void set_up_hdd_driver_stack(void) {
    In: path, the file's place on the disc; argLen and args, the length and text of the settings handed to it.
    Out: 0 when the driver is running. -1 when it started and gave up at once, which is what a driver does when its
    device is not there (no hard disk fitted).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

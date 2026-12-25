@@ -14,6 +14,7 @@ void rescache_alloc_load_variantA(s32 id, u8 *work);
 
 /* Lobby_ClearFrameCallbacks: stops everything the lobby asked to be run every frame. The task that connects to the
    lobby names it as the function to run when the task ends.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH2 0x00194820 (the place of MH2's clear_effect_work_callback, a name another decomp's team gave it)
@@ -25,6 +26,7 @@ void Lobby_ClearFrameCallbacks(void) {
    kSoftKeyboardPictureFile): the board of letters the player types chat and names with. It keeps it as picture
    number 0x4100, unless a picture with that number is already loaded. The file is read into the memory the options
    menu lends.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void load_single_resource(void) {

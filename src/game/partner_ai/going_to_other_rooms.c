@@ -1,7 +1,15 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > partner ai > going_to_other_rooms.c */
-/* SINGLE.BIN, the computer-controlled partner: going through doors and passages, and what it does while it is in a room
-   the player is not in, where its moves are only timed and not shown. */
+/* SINGLE.BIN, the computer-controlled partners offline: going through doors into other rooms, and what a partner does
+   in a room the game does not show. There its walk is only timed (advance_off_room_waypoint_timer): it waits the
+   frames the walk would take and then stands at the next place. You see the result when you meet it again: it has
+   used rounds, lost health and changed weapon.
+
+   Ways that lead into another room have kinds 4, 5, 8, 9, 11 and 12 (the way kinds are listed in finding_the_way.c
+   and walking.c). Times: 30 frames a second. Distances are in game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "partner_ai.h"
 #include "giant_moth.h"
 #include "game_partner_ai_decls.h"
@@ -45,9 +53,17 @@ s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col);
 
 void Actor_PlaceFromRoomData(DrawObjFull *obj, u16 room, u8 id, u8 kind);
 
-/* A partner entering (in our scenario's room) or leaving the room; mode 1 also resets its AI
-   (Script_StartPartnerThread).
-   Both games. */
+/* Brings a partner on screen or takes it off when the room the game shows changes. A partner now in another room is
+   marked off screen (unk105B 1); on leaving the screen it is put on its nearest place, and for 15 seconds (unk1060,
+   450 frames) coming back costs it nothing (apply_room_transition_effects). A partner back in the shown room is
+   marked on screen; with mode 0 it is put on its nearest place and its action starts again. Then: mode 1 restarts
+   its script thread (Script_StartPartnerThread), and the partner always loses its passing states (status bits outside
+   STATUS_KEEP, tilt, motion). Called by the scripts and the item jobs (mode 1) when a partner changes room.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 skips the nearest place with status bit 0x40 (File 1 0x20), keeps other status bits,
+   and calls func_00635950 at the end.
+   Games: Both games.
+   Versions: Japanese. */
 void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
 #ifdef VERSION_F2   /* File 2 also calls func_00635950 at the end, and tests other status bits */
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the saved flag held as
@@ -100,11 +116,14 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *obj, s32 mode) {
 #endif
 }
 
-/* The moving step: waits the move's frames (estimate_actor_travel_units) out, arrives on unk101C's point at unk100E,
-   and for a door (unk1054 4, 5, 8, 9, 11, 12) goes through it (Partner_TakeWayToRoom),
-   then takes the way on's
-   kind.
-   Both games. */
+/* Moving step 2 off screen (walking, while the partner is in a room the game does not show). Runs every frame. It
+   counts down the frames the walk to the next place would take (estimate_actor_travel_units), then puts the partner
+   on that place. On a way into another room it goes through (GO_THROUGH: Partner_TakeWayToRoom, then
+   apply_room_transition_effects; a partner with no health left is put on its nearest place). It notes the kind of
+   the way on, and stands (moving step 0) at the goal.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void advance_off_room_waypoint_timer(DrawObjFull *obj) {
     s32 room;
     s32 through = 0;
@@ -116,6 +135,7 @@ void advance_off_room_waypoint_timer(DrawObjFull *obj) {
         *(s32 *)obj->unk105C = estimate_actor_travel_units(obj, obj->motionKind, obj->pos, obj->nextPos);
         obj->moveSubStep[0]++;
     }
+    /* The walk's time is up: it stands at the next place. */
     if (*(s32 *)obj->unk105C <= 0) {
         obj->moveSubStep[0] = 0;
         *(F3 *)obj->pos = *(F3 *)obj->nextPos;
@@ -136,6 +156,7 @@ void advance_off_room_waypoint_timer(DrawObjFull *obj) {
             GO_THROUGH();
             break;
         }
+        /* The kind of the way on from here. */
         if (obj->navResult != 1) {
             pl = &gPartnerRooms[obj->room].places[obj->waitPlace];
             for (i = 0; i < pl->n; i++) {
@@ -153,8 +174,12 @@ void advance_off_room_waypoint_timer(DrawObjFull *obj) {
     }
 }
 
-/* Sets the action that goes with moving step 2 (by unk1054's low byte).
-   Both games. */
+/* Sets the motion kind other players see for a partner off screen: while it walks (moving step 2), by the kind of
+   way: 1 walk (3 run, unkFF2[0]), 0x1A for kinds 1, 2, 8 and 9, 0x27 for 6 and 7, 0x31 for 13; at any other step 0.
+   Runs every frame before the off-screen moving step (dispatch_single_actor_off_room_action).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void Partner_SetActionForMoveStep2(DrawObjFull *obj) {
     if (obj->aiStep != 2) {
         obj->motionKind = 0; /* what others see it doing: nothing special */
@@ -185,8 +210,10 @@ void Partner_SetActionForMoveStep2(DrawObjFull *obj) {
     }
 }
 
-/* A random number below n (0 when n is).
-   Both games. */
+/* A random number from 0 to n - 1 (0 when n is 0).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 RandBelow(s32 n) {
     if (n != 0) {
         s32 r = random_number(1) & 0xFFFF;
@@ -200,13 +227,19 @@ static inline s32 RandBelow(s32 n) {
     return n;
 }
 
-/* The partner on entering room (unless it is the room we're in and unk1060 holds it): takes a random
-   few of its things there, loses a random amount of health, and sorts out the item in its hand.
-   Both games. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the object taken from a void
-   * and declared second, which gives it s0 and the count s1.
- * Games: Both games.
- * Versions: Japanese. */
+/* What a partner off screen went through in a room: run when it goes through a door from room into room here. You
+   see the result when you meet it: fewer rounds, less health, another weapon. Nothing happens when here is the room
+   the game shows and the partner left the screen less than 15 seconds ago (unk1060).
+     - n is twice the room's danger value plus 1 (lookup_policy_value: D_008391A0 by scenario, then room, layout
+       and difficulty);
+     - it spends a random 0 to n - 2 rounds of its weapon (repeat_item_operation_bounded);
+     - it loses a random 0 to n - 2 times 20, 40 or 60 health (D_0023B978 by unk10A8, which script op 0x1A8 sets);
+     - it looks over its items, takes its best weapon in hand and loads it.
+   Name: worked out from what it does (first given by a fan's label list).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the object taken from a
+   void * and declared second, which gives it s0 and the count s1.
+   Games: Both games.
+   Versions: Japanese. */
 void apply_room_transition_effects(void *p, s32 room, s32 here) {
     s32 n;
     DrawObjFull *obj = p;
@@ -233,8 +266,12 @@ void apply_room_transition_effects(void *p, s32 room, s32 here) {
     }
 }
 
-/* Asks Partner_ListReachableLinks8 for a way from the nearest place; moves to the link it gives (1: no way).
-   Both games. */
+/* Starts the partner walking (moving step 2) to a door it can reach from its nearest place (the first door
+   Partner_ListReachableLinks8 lists). Answers 0 when it set off, 1 when there is no door or no route. Used by a fight
+   action that leaves the room (fighting_steps.c).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_StartWalkToLink(DrawObjFull *obj, s32 unused) {
     F3 pos;
     u8 link[16];
@@ -259,10 +296,11 @@ s32 Partner_StartWalkToLink(DrawObjFull *obj, s32 unused) {
     return 0;
 }
 
-/* The value in column col of the first row from r that is for (a, b); 0 when there is none.
-   Both games. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: kept apart as an inline;
-   written in one body, 0xFF isn't loaded once before the loop
+/* The value in column col of the first row from r for room a, layout b; 0 when there is none (the rows end at a
+   0xFF).
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: kept apart as an inline;
+   written in one body, 0xFF isn't loaded once before the loop.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 WayValue(WayRow *r, s32 a, s32 b, s32 col) {
@@ -275,8 +313,11 @@ static inline s32 WayValue(WayRow *r, s32 a, s32 b, s32 col) {
     return 0;
 }
 
-/* The value in column col for (a, b) under key; 0 when there is none.
-   Both games. */
+/* A room's danger value off screen: the table for scenario key (D_008391A0), then the row for room a and layout b,
+   then column col (the difficulty). Answers 0 when there is none.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col) {
     WayTable *t;
     WayRow *r = NULL;
@@ -297,9 +338,12 @@ s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col) {
    function's loop values as the original does. */
 #pragma push
 #pragma optimization_level 4
-/* What the way into place of room is: 4, 5, 8, 9 or 11 from the ways of the places it leads to, else by its
-   switch; -1 when nothing.
-   Both games. */
+/* What kind of way leads into another room from place of room: the kind of a way back into place from the places it
+   leads to (4, 5, 8 or 9; 11 for 11 and 12), else by the place's switch (kind 0: 4, kind 1: 5, kind 6 of id 4: 8,
+   of id 5: 9). Answers -1 when there is none.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 s32 classify_single_node_reverse_edge_action(s32 room, s32 place) {
     s32 i;
     s32 j;
@@ -368,11 +412,18 @@ s32 classify_single_node_reverse_edge_action(s32 room, s32 place) {
 }
 #pragma pop
 
-/* Takes the way from the partner's place by what it is (classify_single_node_reverse_edge_action: 4 and 5 doors, 8 and
-   9 passages,
-   11 a pair of places): how 1 goes through it into the other room, how 0 only asks. The room it leads to,
-   -1 when it can't.
-   Both games. */
+/* Takes the door at the partner's nearest place into the other room: how 0 only asks, how 1 goes through. Answers
+   the room it leads to, or -1 when it cannot (the partner is dying, has status PARTNER_NO_LINKS, there is no door
+   it may take, or a door into the room on screen is shut: switch status 2, 3 or 5).
+   By the way's kind (classify_single_node_reverse_edge_action): 8 and 9 a door (the id gets 0x80 for 8), 4 a door
+   with a switch (by its status, kind 1 or 5 of arrival), 5 kind 2, 11 a door to a place two steps on (kind 6).
+   Going through puts the partner in the new room (Actor_PlaceFromRoomData), on screen at its start
+   (Player_RoomStartOwn) or off screen on its place, and restarts its script thread. Used off screen by GO_THROUGH and
+   by File 2's scripts.
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 also turns down any other switch status.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Partner_TakeWayToRoom(DrawObjFull *obj, s32 how) {
     s32 room;
     s32 id;

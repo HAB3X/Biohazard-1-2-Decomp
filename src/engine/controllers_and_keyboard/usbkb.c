@@ -72,6 +72,7 @@ s32 sceUsbKbRead(s32 no, void *data);
    In: step, the set-up's step number, which this step changes.
    Out: 1 and the next step when the library started. 0, with the step back at 0, when the set-up is over: the
    library was already started, would not start, or has room for no keyboard at all.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -109,6 +110,7 @@ s32 UsbKb_StartLibrary(s8 *step) {
    In: step, the set-up's step number, which this step changes.
    Out: 1 while waiting for the answer, or with the next step chosen when a keyboard is there. 0, with the step back
    at 0, when asking failed or no keyboard is plugged in: the set-up is over.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -142,6 +144,7 @@ s32 UsbKb_WaitForKeyboard(s8 *step) {
    In: step, the set-up's step number, which this step changes.
    Out: 1, with the next step chosen once all four settings were taken; if one was refused, the same step runs
    again next frame. 0, with the step back at 0, when the keyboard has been unplugged: the set-up is over.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -177,6 +180,7 @@ s32 UsbKb_Configure(s8 *step) {
    In: step, the set-up's step number, which this step changes.
    Out: always 1. The next step is chosen once the keyboard has confirmed the setting; until then this step runs
    again each frame.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -200,6 +204,7 @@ s32 UsbKb_SetLeds(s8 *step) {
    In: step, the set-up's step number; it goes back to 0. Out: 0, the set-up is over.
    Both marks go up: gUsbKbReady stops read_usb_keyboard from running set-up steps, gUsbKbSetUp tells the rest of
    the game a keyboard is ready.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -219,6 +224,7 @@ s32 UsbKb_FinishSetup(s8 *step) {
    Out: nothing (NULL) when there is no ready keyboard or no key is down. Otherwise where to find nine bytes
    (gUsbKbKeys): the modifier keys held (Shift, Ctrl and so on), the lights that are on, then up to seven key
    numbers.
+   Name: worked out from what it does.
 
    @bug: the nine bytes sit in a space of eight, so the seventh key number lands on the first byte of the word
    stored after it (D_00322598). The player notices nothing: this function writes that word again on every read,
@@ -270,6 +276,7 @@ u8 *read_usb_keyboard(void) {
 /* UsbKb_RunSetupStep: runs the current step of the keyboard set-up, once a frame while the game starts (UsbKb: USB
    keyboard).
    Out: 1 while the set-up is still going, 0 when it is over.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -282,6 +289,7 @@ s32 UsbKb_RunSetupStep(void) {
    finished set-up's number goes back to: if the set-up is run again, this step leads into step 1, which finds the
    library started and ends it.
    Out: 1, the set-up is still going.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

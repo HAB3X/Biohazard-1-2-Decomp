@@ -1,7 +1,9 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > game flow > room change > results_players_f2.c */
-/* File 2's results screen after an online game: the page of the players, and the function that runs all its pages. The
-   drawing is called from ResultScreen_Update (results_f2.c), a render callback. */
+/* File 2's results screen after an online game: the page of the players, and the function that runs all its pages.
+   The drawing is called from ResultScreen_Update (results_f2.c), a render callback.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -52,8 +54,16 @@
 /* Runs an online game's results screen, a step a call: 0 sets the work up (time, events, players) and starts the
    music and the drawing; 1 runs the pages (players, stats, events) by the pad, marks players for the address book,
    and closes after ten minutes without a button; 2 shows the notes found one after the other; 3 and 4 fade out and
-   release the pictures. Returns 1 when it is over.
-   File 2 only. */
+   release the pictures. Returns 1 when it is over. GamePhase_ShowResultsOnline (phase 13, step 2) calls it once a
+   frame until it returns 1.
+   Times are frames at 30 a second: the time played is split into hours (108,000 frames), minutes (1,800) and seconds
+   (30); ten minutes is 18,000 frames. Buttons: 0x20 (the action button) closes or marks a player, 0x200 turns the
+   page, up and down (1 and 2) move the cursor.
+   Name: worked out from what it does.
+   How the games differ: File 2 also shows the new-fact notes (step 2), and draws through the render callback
+   ResultScreen_Update.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 ResultScreen_RunOnline(void) {
     s32 i;
     s32 n;
@@ -64,6 +74,8 @@ s32 ResultScreen_RunOnline(void) {
     gResultWork->pressed = gMenuPad.pressed;
     gResultWork->repeat = gMenuPadRepeat[0];
     switch (gResultWork->step) {
+    /* Set up: the page row for this scenario, the time played, the events and new-fact notes found and the other
+       players' names; then start the results music and the drawing. */
     case 0:
         n = Score_FindResultPage(gOptions.scenario);
         if (n == -1) {
@@ -144,6 +156,8 @@ s32 ResultScreen_RunOnline(void) {
         gResultWork->idleFrames = 0;
         register_unique_render_callback_up(ResultScreen_Update);
         break;
+    /* The pages run: the action button closes the pages (after a 1-second hold) or marks and unmarks the player
+       under the cursor for the address book; ten minutes without a button also closes them. */
     case 1:
         if (gResultWork->holdFrames > 0) {
             gResultWork->holdFrames--;
@@ -265,6 +279,7 @@ s32 ResultScreen_RunOnline(void) {
             break;
         }
         break;
+    /* Close: count the last frames down, stop the drawing, free the pictures and say it is over. */
     case 3:
         if (--gResultWork->fadeFrames == 0) {
             unregister_render_callback(ResultScreen_Update);
@@ -286,9 +301,12 @@ s32 ResultScreen_RunOnline(void) {
 
 /* Draws the first page of an online game's results: our name, the mode and difficulty, the share of events found,
    the time with its rank, the facts and the points, with a mark on a new record; then how many more players the
-   address book holds, and the other players: who they played, their ids and handles, and whether they are marked
-   for the address book or in it already.
-   File 2 only. */
+   address book holds, and the other players: who they played, their ids and handles, and whether they are marked for
+   the address book or in it already. ResultScreen_Update (step 0) calls it once a frame while the players page
+   shows.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ResultScreen_DrawPlayersDifficulty(void) {
     s32 i;
     char **words;

@@ -42,6 +42,7 @@ s32 CnfWork_TakeReadSettings(void);
 
 /* Runs File 2's network front end. When the game runs it: each frame after the player picks Network Play. Step 0 sets
    up the network screens; step 1 runs the modes until they end; step 2 goes back to the title's front end.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CnfWork_Start(void) {
@@ -64,6 +65,7 @@ void CnfWork_Start(void) {
 
 /* Switches the front end to a new mode, at its step 0. Static: only this file calls it, and the mode runner's code
    relies on it leaving a0 alone.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static void CnfWork_SetMode(u8 mode) {
@@ -74,6 +76,7 @@ static void CnfWork_SetMode(u8 mode) {
 #pragma push
 #pragma optimization_level 4
 /* Draws the front end's background: two layers of one picture, each scrolling at its own speed and wrapping at 512.
+   Name: worked out from what it does.
 
    match: only at -O4 is the work pointer for each wrap in v0.
 
@@ -110,6 +113,7 @@ void CnfWork_DrawBackground(void) {
 
 /* The front end's drawing each frame: the scrolling background (while scrollBgOn is set) and the menu text (unless bit
    1 of unkE is set).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CnfWork_Draw(void) {
@@ -123,6 +127,7 @@ void CnfWork_Draw(void) {
 
 /* Runs the front end's current mode, one a frame, and picks the next mode from its answer. When the game runs it: each
    frame of the front end. Out: 1 once a leaving mode (0x28, 0x2A or 0x2B) has finished, else 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 NetFront_RunModes(void) {
@@ -372,6 +377,7 @@ quit:
 
 /* Mode 0, the start: waits for the network screens to be ready, clears the front end's results, puts in the default
    name (D_005FCFC0) when the name is empty, and starts the lobby music. Out: 1 when done, else 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 NetFront_ModeStart(void) {
@@ -409,6 +415,7 @@ s32 NetFront_ModeStart(void) {
 
 /* Mode 1: fades in, shows the first question (message 0x37) and waits. Out: 1 when the player says yes (after 15
    frames), -1 when they cancel, else 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_AskFirstPage(void) {
@@ -469,6 +476,7 @@ s32 CnfWork_AskFirstPage(void) {
 /* Mode 2: after a short wait, reads and checks the network settings file on the memory card (CnfWork_SetupCardJob, then
    CnfWork_RunCardJob each frame until it stops). Shows "reading" (0x38) and the card job's message. Out: 1 when it
    worked (unk180 0), -1 when the card job gave up, else 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_ReadCard(void) {
@@ -569,6 +577,7 @@ s32 func_005CA3D0(void) {
 
 /* Mode 7: connects to the network (the same steps as File 1's connect_to_network), with the connecting picture and
    progress bar. Out: 1 connected, -1 failed (after the error page), else 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_Connect(void) {
@@ -646,6 +655,7 @@ s32 func_005CA660(void) {
 /* Mode 0x23: opens KDDI's start page (CRS-top.jsp, the address at f2_D_005FCFE0) in the web browser and waits for the
    browser to finish. Out: 1 when the page set the browser's page result (the lobby follows), 2 when it did not, -1 when
    the browser failed; the page is opened again on -100.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_OpenStartPage(void) {
@@ -707,6 +717,7 @@ s32 CnfWork_OpenStartPage(void) {
 
 /* Mode 0x25: after the wait (sub frames), clears the settings work, sets up the lobby and runs it. Out: the lobby's
    answer each frame: 1 ends the front end, any other answer but 0 leaves it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_RunLobby(void) {
@@ -733,6 +744,7 @@ s32 CnfWork_RunLobby(void) {
 
 /* Modes 0x28, 0x2A and 0x2B: leaves the front end. Fades the picture out (20 frames), then the music (10 frames), and
    stops the drawing. Mode 0x28 also hangs up the network connection and waits for it. Out: 1 when done.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 NetFront_ModeLeave(void) {
@@ -773,6 +785,7 @@ s32 NetFront_ModeLeave(void) {
 
 /* The connection error page: after 20 frames, shows the error box with the message for the network library's error code
    (gConnErrorKind). It closes after 600 frames, or on confirm after the first 120. Out: 1 when it has closed.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_ShowConnectError(void) {
@@ -845,6 +858,7 @@ s32 CnfWork_ShowConnectError(void) {
 #pragma opt_common_subs off /* match: loads the buffer offsets first, reloads the work for each store */
 /* Sets the front end up for a memory card job: clears the card job's state, keeps the job's kind (only kind 0 is run by
    CnfWork_RunCardJob), and points the write, read and icon buffers into the shared work area (gOptionsWorkMemory).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CnfWork_SetupCardJob(s32 x) {
@@ -865,6 +879,7 @@ void CnfWork_SetupCardJob(s32 x) {
 
 /* Runs one frame of the memory card job: for kind 0, loads the card icon first, then runs the card steps and the card
    library (McActMain). Out: 1 while the job runs, 0 when it is over.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_RunCardJob(void) {
@@ -900,6 +915,7 @@ s32 CnfWork_RunCardJob(void) {
    run, 0 when they are over. Steps: 0 start the check (runs on into 1); 1 its answer; 5 the read's answer; 0xA the
    format's answer; 0xF the save's answer; 0x14 the question "do this?"; 0x1E the last question "give up?"; 0x5A and
    0x5B "done", then wait for a button; 0x63 give up.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_RunCardSteps(void) {
@@ -1241,6 +1257,7 @@ show_no:
 }
 
 /* Copies the network settings file into the work's write buffer and sets its checksum, ready to save.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CnfWork_CopyOutSettings(void) {
@@ -1250,6 +1267,7 @@ void CnfWork_CopyOutSettings(void) {
 
 /* Takes the network settings file just read from the memory card, when its sixteen choice bytes are valid
    (check_option_flags). Out: 0 taken; 1 not valid, and the settings in memory are left alone.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 CnfWork_TakeReadSettings(void) {

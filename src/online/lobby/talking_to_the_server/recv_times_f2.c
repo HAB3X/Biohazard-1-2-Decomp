@@ -16,6 +16,7 @@ u8 *GetRecvData32(u32 *, u8 *);
    sends each in sixtieths of a second. The first is kept in frames of the game (gStallLimitFrames: seconds times 30);
    the second in seconds (gStallLimitSeconds). A limit of 0 leaves the old value. Nothing is read unless two lobby marks
    allow it (D_0064C4E8 not 0 and D_0064C69C 0; what they stand for is not known yet).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

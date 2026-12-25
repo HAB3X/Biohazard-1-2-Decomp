@@ -24,6 +24,7 @@
    In: handle, the picture's number (1 and up). It takes the picture out of video memory, frees its pixels, wipes its
    row in the table of pictures and lowers the count. Out: 1 when done; 0 for a number that is 0, too big, or not in
    use.
+   Name: from Monster Hunter 1's symbols.
 
    Games: File 1 only.
    Versions: Japanese. File 2's copy is in texture_f2.c. */

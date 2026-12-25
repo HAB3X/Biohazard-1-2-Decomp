@@ -14,6 +14,7 @@
    network's order). A two-byte number is two bytes: the high byte holds the 256s, the low byte the rest. The
    network sends the high byte first and the PlayStation 2 wants the low byte first, so the two bytes are swapped. In:
    m, the message. Out: the number.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C9B0

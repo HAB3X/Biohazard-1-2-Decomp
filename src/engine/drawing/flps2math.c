@@ -22,6 +22,7 @@
    flPS2VIEWPORT (a 4 by 4 grid of 16 numbers, a "matrix", read in rows: f[0] to f[3] the first row) so that -1 to 1
    becomes the viewport's dots. In: two unused values (the viewport's corner), then its width and height in dots
    and its nearest and farthest depth.
+   Name: from Monster Hunter 1's symbols.
 
    Games: Both games.
    Versions: Japanese. */

@@ -1,5 +1,7 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > add_friend_f2.c */
-/* NETWK.BIN, File 2: adding a friend by name and ID from the message screen. */
+/* NETWK.BIN, File 2: adding the sender of a message to the friend list, from the message screen (the mailbox).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -17,17 +19,35 @@ int strncmp(const char *, const char *, unsigned int);
 void Cursor_NavRepeat(u8 *, s32, s32);
 s32 FriendList_PutName(void *, char *, char *);
 
-/* Adds the sender of the message being read to the friend list, one step a frame. A friend already listed under the
-   same name gets a message saying so. Otherwise the player answers yes or no; yes puts the friend in a free row (a
-   full list gets its own message), then waits for a step that answers success or failure (not traced yet) and
-   updates the friend marks.
-   File 2 only. */
+/* Adds the sender of the message the player is reading to their friend list, then saves the list to the memory card.
+   Runs every frame while the player uses the mailbox's "add to friends" choice (Mailbox_Run), one step a frame; the
+   player sees a yes/no question, then a message box. Always answers -1 (the mailbox goes on). Frames are 30 a second.
+
+   Step map (d->step):
+     0     the sender is already listed with the same ID and name: message 5, then to step 9.
+     1, 2  ask yes or no (box 0x20, the cursor on "no"), and wait 16 frames (about half a second).
+     3     the player moves the cursor; confirm goes on, cancel closes the box and ends.
+     4     after 8 frames: "yes" goes on; "no" ends.
+     5     after 16 frames, put the sender in a free row of the spare list (tmp_friend_data); a full list: message 0x16,
+           then to step 9.
+     6     copy the spare list into the block saved to the card (CNFile).
+     7     save it (SaveNetFile_ForLobby, one step a frame). Saved: the spare list becomes the list in use and it ends.
+           Not saved: the spare list is set back from the list in use (the new friend is dropped) and step 8 follows.
+     8     message 0x15.
+     9     after the message's 136 frames (about 4.5 seconds), close it.
+     10    after 16 more frames, end.
+   Each end sets d->state 2 (done); the ends after step 6 also set w->unk45A (what that marks is not known yet).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
     s32 i;
     s32 r;
 
     switch (d->step) {
     case 0:
+        /* Already a friend under the same ID and name: say so. */
         d->step++;
         i = find_first_name_row(tmp_friend_data, 0x32, w->edit.id);
         if (i != -1 && strncmp(tmp_friend_data[i].name, w->edit.name, 0x10) == 0) {
@@ -37,6 +57,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 1:
+        /* Ask yes or no, with the cursor on "no". */
         d->step++;
         w->yesNoCursor = 1;
         d->timer = 0x10;
@@ -49,6 +70,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
+        /* The player answers. */
         Cursor_NavRepeat((u8 *)&w->yesNoCursor, 1, 3);
         if (input_confirm_pressed() != 0) {
             d->step++;
@@ -63,6 +85,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 4:
+        /* The box closes after 8 frames; "yes" (cursor 0) goes on. */
         d->timer--;
         if (d->timer < 0) {
             request_modal_close_by_id_or_all_marker(0x20);
@@ -76,6 +99,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 5:
+        /* Put the sender in the spare list; a full list gets its own message. */
         if (--d->timer <= 0) {
             d->step++;
             if (FriendList_PutName(tmp_friend_data, w->edit.id, w->edit.name) == -1) {
@@ -86,11 +110,13 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 6:
+        /* Copy the spare list into the block saved to the memory card. */
         d->step++;
         d->sub = 0;
         copy_temp_friends_to_cnfile();
         break;
     case 7:
+        /* Save, a step a frame, until the save answers. */
         switch (d->sub) {
         case 0:
             r = SaveNetFile_ForLobby();
@@ -120,11 +146,13 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 8:
+        /* The save failed: show message 0x15. */
         d->step++;
         d->timer = 0x88;
         create_predefined_modal_text_callback(0x15);
         break;
     case 9:
+        /* Close the message after its time. */
         if (--d->timer <= 0) {
             d->step++;
             d->sub = 0;

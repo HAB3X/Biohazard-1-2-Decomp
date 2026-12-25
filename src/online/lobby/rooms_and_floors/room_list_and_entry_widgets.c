@@ -21,6 +21,7 @@ void RoomList_RowMarkerWidgetCb();
 
 /* Builds the area list's widgets when the list opens: the frame, then for each of the five rows its three pieces (see
    below), its marker and its scenario picture; the page's table widgets last. Stops when the pool runs out.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void alloc_room_browser_rows(void) {
@@ -107,6 +108,7 @@ void alloc_room_browser_rows(void) {
    (File 1: at state 3) and with a mark, also the name of the profile record in the attribute's low byte. Row 0 draws
    the page's heading lines as well, and File 1 writes "AREA nn" after the last of them. The widget shows only on the
    cursor's row (channel 2: on every other row).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomList_DrawRow(NetWidget *w) {
@@ -237,6 +239,7 @@ void RoomList_DrawRow(NetWidget *w) {
 
 /* The small picture beside an area's name in the list, picked by the area's scenario bits. It shows while the area is
    open (state 3; 3 and above in File 2) and the pad hint is on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void update_room_scenario_icon(NetWidget *w) {
@@ -271,6 +274,7 @@ void update_room_scenario_icon(NetWidget *w) {
 
 /* RoomList_RowMarkerWidgetCb: Cb stands for callback.
    Shows a row's marker when that row of the area list has its flag set, at the row's place.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomList_RowMarkerWidgetCb(NetWidget *w) {
@@ -302,6 +306,7 @@ void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
 /* Takes the server's answer to the area list request (cnLBS_Read_RoomAllocation). While it runs (val 2) it moves the
    progress bar; when it is done (val 0) it reads every area into PlazaInfo and goes on; else it keeps the server's
    message and goes on. A late answer, or one to another request, is ignored.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void consume_room_browse_results(NetResult res) {
@@ -357,6 +362,7 @@ void place_room_config_field_frames();
 
 /* Builds the room entry dialog's widgets for one page (kind 0 to 3): the frames and pulsing arrows of its fields, or
    for kind 3 the three buttons; then the page's widget table and its heading.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void spawn_room_entry_widgets(s32 kind) {
@@ -464,6 +470,7 @@ void spawn_room_entry_widgets(s32 kind) {
 }
 
 /* Shows the widget and resets its two slide values.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void show_widget_and_reset_slide(u8 *o) {
@@ -473,6 +480,7 @@ void show_widget_and_reset_slide(u8 *o) {
 }
 
 /* Places a small picture after the chosen name on the room settings page; hidden when no name is chosen.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void place_scenario_icon_in_config(NetWidget *w) {
@@ -503,6 +511,7 @@ void place_scenario_icon_in_config(NetWidget *w) {
 /* Draws the room entry dialog's page each frame: the room name and password (with blanks while empty), the rule and
    each choice for the rooms looked for, the chosen character and the search button, lighting the field the cursor is
    on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_room_entry_page(NetWidget *w) {
@@ -664,6 +673,7 @@ void draw_room_entry_page(NetWidget *w) {
 
 /* The room entry dialog's frames: kind 0 the questions, kind 2 the texts (the lit one's colour pulses); kind 1 the
    chosen scenario's picture. They follow the cursor.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void place_room_config_field_frames(NetWidget *w) {
@@ -728,6 +738,7 @@ typedef struct { u8 unk0[BY_GAME(0x2C40, 0x2E88)]; NetRoom3A8 rooms[8]; } NetRoo
 /* The two arrows beside the room entry dialog's current line, fading in and out. On the questions the right arrow sits
    just past the line's text; a line with nothing to choose hides both. On the buttons below they show for the first
    button only.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomEntry_PulseArrows(NetWidget *w) {
@@ -801,6 +812,7 @@ void RoomEntry_PulseArrows(NetWidget *w) {
 
 /* Shows the picture of the character a member picked (a fixed picture for an extra character), or hides it when the
    slot is empty.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void MemberIcon_Show(u8 *o) {
@@ -824,6 +836,7 @@ void MemberIcon_Show(u8 *o) {
    with the player's own name, chosen scenario or character and the button. Kind 3: the chosen character's name and help
    text (File 1 as one marked-up text, File 2 as a list of lines). A row's widget hides itself when its member is not
    listed, and the list's ends when it has no room to show.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomSummary_DrawTexts(NetWidget *w) {
@@ -993,6 +1006,7 @@ void RoomSummary_DrawTexts(NetWidget *w) {
 }
 
 /* Places a small picture after the chosen name on the room summary page; hidden when no name is chosen.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void place_scenario_icon_in_summary(u8 *w) {
@@ -1017,6 +1031,7 @@ void place_scenario_icon_in_summary(u8 *w) {
 /* NOT USED BY FILE 2: its own is in online/lobby/rooms_and_floors/character_choice_f2.c. */
 /* Lists the characters a player can pick for a room: the eight characters, each followed by its unlocked costumes (up
    to two), then the unlocked extra characters. Not used by File 2 (its own is in character_choice_f2.c).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void CharChoice_Build(u8 *w) {
@@ -1054,6 +1069,7 @@ void CharChoice_Build(u8 *w) {
 }
 
 /* Finds a character id in the character table (ids are kept plus 1). Out: its place, or -1 when it is not listed.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 lookup_id_to_index(s32 id) {

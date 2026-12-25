@@ -22,6 +22,7 @@
    off and hidden, with PageObj_DoNothing as both of its two per-frame jobs (update and draw), until the page reader
    fills it in. It stops early if no more objects can be had. (It clears each object's texture slot twice; the second
    time changes nothing.)
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

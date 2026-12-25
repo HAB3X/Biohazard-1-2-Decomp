@@ -13,6 +13,7 @@
 
 /* __cnet_Recv_ByteByte: reads two one-byte numbers from the message just received from the lobby server. In: first
    and second, where to put them. Out: the place in the message after them.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070BFF0
@@ -25,6 +26,7 @@ u8 *__cnet_Recv_ByteByte(void *first, void *second) {
    request 0x6203) (cnLBS: lobby server request). The answer comes later, so the request takes one of the "waiting for
    the server" slots. In: onReply, the function to call when the server answers. Out: the slot's number, or -1 when
    every slot is taken and nothing was sent.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070B7C0 (same shape as LobbyReq_Level0Count)

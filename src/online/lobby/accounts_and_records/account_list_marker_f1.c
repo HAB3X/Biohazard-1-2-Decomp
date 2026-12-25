@@ -18,6 +18,7 @@ typedef struct { u8 unk0; u8 unk1; u8 unk2[2]; s8 unk4; u8 unk5[0x1D]; s16 unk22
    (unk1) and runs on into step 1 at once. Step 1 then chooses its picture (unk22) each frame: picture 31 (0x1F)
    when the chosen account's entry in the table D_006A7CD0 is 0, else picture 30 (0x1E). What the table's entries
    and the two pictures stand for is not known yet.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void switch_account_marker(ObMark *m) {

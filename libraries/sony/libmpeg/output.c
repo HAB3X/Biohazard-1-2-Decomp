@@ -111,7 +111,7 @@ void _cpr8(_sceMpegDecoder *dec, _sceMpegPicture *picture) {
 }
 
 
-/* Marks the picture as handed out (Sony's field for that mark is called `stopped`). On the movie's first picture
+/* Marks the picture as handed out (pictureHandedOut, which _getpic waits for). On the movie's first picture
    handed out (seq_state not yet 2, "a picture has been shown") it also remembers the frame number, so later frames can
    be counted from it. In: `dec`, the decoder.
    Games: Both games.
@@ -122,7 +122,7 @@ void _endPicture(_sceMpegDecoder *dec) {
         dec->seq_state = 2;
         dec->first_frame_no = dec->frame_no;
     }
-    dec->stopped = 1;
+    dec->pictureHandedOut = 1;
 }
 
 void _pictureTimeStamp(_sceMpegDecoder *dec, _sceMpegPicture *picture, long *pts, long *dts, long *flags);

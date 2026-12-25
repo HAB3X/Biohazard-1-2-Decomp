@@ -17,6 +17,7 @@
    character, and with a full Unicode font every character, counts 1 when the font holds a narrow picture for it
    and 2 when it does not.
    What comes out: the width in cells.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 2 only.
    Versions: Japanese. */
 s32 measure_text_width(const u8 *s) {

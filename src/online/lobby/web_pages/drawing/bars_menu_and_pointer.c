@@ -27,6 +27,7 @@ u32 strlen(const char *);
 s32 SoftKeyboard_move(u8 *, s32, s32);
 
 /* Draws layer 2's objects: the scroll bars and the status line.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void BsHScrlBarTrans(void) {
@@ -34,6 +35,7 @@ void BsHScrlBarTrans(void) {
 }
 
 /* Makes the bar at the page's right edge (mode 1): 16 by 380, below the top margin.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgVScroll_Create(s32 mode) {
@@ -67,6 +69,7 @@ void DlgVScroll_Create(s32 mode) {
 }
 
 /* The right bar's step: its look follows the state dlgVScrollState; 3 and 4, a press, go back to 2 on the fourth frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgVScroll_Update(BrowserObj *obj) {
@@ -98,6 +101,7 @@ void DlgVScroll_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 2's objects, as BsHScrlBarTrans does.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void BsVScrlBarTrans(void) {
@@ -105,6 +109,7 @@ void BsVScrlBarTrans(void) {
 }
 
 /* Makes the bar at the page's bottom edge (mode 1): 584 by 16.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgHScroll_Create(s32 mode) {
@@ -138,6 +143,7 @@ void DlgHScroll_Create(s32 mode) {
 }
 
 /* The bottom bar's step, as DlgVScroll_Update with dlgHScrollState.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgHScroll_Update(BrowserObj *obj) {
@@ -169,6 +175,7 @@ void DlgHScroll_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 2's objects, as BsHScrlBarTrans does.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void BsTitleBarTrans(void) {
@@ -176,6 +183,7 @@ void BsTitleBarTrans(void) {
 }
 
 /* Makes the line under the bottom bar (mode 1), as wide as the screen less its margins.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgStatus_Create(s32 mode) {
@@ -208,6 +216,7 @@ void DlgStatus_Create(s32 mode) {
 }
 
 /* The line's step: its look follows the state dlgStatusState.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgStatus_Update(BrowserObj *obj) {
@@ -231,6 +240,7 @@ void DlgStatus_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 3's objects: the menu.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void BsToolMenuTrans(void) {
@@ -238,6 +248,7 @@ void BsToolMenuTrans(void) {
 }
 
 /* Makes the menu (mode 1): 200 by 150 at 200, 150.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgMenu_Create(s32 mode) {
@@ -270,6 +281,7 @@ void DlgMenu_Create(s32 mode) {
 }
 
 /* The menu's step: its look follows the state dlgMenuState.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgMenu_Update(BrowserObj *obj) {
@@ -288,6 +300,7 @@ void DlgMenu_Update(BrowserObj *obj) {
 
 /* Starts typing on msg with room for len characters (at most 255), and keeps a copy of it as the soft keyboard's text:
    an empty one when msg is too long.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Browser_OpenKeyboard(char *msg, s16 len, s32 color) {
@@ -304,6 +317,7 @@ void Browser_OpenKeyboard(char *msg, s16 len, s32 color) {
 
 /* A frame of the soft keyboard, for whatever form text is being typed: draws and steps it, and on its answer ends
    it and returns the typed text (1 accepted; -1 cancelled: the first byte is then -1), else 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 char *Browser_RunKeyboard(void) {
@@ -328,6 +342,7 @@ char *Browser_RunKeyboard(void) {
 }
 
 /* Draws layer 4's objects: the soft keyboard.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void BsSoftKbdTrans(void) {
@@ -335,6 +350,7 @@ void BsSoftKbdTrans(void) {
 }
 
 /* Makes the soft keyboard's object (mode 1).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgInput_Create(s32 mode) {
@@ -367,6 +383,7 @@ void DlgInput_Create(s32 mode) {
 }
 
 /* The soft keyboard's step: its look follows the state dlgInputState.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgInput_Update(BrowserObj *obj) {
@@ -384,6 +401,7 @@ void DlgInput_Update(BrowserObj *obj) {
 }
 
 /* Draws layer 8's objects: the pointer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072ED80
@@ -393,6 +411,7 @@ void BsCursorTrans(void) {
 }
 
 /* Makes the pointer (mode 1): 20 by 20 at 150, 100.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgPointer_Create(s32 mode) {
@@ -426,6 +445,7 @@ void DlgPointer_Create(s32 mode) {
 }
 
 /* The pointer's step: its look follows the state dlgPointerState.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgPointer_Update(BrowserObj *obj) {
@@ -458,6 +478,7 @@ void DlgPointer_Update(BrowserObj *obj) {
    number, into `target`, and the width test spells that read out once more (the compiler joins the two); the height is
    read through `target`, x and y through the plain list. The original works this one address out apart from the list's
    other reads (lui/ori, then a load at offset 0), as it does in Page_Click and Page_PointAt, which have the same form.
+   Name: worked out from what it does.
 
    How the games differ: the glow's step is 40 in File 2.
 
@@ -655,6 +676,7 @@ done:
 }
 
 /* Draws the dialog box's layer of page objects.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072F660
@@ -664,6 +686,7 @@ void BsDialogTrans(void) {
 }
 
 /* Makes the dialog box (mode 1): 213 by 128 at 213, 128.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgBox_Create(s32 mode) {
@@ -701,6 +724,7 @@ void DlgBox_Create(s32 mode) {
 /* Draws the soft keyboard's text box and, when the keyboard closes, takes what was typed: into the page's text or
    password box, or, for a sign-up field, into the record being edited (gPersonalDataEdit). With nothing being edited
    the text is an address to go to.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/browser_draw.c DlgInput_Draw (mh2-decomp, CC0), with Outbreak's registration fields

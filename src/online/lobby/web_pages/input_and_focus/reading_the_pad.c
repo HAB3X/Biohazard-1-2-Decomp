@@ -24,6 +24,7 @@
      stickDir, stick2Dir    which way each stick points, as one of 16 directions round the circle, numbered the
                             opposite way round from the stick's own angle and starting a quarter turn from it
    Nothing goes in and nothing comes out.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. File 1's European disc has no online play. */
 void Browser_ReadPad(void) {

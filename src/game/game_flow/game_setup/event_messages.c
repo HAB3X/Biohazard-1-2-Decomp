@@ -1,8 +1,9 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > game flow > game setup > event_messages.c */
-/* Event messages: the queue that scripts and the game put them in, and showing and ending the next one. A message is
-   a file with three tables (cues, actions, vibrations) that event_message_cues.c plays by time; start reading at
-   Msg_ShowNext. */
+/* Event messages (scenes and text boxes the scripts ask for): the queue they wait in, starting the next one, and
+   loading their files' cue, action and vibration tables for event_message_cues.c to play. Start at Msg_ShowNext.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -54,8 +55,11 @@ void Msg_ShowNext(s16 unused);
 void flMemcpy(void *dst, const void *src, s32 n);
 s32 MsgFile_GetTables(u8 *file, MsgFile *out);
 
-/* Adds an event message to the queue of 16 that Msg_ShowNext reads; the queue wraps around.
-   Both games. */
+/* Adds an event message (a scene or a text box a script asks for) to the queue of 16 that Msg_ShowNext reads; the
+   queue wraps round. The script commands Scr_Message (File 1) and Scr_MessageF2 call it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_Queue(EventMsg *m) {
     gMsgQueue[gMsgQueueWritePos].v[0] = m->v[0];
     gMsgQueue[gMsgQueueWritePos].v[1] = m->v[1];
@@ -69,9 +73,12 @@ void Msg_Queue(EventMsg *m) {
     gMsgQueueWritePos &= 0xF;
 }
 
-/* Turns a message's speaker code into a character: 2 is our own character, 3 the character that holds the item (ours
-   when nobody does); 1 and 5 give 1 when the item's holder is in the game, else 0.
-   Both games. */
+/* Turns a message's speaker code into the character the message is played for: 2 is our own character, 3 the
+   character who holds the message's item (ours when nobody does). 1 and 5 give 1 when the item's holder is in the
+   game, else 0. Msg_ShowNext uses it to pick each message's file.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static s32 Msg_GetSpeaker(s32 kind) {
     u32 n;
     s32 r = 0;
@@ -106,9 +113,13 @@ static s32 Msg_GetSpeaker(s32 kind) {
     return r;
 }
 
-/* Takes the next message from the queue and the ones queued after it (up to the first with kind 0) and starts the
-   first: kind 1 (kind 3 is made 1) opens the text box, the others start the speech.
-   Both games. */
+/* Starts the next event message from the queue, with the ones queued right after it (up to the first of kind 0) so
+   they play as one scene. Kind 1 (kind 3 is made 1) opens the message screen (a text box); any other kind starts the
+   in-game drawing and func_006ABD70. Runs when a queued message is due (Msg_BeginNext, Msg_PlayQueued) and as a
+   scenario starts (GamePhase_ScenarioIntro).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_ShowNext(s16 unused) {
     s16 r = gMsgQueueReadPos;
     s32 i;
@@ -122,11 +133,13 @@ void Msg_ShowNext(s16 unused) {
     gMsgWork.item = gMsgQueue[r].v[4];
     gMsgQueueReadPos = r + 1;
     gMsgQueueReadPos &= 0xF;
+    /* Whom the message is played for; kind 3 is shown as kind 1. */
     gMsgWork.who = Msg_GetSpeaker(gMsgWork.who);
     if (gMsgWork.kind == 3) {
         gMsgWork.kind = 1;
     }
     gGame.msgCount = 0;
+    /* Gather this message and the ones queued right after it (until a kind 0 or the end) into gGame.msgs. */
     if (gMsgWork.kind != 0) {
         gGame.unk39 = 1;
         gGame.msgCount++;
@@ -152,6 +165,7 @@ void Msg_ShowNext(s16 unused) {
         }
         gMsgQueueReadPos = k;
     }
+    /* Kind 1: the text box. Others: the in-game scene. */
     if (gMsgWork.kind == 3 || gMsgWork.kind == 1) {
         MessageScreen_StartForMessage();
         clear_text_window();
@@ -161,9 +175,11 @@ void Msg_ShowNext(s16 unused) {
     }
 }
 
-/* Starts the cue playback of the messages Msg_ShowNext has just taken: clears the message work, loads their cue
-   tables (Msg_LoadShown mode 1) and sets the screen's fade colour to black.
-   Both games. */
+/* Gets the scenario-start message ready to play, right after Msg_ShowNext (GamePhase_ScenarioIntro): clears the
+   message work, loads its tables into the scenario's buffer (Msg_LoadShown mode 1) and starts on a black screen.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Msg_StartCuePlayback(void) {
     gGame.unk3A = 0;
     gGame.unk1E[0] = 0;
@@ -173,9 +189,11 @@ void Msg_StartCuePlayback(void) {
     LevelFade_FromColour(1, 0xFF000000);
 }
 
-/* Finds the three tables of a message file (cues, actions, vibrations) by stepping over the sections before them,
-   and returns their counts and positions in `f`.
-   Both games. */
+/* Finds the three tables Msg_LoadShown needs in a message file (cues, actions, vibrations) by stepping over the
+   sections before them, and gives their counts and places in f. Always returns 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 MsgFile_GetTables(u8 *file, MsgFile *f) {
     s32 n;
     s32 i;
@@ -186,12 +204,14 @@ s32 MsgFile_GetTables(u8 *file, MsgFile *f) {
     n = *(s32 *)(file + 0x24);
     file += 0x28;
     file += (n * 16) & ~3;
+    /* Step over the sections before the cue table; MSG_SKIP passes a count and its entries. */
     for (i = 0; i < n - 1; i++) {
         for (j = 0; j < 2; j++) {
             MSG_SKIP(file, 0x38);
         }
     }
     n = *(s32 *)file;
+    /* The cue table (0x18 bytes an entry). */
     f->n1 = n;
     file += 4;
     f->t1 = file;
@@ -212,6 +232,7 @@ s32 MsgFile_GetTables(u8 *file, MsgFile *f) {
         }
     }
     n = *(s32 *)file;
+    /* The action table (0x28 bytes an entry). */
     f->n2 = n;
     file += 4;
     f->t2 = file;
@@ -223,14 +244,18 @@ s32 MsgFile_GetTables(u8 *file, MsgFile *f) {
             MSG_SKIP(file, 0x30);
         }
     }
+    /* The vibration table (0x28 bytes an entry). */
     f->n3 = *(s32 *)file;
     f->t3 = file + 4;
     return 0;
 }
 
-/* Appends a message file's tables (src) to the ones gathered so far (acc): a table's closing entry (0xFFFF) is
-   dropped first, and the new entries' indices (field 2) are moved past acc's.
-   Both games. */
+/* Adds a message file's three tables (src) to the ones gathered so far (acc), so several messages play as one: a
+   table's closing entry (time 0xFFFF) is dropped first, and the new entries' caption numbers (the word at byte 2)
+   are moved past acc's. Always returns 0.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 MsgFile_Append(MsgFile *src, MsgFile *acc) {
     s32 base = acc->unk0;
     u8 *q;
@@ -239,6 +264,7 @@ s32 MsgFile_Append(MsgFile *src, MsgFile *acc) {
     u8 *p;
 
     acc->unk0 = base + src->unk0;
+    /* The cues, then the actions, then the vibrations, each the same way. */
     p = acc->t1 + acc->n1 * 0x18;
     if (acc->n1 != 0 && *(u16 *)(p - 0x16) == 0xFFFF) {
         p -= 0x18;
@@ -285,9 +311,14 @@ s32 MsgFile_Append(MsgFile *src, MsgFile *acc) {
 #define MSG_FILE_LENGTH(name) flFileLength(name)
 #endif
 
-/* Loads the files of the messages being shown (gGame.msgs, one file per message), merges their tables in work memory
-   and copies them to the message data; mode 0 uses the room's work memory, mode 1 the scenario's buffer.
-   Both games. */
+/* Loads the file of each message being shown (gGame.msgs; data/edit/eve/rSSS/dmAABBc.bin: SSS the scenario, c the
+   speaker's letter), merges their tables and copies them to the message data, ready for event_message_cues.c to
+   play. Mode 0 (a message in a room) uses the work memory; mode 1 (the scenario-start message) the scenario's
+   buffer. Always returns 0.
+   Name: worked out from what it does.
+   How the games differ: File 1 passes the file's length to the loader; File 2 passes 0.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Msg_LoadShown(s32 mode) {
     s32 i;
     char name[128];
@@ -301,6 +332,7 @@ s32 Msg_LoadShown(s32 mode) {
     acc.n1 = 0;
     acc.n2 = 0;
     acc.n3 = 0;
+    /* Where the tables are gathered: three 0x4000-byte areas (mode 0) or 0x1000-byte ones (mode 1). */
     if (mode == 0) {
         p = (u8 *)gOptions.workMemory;
         acc.t1 = p;
@@ -314,6 +346,7 @@ s32 Msg_LoadShown(s32 mode) {
         acc.t3 = q + 0x1A000;
         memset(p, 0, 0x3000);
     }
+    /* Load each message's file (from single files or the room archive) and add its tables. */
     for (i = 0; i < gGame.msgCount; i++) {
         if (mode != 0) {
             buf = gOptions.unk6C;
@@ -337,6 +370,8 @@ s32 Msg_LoadShown(s32 mode) {
             MsgFile_Append(&f, &acc);
         }
     }
+    /* Clear the message's other lists (sections, room lights, effects and the rest); this loader fills only the
+       three tables. */
     D_0023BD70 = 0;
     gMsgWork.unk14 = 0;
     D_0023BD64 = 0;
@@ -361,6 +396,7 @@ s32 Msg_LoadShown(s32 mode) {
         gMsgData = p = gOptions.unk6C;
         memset(p, 0, 0x18000);
     }
+    /* Copy the cues, then the actions and vibrations each after room for four times their entries. */
     flMemcpy(p, acc.t1, acc.n1 * 0x18);
     if (acc.n1 != 0) {
         gNextMsgCue = (MsgCue *)p;
@@ -381,8 +417,11 @@ s32 Msg_LoadShown(s32 mode) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/game_flow/game_setup/event_messages_f2.c. */
-/* Empties the message queue and clears the message work.
-   File 1 only. */
+/* Empties the event message queue and clears the message work when a game is set up (Game_ClearAllSubsystems).
+   Name: worked out from what it does.
+   How the games differ: File 2 uses its own copy in event_messages_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Msg_ClearQueue(void) {
     gMsgQueueWritePos = 0;
     gMsgQueueReadPos = 0;

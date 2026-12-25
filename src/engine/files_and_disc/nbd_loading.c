@@ -78,16 +78,16 @@ typedef struct {
 
 extern char gRoomNbdNameFmt[]; /* "R%03d%02d%02d.NBD" */
 extern u8 D_0038E774[]; /* the object model's slot */
-void load_room_nbd_bundle(u8 room, u8 a, u8 b);
+void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant);
 void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base);
 
 /* Loads a room's bundle (R%03d%02d%02d.NBD, from the room's archive): its textures into the next of two texture number
    ranges (0x1800 or 0x1880, used in turn), its model, and its object
-   model when it has one (textures from 0x2100 or 0x2130). Runs when the player enters a room. In: room, a and b, the
-   three numbers of the file's name (scenario, room and variant). Name: worked out from what it does.
+   model when it has one (textures from 0x2100 or 0x2130). Runs when the player enters a room. In: scenario, room and
+   variant, the three numbers of the file's name. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
+void load_room_nbd_bundle(u8 scenario, u8 room, u8 variant) {
     s32 i;
     Slot1468 *m;
     Slot1468 *om;
@@ -100,7 +100,7 @@ void load_room_nbd_bundle(u8 room, u8 a, u8 b) {
     RoomNbdHeader hdr;
     char name[256];
 
-    sprintf(name, gRoomNbdNameFmt, room, a, b);
+    sprintf(name, gRoomNbdNameFmt, scenario, room, variant);
     if (read_room_file(name, buf) <= 0) {
         return;
     }

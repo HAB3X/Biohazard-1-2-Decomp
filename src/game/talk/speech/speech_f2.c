@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > talk > speech > speech_f2.c */
-/* Choosing, saying and showing spoken lines. */
+/* GAME.BIN: File 2's own copies of the ad-lib helpers (speech.c has the shared ones): finding a line in the speech
+   data, resetting the talk state, saying a chosen line, scanning the idle lines, and a reaction sound pick.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -32,8 +35,10 @@ extern u8 D_007604F4[];
 #define D_00313828 (*(u8 **)0x313828)
 TalkRef *func_00692990(s32 who, s32 i, s32 alt);
 
-/* Returns its argument unchanged.
-   File 2 only. */
+/* Gives back the number it is handed; func_00692990 adds the line's offset through it so the code rebuilds the same.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 Identity_S32(s32 v) {
     return v;
 }
@@ -72,9 +77,11 @@ extern s32 D_24B1C4;
 void func_00694970(ActorF2 *a, TalkRef *t);
 extern s8 D_00730690[];
 
-/* Reads the current room's entry of a table in the room script: Options.script + 0x60 holds offsets to rows, ending in
-   -1, and WorldState.speechRow picks the row. -1 when there is no table or no such row.
-   File 2 only. */
+/* Answers the current room's byte in row gWorldState.speechRow of a table in the room script (the list of row places
+   at 0x60, ending in -1); -1 when there is no table or no such row. Nothing in our C calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Script_LookupRoomTalkByte(void) {
     u8 *base;
     s32 n;
@@ -92,11 +99,9 @@ s8 Script_LookupRoomTalkByte(void) {
     return *(s8 *)(base + table[index] + gOptions.room);
 }
 
-/* Returns the talk entry for speaker `kind` (8: the room's own) and line `index`, from the second table set when
-   `second`
-   is set; NULL when the speaker or line has none.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the value through a call
+/* File 2's Talk_GetEntry: answers line index of speaker kind (8: the non-player characters') from the speech data,
+   from the second tables when second is set; NULL when there is none.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the value through a call
    keeps the speaker block as the first operand of the last sum.
    Games: File 2 only.
    Versions: Japanese. */
@@ -139,9 +144,12 @@ TalkRef *func_00692990(s32 kind, s32 index, s32 second) {
     return r;
 }
 
-/* Resets the talk state: clears the talk table, the auxiliary record pool, marks the 32 speech history keys and the
-   1000 pool slots unused, zeroes both counters and clears the talk members of every player.
-   File 2 only. */
+/* File 2's Talk_ResetTables: clears all talk state when a session starts (Game_InitSession,
+   Players_SetUpFromBootInfo): the talk work, the speeches, the 32 idle picks, the 1000-entry line history and each
+   player's talk members.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Talk_ResetAll(void) {
     s32 i;
     u32 count;
@@ -177,9 +185,11 @@ void Talk_ResetAll(void) {
     }
 }
 
-/* Resets the talk state: clears the auxiliary record pool, marks the 32 speech history keys and the 1000 pool slots
-   unused, zeroes both counters and clears the talk members of every player.
-   File 2 only. */
+/* File 2's reset_scene_auxiliary_work_pools: Talk_ResetAll without clearing the talk work. Nothing in our C calls
+   it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Talk_ResetKeepTable(void) {
     s32 i;
     u32 count;
@@ -214,9 +224,12 @@ void Talk_ResetKeepTable(void) {
     }
 }
 
-/* Picks a random id for the actor: one of six when it carries the value at 0xBC8, one of three when the third argument
-   is a real value, otherwise the table entry for its row and the second argument (-1 when that entry is 0).
-   File 2 only. */
+/* Picks a sound id for a character: one of six from 0xB8 when its 0xBC8 is set (and not 0x5B), one of three from
+   0x29 when value is set (and not 0x5B), else one of two from the table D_00730690 for its set and kind (-1 when
+   that entry is 0). Nothing in our C calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
     s32 id;
     s32 pick;
@@ -243,10 +256,13 @@ s32 Talk_PickReactionSound(ActorF2 *a, s32 kind, s32 value) {
     return id;
 }
 
-/* Runs the actor's func_00693D30 update: in mode 2 when byte 0xDD0 was raised, which it clears, and in mode 1
-   otherwise. In mode 2 our own player also gets 60 frames at 0xDC0 (30 when Options.unkC is set) and sends state
-   message 0xB if func_00692E90 finds something.
-   File 2 only. */
+/* File 2's Talk_SayPicked, every frame after the choice: when the character chose a line (unkDD0), starts it
+   (func_00692E90); when our own player says one, it waits 1 second (30 frames at 30 a second) before the next and
+   the other players' machines are told (update 0xB). Nothing in our C calls it yet (File 2's Talk_Update is still
+   assembly).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Talk_AfterLine(ActorF2 *a) {
     s32 found;
     u8 flag;
@@ -268,9 +284,11 @@ void Talk_AfterLine(ActorF2 *a) {
     }
 }
 
-/* Looks through the 3000 talk entries of the local player's character kind and, for each real one of kind 3, passes it
-   to func_00694970 and then chooses the speech history key stored for that kind.
-   File 2 only. */
+/* File 2's Talk_RunKind3, every frame: checks our own character's automatic lines (kind 3, up to 3000 entries) and
+   offers each that may be said now as the idle line (Talk_PickLeastUsedIdleLine).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Talk_ScanIdleEntries(void) {
     TalkRef *t;
     s32 i;

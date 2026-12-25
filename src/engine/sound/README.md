@@ -78,7 +78,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `sending_req` | Packs one queued command into the send bytes; its command number says how many bytes it takes |
 | `SdrSendReq` | Sends the queued commands to the driver, once a frame: packs every queued command, then sends the bytes in one remote call; the call's end opens the lock again |
 | `flSndControll` | Sends the queued sound commands to the driver (SdrSendReq) |
-| `SdrPortClr` | Queues a command that clears sound port `port` |
+| `SdrPortClr` | Queues a command that clears sound port `port`. Name: from the game's own text ("SDR: SdrPortClr: Warning: sndque") |
 | `sdr_dmaadr_set` | Queues the three blocks of a sound bank (command 0x4F each: its place in main memory and its size), which the driver then copies across itself |
 | `SdrDmaLoadReq` | Queues the load of sound bank `bank` from main memory: its header, its sound table and its sounds (each on a 16-byte boundary, under 2 MB) |
 | `SdrChkSendReq` | Answers whether the last send has finished: 0 when it has; with nowait, 1 when it has not (else it waits) |

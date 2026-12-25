@@ -11,6 +11,7 @@ void set_active_font_cursor_xy_second_entry(s16 x, s16 y);
 
 /* yn_printf: writes a line of text on the network settings screens. In: x and y, where on the screen (dots across
    and down); s, the text. ("yn" is Capcom's prefix for these screens.)
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void yn_printf(s32 x, s32 y, char *s) {
@@ -20,6 +21,7 @@ void yn_printf(s32 x, s32 y, char *s) {
 
 /* yn_set_pal: sets the colour of the text yn_printf writes after it. In: color, the colour (red, green, blue and
    see-through packed into one number).
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void yn_set_pal(u32 color) {

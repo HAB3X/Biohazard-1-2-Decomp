@@ -43,10 +43,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `CharChoice_IsTaken` | 1 when one of the room's four members already plays the character in entry idx: the same kind and number (entry 6 also counts as taken by a member of the other ... |
-| `CharChoice_MoveCursorF2` | Moves the character cursor one step (left goes back, any other direction goes on), passing over the characters another member plays: File 2's ... |
-| `CharChoice_AllTaken` | 1 when every character of the list is taken by one of the room's four members (CharChoice_IsTaken for each) |
-| `CharChoice_Build` | Builds the list of characters the plaza lets a player choose: each main character its mask allows, followed by the versions of it (sub 1 to 4) the save has ... |
+| `CharChoice_IsTaken` | Answers 1 when one of the room's four members already plays the character in entry idx, else 0 |
+| `CharChoice_MoveCursorF2` | Moves the character cursor one place, left going back and right going on, and passes over every character another member already plays |
+| `CharChoice_AllTaken` | Answers 1 when every character in the list is already played by one of the room's four members, else 0 |
+| `CharChoice_Build` | Fills the room's character list: each main character the plaza (the lobby area) allows, each followed by its versions (1 to 4) the save has unlocked, then each ... |
 
 ### [character_layout_f1.c](character_layout_f1.c)
 
@@ -66,7 +66,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FloorEntry_AskQuestion` | Asks the question about the floor's class (kind picks the wording) by pad or keyboard, then runs begin_resource_root_switch and shows its result; returns 1 to ... |
+| `FloorEntry_AskQuestion` | Asks the player whether to switch where the game reads its files before entering a floor, then switches |
 
 ### [connection_lost_steps.c](connection_lost_steps.c)
 
@@ -272,8 +272,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `MemberList_ShiftShown` | Shows the next or the previous member with the page-down and page-up buttons; returns 1 when another member is now shown |
-| `LobbyPage_Reload` | Loads the lobby's web page (the KDDI CRS top page) again and goes on when it has loaded |
+| `MemberList_ShiftShown` | Moves the room's member list to the next or the previous member with the page buttons: 0x800 (CTRL_MENU_PREV_PAGE in the menus) looks one way, 0x400 ... |
+| `LobbyPage_Reload` | Loads the lobby's web page (the KDDI CRS top page, D_005FA930) in the web browser again, one step a frame, and starts the front end again once it has loaded |
 
 ### [member_leave_f1.c](member_leave_f1.c)
 
@@ -281,8 +281,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Room_TakeJoiner` | Takes a player who joins our room: when one of the members already plays the same character, tells the joiner 1 (refused); otherwise tells it 0, puts it in the ... |
-| `Room_RemoveLeaver` | Takes the member who left off the list, moving the ones below up a place |
+| `Room_TakeJoiner` | A player asks to join the room (on front end screen 13, or screen 4 when D_008B90A3 is set): when a member already plays the same character, the room's maker ... |
+| `Room_RemoveLeaver` | A player left the room (on front end screen 13, or 4 when D_008B90A3 is set): takes them off the member list, moving the ones below up a place |
 
 ### [msg_lines_f2.c](msg_lines_f2.c)
 
@@ -297,7 +297,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlayerSlot_DrawDetails` | Draws the selected player's name, id, ranks and counts at the slot's positions |
+| `PlayerSlot_DrawDetails` | Draws one player's card text on the game start screen, every frame while the screen is up (a widget: a small object the screen runs each frame; w->index is the ... |
 
 ### [plaza_and_lobby_lists_f2.c](plaza_and_lobby_lists_f2.c)
 
@@ -332,8 +332,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaList_DrawBar` | Widget task: the bar behind the chosen floor row, eased to a new row over 8 frames and pulsing while it stays |
-| `PlazaList_DrawCursorLine` | Widget task: one of the two cursor lines (widget 0 follows the row's y, widget 1 its x), eased over 8 frames |
+| `PlazaList_DrawBar` | The bar behind the chosen row of the plaza list |
+| `PlazaList_DrawCursorLine` | One of the plaza list's two cursor lines: widget 0 a line across that follows the chosen row's y, widget 1 a line down that follows its x |
 
 ### [plaza_enter_f2.c](plaza_enter_f2.c)
 
@@ -380,18 +380,18 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaTable_Get` | Returns one of the plaza settings tables: 0 is the live one, 2 the saved copy |
-| `PlazaTable_GetKind` | Returns plaza i's kind (the entry's first byte) |
-| `PlazaTable_GetScenarioMask` | Returns the first word of plaza i's allowed scenarios |
-| `PlazaTable_GetScenarioMask2` | Returns the second word of plaza i's allowed scenarios |
-| `PlazaTable_GetCharacterMask` | Returns plaza i's allowed characters, a bit mask |
-| `PlazaTable_GetNpcMask` | Returns plaza i's allowed NPCs, 16 bytes of bits |
-| `PlazaTable_GetEntryBar` | Returns the value that says what bars entry to plaza i |
-| `PlazaTable_GetByte2` | Returns the third byte of plaza i's entry; what it sets is not known |
-| `PlazaTable_GetName` | Returns plaza i's name |
-| `PlazaTable_GetTrailingByte` | Returns the fourth byte after the ten entries; what it sets is not known |
-| `PlazaTable_IsChanged` | Returns 1 when the live plaza settings differ from the saved copy |
-| `PlazaTable_IsEntryChanged` | Returns 1 when plaza i's live entry differs from the saved one |
+| `PlazaTable_Get` | Answers one of the plaza settings tables: 0 the live one, 2 the saved copy (D_0062E6D8) |
+| `PlazaTable_GetKind` | Answers plaza i's kind (byte 0): 2 its game files are on the hard disk, 1 on the disc, so entering it may ask to switch (PlazaList_CheckEntry) |
+| `PlazaTable_GetScenarioMask` | Answers the first word of plaza i's allowed scenarios, one bit each |
+| `PlazaTable_GetScenarioMask2` | Answers the second word of plaza i's allowed scenarios, one bit each |
+| `PlazaTable_GetCharacterMask` | Answers plaza i's allowed characters, one bit each |
+| `PlazaTable_GetNpcMask` | Answers plaza i's allowed NPCs: 16 bytes, one bit each |
+| `PlazaTable_GetEntryBar` | Answers plaza i's entry limit (byte 1; 0 is none) |
+| `PlazaTable_GetByte2` | Answers byte 2 of plaza i's entry: the tries its entry limit allows, kept as the tries left when the limit is new to the player (w->unk8E5) |
+| `PlazaTable_GetName` | Answers plaza i's name |
+| `PlazaTable_GetTrailingByte` | Answers the fourth byte after the ten entries (0x25B) |
+| `PlazaTable_IsChanged` | Answers 1 when the live plaza settings differ from the saved copy in any entry or in the first three bytes after the entries, else 0 |
+| `PlazaTable_IsEntryChanged` | Answers 1 when plaza i's live entry differs from the saved one in any field, else 0 |
 
 ### [room_entry_f2.c](room_entry_f2.c)
 
@@ -484,11 +484,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Screen_BuildKindWidgets` | Builds the widgets of a front end screen kind from its table (picture, place, task) and adds the screen's header |
-| `func_005AB360` | Starts the blinking arrow widget (BlinkArrow_Run) |
-| `BlinkArrow_Run` | The blinking arrow: while the front end's flag is set it flips between two pictures every 12 frames, and plays a sound once when the flag came with a request ... |
-| `MemberList_BuildWidgets` | Builds the member list's widgets: its three text widgets, the menu, the blinking arrow, the header and the chat row markers |
-| `MemberList_DrawWidgets` | The member list's widgets: with kind 0 the floor's name and how many of its members are marked; with kind 1 the chat window's arrow |
+| `Screen_BuildKindWidgets` | Builds the widgets of front end screen kind from its table (each row: picture, place, task), then adds the screen's header and turns on the dark backing pass |
+| `func_005AB360` | Starts the blinking arrow widget (BlinkArrow_Run) with picture 0x39 |
+| `BlinkArrow_Run` | The arrow that tells the player a message is waiting: while the front end's mark (gNetFront byte 0x981) is set it flips between pictures 0x39 and 0x3A every 12 ... |
+| `MemberList_BuildWidgets` | Builds the member list screen's widgets: its three text widgets, the menu, a caption, the blinking arrow, the header and the chat row markers |
+| `MemberList_DrawWidgets` | The member list's widgets, each frame |
 
 ### [room_list_records_f2.c](room_list_records_f2.c)
 
@@ -496,18 +496,18 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaList_ReadPlayerCounts` | Reads a plaza's two player counts, which the plaza list adds up |
-| `RoomScreen_NoteUpdate` | On the room screens, notes that a member joined or room data arrived; while noted, no server message is fetched |
-| `PlazaRecord_ReadPlayerCount` | Reads a plaza's player count |
-| `LobbyRecord_ReadPlayerCount` | Reads a lobby's player count |
-| `RoomRecord_ReadName` | Copies a room's name into its row |
-| `RoomRecord_ReadStatus` | Reads a room's status byte |
-| `RoomRecord_ReadPlayerCount` | Reads a room's player count |
-| `RoomRecord_ReadPasswordInfo` | Reads a room's password information |
-| `PlazaScreen_TakeNotice` | Takes the server's answer on the screen inside a plaza: the first time, fetches the server's message |
-| `RoomScreen_ReadJoinCount` | On screens 4 and 14, copies the two counts of players entered for the match, held for the room whose number the server sent last, into D_0062E682 and D_0062E684 |
-| `Panel_StartRow` | Starts a widget that draws one row of the side panel |
-| `RoomScreen_DrawCaption` | Widget callback: the caption line for the chosen row |
+| `PlazaList_ReadPlayerCounts` | Reads plaza room's two player counts into score[0] and score[1], each capped at 9,999 |
+| `RoomScreen_NoteUpdate` | Handles news kind 1 (a member joined, or room data arrived): on a room (screen 4) or the lobby list (screen 14) it blocks the server's message ... |
+| `PlazaRecord_ReadPlayerCount` | Handles news kind 0xF: copies the players-in count of the plaza it names into that plaza's row (gPlazaInfo) |
+| `LobbyRecord_ReadPlayerCount` | Handles news kinds 0x14 and 0x15: copies the players-in count of the lobby it names into that lobby's row (gLobbyRecords) |
+| `RoomRecord_ReadName` | Handles news kind 0x18: copies the name of the room it names into that room's row (PlazaInfo, from byte 0x18) |
+| `RoomRecord_ReadStatus` | Handles news kind 0x1A: copies the status byte of the room it names into that room's row, byte 0xE. Name: worked out from what it does |
+| `RoomRecord_ReadPlayerCount` | Handles news kind 0x19: copies the players-in count of the room it names into that room's row |
+| `RoomRecord_ReadPasswordInfo` | Handles news kind 0x1E: copies the password details of the room it names into that room's row, byte 0xF. Name: worked out from what it does |
+| `PlazaScreen_TakeNotice` | Handles news kind 9 on the plaza screen (screen 2): the first time it comes (f2_D_0062E24B still 0), it reads the server's message into gNetFrontServerMessage ... |
+| `RoomScreen_ReadJoinCount` | On a room (screen 4) or the lobby list (screen 14), copies the two counts of players entered for the match in the room the server named last into D_0062E682 ... |
+| `Panel_StartRow` | Starts a widget (a small task that draws one part of the screen each frame) that draws the caption line, the line of help under a menu, for the row the cursor ... |
+| `RoomScreen_DrawCaption` | Runs every frame for the widget Panel_StartRow made: draws the caption line for the row under the cursor (row 0 when there is no cursor) |
 
 ### [room_make_and_enter_f2.c](room_make_and_enter_f2.c)
 
@@ -515,7 +515,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Room_StepMakeAndEnter` | File 2's steps for making and entering a room: sends the room's settings, enters it, waits for the answer, then asks for the match entry and the room's place |
+| `Room_StepMakeAndEnter` | Enters the room the player chose to make, every frame while it runs (step 2 of the room screen, RoomEntry_Run): sends our short record with the room's choice ... |
 
 ### [room_page_f2.c](room_page_f2.c)
 

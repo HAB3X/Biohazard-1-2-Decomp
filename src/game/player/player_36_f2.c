@@ -5,7 +5,8 @@
    Thanatos's choices for other monsters.
 
    A character or monster runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
-   Ticks: a sixtieth of a second. Distances and places are in game units.
+   Ticks: a sixtieth of a second; the game runs at 30 frames a second, two ticks a frame. Distances and places are in
+   game units.
 
    Games: File 2 only.
    Versions: Japanese. */

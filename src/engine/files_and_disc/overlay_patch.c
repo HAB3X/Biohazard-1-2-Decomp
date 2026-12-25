@@ -42,6 +42,7 @@ typedef struct {
    forget its remembered copy of the changed code. When the update has any records, its name is also kept as the
    game's version stamp (gVersionStamp: a date and time, set at start-up and sent to the lobby server) if it sorts
    after the stamp kept (names are dates, so a later name is a newer update).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > not sorted yet > enter_steps_and_enemy_frames_f2.c */
 /* File 2's enter-step functions of the reaction and enemy tables (Reaction23_EnterStepDA, GammaHunter_EnterStep7,
-   Dog_EnterStep8 and the like), the per-frame and step runners of some enemies, and small job and scenario tests. */
+   Dog_EnterStep8 and the like), the per-frame and step runners of some enemies, and small job and scenario tests.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -84,9 +86,11 @@ void Enemy_ResetTimersForAction(ActorF2 *a);
 void func_005B1210(void *a, s32 b, s32 c, f32 d);
 s32 func_0058EBD0(void);
 
-/* Starts a motion on every track of the actor, blended over 10 frames, unless it is already playing; then it just
-   moves the animation on.
-   File 2 only. */
+/* Starts a motion on every track of the actor, blended over 10 frames, unless it is already playing; then it just moves
+   the animation on. Each frame of a wait step (Enemy_WaitLookingForTarget, advance_track_and_extract_motion).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_PlayOrContinueMotion(DrawObjFull *o, s32 motion) {
     if (o->unk1F2 != motion) {
         start_motion_on_all_tracks_set_two(o, motion, 0.0f, 10.0f);
@@ -95,9 +99,12 @@ void Actor_PlayOrContinueMotion(DrawObjFull *o, s32 motion) {
     }
 }
 
-/* Finds where a character that moves from `ref` to `pos` ends up: at `pos`, unless objects are placed in the room
-   and `ref` is 50 to 250 units above the floor mark; then a collision helper decides.
-   File 2 only. */
+/* Answers in out where a character moving from ref to pos ends up: pos, unless the room's objects are placed and ref is
+   50 to 250 game units above the floor mark (the float at 0x397214); then func_0068C650 decides against the objects.
+   Every frame while a character moves (Char_SettleAfterMove, Char_TouchZones).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Pos_AdjustForFloorBand(f32 *pos, f32 *ref, f32 *out) {
     f32 dy;
 
@@ -113,9 +120,11 @@ void Pos_AdjustForFloorBand(f32 *pos, f32 *ref, f32 *out) {
     }
 }
 
-/* Reaction 0x23: puts the character into step 0xDA of action 1, saves where it starts and sends its state to the
-   other players.
-   File 2 only. */
+/* Reaction 0x23: puts the character into step 0xDA of action 1, saves where it starts and sends its state to the other
+   players. The game runs it from the reaction table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Reaction23_EnterStepDA(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xDA;
@@ -125,9 +134,11 @@ void Reaction23_EnterStepDA(ActorF2 *a) {
     Char_SendUpdate(a, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Reaction 0x16: puts the character into step 0xDC of action 1, saves where it starts and sends its state to the
-   other players.
-   File 2 only. */
+/* Reaction 0x16: puts the character into step 0xDC of action 1, saves where it starts and sends its state to the other
+   players. The game runs it from the reaction table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Reaction16_EnterStepDC(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xDC;
@@ -137,14 +148,19 @@ void Reaction16_EnterStepDC(ActorF2 *a) {
     Char_SendUpdate(a, 3); /* (online) tell the other players' machines (update kind 3) */
 }
 
-/* Step 0xDF of action 1 never chooses a new action: it always returns 0.
-   File 2 only. */
+/* The control check for step 0xDF of action 1: never starts another action (answers 0). The game runs it from an action
+   table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_ChooseNoActionInStepDF(void) {
     return 0;
 }
 
-/* Ends an effect when its timer runs out or when it has been touched, and gives its pool record back.
-   File 2 only. */
+/* Each frame of a shot (Shot_Update): when it touched something, or its time (timer0, frames, 30 a second) runs out,
+   marks contact flag 1 and gives the shot back (Shot_HideAndFree).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00554250(ActorF2 *e) {
     if (e->touched != 0 || --e->timer0 <= 0) {
         e->contactFlags |= 1;
@@ -152,8 +168,10 @@ void func_00554250(ActorF2 *e) {
     }
 }
 
-/* Puts the gamma hunter in step 7 of action 1.
-   File 2 only. */
+/* Puts the Gamma Hunter in action 1, step 7. The game runs it from gEnemySlideStarts (one entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GammaHunter_EnterStep7(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 7;
@@ -161,8 +179,10 @@ void GammaHunter_EnterStep7(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Puts enemy type 16 in step 7 of action 1.
-   File 2 only. */
+/* Puts an enemy of type 16 in action 1, step 7. The game runs it from gEnemySlideStarts (one entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy16_EnterStep7(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 7;
@@ -170,9 +190,11 @@ void Enemy16_EnterStep7(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Tells whether our player is held still: it has status 0x4000000 or func_0058EBD0 says so. The effect
-   jobs use it to wait. The names are guesses.
-   File 2 only. */
+/* Answers 1 while our player is held still: its status has bit 0x4000000 or func_0058EBD0 answers 1. The code-entry
+   menus and the effect jobs use it to wait.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Player_IsBusyOrFlagged(void) {
     DrawObjFull *player = &gPlayers[gGame.playerNo];
 
@@ -182,8 +204,10 @@ s32 Player_IsBusyOrFlagged(void) {
     return 0;
 }
 
-/* Tells whether the game byte for it is set or our player is frozen (status 0x8000000).
-   File 2 only. */
+/* Answers 1 when the game byte gGame.unk1E[0] is set or our player is frozen (status bit 0x8000000). File 2's pose jobs
+   use it as their control lock.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0058EBD0(void) {
     if (gGame.unk1E[0] != 0 || (gPlayers[gGame.playerNo].status & 0x08000000)) {
         return 1;
@@ -191,9 +215,11 @@ s32 func_0058EBD0(void) {
     return 0;
 }
 
-/* Moves a counter of the enemy set of the enemy the zone touch records up (1) or down (0) by one, unless the
-   counter is unused (0xFF) or a game byte is off.
-   File 2 only. */
+/* Moves a counter of the enemy set of the enemy the zone touch records up (1) or down (0) by one, unless the counter is
+   unused (0xFF) or a game byte is off. Nothing in our C calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void EnemySet_StepCounter(u8 dir) {
     Unk3896D0 *slots = &D_3896D0;
     u8 *counter;
@@ -213,9 +239,12 @@ void EnemySet_StepCounter(u8 dir) {
     }
 }
 
-/* A job that, once, gives the character the place to stand and the heading of its entry in the table, and then
-   sends the character's reaction for that entry.
-   File 2 only. */
+/* A job that, once, gives the character the place to stand and the heading of its entry in the table, and then sends
+   the character's reaction for that entry. The table rows are D_007518E0 (place), D_007518EC (heading) and D_00751960
+   (reaction). The game runs it from a job table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Job_PlaceCharacterAtStandPoint(Job *j, DrawObjFull *who) {
     if ((s8)j->unk5 == 0) {
         j->unk5 = 1;
@@ -226,9 +255,11 @@ void Job_PlaceCharacterAtStandPoint(Job *j, DrawObjFull *who) {
 }
 
 /* Completes an interaction job. With a count, the character is sent to the stand place of entry args[0] / 2 when
-   another player is busy (Job_IsOtherPlayerBusy), otherwise a real player sees text args[4]; the job then ends.
-   Without a count it releases its claim slot and goes to step 4. Job_End's steps with File 2's table and text.
-   File 2 only. */
+   another player is busy (Job_IsOtherPlayerBusy), otherwise a real player sees text args[4]; the job then ends. Without
+   a count it releases its claim slot and goes to step 4. Job_End's steps with File 2's table and text. Text args[4]
+   shows for 2 seconds (60 frames).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00590010(Job *r, Thing *t) {
     DrawObjFull *o = (DrawObjFull *)t;
 
@@ -255,9 +286,11 @@ void func_00590010(Job *r, Thing *t) {
     }
 }
 
-/* A job test: returns 1 when args[0] has bit 0 set and another player is in action 1, step 0xC5 or 0xC8; otherwise
-   0.
-   File 2 only. */
+/* A job test: returns 1 when args[0] has bit 0 set and another player is in action 1, step 0xC5 or 0xC8; otherwise 0.
+   Job_PlaceCharacterAtStandPoint and func_00590010 ask it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Job_IsOtherPlayerBusy(Job *j, DrawObjFull *self) {
     DrawObjFull *p;
 
@@ -271,9 +304,11 @@ s32 Job_IsOtherPlayerBusy(Job *j, DrawObjFull *self) {
     return 0;
 }
 
-/* Runs the extra step that some scenarios have: the actor event record in Desperate Times, and a helper in the
-   three elimination scenarios.
-   File 2 only. */
+/* Runs the extra step that some scenarios have: the actor event record in Desperate Times, and a helper in the three
+   elimination scenarios. The walk-to-spot steps run it when the character gets there.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Scenario_RunSpecialStep(void *a) {
     switch (gOptions.scenario) {
     case SCENARIO_DESPERATE_TIMES:
@@ -287,9 +322,11 @@ void Scenario_RunSpecialStep(void *a) {
     }
 }
 
-/* Starts the callback task that runs a scripted move with the given numbers, and keeps a game flag raised while
-   that task exists.
-   File 2 only. */
+/* Starts the task func_005AAB90 with the four numbers (a camera move: the animation-frame camera shakes and the
+   scripted camera steps call it), and sets the byte at 0x3B31F7 while the task exists. File 2's form of
+   Camera_AskForKind5View.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00595390(s16 a, u8 b, f32 d, s16 c) {
     TaskArgs *task;
 
@@ -306,7 +343,10 @@ void func_00595390(s16 a, u8 b, f32 d, s16 c) {
 }
 
 /* Starts the tentacle tip's base motion: motion 0xB from frame 50 when it is down (action 4), otherwise motion 0.
-   File 2 only. */
+   TentacleTip_Init calls it when a tentacle tip is made.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 void TentacleTip_StartBaseMotion(Thing *t) {
     if (t->act[0] == 4) {
         Enemy_StartMotionF2(t, 0xB, 50.0f, 0.0f);
@@ -316,8 +356,11 @@ void TentacleTip_StartBaseMotion(Thing *t) {
     }
 }
 
-/* Picks the tentacle tip's target within 250 units and checks its contact; returns 1 when either finds something.
-   File 2 only. */
+/* Each frame of the tentacle tip's moving steps: looks for a target within 250 game units (0xFA) and for the nearest
+   player; answers 1 when either finds something.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 TentacleTip_PickTarget(Thing *t) {
     u8 a = Enemy_PickTarget(t, 0xFA);
     u8 b = TentacleTip_PickNearestPlayer(t);
@@ -325,8 +368,10 @@ u8 TentacleTip_PickTarget(Thing *t) {
     return a || b;
 }
 
-/* Puts the tentacle tip in step 7 of action 1.
-   File 2 only. */
+/* Puts the tentacle tip in action 1, step 7. The game runs it from gEnemySlideStarts (one entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void TentacleTip_EnterStep7(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 7;
@@ -334,8 +379,10 @@ void TentacleTip_EnterStep7(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Puts enemy type 32 in step 0x12 of action 1.
-   File 2 only. */
+/* Puts an enemy of type 32 in action 1, step 0x12. The game runs it from gEnemySlideStarts (one entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy32_EnterStep12(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0x12;
@@ -343,8 +390,11 @@ void Enemy32_EnterStep12(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Puts the dog (and type 65, which shares the slot) in step 8 of action 1.
-   File 2 only. */
+/* Puts the dog (and type 65, which shares the slot) in action 1, step 8. The game runs it from gEnemySlideStarts (one
+   entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Dog_EnterStep8(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 8;
@@ -352,8 +402,10 @@ void Dog_EnterStep8(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Puts enemy type 30 in step 8 of action 1.
-   File 2 only. */
+/* Puts an enemy of type 30 in action 1, step 8. The game runs it from gEnemySlideStarts (one entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy30_EnterStep8(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 8;
@@ -361,16 +413,21 @@ void Enemy30_EnterStep8(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Starts the effect at bone 5 when the actor's animation passes the given frame.
-   File 2 only. */
+/* Starts effect 0x41 at bone 5 of the actor when its animation passes frame frame this step. The Gamma Hunter's motion
+   events use it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_StartBoneEffectOnFrame(s32 frame, ActorD *a, f32 speed) {
     if (Motion_PassesFrame(a, 0, (f32)frame, speed)) {
         Effect_Spawn41AtBone(&a->actor, 5, D_24925C);
     }
 }
 
-/* Puts the licker in step 0xF of action 1.
-   File 2 only. */
+/* Puts the licker in action 1, step 0xF. The game runs it from gEnemySlideStarts (one entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Licker_EnterStepF(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 0xF;
@@ -378,21 +435,28 @@ void Licker_EnterStepF(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Reaction 0x24: sets a command flag of the actor.
-   File 2 only. */
+/* Reaction 0x24: sets bit 0x1000 of the actor's command flags (unkBB8). The game runs it from the reaction table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Reaction24_SetCommandFlag(ActorF2 *a) {
     a->unkBB8 |= 0x1000;
 }
 
-/* Reaction 0x28: sets the command flag of the actor and a second mark byte.
-   File 2 only. */
+/* Reaction 0x28: sets bit 0x1000 of the command flags and the mark byte at 0xBE8. The game runs it from the reaction
+   table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Reaction28_SetCommandFlagAndMark(ActorF2 *a) {
     a->unkBB8 |= 0x1000;
     ((ActorAltF2 *)a)->unkBE8 = 1;
 }
 
-/* Puts the giant spider in step 8 of action 1.
-   File 2 only. */
+/* Puts the giant spider in action 1, step 8. The game runs it from gEnemySlideStarts (one entry per enemy type).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void GiantSpider_EnterStep8(ActorF2 *a) {
     a->act[0] = 1;
     a->act[1] = 8;
@@ -400,9 +464,12 @@ void GiantSpider_EnterStep8(ActorF2 *a) {
     a->act[3] = 0;
 }
 
-/* Runs one frame of this enemy: sets its flags, runs the handler for its action and sends the action it chose to
-   the other players.
-   File 2 only. */
+/* Runs one frame of this enemy: sets its flags, runs the handler for its action and sends the action it chose to the
+   other players. Every frame of this enemy; it is never hit or aimed at (aim skipped, no-hit forever), and it is not
+   put on the floor. Nothing in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFrameByActionWithMessage(ActorF2 *a) {
     a->moveFlags = 0x17;
     a->unkC54 = 0;
@@ -414,8 +481,11 @@ void Enemy_RunFrameByActionWithMessage(ActorF2 *a) {
     Enemy_SendChangedMessage(a, (s8)a->unkC54);
 }
 
-/* The enemy's first action: it starts hidden with one health, and its timer runs out after one update.
-   File 2 only. */
+/* The enemy's first action: it starts hidden with one health, and its timer runs out after one update. The game runs it
+   from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StartHiddenWithOneHealth(ActorF2 *a) {
     a->act[0] = 1;
     a->visible = 0; /* not drawn */
@@ -424,15 +494,20 @@ void Enemy_StartHiddenWithOneHealth(ActorF2 *a) {
     a->hitShape = gSharedHitShapes[0];
 }
 
-/* Runs the handler for the enemy's current step.
-   File 2 only. */
+/* Each frame: runs the enemy's step from the table at jtbl_24A19C. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunStepA(Thing *t) {
     (&jtbl_24A19C)[t->act[1]](t);
 }
 
-/* While this machine owns the room and the step is 0, counts down a wait. When it ends, it picks a target: with one
-   found it starts action 2, otherwise it waits another 180 frames (scaled by the frame rate).
-   File 2 only. */
+/* While this console runs the room and the step is 0, counts down a wait (frames, 30 a second). When it ends it looks
+   for a target (func_006B3580): one found starts action 2 (and tells the other players, message 0x37); otherwise it
+   waits another 6 seconds (180 frames, divided by the frame step). Nothing in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WaitForTarget(ActorF2 *a) {
     if (Enemy_IsRoomOwnedHere() & 0xFF) {
         switch (a->act[2]) {
@@ -455,31 +530,39 @@ void Enemy_WaitForTarget(ActorF2 *a) {
     }
 }
 
-/* Runs the handler for the enemy's current step in its second table.
-   File 2 only. */
+/* Each frame: runs the enemy's step from the table at jtbl_24A1A0. The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunStepB(Thing *t) {
     (&jtbl_24A1A0)[t->act[1]](t);
 }
 
-/* Raises flag 0x10 of the enemy's set in gEnemySetsDead (the sets' dead flags) and runs the handler for its current
-   step.
-   File 2 only. */
+/* Each frame: sets dead flag 0x10 of the enemy's set and runs its step from jtbl_24A3E4. Nothing in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunStepFlagged(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
     jtbl_24A3E4[t->act[1]](t);
 }
 
-/* Makes the enemy unhittable and runs the handler for its current step.
-   File 2 only. */
+/* Each frame: makes the enemy unhittable (flags 0x209, no-hit forever) and runs its step from jtbl_24A3E8. Nothing in
+   our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunStepUnhittable(Thing *t) {
     t->enemyFlags |= 0x209;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     jtbl_24A3E8[t->act[1]](t);
 }
 
-/* Remembers the enemy's action and step, then picks a new step of action 1: 2 once the event flag is up, 0 within
-   70 units of a fixed point and 1 otherwise.
-   File 2 only. */
+/* When an enemy comes back after a fall (Enemy_ReappearAction): remembers its action and step, then picks a step of
+   action 1: 2 once event flag bank 6 bit 0x200000 is set, 0 within 70 game units of the point D_0074E948, 1 otherwise.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ChooseStepNearPoint(ActorF2 *a) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
@@ -498,7 +581,10 @@ void Enemy_ChooseStepNearPoint(ActorF2 *a) {
 }
 
 /* Saves the enemy's action and step, starts the given ones with their timers and tells the other players.
-   File 2 only. */
+   Enemy_FallToFloorAction uses it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SwitchAction(ActorF2 *a, u8 act, u8 step) {
     a->unkBFC = a->act[0];
     a->unkBFD = a->act[1];
@@ -511,8 +597,10 @@ void Enemy_SwitchAction(ActorF2 *a, u8 act, u8 step) {
 }
 
 /* Reads the enemy's target and a byte and does nothing else. The read stays only so that the compiler keeps the
-   original's registers.
-   File 2 only. */
+   original's registers. Enemy_ResetTimersForAction calls it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void Enemy_ReadTargetForMatch(ActorF2 *a) {
     if (a->target != NULL) {
         /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch on the step
@@ -524,8 +612,11 @@ static void Enemy_ReadTargetForMatch(ActorF2 *a) {
     }
 }
 
-/* Clears the enemy's two timers and, in action 1, sets a random wait at step 0 or 90 frames at step 1.
-   File 2 only. */
+/* Clears the enemy's two timers; in action 1 it then sets a random wait (Enemy_RandomWaitFrames) at step 0, or 3
+   seconds (90 frames) at step 1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ResetTimersForAction(ActorF2 *a) {
     a->timer1 = 0;
     a->timer0 = 0;
@@ -549,16 +640,22 @@ void Enemy_ResetTimersForAction(ActorF2 *a) {
     Enemy_ReadTargetForMatch(a);
 }
 
-/* Runs one frame of this enemy: sets its movement and enemy flags and runs the handler for its action.
-   File 2 only. */
+/* Every frame of this enemy: moves with flag 1 only, cannot be hit or aimed at (0x209), and runs its action from
+   jtbl_0074E9E0. Nothing in our C names it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_RunFrameFlagged(Thing *t) {
     t->moveFlags = 1;
     t->enemyFlags = 0x209;
     jtbl_0074E9E0[t->act[0]](t);
 }
 
-/* A task that starts the effect listed in a table, picked by the task's own byte, and then ends.
-   File 2 only. */
+/* A scenario task (scenario_callbacks_f2.c): starts the effect of row unk4 of the table D_0074FEE0 (16-byte rows), with
+   its own number, 0x27 and 2.0, then ends.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Task_StartTableEffect(ActorF2 *a) {
     s32 off = a->unk4 * 0x10;
 
@@ -566,17 +663,20 @@ void Task_StartTableEffect(ActorF2 *a) {
     Task_Free(a);
 }
 
-/* Hides the enemy.
-   File 2 only. */
+/* Hides the enemy (not drawn). The game runs it from an action table.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_Hide(ActorF2 *a) {
     a->visible = 0; /* not drawn */
 }
 
-/* Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder
-   unless its first state byte is 2), moves the position by the local delta turned by the matrix plus the world
-   delta, clears both deltas and writes the new position into the matrix.
-   Both games; File 2 always turns by the three angles.
-   File 2 only. */
+/* Every frame for a crow or a falling enemy (Crow_Update, Enemy_RunFrameSavingPlace): builds its matrix from its three
+   angles, moves it by its local push (turned by the matrix) plus its world push, clears both pushes and writes the new
+   place into the matrix. The #else part is File 1's form (Mtx_RotAngles in action 2, Actor_BuildRotationFromTurns
+   otherwise); this file builds only for File 2.
+   Games: File 2 only.
+   Versions: Japanese. */
 void apply_variant_e_deltas(DrawObjFull *o) {
     f32 moved[3];
     Mat44 *m = (Mat44 *)o->unk50;

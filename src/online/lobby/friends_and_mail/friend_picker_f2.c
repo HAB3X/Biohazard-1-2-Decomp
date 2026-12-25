@@ -20,6 +20,7 @@
    places on screen in dots (across, then down) and colour numbers. The count on each row is a number kept after the
    friend's name (its use is not known yet); the word comes from the friend's timer record (unk9: what the server
    last said; below 0 is "not asked yet", drawn in colour 2; 2 is drawn in colour 7).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

@@ -20,6 +20,7 @@
    it goes through the things on the page and takes the first one whose box holds the pointer and which can be
    chosen: a link that leads somewhere, a picture that can be clicked, or a box to type in. That thing becomes the
    one the pointer is "on".
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

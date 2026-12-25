@@ -1,6 +1,10 @@
 /* BOTH GAMES | engine > models and animation > chardata.c */
-/* SUBMAIN.BIN: each character's 0x1324-byte data block (D_0023BCD0: players 0-3, NPCs 4, enemy
-   types from 5), loaded from the files D_00358310 names and pointed to by the character's model. */
+/* SUBMAIN.BIN: each character's data block, 0x1324 (4,900) bytes, kept in a row at D_0023BCD0 (gOptions.charData):
+   blocks 0-3 the players, 4 the NPCs (computer-run people), and from 5 one per enemy type. A block is read from a file
+   the table D_00358310 names, and the character's model points at it. Also two small helpers that work with angles.
+   Angles here are whole numbers where 0x10000 (65,536) is one full turn.
+   Games: Both games.
+   Versions: Japanese. */
 #include "common.h"
 #include "options.h"
 #include "object.h"
@@ -33,11 +37,15 @@ f32 flFraction(f32 x);
 u32 get_yaw_between_points(const f32 *a, const f32 *b);
 u32 get_pitch_between_points(const f32 *a, const f32 *b);
 
-/* Moves pos by dist along angle (0x10000 per turn) around y, from the direction D_00358BB8.
-   Both games. */
+/* Moves point pos by dist (game units) in the direction angle points, turning around the up axis (y) from straight
+   ahead (D_00358BB8, the z direction). Nothing in the C or the asm calls it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void move_pos_by_angle(f32 *pos, s32 angle, f32 dist) {
     Vec3 v = D_00358BB8;
 
+    /* Turn the straight-ahead direction by the angle (two pi times the share of a turn gives radians). */
     flvecRotY(&v, kTwoPi * (s32)(u16)angle / 65536.0f);
     v.x *= dist;
     v.y *= dist;
@@ -47,18 +55,26 @@ void move_pos_by_angle(f32 *pos, s32 angle, f32 dist) {
     pos[2] += v.z;
 }
 
-/* Looks up the character data blocks' address and keeps it in D_0023BCD0. Static: Character_LoadDataBlock relies on it
-   leaving
-   a1 alone.
-   Both games. */
+/* Keeps the data blocks' address (gOptions.charData) in D_0023BCD0 and answers it.
+   Name: worked out from what it does.
+
+   match: static, so Character_LoadDataBlock can rely on it leaving register a1 alone.
+
+   Games: Both games.
+   Versions: Japanese. */
 static u8 *get_char_data_base(void) {
     D_0023BCD0 = gOptions.charData;
     return D_0023BCD0;
 }
 
-/* Loads o's data block (players by character, NPCs, enemies whose type has one); other types:
-   just file D_00358310[table][index]. Returns the size read.
-   Both games. */
+/* Loads character o's data block from its file into its place in the row and points o's model at it. A player's block
+   goes in its own place (o->kind) from the file for its character, the NPCs share block 4, and an enemy uses the block
+   its type and variant give (when that type has one; else nothing is loaded). Any other kind of thing only reads file
+   D_00358310[table][index] into the work memory. Answers the bytes read (0 when nothing was). Runs when a room's
+   characters are set up from loose files rather than archives (game_setup.c, the enemy placement code).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
     ThingDef *def;
 
@@ -68,6 +84,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
     /* match: the model is cast at every use; a local pointer to it changes the code. */
     switch (o->type) {
     case ACTOR_TYPE_PLAYER: {
+        /* A player: the block for this player, from its character's file. */
         s32 n;
 
         index = o->kind;
@@ -81,6 +98,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
         return n;
     }
     case ACTOR_TYPE_NPC: {
+        /* An NPC: block 4, from the first file. */
         s32 n;
 
         ((Slot1468 *)o->model)->unk1460 = NULL;
@@ -93,6 +111,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
         return n;
     }
     case ACTOR_TYPE_ENEMY: {
+        /* An enemy: its type's description for its variant says whether it has a block and which. */
         s32 n;
 
         ((Slot1468 *)o->model)->unk1460 = NULL;
@@ -112,33 +131,44 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
         return n;
     }
     default:
+        /* Anything else: just read the file. */
         return gfx_decode_image_dispatch(D_00358310[table][index], (void *)gOptions.workMemory, 1, 0);
     }
 }
 
-/* An empty function in the original.
-   File 1 only. */
+/* Does nothing (empty in the original). game_setup.c calls it after a player's data block loads from loose files.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Char_DataLoadHook(void) {
 }
 
-/* Points o's model at data block i.
-   Both games. */
+/* Points o's model at data block i: it keeps two addresses, the block's start and 0x74 (116) bytes into it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void attach_char_data_block(DrawObjFull *o, s32 i) {
     ((Slot1468 *)o->model)->unk1460 = D_0023BCD0 + i * CHAR_DATA_SIZE;
     ((Slot1468 *)o->model)->unk1464 = D_0023BCD0 + i * CHAR_DATA_SIZE + 0x74;
 }
 
-/* How far v sits off the camera's view, as two shares (sideways and up) of a turn, each
-   scaled by x / y, fractional part kept.
-   Both games. */
+/* Works out two numbers from where point v sits against the camera: sideways (outA), the camera's turn plus the point's
+   as seen from the camera, as shares of a full turn, times x; up and down (outB), the same with the tilts, times y.
+   Each keeps only the part after the point (0 to just under 1). A room light's effect keeps them each frame
+   (RoomLight_UpdateEffect).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Camera_GetScrollUV(f32 x, f32 y, f32 *v, f32 *outA, f32 *outB) {
     f32 viewPitch;
     f32 viewYaw;
     f32 pointYaw;
     f32 pointPitch;
 
+    /* The camera's own turn and tilt, as shares of a turn. */
     viewYaw = (f32)(get_yaw_between_points(gCameraTarget, gCameraPos) & 0xFFFF) / 65536.0f;
     viewPitch = (f32)(get_pitch_between_points(gCameraTarget, gCameraPos) & 0xFFFF) / 65536.0f;
+    /* The point's turn and tilt as seen from the camera. */
     pointYaw = (f32)((0x10000 - get_yaw_between_points(v, gCameraPos)) & 0xFFFF) / 65536.0f;
     pointPitch = (f32)(get_pitch_between_points(v, gCameraPos) & 0xFFFF) / 65536.0f;
     *outA = flFraction(x * (viewYaw + pointYaw));

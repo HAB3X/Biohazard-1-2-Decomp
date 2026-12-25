@@ -96,13 +96,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `run_boot_task` | The task's function: the set-up on the first frame, then the boot sequence |
-| `init_boot_task` | Loads SUBMAIN.BIN (overlay 0) and starts the memory card, the text and the common sounds; File 1 also starts the vibration task |
-| `UpdatePatch_Poll` | Runs a step of loading the DNAS patch until it answers, and keeps the answer |
-| `load_dnas_overlay_and_reset_patch` | Loads overlay 4 and resets the DNAS patch loading |
-| `init_transition_frontend` | Starts the front end and loads the demo's shared textures |
-| `run_boot_sequence` | The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN) |
-| `run_boot_step` | Runs the boot sequence for the task |
+| `run_boot_task` | The boot task's function, run once a frame by the frame loop (run_system_frame_step): the set-up on the first frame, then the boot sequence |
+| `init_boot_task` | The boot task's first frame: loads SUBMAIN.BIN (overlay 0, a part of the program loaded when needed), starts the memory card code, the text and the common ... |
+| `UpdatePatch_Poll` | Runs one step of loading the update patch (the fixes the game downloaded online, kept with the save) until it gives an answer, and keeps the answer ... |
+| `load_dnas_overlay_and_reset_patch` | Loads NETDNAS.BIN (overlay 4, the DNAS disc check's program) and starts the update patch loading from the beginning |
+| `init_transition_frontend` | Sets the front end's pictures up again and loads the demo's shared pictures, ready for the title |
+| `run_boot_sequence` | File 1's boot sequence, one step a frame after the boot task's first frame: the controllers, the hard disk check, the memory card check (it loads the save), ... |
+| `run_boot_step` | Each frame after the boot task's first: runs the boot sequence |
 
 ### [character_motion_refs_f1.c](character_motion_refs_f1.c)
 
@@ -274,22 +274,22 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `init_movie_player` | Sets up the movie player (display timing and refresh rate) and clears its work area |
-| `Loading_Request` | Loading_Request: does nothing; the player sees nothing from it |
-| `reset_resource_table` | Clears the resource table, resets the asset registry key and sets the load buffer pointers |
-| `clear_frame_callbacks` | clear_frame_callbacks: clear effect work |
-| `poll_cd_clock` | Read the clock every 20 calls |
-| `seed_random_numbers` | Seeds the game's and the sound's random number generators from the clock's seconds |
-| `SchedulerInit` | Clears the task control blocks |
-| `reset_game_start_state` | Resets the game's per-start state: audio, options, per-frame callbacks, resources, timers and tasks |
-| `Sound_SetFalloffTable` | Points D_0023BB50 at the sound fall-off tables (gSoundFalloffTables) |
-| `alloc_font_texture_resource` | Reserves 0x2000 bytes of GS memory for the font's glyphs |
-| `func_001B28B0` | Empty function |
-| `func_001B28A0` | Empty function |
-| `clear_fullscreen_fade` | Clears the full-screen fade's state (gFullscreenFade) to zero |
-| `clear_fade_work` | Clears both fades: the area fade (gAlphaFade) and the full-screen fade (clear_fullscreen_fade) |
-| `start_boot_systems` | Starts the game's systems at boot: audio, disc error handling, resources, fonts and the fades (clear_fade_work) |
-| `load_font_file` | Reads font file n (the top bit is dropped) into the work area, makes it the font and resets the text settings |
+| `init_movie_player` | Gets the movie player (CRI's Sofdec) ready: clears its 0x98-byte work area and tells it the TV shows 59.94 pictures a second |
+| `Loading_Request` | Does nothing; the player sees nothing from it |
+| `reset_resource_table` | Empties the texture cache (0x1000 bytes), sets gAssetKeyBase to -1 (none) and points the texture list at the start of the work memory and the texture loading ... |
+| `clear_frame_callbacks` | Forgets the jobs other code asked to run every frame (up to eight) and clears D_0023BB2C. Runs at start-up and when the online screens open or close (the ... |
+| `poll_cd_clock` | Reads the PlayStation 2's clock (date and time) once every 20 calls, counting down gCdClockCountdown |
+| `seed_random_numbers` | Starts the game's and the sound's random numbers from the clock's seconds, so each start gives different ones |
+| `SchedulerInit` | Empties the task list (tcb_w), the jobs the game runs each frame |
+| `reset_game_start_state` | Puts the game in its starting state: the streamed sound, the sound volume, the saved and the session settings, the texture cache, the per-frame jobs, the ... |
+| `Sound_SetFalloffTable` | Points D_0023BB50 at the sound's fall-off tables (gSoundFalloffTables: how a sound gets quieter with distance) |
+| `alloc_font_texture_resource` | Reserves 0x2000 bytes (8 KB) of the graphics chip's memory for the font's letters |
+| `func_001B28B0` | Does nothing |
+| `func_001B28A0` | Does nothing |
+| `clear_fullscreen_fade` | Clears the full-screen fade (gFullscreenFade, 0x20 bytes), so no fade to or from black is under way |
+| `clear_fade_work` | Clears both fades: the fade over part of the screen (gAlphaFade) and the full-screen one |
+| `start_boot_systems` | Starts the game's systems at power-on: the sound and its sound banks, the files and the streamed sound, the starting state (reset_game_start_state), room for ... |
+| `load_font_file` | Reads font file n (its top bit is dropped) into the work memory, 0xA0000 bytes (640 KB) in, makes it the font the text is drawn with and resets the text ... |
 
 ### [gamework.c](gamework.c)
 
@@ -316,16 +316,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `begin_render_pass_once` | Starts a render pass unless one is already open |
-| `end_render_pass` | Ends rendering when a render pass is open and counts it down |
-| `flBeginRender` | Marks the start of a render pass |
-| `flEndRender` | Marks the end of a render pass |
-| `disabled_feature_query_zero` | Returns 0 |
-| `service_sound_bank_queue` | Runs the sound bank loading steps for this frame |
-| `flSetRenderState` | Sets render state cmd to the given value |
-| `set_blend_mode` | Sets how drawing blends with the picture: source factor a, destination factor b; the options keep both |
-| `Movie_DecodeFrame` | Decodes the next movie picture through whichever movie player is active |
-| `update_all_controllers` | Updates the player and menu controllers for this frame, including the repeat of held menu directions |
+| `begin_render_pass_once` | Opens the frame's drawing (a render pass) unless one is already open; the screens call it before they draw |
+| `end_render_pass` | Closes the frame's drawing when it is open, at the end of each frame's drawing (draw_frame) |
+| `flBeginRender` | Marks the drawing buffer as open for this frame's drawing (bufState 1); always returns 1 |
+| `flEndRender` | Marks this frame's drawing as finished (bufState 2), ready to be shown; always returns 1 |
+| `disabled_feature_query_zero` | Always answers 0 (no); the game asks it whether a feature that is switched off in the released game is on (callers include drawing the characters and the ... |
+| `service_sound_bank_queue` | Runs this frame's step of loading sound banks (files of sound effects), after each frame |
+| `flSetRenderState` | Sets drawing setting cmd (a render state, such as how colours blend) to arg; the drawing code calls it throughout |
+| `set_blend_mode` | Sets how what is drawn mixes with what is already on screen: a picks how much of the new colour, b how much of the old (each turned into the GS's setting ... |
+| `Movie_DecodeFrame` | Turns the next movie picture into an image, after each frame: through SUBMAIN's movie player (update_movie) when gOptions.unk15 is 1, else the effect movie's |
+| `update_all_controllers` | Reads the controllers for this frame, after each frame: the players' controllers, then the held-direction repeat on the four menu controller records (a held ... |
 
 ### [options.c](options.c)
 
@@ -409,9 +409,9 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `read_room_rdt` | Reads the current room's RDT file into its buffer and records its size |
-| `load_relocate_dispatch_room_sections` | Loads the room's RDT file, turns its section offsets into pointers and runs each section's loader |
-| `load_scenario_dm_event_file` | Load the room's dm file (mode 0: to Options.speech, 1: to unk6C + 0x10000); a missing one leaves a zero word |
+| `read_room_rdt` | Reads the current room's .rdt file into the room buffer (gOptions.unk60) and keeps its size in gOptions.rdtSize |
+| `load_relocate_dispatch_room_sections` | Loads the current room's .rdt file and hands its parts to their handlers |
+| `load_scenario_dm_event_file` | Loads the scenario's event file (dmSSS.bin) into gOptions.unk6C + 0x10000 (mode 1) or the speech buffer (mode 0: gOptions.speech) |
 
 ### [scenario.c](scenario.c)
 

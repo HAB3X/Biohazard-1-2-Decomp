@@ -139,6 +139,7 @@ void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
 // src: MH1 0x00175120
 /* Sends a packet built in the scratchpad to the GS: closes it (a flush and a header), copies it to the frame's
    temporary memory and queues it for the DMA copy that feeds the GS. Returns 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 s32 flPS2psAddQueue(u32 *pkt) {
@@ -155,6 +156,7 @@ s32 flPS2psAddQueue(u32 *pkt) {
 
 /* Answers 1 when a point (x, y, z), after the screen's offset, is inside the GS's 4096 by 4096 drawing area and its
    depth range, else 0 (the point would wrap round and draw in the wrong place).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 static s32 test_offset_xy_in_gs_range(f32 x, f32 y, f32 z) {
@@ -183,6 +185,7 @@ static s32 test_offset_xy_in_gs_range(f32 x, f32 y, f32 z) {
 // src: mh1-xbox flps0.c flps0002
 /* Draws a flat rectangle between two corners (x0,y0) and (x1,y1) in game pixels. Returns 0 when a corner is outside
    the GS range, else 1 (also when drawing is off).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawRectGame(Rect2D *r) {
@@ -215,6 +218,7 @@ s32 Sprite2D_DrawRectGame(Rect2D *r) {
 // src: mh1-xbox flps0.c flps0008
 /* Draws a textured rectangle in game pixels from a sprite descriptor: texture corners (u0,v0) and (u1,v1) over the
    box at x, y of size w by h. The coordinates are not clamped to the texture.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
@@ -242,6 +246,7 @@ s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
 
 // src: mh1-xbox flps0.c flps0009
 /* Draws a single-colour triangle from three points in game pixels.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 emit_flat_screen_triangle(FlatTri2D *t) {
@@ -271,6 +276,7 @@ s32 emit_flat_screen_triangle(FlatTri2D *t) {
 // src: mh1-xbox flps0.c flps000C
 /* Draws a triangle of the current texture from three points in game pixels, each with its texture coordinates
    clamped to the texture (flPS2CheckUV).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
@@ -304,6 +310,7 @@ s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
 }
 
 /* Draws a flat sprite between two corners given as floats in game pixels, with a depth each.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: mh1-xbox flps0.c flps0D00
@@ -333,6 +340,7 @@ s32 emit_float_screen_sprite(Sprite3D *l) {
 
 /* Draws a textured sprite between two corners given as floats in game pixels, with a depth each, moved to GS
    coordinates here instead of by the convert helpers.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: mh1-xbox flps0.c flps0F00
@@ -378,6 +386,7 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
 
 /* Draws a line between two points of the 3D world, its colour blending from one end's to the other's. Returns 0 when an
    end is off the drawing area (nothing is drawn), else 1 (also when drawing is off).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: mh1-xbox flps0.c flps1300
@@ -426,6 +435,7 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
 }
 
 /* Draws a sprite of one colour at a point of the 3D world (through the matrices).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: mh1-xbox flps0.c flps1300
@@ -462,6 +472,7 @@ s32 project_and_emit_flat_sprite(WorldSprite *l) {
 }
 
 /* Draws a textured sprite at a point of the 3D world (through the matrices).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: mh1-xbox flps0.c flps1400
@@ -506,6 +517,7 @@ s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
 }
 
 /* Draws a textured triangle of the 3D world, its colours blending between its corners (Gouraud shading). Returns 1.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: mh1-xbox flps0.c flps1600
@@ -569,6 +581,7 @@ s32 project_textured_triangle_packet(WorldTri *t) {
 
 /* Turns a colour (0xAARRGGBB, each part 0 to 255) into the GS's 0 to 128: 255 becomes 128, others are halved and a part
    that is not 0 stays at least 1. Only the alpha (how see-through) when alphaOnly is not 0, every part when 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
@@ -604,6 +617,7 @@ u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
 }
 
 /* Draws a flat rectangle given in 640x448 screen units, its x scaled to the display's width.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawRectScreen(Rect2D *r) {
@@ -649,6 +663,7 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r) {
    saved. The packet's alpha is 0. Mode 0 (TEST 0x3200F) lets no dot through the alpha test, and a dot that fails still
    writes its depth, so this clears only the depth (how far away each dot is). Mode 1 (TEST 0x30003) lets every dot
    through, so it clears the colour too. Any other mode does nothing. Returns 0 (its siblings return 1).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_FillScreenRect(u8 mode, u32 c) {
@@ -673,6 +688,7 @@ s32 Sprite2D_FillScreenRect(u8 mode, u32 c) {
 }
 
 /* Draws a rectangle of the current texture in 640x448 screen units; the texture coordinates are not clamped.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
@@ -715,6 +731,7 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
 }
 
 /* Draws a triangle of the current texture in 640x448 screen units; the texture coordinates are not clamped.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
@@ -778,6 +795,7 @@ typedef struct {
 #define PRIM_XYZ_FIXED(x, y) (((u64)(u32)ZMAX_ABS << 32) | ((s64)(x) | ((s64)(y) << 16)))
 
 /* Draws a screen rectangle shaded between four corner colours.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {

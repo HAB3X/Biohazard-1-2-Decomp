@@ -22,6 +22,7 @@ ActorF2 *Enemy_FindActiveOfSet(EnemySet *set);  /* the set's enemy, if it is in 
 
    The message holds the enemy's action (what it is doing: walking, attacking...), the step it has reached in that
    action, and its health. In: a, the enemy; set, the enemy's entry in the level's list, which keeps the health too.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -39,6 +40,7 @@ void Enemy_WriteStepHealthMsg72(ActorF2 *a, EnemySet *set) {
    enemy do the same: the same action and step, started from the beginning, with the same health. In: set, the
    enemy's entry in the level's list; msg, the message. Out: the enemy, or NULL (nothing) when that enemy is not in
    the room on this console.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 ActorF2 *Enemy_ApplyStepHealthMsg72(EnemySet *set, ActMsg *msg) {

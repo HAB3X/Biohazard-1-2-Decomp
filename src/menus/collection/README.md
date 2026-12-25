@@ -231,7 +231,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `CollectionFlagsD_Test` | Out: not 0 when bit n of the save's message flags (D_00311D58) is set, so that message has been found |
 | `func_00551840` | Gets the select screen ready when it opens: makes its work (0xAD00 bytes, after the loaded event list, on a 64-byte boundary), notes the task that opened it, ... |
 | `player_entry_opened_bit` | Out: not 0 when bit `bit` of row `row` of the save's opened table (D_00312758, 0x964 bytes a row) is set |
-| `CollectionFlagsC_Test` | Out: not 0 when bit n of row `row` of the save's event flags (D_00311D80) is set: event n has been found in scenario `row` |
+| `CollectionFlagsC_Test` | Out: not 0 when bit n of row `row` of the save's event flags (D_00311D80) is set: event n has been found in scenario `row`. Name: worked out from what it does |
 | `CollectionRecord_GetEntryValue` | Out: value k of entry i in block `block` of record row `row` (D_00311E20): one of a scenario's saved numbers |
 | `CollectionRecord_GetValue` | Out: value i of block `block` of record row `row` (D_00311E20) |
 | `build_select_listsF2` | Sets the select screen up when it opens: clears the players' earlier picks in gBootInfo, reads three unlock bits, builds the lists of extra characters, ... |
@@ -254,7 +254,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `character_item_list_mode` | Out: which list the character and partner steps show: 1 the events found (step 6), 2 the messages found (step 7), 0 none |
 | `func_00554870` | The select screen's drawing for the character, partner and state 15 steps (9, 10 and 15), registered as a render callback: it calls the drawing of the step the ... |
 | `draw_character_stepF2` | Draws the character step and the partner step (select states 9 and 10), every frame |
-| `get_pick_list_entry` | Out: entry i of pick list `row` |
+| `get_pick_list_entry` | Out: entry i of pick list `row`. Name: worked out from what it does |
 | `find_unlock_file_index` | Out: the place in the extra characters' table (D_0035A080, ending at id 999) of the one whose id is n - 1, or -1 for none (n 0 or not found) |
 | `draw_select_step_15F2` | Draws select state 15, the extra characters (the people the save has unlocked beyond the eight), every frame |
 | `run_partner_stepF2` | Select state 10, the partners' step, one frame at a time: the character step's wheel again, once for the second character and once for the third ... |
@@ -295,7 +295,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `setup_choice_rank_elements` | Gets the character step's pictures ready for the events list: as setup_rank_elements, for the choice screen's own pictures (0x39 to 0x5D and 0x6A), and hides ... |
 | `func_0055B3B0` | Starts each entry of the wheel on its way to the next place (the previous one when turning back): where it starts and stops (the wheel is 680 dots round, ... |
 | `step_wheel_off_entry` | Turns the wheel off an entry that cannot be picked now: place 9 never; place 8 (the extra characters) only when some are unlocked; the entry already taken by ... |
-| `draw_screen_pieces` | Draws the memory card screen's background every frame: the moving panel and the pieces listed in D_0056A030, with picture 0xC |
+| `draw_screen_pieces` | Draws the memory card screen's background every frame: the moving panel and the pieces listed in D_0056A030, with picture 0xC. Name: worked out from what it ... |
 | `start_scene_music` | Starts a scene from the collection's movie list and notes how in gSceneMusicState (read by wait_scene_stream_ready and finish_scene_when_movie_ends) |
 | `func_0055BC70` | The memory card load screen opened from the select screen, one frame at a time: fade in, run the memory card screen (loading), fade out |
 | `start_recorded_scene` | Starts a scene from the collection's list (rec: the scenario, two numbers and a letter; -1 for none) |
@@ -340,7 +340,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Shop_ConfirmPurchase` | The "get it?" question: left and right move between Yes and No |
 | `Shop_CountPointsDown` | Counts the points down, one step a frame, with a ticking sound; confirm jumps to the end |
 | `Shop_AnimateWindow` | Opens a window (closing 0) or closes it (closing 1), a step a frame: it fades and grows across, then down, or shrinks and fades back |
-| `Shop_DrawPrompts` | Draws the three prompts along the bottom of the screen: "change list", "OK", "back". match: with constant propagation the original's pointer to the prompts ... |
+| `Shop_DrawPrompts` | Draws the three prompts along the bottom of the screen: "change list", "OK", "back". Name: worked out from what it does |
 | `Shop_DrawScrollBar` | Draws a scroll bar: a knob of (rows - steps) blocks of 8 pixels (at least one) at x, moved down h pixels from y in steps as pos goes from 0 to steps |
 | `Shop_DrawLeavePrompt` | Draws the "return to the title screen?" window and, once it is open (unk80 2), the cursor and Yes / No |
 | `Shop_DrawTabs` | Draws the five list tabs dim, then the picked list's tab lit |

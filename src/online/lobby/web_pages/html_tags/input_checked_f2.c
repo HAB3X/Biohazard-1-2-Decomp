@@ -16,6 +16,7 @@
 /* read_input_checked_attribute: the lobby's screens are small web pages, read tag by tag. This handles the word
    CHECKED in an <INPUT> tag: the tick box or option being built starts ticked. In: cur and text, the reader's place
    in the page; neither is used. Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00746280

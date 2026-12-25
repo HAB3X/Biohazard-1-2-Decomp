@@ -62,11 +62,11 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `plBMPGetPixelAddressFromImage` | The pixels of the BMP file bmp (its header's offBits on from its start), or NULL with a debug message when bmp does not start with BMP_SIGNATURE |
-| `plmatMakeLookDir` | m = a rotation matrix whose row 0 is dir, row 1 the up direction made square to it, and row 2 the side direction (dir x up), all of unit length; the w column ... |
-| `plvecCalcLength` | The length of a 3-vector, in plain C |
-| `plvecNormalize` | Scales the 3-vector vec to unit length; a zero vector stays zero |
-| `plvecOuterProduct` | dst = the cross product lhs x rhs |
+| `plBMPGetPixelAddressFromImage` | Finds where the pixels start in a BMP picture file held in memory (its header's offBits, in bytes from the file's start), when the game makes a texture from a ... |
+| `plmatMakeLookDir` | Fills m with a turn that faces along dir, with up as the rough "up": row 0 is dir, row 1 up made square to dir, row 2 the side direction, each of length 1 |
+| `plvecCalcLength` | The length of a 3-number vector (the square root of x\*x + y\*y + z\*z), in plain C. Name: from Monster Hunter 1's decomp (mh1-xbox) |
+| `plvecNormalize` | Scales the vector vec to length 1, keeping its direction; a zero vector stays zero |
+| `plvecOuterProduct` | dst = the cross product lhs x rhs: a direction square to both, used to build a turn's side and up directions |
 
 ### [geom.c](geom.c)
 
@@ -126,29 +126,29 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `MessageScreen_Open` | Opens the message screen: clears the effect work, then starts its drawing and the interface's |
-| `RoomModel_LoadBlockSet` | Copies object id's set of blocks from the room object model into w; the set (-1: no such object) |
-| `RoomModel_FindRootF2` | As SUBMAIN's RoomModel_FindRoot: which of the room's object models is id (-1: none) |
-| `HasBones` | Tells whether the actor's model has a bone set loaded (1) or not (0) |
-| `get_angles_between_bones` | As SUBMAIN's get_angles_between_bones (the angles from one character's bone to another's, their positions while they have no bones), for two active characters ... |
-| `Ground_IntersectLines` | Where the line from p along d crosses the one from q along e, on the ground plane: 1 with it in out (z 0), 0 when either direction is zero or they are parallel |
+| `MessageScreen_Open` | Opens the message screen: clears the per-frame drawing jobs (clear_frame_callbacks), adds the message screen's drawing (draw_message_screen) and starts its ... |
+| `RoomModel_LoadBlockSet` | Finds the room object id in the room's object models (D_0039B740) and copies its set of blocks (each 0x40 bytes, up to 8) into w, marking each one on |
+| `RoomModel_FindRootF2` | Answers which of the room's object models is object id (its place in the list), or -1 when there is none |
+| `HasBones` | Answers 1 when o's model has its bones loaded (the skeleton that poses it), else 0 |
+| `get_angles_between_bones` | Works out the up-and-down and sideways angles from bone `bone` of character o to bone pbone of character p, and writes them to ang (four 2-byte numbers) |
+| `Ground_IntersectLines` | Finds where the line from p along d crosses the line from q along e, flat in the x-y plane (z, the "up" of D_00353200, is left out and set to 0 in out) |
 
 ### [mathf.c](mathf.c)
 
 | Function | What it does |
 |---|---|
-| `flmatScaleVector33` | m = m \* (a scale by the vector scale's x, y and z), in the 3x3 part only |
-| `flvecCopy` | Copies a three-float vector |
-| `flConvertStoR` | A 16-bit angle (0x10000 to a full turn) in radians, from -pi to pi |
-| `flAbs` | The absolute value of x |
-| `flAbsSqrt` | The square root of the absolute value of x |
-| `flArcCos` | The arc cosine of x |
-| `flArcSin` | The arc sine of x, worked out from the arc tangent of x / sqrt(1 - x^2) |
-| `flArcTan` | The arc tangent of x |
-| `flArcTan2` | The arc tangent of y / x, in the right quarter of the circle |
-| `flSin` | The sine of x, on VU0 |
-| `flCos` | The cosine of x, on VU0 |
-| `flFloor` | x rounded down |
-| `flFraction` | The part of x after the decimal point |
+| `flmatScaleVector33` | Scales matrix m (its 3x3 part: turn and size) by scale's x, y and z, one along each axis |
+| `flvecCopy` | Copies a three-number vector (x, y, z) from lpsrc to lpdst |
+| `flConvertStoR` | Turns angle (0x10000 to a full turn) into radians, from minus pi to pi (a half turn either way) |
+| `flAbs` | Answers x without its sign (the absolute value) |
+| `flAbsSqrt` | Answers the square root of x without its sign |
+| `flArcCos` | Answers the angle, in radians, whose cosine is x (acosf) |
+| `flArcSin` | Answers the angle, in radians, whose sine is x, worked out as the arc tangent of x / sqrt(1 - x squared) |
+| `flArcTan` | Answers the angle, in radians, whose tangent (slope) is x (atanf) |
+| `flArcTan2` | Answers the angle, in radians, of the direction (x, y): the arc tangent of y / x, in the right quarter of the circle by the signs of both (atan2f) |
+| `flSin` | Answers the sine of x (radians), worked out on VU0 |
+| `flCos` | Answers the cosine of x (radians), worked out on VU0 |
+| `flFloor` | Answers x rounded down to a whole number (floorf) |
+| `flFraction` | Answers the part of x after the point (for 2.75, 0.75), with x's sign (modff) |
 
 Made by `tools/signs.py`.

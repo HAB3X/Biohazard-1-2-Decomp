@@ -17,6 +17,7 @@
    (0x20), Escape for cancel (0x10), the arrow keys for the directions (left 0x4, right 0x8, up 0x1, down 0x2, and
    the same from the stick), and Page Down (0x800), Page Up (0x400), End (0x80), Home (0x40), F1 (0x8000) and F2
    (0x100).
+   Name: worked out from what it does (first given by a fan's label list).
 
    @bug: only the first button of the mask, in the order of the tests below, is tried against the keyboard. A mask of
    two buttons (such as 0x30, confirm and cancel) never tests the second one's key, so Escape does nothing where the

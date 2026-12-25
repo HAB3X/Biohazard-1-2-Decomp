@@ -30,6 +30,7 @@
 
    Between two pieces it also counts to 10,000, doing nothing else, as a pause.
    match: the count is kept in memory (volatile), or the compiler would leave the empty count out.
+   Name: from Monster Hunter 1's symbols.
 
    Games: Both games.
    Versions: Japanese. */

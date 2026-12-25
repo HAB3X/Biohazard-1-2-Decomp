@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | game > other characters > commands > commands_retry_f2.c */
-/* Command states of computer-run characters. */
-
+/* States 3 to 7 and the scenes of the two File 2 computer-run characters whose updates are in commands_f2.c
+   (func_006A44C0 and func_006A4A10).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "actor_f2.h"
 #include "effect.h"
@@ -27,37 +29,44 @@ void f2_func_006A48F0(ActorF2 *t);
 
 void Npc_AdvanceScriptPhase(void *a);
 
-/* State 5 of an NPC: steps its return to the saved place.
-   File 2 only. */
+/* State 5 of func_006A44C0: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4650(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of an NPC: steps its walk to the end of its route and into the next room.
-   File 2 only. */
+/* State 6 of func_006A44C0: walks the character's route into the next room (func_00600A70).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4660(Npc *n) {
     func_00600A70(n);
 }
 
-/* State 3 of an NPC (dying): looks for a change of its command.
-   File 2 only. */
+/* State 3 of func_006A44C0: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4670(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
 
-/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
-   File 2 only. */
+/* State 7 of func_006A44C0: steps the character's turn in a conversation (Npc_StepConversationTurn).
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_006A4680(Thing *n) {
     Npc_StepConversationTurn(n, (u8 *)n + 0x10C0);
 }
 
-/* Empty function.
-   File 2 only. */
+/* State 4 of func_006A44C0 (dead): does nothing.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4690(void) {
 }
 
-/* Runs the handler for the NPC's current phase (three phases).
-   File 2 only. */
+/* The scene of func_006A44C0's character, every frame while it lives: runs the step for its phase: 0 wait, then move
+   on (idle_then_advance_script_phase); 1 walk to a fixed place (func_006A4820); 2 f2_func_006A48F0.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4720(ActorF2 *t) {
     switch (t->unk1168) {
     case 0:
@@ -72,31 +81,37 @@ void func_006A4720(ActorF2 *t) {
     }
 }
 
-/* State 5 of an NPC: steps its return to the saved place.
-   File 2 only. */
+/* State 5 of func_006A4A10: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4BA0(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of an NPC: steps its walk to the end of its route and into the next room.
-   File 2 only. */
+/* State 6 of func_006A4A10: walks the character's route into the next room (func_00600A70).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4BB0(Npc *n) {
     func_00600A70(n);
 }
 
-/* State 3 of an NPC (dying): looks for a change of its command.
-   File 2 only. */
+/* State 3 of func_006A4A10: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4BC0(Npc *n) {
     Npc_WaitForLifeToSettle(n);
 }
 
-/* Empty function.
-   File 2 only. */
+/* State 4 of func_006A4A10 (dead): does nothing.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4BE0(void) {
 }
 
-/* Runs the handler for the NPC's current phase (three phases).
-   File 2 only. */
+/* The scene of func_006A4A10's character, every frame while it lives: runs the step for its phase: 0 wait for event
+   flag 0x2E (func_006A4CE0), 1 walk to a fixed place (func_006A4D80), 2 leave the game (func_006A4E50).
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_006A4C70(ActorF2 *t) {
     switch (t->unk1168) {
     case 0:
@@ -111,9 +126,10 @@ void f2_func_006A4C70(ActorF2 *t) {
     }
 }
 
-/* Step 0 enters state 0 and moves on to step 1 when the button bit 0x4000 is set; step 1 advances the route script
-   phase.
-   File 2 only. */
+/* Phase 0 of func_006A4A10's scene, every frame: the character stands until event flag 0x2E is set (bit 14 of the
+   second event-flag word, D_0048FFF4), then the scene moves on.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006A4CE0(ActorF2 *a) {
     switch (a->unkFEE) {
     case 0:

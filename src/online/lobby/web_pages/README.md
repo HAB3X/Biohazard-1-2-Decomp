@@ -28,14 +28,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `BsPoster_NextStep` | skip_post_step_four (browser_steps/posting_to_the_server.c): the browser's next step |
-| `Browser_AddressAction` | The action of the browser's address dialog: checks the images, or loads the page whose address was typed (end_wait_and_request_url of ... |
-| `Browser_OpenAccount` | Opens the account page in the browser when there is an address for it; else shows the account entry window |
-| `Browser_LeaveRetry` | Leaves the page as the browser always does, then sets File 2's retry flag and resets the browser |
-| `Browser_SetupDialog` | Once the page's address is ready, sets up the browser's dialog |
-| `Browser_IsDialogIdle` | Returns 1 while the browser's dialog has nothing to do |
-| `Browser_Leave` | Leaves the web browser with result 1 |
-| `Browser_ClearMode` | Clears the browser's mode |
+| `BsPoster_NextStep` | Moves the web browser on to its next step |
+| `Browser_AddressAction` | What the browser's address window does once the player has typed an address: while the page's pictures load it checks them; when the page is ready it asks the ... |
+| `Browser_OpenAccount` | When the browser is closing to try again (the try-again mark, D_0024B324, is set) and the account page has an address, it opens that page and sends the ... |
+| `Browser_LeaveRetry` | Leaves the page: frees its pictures and the browser's work, notes the page is being left, and picks the end step by the page (0 the first page, 5 the portal) |
+| `Browser_SetupDialog` | Waits until the page's address request is ready, then forgets the next address, closes every part of the browser's window and goes back to loading |
+| `Browser_IsDialogIdle` | Answers 1 while the browser has no page to load (its page step is 0), else 0 |
+| `Browser_Leave` | Leaves the web browser with answer 1, or -0x64 (-100, try again) when the browser's mode (D_0024AEF8) is 3 |
+| `Browser_ClearMode` | Clears the browser's mode (D_0024AEF8: the lobby reload sets 1 while the browser still has work) |
 
 ### [tag_actions_f2.c](tag_actions_f2.c)
 

@@ -1,13 +1,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > browser steps > waiting_for_the_page.c */
-/* NETWK.BIN: two of the browser's per-frame steps while a page loads: waiting for the page to arrive, then reading it.
+/* NETWK.BIN: two of the lobby browser's steps while a page loads: waiting for the page to arrive (the loading box
+   shows), then reading it. The browser runs one step each frame (gBrowserState->step; frames are 30 a second).
 
-   The browser runs one step a frame (gBrowserState->step). While the page is requested, Browser_WaitForPage asks
-   CheckHTMLSource what has arrived. When the page's source is in, the next step is BsBody03_PrsSrc, which runs the HTML
-   parser a step each frame until it reports the page read. Both call MoveAndTransSet each frame to draw the browser.
+   Page steps 1 and 3 (BrowserState.step while BrowserState.mode is BMODE_RUN): 1 Browser_WaitForPage, 3
+   BsBody03_PrsSrc. Both call MoveAndTransSet each frame to draw the browser. Browser_WaitForPage calls retry_page_load
+   (loading_and_cache/asking_for_a_page.c).
 
-   Page steps 1 and 3 (BrowserState.step while BrowserState.mode is BMODE_RUN): 1 Browser_WaitForPage,
-   3 BsBody03_PrsSrc.
-   Browser_WaitForPage calls retry_page_load (loading_and_cache/asking_for_a_page.c). */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 
 #include "common.h"
 #include "libc/string_3.h"
@@ -26,16 +26,22 @@
 u16 *run_html_parser_slice(s32);
 int memcmp(const void *, const void *, u32);
 
-/* One frame of waiting for the requested page: asks CheckHTMLSource what has arrived and acts on its answer.
-   -2: the request failed: shows the network error dialog and moves to the next step. -1: tries the page's route
-   again (or, on the game's own pages, quits the browser), unless the page is a data page (sign-in, account) that
-   takes another way. 0: still waiting: when the page allows it, a button press stops the load. 1: the source is
-   in: moves to the next step with the page marked as being parsed. 2: nothing yet.
-   File 1 JP/US + File 2 only. */
+/* Page step 1: runs every frame while the player waits for a page; the loading box shows. It asks CheckHTMLSource what
+   has arrived and acts on the answer:
+     -2  the request failed: the network error dialog opens and the browser moves on a step.
+     -1  the page could not be had: on the game's own first page the browser closes; a sign-in or account page tries
+         again (retry_page_load); any other page reloads the current route.
+      0  still coming: when the page allows it, a cancel button stops the load.
+      1  the page's text is in: on to the next step, marked as being read.
+      2  nothing yet.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Browser_WaitForPage(void) {
     u16 flags;
     BrowserState *state;
 
+    /* While the browser's start-up fade runs, only draw. */
     if ((s8)gBrowserState->initMode != 0 && (s8)gBrowserState->fade < 0) {
         MoveAndTransSet();
         return;
@@ -44,17 +50,20 @@ void Browser_WaitForPage(void) {
     MoveAndTransSet();
     switch ((s8)CheckHTMLSource()) {
     case -2:
+        /* The request failed: show the network error dialog. */
         gBrowserWork->endReason = 2;
         To_NetErrorDialog(0);
         gBrowserSub->dlgCursor = 1;
         gBrowserState->step++;
         break;
     case -1:
+        /* No page: the browser's own first page closes the browser. */
         if (gBrowserWork->firstPage != 0
             && memcmp(gBrowserState->url, gOwnPagePrefix, strlen(gOwnPagePrefix)) == 0) {
             To_QuitMain_Init(0);
             break;
         }
+        /* Sign-in and account pages ask again; menus and portals reload the route below. */
         switch (gBrowserState->pageMode) {
         case CSV_KIND_MENU:
         case CSV_KIND_PORTAL:
@@ -68,6 +77,7 @@ void Browser_WaitForPage(void) {
         To_BodyMain_ActDsp();
         break;
     case 0:
+        /* Still coming: a cancel press stops it, when the page's style allows cancel. */
         state = gBrowserState;
         if ((state->style & PAGE_STYLE_CANCEL) >> 5) {
             flags = gBrowserWork->padPressed;
@@ -79,6 +89,7 @@ void Browser_WaitForPage(void) {
         }
         break;
     case 1:
+        /* Arrived: go on to reading it. */
         gBrowserState->step++;
         gBrowserState->page = PAGE_LOAD_PARSING;
         break;
@@ -89,17 +100,23 @@ void Browser_WaitForPage(void) {
     }
 }
 
-/* One frame of reading the page: runs a step of the HTML parser (run_html_parser_slice) and moves on by what it
-   reports. 0: the page is being parsed (the player may stop it when the page allows cancel: the parse is cancelled and
-   the browser goes back to step 6 of mode 1). 1: the parse goes on (the small loading mark shows). 2: the parse ended:
-   data pages of the sign-in kinds are read again by retry_page_load; any other goes on to the next step. 3: the parse
-   failed; goes on.
-   File 1 JP/US + File 2 only. */
+/* Page step 3: runs every frame while the page that arrived is read (parsed: its HTML text turned into the boxes and
+   words to draw). It runs one slice of the HTML reader (run_html_parser_slice) and acts on its answer:
+     0  still reading (the big loading box); a cancel press, when the page allows it, stops the reading and sends the
+        browser to step 6 of mode 1.
+     1  still reading (the small loading mark).
+     2  done: a sign-in or account page that follows one of its own kind is asked for again (retry_page_load); any
+        other goes on to the next step.
+     3  the reading failed; goes on to the next step all the same.
+   Name: from Monster Hunter 1's symbols.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void BsBody03_PrsSrc(void) {
     u16 *reply;
     s32 kind;
 
     MoveAndTransSet();
+    /* Read one slice of the page; no answer yet: wait for the next frame. */
     reply = run_html_parser_slice(0);
     if (reply == NULL) {
         return;
@@ -122,6 +139,7 @@ void BsBody03_PrsSrc(void) {
         gBrowserWork->dlgBoxKind = BDLG_KIND_LOADING_SMALL;
         break;
     case 2:
+        /* Done: show the plain loading box while the page is laid out. */
         gBrowserState->page = PAGE_LOAD_PARSED;
         switch (gBrowserWork->dlgBoxKind) {
         case 0:
@@ -132,6 +150,7 @@ void BsBody03_PrsSrc(void) {
             gBrowserWork->dlgBoxKind = BDLG_KIND_LOADING;
             break;
         }
+        /* Two sign-in (or account) pages in a row: ask again. */
         kind = gBrowserState->prevPageMode;
         if ((kind == CSV_KIND_SESSION && gBrowserState->pageMode == CSV_KIND_SESSION)
             || (kind == CSV_KIND_ACCOUNT && gBrowserState->pageMode == CSV_KIND_ACCOUNT)) {

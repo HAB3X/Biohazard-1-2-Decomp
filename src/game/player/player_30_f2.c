@@ -5,7 +5,8 @@
 
    A monster or character runs one action at a time (act[0]: 1 normal moves, 2 attacking or aiming, 3 hurt, 4 dead, 5
    hidden), a step of it (act[1]) and pieces of the step (act[2]). Ticks: a sixtieth of a second; a count of ticks
-   divided by gFrameStep (1 at 60 frames a second, 2 at 30) gives frames. Distances and places are in game units.
+   divided by gFrameStep gives frames (2 at the game's 30 frames a second; 1 only in File 2's COLLECTION, at 60).
+   Distances and places are in game units.
 
    Games: File 2 only.
    Versions: Japanese. */

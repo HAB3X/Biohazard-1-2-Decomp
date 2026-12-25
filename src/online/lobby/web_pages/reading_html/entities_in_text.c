@@ -36,6 +36,7 @@ char gEntityChars[9] = { 0x3C, 0x3E, 0x22, 0x26, 0x20, 0x22, 0x22, 0x27, 0x27 };
    quote mark, "&amp;" for "&" and "&nbsp;" for a space. In: s, a text, changed in place: each code found is replaced
    by its one character and the rest of the text is moved up to close the gap. File 2 also knows the number forms
    of the two quote marks ("&#034;", "&#34;", "&#039;", "&#39;") and calls this function text_token_expand.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

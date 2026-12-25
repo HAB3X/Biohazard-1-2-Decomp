@@ -1,11 +1,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > keyboard > kbd.c */
-/* The key under the cursor, the size of a Shift JIS character, and the two voicing mark keys.
-   sk_get_key_code reads the key number from the layout's grid at the cursor's column and row and keeps that key;
-   sk_letlenB and sk_letlenU say whether a character is one byte or two, so the cursor moves by whole characters;
-   Han2zen makes typed letters full width; cmd_dakuten and cmd_handakuten are the voicing mark keys; comkan_init opens
-   the converter's dictionary.
-   Names: Capcom's (Monster Hunter's symbol list). The code was first written from Monster Hunter 2's decomp
-   (mh2-decomp, CC0), src/sub_main/kbd.c. */
+/* Small parts of the lobby's on-screen keyboard (where the player types chat and names): the key under the cursor, the
+   size of a Japanese character, making letters full width, the two voicing mark keys, and opening the kana-to-kanji
+   dictionary.
+
+   Japanese text here is Shift JIS: a character is one byte, or two when its first byte is 0x80 to 0x9F or 0xE0 to 0xFF.
+   sk_letlenB and sk_letlenU tell the two apart, so the cursor and the delete key move by whole characters. Names:
+   Capcom's (Monster Hunter's symbol list). The code was first written from Monster Hunter 2's decomp (mh2-decomp, CC0),
+   src/sub_main/kbd.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "keyboard_functions.h"
@@ -16,10 +20,12 @@
 #pragma optimization_level 4
 
 
-/* sk_get_key_code: soft keyboard, get key code.
-   Finds the key under the cursor: reads its number from the layout's grid, at column * 4 + row, and keeps the key,
-   where it is drawn and its extra entry. Returns the key's number.
-   File 1 JP/US + File 2 only. */
+/* Finds the key under the keyboard's cursor: reads its number from the keyboard layout's grid (4 rows to a column, at
+   column * 4 + row) and notes the key, where its cursor is drawn and its extra entry (keys 12 and on, 16 bytes each).
+   Answers the key's number. Runs whenever the cursor moves or the keyboard opens.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s8 sk_get_key_code() {
     KbdLayout *layout;
 
@@ -28,30 +34,39 @@ s8 sk_get_key_code() {
     lpSKey->keyIdx = *(s8 *)((u8 *)lpSKey->layout->grid + ((lpSKey->col << 2) + lpSKey->row));
     lpSKey->keyPos = lpSKey->layout->cursors + lpSKey->keyIdx;
     lpSKey->key = lpSKey->layout->keys + lpSKey->keyIdx;
+    /* Keys from 12 on can have an extra entry; a layout without the list has none. */
     if (lpSKey->layout->extra != 0) {
         lpSKey->keyInfo = lpSKey->layout->extra + (lpSKey->keyIdx - 12) * 16;
     } else {
         lpSKey->keyInfo = 0;
     }
+    /* Note the layout's number of boxes unless its top bit says to keep the old one. */
     if (!(lpSKey->layout->boxCount & 0x80)) {
         lpSKey->layoutBoxes = lpSKey->layout->boxCount & 0x7F;
     }
     return lpSKey->keyIdx;
 }
 
-/* Opens the kana-to-kanji converter's dictionary for a new entry.
-   File 1 JP/US + File 2 only. */
+/* Opens the kana-to-kanji converter's dictionary (the list that turns typed sounds into kanji) for a new entry. Runs
+   when the keyboard opens and when conversion starts.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void comkan_init(void) {
     apiask_28_OpenDic();
 }
 
-/* Returns the size of the character that ends at byte pos of str.
-   File 1 JP/US + File 2 only. */
+/* Answers the size in bytes (1 or 2) of the character that ends at byte pos of str, so the cursor and the backspace key
+   step back over a whole character. 0 when pos is 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 sk_letlenB(u8 *str, s32 pos) {
     s32 i;
     s32 size = 0;
     s32 len = 0;
 
+    /* Walk from the start, a whole character at a time, until pos is reached. */
     while (*str != 0 && len < pos) {
         size = ((*str >= 0x80 && *str < 0xA0) || (*str >= 0xE0 && *str < 0x100)) ? 2 : 1;
         len += size;
@@ -62,8 +77,11 @@ s32 sk_letlenB(u8 *str, s32 pos) {
     return size;
 }
 
-/* Returns the size of the character at byte pos of str: 0 for an empty str, -1 when pos is inside a character.
-   File 1 JP/US + File 2 only. */
+/* Answers the size in bytes (1 or 2) of the character that starts at byte pos of str, so the cursor and the delete key
+   step over a whole character. 0 for empty text, -1 when pos falls inside a two-byte character.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 sk_letlenU(char *str, s32 pos) {
     u8 *scan;
     s32 i;
@@ -75,6 +93,7 @@ s32 sk_letlenU(char *str, s32 pos) {
     }
     i = 0;
     scan = (u8 *)str;
+    /* Walk from the start, a whole character at a time, up to pos. */
     while (*scan != 0 && i < pos) {
         size = ((*scan >= 0x80 && *scan < 0xA0) || (*scan >= 0xE0 && *scan < 0x100)) ? 2 : 1;
         i += size;
@@ -87,10 +106,12 @@ s32 sk_letlenU(char *str, s32 pos) {
     return ((lead >= 0x80 && lead < 0xA0) || (lead >= 0xE0 && lead < 0x100)) ? 2 : 1;
 }
 
-/* Han2zen: half-width 2 full-width.
-   Copies the two-byte characters of src to dst; a pair that starts with an ASCII letter becomes the full-width
-   letter.
-   File 1 JP/US + File 2 only. */
+/* Copies the two-byte characters of src to dst, turning each one whose first byte is an English letter into the
+   full-width letter (A becomes 0x82 0x60, a becomes 0x82 0x81). Runs when typed text is converted and when the progress
+   bar's text is drawn.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Han2zen(char *src, char *dst) {
     char character;
 
@@ -127,8 +148,9 @@ void Han2zen(char *src, char *dst) {
    When the game runs it: when the ゛ key is pressed, on screen or on a USB keyboard.
    In: nothing (lpSKey is the keyboard's notes). Out: nothing.
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. File 1's European disc has no online play. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void cmd_dakuten(void) {
     /* Nothing happens while typed sounds are being turned into kanji ("converting"). */
     if (lpSKey->converting == 0) {
@@ -150,8 +172,9 @@ void cmd_dakuten(void) {
    The ゜ key of the on-screen keyboard. The same as cmd_dakuten, above, with the small-circle mark
    that turns h into p (は ha becomes ぱ pa).
 
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. File 1's European disc has no online play. */
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void cmd_handakuten(void) {
     if (lpSKey->converting == 0) {
         if (lpSKey->board > 1U && lpSKey->board != KBD_SET_HALF_KATA &&

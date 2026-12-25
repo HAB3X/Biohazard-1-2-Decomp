@@ -22,6 +22,7 @@ extern UsbKbInfo gUsbKbInfo;
    reader calls it before every read. In: port, which keyboard socket (the number of the
    keyboard place, among those Sony's library knows of). Out: 0 when a keyboard is there; -1 when there
    is none or the question could not be asked. It asks Sony's keyboard library afresh each time.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x002F9D00

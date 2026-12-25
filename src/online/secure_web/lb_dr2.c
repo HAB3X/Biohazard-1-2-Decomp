@@ -1,8 +1,14 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > secure web > lb_dr2.c */
-/* NETHTTP.BIN: two states of Capcom's HTTP client (nethttp/cp_http.h): picking up the response body, and parsing the
-   transfer's URLs.
-   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
-   contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_dr2.c. */
+/* NETHTTP.BIN: two states of Capcom's web client (nethttp/cp_http.h), the part that fetches pages and data for the
+   lobby: reading a web address before a transfer, and picking up the reply's body after it. One transfer runs as a
+   chain of numbered states; the client calls the state's function every frame. CP_HTTP_END stops a transfer with an
+   error code and the stage it stopped at, and moves it to state 0xB (the end state).
+
+   From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox contributors;
+   LICENSES/borrowed-mh1.txt): src/lobby/f/lb_dr2.c.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "nethttp/cp_http.h"
 #include "collection_f2.h"
 #include "sce.h"
@@ -16,9 +22,13 @@ CpResponse *sceHTTPGetResponse(struct sceHTTPClient *client);
 struct sceHTTPParsedURI *sceHTTPParseURI(const char *uri, int flags);
 void KanjiEuc2SjisEx();
 
-/* State 6: copies the response body into the transfer's buffer, converted to Shift-JIS when asked and the page is not
-   already in it.
-   File 1 JP/US + File 2 only. */
+/* State 6 of a web transfer: copies the reply's body into the transfer's buffer (cut to fit, with an end marker), and
+   turns Japanese text sent as EUC into Shift-JIS (the console's Japanese letter code) when the transfer asks and the
+   page is not Shift-JIS already. Then moves on to state 7. Errors: 0x11 when the transfer was stopped, 7 when no reply
+   came.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005DA880
 void http_test_06(CpHttp *http) {
     CpResponse *response;
@@ -26,6 +36,7 @@ void http_test_06(CpHttp *http) {
     int size;
     int length;
 
+    /* Stopped by the caller, or no reply: end the transfer with that error. */
     if (http->abort != 0) {
         CP_HTTP_END(http, 0x11, 3, 0xB);
         return;
@@ -37,6 +48,7 @@ void http_test_06(CpHttp *http) {
         return;
     }
     body = (int)http->response->body;
+    /* A body: copy at most the buffer's size less 1 byte, and end it with 0. */
     if (body != 0) {
         size = http->response->length;
         length = http->buf_size;
@@ -46,6 +58,7 @@ void http_test_06(CpHttp *http) {
         memcpy(http->buf, (void *)body, size);
         http->buf[size] = 0;
         http->len = size;
+        /* Convert the letters when asked and the page is not Shift-JIS yet; the length is counted again. */
         if (http->convert != 0) {
             if (is_sjis(http, http->buf, size) == 0) {
                 KanjiEuc2SjisEx(http->buf);
@@ -53,18 +66,25 @@ void http_test_06(CpHttp *http) {
             http->len = strlen((char *)http->buf);
         }
     } else {
+        /* No body: an empty buffer. */
         *http->buf = 0;
         http->len = 0;
     }
     http->state = http->state + 1;
 }
 
-/* State 1: parses the request's URL, and the proxy URLs the flags ask for.
-   File 1 JP/US + File 2 only. */
+/* State 1 of a web transfer: reads (parses) the web address, and the proxy addresses (a go-between server) the flags
+   ask for (bit 1 the normal proxy, bit 2 the secure one), then moves on to state 2. A step of its own runs first and
+   turns off the network's problem watch (CpInetInterfaceProblemEnable(0)). Errors: 0x11 when the transfer was stopped,
+   1 when an address cannot be read.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D9B20
 void http_test_01(CpHttp *http) {
     int flags;
 
+    /* Step 0 once, then step 5 reads the addresses. */
     switch (http->step) {
     case 0:
         http->step = 5;

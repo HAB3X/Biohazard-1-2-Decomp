@@ -16,6 +16,7 @@
    server request). The answer comes later, so the request takes one of the "waiting for the server" slots. In: id, the
    room's number; onReply, the function to call when the server answers. Out: the slot's number, or -1 when every slot
    is taken and nothing was sent.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00716950
@@ -34,6 +35,7 @@ s32 cnLBS_Read_RoomPasswordPermission(s32 id, void (*onReply)(NetMsg, NetMsg *))
 /* __cnet_Recv_RuleControl: reads the start of the server's answer about a room's rule: the rule's number and one of
    its choices, a byte each. In: rule and choice, where to put them; rest, where to put the place in the message that
    follows them.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00717B40

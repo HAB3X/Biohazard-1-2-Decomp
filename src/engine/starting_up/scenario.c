@@ -65,6 +65,7 @@ void func_001AB970(u16 scenario) {
 }
 
 /* Loads the scenario's common sound bank into slot 1.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void load_scenario_common_sound_bank_slot1(u16 scenario) {
@@ -75,6 +76,7 @@ void load_scenario_common_sound_bank_slot1(u16 scenario) {
 }
 
 /* Loads the room's lighting: its light sets, then its lights, from loose files or the archive; then applies them.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_room_lighting(void) {
@@ -114,6 +116,7 @@ void load_room_lighting(void) {
 }
 
 /* Opens the scenario's environment archive.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_scenario_env_archive(s32 scenario) {
@@ -156,6 +159,7 @@ s32 request_voice_archive_member(s32 player, s32 kind) {
 s32 func_34E4B0(u16 scenario);
 
 /* Opens the scenario's movie archive (partition 2, one of five).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void load_scenario_movie_archive(void) {
@@ -172,6 +176,7 @@ void load_scenario_movie_archive(void) {
 }
 #else
 /* Opens the scenario's movie archive.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void load_scenario_movie_archive(void) {
@@ -183,6 +188,7 @@ void load_scenario_movie_archive(void) {
 #endif
 
 /* Loads the room's script (its events), from loose files or the archive.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001D3240 GUESS (confidence: high)
@@ -209,6 +215,7 @@ void load_room_script(void) {
 }
 
 /* Loads the scenario's script for offline play.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_single_player_script(void) {
@@ -243,6 +250,7 @@ typedef struct {
 
 /* Reads the scenario's NPC file (r%03d.npc: where each computer-run character stands and what it does) into the 64 NPC
    records, gNpcRecords. The file holds groups of entries; each entry fills one record, with the fields of its mode.
+   Name: worked out from what it does (first given by a fan's label list).
 
    match: the record is written through gNpcRecords[k] and only the per-mode fields through s (a pointer to the same
    record); with s for every field the compiler loads -1 first and the temporaries swap (33 words off).
@@ -335,6 +343,7 @@ void decode_npc_set_file_to_spawns(void) {
 }
 
 /* Loads a character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4), waiting until they are in.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void load_actor_weapon_sound_bank_sync(DrawObjFull *obj) {
@@ -354,6 +363,7 @@ void load_actor_weapon_sound_bank_sync(DrawObjFull *obj) {
 
 /* Loads a character's weapon and voice sound banks, as load_actor_weapon_sound_bank_sync, without waiting
    (enqueue_sound_bank_load).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void queue_actor_weapon_sound_bank(DrawObjFull *obj) {
@@ -372,6 +382,7 @@ void queue_actor_weapon_sound_bank(DrawObjFull *obj) {
 }
 
 /* Loads the actor's voice sound bank (named by its voice number) into bank slot 4 plus the actor's kind.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void load_actor_voice_bank_slot4_plus(DrawObjFull *obj) {
@@ -382,6 +393,7 @@ void load_actor_voice_bank_slot4_plus(DrawObjFull *obj) {
 }
 
 /* Loads the room's messages (the text shown on screen).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void load_scenario_message_binary(void) {
@@ -411,6 +423,7 @@ void load_scenario_message_binary(void) {
 }
 
 /* Loads the room's route file (r%02d.rtp: the paths characters walk).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void load_scenario_rtp_route_buffer(void) {
@@ -425,6 +438,7 @@ void load_scenario_rtp_route_buffer(void) {
 }
 
 /* Loads the room's enemy placements (where enemies start).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void load_scenario_enemy_placement_epp(void) {
@@ -445,6 +459,7 @@ void load_scenario_enemy_placement_epp(void) {
 #endif
 
 /* Loads the files gLobbyPictureFiles names into the resource cache (0x4000..) when they aren't there.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void load_missing_lobby_textures(void) {
@@ -464,6 +479,7 @@ void load_missing_lobby_textures(void) {
 
 /* Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what
    is there.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
@@ -483,6 +499,7 @@ void replace_lobby_room_texture_key(s32 a, s32 b, s32 c) {
 
 /* Loads the pictures of up to four entries of gLobbyPlayerPictureFiles listed in list (-1: none) into the entries
    after that.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
@@ -500,6 +517,7 @@ void load_lobby_player_textures(s32 a, s32 b, s8 *list) {
 }
 
 /* The status screen's textures (the "cockpit") and the room's item pictures.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void StatusScreen_LoadTextures(void) {
@@ -726,6 +744,7 @@ void refresh_spk_spm_resource_tables(void) {
 /* Loads the two named files D_00238D40 (slot 1) and D_00238D48 (slot 12) */
 // src: PAL-SERVER GUESS (the name)
 /* Loads two fixed sound banks, into slots 1 and 12.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 void load_named_assets_pair(void) {
@@ -734,6 +753,7 @@ void load_named_assets_pair(void) {
 }
 
 /* Loads the selected lobby sound bank into slot 12, then starts the reverb effect with the 0x2500 setting.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void load_lobby_sound_bank(void) {

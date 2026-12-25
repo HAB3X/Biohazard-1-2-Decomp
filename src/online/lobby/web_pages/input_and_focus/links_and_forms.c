@@ -40,6 +40,7 @@
    thumb, or the thumb, the part you drag) keeps the list open, scrolls it and returns i. A click on an option chooses
    it: its text and number go to the list's field, the pointer goes back to the field, the list closes and 0 is
    returned. A click outside the list closes it (0). The list opens upwards when there is no room below its field.
+   Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 2's copy is this one. It shows the scroll bar only when the list has more options than
    fit, places the thumb again after a page move, counts the edges of each part as inside it, and brings the pointer
@@ -253,6 +254,7 @@ s32 Select_ListClick(s32 i) {
 }
 #else
 /* A click while drop-down list i is open, as File 2's copy above (see there for the parts of the list).
+   Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 1's copy always has the scroll bar, leaves the thumb where it was after a page move, does
    not count the edges of a part as inside it, and leaves the pointer where it is after a choice.
@@ -453,6 +455,7 @@ s32 Select_ListClick(s32 i) {
      - BACK_TO_MENU: sends the session's ids to the MMBB data's next address.
    Then #name scrolls the page to the mark of that name, and any other link opens its page. While the page's pictures
    still load, the request waits until they are in.
+   Name: from Monster Hunter 2's decomp.
 
    How the games differ: on BACK_TO_MENU File 2 clears the browser's mode (File 1 keeps the account), and File 2 notes
    that it waits for an answer.
@@ -661,6 +664,7 @@ next:
        file:// address and the other a web one.
      - POST: the pairs go into the form's text (BrowserForm_Add) and are sent to the form's address.
    The log-in boxes (fields 1 to 3) are also kept in gBrowserState.
+   Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 2 notes that it waits for an answer after a POST.
 
@@ -951,6 +955,7 @@ void Form_Submit(s32 button) {
      - the server list or a result (4, 5) keeps the id typed and ends the portal; returns 0.
      - the menu and the portal's page (6, 7) return 2.
    Returns -1 when the result is not "OK", -2 when an id did not fit in the form, -9 for any other kind.
+   Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 2 notes that it waits for an answer after sending.
 

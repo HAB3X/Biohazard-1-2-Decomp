@@ -29,6 +29,7 @@
 #ifdef VERSION_F2
 
 /* Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Card_SetUpScreenF2(s32 mode, s32 kind) {
@@ -160,6 +161,7 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
    options, 2 the COLLECTION, 3 the select screen or the save in the game's own menu (files_and_map_3.c), 4 the network
    screens; kind, the job: 1 save, 2 load, 3 save once auto save is turned on (options), 4 the suspended game (select
    screen).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Card_SetUpScreen(s32 mode, s32 kind) {
@@ -265,6 +267,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
 
    Steps: 0 read the card; 1 what it found; 2 the question; 4 format; 5 make the save file; 7 write the save; then
    SAVE_STEP_DONE (30 frames), SAVE_STEP_FAILED or SAVE_STEP_ERROR (any button ends them).
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -561,6 +564,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
 
 /* File 2's load that takes over the card's extra sections: it reads the save from the card and, after asking, takes its
    extra sections into the game. Out: 1 while it runs, 0 when it ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
@@ -671,6 +675,7 @@ s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
 /* File 2's save screen runner, once a frame: first picks the screen for the work's mode (0 to 5) and kind and shows
    the card message and the yes/no choice, then runs the screen; returns 0 when the screen ends, and takes the two
    drawing steps away. A save or load that failed or lost its card goes on to a screen that asks whether to leave.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 SaveScreen_RunF2(void) {
@@ -888,6 +893,7 @@ end:
    Screens (w->state): 1 the boot check; 2 save; 3 load; 4 automatic save; 5 save after auto save is turned on; 6 load
    from the select screen; 7 load and erase the suspended game; 8 "leave without saving?"; 9 "leave without loading?".
    Kind 1 opens screen 2, or 4 when auto save is on.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1073,6 +1079,7 @@ s32 SaveScreen_Run(void) {
 
    Steps: 0 start the check; 1 the check's answer; 2 the load's answer; 3 the question; 4 wait, then end; 5 a message
    that any button ends.
+   Name: worked out from what it does.
 
    How the games differ: File 2 checks the loaded save's sections and writes it back to the card (step 6); File 1 loads
    it in step 2.
@@ -1327,6 +1334,7 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
 /* Screen 3 (both games), loading: checks the card, asks before loading, loads the save and takes it into the game
    (restore_loaded_save). When no save is there or the card is not usable, it says so. Out: 1 while it runs, 0 when it
    ends.
+   Name: worked out from what it does.
 
    How the games differ: File 2 checks with buffer 2 and, after loading, writes the save back to the card (step 6).
 
@@ -1540,6 +1548,7 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
 /* File 1's screen 7, from the select screen's suspended game question: checks the card and loads the save. When the
    save holds a suspended game, it clears it (gHasSuspendedGame) and writes the save back, so the suspended game is used
    up either way. Out: 1 while it runs, 0 when it ends.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
@@ -1689,6 +1698,7 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
 
 /* File 1's screen 6: the select screen's load. It checks the card and loads the save, then the select screen reads it.
    Out: 1 while it runs, 0 when it ends.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
@@ -1796,6 +1806,7 @@ s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
 }
 
 /* 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 decide_button_pressed(SaveScreenWork *w) {
@@ -1818,6 +1829,7 @@ s32 decide_button_pressed(SaveScreenWork *w) {
 /* File 2's screen 2, saving (case 2 of SaveScreen_RunF2; File 1's is SaveScreen_Saving). It checks the card, asks
    before making a save file, formatting, or taking over the card's extra sections, then writes and signs the save's
    parts. Out: 1 while it runs, 0 when it ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 SaveScreen_SavingF2(SaveScreenWork *w) {
@@ -2121,6 +2133,7 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
 
 /* File 2: loads the flag block from the card and takes its flag sets into the game. Out: 1 while it runs, 0 when it
    ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
@@ -2192,6 +2205,7 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
 }
 
 /* File 2: loads the save block from the card, asks, and writes it back. Out: 1 while it runs, 0 when it ends.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 SaveScreen_Rewrite(SaveScreenWork *w) {
@@ -2330,6 +2344,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
 
 /* File 2's form of draw_card_message, for the card screen on show: it also takes the %t mark, and draws every line
    of the text that follows.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_card_screen_message(void) {
@@ -2447,6 +2462,7 @@ typedef struct {
 } SaveImage;
 
 /* Draws the panel about the save being asked about: who, what it holds, three comment lines and the play time.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_save_summary_panel(void) {
@@ -2521,6 +2537,7 @@ void draw_save_summary_panel(void) {
 
 /* File 1's screen 8: asks whether to leave without saving. No opens the save screen again
    (kind 1); Yes ends the screen.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w) {
@@ -2561,6 +2578,7 @@ s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w) {
 
 /* File 1's screen 9: asks whether to leave without loading. No opens the load screen again
    (kind 2); Yes ends the screen.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
@@ -2597,6 +2615,7 @@ s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
 
 /* Draws the current message. "%s" becomes slot 1, "%a" the save's size in clusters, and "%r"
    ends the line with a "press a button" line after the message.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_card_message(SaveScreenWork *w) {
@@ -2684,6 +2703,7 @@ void draw_card_message(SaveScreenWork *w) {
 }
 
 /* Draws the yes/no choice, the chosen one in red.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void draw_yes_no_choice(SaveScreenWork *w) {
@@ -2713,6 +2733,7 @@ void draw_yes_no_choice(SaveScreenWork *w) {
 
 /* Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it; returns the
    card clusters the save needs (the network screens keep it).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 load_network_card_icon_asset(void *buf) {
@@ -2729,6 +2750,7 @@ s32 load_network_card_icon_asset(void *buf) {
 }
 
 /* Loads file name into buf through ADXF, waiting for it, then takes the save's files from it.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void read_card_icon_asset(SaveScreenWork *w, s32 buf, char *name) {

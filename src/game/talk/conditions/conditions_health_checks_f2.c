@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > talk > conditions > conditions_health_checks_f2.c */
-/* GAME.BIN, File 2: action handlers and dispatchers between 0x5C0000 and 0x640000. */
+/* GAME.BIN: three of File 2's talk conditions (own health percentage, the listener's, how many enemies are shown),
+   run by File 2's condition switch whenever a character asks to talk. conditions.c explains conditions.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
@@ -14,9 +17,12 @@ extern ActorD *gEnemyList;
 extern ActorD gPlayers[];
 ActorD *Npc_FindByModel(s16 index);
 
-/* Script condition: compares the actor's health percentage with the record's value by the record's operator (equal, not
-   equal, less, greater, at most, at least).
-   File 2 only. */
+/* File 2's talk condition 0x13: compares the character's health as a percentage of its full health with c->val, by
+   operator c->not (0 equal, 1 different, 2 less, 3 more, 4 at most, 5 at least). (File 1's TalkCond_Health compares
+   health points.)
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 check_health_percent_condition(TalkCond *rec, ActorD *a) {
     u16 percent = 100.0f * ((f32)a->hp / (f32)a->maxHp);
 
@@ -37,9 +43,12 @@ s32 check_health_percent_condition(TalkCond *rec, ActorD *a) {
     return 0;
 }
 
-/* Script condition: compares the health percentage of the character the actor talks to (a player by its place, or an
-   NPC) with the record's value by the record's operator.
-   File 2 only. */
+/* File 2's talk condition 0x14: compares the health percentage of the one the character talks to (a player, or a
+   non-player character found by Npc_FindByModel) with c->val, by operator c->not (0 equal, 1 different, 2 less, 3
+   more, 4 at most, 5 at least); 0 when it talks to no one.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 check_target_health_condition(TalkCond *rec, ActorD *a) {
     ActorD *target;
     u16 percent;
@@ -73,9 +82,12 @@ s32 check_target_health_condition(TalkCond *rec, ActorD *a) {
     return 0;
 }
 
-/* Script condition: counts the visible actors in the list that are not flagged 1 and compares the count with the
-   record's value by the record's operator.
-   File 2 only. */
+/* File 2's talk condition 0x21 (File 1's condition_compare_active_enabled_linked): counts the shown enemies without
+   enemy flag 1 (0xCB0) and compares the count with c->val, by operator c->not (0 equal, 1 different, 2 less, 3 more,
+   4 at most, 5 at least). @bug: operator 1 tests "more", as 3 does.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 check_visible_actor_count_condition(TalkCond *rec) {
     s32 count = 0;
     ActorD *actor = gEnemyList;

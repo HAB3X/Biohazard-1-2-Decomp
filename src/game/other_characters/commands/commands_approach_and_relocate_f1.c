@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > other characters > commands > commands_approach_and_relocate_f1.c */
-/* Command states of computer-run characters. */
+/* Walk steps of the room 1, room 2 and Decisions, Decisions scenes of computer-run characters.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -34,9 +36,12 @@ void save_actor_6d6de0_transform();
 
 extern NpcRec78 gNpcRecords[];
 
-/* Walks the NPC to a fixed exit and, once it is within 50 units, hides it, moves it away and moves the room script
-   on.
-   File 1 only. */
+/* Phase 1 of the room 1 scene, every frame: the character walks to a fixed exit; within 50 game units (or at once
+   when our player has status bit 0x10000) it is hidden, put in room 2 facing -0x4000 (a quarter turn) (angles:
+   0x10000 is a full turn), the scene moves on and its place is saved. @bug: it saves without passing the character.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void approach_fixed_exit_then_deactivate(Actor *t) {
     ExitView *g = (ExitView *)t;
     Vec3 goal;
@@ -71,9 +76,12 @@ void approach_fixed_exit_then_deactivate(Actor *t) {
     }
 }
 
-/* Puts the NPC at its entry point and walks it to the wait point, moving the script on to state 1 once it is within 50
-   units; global flag 0x400 skips straight to state 2.
-   File 1 only. */
+/* Phase 0 of the room 2 scene, every frame: the character appears at the entry point and walks to the waiting point;
+   within 50 game units it stands and goes to phase 1. With event flag 0x2A already set it goes straight to phase 2.
+   Its place is saved either way.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void Npc_WalkInToWaitPoint(Actor *t) {
     ExitView *g = (ExitView *)t;
     Vec3 pos;
@@ -145,10 +153,12 @@ void Npc_WalkInToWaitPoint(Actor *t) {
     }
 }
 
-/* Scripted relocation: phase 0 holds the actor (action bytes cleared) and starts its turn, phase 1 waits for the
-   0xFCC flag to drop and hides it, phase 2 moves it to the fixed position D_006FBB68 with heading -0x4370 and
-   mirrors that into its gNpcRecords record (kind 0x4C).
-   File 1 only. */
+/* Phase 2 of the Decisions, Decisions room 0x50 scene: the character turns to 0x4000 (a quarter turn) (angles:
+   0x10000 is a full turn) on way 3; when that ends it is hidden and put at a fixed place (D_006FBB68) facing -0x4370
+   (about 95 degrees back), and its saved record moves it to room 0x4C.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void rotate_then_relocate_actor(Npc *n) {
     Vec3 dest = D_006FBB68;
     NpcRec78 *r = &gNpcRecords[n->slot];

@@ -1,5 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > drawing > one_line_of_text.c */
-/* NETWK.BIN: the browser's one-line text draw, and the textured rectangle the browser draws pictures with. */
+/* NETWK.BIN: two drawing helpers of the lobby's web browser: one line of text (dialog boxes and the status bar use it),
+   and a rectangle filled with part of a picture (the browser draws its pictures with it).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/types_4.h"
 #include "common.h"
 #include "libc/string_3.h"
@@ -10,14 +13,18 @@
 #include "engine_drawing_decls.h"
 #include "one_line_of_text_decls.h"
 
-/* Draws one line of text at (x, y) in half the brightness of the colour (0xAARRGGBB; the alpha is replaced), at the
-   given size. It draws nothing for an empty text, for the one string at D_005F35B8, or for a line that is off the
-   screen (y from 448 down or the line's bottom above 0). It also turns every '%' of the text into a space, IN THE
-   CALLER'S OWN STRING, so that the text cannot act as a print format: the status bar passes the current page
-   address, so an address with a '%' in it is changed in the browser's memory. The first and third arguments are not
-   used (the status bar passes 0xE and 0). The status bar passes the colour 0xFF000001, which comes out black.
-   @bug: a '%' in the text is overwritten with a space in the caller's string, not in a copy.
-   File 1 JP/US + File 2 only. */
+/* Draws one line of text at (x, y) on the 640 by 448 screen, every frame its box or bar is up (dialog boxes, the status
+   bar). size is the letters' height in dots. The colour comes as 0xAARRGGBB; its red, green and blue are halved to the
+   GS's scale (the drawing chip's, where 0x80 is full brightness) and its alpha set to 0x80. Nothing is drawn for an
+   empty text, for the empty string D_005F35B8, or for a line off the screen. The first and third values are not used.
+   Name: worked out from what it does.
+
+   @bug: every '%' of the text is turned into a space so the text cannot act as a print format, but in the caller's own
+   string, not a copy: the status bar passes the page's address, so an address with a '%' is changed in the browser's
+   memory.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, char *text) {
     char *p;
     s32 r, g, b;
@@ -25,15 +32,18 @@ void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, cha
     if (*(u8 *)text == 0 || text == D_005F35B8) {
         return;
     }
+    /* The font: half-width letters at size by size dots. */
     Font_DoNothing();
     Font_SetHalfType(1);
     set_font_glyph_sizes((u8)size, (u8)size);
     set_second_font_clut(0);
+    /* Halve red, green and blue and put them in the GS's order (red lowest), alpha 0x80. */
     g = (u8)((color & 0xFF00) >> 8);
     b = color & 0xFF;
     r = (u8)((color & 0xFF0000) >> 16);
     color = (u8)(r >> 1) | (((u8)(g >> 1) << 8) | (((u8)(b >> 1) << 16) | 0x80000000));
     set_second_font_color(color);
+    /* Only a line on the screen: spaces for the '%' signs (see the @bug), then draw. */
     if (y + size > 0.0f && y < 448.0f) {
         set_active_font_cursor_xy_second_entry((s16)x, (s16)y);
         for (;;) {
@@ -49,10 +59,16 @@ void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, cha
     }
 }
 
-/* Draws a part of the current texture (u0, v0 to u1, v1) in the rectangle at (x, y) of size w, h, at the far plane
-   (zMax), x scaled to the screen's width; always 1. File 2 stops one texel before u1 here (File 1's caller does it,
-   for v1 too).
-   File 1 JP/US + File 2 only. */
+/* Draws part of the current picture (from texel u0, v0 to u1, v1; a texel is one pixel of the picture) into the screen
+   rectangle at x, y of size w, h, behind everything else (at zMax, the farthest depth); Prim_DrawSprite calls it for
+   the browser's pictures. x and w are scaled from 640 to the screen's real width. Always returns 1; nothing is drawn
+   while drawing is off.
+   Name: from Monster Hunter 2's decomp.
+
+   How the games differ: File 2 stops one texel before u1 here; File 1's caller does that itself, for v1 too.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Prim_Sprite(Sprite *s) {
     s32 ox;
     s32 oy;
@@ -70,6 +86,8 @@ s32 Prim_Sprite(Sprite *s) {
 #ifdef VERSION_F2
     s->u1--;
 #endif
+    /* The GS counts positions in sixteenths of a dot from a corner 4,096 dots away: centre the screen in that space,
+       and scale x and w to its width. */
     ox = (0x1000 - flPs2State.width) / 2 * 16;
     oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
     sx = flPs2State.width / 640.0f;
@@ -77,12 +95,15 @@ s32 Prim_Sprite(Sprite *s) {
     y = s->y * 16;
     w = 16.0f * (s->w * sx);
     h = s->h * 16;
+    /* In frame mode each picture holds half the lines, so y and h are halved. */
     if (flPs2State.field == 0) {
         y >>= 1;
         h >>= 1;
     }
     x += ox;
     y += oy;
+    /* Build the drawing command (a packet) in the scratchpad (fast memory at 0x70000000): the colour at the GS's half
+       brightness, then each corner's texel and position, then queue it. */
     flPS2_Mem_move16_16A((u128 *)gPrimSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |

@@ -15,6 +15,7 @@ u128 *flPS2DmaAddEndTag(u128 *tag, s32 qwc, s32 irq, s32 unused);
    what comes after this heading". In: tag, where to write; qwc, how many units; addr, where the data is (an address
    in the console's fast scratch memory gets a mark saying so); irq, 1 to have the hardware signal when it gets here;
    one unused value. Out: the place just after the heading.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00179620
@@ -37,6 +38,7 @@ u128 *flPS2DmaAddRefTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
 }
 
 /* flPS2DmaAddRefeTag: the same as flPS2DmaAddRefTag, but the chain ends after this piece.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x00179680
@@ -62,6 +64,7 @@ u128 *flPS2DmaAddRefeTag(u128 *tag, s32 qwc, u32 addr, s32 irq, s32 unused) {
    Writes the piece that ends a chain which has just loaded pictures into video memory.
    Its one command tells the graphics chip to forget its remembered copy of the pictures, so it uses the new ones.
    In: pkt, where to write; irq, 1 to have the hardware signal when it is done.
+   Name: from Monster Hunter 1's symbols.
 
    match: the tags are written through the u64 view (`(u128 *)words`), which orders the argument set-up as the
    original.

@@ -56,6 +56,7 @@ extern char lit_628_0036E5C0[];        /* "　", the full-width space */
 /* Sets the keyboard's input mode when it opens: which boards the player may not use, the board it starts on, and what
    the text accepts (modeFlags: digits only, capitals and digits, a phone number). Then shows that board's palette.
    Modes 0 to 3, 5 and 14 are known only by the board they start on (SK_INPUT_* names the others).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    How the games differ: File 1 starts mode 1 on the small letters with no limits; File 2 treats mode 1 like modes 2 and
    5, which also refuse the percent sign.
@@ -134,6 +135,7 @@ void sk_init_mode(u8 mode) {
 /* dakuten_ck: dakuten stands for voicing mark, ck for check.
    Puts a voicing mark on the kana just before the cursor (か becomes が). In: a table of pairs, each a kana and its
    marked form (two bytes each). Out: 1 when the kana was in the table and was swapped, else 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 dakuten_ck(char *pairs) {
@@ -174,6 +176,7 @@ s32 dakuten_ck(char *pairs) {
 
 /* Draws the box behind the key under the cursor, so the player sees which key is picked. Its size comes from the key's
    kind (a wide key, a normal key), stretched by the keyboard's scale.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void disp_keybase(s16 y, s32 color, f32 x) {
@@ -193,6 +196,7 @@ void disp_keybase(s16 y, s32 color, f32 x) {
 
 /* sk_set_etc_data: sk_ stands for soft keyboard.
    Picks the key layout of the current board, then finds the key under the cursor.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_set_etc_data() {
@@ -201,6 +205,7 @@ void sk_set_etc_data() {
 }
 
 /* Tells whether a key types a voicing mark: KBD_MARK_DAKUTEN for ゛, KBD_MARK_HANDAKUTEN for ゜, 0 for any other key.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 dakuten_ck_sub(u8 *key) {
@@ -217,6 +222,7 @@ s32 dakuten_ck_sub(u8 *key) {
 
 /* dakuten_ck_ten: dakuten stands for voicing mark, ck for check.
    Puts the ゛ mark on the kana before the cursor (か to が). Out: 1 when it did.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 dakuten_ck_ten(void) {
@@ -225,6 +231,7 @@ s32 dakuten_ck_ten(void) {
 
 /* dakuten_ck_han: dakuten stands for voicing mark, ck for check, han for half-width.
    Puts the ゜ mark on the kana before the cursor (は to ぱ). Out: 1 when it did.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 dakuten_ck_han(void) {
@@ -232,6 +239,7 @@ s32 dakuten_ck_han(void) {
 }
 
 /* Says whether the keyboard is open (1) or closed (0).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s8 SoftKeyboard_alive_check(void) {
@@ -240,6 +248,7 @@ s8 SoftKeyboard_alive_check(void) {
 
 /* Closes the keyboard and cancels what was typed, for example when the screen behind it closes. It also stops the
    lobby's menu from acting on the same button press (Lb_eat_to_eat).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void SoftKeyboard_exit(void) {
@@ -253,6 +262,7 @@ void SoftKeyboard_exit(void) {
 }
 
 /* Places the keyboard on the screen (x across, y down).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void SoftKeyboard_pos_set(f32 x, s16 y) {
@@ -262,6 +272,7 @@ void SoftKeyboard_pos_set(f32 x, s16 y) {
 
 /* Hands typing back to the on-screen keyboard: the first pad press after the USB keyboard was used calls it, and the
    key cursor comes back onto the keys.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_skb_exec(void) {
@@ -271,6 +282,7 @@ void sk_skb_exec(void) {
 
 /* Hands typing to the USB keyboard: a USB key press calls it, and the key cursor leaves the keys. Until the pad is used
    again, sk_cmd_input types the USB key instead of the on-screen key.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_skb_kill() {
@@ -279,6 +291,7 @@ void sk_skb_kill() {
 }
 
 /* Marks the keyboard open.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_kbd_act_exec(void) {
@@ -286,6 +299,7 @@ void sk_kbd_act_exec(void) {
 }
 
 /* Marks the keyboard closed.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_kbd_act_kill() {
@@ -294,6 +308,7 @@ void sk_kbd_act_kill() {
 
 /* sk_disp_palette_set: sk_ stands for soft keyboard, disp for draw.
    Sets the palette shown to the one the current board belongs to.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_disp_palette_set(void) {
@@ -302,6 +317,7 @@ void sk_disp_palette_set(void) {
 
 /* sk_palette_cursor_set: sk_ stands for soft keyboard.
    On the free-key and fixed-phrase palettes, puts the key cursor where that palette's keys start.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_palette_cursor_set(void) {
@@ -322,6 +338,7 @@ set:
 /* sk_daisyo_chg: sk_ stands for soft keyboard, daisyo for big and small, chg for change.
    Switches the board to its twin: small and big kana, or small letters and capitals, keeping the key cursor where it
    is. Plays the refusal sound when the board has no twin.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sk_daisyo_chg(void) {
@@ -356,6 +373,7 @@ extern u8 kbd_replay_mods;
 
 /* Opens the keyboard. In: the kind of entry (its colours and free keys), the input mode, the longest text allowed (at
    most 256 characters) and the text to start with (or none). Everything else starts afresh.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 2 only.
    Versions: Japanese. */
 void SoftKeyboard_set(int type, u8 mode, u16 maxLen, char *text) {
@@ -430,6 +448,7 @@ void SoftKeyboard_set(int type, u8 mode, u16 maxLen, char *text) {
 #else
 /* Opens the keyboard. In: the kind of entry (its colours and free keys), the input mode, the longest text allowed and
    the text to start with (or none). Everything else starts afresh.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void SoftKeyboard_set(int type, u8 mode, u16 maxLen, char *text) {
@@ -551,6 +570,7 @@ void kbd_plt1_move(key) KbdKey *key; {
    line Up and Down come back onto the keys, Left and Right move along the text. While converting, Up and Down step
    through the kanji candidates and Left and Right make the part being converted (a clause) shorter or longer; with the
    clause button held they move from clause to clause.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void sk_cursor_mv(s32 keys, s32 held) {
@@ -641,6 +661,7 @@ void sk_cursor_mv(s32 keys, s32 held) {
 /* Moves the key cursor with the pad's direction buttons, as File 1's does (on the keys, on the text line, between
    candidates). File 2's difference: while converting, the buttons move between candidates and clauses even when the
    cursor is on the keys.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    match: the goto into the converting branch and the breaks out of the grid loop are the original's jumps; written as
    one condition with returns, the compiler lays the code out differently.
@@ -748,6 +769,7 @@ void sk_cursor_mv(s32 keys, s32 held) {
    goes into the text when nothing is typed and enters the conversion while converting; otherwise it is ignored. Names
    refuse the keys a name may not use (yn_mask_char_check); File 2 also refuses the percent sign in input modes 1, 2 and
    5. The refusal sound plays for a refused key, the typing sound for the others.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug sk_moji_input reads `added` without setting it when a voicing mark is joined or a key enters the conversion. The
    cursor blink then resets or not by whatever the register held. The same in both games.
@@ -858,6 +880,7 @@ done:
    converting, a voicing-mark key still joins its mark, and any other key enters the conversion. The full-width space
    goes into the text when nothing is typed; otherwise it is ignored. Names refuse the keys a name may not use
    (yn_mask_char_check), with the refusal sound.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug sk_moji_input reads `added` without setting it when a voicing mark is joined or a key enters the conversion. The
    cursor blink then resets or not by whatever the register held. The same in both games.
@@ -956,6 +979,7 @@ done:
 
    Step map: wait out the opening frames; the USB keyboard; the first pad press takes typing back from it; the
    direction buttons; the press button (by the key's kind); the other buttons; the answer.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s8 SoftKeyboard_move(char *out, s32 held, s32 pressed) {
@@ -1113,6 +1137,7 @@ s8 SoftKeyboard_move(char *out, s32 held, s32 pressed) {
 
    Step map: wait out the opening frames; the USB keyboard; the first pad press takes typing back from it; the
    direction buttons; the press button (by the key's kind); the other buttons; the answer.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s8 SoftKeyboard_move(char *out, s32 held, s32 pressed) {
@@ -1247,6 +1272,7 @@ void set_active_font_cursor_xy_second_entry(s16, s32);
 
 /* Draws the kanji candidate box while converting: a framed box under the clause, three candidates (the picked one in
    colour) and "picked/total" under them. Runs each frame the keyboard draws.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void kbd_Disp_KouhoGun(f32 x, f32 y) {

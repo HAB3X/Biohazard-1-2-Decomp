@@ -121,7 +121,7 @@ Drafts that do not match the game yet: `func_006AAE20`.
 | `copy_map_room_name` | Copies the name of the current room (gOptionsRoom) from the map's room records (0x58 bytes each; the second form of the name when D_003137DD is set) into the ... |
 | `copy_controller_to_menu_input_f2` | Copies the local player's held buttons (or the first player's when the session is not mode 1 or 2) and the current controller state into the menu's input record |
 | `func_006BBCB0` | Returns the 16-bit value at offset 6 of the current map view record when its check passes and gOpenMenuPage is 2, otherwise -1 |
-| `Char_PlayVoiceStream` | Calls start_object_stream with the D_00740AD0 entry of the actor's character, or with 0xBD when it has an NPC model (0xBC8) other than 0x5B |
+| `Char_PlayVoiceStream` | Calls start_object_stream with the D_00740AD0 entry of the actor's character, or with 0xBD when it has an NPC model (0xBC8) other than 0x5B. Name: worked out ... |
 | `split_text_at_tag` | Finds the first &lt;xy> tag of the text that equals tag, copies the text after it to out and cuts the text there; out is empty when no tag matches |
 | `func_006BDE30` | Clears 0x174 bytes of an object, marks it as in use and sets its id to -1 |
 | `item_shows_count` | Whether an inventory entry's detail is shown (File 1's version of the same name, plus item 0x13, which never is, and 0x9B) |
@@ -474,7 +474,7 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 
 | Function | What it does |
 |---|---|
-| `func_006BACD0` | Copies three blocks of inventory menu data from a record into their work areas |
-| `Window_SetSpeakerTextF2` | Puts the message text into the speaker line |
+| `func_006BACD0` | Copies three blocks of saved menu data from record r back into the game: the map data (as long as the record's first word says), D_00767018 (128 bytes) and the ... |
+| `Window_SetSpeakerTextF2` | Puts the speaker's name for a message into the window's speaker line (its one caller, func_006ABD70, is not in C yet) |
 
 Made by `tools/signs.py`.

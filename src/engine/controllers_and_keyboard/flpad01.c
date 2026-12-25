@@ -14,6 +14,7 @@
 /* flPADInitialize: Capcom's low-level library, controller initialize.
    Switches the controllers on when the game starts, so the game can read the buttons. Out: 1 when the
    controllers started, 0 when they could not (the answer of tarPADInit, which does the work below this file).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018E570
@@ -33,6 +34,7 @@ s32 flPADInitialize(void) {
 
 /* flPADDestroy: Capcom's low-level library, controller destroy.
    Switches the controllers off: wipes the controllers' records and closes the link to them (tarPADDestroy).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018E5E0
@@ -42,6 +44,7 @@ void flPADDestroy(void) {
 
 /* flPADWorkClear: wipes the game's record of each controller (flpad_root: the buttons held and pressed, the sticks and
    the controller's kind), so no old button press is left over (fl: Capcom's low-level library; PAD: controller).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018E5F0
@@ -52,6 +55,7 @@ void flPADWorkClear(void) {
 /* flPADConfigSet: keeps a controller's settings and applies its three stick dead zones (how far a stick must move
    before it counts). The game runs it when the controllers start (flPADInitialize). In: cfg, the settings; i,
    which controller.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0018E630

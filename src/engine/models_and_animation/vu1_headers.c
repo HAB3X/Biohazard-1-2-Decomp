@@ -174,6 +174,7 @@ typedef struct {
    get none) and its mesh's kind: rigid, bending (skinned) or plain-coloured. Notes the program's number and its
    description in g. The number stays -1 when no program fits, and the part is not drawn. Ported from Monster Hunter 2's
    decomp (mh2-decomp, CC0), with this game's table.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
 void Vu1_SelectProgram(ModelEntry *g) {
@@ -410,6 +411,7 @@ void Vu1_SelectProgram(ModelEntry *g) {
 /* clang-format on */
 
 /* Multiplies two 4x4 matrices: out = a times b (fl: Capcom's drawing library).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void flPS2matMul(f32 *out, const f32 *a, const f32 *b) {
@@ -517,6 +519,7 @@ static asm void flPS2matMul2(f32 *dst, f32 *ab, f32 *a, f32 *b, f32 *c) {
 // src: MH1-SYM 0x0017C000
 /* Multiplies two matrices (m = a times b) and gives n, m's turn part with each row made one unit long, for turning the
    surfaces' facing directions (fl: Capcom's drawing library).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void flPS2matMulNormalize33(f32 *n, f32 *m, const f32 *a, const f32 *b) {
@@ -650,6 +653,7 @@ static asm void PS2SHADER_ADD_LIGHTVECD3(f32 *dst, f32 *model, f32 *dirs) {
 // src: MH1-SYM 0x0017C1C0
 /* Places the point v in m's own frame (through m's inverse), as three rows for VU1, with its scale in *f; for one point
    light.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *v) {
@@ -690,6 +694,7 @@ static void PS2SHADER_ADD_LIGHTVECP1(f32 *out, f32 *f, const f32 *m, const f32 *
 // src: MH1-SYM 0x0017C360 (the symbol list's place; an older guess put it at 0x0017C3E0)
 /* Places three lights in m's frame, as columns: the first is a direction (one unit long, through the turn part), the
    other two are points (through m's inverse). f gets the lighting constants.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_LIGHTVECD1P2(f32 *out, f32 *f, const f32 *m, const f32 *l) {
@@ -759,6 +764,7 @@ static void PS2SHADER_ADD_LIGHTVECD1P2(f32 *out, f32 *f, const f32 *m, const f32
 
 // src: MH1-SYM 0x0017C5D0
 /* As PS2SHADER_ADD_LIGHTVECD1P2, but the two points go through all of m.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_LIGHTVECD1P2_2(f32 *out, f32 *f, const f32 *m, const f32 *l) {
@@ -812,6 +818,7 @@ static void PS2SHADER_ADD_LIGHTVECD1P2_2(f32 *out, f32 *f, const f32 *m, const f
 // src: MH1-SYM 0x0017C7F0 (the symbol list's place; an older guess put it at 0x0017C8A0)
 /* The three lights' colours folded into one: first the room's base light (ambient), then the base light plus the lights
    times s, each at most s (alpha 128).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_LIGHTCOL3(f32 *out, f32 s) {
@@ -854,6 +861,7 @@ static void PS2SHADER_ADD_LIGHTCOL3(f32 *out, f32 s) {
 
 // src: MH1-SYM 0x0017C960
 /* The three lights' colours: first the base light (ambient), then the lights times s, each at most s (alpha 128).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
@@ -903,6 +911,7 @@ static void PS2SHADER_ADD_LIGHTCOL3_2(f32 *out, f32 s) {
 }
 
 /* The base light's colour into a, and the light's (times s, at most s; alpha 128) into b.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_LIGHTCOL1(f32 *a, f32 *b, f32 s) {
@@ -927,6 +936,7 @@ static void PS2SHADER_ADD_LIGHTCOL1(f32 *a, f32 *b, f32 s) {
 
 /* Copies rows 0, 1 and 3 of the texture slide matrix (kept in the scratchpad at 0x3FC0) for VU1 (UV scroll: sliding a
    texture across its surface).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 static void PS2SHADER_ADD_UVSCROLL(f32 *out) {
@@ -978,6 +988,7 @@ L_skip:
 
 /* Vu1Pkt_Plain: writes the header for the simplest program, with no lights: the base colour (scaled) and the matrices
    (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_Plain(ModelEntry *g, u32 start, u32 buf) {
@@ -998,6 +1009,7 @@ u32 Vu1Pkt_Plain(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_Dir3Scroll: writes the header for three direction lights and a sliding texture: base light, matrices, the
    lights' directions and colour, and the slide (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_Dir3Scroll(ModelEntry *g, u32 start, u32 buf) {
@@ -1025,6 +1037,7 @@ u32 Vu1Pkt_Dir3Scroll(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_Scroll: writes the smallest header, for the shadow programs: the light scale and the matrices (VU1 drawing
    packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_Scroll(ModelEntry *g, u32 start, u32 buf) {
@@ -1046,6 +1059,7 @@ u32 Vu1Pkt_Scroll(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_Dir3ScrollFog: as Vu1Pkt_Dir3Scroll, with fog (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_Dir3ScrollFog(ModelEntry *g, u32 start, u32 buf) {
@@ -1074,6 +1088,7 @@ u32 Vu1Pkt_Dir3ScrollFog(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_Fade: writes the header for a part with a fade colour: the colour and the matrices (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_Fade(ModelEntry *g, u32 start, u32 buf) {
@@ -1095,6 +1110,7 @@ u32 Vu1Pkt_Fade(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_FadeScroll: writes the fade colour, the matrices and the texture slide (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_FadeScroll(ModelEntry *g, u32 start, u32 buf) {
@@ -1118,6 +1134,7 @@ u32 Vu1Pkt_FadeScroll(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_FadeScrollFog: writes the fade colour, the matrices, the texture slide and the fog (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_FadeScrollFog(ModelEntry *g, u32 start, u32 buf) {
@@ -1144,6 +1161,7 @@ u32 Vu1Pkt_FadeScrollFog(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_FadeScrollFogView: writes the fade colour, the matrices, the texture slide, the fog and the viewport (VU1
    drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_FadeScrollFogView(ModelEntry *g, u32 start, u32 buf) {
@@ -1171,6 +1189,7 @@ u32 Vu1Pkt_FadeScrollFogView(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_FadeView: writes the fade colour, the matrices and the viewport (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_FadeView(ModelEntry *g, u32 start, u32 buf) {
@@ -1195,6 +1214,7 @@ u32 Vu1Pkt_FadeView(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_LitFog: writes the header for one direction light and two point lights: the fog, the matrices, and the lights'
    places and colours (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFog(ModelEntry *g, u32 start, u32 buf) {
@@ -1222,6 +1242,7 @@ u32 Vu1Pkt_LitFog(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_LitFogBones: as Vu1Pkt_LitFog for a part that bends: up to 32 bone matrices, each with its facing matrix (VU1
    drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFogBones(ModelEntry *g, u32 start, u32 buf) {
@@ -1251,6 +1272,7 @@ u32 Vu1Pkt_LitFogBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFogView: as Vu1Pkt_LitFog, with the viewport matrix (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFogView(ModelEntry *g, u32 start, u32 buf) {
@@ -1279,6 +1301,7 @@ u32 Vu1Pkt_LitFogView(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFogViewBones: as Vu1Pkt_LitFogBones, with the viewport matrix (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFogViewBones(ModelEntry *g, u32 start, u32 buf) {
@@ -1310,6 +1333,7 @@ u32 Vu1Pkt_LitFogViewBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFadeFog: as Vu1Pkt_LitFog, with the fade colour (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFadeFog(ModelEntry *g, u32 start, u32 buf) {
@@ -1338,6 +1362,7 @@ u32 Vu1Pkt_LitFadeFog(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFadeFogBones: as Vu1Pkt_LitFogBones, with the fade colour (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFadeFogBones(ModelEntry *g, u32 start, u32 buf) {
@@ -1369,6 +1394,7 @@ u32 Vu1Pkt_LitFadeFogBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFadeFogScroll: as Vu1Pkt_LitFadeFog, with the texture slide (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFadeFogScroll(ModelEntry *g, u32 start, u32 buf) {
@@ -1400,6 +1426,7 @@ u32 Vu1Pkt_LitFadeFogScroll(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_LitFadeFogScrollBones: the header of the bending lit programs: as Vu1Pkt_PointFadeFogScrollView's, with up to
    32 bone matrices (each with its facing matrix) and three lights (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFadeFogScrollBones(ModelEntry *g, u32 start, u32 buf) {
@@ -1434,6 +1461,7 @@ u32 Vu1Pkt_LitFadeFogScrollBones(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_PointFadeFogScrollView: the header of the lit programs: the matrices, the light and the fog, then a jump into
    buf and the program's start (an MSCAL code: "start the VU1 program here") (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_PointFadeFogScrollView(ModelEntry *g, u32 start, u32 buf) {
@@ -1469,6 +1497,7 @@ u32 Vu1Pkt_PointFadeFogScrollView(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_PointFadeScrollView: as Vu1Pkt_PointFadeFogScrollView, without fog (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_PointFadeScrollView(ModelEntry *g, u32 start, u32 buf) {
@@ -1503,6 +1532,7 @@ u32 Vu1Pkt_PointFadeScrollView(ModelEntry *g, u32 start, u32 buf) {
 
 /* Vu1Pkt_Dir3ScrollFogBones: the header for a part that bends, lit by three direction lights: the bones' matrices, the
    lights' directions and colour, fog and the texture slide (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_Dir3ScrollFogBones(ModelEntry *g, u32 start, u32 buf) {
@@ -1531,6 +1561,7 @@ u32 Vu1Pkt_Dir3ScrollFogBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_LitFogScrollBones: as Vu1Pkt_LitFogBones, with the texture slide (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_LitFogScrollBones(ModelEntry *g, u32 start, u32 buf) {
@@ -1562,6 +1593,7 @@ u32 Vu1Pkt_LitFogScrollBones(ModelEntry *g, u32 start, u32 buf) {
 }
 
 /* Vu1Pkt_FadeScrollView: the header for the unlit programs: the matrices only (VU1 drawing packet).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 Vu1Pkt_FadeScrollView(ModelEntry *g, u32 start, u32 buf) {

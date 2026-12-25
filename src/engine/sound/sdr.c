@@ -78,6 +78,7 @@ s32 SdrGetStateSend(u32 cmd, s32 arg);
 
 /* Empties the command queue: clears the read, write and send places and marks all 32 slots free. (Tamsoft's driver
    calls it sdr_initQue; the name comes from the game's own symbols.)
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002141B0
@@ -94,6 +95,7 @@ void sdr_initQue(void) {
 }
 
 /* SdrDelayThread's alarm: wakes the thread that is waiting there.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void wake_thread_on_alarm(s32 id, u16 time, void *thread) {
@@ -104,6 +106,7 @@ void wake_thread_on_alarm(s32 id, u16 time, void *thread) {
 /* SdrDelayThread: Sdr stands for sound driver.
    Waits `hsync` lines of the TV picture (horizontal blanks: about 15,700 a second) by sleeping until an alarm
    wakes it. Answers -2 when no alarm could be set.
+   Name: from the game's own text ("SDR: SdrDelayThread: Error: SetAlarm").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrDelayThread(s32 hsync) {
@@ -116,6 +119,7 @@ s32 SdrDelayThread(s32 hsync) {
 
 /* Connects the remote call channel id to cd, trying again (a line's wait at a time) until the IOP's side of the sound
    driver is up. Answers 0 when connected, -1 when it fails.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00214210
@@ -135,6 +139,7 @@ loop:
 
 /* Starts the sound driver: empties the queue, connects both channels and makes their two locks. Does nothing when it is
    already connected. Answers 0 when ready, -1 when a step fails (each failure has its message).
+   Name: from the game's own text ("SDR: SdrInit: Error").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrInit(void) {
@@ -177,6 +182,7 @@ s32 SdrInit(void) {
 
 /* cb_sifRpc: cb stands for callback, sif for processor link (SIF), Rpc for remote call (RPC).
    Runs when a remote call has finished: opens its lock again (the lock's number comes as the parameter).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x00214CA0
@@ -193,6 +199,7 @@ void signal_semaphore_from_interrupt(void *sema);
    the call fails.
 
    NOT USED BY FILE 2: its own is in libraries/unidentified/nh9_a_f2.c.
+   Name: from the game's own text ("SDR: SdrGetStateSend: Error: Rpc").
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -209,6 +216,7 @@ s32 SdrGetStateSend(u32 cmd, s32 arg) {
 
 /* Starts the sound driver at boot, asks for its state, turns the sound on and empties the sound bank load queue. Always
    1.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 init_sdr_audio_control(void) {
@@ -220,6 +228,7 @@ s32 init_sdr_audio_control(void) {
 }
 
 /* Starts the sound driver and the sound bank load queue (init_sdr_audio_control).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void init_engine_audio_and_banks(void) {
@@ -227,6 +236,7 @@ void init_engine_audio_and_banks(void) {
 }
 
 /* Empties the sound bank load queue and points its buffer at the load area in the work memory.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void clear_sound_bank_queue(void) {
@@ -238,6 +248,7 @@ void clear_sound_bank_queue(void) {
 
 /* Answers whether sound bank i has loaded: 0 when no load was ever queued for it (its sounds play at once), 1 when its
    load has finished, -1 while it is still loading.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 query_sound_bank_request_state(s32 i) {
@@ -256,6 +267,7 @@ s32 query_sound_bank_request_state(s32 i) {
 }
 
 /* Closes the sound bank file being read (if one is open) and empties the load queue.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void close_sound_bank_loader(void) {
@@ -279,6 +291,7 @@ void close_sound_bank_loader(void) {
 /* SdrSeReq: Sdr stands for sound driver, Se for sound effect, Req for request.
    Queues a sound effect to play: key is bank << 16 | sound << 8 | a third byte. A volume, pan (left-right) or pitch
    below 0 uses the bank's own; flag is passed on. Answers 0 when queued, -1 when the queue is full.
+   Name: from the game's own text ("SDR: SdrSeReq: Warning: sndque").
 
    match: -O4 is what the original was built with; the flags made with CheckCmdReq from `? 1 : 0` tests, as in Code:
    Veronica X's SdrSeReq (recvx-decomp src/ps2/veronica/prog/ps2_snddrv.c, MIT; Outbreak's adds the flag).
@@ -308,6 +321,7 @@ s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag) {
 
 /* Stops a sound effect: drops its requests still in the queue and queues a stop (command 8), unless a stop for it is
    already queued. Answers 0, or -1 when the queue is full.
+   Name: from the game's own text ("SDR: SdrSeCancel: Warning: sndque").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrSeCancel(u32 key) {
@@ -346,6 +360,7 @@ s32 SdrSeCancel(u32 key) {
 #pragma optimization_level 4
 /* Queues a change to a playing sound's volume, pan or pitch (below 0: leave it as it is). Answers 1 when nothing is to
    change, 0 when queued, -1 when the queue is full.
+   Name: from the game's own text ("SDR: SdrSeChg: Warning: sndque").
 
    match: -O4 as in SdrSeReq; CheckCmdChg and the slot reached by index each time, as in Code: Veronica X's SdrSeChg
    (recvx-decomp, MIT).
@@ -376,6 +391,7 @@ s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch) {
 #pragma pop
 
 /* Queues a change of the loudness of all sound effects.
+   Name: from the game's own text ("SDR: SdrSeMasterVol: Warning: sndque").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrSeMasterVol(u16 vol) {
@@ -391,6 +407,7 @@ s32 SdrSeMasterVol(u16 vol) {
 }
 
 /* Queues a change of the loudness of channel ch.
+   Name: from the game's own text ("SDR: SdrMasterVol: Warning: sndque").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrMasterVol(u8 ch, u16 vol) {
@@ -406,6 +423,7 @@ s32 SdrMasterVol(u8 ch, u16 vol) {
 }
 
 /* Queues a command that stops every sound.
+   Name: from the game's own text ("SDR: SdrAllStop: Warning: sndque").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrAllStop(void) {
@@ -421,6 +439,7 @@ s32 SdrAllStop(void) {
 }
 
 /* Queues a command that silences every sound (mute not 0) or lets them play again (0).
+   Name: from the game's own text ("SDR: SdrAllMute: Warning: sndque").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrAllMute(s32 mute) {
@@ -436,6 +455,7 @@ s32 SdrAllMute(s32 mute) {
 }
 
 /* Queues the sound output: stereo (1) or mono (0).
+   Name: from the game's own text ("SDR: SdrSetOutputMode: Warning: sndque").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrSetOutputMode(s32 stereo) {
@@ -455,6 +475,7 @@ s32 SdrSetOutputMode(s32 stereo) {
 
 /* Packs a sound effect command into the send bytes: its 4-byte word, then only the parts its command number says are
    given (volume, pan, a 2-byte pitch), then its flag and the end mark. Answers -1 when the send bytes are full.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 pack_sdr_se_command_with_optional_fields(u32 cmd, s32 a, s32 b, s32 c, s32 d) {
@@ -508,6 +529,7 @@ s32 pack_sdr_se_command_with_optional_fields(u32 cmd, s32 a, s32 b, s32 c, s32 d
 
 /* Packs command 0x35 into the send bytes: its 4-byte word and three more bytes, then the end mark. Answers -1 when the
    send bytes are full.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 pack_sdr_word_and_payload(SdrSlot *s) {
@@ -542,6 +564,7 @@ s32 pack_sdr_word_and_payload(SdrSlot *s) {
 
 /* Packs a command of up to 8 bytes into the send bytes: up to 4 bytes of its word, then up to 4 more, then the end
    mark. Answers -1 when it is too long or does not fit.
+   Name: from the game's own text ("SDR: snddrv.c: makebuff8: Error").
    Games: Both games.
    Versions: Japanese. */
 s32 makebuff8(u32 cmd, s32 len, s32 b0, s32 b1, s32 b2, s32 b3) {
@@ -576,6 +599,7 @@ s32 makebuff8(u32 cmd, s32 len, s32 b0, s32 b1, s32 b2, s32 b3) {
 
 /* Packs the first len bytes (up to 4) of a command word into the send bytes, then the end mark. Answers -1 when it is
    too long or does not fit.
+   Name: from the game's own text ("SDR: snddrv.c: makebuff: Error").
    Games: Both games.
    Versions: Japanese. */
 s32 makebuff(u32 cmd, s32 len) {
@@ -599,6 +623,7 @@ s32 makebuff(u32 cmd, s32 len) {
 
 /* Packs the first len bytes of a command that goes on for total bytes, with no end mark yet (the caller adds the rest).
    Answers -1 when it is too long or does not fit.
+   Name: from the game's own text ("SDR: snddrv.c: makebuff_ext: Error").
    Games: Both games.
    Versions: Japanese. */
 s32 makebuff_ext(u32 cmd, s32 len, s32 total) {
@@ -622,6 +647,7 @@ s32 makebuff_ext(u32 cmd, s32 len, s32 total) {
 /* sending_req: req stands for request.
    Packs one queued command into the send bytes; its command number says how many bytes it takes. A blanked command
    (0x7F) or an empty slot packs nothing. Answers -1 for a command it does not know or when the bytes are full.
+   Name: from the game's own text ("SDR: snddrv.c: sending_req: Error").
 
    match: the byte parameters of the two packers it calls are plain ints (as Monster Hunter's prototypes have them).
    With u8 parameters the compiler converts each argument as it goes, which puts the command in a0 before the slot's
@@ -715,6 +741,7 @@ s32 sending_req(SdrSlot *s) {
    Sends the queued commands to the driver, once a frame: packs every queued command, then sends the bytes in one remote
    call; the call's end opens the lock again. With nowait it gives up (-1) when the last send is still going; else it
    waits for it.
+   Name: from the game's own text ("SDR: SdrSendReq: Error: Rpc").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrSendReq(s32 nowait) {
@@ -761,6 +788,7 @@ s32 SdrSendReq(s32 nowait) {
 }
 
 /* Sends the queued sound commands to the driver (SdrSendReq).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
 s32 flSndControll(s32 nowait) {
@@ -768,6 +796,7 @@ s32 flSndControll(s32 nowait) {
 }
 
 /* Queues a command that clears sound port `port`.
+   Name: from the game's own text ("SDR: SdrPortClr: Warning: sndque").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrPortClr(s32 port) {
@@ -791,6 +820,7 @@ typedef struct SdrDmaCmd {
 
 /* Queues the three blocks of a sound bank (command 0x4F each: its place in main memory and its size), which the driver
    then copies across itself. The queue's place is read once and written back at the end.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1-SYM 0x002145D0
@@ -826,6 +856,7 @@ void sdr_dmaadr_set(u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
    Queues the load of sound bank `bank` from main memory: its header, its sound table and its sounds (each on a 16-byte
    boundary, under 2 MB). Answers 0 when queued, -1 when the queue lacks 4 free slots, -2 for a bank number over 0xFFF,
    -3 for a block not on a 16-byte boundary, -4 for one too large.
+   Name: from the game's own text ("SDR: SdrDmaLoadReq: Error").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
@@ -862,6 +893,7 @@ s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
 }
 
 /* Answers whether the last send has finished: 0 when it has; with nowait, 1 when it has not (else it waits).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00214C50
@@ -879,6 +911,7 @@ s32 SdrChkSendReq(s32 nowait) {
 
 /* SdrGetStateReceive: Sdr stands for sound driver.
    Answers the state value SdrGetStateSend asked for, once it has come (with nowait, -1 when it has not yet).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00214D50
@@ -898,6 +931,7 @@ s32 SdrGetStateReceive(s32 nowait) {
 }
 
 /* Asks the driver for state value cmd and waits for the answer.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00214DB0
@@ -912,6 +946,7 @@ s32 SdrGetState(u32 cmd, s32 arg) {
 
 /* Queues the echo (reverb) settings of core 0 to 2 of the sound chip (the SPU2): the echo's kind (0 to 9), depth, delay
    and feedback. Answers -3 for a bad core, -2 for a bad kind, -1 when the queue is full.
+   Name: from the game's own text ("SDR: SdrSetRev: Error").
    Games: Both games.
    Versions: Japanese. */
 s32 SdrSetRev(u32 core, u32 mode, s16 depth, u8 delay, u8 feedback) {

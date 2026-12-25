@@ -14,18 +14,18 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GamePhase_PlayMessage` | Phase 4, a message that is played: fades out, collects the characters, runs the staged message until it ends, then reloads the room and goes back to phase 2 ... |
+| `GamePhase_PlayMessage` | Phase 4, a message (cutscene) plays in File 1: the screen fades to black, the message plays to its end, then the room loads again and play goes on (phase 2), ... |
 
 ### [game_phase_playing.c](game_phase_playing.c)
 
 | Function | What it does |
 |---|---|
-| `GamePhase_LeavePlay` | Clears the playing phase's screen work: the message queue, the vibration and the render callbacks |
-| `Map_IsBlocked` | Whether the map cannot be opened: never when the map state byte (0xC7) is set; otherwise it is blocked when gGame.ownCharOut or unkBD is set, bit 0 of unkB9 is ... |
-| `Game_UpdateFrame` | Runs one frame of the game world: script, players, enemies, collisions, camera, sound and screen work |
-| `Msg_IsUp` | Whether a message is up (gGame.msgPlaying) |
-| `PlayTime_Count` | Adds one frame (two on half rate) to the play time clock of hours, minutes, seconds and frames |
-| `ScenarioEnd_Countdown` | Once a frame: when gGame.ownCharOut is set, fades the screen and the two sound streams out, counts 80 frames, then sets the scenario-ending flag (online it ... |
+| `GamePhase_LeavePlay` | Tidies the screen as play stops for another phase (GamePhase_Playing calls it): closes the status menu, hides the virus meter, empties the message queue, stops ... |
+| `Map_IsBlocked` | Says whether the map can be opened now: 1 when it is blocked, 0 when it can open |
+| `Game_UpdateFrame` | Runs one frame of the game world while you play (GamePhase_Playing, GamePhase_PlayMessage): the room script, then every character, enemy, item, effect, sound ... |
+| `Msg_IsUp` | Says whether a message (cutscene) is up: gGame.msgPlaying, not 0 while one plays |
+| `PlayTime_Count` | Moves the play time clock (hours, minutes, seconds and 60ths of a second) on by one frame: 2 at half rate (30 frames a second, normal play), else 1 |
+| `ScenarioEnd_Countdown` | Ends the scenario for us when our character is out (gGame.ownCharOut, set when it collapses or is gone): the screen and the two sound streams fade out, and 80 ... |
 
 ### [game_phase_playing_f1.c](game_phase_playing_f1.c)
 
@@ -33,7 +33,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Game_IsScenarioEnding` | Whether the scenario is ending (gGame.unkA6) |
+| `Game_IsScenarioEnding` | Says whether the scenario is ending: gGame.unkA6, set when our character is out (ScenarioEnd_Countdown) or the players asked to end it |
 
 Drafts that do not match the game yet: `GamePhase_Playing`.
 
@@ -43,9 +43,9 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `Map_OpenIfPadNotDualShock` | Outside session mode 1, opens the map (which pauses the game) when the pad in port 0 is not a DualShock 2 |
-| `Map_UpdateOpenClose` | Outside session mode 1, and while D_0024ADA8 is 0, opens or closes the map: it stays open while byte 0xC7 of the game state is 1 and closes while Map_IsBlocked ... |
-| `Game_IsScenarioEnding` | Returns the game state's byte 0xA6 |
+| `Map_OpenIfPadNotDualShock` | Opens the map when the controller in port 1 (port 0 to the code) is not a DualShock 2, outside online play (session mode 1) |
+| `Map_UpdateOpenClose` | Opens or closes the map once a frame while you play offline (not session mode 1) and D_0024ADA8 is 0: the map stays open while gGame.unkC7[0] is 1 and is shut ... |
+| `Game_IsScenarioEnding` | Says whether the scenario is ending: gGame.unkA6, set when our character is out (ScenarioEnd_Countdown) or the players asked to end it |
 
 ### [game_phase_scenario_intro_f1.c](game_phase_scenario_intro_f1.c)
 
@@ -53,21 +53,21 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GamePhase_ScenarioIntro` | Phase 14, how a scenario begins: sets the scenario up, plays Outbreak's opening movie unless session mode 1 is on (a button press skips it), runs the room's ... |
-| `IsMarkInGame` | Whether Mark is one of the players (online it reads the roster of four) |
-| `ScenarioIntro_StartMusic` | Starts an opening tune on stream channel 1: Outbreak has one set of tunes by our character when Mark is not playing and another when he is; The Hive, Below ... |
+| `GamePhase_ScenarioIntro` | Phase 14, how a scenario begins in File 1: the player sees Outbreak's opening movie (offline only; button 0x8000 skips it), then the scenario's opening scenes ... |
+| `IsMarkInGame` | Says whether Mark is one of the characters in this game: 1 yes, 0 no (online it reads the four players' roster) |
+| `ScenarioIntro_StartMusic` | Starts the opening tune of the scenario's first scene on stream channel 1 (GamePhase_ScenarioIntro step 6): Outbreak picks by our character from one list when ... |
 
 ### [game_phases.c](game_phases.c)
 
 | Function | What it does |
 |---|---|
-| `Room_Reload` | Loads the current room again: model slots, scene, characters and their resources, with the loading flag set meanwhile |
-| `GamePhase_BeforeOnlineWait` | Phase 5: clears gGame.unk29 (the start phase and the load flag also set it), steps through and goes on to phase 7, the wait for the other players |
-| `OnlineStart_SendPlayerInfo` | Tells the other players our player number and three boot-info bytes (message 1) |
-| `OnlineStart_SendRandomSeed` | When the session is up, tells the other players the game's random seed (message 0) |
-| `GamePhase_WaitForOnlinePlayers` | Phase 7: starts an online game: waits for the other players, telling them about ours every 32 frames, sends the random seed and goes on to phase 14; after 3600 ... |
-| `GamePhase_WaitForExitRequest` | Phase 6: when D_0048BF89 is set, sets D_0048BF8B, calls the session's end call and leaves for phase 12 |
-| `GamePhase_ChangeRoom` | Phase 3, a door to the next room: fades out and stops the sound (steps 0 to 2), takes the next scenario and room, reloads the room (3, 4), then fades in and ... |
+| `Room_Reload` | Loads the current room again after a message (cutscene) has played in it (GamePhase_PlayMessage): its work, resources, characters and camera, with the loading ... |
+| `GamePhase_BeforeOnlineWait` | Phase 5, before an online game starts: clears gGame.unk29, opens the message screen, starts the in-game drawing and goes straight on to phase 7 (the wait for ... |
+| `OnlineStart_SendPlayerInfo` | Tells the other players who we are as an online game starts: message 1 (8 bytes) with our player number and our character, costume and model |
+| `OnlineStart_SendRandomSeed` | Sends the other players the game's random seed (message 0, its two low bytes), so every console has the same seed |
+| `GamePhase_WaitForOnlinePlayers` | Phase 7, the start of an online game: the player waits while the consoles find each other |
+| `GamePhase_WaitForExitRequest` | Phase 6: waits, once a frame, for D_0048BF89 (a request to leave); then sets D_0048BF8B, ends the session and goes to phase 12 (the scenario's end) |
+| `GamePhase_ChangeRoom` | Phase 3, going through a door to the next room: the screen fades to black and the sound stops, the next room loads, then the screen fades back in and play goes ... |
 
 ### [game_phases_f1.c](game_phases_f1.c)
 
@@ -93,12 +93,12 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GameTask_RunPhase` | Runs the current game phase (gGame.state) once a frame, between the session's start-of-frame and end-of-frame work (phase 15 returns before the end-of-frame ... |
-| `GameTask_Run` | The game task's callback: step 0 starts the task (GameTask_Init), step 1 runs the game phase each frame (GameTask_RunPhase) |
-| `GamePhase_Enter` | Switches to a game phase and clears its step counters and timer |
-| `GamePhase_Start` | Phase 0, the start of the game: offline it goes to phase 8 (back into the saved room) when gBootInfo.resume is set (the player chose to go on with a suspended ... |
-| `GamePhase_EnterRoom` | Phase 1: loads the current room, fades in and goes on to phase 2 (playing) |
-| `Players_RestoreRooms` | Clears the model slots and interaction records and, from the room saved for each player (or the current room), sets the room of our player and of the four ... |
+| `GameTask_RunPhase` | Runs the current game phase (gGame.state) once a frame for as long as a game is on: the phase decides what the player sees (playing, a door, a message, results ... |
+| `GameTask_Run` | The game task, run once a frame from the start of a game to its end: on its first frame it sets the game up (GameTask_Init), then it runs the game phase every ... |
+| `GamePhase_Enter` | Switches the game to phase state (see the list at the top of game_task.c) and starts it from step 0 with its counters and timer cleared |
+| `GamePhase_Start` | Phase 0, the first frame of a game (GameTask_RunPhase) |
+| `GamePhase_EnterRoom` | Phase 1, in one frame: loads the current room with the loading flag set, sets the camera, fades in from black and goes on to phase 2 (play) |
+| `Players_RestoreRooms` | Gets the rooms ready to go back into after a message or as a scenario opens (GamePhase_PlayMessage, GamePhase_ScenarioIntro): clears the room's work and the ... |
 
 ### [game_task_f1.c](game_task_f1.c)
 
@@ -106,8 +106,8 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GameTask_Init` | Starts the game task: clears the two scene blocks, marks the game as in play, enters phase 0, sets up the model part arena and registers the cleanup function |
-| `GameTask_Cleanup` | The game task's cleanup function; it does nothing in File 1 |
+| `GameTask_Init` | Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: clears the two scene blocks, marks the game as in play, enters ... |
+| `GameTask_Cleanup` | The game task's cleanup function, run when the task ends; it does nothing |
 
 ### [game_task_f2.c](game_task_f2.c)
 
@@ -115,8 +115,8 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GameTask_Init` | Starts the game task: clears the two scene blocks, marks the game as in play, enters phase 0, sets up the model part arena and registers the cleanup function |
-| `GameTask_Cleanup` | The game task's cleanup function; it does nothing in File 2 |
+| `GameTask_Init` | Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: clears the two scene blocks, marks the game as in play, enters ... |
+| `GameTask_Cleanup` | The game task's cleanup function, run when the task ends; it does nothing |
 
 ### [results.c](results.c)
 
@@ -130,16 +130,16 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GamePhase_ShowResults` | Phase 13, after a scenario: in session mode 1 it hands over to GamePhase_ShowResultsOnline; otherwise it only fades the save picture in and out and goes to ... |
-| `ErrorPicture_Release` | Releases the error picture (resource 0x4000) |
-| `ResultScreen_LoadPictures` | Loads the results screen's six pictures (result.tex) as resources 0x2600 to 0x2605 and clears the bytes that say what is loaded |
-| `ResultScreen_Init` | Sets up the results screen's work: its pictures, then the event list, the special items and the new facts files one after the other |
-| `ResultScreen_DrawFrame` | Draws the results screen: its background and border, its sprites, the page mark and two lines of text |
-| `SaveNotice_ReleasePicture` | Releases resource 0x2600, the picture SaveNotice_Draw shows |
-| `SaveNotice_Draw` | Draws the picture in resource 0x2600 (probably the save picture, or in session mode 1 results picture 0, as the results pictures are loaded first) and, in ... |
-| `GamePhase_ShowResultsOnline` | Phase 13 in session mode 1: loads the results files and pictures, shows the results screen and the save notice, fades and goes on to phase 15 |
-| `ResultScreen_DrawStatsPage` | Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve values (five counts func_34CE90 fills in, the ... |
-| `ResultScreen_DrawEventList` | Draws a page of the events list: its panels, a heading with the completion rate, and up to eight event names from the first one shown |
+| `GamePhase_ShowResults` | Phase 13, the end of a scenario |
+| `ErrorPicture_Release` | Frees the error picture (resource 0x4000) and packs memory |
+| `ResultScreen_LoadPictures` | Loads the results screen's six pictures from result.tex into resources 0x2600 to 0x2605 and keeps their slots |
+| `ResultScreen_Init` | Sets up the online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its work (0x540 bytes in the script buffer), loads the pictures, ... |
+| `ResultScreen_DrawFrame` | Draws what every results page shares: the dark backdrop and border, the panels, the mark of the page you are on and the two lines of text at the top |
+| `SaveNotice_ReleasePicture` | Frees resource 0x2600, the picture SaveNotice_Draw shows, and packs memory |
+| `SaveNotice_Draw` | Draws the picture in resource 0x2600 full screen, once a frame while the save screen runs |
+| `GamePhase_ShowResultsOnline` | Phase 13 in online play: the player sees the results screen (players, stats and events pages) until it closes, then the save picture fades in, the memory card ... |
+| `ResultScreen_DrawStatsPage` | Draws the results screen's stats page once a frame while you look at it (ResultScreen_RunOnline calls it): the panels, fourteen headings, twelve numbers and ... |
+| `ResultScreen_DrawEventList` | Draws a page of the results screen's events list once a frame while you look at it (ResultScreen_RunOnline calls it): the panels, arrows when there are events ... |
 
 ### [results_f2.c](results_f2.c)
 
@@ -147,15 +147,15 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `ResultScreen_Init` | Sets up the results scene's work in the script buffer, decodes its two text files one after the other and loads its pictures |
-| `ResultScreen_LoadPictures` | Reads the results scene's picture archive and, for each picture, decompresses it and registers it in the resource cache |
-| `ResultScreen_Update` | Runs the results scene once a frame: mode 1 calls the handler of the current step (0 to 2), mode 2 draws the note |
-| `ResultScreen_DrawNote` | Draws the note line by line, each line centred on the 640 pixel wide screen from y = 144, with a dim backdrop behind it |
-| `SaveNotice_Draw` | Draws the picture in the cached texture 0x2600 (probably the save picture) with its render states |
-| `GamePhase_ShowResultsOnline` | Phase 13 in session mode 1: loads the results files and pictures, shows the results screen and the save notice, fades and goes on to phase 15 |
-| `ResultScreen_DecodeNote` | Decodes note `n` of the second text file (every byte inverted) into the note buffer and returns it |
-| `ErrorPicture_Release` | Releases the error picture (resource 0x4000) |
-| `SaveNotice_ReleasePicture` | Releases the save picture (resource 0x2600) |
+| `ResultScreen_Init` | Sets up File 2's online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its work (0x540 bytes in the script buffer), reads ... |
+| `ResultScreen_LoadPictures` | Loads the results screen's pictures from result.tex: the archive says how many pictures it holds, and each one is unpacked into resources 0x2600 up and its ... |
+| `ResultScreen_Update` | Draws the results screen once a frame while it is open (ResultScreen_RunOnline calls it) |
+| `ResultScreen_DrawNote` | Draws one of the new-fact notes, once a frame while it shows (ResultScreen_Update, mode 2): the backdrop and panels, then the note line by line, each line ... |
+| `SaveNotice_Draw` | Draws the picture in resource 0x2600 full screen, once a frame while the save screen runs: results picture 0 (the results pictures are loaded first, so the ... |
+| `GamePhase_ShowResultsOnline` | Phase 13 in File 2's online play: the player sees the results screen until it closes, then the save picture fades in, the memory card save screen runs, the ... |
+| `ResultScreen_DecodeNote` | Reads the text of new-fact note n (0 to 16) for ResultScreen_DrawNote: each note is 0x100 bytes of newfact.dat with every byte inverted (a simple scramble); it ... |
+| `ErrorPicture_Release` | Frees the error picture (resource 0x4000, written 16384) and packs memory |
+| `SaveNotice_ReleasePicture` | Frees resource 0x2600 (written 9728), the picture SaveNotice_Draw shows, and packs memory, after the picture has faded out |
 
 ### [results_players_f1.c](results_players_f1.c)
 
@@ -182,7 +182,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `RoomChange_DrawSprites` | Draws n sprites in color using an explicit picture UV rectangle (or solid boxes when kind is nonzero) |
+| `RoomChange_DrawSprites` | Draws n sprites of the results screen in colour color, once a frame while it shows (the cursor and picture-cursor draws in screen_pictures.c call it): a sprite ... |
 
 ### [screen_pictures.c](screen_pictures.c)
 

@@ -1,8 +1,10 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 2 ONLY | online > lobby > rooms and floors > room_make_and_enter_f2.c */
-/* NETWK.BIN, File 2: the steps that make an online room and enter it. The function sits among room_entry_f2.c's,
-   but only compiler build 3.0.3 gives the game's code for it (the rest of that file needs 3.0b52), so it has its
-   own file. */
+/* NETWK.BIN, File 2: the steps that enter the room the player picked to make (step 2 of the room screen,
+   RoomEntry_Run). The function sits among room_entry_f2.c's, but only compiler build 3.0.3 rebuilds the game's code for
+   it (the rest of that file needs 3.0b52), so it has its own file.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
@@ -26,17 +28,28 @@ typedef struct {
     s8 sub;                     /* 0x3 */
 } F2Pick;
 
-/* File 2's steps for making and entering a room: sends the room's settings, enters it, waits for the answer, then
-   asks for the match entry and the room's place.
-   match: compiler build 3.0.3 reads the picked index (D_0062E234) from memory again for the second member, as
-   the original does; the file's usual build keeps the first read.
-   File 2 only. */
+/* Enters the room the player chose to make, every frame while it runs (step 2 of the room screen, RoomEntry_Run): sends
+   our short record with the room's choice (its kind, its sub-kind and the scenario), asks to enter the room, and waits
+   up to 1,800 frames (60 seconds at 30 a second) for the answer. When the server refuses, the room has closed or the
+   time runs out, it asks to leave the room and then reads the floor's room list again. Each request starts the request
+   timer (start_request_timeout); the answer's handler moves the step on.
+   Name: worked out from what it does.
+
+   match: compiler build 3.0.3 reads the picked index (D_0062E234) from memory again for the second member, as the
+   original does; the file's usual build keeps the first read.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Room_StepMakeAndEnter(NetFrontWork *w) {
     NetMiniData *room;
     s32 n;
 
+    /* Step map (w->step3): 0 send our record; 1, 3, 6, 8 wait for the server; 2 ask to enter; 4 the answer; 5 ask to
+       leave; 7 read the room list again. */
     switch (w->step3) {
     case 0:
+        /* Step 0: our short record (play numbers, the room's id, the picked entry's kind and sub-kind, the scenario),
+           request 0xD. */
         start_request_timeout();
         w->awaitedRequest = 0xD;
         room = (NetMiniData *)((NetF2Work *)w)->mini;
@@ -54,9 +67,12 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
     case 3:
     case 6:
     case 8:
+        /* Steps 1, 3, 6 and 8: wait for the server's answer, or leave when it takes too long. */
         wait_request_or_leave();
         break;
     case 2:
+        /* Step 2: ask to enter the room the floor order gives, with its password (request 0x11); allow 1,800 frames for
+           the answer. */
         start_request_timeout();
         w->awaitedRequest = 0x11;
         w->unk979 = -1;
@@ -65,6 +81,8 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
         w->unk974 = 0x708;
         break;
     case 4:
+        /* Step 4: the room has closed: leave. Answer 0 (in): ask for the room's lists; 1 or 2 (refused), or no answer
+           in time: leave. */
         if (guard_selected_room_status() != 0) {
             w->step3++;
         } else {
@@ -80,6 +98,7 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
         }
         break;
     case 5:
+        /* Step 5: ask to leave the room (request 0x14), and set this room's mark in unk97C. */
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x14;
@@ -91,6 +110,7 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
     case 7:
         w->step3++;
         start_request_timeout();
+        /* Step 7: read the floor's room list again (request 9). */
         w->awaitedRequest = 9;
         cnLBS_Read_RoomAllocation(0, 0xB7, PlazaListShort_OnResult);
         break;

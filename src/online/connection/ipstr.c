@@ -13,6 +13,7 @@
    each keeps only its last 8 bits (0 to 255). Out: the four numbers packed into one, the first in the lowest of its
    four bytes (a byte holds 0 to 255). A text with fewer parts passes the check: "1.2" gives 1 and 2 with 0 for the
    two missing parts, not 0.
+   Name: worked out from what it does (first given by the PAL server project's labels).
 
    match: the first of the four numbers is kept in a 16-bit variable; a 32-bit one gives the other numbers other
    registers (the processor's working places).

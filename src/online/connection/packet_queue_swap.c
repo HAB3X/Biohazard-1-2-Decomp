@@ -8,6 +8,7 @@
 
 /* AQSwap: swaps two entries of the list of network packets waiting to be sent (AQ: online packet queue). The sorting
    code uses it to put the packets in order. In: a and b, the two places in the list.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022F790

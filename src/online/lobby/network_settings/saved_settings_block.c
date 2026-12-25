@@ -14,6 +14,7 @@
 /* check_option_flags: checks that the 16 option settings in the saved network settings make sense (each must be 0, 1
    or 2: every option has three choices at most). In: p, the saved settings; the 16 bytes start at byte 0xC7D
    (3,197) of them. Out: 0 when all are good; -1 when one is not.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 check_option_flags(s8 *p) {
@@ -35,6 +36,7 @@ s32 check_option_flags(s8 *p) {
    says "this is a save of this game"); then come the starting key and the total all the pieces should add up to.
    The 130,652 two-byte pieces after the 8-byte heading are the rest of the save (about 255 KB). Out: 0 when good; -1
    when the mark is wrong; -2 when the total is wrong (the save is damaged or was changed).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -73,6 +75,7 @@ s32 Save_Unscramble(u16 *block) {
    It unscrambles the block, then copies out: the 16 option settings (and applies them), whether automatic saving is
    on, whether a suspended game is saved (and if so that game and its start-up details; if not, those are wiped), the
    main save, and the game update with its details. Out: 0; -1 when the block is bad.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

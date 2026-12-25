@@ -36,6 +36,7 @@ void *memset(void *, s32, u32);
    Then it loads the lobby's letters and pictures, sets the network's mode (the first time only), gets the on-screen
    keyboard and the lobby's word list ready, wipes the list of accounts, the connection settings and the lobby's
    notes, gives the web page viewer its block of memory, and moves the task to its next step.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

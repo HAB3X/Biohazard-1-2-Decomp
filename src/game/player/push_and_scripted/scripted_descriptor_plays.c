@@ -7,7 +7,7 @@
    game_extra_tables_f1.c). While one plays, nothing can hit the character. An outside change of animation starts the
    step again from its first piece (play_visual37_descriptorf6 stands instead).
 
-   Frames: 60 a second. Angles: 0x10000 is a full turn.
+   Frames: the game runs at 30 a second. Blends count animation frames. Angles: 0x10000 is a full turn.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -22,6 +22,7 @@
      4  answer 1: go back to the lobby's first screen with every step at 0; answer 2: go on to screen mode 4
 
    File 1 runs its plaza list here instead (PlazaList_RunTask).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_StepEnterLevels(NetF2Work *w) {

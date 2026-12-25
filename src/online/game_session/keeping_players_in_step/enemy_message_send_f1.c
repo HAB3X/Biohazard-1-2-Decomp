@@ -19,6 +19,7 @@
    the enemy. How it is sent: a report of kind 50 (0x32) goes by sending mode 4; others by mode 3 for five kinds of
    enemy (19, 20, 29, 43 and 52: 0x13, 0x14, 0x1D, 0x2B, 0x34, not all named yet) and mode 2 for the rest. What the
    modes differ in is not known yet.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -30,6 +30,7 @@
    enemy on walls, also which way its floor faces); 2, 0x2A, 0x2D, 0x11, 0x1D a hit, with who hit it and how; 8, 0x3F,
    0x45 health; 0xA, 0x1F, 0x20, 0x21 place, health and action; 0x23, 0x33, 0x3A a move to another room; 0x50 to 0x54
    bring it back, move it, hurt it or kill it, when its set may take them; 0x55 it comes back at a return place.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

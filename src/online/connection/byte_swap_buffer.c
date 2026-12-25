@@ -10,6 +10,7 @@
    keep the bytes of a number in opposite orders, so numbers are turned round as they are sent and received. In: buf,
    the bytes; n, how many. It swaps the first with the last, the second with the one before last, and so on to the
    middle.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C9E0

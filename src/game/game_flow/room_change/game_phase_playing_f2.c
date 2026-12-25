@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | game > game flow > room change > game_phase_playing_f2.c */
-/* File 2's phase 2 (playing) with the map, and its scenario-ending test. */
+/* File 2's map check for phase 2 (play), and its scenario-ending test. Its play phase itself (func_005CEED0) is
+   still in assembly.
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -28,18 +31,24 @@
 s32 pad0_is_dualshock2(void);
 extern u32 gCtrl[];            /* buttons pressed this frame */
 
-/* Outside session mode 1, opens the map (which pauses the game) when the pad in port 0 is not a DualShock 2.
-   File 2 only. */
+/* Opens the map when the controller in port 1 (port 0 to the code) is not a DualShock 2, outside online play
+   (session mode 1). Map_UpdateOpenClose calls it on a frame the map button is not pressed.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Map_OpenIfPadNotDualShock(void) {
     if (get_session_mode_byte() != 1 && gGame.mapOpen == 0 && pad0_is_dualshock2() == 0) {
         gGame.mapOpen ^= 1;
     }
 }
 
-/* Outside session mode 1, and while D_0024ADA8 is 0, opens or closes the map: it stays open while byte 0xC7 of the
-   game state is 1 and closes while Map_IsBlocked says so; otherwise button 0x4000 toggles it, or a missing DualShock
-   2 opens it.
-   File 2 only. */
+/* Opens or closes the map once a frame while you play offline (not session mode 1) and D_0024ADA8 is 0: the map
+   stays open while gGame.unkC7[0] is 1 and is shut while Map_IsBlocked says so; otherwise button 0x4000 opens or
+   shuts it, and a controller that is not a DualShock 2 opens it. Nothing in the C calls it by name.
+   Name: worked out from what it does.
+   How the games differ: File 1 does the same inside GamePhase_Playing and has no DualShock 2 test.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Map_UpdateOpenClose(void) {
     if (get_session_mode_byte() != 1 && D_0024ADA8 == 0) {
         if (gGame.unkC7[0] == 1) {
@@ -62,8 +71,11 @@ void Map_UpdateOpenClose(void) {
     }
 }
 
-/* Returns the game state's byte 0xA6.
-   File 2 only. */
+/* Says whether the scenario is ending: gGame.unkA6, set when our character is out (ScenarioEnd_Countdown) or the
+   players asked to end it. The play phase checks it each frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Game_IsScenarioEnding(void) {
     return gGame.unkA6;
 }

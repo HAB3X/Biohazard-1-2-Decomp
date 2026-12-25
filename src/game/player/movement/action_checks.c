@@ -24,8 +24,8 @@
    set 1 (steps 0x4A to 0x55) on floors of kind 3 (water, as a good guess: the Gamma Hunter lets go into step 0x4A on
    it), set 2 (steps 0x74 to 0x7C) for the way of moving after a climb. Controls: CTRL_ names in ctrl_bits.h (forward
    1, back 2, left 4, right 8, run 0x10, confirm 0x20, aim 0x40 and 0x400, use item 0x800). Distances are in game
-   units. Frames: the game runs at 60 a second, or 30 when gOptions.halfRate is set; the code halves its frame counts
-   then.
+   units. Frames: the game runs at 30 a second, with gOptions.halfRate set; counts written halfRate ? A : B use A (B is
+   the same time in sixtieths of a second, for File 2's COLLECTION at 60).
 
    How the games differ: File 2's own copies of the checks that differ are in action_checks_f2.c.
 

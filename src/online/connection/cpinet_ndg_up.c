@@ -11,6 +11,7 @@
 /* CpInetNdgIfUp: notes that the network cable connection has come up (CpInet: network layer; Ndg: Ethernet (NDG)). It
    clears any earlier problem, marks the console as connected, and remembers that a connection was made. ("Ndg" is the
    network program's name for the cable, or Ethernet, adaptor.) Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002364B0 (CpInetNdgIfUp: same body and the same place, between CpInetNdgPolling and CpInetNdgIfDown)

@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > game flow > room change > game_task_f1.c */
-/* File 1's game task start-up and its cleanup callback. */
+/* File 1's game task start-up and its cleanup callback.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,9 +16,13 @@
 #include "engine_starting_up_decls.h"
 
 
-/* Starts the game task: clears the two scene blocks, marks the game as in play, enters phase 0, sets up the model
-   part arena and registers the cleanup function.
-   File 1 only. */
+/* Sets the game up on the game task's first frame (GameTask_Run step 0), as a scenario starts: clears the two scene
+   blocks, marks the game as in play, enters phase 0, makes room for 0x12C0 (4800) model part records, stops any fade
+   and registers the cleanup function. D_00306659 1 tells the title screen to come back to its main menu after the
+   game.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GameTask_Init(void) {
     func_005BA2B0();
     clear_two_scene_state_blocks();
@@ -31,7 +37,9 @@ void GameTask_Init(void) {
     D_00306659[0] = 1;
 }
 
-/* The game task's cleanup function; it does nothing in File 1.
-   File 1 only. */
+/* The game task's cleanup function, run when the task ends; it does nothing.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void GameTask_Cleanup(void) {
 }

@@ -22,6 +22,7 @@ int stockTitle(char *s);
    scrolled and where its view starts; the wait before styles show is set to 30 frames (styleWait). The page's view goes
    back to full size. The four BsSetRenderState calls at the end do nothing: that function only passes on two other
    settings.
+   Name: from Monster Hunter 2's decomp.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -62,6 +63,7 @@ void Page_New(void) {
 /* BsSetRenderState: sets one of the drawing settings for the web page viewer, but only the two the viewer is allowed to
    change (the lights, RS_LIGHTING, and the background colour) (Bs: lobby web browser). Any other is ignored. In: state,
    which setting; value, its new value. Out: the drawing code's answer, or 1 for an ignored setting.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int BsSetRenderState(s32 state, u32 value) {

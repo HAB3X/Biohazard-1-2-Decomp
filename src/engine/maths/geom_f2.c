@@ -1,6 +1,8 @@
 /* FILE 2 ONLY | engine > maths > geom_f2.c */
-/* SUBMAIN.BIN, File 2: room object models, the angles between two characters and the crossing of two lines, File 2's
-   forms of File 1 functions in src/engine/maths/geom.c. */
+/* SUBMAIN.BIN, File 2: File 2's own forms of a few File 1 functions (src/engine/maths/geom.c): opening the message
+   screen, finding a room object's model blocks, the angles from one character to another, and where two lines cross.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "model.h"
 #include "object.h"
@@ -14,17 +16,17 @@
 #include "geom_f2_decls.h"
 
 
-/* Opens the message screen: clears the effect work, then starts its drawing and the interface's.
-   File 2 only. */
+/* Opens the message screen: clears the per-frame drawing jobs (clear_frame_callbacks), adds the message screen's
+   drawing (draw_message_screen) and starts its message queue. No caller is found in the C or the asm (it may be reached
+   through a table).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MessageScreen_Open(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_message_screen);
     start_message_queue();
 }
-
-/* A 0x40-byte block of the room object model. */
-
-/* File 2's room object model, as far as this reads it: blocks per set, and the objects' ids with their sets. */
 
 /* What RoomModel_LoadBlockSet fills of its caller's work. */
 typedef struct {
@@ -35,8 +37,12 @@ typedef struct {
     s16 set;                /* 0x242 */
 } ModelBlocks;
 
-/* Copies object id's set of blocks from the room object model into w; the set (-1: no such object).
-   File 2 only. */
+/* Finds the room object id in the room's object models (D_0039B740) and copies its set of blocks (each 0x40 bytes, up
+   to 8) into w, marking each one on. Answers the set's number, or -1 when the room has no such object. Runs when an
+   item is put in the room (ItemActor_Create and others).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 RoomModel_LoadBlockSet(ModelBlocks *w, s16 id) {
     s32 i;
     s32 j;
@@ -54,8 +60,11 @@ s32 RoomModel_LoadBlockSet(ModelBlocks *w, s16 id) {
     return -1;
 }
 
-/* As SUBMAIN's RoomModel_FindRoot: which of the room's object models is id (-1: none).
-   File 2 only. */
+/* Answers which of the room's object models is object id (its place in the list), or -1 when there is none. File 2's
+   copy of RoomModel_FindRoot. Runs when a room item is drawn (RoomItem_DrawF2).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s16 RoomModel_FindRootF2(s16 id) {
     s32 i;
 
@@ -72,8 +81,10 @@ typedef struct {
 } Angles4;
 
 
-/* Tells whether the actor's model has a bone set loaded (1) or not (0).
-   File 2 only. */
+/* Answers 1 when o's model has its bones loaded (the skeleton that poses it), else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 HasBones(DrawObjFull *o) {
     s32 has = 0;
 
@@ -83,20 +94,28 @@ static inline s32 HasBones(DrawObjFull *o) {
     return has;
 }
 
-/* As SUBMAIN's get_angles_between_bones (the angles from one character's bone to another's, their positions
-   while they have no bones), for two active characters only.
-   File 2 only. */
+/* Works out the up-and-down and sideways angles from bone `bone` of character o to bone pbone of character p, and
+   writes them to ang (four 2-byte numbers). A character with no bones loaded uses its own position. Does nothing unless
+   both characters are active. Runs when a character aims at another (Char_StepAimAtTarget, Char_LeanToAim).
+   Name: worked out from what it does.
+
+   How the games differ: File 1's form (geom.c) does not test that both are active.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang) {
     Angles4 out;
     const f32 *from;
     const f32 *to;
 
     if (ang != NULL && o != NULL && p != NULL && o->active != 0 && p->active != 0) {
+        /* From: the bone's place in the world, or the character's position. */
         if (HasBones(o)) {
             from = ((FlBone **)&o->model->unk0[0x820])[bone]->world[3];
         } else {
             from = o->pos;
         }
+        /* To: the same for the other character. */
         if (HasBones(p)) {
             to = ((FlBone **)&p->model->unk0[0x820])[pbone]->world[3];
         } else {
@@ -107,9 +126,12 @@ void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbon
     }
 }
 
-/* Where the line from p along d crosses the one from q along e, on the ground plane: 1 with it in out (z 0),
-   0 when either direction is zero or they are parallel.
-   File 2 only. */
+/* Finds where the line from p along d crosses the line from q along e, flat in the x-y plane (z, the "up" of
+   D_00353200, is left out and set to 0 in out). Answers 1 with the point in out, or 0 when a direction is zero or the
+   lines are parallel. No caller is found in the C or the asm.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Ground_IntersectLines(f32 *out, const f32 *p, const f32 *d, const f32 *q, const f32 *e) {
     Vec3 a;
     f32 t;
@@ -126,6 +148,7 @@ s32 Ground_IntersectLines(f32 *out, const f32 *p, const f32 *d, const f32 *q, co
     if (e[0] == 0.0f && e[1] == 0.0f && e[2] == 0.0f) {
         return 0;
     }
+    /* Make both directions one unit long; equal or opposite directions are parallel. */
     a = *(const Vec3 *)d;
     b = *(const Vec3 *)e;
     flvecNormalize(&a.x);
@@ -134,6 +157,7 @@ s32 Ground_IntersectLines(f32 *out, const f32 *p, const f32 *d, const f32 *q, co
     if (c == 1.0f || c == -1.0f) {
         return 0;
     }
+    /* n: a direction across the second line; how far along d to reach that line. */
     flvecOuterProduct(&n.x, &up.x, &b.x);
     off = flvecInnerProduct(p, &n.x);
     end = flvecInnerProduct(q, &n.x);

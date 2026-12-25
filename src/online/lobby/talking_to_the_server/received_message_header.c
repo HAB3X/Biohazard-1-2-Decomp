@@ -15,6 +15,7 @@
    The header says what the message is: its command number, its category, a running number that pairs an answer with
    its question, the size of what follows, and a result. Two-byte numbers arrive high byte first, so each is put
    together from its two bytes (the first shifted up by 8). The values are kept in the network notes (CnetSys_w).
+   Name: from Monster Hunter 1's symbols.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

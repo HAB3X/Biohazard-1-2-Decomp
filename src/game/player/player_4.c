@@ -4,8 +4,7 @@
    the messages that keep the other players' machines in step (switches, flags, items, NPC states). Also three scripted
    motion steps of action 1.
 
-   Online, "the others" are the other players' machines; offline most sends do nothing. Frames: 60 a second, or 30 with
-   the half rate on.
+   Online, "the others" are the other players' machines; offline most sends do nothing. Frames: 30 a second.
 
    Games: Both games.
    Versions: Japanese. */
@@ -321,7 +320,7 @@ void initialize_action3b_then_play(DrawObjFull *o) {
 }
 
 /* Sets the timers of an NPC's room mark when its state changes: state 1 with operation 1 waits delaySeconds (30 frames
-   a second); state 2 waits 150 frames; state 3 clears both and runs the scenario's own handler
+   a second); state 2 waits 150 frames (5 seconds); state 3 clears both and runs the scenario's own handler
    (EnemySet_RunScenarioOp). initialize_scene_record_request calls it.
    Name: worked out from what it does.
    Code note (match): the operation == 1 test is a one-case switch (the original
@@ -403,7 +402,8 @@ void Mark_Update(Mark *m) {
     }
 }
 
-/* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames. Called by Mark_Update.
+/* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames (5 seconds). Called by
+   Mark_Update.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1100,6 +1100,8 @@ void Room_QueueActorMessage(s32 type, s32 id, u8 *b, s32 player) {
 /* One mark's state from a message: kind 0 the four state bytes, kind 1 (unless is_session_up) the owner. Called by
    RoomMark_ReadMessage.
    Name: worked out from what it does.
+   Code note (match): PAL File 2's copy moves along the message a byte at a time; the others read the four bytes by
+   place.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1109,8 +1111,7 @@ void RoomMark_ApplyUpdate(u8 id, u8 *data, u8 sender, u8 kind) {
 
     if (kind == 0) {
 #ifdef VERSION_F2_PAL
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the PAL File 2
-           reader advances the pointer between the two pairs. */
+        /* the PAL File 2 release reads the four bytes one after another */
         m->state = *data++;
         m->operation = *data++;
         m->targetRoom = *data++;

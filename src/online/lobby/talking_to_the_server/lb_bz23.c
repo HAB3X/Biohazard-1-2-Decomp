@@ -16,6 +16,7 @@
    good"; the name is Monster Hunter's). It adds the first 20 bytes of the chosen account's record (gChosenAccount:
    the account screens copy the picked account there, its name first) to the list of ones that failed
    (gBadLobbyServers; gBadLobbyServerCount counts them). The list holds 10; later ones are not kept.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005B5D70
@@ -32,6 +33,7 @@ void cnLbc_Set_NgServerId(void) {
    (0xB8B4 bytes in File 1, 0x79F4 in File 2), goes to lobby screen 3, the screen that connects to the lobby
    server again, and clears any fade of the screen (FrontEnd_ClearFade). The mail screens, the results and rankings
    screens and the account screens call it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Lobby_StartOver(void) {

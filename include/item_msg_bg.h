@@ -18,8 +18,8 @@ typedef struct FileBgSprite {
     s16 v;              /* 0x0A */
     u16 tw;             /* 0x0C */
     u16 th;             /* 0x0E */
-    s32 color;          /* 0x10 */
-    s32 depth;          /* 0x14 */
+    s32 depth;          /* 0x10: the depth (Z) both corners get; worked out from append_sprite_geometry */
+    s32 color;          /* 0x14: the colour (red, green, blue, alpha); worked out from append_sprite_geometry */
     s8 part;            /* 0x18 */
     s8 clut;            /* 0x19 */
     u8 flipU;           /* 0x1A */

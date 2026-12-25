@@ -1,5 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > quit_input.c */
-/* NETWK.BIN: the quit menu's input: confirming a choice and moving between the three. */
+/* NETWK.BIN: the lobby browser's quit menu's input: the player picks one of its three choices with the controller or a
+   USB keyboard. The USB key numbers are the keyboard's standard codes: 0x28 Enter, 0x29 Escape, 0x51 down, 0x52 up.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "netwk_browser.h"
 #include "netwk_ver.h"
@@ -14,8 +17,6 @@
 #include "keyboard.h"
 
 
-/* What a held direction adds to the choice, by direction number. */
-
 
 #define PRESSED (*(u16 *)((u8 *)gBrowserWork + 0x4F8A4))
 #define HELD (*((u8 *)gBrowserWork + 0x4F8A8))
@@ -23,8 +24,14 @@
 #define REPEAT_TIMER (gBrowserSub->stickRepeat)
 #define KEY (lpSKey->usbKey)
 
-/* Takes the confirm, cancel and direction input of the quit menu; a held direction repeats every 8th frame.
-   File 1 JP/US + File 2 only. */
+/* Reads the player's input on the quit menu, every frame while it is open (the dialog mode table gDialogModeSteps runs
+   it). Cancel (pad bit 0x8000 or Escape) closes the menu. Confirm (pad bit 0x20 or Enter) takes the choice under the
+   cursor: 1 back to the page (shown again or reloaded), 2 leave the browser, 3 just close the menu. Up and down move
+   the cursor round the three choices; a held direction (the stick) moves it at once, then every 8th frame (about a
+   quarter of a second at 30 a second). The cursor sound plays when it moves.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 src/lobby/dialog_steps.c Dialog_MenuStep (mh2-decomp, CC0): the shape of the direction tests
 void QuitMenu_ReadInput(void) {
     NetQuitSteps steps = D_005E1A30;
@@ -34,12 +41,14 @@ void QuitMenu_ReadInput(void) {
     u8 k;
     u8 *sel;
 
+    /* Cancel: close the menu and give the pointer back. */
     if ((PRESSED & 0x8000) || KEY == 0x29) {
         Lobby_PlayCancelSound();
         gBrowserWork->dlgMenuState = 0;
         gBrowserSub->dlgMode = 0;
         gBrowserWork->dlgPointerState = 1;
     }
+    /* Confirm: act on the choice (nothing while the page is in state 8). */
     if ((PRESSED & 0x20) || KEY == 0x28) {
         play_confirm_sound();
         if (gBrowserState->page == 8) {
@@ -68,6 +77,7 @@ void QuitMenu_ReadInput(void) {
         }
     }
     choice = gBrowserSub->dlgCursor;
+    /* A held direction: move at once, then every 8 frames, by the direction's step (D_005E1A30). */
     if (HELD != 0) {
         if (gBrowserWork->stickReleased == 1) {
             gBrowserWork->stickFirst = 1;
@@ -86,6 +96,7 @@ void QuitMenu_ReadInput(void) {
             return;
         }
     } else {
+        /* Otherwise up (pad bit 1, key 0x52) or down (pad bit 2, key 0x51); no direction resets the repeat. */
         pad = PRESSED;
         if ((pad & 1) || (pad & 2)) {
             if (pad & 1) {
@@ -110,6 +121,7 @@ void QuitMenu_ReadInput(void) {
             }
         }
     }
+    /* Round the three choices: before 1 is 3, after 3 is 1. */
     if (choice <= 0) {
         choice = 3;
     }

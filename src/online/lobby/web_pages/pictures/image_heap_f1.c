@@ -12,6 +12,7 @@
 
 /* _png_free_all: throws away every picture the lobby's web pages have unpacked. The pictures share one block of
    memory (a "heap"); setting the block up again empties it. The game does this when a page is left.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 // src: MH2 0x007513E0

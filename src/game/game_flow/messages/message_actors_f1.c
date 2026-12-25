@@ -1,7 +1,9 @@
 /* FILE 1 ONLY | game > game flow > messages > message_actors_f1.c */
-/* The actors of a message in File 1: choosing the characters its set entries ask for (a draft, under NON_MATCHING, with
-   the line on what differs) and applying one command to an actor. The actor record (CueActor) is in message_cue.h; File
-   2's code is in message_actors_f2.c. */
+/* The characters of a message (cutscene) in File 1: choosing the character each of its sets gets (a draft, under
+   NON_MATCHING) and doing one command to a character. The character record (CueActor) is in message_cue.h; File 2's
+   code is in message_actors_f2.c.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "message_cue.h"
@@ -17,8 +19,12 @@
 void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s32 flag);
 /* draft, same behaviour: the original writes the free-character search out four times (188 against 308 instructions) */
 #ifdef NON_MATCHING
-/* Takes a player slot for the character, reserves it and sets it up from the message's set i.
-   File 1 only. */
+/* Gives set i of a message (cutscene) its character chr: takes a free player slot, marks chr as taken and sets the
+   slot up from the set. Msg_ReserveCharacters and ReserveFirstFreeCharacter use it. Part of the
+   Msg_ReserveCharacters draft.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
     DrawObjFull *actor = Players_FindFreeSlot();
 
@@ -27,8 +33,11 @@ static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
     configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);
 }
 
-/* Searches the message's listed characters for one nobody has reserved and gives it to entry e.
-   File 1 only. */
+/* Gives set i of a message the first of the game's players' characters that is not taken yet. Returns 1 when one was
+   given, 0 when all are taken. Part of the Msg_ReserveCharacters draft.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
     s32 k;
 
@@ -41,9 +50,16 @@ static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
     return 0;
 }
 
-/* When a message starts: reserves and sets up the characters its entries ask for (by id, or from the listed players)
-   and tells the game which ids are taken.
-   File 1 only. */
+/* Chooses the characters of a message (cutscene) as it starts (the function at 0x005BF950, still in assembly, calls
+   it in File 1): each set entry of kind 0 gets the character it names; each of kind 3 gets a player's character, the
+   item holder's first when it is free, else the first one nobody has taken. The player sees the right people in the
+   scene.
+   Not finished: a draft that behaves the same but does not rebuild the original (the original writes the
+   free-character search out four times, 308 instructions against this draft's 188), so the game uses the original's
+   code.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Msg_ReserveCharacters(void) {
     s8 ids[32];
     s32 i;
@@ -54,6 +70,7 @@ void Msg_ReserveCharacters(void) {
     CastEntry *e;
     DrawObjFull *actor;
 
+    /* Which kinds of set entry the message has: 0 (a named character) and 3 (a player's character). */
     for (i = 0; i < gMsgWork.unk16; i++) {
         e = D_00360E80[i][7];
         if (e->time != 0xFFFF) {
@@ -85,6 +102,7 @@ void Msg_ReserveCharacters(void) {
             nIds++;
         }
     }
+    /* Start the lists with the named characters, then give each set its character. */
     Msg_SetCharacterLists(ids, nIds);
     for (i = 0; i < gMsgWork.unk16; i++) {
         e = D_00360E80[i][7];
@@ -138,9 +156,13 @@ typedef struct {
 
 extern CueKind gThingKinds[];
 
-/* Applies one cutscene command to an actor: 0 places and turns it, 1 sets its animation and size, 2 its aim, 3
-   binds a face motion by file name, 4 whether it casts a shadow, 5 and 6 two more timed values.
-   File 1 only. */
+/* Does one command of a message (cutscene) to one of its characters, at the command's time (Msg_RunSetMoves): 0
+   places and turns it (angles in degrees, turned into 0x10000 a full turn); 1 sets its animation and size; 2 what it
+   aims at; 3 starts its voice file (VOsssaabb_c.adx) and binds the face motion that goes with it; 4 whether it casts
+   a shadow; 5 and 6 set two more timed values (not known yet). The character is taken over by the scene (action 6).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
     char name[128];
     f32 size;

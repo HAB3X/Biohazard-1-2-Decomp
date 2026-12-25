@@ -36,6 +36,7 @@ typedef struct BSSPRITE {
 
 /* Prim_DrawRect: fills a rectangle on the lobby's web page with one colour (a table cell's background, a rule). In:
    x0, y0 and x1, y1, two opposite corners in screen dots; color, the colour.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005E5E20 (Monster Hunter's BsDrawRectangle; Outbreak has the code but not that function)
@@ -54,6 +55,7 @@ void Prim_DrawRect(f32 x0, f32 y0, f32 x1, f32 y1, u32 color) {
 /* Prim_DrawSprite: draws a picture, or a part of one, on the lobby's web page. In: color, a tint; tex, the picture;
    x0, y0 to x1, y1, where on the screen; u0, v0 to u1, v1, which part of the picture. It sets the usual see-through
    blend, sharp (unsmoothed) scaling and no depth writing, makes sure the picture is in video memory, and draws.
+   Name: from Monster Hunter 2's decomp.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. File 1 stops one dot short of u1 and v1; File 2 uses them as given. */
 void Prim_DrawSprite(s32 color, s32 tex, s32 x0, s32 y0, s32 x1, s32 y1, s32 u0, s32 v0, s16 u1, s16 v1) {

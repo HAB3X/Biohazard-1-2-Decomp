@@ -21,6 +21,7 @@
 #include "online_lobby_web_pages_f2_decls.h"
 
 /* ignore_tag: handles a tag of a lobby web page that the reader does nothing with. Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
 s32 ignore_tag(void) {
@@ -29,6 +30,7 @@ s32 ignore_tag(void) {
 
 /* read_image_alt_attribute: handles ALT="..." in an <IMG> (picture) tag: the text to show in place of the picture is
    kept, with codes such as &amp; turned into the characters they stand for. Out: always 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 read_image_alt_attribute(void *tag) {
@@ -39,6 +41,7 @@ s32 read_image_alt_attribute(void *tag) {
 
 /* tagAct_714: handles ALT="..." in an <AREA> tag (a part of a picture that can be chosen): its text is kept (tagAct:
    web page, handle HTML tag). Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
 s32 tagAct_714(void *tag) {
@@ -47,6 +50,7 @@ s32 tagAct_714(void *tag) {
 }
 
 /* ignore_tag_end: handles a closing tag the reader does nothing with. Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
 s32 ignore_tag_end(void) {
@@ -55,6 +59,7 @@ s32 ignore_tag_end(void) {
 
 /* tagAct_191: handles COLOR="..." in a <FONT> tag: the colour's name or number is kept as text for the layout to read
    (tagAct: web page, handle HTML tag). Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
 s32 tagAct_191(void *tag) {

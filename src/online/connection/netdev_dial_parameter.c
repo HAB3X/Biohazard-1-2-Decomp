@@ -14,6 +14,7 @@
    for one more try. MyDialType is the way the player chose; Ppp_dial_param.flag is the way in use. The ways are
    numbered as in Sony's network settings (dialing_type): 0 tones, 1 pulses. Out: 0 when it
    switched; -1 when the other way has already been tried, so there is nothing left to try.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00238010

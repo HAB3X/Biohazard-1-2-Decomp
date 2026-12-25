@@ -69,6 +69,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad);
 void Shop_DrawMovieList(ShopWork *w);
 
 /* The id of entry i of a list.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline u16 ItemId(ShopItem *list, s32 i) {
@@ -395,6 +396,7 @@ extern char *kShopMovieGroupNames[];      /* the groups' names */
 
 /* Loads the shop's pictures from PRIZE.TEX: each packed picture is unpacked and kept from picture slot 0x2600 on. Runs
    when the screen opens.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_LoadPictures(void) {
@@ -419,6 +421,7 @@ void Collection_LoadPictures(void) {
 }
 
 /* Frees the COLLECTION's 3D models and their textures (and the models' motions when keep is 0), so a movie has room.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_FreeModels(s32 keep) {
@@ -441,6 +444,7 @@ void Collection_FreeModels(s32 keep) {
 }
 
 /* Puts the COLLECTION's camera back where it starts: 550 units back, at the height of 105, looking just ahead.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_ResetView(void) {
@@ -459,6 +463,7 @@ void Collection_ResetView(void) {
 
 /* The shop's first steps, once a frame: starts on list 0 with the player's points (at most 999,999,999), then runs the
    screen (Shop_RunState).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_CountPoints(void) {
@@ -478,6 +483,7 @@ void Shop_CountPoints(void) {
 
 /* Runs the shop screen once a frame, by its state (next): 0 open it (its drawing turned on, the fade started); 1 wait
    10 frames; 2 browse the lists; 3 buy; 4 the movies; 5 the music; 6 the "leave?" question; 7 leave.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_RunState(ShopWork *w) {
@@ -529,6 +535,7 @@ void Shop_RunState(ShopWork *w) {
 /* Draws the shop screen each frame: its title, the list and the points, then what the state shows. While browsing: the
    prompts, and the picked extra's two lines of text, its cost and "(obtained)" when it is. When buying, in the movies,
    the music or the "leave?" question: that window, growing open.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_DrawScreen(void) {
@@ -613,6 +620,7 @@ void Shop_DrawScreen(void) {
 
 /* Turns to the next list (next 1) or the previous one, round the five, with the change sound. The picked square stays
    in the new list's range, and the page shows it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_ChangeList(ShopWork *w, s32 next) {
@@ -669,6 +677,7 @@ void Shop_ChangeList(ShopWork *w, s32 next) {
 
 /* While browsing, reads the picked extra: its two lines of text, its cost, its id, and whether it is on sale (row A)
    and obtained (row B). An extra that is neither shows nothing. Each list keeps its extras in its own table.
+   Name: worked out from what it does.
 
    match: one unsigned copy of sel per case, and a pointer per list type, give the original's registers.
 
@@ -794,6 +803,7 @@ void Shop_ReadPickedEntry(ShopWork *w) {
 /* Browsing the lists, once a frame. Left and right move the pick by one, up and down by a row of eight (the page
    scrolls with it); the page buttons turn the list. Confirm opens an obtained extra in its viewer, or starts buying one
    on sale. Cancel asks whether to leave.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_BrowseStep(ShopWork *w, u16 pad) {
@@ -909,6 +919,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
 
 /* Buying an extra, a step a frame (sub): 0-1 wait; 2 the window grows open; 3 the "get it?" question; 4 the points
    count down; 5 after "not enough points", ask again; 6 wait; 7 the window closes and browsing goes on.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_BuyStep(ShopWork *w, u16 pad) {
@@ -969,6 +980,7 @@ void Shop_BuyStep(ShopWork *w, u16 pad) {
 
 /* The "get it?" question: left and right move between Yes and No. Yes buys the extra when the points cover its cost
    (the count-down speed comes from the cost), or shows "not enough points" for 30 frames. No or cancel closes it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
@@ -1015,6 +1027,7 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
 
 /* Counts the points down, one step a frame, with a ticking sound; confirm jumps to the end. At the end the extra is
    obtained and the new points are kept.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_CountPointsDown(ShopWork *w, u16 pressed) {
@@ -1032,6 +1045,7 @@ void Shop_CountPointsDown(ShopWork *w, u16 pressed) {
 
 /* Opens a window (closing 0) or closes it (closing 1), a step a frame: it fades and grows across, then down, or shrinks
    and fades back. Answers 1 when done.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
@@ -1111,6 +1125,7 @@ s32 Shop_AnimateWindow(ShopWork *w, s32 closing) {
 #pragma push
 #pragma opt_propagation off
 /* Draws the three prompts along the bottom of the screen: "change list", "OK", "back".
+   Name: worked out from what it does.
 
    match: with constant propagation the original's pointer to the prompts (kept in a saved register) is folded away.
 
@@ -1136,6 +1151,7 @@ void Shop_DrawPrompts(ShopWork *w) {
 
 /* Draws a scroll bar: a knob of (rows - steps) blocks of 8 pixels (at least one) at x, moved down h pixels from y in
    steps as pos goes from 0 to steps.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_DrawScrollBar(void *list, s16 x, s16 y, s32 rows, s32 steps, s32 pos, s32 h) {
@@ -1161,6 +1177,7 @@ void Shop_DrawScrollBar(void *list, s16 x, s16 y, s32 rows, s32 steps, s32 pos, 
 #pragma opt_common_subs off
 /* Draws the "return to the title screen?" window and, once it is open (unk80 2), the cursor and Yes / No.
    kShopLeaveQuestion has one line: its [1] and [2] are kShopYesNo's two words, read past its end.
+   Name: worked out from what it does.
 
    match: without these the original's prompt pointer (kept in a saved register) is folded away, and -1 is kept in one.
 
@@ -1199,6 +1216,7 @@ void Shop_DrawLeavePrompt(ShopWork *w) {
 #pragma pop
 
 /* Draws the five list tabs dim, then the picked list's tab lit.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_DrawTabs(ShopWork *w) {
@@ -1215,6 +1233,7 @@ void Shop_DrawTabs(ShopWork *w) {
 /* Draws the list: the window, the tabs, the list's title, the scroll bar and the cursor, then the page's 16 squares in
    two rows of eight. Each square shows its extra's picture once it is on sale or obtained (else a blank), a mark when
    obtained, its frame and its number (up to 999).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_DrawList(ShopWork *w) {
@@ -1335,6 +1354,7 @@ void Shop_DrawList(ShopWork *w) {
 #pragma opt_common_subs off
 /* Draws the buying window: once open (unk80 2), "get it?", Yes / No, the extra's two lines of text and its cost. When
    the points fall short, "not enough points" shows over it (unk84).
+   Name: worked out from what it does.
 
    match: without these the prompts' pointers (kept in saved registers) are folded away.
    @bug: y is set only when the first line shows (the original's delay slot sets it either way).
@@ -1417,6 +1437,7 @@ void Shop_DrawBuyWindow(ShopWork *w) {
 #pragma optimization_level 4
 /* Draws one window's box (D_00568890[k]) as it grows: unk70 (0-4) widens it, unk74 (0-3) heightens it, and alpha fades
    it. Nothing shows at alpha 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_DrawGrowingBox(ShopWork *w, s32 k) {
@@ -1457,6 +1478,7 @@ void Shop_DrawGrowingBox(ShopWork *w, s32 k) {
 
 /* Sorts the obtained movies (list 2) into their scenario groups (up to seven), in the order they come, keeping the
    picked movie picked. Then it sets which groups and rows show first (four at a time).
+   Name: worked out from what it does.
 
    match: (1) i counts the first loop and the outer loop, k the last one, and slot holds the found group and later the
    group count: a local's second use is numbered after the compiler's own temporaries and so takes a lower register
@@ -1542,6 +1564,7 @@ void Shop_GroupMovies(ShopWork *w) {
 
 /* The movies' window, a step a frame (sub): 0-2 open it with the movies grouped by scenario, on the picked movie's
    group; 8 pick a movie; 9 play it; 3 (cancel from 8) pick a scenario; 10-11 close the window and go back to browsing.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_MoviesStep(ShopWork *w, u16 pad) {
@@ -1674,6 +1697,7 @@ void Shop_MoviesStep(ShopWork *w, u16 pad) {
 /* Plays the picked movie with its subtitles, a step a frame (subStep), until it ends or the player presses confirm or
    cancel. Then the COLLECTION's screen comes back. Movie 0 stops by itself after a set time; movie 0x89 is followed by
    a second one (D_00249698).
+   Name: worked out from what it does.
 
    match: with constant propagation the pointer to D_00249698 becomes gp offsets.
 
@@ -1783,6 +1807,7 @@ void Shop_PlayMovie(ShopWork *w, u16 pad) {
 #pragma pop
 
 /* Number i of a list of 16-bit numbers.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline s16 At16(s16 *p, s32 i) {
@@ -1792,6 +1817,7 @@ static inline s16 At16(s16 *p, s32 i) {
 /* The music window, a step a frame (sub): 0-2 open it with its tracks listed (UnlockList_Build); 3 pick a track and its
    version, and play it; 4-5 close the window and go back to browsing. Tracks 0-5 are streamed music: the music playing
    fades out first, and a button stops the track.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
@@ -1931,6 +1957,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
 
 /* Draws the music window: once open, the cursor's bar, four tracks from the first shown with their version numbers, the
    scroll bar, and the prompts ("play", "hide the window", "BGM playing", "STOP").
+   Name: worked out from what it does.
 
    match: width also holds the name's x.
 
@@ -2009,6 +2036,7 @@ void Shop_DrawSoundPlayer(ShopWork *w) {
 
 /* The "return to the title screen?" question, a step a frame (sub): 0-2 open it; 3 Yes or No (left and right move); Yes
    fades the music and the screen out and leaves (state 7); No or cancel closes it (4-5).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_LeaveStep(ShopWork *w, u16 pad) {
@@ -2087,6 +2115,7 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
 
 /* Leaves the shop. First it applies what was bought in lists 1 and 4 (pictures and files, and other extras). When
    something was bought it saves the game to the memory card, then fades out; else it leaves at once.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
@@ -2156,6 +2185,7 @@ void Shop_ApplyAndLeave(ShopWork *w, u16 pad) {
 #pragma optimization_level 4
 /* Draws the movies' window: once open, at step 3 (or 10) four scenario groups from the first shown, at step 8 four
    movies of the picked group; each with the cursor's bar, the scroll bar and the prompts.
+   Name: worked out from what it does.
 
    match: level 4 for the delay slots
 

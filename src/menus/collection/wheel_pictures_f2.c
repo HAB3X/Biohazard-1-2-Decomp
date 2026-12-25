@@ -27,6 +27,7 @@
    own machine code.
    match: the game hides element 9 at the end of the function and jumps back into the fill: the goto loop (an older
    style of loop) gives that jump, which is why the function reads out of order: start at "hide_first", then "fill".
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

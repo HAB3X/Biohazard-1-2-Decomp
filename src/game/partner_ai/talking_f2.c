@@ -4,7 +4,12 @@
    queues up to two ad-libs, where File 1 queues one (see talking_f1.c). Where to start: Partner_RollObeyAdLib answers
    the player's ad-lib, and Partner_QueueAdLib leaves the partner's own ad-lib (through Partner_QueueAdLibEntry). The
    danger flags they read are set in danger_f2.c, and the capsule shooter and item functions of the partner are in
-   partner_items_f2.c. */
+   partner_items_f2.c. inDanger here is File 2's level byte (0 to 2), which Partner_Restart sets once from the
+   partner's and the player's characters (choosing_a_goal_f2.c); it is not a danger flag. Delays are in frames, 30 a
+   second.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "partner_ai_file2.h"
 #include "partner_ai_talking.h"
 
@@ -164,13 +169,15 @@ AdLibEntry gAdLibEntries[20] = {
 };
 
 /* Rolls whether the partner does as the player's ad-lib of this kind asks (0 to 2, or OBEY_ONCE_PER_ROOM to try once in
-   each room). The chance (in 100) is by the player's character, the kind and the partner's own danger level (0 to 2),
-   raised by 30% when the lead player is in danger and lowered by 30% when the partner is. The once-a-room kind fails at
-   once when the partner has already failed in this room, ignores danger, and marks the room when it fails.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the results go through
+   each room): you see it obey or ignore your call. Answers 1 to obey, 0 not. The chance (in 100) is by the player's
+   character, the kind and the partner's inDanger level (0 to 2), raised by 30% when the lead player is in danger and
+   lowered by 30% when the partner is (danger_f2.c's flags). The once-a-room kind fails at once when the partner has
+   already failed in this room, ignores danger, and marks the room when it fails.
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the results go through
    `hit`, and the zero-chance branch assigns it, as below; with direct returns the compiler builds different
    branches. The chance is read by summing the offsets in this order (the table is 8 by 4 by 3).
+
    Games: File 2 only.
    Versions: Japanese. */
 s32 Partner_RollObeyAdLib(DrawObjFull *o, DrawObjFull *other, s32 kind) {
@@ -215,8 +222,12 @@ s32 Partner_RollObeyAdLib(DrawObjFull *o, DrawObjFull *other, s32 kind) {
 
 /* Queues the ad-lib for a situation. Situations 5 to 8 answer the player's ad-libs: the partner calls ad-lib 9 when
    its strongest goal weight is the situation's own goal, ad-lib 0xB when it is goal 3, and the table's otherwise.
-   A number with SITUATION_CALL_FLAG set (0x81 to 0x8B) queues that ad-lib itself, 10 frames ahead.
-   File 2 only. */
+   A number with SITUATION_CALL_FLAG set (0x81 to 0x8B) queues that ad-lib itself, 10 frames (a third of a second)
+   ahead. You hear the partner call it once the delay has run out. Called by the goal steps when the situation comes
+   up (0 to 19).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
     RemarkOrder *o = (RemarkOrder *)obj;
 
@@ -299,15 +310,16 @@ void Partner_QueueAdLib(DrawObjFull *obj, u32 what) {
 }
 
 /* Queues the partner's ad-lib for a situation: the number is the table's row, and SITUATION_CALL_FLAG set is ad-lib
-   9 in place of the table's. It calls any only by the chance (in 100) for its character and danger level. The table
-   gives up to three ad-libs per level: the first is the default, and a roll of 30% moves to the next, and again to
-   the one after. The ad-lib then waits the entry's delay. With the entry's lead-in (see AdLibEntry) the partner calls
-   ad-lib 7 first and the chosen one 62 frames later (31 at 30 frames a second).
+   9 in place of the table's. It calls any only by the chance (in 100) for its character and inDanger level. The
+   table gives up to three ad-libs per level: the first is the default, and a roll of 30% moves to the next, and again
+   to the one after. The ad-lib then waits the entry's delay. With the entry's lead-in (see AdLibEntry) the partner
+   calls ad-lib 7 first and the chosen one about a second later (31 frames).
    @bug: when the third roll succeeds and the list has no third ad-lib, the first ad-lib is called again instead of
    keeping the second.
-   File 2 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the chance is read by
+   Name: worked out from what it does.
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the chance is read by
    summing the offsets in this order, and the first ad-lib is read inside the condition.
+
    Games: File 2 only.
    Versions: Japanese. */
 void Partner_QueueAdLibEntry(DrawObjFull *obj, s32 id) {

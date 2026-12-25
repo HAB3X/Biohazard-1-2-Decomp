@@ -71,6 +71,7 @@
    What comes out. 0: the list stays up, call again next frame. 1: the player chose a setting and it is ready to
    use. 2: the player asked for the disc's setup guide. -1: the player pressed cancel on the list (the caller then
    asks "leave?"). -2: the memory card changed, or the proxy pages closed: the caller reads the list again.
+   Name: worked out from what it does.
 
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. File 2 has one more check in step 18 (it refuses a dial-up setting); File 1 does not. File 1's

@@ -450,9 +450,9 @@ void format_aq_record_text(AQRESULT *r, char *out) {
 
 #ifndef VERSION_F2   /* File 2 has its own (stubs_f2.c) */
 /* Writes the three lines of text the results screen shows for record r: when it happened (hours, at most 99, and
-   minutes), and what happened, by the record's kind (r->id). Most kinds name a player (their handle, or their
-   character's name when they are a computer player, "coded") and the place (the map label). Kinds 12, 13 and those with
-   no text (15 to 30 and others) leave the lines alone.
+   minutes), and what happened, by the record's kind (r->id). Most kinds name an item (by its label) or a player (their
+   character's name, or no name for a computer player, "coded") and the place (the map label). Kinds 12, 13 and those
+   with no text (15 to 30 and others) leave the lines alone.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Result_FormatRecordLines(AQRESULT *r, char *line1, char *line2, char *line3) {
@@ -468,7 +468,7 @@ void Result_FormatRecordLines(AQRESULT *r, char *line1, char *line2, char *line3
     }
     /* The time: hours, then the minutes left over. */
     min = t / 1800;
-    /* Each kind has its own text; kinds 1 to 4 name the player by their handle. */
+    /* Each kind has its own text; kinds 1 to 4 name an item (func_599D00 is File 1's lookup_item_label). */
     switch (r->id) {
     case 1:
         sprintf(line1, D_00824BE0, h, min, func_599D00(r->who));

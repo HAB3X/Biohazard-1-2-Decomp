@@ -21,6 +21,7 @@ void module_load_00232F60();
    It resets the saved network settings and the device choice, loads the network program itself (AVE's TCP module),
    notes Sony's own network adaptor in the device table if its driver is loaded, loads the small program that looks
    for USB network devices, links to it, and reads which devices are plugged in. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */
@@ -55,6 +56,7 @@ int DeviceModuleInitialize_blocking(void) {
 /* CngNetMcsP2PInit: gets the link between the players' consoles ready for a new online game: three empty message
    stores of 8 KB each (received, to send, and received for the game), state 0, and "which player am I" not yet known
    (-1). In: p, the link's notes.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. File 2 first runs mcsls_preinit. */
 // src: MH1 0x0022E2D0
@@ -80,6 +82,7 @@ void CngNetMcsP2PInit(CNGP2P *p) {
    In: p, the link's notes. It starts the clocks, switches the online library on, notes how many players there are
    and which one this console is (InetGame's two bytes), sets the order of play, makes this console the host if it is
    player 0, starts the session on the game's connection and marks the link as running (state 3).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

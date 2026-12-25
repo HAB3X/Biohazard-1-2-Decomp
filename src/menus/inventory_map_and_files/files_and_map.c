@@ -101,6 +101,7 @@ u8 *append_map_psm4_texture_upload_reference(MapState *st, u8 *p);
 void close_status_menu(void);
 
 /* An empty function the original calls when a text window ends (clear_text_window and the subtitle code call it).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void on_text_window_ended(void) {
@@ -110,6 +111,7 @@ void on_text_window_ended(void) {
    buffer. Runs when the map opens. Out: where the file texts are, or 0 when they did not load.
 
    Not matching yet: memset's argument is read again from the global in the original.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -157,6 +159,7 @@ s32 load_files_screen_data(void) {
 
    Not matching yet: the frame and loops match; the tbp argument is kept in s1 and the packet pointer in s2 (the
    original swaps them), and the colour table loops compare into v1 where the original uses at.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -263,6 +266,7 @@ void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
 
 /* Reads the room's map file into buf, from the disc folder or the scenario archive. Out: its size, or 0 when it is
    missing or bigger than 0x78000 bytes.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Map_LoadFile(void *buf) {
@@ -289,6 +293,7 @@ s32 Map_LoadFile(void *buf) {
 /* Opens the map when the player looks at it: loads the map file (once per room), reads its header, notes which floors
    the player may see, and starts on the floor the player is on. Out: where the file texts are (load_files_screen_data),
    or 0 when the map is not ready or did not load.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 open_map_view(MapView *m) {
@@ -380,6 +385,7 @@ s32 open_map_view(MapView *m) {
    colour is dark green in the second and dark red in the third) and two upload packets after them in p.
 
    Not matching yet: register allocation.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -500,6 +506,7 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Lists the map parts (byte 1 of each) on the floor of the room that belong to the room the player is in, for the five
    scenarios whose rooms have such parts. Not used by File 2 (its own is not finished yet).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void list_room_map_parts(s32 room, s32 *parts) {
@@ -546,6 +553,7 @@ void list_room_map_parts(s32 room, s32 *parts) {
    floors of a building that y is below the next one of. Out: the floor, or -1 when none.
 
    Not matching yet: the original works the next floor out again from its number.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -576,6 +584,7 @@ s32 find_floor_of_room(u8 room, s16 y) {
 #endif
 
 /* Copies each floor's level number into out (at most 16).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void copy_up_to_sixteen_map_view_identifier(u8 *out) {
@@ -592,6 +601,7 @@ void copy_up_to_sixteen_map_view_identifier(u8 *out) {
 }
 
 /* Gives floor n's map scale.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 f32 read_selected_map_view_float_scale(s32 n) {
@@ -604,6 +614,7 @@ f32 read_selected_map_view_float_scale(s32 n) {
 }
 
 /* Adds one upload packet for each palette of the map or of the files background. Out: the next free byte.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u8 *append_palette_uploads(MapState *st, u8 *p) {
@@ -616,6 +627,7 @@ u8 *append_palette_uploads(MapState *st, u8 *p) {
 }
 
 /* Adds the upload packet for the map's picture. Out: the next free byte.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 u8 *append_map_psm4_texture_upload_reference(MapState *st, u8 *p) {
@@ -625,6 +637,7 @@ u8 *append_map_psm4_texture_upload_reference(MapState *st, u8 *p) {
 }
 
 /* Remembers where the files background's draw list starts (0x50 bytes into the background).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void set_files_background_draw_list(void) {
@@ -632,6 +645,7 @@ void set_files_background_draw_list(void) {
 }
 
 /* Finds a character id in gNpcIdRecords. Out: its place in the list, or -1 when it is not there.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 find_npc_model_name_index(s32 id) {
@@ -654,6 +668,7 @@ s32 find_npc_model_name_index(s32 id) {
 /* Saves the in-game menu's data for a restore: clears a 0x800-byte record and copies three blocks into it (the first
    cut to 0x5C0 bytes). File 2 keeps where each copy starts as a number of bytes into the record; File 1's keeps
    pointers.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MapData_SaveSnapshot(void *buf) {
@@ -678,6 +693,7 @@ void MapData_SaveSnapshot(void *buf) {
 
 /* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/map_screen_loading_f2.c. */
 /* Loads the map again when one is open. Not used by File 2 (its own is in map_screen_loading_f2.c).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void reload_map_if_loaded(void) {
@@ -688,6 +704,7 @@ void reload_map_if_loaded(void) {
 }
 
 /* Copies text with every byte flipped (each bit turned over), then an end mark.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void String_CopyInverted(s8 *src, s8 *dst) {
@@ -706,6 +723,7 @@ void String_CopyInverted(s8 *src, s8 *dst) {
 /* Sets up the text window for a room. Mode 0 points the loading text (D_0023BFC8) at the room's dlmsg%03d.dat (1 to
    0x2000 bytes, from the disc or the scenario archive); any other mode points it at the room's map. It also sets the
    text window's area (D_0023BFCC). The original reads the options by fixed address.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void load_loading_message(s32 mode) {
@@ -750,6 +768,7 @@ void load_loading_message(s32 mode) {
 }
 
 /* Clears the text window: no text, no area, and the message closed.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void clear_text_window(void) {
@@ -763,6 +782,7 @@ void clear_text_window(void) {
 
 /* Copies the pad (held buttons, repeats, both sticks) into the menu's state each frame, first swapping the two buttons
    the chosen button layout (gOptions.buttonType) swaps.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void copy_controller_to_menu_input(void) {
@@ -804,6 +824,7 @@ void copy_controller_to_menu_input(void) {
 
 /* On the item, special item and file pages (D_00723F9F 0 to 2), clears the menu state's first four bytes and byte
    0x33B4.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void reset_ui_state_for_previous_subpage(void) {
@@ -843,6 +864,7 @@ s32 func_006AC490(void) {
 }
 
 /* Says whether the options page is the open page.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x008FE980
@@ -857,6 +879,7 @@ s32 Menu_IsOptionsPageOpen(void) {
    Not matching yet: 6 extra instructions. The original fills the branch delay slots (lui of the pointer table, the
    first argument of Player_CanOpenMap, the reload of 1 before the session-mode test) that ours leaves as nops or moves
    into the call's slot; the registers, jump table and frame match.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -960,6 +983,7 @@ void gameplay_ui_update_dispatch(void) {
    character dies) pops up by itself at certain marks and above 95. This puts it away again.
    When the game runs it: from update_virus_meter, below, when the meter's time is up or the meter is switched off.
    In: nothing. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -975,6 +999,7 @@ void hide_virus_meter(void) {
 /* Shows the virus meter by itself each frame during play: when the virus percent reaches 95, or one of the marks of
    D_006FFCB0 (unless something holds the virus back). Once up, it goes away below 95 when its time is up. Nothing shows
    while gGame.unkBD is set.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void update_virus_meter(u8 mode) {
@@ -1046,6 +1071,7 @@ close:
 /* Closes the open page of the in-game menu: frees the item picked up, takes the shown item away and resets the menu.
    Page 1 is the item screen with its file tabs; page 2 (the map) plays a sound. The item confirm screens, the file
    pages, the room change and the font code call it. Not used by File 2 (its own is in item_notices_f2.c).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void close_status_menu(void) {
@@ -1081,6 +1107,7 @@ void close_status_menu(void) {
 }
 
 /* Fills the item cell text for item a into D_007205E0. Out: the text's part at 0x54.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u8 *get_item_cell_text(s32 a) {
@@ -1089,6 +1116,7 @@ u8 *get_item_cell_text(s32 a) {
 }
 
 /* Counts how many of row n's four entries of D_006FFC30 are in use (not -1).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 count_row_entries_in_use(s32 n) {
@@ -1105,6 +1133,7 @@ s32 count_row_entries_in_use(s32 n) {
 }
 
 /* Starts picking an item: back to the page's first part, with picking switched on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void start_item_selection(void) {
@@ -1114,6 +1143,7 @@ void start_item_selection(void) {
 
 /* Says whether the picked item cell (gItemCellA) differs from (a, b, c): its bytes 0 and 1 and its word at 2. Out: 1
    when it differs.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 selected_cell_differs(s32 a, s32 b, s32 c) {
@@ -1129,6 +1159,7 @@ s32 selected_cell_differs(s32 a, s32 b, s32 c) {
 }
 
 /* Draws the 40 by 16 marker at the place the table gives for item cell n.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void draw_held_item_marker(s32 n) {
@@ -1145,6 +1176,7 @@ void draw_held_item_marker(s32 n) {
 }
 
 /* Writes the picked record's text into D_007204E0 (its name, or D_0070DDE8 when none is picked) and gives it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 char *format_selected_item_text(void) {
@@ -1160,6 +1192,7 @@ char *format_selected_item_text(void) {
 /* Counts how many of the room's files the player has found. The first byte of the file texts (D_0023BFB4) is the number
    of files; each has a found flag (all count as found while feature 0x5B is on). It also notes the number of files on
    the item screen (fileCount).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 count_found_files(void) {
@@ -1185,6 +1218,7 @@ s32 count_found_files(void) {
 
 /* Draws the menu's backdrop: a full-screen colour and the scrolling background, then Loading_Request (empty), each with
    its drawing settings.
+   Name: worked out from what it does.
 
    How the games differ: File 2 sets the blending again after Loading_Request and ends with set_blend_mode.
 

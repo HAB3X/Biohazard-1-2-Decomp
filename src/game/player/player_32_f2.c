@@ -5,8 +5,9 @@
    shots), and finding a person or monster by its number.
 
    A monster or character runs one action at a time (act[0]: 1 normal moves, 2 attacking or aiming, 3 hurt, 4 dead), a
-   step of it (act[1]) and pieces of the step (act[2], act[3]). Frames: gFrameStep is 1 at 60 frames a second and 2 at
-   30, so a count divided by it lasts the same time either way.
+   step of it (act[1]) and pieces of the step (act[2], act[3]). Frames: the game runs at 30 a second, where gFrameStep
+   is 2 (it is 1 only in File 2's COLLECTION, at 60 a second); a count of sixtieths of a second divided by it gives
+   frames.
 
    Games: File 2 only.
    Versions: Japanese. */

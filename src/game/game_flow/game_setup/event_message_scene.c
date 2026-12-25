@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > game flow > game setup > event_message_scene.c */
-/* The characters that a message played in a room change stages, and the node lookup for its entities. */
+/* The characters of a message (cutscene) played in a room, and the bone lookup for its things and entities.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "game.h"
@@ -25,9 +27,11 @@ extern DrawObjFull *gNpcList;
 
 extern u8 D_0036010C[];         /* the staged entities (0x8C bytes each) */
 
-/* Links the faces and runs the frame step of the 8 actors of the player actor table (D_00360100) that are in use and
-   of the NPCs in use; the argument is not used.
-   Both games. */
+/* Links the face and restarts the frame step of each of the 8 pool players and each NPC in use, so the characters of
+   a message (cutscene) played in a room follow it. GamePhase_PlayMessage calls it; the argument is not read.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void MsgPlay_UpdateActors(u8 unused) {
     s32 i;
     DrawObjFull *p;
@@ -49,9 +53,12 @@ void MsgPlay_UpdateActors(u8 unused) {
     }
 }
 
-/* Returns model node `node` of entity `idx`: with `flag` set, from the model of the thing in the pool of 0x11A0 byte
-   things (gMsgWork.things), otherwise from the model of the 0x8C byte entry in D_0036010C.
-   Both games. */
+/* Gives bone node of a message's entity, for an effect that sits on it (Msg_RunEffects): with flag set, from the
+   model of thing idx (0x11A0 bytes each, gMsgWork.things); otherwise from the model of entry idx of D_0036010C (0x8C
+   bytes each).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void *MsgPlay_GetModelNode(s32 idx, s32 node, s32 flag) {
     if (flag) {
         idx = idx * 0x11A0;

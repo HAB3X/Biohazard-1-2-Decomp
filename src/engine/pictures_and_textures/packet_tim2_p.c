@@ -31,6 +31,7 @@ extern u8 *gPacketCur;
    size, how many bytes; align, 16, 64 or another power of two: the place the piece starts at must be a whole number
    of aligns from the start of memory, as the graphics hardware needs. Out: the piece. The place is moved up to the
    next such number.
+   Name: from Monster Hunter 2's decomp.
 
    Games: Both games.
    Versions: Japanese. */

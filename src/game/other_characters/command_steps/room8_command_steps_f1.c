@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > other characters > command steps > room8_command_steps_f1.c */
-/* Steps of the commands of computer-run characters. */
+/* The life states of NPC models 0x0C and 0x26 and the room 8 and room 11 scene dispatch.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "object.h"
@@ -35,9 +37,12 @@ typedef struct {
 } ScenarioView;
 
 
-/* Runs the room 8 demo phases while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and
-   sends the change.
-   File 1 only. */
+/* State 2 of Npc0C_Update, every frame: while the character lives it runs its room 8 or room 11 scene
+   (dispatch_room8_four_demo_phases) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
+   health, and the other players are told.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void classify_command_admission_or_tick_room8(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 
@@ -56,8 +61,11 @@ void classify_command_admission_or_tick_room8(Npc *n) {
     Npc_SendActionToOthers(n, 0);
 }
 
-/* Room 8 runs one of four demo phase steps by the phase word at 0x1150; room 11 runs its waypoint cycle step.
-   File 1 only. */
+/* Every frame while the character lives: in room 8 runs the step of its scene for its phase (0 wait hidden for event
+   flag 2, 1 its first way and camera, 2 the talk, 3 the exit); in room 11 its patrol.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void dispatch_room8_four_demo_phases(Npc *n) {
     u16 room = n->room;
 
@@ -81,9 +89,12 @@ void dispatch_room8_four_demo_phases(Npc *n) {
     }
 }
 
-/* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state, zeroes its health and
-   sends the change.
-   File 1 only. */
+/* State 2 of Npc26_Update, every frame: while the character lives it runs its scene
+   (admit_actor_6c_command_sequence) and its conversation turn. Hurt, it goes to state 3; dead, to state 4 with no
+   health, and the other players are told.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 void gate_actor_6c_command_adapter(Npc *n) {
     s32 life = Npc_GetLifeStatus(n);
 

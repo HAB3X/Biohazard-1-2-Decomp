@@ -288,7 +288,7 @@ void bounce_spark_in_box(s32 i) {
 }
 #pragma pop
 
-/* 78 words off, two instructions short: the original works out &spr.depth and &spr.y once before the loop and keeps
+/* 78 words off, two instructions short: the original works out &spr.color and &spr.y once before the loop and keeps
    them in t9 and t8 across the calls; the rest is the same code in other saved registers */
 #ifdef NON_MATCHING
 extern FileBgSprite D_006FFB70[4];
@@ -318,7 +318,7 @@ void func_006AAE20(void) {
         switch (i) {
         case 1:
             spr = *t;
-            spr.depth = D_006FFC10[bg->virusLevel];
+            spr.color = D_006FFC10[bg->virusLevel];
             append_background_sprite(&spr);
             break;
         case 2:

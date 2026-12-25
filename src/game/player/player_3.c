@@ -5,8 +5,9 @@
    messages, the room's registry of people and monsters, and NPC attachment slots.
 
    A layer is one animation playing on a model; a character can play several at once (legs and upper body, say), each
-   with its own frame and blend. Frames: the game runs at 60 a second, or 30 with gOptions.halfRate set
-   (gOptionsHalfRate here); animations then step twice as far each frame.
+   with its own frame and blend. Frames: the game runs at 30 a second, with gOptions.halfRate set
+   (gOptionsHalfRate here), so animations step twice as far each frame; only File 2's COLLECTION clears it and runs
+   at 60.
 
    Games: Both games.
    Versions: Japanese. */

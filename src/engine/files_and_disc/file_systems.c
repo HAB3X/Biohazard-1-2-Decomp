@@ -1,7 +1,11 @@
 /* BOTH GAMES | engine > files and disc > file_systems.c */
-/* Where files come from: the development PC (host) or the DVD, and each one's file list (0flist.dir, and numbered ones,
-   rNNN.dir).
-   Start with set_up_file_systems; set_up_files_and_sound runs it at boot. */
+/* Where the game's files come from, through CRI's ADX library (the sound and file library the game uses): the "host"
+   file system or the DVD, and each one's file list (0flist.dir, and numbered ones, rNNN.dir: the list of files and
+   where each starts). The host file system was made for a development PC; the finished game points it at the hard disk
+   when the game is installed there (hdd_source.c). Start with set_up_file_systems; set_up_files_and_sound runs it at
+   start-up.
+   Games: Both games.
+   Versions: Japanese. */
 #include "cri.h"
 #include "sce.h"
 #include "fs.h"
@@ -42,9 +46,12 @@ extern char gRoomFileListPathFmt[];   /* "%s\\r%03d.dir" */
 extern char gRoomFileListNameFmt[];   /* "r%03d.dir" */
 extern char gBackslash[];   /* "\\" */
 
-/* Sets the file system up: the host file system under the host prefix, the DVD one under the DVD prefix, then the
-   audio library's file thread.
-   Both games. */
+/* Sets the file systems up: the host one under root host and the DVD one under root dvd (either may be missing; the DVD
+   wins when both are given), then the library's file reading thread (a task that runs beside the game). At start-up
+   only the DVD is given.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void set_up_file_systems(const char *host, const char *dvd) {
     gRoomPrefix[0] = 0;
     gFileSystem = 0;
@@ -54,6 +61,7 @@ void set_up_file_systems(const char *host, const char *dvd) {
     gFsRoots[1][0] = 0;
     gLoadedFileList[0][0] = 0;
     gLoadedFileList[1][0] = 0;
+    /* The host file system: its root, and its prefix ("HST:") for the room and sound files. */
     if (host != NULL) {
         printf(gSetupHostMsg);
         memset(gHostFsParams, 0, sizeof(gHostFsParams));
@@ -65,6 +73,7 @@ void set_up_file_systems(const char *host, const char *dvd) {
         strcpy(gSoundPrefix, gHostPrefix);
         strcpy(gFileRoot, host);
     }
+    /* The DVD: its root, with no prefix. */
     if (dvd != NULL) {
         printf(gSetupDvdMsg);
         memset(gDiscFsParams, 0, sizeof(gDiscFsParams));
@@ -76,14 +85,18 @@ void set_up_file_systems(const char *host, const char *dvd) {
         strcpy(gSoundPrefix, gEmptyText);
         strcpy(gFileRoot, dvd);
     }
+    /* Start the file reading thread; the disc is locked in. */
     ADXPS2_SetupThrd(NULL);
     gDiscLockOn = 1;
     set_htci_and_dvci_debug_level(2);
 }
 
-/* Sets the host file system up again with root host (prefix for the room archive), and the DVD one when it has a
-   root; with no host the DVD is the files' source.
-   Both games. */
+/* Sets the host file system up again with root host (prefix for the room files), and the DVD one again when it has a
+   root. With no host, the DVD becomes the files' source again. The switch between the disc and the hard disk
+   (switch_file_source_hdd_or_disc) runs it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void reset_host_file_system(const char *host, const char *prefix) {
     printf(gSetupHostMsg);
     memset(gHostFsParams, 0, sizeof(gHostFsParams));
@@ -109,8 +122,10 @@ void reset_host_file_system(const char *host, const char *prefix) {
     }
 }
 
-/* Unloads the host file system's file list (loads none) and forgets its name, so the next request reads it again.
-   Both games. */
+/* Unloads the host file system's file list and forgets its name, so the next request reads it again.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void unload_host_file_list(void) {
     if (gLoadedFileList[0][0] != 0) {
         ADXPS2_LoadFileListHst(NULL);
@@ -118,8 +133,10 @@ void unload_host_file_list(void) {
     }
 }
 
-/* Unloads the DVD's file list (loads none) and forgets its name, so the next request reads it again.
-   Both games. */
+/* Unloads the DVD's file list and forgets its name, so the next request reads it again.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void unload_dvd_file_list(void) {
     if (gLoadedFileList[1][0] != 0) {
         ADXPS2_LoadFileListDvd(NULL);
@@ -127,13 +144,17 @@ void unload_dvd_file_list(void) {
     }
 }
 
-/* Loads file list rNNN.dir for number n (-1: the default 0flist.dir, -2: the one on the HDD). Returns 1 if
-   a new list was loaded, 0 if it was already the current one.
-   Both games. */
+/* Loads file list rNNN.dir for number n (-1: the main list, 0flist.dir; -2: the one on the hard disk). A numbered list
+   that is not there loads the main one instead. Answers 1 when a new list was loaded, 0 when it was already loaded.
+   Runs at start-up with -1.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 load_numbered_file_list(s32 n) {
     char name[256];
     FsListParam *prm;
 
+    /* The settings of the file system in use. */
     if (gFileSystem == 0) {
         prm = &gHostListParams;
     } else {
@@ -141,6 +162,7 @@ s32 load_numbered_file_list(s32 n) {
     }
 /* match: a missing list goes round again as the default one; written as an else it grows (tried) */
 again:
+    /* The list's name; a numbered list that is missing goes round again as the main one. */
     if (n == -2) {
         strcpy(name, gHddFileListPath);
     } else if (n == -1) {
@@ -153,9 +175,11 @@ again:
         }
         sprintf(name, gRoomFileListNameFmt, n);
     }
+    /* Already loaded: nothing to do. */
     if (strcmp(gLoadedFileList[gFileSystem], name) == 0) {
         return 0;
     }
+    /* Unload the old list, then load the new one into its buffer and keep its name. */
     if (gFileSystem == 0) {
         unload_host_file_list();
     } else {
@@ -175,14 +199,18 @@ again:
     return 1;
 }
 
-/* Empty function; the ADX error callback is set to this.
-   Both games. */
+/* Does nothing: the game gives it to the ADX library as the function to tell about errors, so errors are ignored.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void adx_error_callback(void) {
 }
 
-/* At boot: starts the file systems, the movie player and ADX sound, then loads the default file list and the sound
-   archives.
-   Both games. */
+/* At start-up (start_boot_systems): starts the DVD file system, the movie player and ADX sound, then loads the main
+   file list and the archive list (the game's big files that hold the rest).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void set_up_files_and_sound(void) {
     set_up_file_systems(NULL, gBackslash);
     init_movie_player();

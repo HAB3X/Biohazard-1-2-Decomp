@@ -1,7 +1,9 @@
 /* FILE 2 ONLY | game > other characters > commands > npc_model_0x67_walk_f2.c */
 /* A draft of Npc67_WalkToSpot (File 2), the walk phase of NPC model 0x67's room script (npc_models_0x65_0x67.c):
    readable C that does what the original does but is not byte-identical. Build with -DNON_MATCHING to compile it; the
-   matching build ignores it. */
+   matching build ignores it.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "ver.h"
 #include "gamedecl.h"
@@ -16,8 +18,10 @@
 #include "npc_script_f1.h"
 #ifdef NON_MATCHING
 
-/* Marks the actor as resting in the given mode: its action bytes are cleared when the mode changes.
-   File 2 only. */
+/* Puts the character on way mode (its actions start again when the way changes) and shows it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static void set_resting_mode(ActorSaved *a, u8 mode) {
     if (a->unkFD3 != mode) {
         a->act[0] = 0;
@@ -33,11 +37,13 @@ static void set_resting_mode(ActorSaved *a, u8 mode) {
 extern f32 D_006FD8E0[3];
 void Npc67_AdvancePhase(Npc *a);
 
-/* Draft (59 against 70 instructions): the original copies the target vector with an 8-byte move and a word; a local
-   array copied to the actor first would do the same.
-   Walks the actor towards a fixed scenario position; within 20 units of it, sets its facing and rest mode 13 and goes
-   to the next step of the scenario sequence.
-   File 2 only. */
+/* Phase 1 of NPC model 0x67's room 0x16 scene, every frame: the character walks to a fixed place (D_006FD8E0);
+   within 20 game units it turns to 0x5780 (about 123 degrees; 0x10000 is a full turn), plays way 0xD and the scene
+   moves on. Not finished: a first draft that does not rebuild the original yet (59 instructions for 70), so the game
+   uses the original's code.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Npc67_WalkToSpot(ActorSaved *a) {
     f32 target[3];
 

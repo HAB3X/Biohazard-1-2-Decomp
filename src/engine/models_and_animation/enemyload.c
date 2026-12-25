@@ -57,6 +57,7 @@ void load_slot_character_model(u8 slot, u8 model, u8 kind, u8 held);
 /* Clears the texture, model and motion slots and gives each slot its memory in the game's work area (w->unk14): 16
    model slots with 0x1300 bytes of parts each, then 4 motion buffers of 0x1000 bytes. When the game runs it: as a game
    starts. match: the motion buffers are walked by a second pointer, set before the count: the original's registers.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void init_model_caches(GameWork *w) {
@@ -116,6 +117,7 @@ void init_model_caches(GameWork *w) {
 /* Texture slots. */
 
 /* Gives the first unused texture set slot of the 16, or NULL when all are in use. In: mode, not read.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD470 GUESS (confidence: high)
@@ -132,6 +134,7 @@ static EnemyTex *texset_find_free_slot(s32 mode) {
 }
 
 /* Drops one user of a texture set; when none is left it frees the set's textures.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD4C0 GUESS (confidence: high)
@@ -144,6 +147,7 @@ void texset_decref_and_free(EnemyTex *t) {
 }
 
 /* Finds the loaded texture set with the given group and id; NULL when there is none.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD500 GUESS (confidence: high)
@@ -161,6 +165,7 @@ static EnemyTex *texset_find_by_key(u8 group, u16 id) {
 
 /* Gives the slot of texture set id, adding a user (and holder mode) when it is loaded, else loading it into a free
    slot. Out: the slot's number, or -1 when all are taken.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD570 GUESS (confidence: high)
@@ -187,6 +192,7 @@ s32 texset_alloc_or_incref(u8 group, u16 id, s32 mode) {
 /* Lets go of a texture set for holder mode. When another holder still has it (the room letting go while 2 or the
    scenario holds it, or the scenario letting go while 2 holds it), it only drops one user and that holder's mark. Else
    it frees the set (one held by the scenario at once).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD620 GUESS (confidence: high)
@@ -214,6 +220,7 @@ void texset_deref_with_flags(s32 mode, u8 group, u16 id) {
 
 /* Lets go of every texture set of group (-1: all) for holder mode: a set nobody else holds is freed; else it drops one
    user (keeping at least one).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD6F0 GUESS (confidence: high)
@@ -238,6 +245,7 @@ void texset_bulk_clear_by_flags(s32 mode, s32 group) {
 }
 
 /* Frees the textures of a texture set (up to six, ended by -1).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CD7C0 GUESS (confidence: high)
@@ -255,6 +263,7 @@ void texset_free_contained_handles(s16 *tex) {
 /* Loads a model's textures. From the archive in the release (useArchives): the model's texture bundle, named from its
    list file's name. Else from the list file itself: a texture file (.tm2) per line, up to 7. When the game runs it: as
    a model is loaded.
+   Name: worked out from what it does.
 
    @bug: the texture array holds 6 entries, so a seventh id and the end mark -1 are written past its end.
 
@@ -363,6 +372,7 @@ end:
 
 /* Lets go of a model slot for holder mode. When another holder still has it, it only drops one user and that holder's
    mark. Else it frees the model.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CDA90 GUESS (confidence: high)
@@ -387,6 +397,7 @@ void modelcache_deref_with_flags(s32 mode, s32 group, s32 id) {
 }
 
 /* Gives the first unused model slot of the 16, or NULL when all are in use. In: mode, not read.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CDB60 GUESS (confidence: high)
@@ -403,6 +414,7 @@ static EnemyModel *modelcache_find_free_slot(s32 mode) {
 }
 
 /* Drops one user of a model slot; when none is left it frees the model's parts and motions.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CDBB0 GUESS (confidence: high)
@@ -415,6 +427,7 @@ void modelcache_decref_and_free(EnemyModel *m) {
 }
 
 /* Finds the loaded model with the given group and id; NULL when there is none.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CDC00 GUESS (confidence: high)
@@ -432,6 +445,7 @@ static EnemyModel *modelcache_find_by_key(u8 group, u16 id) {
 
 /* Gives an object's model a copy of a slot's model: the parts, counts and motion. With shared 0 it also copies the bone
    tables, ids and matrices; with shared the object keeps its own. The slot's motion handle passes to the object.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CDC70 GUESS (confidence: high)
@@ -456,6 +470,7 @@ void copy_model_state_buffer(Slot1468 *src, Slot1468 *dst, s32 shared) {
 
 /* Lets go of every model slot of group (-1: all) for holder mode: a model nobody else holds is freed; else it drops one
    user (keeping at least one).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CDD30 GUESS (confidence: high)
@@ -483,6 +498,7 @@ void modelcache_bulk_clear_by_flags(s32 mode, s32 group) {
    When the game runs it: as a room's enemies and NPCs are set up. In: flags: 0x80000000 the scenario holds them,
    0x40000000 holder 2, else the room; 0x20000000 the model's _N variant; the low bits go to the loader. Out: 1, or 0
    when the asset key is not an enemy's or NPC's, no slot is free, or the scenario asks for a model not loaded yet.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 load_enemy_model_and_textures(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared) {
@@ -568,6 +584,7 @@ s32 load_enemy_model_and_textures(Slot1468 *owner, u16 id, u16 texId, u32 flags,
 
 /* Loads a model and its textures as load_enemy_model_and_textures; with no owner the scenario holds them. In: unused,
    not read.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void acquire_model_and_textures(Slot1468 *owner, u16 id, u16 texId, u32 flags, s32 shared, s32 unused) {
@@ -582,6 +599,7 @@ void acquire_model_and_textures(Slot1468 *owner, u16 id, u16 texId, u32 flags, s
 /* Loads a model's files into slot m. From the archive in the release: the model's bundle. Else from loose files: the
    mesh (.AMO, or the _N variant) when the model is new (load & 0x7F at least 2), then the skeleton and motion (.AHI)
    when it is for an object (owner), but not for the _N variant (load & 0x80).
+   Name: worked out from what it does.
 
    match: opt_propagation off for this function (it keeps the path and the model name in the original's registers);
    `alt` is declared before `base`, and q is set in an if/else.
@@ -658,6 +676,7 @@ void load_cached_model_files(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load,
 #pragma pop
 
 /* Says whether two models share a part group (one of their parts has the same nonzero group number): 1 yes, 0 no.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE360 GUESS (confidence: high)
@@ -699,6 +718,7 @@ static s32 models_share_part_group(Slot1468 *a, Slot1468 *b) {
 }
 
 /* Says whether any model the scenario holds shares a part group with m: 1 yes, 0 no.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE420 GUESS (confidence: high)
@@ -718,6 +738,7 @@ s32 scenario_model_shares_part_group(Slot1468 *m) {
 }
 
 /* The same test as scenario_model_shares_part_group (a second copy in the original).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 scenario_model_shares_part_group_twin(Slot1468 *m) {
@@ -736,6 +757,7 @@ s32 scenario_model_shares_part_group_twin(Slot1468 *m) {
 }
 
 /* Frees the motion slot of enemy type and kind: its motions are let go and the slot is unused.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE4B0 GUESS (confidence: high)
@@ -755,6 +777,7 @@ void free_enemy_motion_slot(u16 type, u16 kind) {
 }
 
 /* Frees every motion slot in use (there are four).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE550 GUESS (confidence: high)
@@ -770,6 +793,7 @@ void release_all_enemy_motion_slots(void) {
 }
 
 /* Gives the first unused motion slot, or NULL when all four are in use.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE5B0 GUESS (confidence: high)
@@ -786,6 +810,7 @@ static EnemyMotionSlot *find_empty_enemy_motion_slot(void) {
 }
 
 /* Finds the loaded motion slot of enemy type and kind; NULL when there is none.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE600 GUESS (confidence: high)
@@ -802,6 +827,7 @@ static EnemyMotionSlot *find_enemy_motion_slot(u16 type, u16 kind) {
 }
 
 /* Finds a loaded motion slot of enemy type, whatever its kind; NULL when there is none. In: kind, not read.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE670 GUESS (confidence: high)
@@ -818,6 +844,7 @@ static EnemyMotionSlot *find_enemy_motion_slot_by_type(u16 type, s32 kind) {
 }
 
 /* Copies a loaded motion slot of enemy type into dst and notes a in the slot. Out: 1, or 0 when none is loaded.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE6D0 GUESS (confidence: medium)
@@ -834,6 +861,7 @@ s32 copy_enemy_motion_slot(EnemyMotions *dst, u16 type, s32 kind, u16 a) {
 
 /* Loads enemy type's motion file kind into a free motion slot, unless it is loaded already. In: sub, the type's
    variant, kept with it.
+   Name: worked out from what it does (first given by a fan's label list).
 
    match: kind is const. File 2's 16-bit kind is then masked once on entry, as the original is; without it the mask
    comes at each use and the registers change.
@@ -865,6 +893,7 @@ void load_enemy_motion_variant(u16 type, u16 sub, const EnemyMotionKind kind) {
 }
 
 /* Says whether a motion is in any loaded motion slot: 1 yes, 0 no.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE810 GUESS (confidence: high)
@@ -887,6 +916,7 @@ s32 enemy_motion_is_cached(u16 anim) {
 }
 
 /* Lists what the scenario holds for enemies: the model ids, the texture set ids and the motion slots' type and kind.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CE890 GUESS (confidence: high)
@@ -915,6 +945,7 @@ void collect_enemy_cache_ids(u16 *models, u16 *texs, u16 *motions) {
 }
 
 /* Lists the model and texture set ids loaded for NPCs (group 2).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void collect_npc_cache_ids(u16 *models, u16 *texs) {
@@ -936,6 +967,7 @@ void collect_npc_cache_ids(u16 *models, u16 *texs) {
 #pragma optimization_level 4 /* match: level 4 (level 3 gives 68 differences) */
 /* Loads what the room's enemy groups need and lets go of what they no longer do. When the game runs it: as a room is
    entered. Not while a message plays (msgPlaying 1): then everything the scenario held is let go.
+   Name: worked out from what it does.
 
    How the games differ: File 1 has 2 enemy groups a room, File 2 has 3.
 
@@ -1077,6 +1109,7 @@ void reconcile_enemy_asset_caches(void) {
 
 /* Lets go of the NPC models and texture sets that the next room's characters do not need. When the game runs it: before
    a room change.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void release_unused_npc_models(void) {
@@ -1134,6 +1167,7 @@ void release_unused_npc_models(void) {
 }
 
 /* Loads the models of the room's four characters (asset keys from 0x1400), held by the scenario.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CEF80 GUESS (confidence: medium)
@@ -1161,6 +1195,7 @@ void load_room_npc_models(void) {
 /* Loads a model into one of the object slots: enemy type n (kind 0) or NPC type n (kind 1, its _N variant), variant
    sub. Textures from asset key 0x1200 (enemies) or 0x1300 (NPCs) + slot * 4. A shared model (when D_0023BB98 is not 1)
    is held by the scenario. When the model cannot be loaded the slot's parts memory is given back.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void load_thing_slot_model(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
@@ -1199,6 +1234,7 @@ void load_thing_slot_model(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
 }
 
 /* Reads an enemy's extra motion file (500 motions) into out and marks it loaded (2).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001D0A10 GUESS (confidence: medium)
@@ -1209,6 +1245,7 @@ void decode_enemy_extra_motions(u16 *file, EnemyMotions500 *out, s32 size) {
 
 /* Gives enemy type a motion bank (one of six), unless it has one: its motions (copied from a loaded motion slot, or
    read from its file) and its extra motions. In: unused, not read; variant, which of the type's kinds.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 1 has 50 extra motion files, File 2 has 27.
 
@@ -1264,6 +1301,7 @@ void assign_enemy_motion_banks(s32 unused, u8 type, u8 variant) {
 }
 
 /* Packs a record pool owner: the model number above the owner kind.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline s32 owner_with_model(s32 owner, u8 model) {
@@ -1272,6 +1310,7 @@ static inline s32 owner_with_model(s32 owner, u8 model) {
 
 /* Loads a character's model into NPC slot slot. Textures from asset key 0x1400 + slot * 8, or 0x1600 for kind 1, which
    also gets the item it holds (held). When the game runs it: as a room's characters are set up.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: PAL-SERVER 0x001CF7C0 GUESS (confidence: medium)

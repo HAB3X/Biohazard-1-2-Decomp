@@ -1,5 +1,8 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > lobby_reload_f2.c */
-/* NETWK.BIN, File 2: the member shown (moved with the page-up and page-down buttons) and the lobby page reload. */
+/* NETWK.BIN (the online program), File 2: which member of a room's list is shown (moved with the page buttons), and
+   loading the lobby's web page again.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
@@ -30,14 +33,19 @@ typedef struct {
 
 s32 Browser_IsDialogIdle(void);
 
-/* Shows the next or the previous member with the page-down and page-up buttons; returns 1 when another member is
-   now shown.
-   File 2 only. */
+/* Moves the room's member list to the next or the previous member with the page buttons: 0x800 (CTRL_MENU_PREV_PAGE in
+   the menus) looks one way, 0x400 (CTRL_MENU_NEXT_PAGE) the other, with a click sound when another member is found.
+   Answers 1 when another member is now shown, else 0. Each member's record is 0x3A8 bytes, with an 8-letter ID. Runs
+   every frame while the room's member screen is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MemberList_ShiftShown(F2ChoiceWork *w) {
     s32 r = 0;
     s8 old;
     s32 n;
 
+    /* 0x800: look for the next listed member one way (0). */
     if (input_pressed(0x800) != 0) {
         old = w->unk900;
         n = (u8)RoomSlot_FindNextListed(old, 0);
@@ -48,6 +56,8 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
         } else {
             /* match: the room offset first, then the work */
             s32 off = w->unk900 * 0x3A8;
+            /* No other listed member: the shown place still counts as a change when it is empty (look again) or is not
+               the player's own. */
             F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
 
             if (room->id[0] == 0) {
@@ -61,6 +71,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             }
         }
     } else if (input_pressed(0x400) != 0) {
+        /* 0x400: the same, the other way (1). */
         old = w->unk900;
         n = (u8)RoomSlot_FindNextListed(old, 1);
         if ((u8)old != n) {
@@ -83,6 +94,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             }
         }
     }
+    /* Without the player's own ID, move on to a listed member; the member picked follows the one shown. */
     if (w->own[0] == 0) {
         w->unk900 = RoomSlot_FindNextListed(w->unk900, 0);
     }
@@ -90,19 +102,28 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
     return r;
 }
 
-/* Loads the lobby's web page (the KDDI CRS top page) again and goes on when it has loaded.
-   File 2 only. */
+/* Loads the lobby's web page (the KDDI CRS top page, D_005FA930) in the web browser again, one step a frame, and starts
+   the front end again once it has loaded. Runs from File 2's lobby frame.
+
+   Step map (D_00696DD0): 0 clear the widgets and the fade; 1 start the browser at the page's address; 2 run the browser
+   until it answers; 3 start the front end again; 4 wait for a disconnect to finish, then go to screen 9.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void LobbyPage_Reload(void) {
     s8 *step = D_00696DD0;
 
     switch (*step) {
     case 0:
+        /* Step 0: clear the widgets and the fade. */
         (*step)++;
         clear_overlay_callback_pool();
         FrontEnd_ClearFade();
         D_0062E237[0] = 0;
         break;
     case 1:
+        /* Step 1: start the browser at the page's address, in work memory 0x2FF000 bytes in. */
         (*step)++;
         FlushCache(0);
         memset(gBrowserStartUrl, 0, 0x100);
@@ -113,6 +134,8 @@ void LobbyPage_Reload(void) {
         Browser_Start(0);
         break;
     case 2:
+        /* Step 2: run the browser. 1 done (to step 4 when nothing is left to load, else 3); -1 a network error (error
+           -123, disconnect); -100 try again (step 1). */
         switch (Browser_RunFrame()) {
         case 0:
             break;
@@ -141,12 +164,14 @@ void LobbyPage_Reload(void) {
         }
         break;
     case 3:
+        /* Step 3: set the lobby's pictures up again and restart the front end. */
         (*step)++;
         Screen_GfxReset();
         register_lobby_texture_slots(0);
         FrontEnd_Restart();
         break;
     case 4:
+        /* Step 4: wait for the disconnect to finish, then go to screen 9. */
     default:
         if (InetDisconnect_Poll() != 0) {
             go_to_screen_9();

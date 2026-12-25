@@ -18,6 +18,7 @@
 /* read_image_alt_attribute: the lobby's screens are small web pages, read tag by tag. This handles ALT="..." in an
    <IMG> (picture) tag: the text to show in place of the picture is kept, with codes such as &amp; turned into the
    characters they stand for. Out: always 0.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005FE6B0
@@ -29,6 +30,7 @@ s32 read_image_alt_attribute(u8 **cur, u8 *text) {
 
 /* tagAct_714: handles ALT="..." in an <AREA> tag (a part of a picture that can be chosen): its text is kept (tagAct:
    web page, handle HTML tag). Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005FEA60
@@ -39,6 +41,7 @@ s32 tagAct_714(u8 **cur, u8 *text) {
 
 /* tagAct_191: handles COLOR="..." in a <FONT> tag: the colour's name or number is kept as text for the layout to read
    (tagAct: web page, handle HTML tag). Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1 0x005FF580

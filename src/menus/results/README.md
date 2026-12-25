@@ -22,10 +22,10 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `ResultsScreen_LoadTextures` | Loads the results screen's textures from result.tex (gResultTexturePath): each one is unpacked and put in the rescache from TEXTURE_FIRST_ID on, and its handle ... |
-| `ResultsScreen_Init` | Opens the results screen: clears its work, loads the chapters' lines and the notes (two message files, the notes straight after the lines) and the textures, ... |
-| `ResultsScreen_Draw` | The render callback of the results screen: draws what the work's state asks for |
-| `has_single_script` | Whether the first word of D_008534C0 is not 0 |
+| `ResultsScreen_LoadTextures` | Loads the results screen's pictures from result.tex: a pack whose head gives the number of pictures and where each one starts |
+| `ResultsScreen_Init` | Opens the results screen: clears its work, loads the chapters' lines and the notes (two message files, the notes straight after the lines) and the pictures, ... |
+| `ResultsScreen_Draw` | Draws what the results screen's state asks for, every frame while it is up: state 1 the stats page (step 0) or the item pages (later steps), state 2 a note |
+| `has_single_script` | Answers 1 when the first word of D_008534C0 is not 0, else 0 |
 
 ### [results_f1.c](results_f1.c)
 

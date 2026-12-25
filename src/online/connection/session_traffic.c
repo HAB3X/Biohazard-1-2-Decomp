@@ -14,6 +14,7 @@
 /* CngGetTrafficLevel: says whether the online game can send more data right now (Cng: in-game network library). Out: 1
    when the session is running, is not still starting (the session's "starting" mark is not 1), and has room for 700
    more bytes; 3 when not (the game then holds its data back). In: s, the link's notes.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022E5F0
@@ -27,6 +28,7 @@ int CngGetTrafficLevel(CNGP2P *s) {
 /* CngSendMsg: puts a message in the line of data waiting to be sent to the other players (Cng: in-game network
    library). In: s, the link's notes; a1, not used; msg, the message. Out: 1 when taken; 0 when the session is not
    running.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022E650
@@ -43,6 +45,7 @@ int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg) {
    In: s, the link's notes; id, where to put who sent it; out, the message to add the data to. Out: 0 nothing
    waiting; 1 game data was added to the message; 4 a player has left (that player is taken out of the order of play,
    and this console becomes the host if it is now first); 32 the session has ended with an error.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

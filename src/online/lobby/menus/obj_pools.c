@@ -11,6 +11,7 @@
 
 /* Lobby_RunTaskFrame: one frame of the online lobby. It clears the "keyboard was read" mark, reads the USB keyboard
    (for chat), and runs the lobby's screens. The game runs it every frame while the player is in the lobby.
+   Name: worked out from what it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH2 0x00363D50 (Monster Hunter 2's Obj_FreeAll, a name another decomp's team gave it; this code frees nothing)

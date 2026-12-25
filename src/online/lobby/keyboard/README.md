@@ -63,11 +63,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `sk_get_key_code` | Finds the key under the cursor: reads its number from the layout's grid, at column \* 4 + row, and keeps the key, where it is drawn and its extra entry |
-| `comkan_init` | Opens the kana-to-kanji converter's dictionary for a new entry |
-| `sk_letlenB` | Returns the size of the character that ends at byte pos of str |
-| `sk_letlenU` | Returns the size of the character at byte pos of str: 0 for an empty str, -1 when pos is inside a character |
-| `Han2zen` | Copies the two-byte characters of src to dst; a pair that starts with an ASCII letter becomes the full-width letter |
+| `sk_get_key_code` | Finds the key under the keyboard's cursor: reads its number from the keyboard layout's grid (4 rows to a column, at column \* 4 + row) and notes the key, where ... |
+| `comkan_init` | Opens the kana-to-kanji converter's dictionary (the list that turns typed sounds into kanji) for a new entry |
+| `sk_letlenB` | Answers the size in bytes (1 or 2) of the character that ends at byte pos of str, so the cursor and the backspace key step back over a whole character |
+| `sk_letlenU` | Answers the size in bytes (1 or 2) of the character that starts at byte pos of str, so the cursor and the delete key step over a whole character |
+| `Han2zen` | Copies the two-byte characters of src to dst, turning each one whose first byte is an English letter into the full-width letter (A becomes 0x82 0x60, a becomes ... |
 | `cmd_dakuten` | The ゛ key of the on-screen keyboard |
 | `cmd_handakuten` | The ゜ key of the on-screen keyboard |
 
@@ -136,17 +136,17 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `softkbd_char_refused` | Returns 1 for a character the keyboard must not take: some are refused in the first two modes, and a full width space in every mode |
-| `softkbd_stub_check_zero` | Returns 0: the check for item names refuses nothing in this mode |
-| `softkbd_stub_minus_one` | Returns -1 |
-| `softkbd_key_space` | The space bar: types a space, starts conversion, or steps to the next candidate (the previous one with Shift) |
-| `clear_if_set` | Sets \*p to zero if it is not zero already |
-| `softkbd_key_home` | The Home key: puts the cursor of the letters typed at the start, or the text's cursor when none are typed; while converting, neither moves |
-| `softkbd_switch_width` | Switches between the half width and full width key sets |
-| `softkbd_try_open` | Claims the software keyboard when it is free and the text entry allows it |
-| `unused_return_zero` | Returns 0 |
-| `Softkey_free_1` | Always returns 0: a stand-in the game keeps |
-| `UsbKbd_Poll` | Reads the USB keyboard's keys |
+| `softkbd_char_refused` | Answers 1 for a key the keyboard will not type, else 0: on the first two boards (lpSKey->board 0 and 1, the kana boards) the keys drawn with eleven glyphs ... |
+| `softkbd_stub_check_zero` | Always answers 0: the item-name check refuses nothing here |
+| `softkbd_stub_minus_one` | Always answers -1 |
+| `softkbd_key_space` | The space key (the pad's or the USB keyboard's): with nothing typed waiting for conversion it types a space (only when which is 0; a click plays while the ... |
+| `clear_if_set` | Sets \*p to 0 when it is not 0 already (a helper for softkbd_key_home) |
+| `softkbd_key_home` | The Home key: puts the cursor at the start of the letters waiting for conversion, or, with none waiting, at the start of the text |
+| `softkbd_switch_width` | Switches the keyboard between its half-width and full-width boards (sk_zen_han_chg) |
+| `softkbd_try_open` | Opens the chat line for typing when the player starts to type (a typing key or the controller's button 0x200, is_typing_key_pressed) and neither the chat line ... |
+| `unused_return_zero` | Always answers 0 |
+| `Softkey_free_1` | Always answers 0 and types nothing: in File 2 a key on the free keys palette does nothing here |
+| `UsbKbd_Poll` | Reads which USB keyboard keys are down into D_0062DCE8 |
 
 ### [usb_keys.c](usb_keys.c)
 

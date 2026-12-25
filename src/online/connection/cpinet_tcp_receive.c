@@ -12,6 +12,7 @@
    (ave_rpc_receive.c) and passes its answer through common_error, which notes any failure for the online screens.
    In: sock, the connection's number; buf, where to put the bytes; len, how many there is room for. Out: how many
    bytes came; below 0 is a failure.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00235850

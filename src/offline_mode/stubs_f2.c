@@ -10,6 +10,7 @@ void func_007EDE80(void);
 /* Partner_DoNothingF2: does nothing. It is the first entry (number 0, "no action") of the offline
    partners' list of actions (D_00839460, single_ptr_tables_f2.c), the same place File 1's
    single_actor_idle_action_noop has, so a partner with no action to do calls it and nothing happens.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Partner_DoNothingF2(void) {

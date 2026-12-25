@@ -46,6 +46,7 @@ s32 chopLine(f32 *, f32 *, f32 *, f32 *);
 
 /* BsDrawTriangle: Bs stands for lobby web browser.
    Draws a flat triangle of one colour (no picture) through three points.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00730030
@@ -66,6 +67,7 @@ void BsDrawTriangle(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) {
 
 /* Draws the browser each frame: sets the drawing settings it uses (see-through blending on, no depth), runs each of its
    gDrawCallbackCount drawing functions in turn, then turns depth writing back on.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void run_browser_draw_callbacks(void) {
@@ -88,6 +90,7 @@ void run_browser_draw_callbacks(void) {
 /* Draws a filled rectangle of one colour from its top left to its bottom right corner, each corner first kept on the
    640 by 448 screen. The colour comes first, as in the line functions: only in this order do the callers set their
    values up as the game's code does.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    @bug the top edge is kept above 640, not 448 as the bottom edge is, so a rectangle that starts below the screen is
    not pulled back onto it.
@@ -136,6 +139,7 @@ void Draw_RectClipped(s32 color, f32 left, f32 top, f32 right, f32 bottom) {
 /* Draws a filled triangle of one colour through three points, unless it is off the screen: nothing is drawn when the
    third point is left of or above the screen, or the first point right of or below it. The points are not moved onto
    the screen. Page_DrawObjBack draws a cell border's corners with it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00725450
@@ -159,6 +163,7 @@ void Draw_TriClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2) 
 /* Draws one small mark from the browser's first picture at (x, y): the pointer (its active look when over something it
    can act on; both 3 pixels up and left of the point), a round option button (radio button) or a tick box, off or on.
    Other kinds draw nothing.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007254C0
@@ -190,6 +195,7 @@ void Page_DrawMark(u8 kind, f32 x, f32 y) {
    part you drag; drawn in three pieces when long enough), a closed drop-down list, and the image buttons' highlights.
    Nothing is drawn 32 or more pixels above the screen or below its bottom. The pointer draws nothing here
    (Page_DrawMark draws it). Most kinds use only one of w and h, or neither.
+   Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 2 moved two of the image-button highlights' pieces.
 
@@ -318,6 +324,7 @@ void Page_DrawWidget(u8 kind, f32 x, f32 y, f32 w, f32 h, s32 color) {
 }
 
 /* Draws a loaded page picture whole at (x, y), stretched to w by h.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Page_DrawImage(u16 texSlot, f32 x, f32 y, f32 w, f32 h, s32 srcW, s32 srcH) {
@@ -326,6 +333,7 @@ void Page_DrawImage(u16 texSlot, f32 x, f32 y, f32 w, f32 h, s32 srcW, s32 srcH)
 }
 
 /* Draws a dialog box's frame: four 32-pixel corners, with the edges and the middle stretched between them.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void drawDialogMenu(f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -347,6 +355,7 @@ void drawDialogMenu(f32 x0, f32 y0, f32 x1, f32 y1) {
 
 /* Draws a vertical line one pixel wide: keeps the rectangle on the screen (chopLine) and, unless it is off it, draws it
    one pixel wider and taller.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Draw_VLineClipped(u32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -357,6 +366,7 @@ void Draw_VLineClipped(u32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
 
 /* Draws a horizontal line one pixel high: keeps the rectangle from (x0, y0) to (x1, y1) on the screen (chopLine) and,
    unless it is off it, draws it one pixel taller. Every caller passes the same y twice.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00726550
@@ -370,6 +380,7 @@ void Draw_HLineClipped(s32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
 /* Draws a frame, thickness pixels thick, around a rectangle, kept inside the page view (the page's margins and its 584
    by 380 view); nothing is drawn when the top left corner is right of or below the view. It frames the object the
    cursor is on. Both branches of the style test are the same; the test stays as the game's code has it.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007265C0
@@ -428,6 +439,7 @@ void Page_DrawFrame(s32 color, s32 thickness, f32 x0, f32 y0, f32 x1, f32 y1) {
 
 /* Draws a one-pixel frame around a rectangle, its corners kept inside the page's margins. It frames the drop-down list,
    an image not yet loaded and the choice in the browser's menu box.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x007268C0
@@ -454,6 +466,7 @@ void Page_DrawThinFrame(s32 color, f32 x0, f32 y0, f32 x1, f32 y1) {
 
 /* Keeps a rectangle (its corners at *x0, *y0 and *x1, *y1) on the 640 by 448 screen, moving its edges in place. Out: 1,
    or 0 when it lies wholly off the screen. The line functions call it.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072AAF0
@@ -495,6 +508,7 @@ s32 chopLine(f32 *x0, f32 *y0, f32 *x1, f32 *y1) {
 
 /* Darkens the whole screen with a half see-through black rectangle, to dim the page behind a dialog
    (draw_page_frame_and_fade calls it).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072A590
@@ -507,6 +521,7 @@ void drawScreenFilter(void) {
    first), when it lies on the page view: a table's colour and, with a border, a one-pixel raised edge (a bevel: light
    on two sides, dark on the other two); a cell's fill, or its border (a bevel, or one colour); a loaded background
    picture of a table or cell, repeated across it. The light edges are grey on a white page.
+   Name: from Monster Hunter 2's decomp.
 
    match: the scroll x is declared before the kind, and the colour local serves only the test and the first rectangle:
    only so does the compiler assign registers as the game did.
@@ -644,6 +659,7 @@ void Page_DrawObjBack(BrowserObj *pageObj) {
    buttons (drawn pressed until the press timer ends); text and password boxes (the text cut to the box, or asterisks);
    the closed drop-down list; lines across the page (rules); option buttons and tick boxes; pictures (the picture, or a
    frame with its text while it is not loaded). Page_DrawObjBack draws tables and cells.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00727440
@@ -883,6 +899,7 @@ void Page_DrawObj(BrowserObj *pageObj) {
    thumb from listTop (keeping both at the ends), draws the box above or below the field (listUp), a blue bar on the row
    under the pointer, a scroll bar when there are over 10 options, and up to 10 options from listTop, the chosen one on
    a green bar.
+   Name: worked out from what it does.
 
    How the games differ: File 2 counts the pointer as over the list up to its right edge when the list has no scroll
    bar, and counts a row's edge as part of the row.

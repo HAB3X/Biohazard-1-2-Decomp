@@ -14,6 +14,7 @@
 /* search_sif_call_rpc: sends a command to the small program on the console's second processor that looks for USB
    network devices (sif: processor link (SIF); rpc: remote call (RPC)). In: cmd, the command's number. Out: the answer;
    -1 when the call failed.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00233130
@@ -34,6 +35,7 @@ int search_sif_call_rpc(int cmd) {
    can use: modems and network adaptors. In: out, the notes to fill in; vendor and product, the two numbers; one
    unused value; status, kept in the notes. Out: 0 when the device is on a list (its kind, driver and names are
    copied); -1 when it is unknown (the notes are filled with 0xFF).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

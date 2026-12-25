@@ -1,5 +1,14 @@
 /* BOTH GAMES | game > player > player_action_one_steps.c */
-/* Player. */
+/* Steps of action 1 (a character's normal moving about) that play set animations: lifts (steps 0xF, 0x10, 0x2D, 0x34,
+   0x45), doors and door pushes, the kind-3-floor set's standing, turning and quick-turn steps (0x4A to 0x5A; water, as
+   a good guess: movement/action_checks.c says why), drops, the change of look with condition (0x62), and the online
+   messages for flag words and timed claims.
+
+   Most steps here end by going back to standing ("idle": action 1, step 0). Frames: 60 a second, or 30 with the half
+   rate on. Distances in game units.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -52,8 +61,12 @@ void Net_RecvFlagMsg(u8 *m);
 #ifdef VERSION_F2
 #endif
 
-/* Plays motion 0x205D, then waits on the lift floor check and moves to step 0x34 when the lift is not moving.
-   File 1 only. */
+/* Plays motion 0x205D, then waits on the lift floor check and moves to step 0x34 when the lift is not moving. It is
+   action 1's step 0xF (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_LiftEnterA(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -109,8 +122,11 @@ void Player_LiftEnterA(DrawObjFull *o) {
 }
 
 /* Plays motion 0x205E, then waits on the lift floor check and moves to step 0x34 when the lift is not moving (the
-   0x205D twin).
-   File 1 only. */
+   0x205D twin). It is action 1's step 0x10 (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_LiftEnterB(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -166,8 +182,11 @@ void Player_LiftEnterB(DrawObjFull *o) {
 }
 
 /* Walks the actor to its door spot, plays the door's own motion and starts the door model at its frame, then returns
-   to idle.
-   Both games. */
+   to idle. It is action 1's step 0x18 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Player_UseDoor(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
@@ -223,8 +242,12 @@ void Player_UseDoor(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x204B until its root motion has moved 120 units sideways, then plays 0x2024 and returns to idle.
-   File 1 only. */
+/* Plays motion 0x204B until its root motion has moved 120 units sideways, then plays 0x2024 and returns to idle. It is
+   action 1's step 0x1B (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step1b_root_distance(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
@@ -277,8 +300,12 @@ void actor_action_one_step1b_root_distance(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x204C, then returns the actor to its idle state when it ends.
-   File 1 only. */
+/* Plays motion 0x204C, then returns the actor to its idle state when it ends. It is action 1's step 0x1C (File 1's
+   step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step1c_motion204c(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -305,8 +332,11 @@ void actor_action_one_step1c_motion204c(DrawObjFull *o) {
 }
 
 /* Walks to the door spot, then plays the first two motions of one of three sets (0x203A, 0x203D or 0x2040 by act[3])
-   and turns the actor round.
-   File 1 only. */
+   and turns the actor round. It is action 1's step 0x1D (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_DoorPush(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
@@ -380,9 +410,12 @@ void Player_DoorPush(DrawObjFull *o) {
     }
 }
 
-/* Plays the last motion of one of three sets (0x203C, 0x203F or 0x2042 by act[3]), then stops the actor and returns
-   to idle.
-   Both games. */
+/* Plays the last motion of one of three sets (0x203C, 0x203F or 0x2042 by act[3]), then stops the actor and returns to
+   idle. It is action 1's step 0x1E (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_step1e_motion_three(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
@@ -434,9 +467,12 @@ void actor_action_one_step1e_motion_three(DrawObjFull *o) {
     }
 }
 
-/* Puts the actor on its stand point and heading, then holds the middle motion of one of three sets (0x203B, 0x203E
-   or 0x2041).
-   Both games. */
+/* Puts the actor on its stand point and heading, then holds the middle motion of one of three sets (0x203B, 0x203E or
+   0x2041). It is action 1's step 0x39 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_step39_anchor(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
@@ -479,8 +515,12 @@ void actor_action_one_step39_anchor(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x204D, then returns the actor to its idle state when it ends.
-   File 1 only. */
+/* Plays motion 0x204D, then returns the actor to its idle state when it ends. It is action 1's step 0x20 (File 1's
+   step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step20_motion204d(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
@@ -513,8 +553,12 @@ void actor_action_one_step20_motion204d(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_47_f2.c. */
 /* Plays the list of motions of action 1 step 0x21 or 0x22, turning a remote player by the stored step meanwhile, then
-   returns the character to idle.
-   File 1 only. */
+   returns the character to idle. It is action 1's steps 0x21, 0x22 (File 1's step table D_006DED10 and File 2's
+   jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_states21_22_motion(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
@@ -578,8 +622,12 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x2057, then at the end of its animation plays motion 0x2051 and returns the actor to action 1.
-   Both games. */
+/* Plays motion 0x2057, then at the end of its animation plays motion 0x2051 and returns the actor to action 1. It is
+   action 1's step 0x25 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_step25_completion(DrawObjFull *o) {
     u8 cond = o->condition;
 
@@ -619,8 +667,12 @@ void actor_action_one_step25_completion(DrawObjFull *o) {
     }
 }
 
-/* Puts the actor back at its saved spot and plays motion 0x2054, then returns to idle with a short guard time.
-   Both games. */
+/* Puts the actor back at its saved spot and plays motion 0x2054, then returns to idle with a short guard time. It is
+   action 1's step 0x2D (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Player_LiftRecover(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -674,8 +726,11 @@ void Player_LiftRecover(DrawObjFull *o) {
 }
 
 /* Plays motion 0x205D (step 0x45) or 0x205E, using up the actor's walk distance by its root motion; at 0 it goes to
-   step 0x34.
-   File 1 only. */
+   step 0x34. It is action 1's steps 0x45, 0x5C (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_states45_5c_consume(DrawObjFull *o) {
     f32 left;
 
@@ -727,8 +782,12 @@ void actor_action_one_states45_5c_consume(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x2018, then returns the actor to its idle state when it ends.
-   File 1 only. */
+/* Plays motion 0x2018, then returns the actor to its idle state when it ends. It is action 1's step 0x46 (File 1's
+   step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step46_motion2018(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -760,8 +819,12 @@ void actor_action_one_step46_motion2018(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x2017, then returns the actor to its idle state when it ends or passes frame 18.
-   Both games. */
+/* Plays motion 0x2017, then returns the actor to its idle state when it ends or passes frame 18. It is action 1's step
+   0x31 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_step31_motion2017(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
@@ -794,8 +857,12 @@ void actor_action_one_step31_motion2017(DrawObjFull *o) {
     }
 }
 
-/* Starts motion 0x205F and holds it, ticking the animation.
-   File 1 only. */
+/* Starts motion 0x205F and holds it, ticking the animation. It is action 1's step 0x34 (File 1's step table
+   D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step34_motion205f_hold(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -826,8 +893,11 @@ void actor_action_one_step34_motion205f_hold(DrawObjFull *o) {
 }
 
 /* Walks the actor to the grid slot it pushes, counts it onto the slot in session modes 1 and 2, and plays the slot's
-   lift motion (0x202B or 0x2053).
-   File 1 only. */
+   lift motion (0x202B or 0x2053). It is action 1's step 0x36 (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_LiftBoardOnline(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -908,8 +978,11 @@ void Player_LiftBoardOnline(DrawObjFull *o) {
 }
 
 /* Takes the actor off its grid slot (counting it off in session modes 1 and 2), plays the slot's lift-down motion
-   (0x202C or 0x2054) and returns to idle.
-   File 1 only. */
+   (0x202C or 0x2054) and returns to idle. It is action 1's step 0x37 (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_LiftLeaveOnline(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -960,8 +1033,12 @@ void Player_LiftLeaveOnline(DrawObjFull *o) {
     }
 }
 
-/* Plays the actor's motion-set 1 (step 0x48) or set 2 (step 0x49) motion on all tracks, counting each loop.
-   File 1 only. */
+/* Plays the actor's motion-set 1 (step 0x48) or set 2 (step 0x49) motion on all tracks, counting each loop. It is
+   action 1's steps 0x48, 0x49 (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_states48_49_direct(DrawObjFull *o) {
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -1005,8 +1082,12 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
     }
 }
 
-/* Starts motion 0x1010 and holds it, ticking the animation.
-   Both games. */
+/* Starts motion 0x1010 and holds it, ticking the animation. It is action 1's step 0x4A (File 1's step table D_006DED10
+   and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_step4a_motion1010_hold(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -1030,8 +1111,12 @@ void actor_action_one_step4a_motion1010_hold(DrawObjFull *o) {
     }
 }
 
-/* Turns the actor left (step 0x4B) or right (step 0x4C) at its turn speed while playing motion 0x1013 or 0x1014.
-   Both games. */
+/* Turns the actor left (step 0x4B) or right (step 0x4C) at its turn speed while playing motion 0x1013 or 0x1014. It is
+   action 1's steps 0x4B, 0x4C (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Player_TurnInPlace(DrawObjFull *o) {
     s16 motion;
 
@@ -1073,8 +1158,12 @@ void Player_TurnInPlace(DrawObjFull *o) {
     }
 }
 
-/* Turns the actor at its turn speed (right for steps 0x53 and 0x54, left for 0x55) while playing motion 0x1012.
-   Both games. */
+/* Turns the actor at its turn speed (right for steps 0x53 and 0x54, left for 0x55) while playing motion 0x1012. It is
+   action 1's steps 0x53, 0x54, 0x55 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_states53_54_55(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
     if (Char_TakeMotionChange(o)) {
@@ -1113,8 +1202,12 @@ void actor_action_one_states53_54_55(DrawObjFull *o) {
     }
 }
 
-/* Walks the actor to its door spot and plays motion 0x1016, then goes to step 0x4A.
-   File 1 only. */
+/* Walks the actor to its door spot and plays motion 0x1016, then goes to step 0x4A. It is action 1's step 0x56 (File
+   1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step56_door(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     o->moveFlags |= 0x17;
@@ -1162,8 +1255,12 @@ void actor_action_one_step56_door(DrawObjFull *o) {
     }
 }
 
-/* Walks the actor to its door spot (way 3) and plays motion 0x1017, then returns to idle.
-   File 1 only. */
+/* Walks the actor to its door spot (way 3) and plays motion 0x1017, then returns to idle. It is action 1's step 0x57
+   (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step57_door3(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     o->moveFlags |= 0x17;
@@ -1213,8 +1310,11 @@ void actor_action_one_step57_door3(DrawObjFull *o) {
 
 
 /* Walks to the door spot and plays a drop (motion 0x1018) until the actor reaches the floor, then lands with a
-   footstep, a splash and motion 0x1019.
-   File 1 only. */
+   footstep, a splash and motion 0x1019. It is action 1's step 0x58 (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void actor_action_one_step58_vertical(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     o->moveFlags |= 0x17;
@@ -1289,8 +1389,12 @@ void actor_action_one_step58_vertical(DrawObjFull *o) {
     }
 }
 
-/* Stops the actor and plays motion 0x101A with a short guard time, then goes to step 0x4A.
-   Both games. */
+/* Stops the actor and plays motion 0x101A with a short guard time, then goes to step 0x4A. It is action 1's step 0x59
+   (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_step59_motion101a(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -1336,8 +1440,12 @@ void actor_action_one_step59_motion101a(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x101B, turns the actor round, plays 0x101C, then goes to step 0x4A.
-   Both games. */
+/* Plays motion 0x101B, turns the actor round, plays 0x101C, then goes to step 0x4A. It is action 1's step 0x5A (File
+   1's step table D_006DED10 and File 2's jtbl_006DED10).
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void actor_action_one_step5a_halfturn(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -1394,9 +1502,12 @@ void actor_action_one_step5a_halfturn(DrawObjFull *o) {
     }
 }
 
-/* Plays the motion that changes the actor's look from its last health condition to its present one (table
-   D_006E77B0), or returns to idle.
-   File 1 only. */
+/* Plays the motion that changes the actor's look from its last health condition to its present one (table D_006E77B0),
+   or returns to idle. It is action 1's step 0x62 (File 1's step table D_006DED10).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_ConditionChangeMotion(DrawObjFull *o) {
     u8 cond = o->condition;
     u16 m;
@@ -1441,8 +1552,12 @@ void Player_ConditionChangeMotion(DrawObjFull *o) {
     }
 }
 
-/* A flag word change of gRoomState (row, bit, on, col) told to the others (online).
-   Both games. */
+/* A flag word change of gRoomState (row, bit, on, col) told to the others (online). Called by Door_SetLockedTold,
+   FlagWord_ClearTold, FlagWord_SetTold.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col) {
     struct {
         u8 kind;
@@ -1466,12 +1581,14 @@ void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col) {
     }
 }
 
-/* A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark
-   taken or given back (the server's word on it when we're it, is_session_up), 4 several flag
-   words' values, 5 invalidate_registry_owner, 6 a room entry's byte, 7 Door_SetLockedAndBindPose, 9
-   Item_RunRemoteOperation,
-   10 a player's tables.
-   File 1 only. */
+/* A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark taken or given back (the
+   server's word on it when we're it, is_session_up), 4 several flag words' values, 5 invalidate_registry_owner, 6 a
+   room entry's byte, 7 Door_SetLockedAndBindPose, 9 Item_RunRemoteOperation, 10 a player's tables. Called by
+   dispatch_received_gameplay_message, dispatch_single_gameplay_message, func_00821950, sync_host_sub.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING /* not matching: 105 instructions differ (original: 258) */
 void Net_RecvFlagMsg(u8 *m) {
     s32 i;
@@ -1561,9 +1678,13 @@ void Net_RecvFlagMsg(u8 *m) {
 }
 #endif
 
-/* Mark i's state for us: 0 ours (online, only when its value is up to date), else 2 when
-   gClaimTimes has it, 1 when not.
-   Both games. */
+/* Mark i's state for us: 0 ours (online, only when its value is up to date), else 2 when gClaimTimes has it, 1 when
+   not. Called by InteractionJob_WaitForClaim, Job_OfferClaimedChoice, Job_OfferItem135Use, Job_StepRoom18VisitGate,
+   script_op_condition_predicate_equals_one and others.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 classify_timed_claim_slot_against_local(s32 i) {
     if (is_session_offline() == 1 || is_session_submode_1_or_2() == 0) {
         if (gGame.playerNo == gClaimHolders[i]) {

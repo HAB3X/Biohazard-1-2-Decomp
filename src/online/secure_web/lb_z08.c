@@ -13,6 +13,7 @@ struct sceHTTPClient *sceHTTPCreate(void);
    was called off, it ends at once with error 17 (0x11, "called off"); if the client cannot be made, it ends with
    error 2. Either way CP_HTTP_END notes the error, that it came at stage 1, and sends the fetch to step 11 (0xB),
    where a failed fetch ends. Otherwise the fetch goes on to step 3.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D9C70

@@ -11,6 +11,7 @@
 /* HttpTaskPush: gives back the notes of one finished web-page fetch, so they can be used for the next: "push" puts
    them back on the pile of free notes (the name is Monster Hunter's). If the notes are in use, they are wiped. In:
    http, the fetch's notes. Out: always 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D9710

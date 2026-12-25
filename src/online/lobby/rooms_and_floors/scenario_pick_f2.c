@@ -19,6 +19,7 @@
    allows it, or when the lobby forces it on (two tables of bits, one bit a scenario). In: w, the lobby's notes:
    pick[1..11] gets the scenario's number or -1, picks the count, picked the cursor. The loop after it looks for the
    first offered scenario, from scenario 1 up; if none is found in 17 tries the cursor goes to 1.
+   Name: worked out from what it does.
 
    @bug: with no scenario offered, the search runs on past scenario 11 (to place 18), reading whatever the lobby's
    notes hold after the list, and may put the cursor there. Its wrap-round (back to 11 below 1) can never happen,

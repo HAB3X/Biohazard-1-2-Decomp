@@ -444,6 +444,7 @@ s32 func_0034B0C0(s32 x) {
    record block: 0 after a normal game, 1 after the offline results.
 
    Each total stops at its top value (AT_MOST, FROM_0_TO) so it never runs over.
+   Name: worked out from what it does.
 
    match: needs `optimization_level 4`; and `sv`, a second pointer to the save, for the play-time loop: through `save`
    the compiler takes the block's address from the tally loops, where the original works it out again.
@@ -679,6 +680,7 @@ s32 func_0034CA70(void) {
 /* Works out the score shown after the offline results: the points, 10 for each file found, and 500 for a clear; scaled
    by the difficulty, by how many partners are still in the game, by how cleanly it was cleared, by the time taken, and
    by a bonus when gGame.unkC6 bit 0 is set. Rounded to the nearest whole number.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Score_CalcTotal(u8 k) {
@@ -740,6 +742,7 @@ s32 Score_CalcTotal(u8 k) {
 
 /* Works out a scenario's score after a game: the points, 10 for each file found, and 500 for a clear; scaled by the
    difficulty, by how cleanly it was cleared and by the time taken. Rounded to the nearest whole number.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Score_CalcScenario(u8 k) {
@@ -778,6 +781,7 @@ s32 Score_CalcScenario(u8 k) {
 
 /* Turns this game's eight tallies (gScoreRecords.slotTally) into percentages for the results: out[1] to out[7] get each
    one's share; out[0] gets what is left of 100.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void get_slot_share_percents(u8 *out) {
@@ -804,6 +808,7 @@ void get_slot_share_percents(u8 *out) {
 }
 
 /* Counts the players still in the game, for a cleared scenario (0 when it was not cleared).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s8 Players_CountInPlay(void) {
@@ -844,6 +849,7 @@ s8 func_0034D020(u8 n) {
 
 /* Answers whether a player counts as still in the game: not when out of the game or marked by status bit 0x80 (File 2:
    0x20), unless flag 0x20000000 keeps them in.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 can_show_player(DrawObjFull *p) {
@@ -858,6 +864,7 @@ s32 can_show_player(DrawObjFull *p) {
 
 #ifndef VERSION_F2
 /* How many games a record block holds (the first count of its 48 scenario records).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline u32 Plays(u8 n) {
@@ -872,6 +879,7 @@ static inline u32 Plays(u8 n) {
 }
 
 /* As Plays, counted as func_0034D120 counts them.
+   Name: worked out from what it does.
 
    match: Plays with a halfword counter and without the save pointer, as func_0034D120 counts.
 
@@ -972,6 +980,7 @@ u8 func_0034D4C0(u8 n) {
 #endif
 
 /* How many of the scenario's things to find were found this game, in percent (100 when it has none).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u8 Score_GetEventsFoundPercent(void) {
@@ -990,6 +999,7 @@ u8 Score_GetEventsFoundPercent(void) {
 }
 
 /* How many of scenario n's items have ever been found, in percent.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u8 Stats_GetItemsFoundPercent(u8 n) {
@@ -1013,6 +1023,7 @@ u8 Stats_GetItemsFoundPercent(u8 n) {
 
 #ifndef VERSION_F2
 /* Answers 1 when every item of all five scenarios has been found.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 are_all_items_found(void) {
@@ -1045,6 +1056,7 @@ s32 are_all_items_found(void) {
 /* The score's time factor for a cleared scenario: the faster the clear, the bigger it is. It finds the first time band
    (from the scenario's table) the play time reaches, and notes the band in D_003896A7. In: mode, 1 for
    Score_CalcTotal's table, 0 for the scenario score's; k, the scenario. Uncleared games use band 0.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 f32 Score_GetTimeFactor(u8 mode, u8 k) {
@@ -1071,6 +1083,7 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
 #ifndef VERSION_F2
 /* Fills the got list (D_0035D370) at the end of a game, from the system save: one byte per achievement, 1 when it is
    reached. Then it adds the documents these open (add_found_documents_to_save).
+   Name: worked out from what it does.
 
    match: which local does which job sets the registers here. The two group loops count with j and share ok; the
    second's bit number is written out twice (no local); the records loop counts scenarios with i and slots with j; n
@@ -1226,6 +1239,7 @@ void Results_BuildGotList(void) {
 #ifndef VERSION_F2
 /* Finds the documents the got list opens, notes in D_003896A8 the ones new to the system save (for the "new" message),
    and adds them to the save.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void add_found_documents_to_save(void) {
@@ -1278,6 +1292,7 @@ void add_found_documents_to_save(void) {
 
 /* Takes the first part of the suspended game back when play resumes: the scenario, difficulty, random seed, room and
    time, the flags, and the three players' rooms, characters, costumes and status.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void restore_saved_players(void) {
@@ -1322,6 +1337,7 @@ void restore_saved_players(void) {
 /* Takes the rest of the world back from the suspended game: the flags, the room states, the NPCs and other things, the
    enemies, the items lying about, what each player holds and the doors. File 2 keeps a few more things (points, flag
    owners) and has 16 doors to File 1's 32.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void restore_saved_world(void) {
@@ -1487,6 +1503,7 @@ void MapData_LoadSnapshot(void *saved);
 /* Takes the players back from the suspended game: their place, health, condition, virus, items and the rest; then the
    session's counters, the enemies' registry, the map, and each room's switches and timers. File 2 also takes back
    D_0035D430.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void SuspendedGame_Restore(void) {
@@ -1594,6 +1611,7 @@ s32 get_single_resource_variant_or_minus_one(s32 room, s32 entry);     /* SINGLE
 /* Saves the whole game into gSuspendedGame, for the in-game menu's suspend: the scenario, difficulty, time and flags,
    the rooms' states and timers, the records, the three players, the NPCs and other things, the enemies, the items and
    the doors, then the session's counters and the map. Play can carry on from it later.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void capture_game_state(void) {
@@ -1838,6 +1856,7 @@ next:
 
 /* Copies the game's record log (what happened, in order) into D_008B4C40 for the results; D_0023C28C counts the
    entries. Entries of kind 0x26 are left out, except the last, which goes at the end.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Records_CopyLog(void) {

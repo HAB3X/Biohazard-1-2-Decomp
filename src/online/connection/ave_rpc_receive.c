@@ -22,6 +22,7 @@
 
    The lengths are kept as small whole numbers (from -32,768 to 32,767), with a second copy of the length (l), as
    the original code does; for the sizes used this changes no result.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

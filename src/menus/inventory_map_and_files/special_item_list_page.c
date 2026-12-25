@@ -37,6 +37,7 @@
    screen (0 to 5), scroll is how many items are above the first row shown, entryCount is how many items there are.
 
    Nothing comes out: the function changes the menu's memory and plays the menu sounds.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. The code is the same in both games. */
 void update_special_item_list_page(void) {

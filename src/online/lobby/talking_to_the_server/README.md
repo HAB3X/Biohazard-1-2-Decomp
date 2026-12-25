@@ -12,11 +12,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `service_auto_room_flow` | Each frame while nothing else holds the screen: runs the automatic room choice |
-| `dispatch_auto_room_flow` | Runs the stage of the automatic room choice that its work says |
-| `dispatch_auto_room_search` | Shows the status and runs the step of the room search: list thirty rooms, pick one, then join it |
-| `AutoRoom_RunFrame` | Each frame while nothing else holds the screen: runs the step after the room was joined, then updates the lobby's players |
-| `AutoRoom_StartMatch` | Starts the match from the joined room, then waits before starting over |
+| `service_auto_room_flow` | Runs the automatic room choice for one frame, when no request from the server needs the screen first (FrontEnd_HandleRequests answers 0) |
+| `dispatch_auto_room_flow` | File 2: runs the stage of the automatic room choice its work notes (byte 0xE): 0 choose a lobby, 1 enter the lobby picked, 2 enter a room, 3 wait in the room, ... |
+| `dispatch_auto_room_search` | File 1's room search, one step a frame (byte 0xF), with the loading picture shown: 0 ask for the list of rooms, 1 pick one, 2 join it, 3 make a room when none ... |
+| `AutoRoom_RunFrame` | File 1, after a room was joined: runs its step (byte 0xF: 0 wait for the game to start, 1 start it, 2 nothing, 3 leave the room after a fade), then moves the ... |
+| `AutoRoom_StartMatch` | File 1: starts the game from the joined room |
 
 ### [cnf_work_f1.c](cnf_work_f1.c)
 
@@ -188,7 +188,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `_cnet_RecvFromLbs_AnswerRoomRestTime` | The time a room has left: stores it |
 | `__cnet_SendSet_ChatBinaryTU` | Sends a binary message to the user with the 6-byte id to (request 0x670D); returns the packet's sequence number |
 | `_cnet_RecvFromLbs_AnswerChatBinaryTU` | The answer to a binary message to one user: reports the result to the request's callback |
-| `_cnet_RecvFromLbs_NoticeChatBinaryTU` | A binary message from one user: keeps the sender and the data and raises event 0xC |
+| `_cnet_RecvFromLbs_NoticeChatBinaryTU` | A binary message from one user: keeps the sender and the data and raises event 0xC. Name: from Monster Hunter 1's symbols |
 | `__cnet_SendReq_MatchMcsIpAddr` | Asks for the game session's information (0x6916 GSINFO) |
 | `__cnet_SendReq_AnnexJoinUser` | Asks for the number of players (0x6212 AGLPLAYERCNT); returns the request's command index |
 | `__cnet_SendReq_SetRoomProperty` | Sets the room's property; returns the packet's sequence number |
@@ -290,13 +290,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `__cnet_SendAns_WarningMessage` | Answers the server's warning message at the login (0x6105) |
-| `__cnet_SendReq_TopInformation` | Asks for the top information (request 0x614C); returns the packet's sequence number |
-| `cnLBS_Get_LoginWarningMessage` | Copies out the login's warning message |
-| `_cnet_RecvFromLbs_AnswerBillEstimate` | The answer to the server's bill estimate (command 0x6189): File 1 does nothing with it |
-| `_cnet_RecvFromLbs_AnswerUserBinary` | The answer to request 0x6143: reports the result to the request's callback |
-| `cnLBS_Get_TopInformation` | Copies out the top information |
-| `__cnet_SendReq_MatchOpponentStatus` | Asks for the status of one player of the match (request 0x6917) |
+| `__cnet_SendAns_WarningMessage` | Sends the player's answer to the server's login warning message (command 0x6105), after the player has read it |
+| `__cnet_SendReq_TopInformation` | Sends the request for the server's top information (request 0x614C); returns the request's sequence number (the number the server's reply carries back) |
+| `cnLBS_Get_LoginWarningMessage` | Copies the server's login warning message out to d, for the login screen to show |
+| `_cnet_RecvFromLbs_AnswerBillEstimate` | File 1's handler for the server's bill estimate (command 0x6189): it does nothing |
+| `_cnet_RecvFromLbs_AnswerUserBinary` | The handler for the server's answer to request 0x6143: tells the request's waiting function it is done (result 0) |
+| `cnLBS_Get_TopInformation` | Copies the server's top information out to d, for the notice screen (TopInfo_StepNotice); always returns 0 |
+| `__cnet_SendReq_MatchOpponentStatus` | Asks the server for the status of player index of the match (request 0x6917), while the match's players are listed |
 
 ### [cnlbsg.c](cnlbsg.c)
 
@@ -344,23 +344,23 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `cnLBS_Get_ChatMessage` | Copies out the received chat message |
 | `_cnet_RecvFromLbs_NoticeChatMessage` | A chat message: keeps the sender, the text and its last four bytes and raises event 5 |
 | `cnLBS_Get_ChatBinary` | Copies out the received binary message |
-| `_cnet_RecvFromLbs_NoticeChatBinary` | A binary message: keeps the sender and the data and raises event 0xC |
-| `_cnet_RecvFromLbs_NoticeChatMessageTU` | A chat message from one user: keeps the sender, the text and its last four bytes and raises event 0x2A |
+| `_cnet_RecvFromLbs_NoticeChatBinary` | A binary message: keeps the sender and the data and raises event 0xC. Name: from Monster Hunter 1's decomp (mh1-xbox) |
+| `_cnet_RecvFromLbs_NoticeChatMessageTU` | A chat message from one user: keeps the sender, the text and its last four bytes and raises event 0x2A. Name: from Monster Hunter 1's symbols |
 | `__cnet_Return_MatchInformation` | Ends the match information and calls its callback; on an error the match is refused first |
 
 ### [cnlbsh.c](cnlbsh.c)
 
 | Function | What it does |
 |---|---|
-| `cnLBS_LogoutLobbyServer` | Logs out of the lobby server; cb is the callback |
-| `_cnet_RecvFromLbs_AnswerLogOut` | The answer to request 0x6002: gives the result to the request's callback |
-| `_cnet_RecvFromLbs_AnswerShutDown` | The answer to the shutdown request (0x6006): gives the result to the request's callback |
-| `_cnet_RecvFromLbs_NoticeShutDown` | The server shuts down: keeps its message and raises event 2 |
-| `_cnet_RecvFromLbs_NoticeShutDownOpponent` | Notice 0x6004, another player was cut off: raises event 6 |
-| `_cnet_RecvFromLbs_NoticeMatchCancel` | The match is cancelled: keeps the server's message and raises event 7 |
-| `_cnet_RecvFromLbs_NoticeLobbyFull` | The lobby is full: keeps the server's message and raises event 8 |
-| `cnLBS_Set_RoomRuleFinish` | Ends the settings of a new room; cb is the callback |
-| `__cnet_Recv_ServerMessage` | Reads the server's message from the received packet |
+| `cnLBS_LogoutLobbyServer` | Asks the lobby server to log the player out; cb hears the answer |
+| `_cnet_RecvFromLbs_AnswerLogOut` | Handles the server's answer to the log-out request (0x6002): 0 for the callback when it went through, else -1 and the server's message is kept |
+| `_cnet_RecvFromLbs_AnswerShutDown` | Handles the server's answer to the shutdown request (0x6006), as _cnet_RecvFromLbs_AnswerLogOut does: 0 for the callback when it went through, else -1 and the ... |
+| `_cnet_RecvFromLbs_NoticeShutDown` | The server says it is shutting down: keeps its message and raises event 2, whose handler (flag_server_notice_1) has the lobby show the notice |
+| `_cnet_RecvFromLbs_NoticeShutDownOpponent` | The server says another player was cut off (notice 0x6004): raises event 6; on the game start screen its handler marks the start failed |
+| `_cnet_RecvFromLbs_NoticeMatchCancel` | The server cancels the match being set up: keeps its message and raises event 7; on the game start screen its handler (mark_mode5_notice_state2) marks the ... |
+| `_cnet_RecvFromLbs_NoticeLobbyFull` | The server says the lobby is full: keeps its message and raises event 8, whose handler (flag_server_notice_2) has the lobby show the notice |
+| `cnLBS_Set_RoomRuleFinish` | Tells the server a new room's rules are all sent; cb hears the answer |
+| `__cnet_Recv_ServerMessage` | Copies the text message in the packet just received into CnetSys_w.srvmsg, cleared first |
 
 ### [file_download.c](file_download.c)
 
@@ -375,12 +375,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `FrontMenu_Run` | Runs front-end screen 10: its first step sets it up, the second runs it |
-| `FrontMenu_Setup` | Sets the menu screen up: clears the widgets and the screen's work, then runs its first step |
-| `FrontMenu_RunStep` | The running step of front-end screen 10: runs the menu's current step; when the player backs out (-2), FrontEnd_GoToScreen2 leaves for front-end screen 2 (in ... |
-| `func_005BF800` | Runs the step held in the menu screen's work (File 2 has only the first two); -1 for any other step |
-| `FrontMenu_FirstStep` | Screen 10's first step: puts up the widgets of menu table 0x1F with the cursor on the choice made last time |
-| `FrontMenu_MoveCursor` | The list screen's running step (File 2's screen 10): the two shoulder buttons (0x800, 0x400) switch between its two lists (three when ... |
+| `FrontMenu_Run` | Each frame while front end screen 10 is up (FrontEnd_RunFrame): its first frame sets it up, the rest run it |
+| `FrontMenu_Setup` | Sets screen 10 up: clears the widgets and the screen's work, then runs its first step |
+| `FrontMenu_RunStep` | Each frame of screen 10 after the first: runs the screen's current step; when the player backs out (-2), FrontEnd_GoToScreen2 leaves for front end screen 2 (in ... |
+| `func_005BF800` | Runs the step held in screen 10's work: 0 the first step, 1 the cursor (File 1 also has 2, the next screen, and 3, a scrolling list) |
+| `FrontMenu_FirstStep` | Screen 10's first step: puts up the widgets of menu table 0x1F, with the cursor on the choice made last time, and moves to the next step |
+| `FrontMenu_MoveCursor` | File 2's screen 10, each frame: the shoulder buttons (0x800 back, 0x400 on) switch between its two lists (three when PlazaTable_GetTrailingByte is set, going ... |
 
 ### [lb_bz23.c](lb_bz23.c)
 
@@ -393,11 +393,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLbc_CheckInFloorOrder` | Returns the number chosen at a lobby level: 0 plaza, 1 lobby, 2 room |
-| `get_selected_room_field` | Returns one of the three values the offline game takes back when the online play ends (start_game_from_lobby keeps them at D_002F88B8, D_002F88C0 and ... |
-| `CallBack_Event_RoomProperty` | Notice: reads the property of the room the server has just named into its PlazaInfo entry |
-| `CallBack_Event_RoomCapacity` | Notice: reads the five counts of the room the server has just named into its PlazaInfo entry |
-| `check_top_information_level` | True when the lobby was entered in a way (gLobbyEntryKind) that level lets through: 1 only way 1, 2 ways 1 and 3, 3 all three |
+| `cnLbc_CheckInFloorOrder` | Answers the number of the place the player chose at one level of the lobby: level 0 the plaza, 1 the lobby, 2 the room (bytes 0, 4 and 8 of ClassInfo_by39) |
+| `get_selected_room_field` | Answers one of the three values the offline game takes back when the online play starts its game (start_game_from_lobby keeps them at D_002F88B8, D_002F88C0 ... |
+| `CallBack_Event_RoomProperty` | Handles the server's news kind 0x29: reads the properties of the room it names (the room the server named last) into that room's PlazaInfo entry |
+| `CallBack_Event_RoomCapacity` | Handles the server's news kind 0x1D: reads the five player counts of the room it names into that room's PlazaInfo entry (info->ri[0] to ri[4]) |
+| `check_top_information_level` | Answers 1 when the server's top information (the news the lobby shows at its start) is shown to this player, else 0 |
 
 ### [lb_cli_f1.c](lb_cli_f1.c)
 
@@ -445,28 +445,28 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Answer_LoginWarningMessage` | Answers the server's message at the login (0x6105) with the player's answer |
-| `cnLBS_Send_LoginFinish` | Tells the server that the login is done (__cnet_SendSet_LoginFinish) |
-| `_cnet_RecvFromLbs_RequestTelephoneNumber` | The server's request 0x6102: sends the telephone number |
-| `_cnet_RecvFromLbs_RequestPersonalDataRegist` | The server's request 0x6189: nothing to do |
-| `cnLBS_Set_BattleResult` | Keeps the record of the match just played until the server asks for it (0x6138) |
-| `Cnet_GetPlazaCount` | The number of plazas |
-| `Cnet_GetLobbyCount` | The number of lobbies |
-| `Cnet_GetRoomCount` | The number of rooms |
-| `cnetGet_Room_LastRecvNumber` | The number of the plaza, lobby or room received last |
-| `snapshot_area_data_block` | Copies the room's rules, names and choices |
-| `_cnet_RecvFromLbs_AnswerRoomSetName` | The answer to request 0x6609: nothing to do |
-| `_cnet_RecvFromLbs_AnswerRoomSetRule` | The answer to request 0x660B: nothing to do |
-| `cnLBS_Get_AllocationProgressCount` | How many answers the list being read takes in all (cnlbs.c and cnlbsd.c work it out) |
-| `Cnet_GetAnnexPlayerCount` | Copies out the number of players in the annex |
-| `__cnet_Send_PatchLineCheck` | Answers 0x6124 with a halfword; returns the packet's sequence number |
-| `_cnet_RecvFromLbs_NoticePatchFooter` | The server's notice 0x6123: nothing to do |
-| `_cnet_RecvFromLbs_RequestRegurationVersion` | The server's request 0x6110: nothing to do |
-| `_cnet_RecvFromLbs_NoticeRegurationAddress` | The server's notice 0x6111: nothing to do |
-| `_cnet_RecvFromLbs_AnswerRegurationData` | The answer with the server's regulation data |
-| `_cnet_RecvFromLbs_AnswerRegurationAgree` | The answer to request 0x6112: nothing to do |
-| `cnLBS_Send_ChatMessage` | Sends a chat line: its kind, its text and the text's length |
-| `PageObj_DoNothing` | An empty step |
+| `cnLBS_Answer_LoginWarningMessage` | Sends the player's answer to the warning message the server shows at the login (message 0x6105) |
+| `cnLBS_Send_LoginFinish` | Tells the server that the login is done |
+| `_cnet_RecvFromLbs_RequestTelephoneNumber` | The server's request 0x6102: sends it the telephone number |
+| `_cnet_RecvFromLbs_RequestPersonalDataRegist` | The server's request 0x6189 (register personal data): the game does nothing with it |
+| `cnLBS_Set_BattleResult` | Keeps the record of the game just played (132 bytes) until the server asks for it (request 0x6138) |
+| `Cnet_GetPlazaCount` | Copies the number of plazas the server gave into count |
+| `Cnet_GetLobbyCount` | Copies the number of lobbies the server gave into count |
+| `Cnet_GetRoomCount` | Copies the number of rooms the server gave into count |
+| `cnetGet_Room_LastRecvNumber` | Copies the number of the plaza, lobby or room the server sent last into id |
+| `snapshot_area_data_block` | Copies the room's rules (their names and choices) into d |
+| `_cnet_RecvFromLbs_AnswerRoomSetName` | The answer to request 0x6609 (set the room's name): nothing to do |
+| `_cnet_RecvFromLbs_AnswerRoomSetRule` | The answer to request 0x660B (set the room's rules): nothing to do |
+| `cnLBS_Get_AllocationProgressCount` | Copies into count how many answers the list being read takes in all (cnlbs.c and cnlbsd.c work it out), so the screen can show how far it has got |
+| `Cnet_GetAnnexPlayerCount` | Copies the number of players in the annex (a part of the lobby; what the player sees of it is not known yet) into value |
+| `__cnet_Send_PatchLineCheck` | Answers the server's message 0x6124 (the line check for an update patch) with a 16-bit value |
+| `_cnet_RecvFromLbs_NoticePatchFooter` | The server's notice 0x6123 (the end of an update patch): nothing to do |
+| `_cnet_RecvFromLbs_RequestRegurationVersion` | The server's request 0x6110 (the rules' version): nothing to do |
+| `_cnet_RecvFromLbs_NoticeRegurationAddress` | The server's notice 0x6111 (where the rules are): nothing to do |
+| `_cnet_RecvFromLbs_AnswerRegurationData` | The answer with the server's rules ("reguration" in Capcom's spelling) |
+| `_cnet_RecvFromLbs_AnswerRegurationAgree` | The answer to request 0x6112 (agree to the rules): nothing to do |
+| `cnLBS_Send_ChatMessage` | Sends a chat line to the server: its kind, its text and the text's length |
+| `PageObj_DoNothing` | Does nothing |
 
 ### [lobby_connect.c](lobby_connect.c)
 
@@ -494,10 +494,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Chat_ShowPushedLine` | Shows a pushed chat line unless its kind does not belong on the screen: on screen 4 only a line of kind 4 from one of the four listed players |
-| `func_0054CAC0` | A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8), puts the new one first and plays the ... |
-| `RoomMembers_DropLeaver` | A player left: drops them from the four member slots, moves the others up and clears the last |
-| `RoomMember_Leave` | A member leaving the room (screen 0xC): removes it from the room's member list and from the 0x820-byte records at 0xC3048 of the data gScreenWorkMem points to, ... |
+| `Chat_ShowPushedLine` | A chat line came from the server: adds it to the chat log on screen (ChatLog_AddMessage), unless it does not belong there |
+| `func_0054CAC0` | A message (mail) came from another player: unless the sender is on the block list (D_008B5440, up to 30 ids), moves the kept messages down one place (8 at ... |
+| `RoomMembers_DropLeaver` | A player left the room: on the room screens (front end screens 4 and 0xE), takes them out of the four member places and moves the rest up, clearing the last ... |
+| `RoomMember_Leave` | A player left the room while the room's member list is up (front end screen 0xC): takes them out of the four member places, and out of the four 2,080-byte ... |
 
 ### [lobby_modal_tables_f1.c](lobby_modal_tables_f1.c)
 
@@ -544,7 +544,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `LobbyRecord_CopyPersonal` | Copies the player's record, as cnLBS_Read_PersonalRecord asked for it, into table: the number of entries, each entry's parts (kind, values and state; two in ... |
+| `LobbyRecord_CopyPersonal` | Copies the player's record from the server's reply into table, when the reply arrives (PersonalRecord_OnAnswer): the number of rows, each row's kind, state and ... |
 
 ### [lobby_server_requests_f2.c](lobby_server_requests_f2.c)
 
@@ -603,11 +603,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cnLBS_Read_DlData` | Asks for n bytes of a file from off on (request 0x6882); done gets the reply |
-| `_cnet_RecvFromLbs_AnswerDlData` | The answer to request 0x6882: puts the part of the file in its place and counts it |
-| `__cnet_CallBack_Result_DlFileList` | The answer to the request for the list of files to download: tells the download job the list has arrived (1), so it goes on to download the files, or that the ... |
-| `__cnet_CallBack_Result_DlData` | The answer to one part of a file being downloaded: counts the part, or sets the count to 100 when it failed |
-| `Download_RunJob` | The download job, a step a frame while it runs: asks for the list of files, then each file 0x200 bytes at a time (waiting until every part of a file has ... |
+| `cnLBS_Read_DlData` | Asks the server for n bytes of file `file`, from byte off on (request 0x6882); done is run with the answer |
+| `_cnet_RecvFromLbs_AnswerDlData` | The server's answer to request 0x6882 (a part of a file): reads which file, where in it and how long the part is, copies the part to its place in the file's ... |
+| `__cnet_CallBack_Result_DlFileList` | Runs when the answer to the file list request arrives: tells the download job the list is in (1), so it goes on to the files, or that the request failed (2) |
+| `__cnet_CallBack_Result_DlData` | Runs when the answer to one part arrives: counts the part, or sets the count to 100 when it failed |
+| `Download_RunJob` | The download job (burst job 11), one step a frame while it runs: asks for the list of files, then each file 0x200 bytes (512) at a time, one request a frame ... |
 
 ### [net_level0_list.c](net_level0_list.c)
 
@@ -659,12 +659,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `__cnet_KeepEntryFloorInfo` | Keeps id as the plaza (level 0), lobby (1) or room (2) being entered |
-| `cnLBS_PlazaEntry` | Enters plaza id (request 0x6207); done gets the reply |
-| `cnLBS_LobbyEntry` | Enters lobby id (request 0x6305) |
-| `cnLBS_RoomCreate` | Creates room id (request 0x6407) |
-| `cnLBS_RoomEntry` | Enters room id with a password (request 0x6406) |
-| `LobbyReq_EnterLevels` | Jumps to a plaza, lobby and room at once (request 0x6209) |
+| `__cnet_KeepEntryFloorInfo` | Notes id as the plaza (level 0), lobby (level 1) or room (level 2) the player is entering (kept in D_0064FF42, D_0064FF43 and D_0064FF44) |
+| `cnLBS_PlazaEntry` | Asks the server to let the player into plaza id (request 0x6207) when they pick a plaza from the plaza list |
+| `cnLBS_LobbyEntry` | Asks the server to let the player into lobby id (request 0x6305) when they pick a lobby |
+| `cnLBS_RoomCreate` | Asks the server to make room id, with the player as its host (request 0x6407), when they choose to make a room |
+| `cnLBS_RoomEntry` | Asks the server to let the player into room id, with the room's password (request 0x6406), when they pick a room |
+| `LobbyReq_EnterLevels` | Asks the server to move the player to a plaza, a lobby and a room in one go (request 0x6209), as when they find a friend and go to them, or go back to the plaza |
 
 ### [net_login.c](net_login.c)
 
@@ -704,27 +704,27 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `start_cancel_check` | Counts the frames Start is held on the first pad (back to 0 once it is let go) |
-| `NetSetup_Dnas` | The DNAS check of the network start, one step a frame: loads the DNAS overlay, fades in, shows the DNAS window and progress bar, and runs the connection ... |
+| `start_cancel_check` | Counts the frames Start is held on the first controller (heldFrames goes back to 0 when it is let go) |
+| `NetSetup_Dnas` | The online disc check when network play starts, one step a frame |
 
 ### [page_poster.c](page_poster.c)
 
 | Function | What it does |
 |---|---|
-| `BsPosterQuit` | Ends the page poster with success (the same code as MH1's BsPosterQuit) |
-| `PageReader_WaitAnswer` | Waits for the browser's answer: on success keeps the page it points to and goes on a step, else ends the page reader with a failure |
-| `PageReader_StartParse` | Starts reading the page the answer pointed to and goes on a step |
-| `PageReader_WaitParse` | Waits for the page to be read; when it says so, moves the page reader to its last stage |
-| `PageReader_FailAfterAnswer` | Waits for the browser's answer, then ends the page reader with a failure |
-| `PageReader_Quit` | Ends the page reader with success (the same code as MH1's BsPosterQuit) |
-| `BsPoster_RunStage` | Runs the page poster's stage (the first of its two step counters) |
-| `BsPosterInit` | Starts the page poster: clears the form and goes on to its next stage |
-| `BsPosterMain` | Runs the step within the page poster's first stage |
-| `BsPoster00_PostData0` | Fills the post's two fields and sends it to its address; when a field or the address is empty, goes to the last stage instead |
-| `Browser_RunPageReader` | The browser's mode 2 (the third entry of gBrowserTopModes, the browser's mode table; the page poster is mode 1): runs the current stage of the page reader, a ... |
-| `PageReader_Start` | The page reader's first stage: clears gBrowserResult and goes on to its next stage, step 0 |
+| `BsPosterQuit` | The page poster's last stage: leaves the browser with success (1) |
+| `PageReader_WaitAnswer` | A page reader step: waits for the browser's answer |
+| `PageReader_StartParse` | A page reader step: starts reading the page that came and goes on a step |
+| `PageReader_WaitParse` | A page reader step: reads a slice of the page each frame; when the reader says it is done (2), moves to the last stage |
+| `PageReader_FailAfterAnswer` | A page reader step: once the browser's answer has come, leaves the browser with failure (-1) |
+| `PageReader_Quit` | The page reader's last stage: leaves the browser with success (1) |
+| `BsPoster_RunStage` | Top mode 1, the page poster, once a frame: runs its current stage (start, post, or end) |
+| `BsPosterInit` | The page poster's first stage: clears the form and goes on to the next stage, at step 0 |
+| `BsPosterMain` | The page poster's second stage: runs its current step |
+| `BsPoster00_PostData0` | The page poster's first step: fills the form's two fields (the user id and the connection id) and sends it to the account's address, then waits in step 5 |
+| `Browser_RunPageReader` | Top mode 2 (the third entry of gBrowserTopModes), once a frame: runs the current stage of the page reader, a second poster that sends no form |
+| `PageReader_Start` | The page reader's first stage: clears the browser's result and goes on to the next stage, at step 0 |
 | `PageReader_RunStage` | The page reader's second stage: runs its current step |
-| `PageReader_RequestPage` | The page reader's first step: asks the browser for the page whose address the browser keeps at offset 0x4F7A0 of its work, then goes on a step |
+| `PageReader_RequestPage` | The page reader's first step: sets the address of the page to ask for (kept at byte 0x4F7A0 of the browser's work) and goes on a step |
 
 ### [picked_room_property.c](picked_room_property.c)
 

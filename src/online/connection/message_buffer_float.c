@@ -18,6 +18,7 @@
 /* CngNet_MSG_WriteFloat32: adds a number with a decimal point (a "float", four bytes) to a network message being built
    (CngNet: in-game network library). In: m, the message; v, the number. Unlike whole numbers, floats are sent with
    their bytes in the PlayStation 2's own order, so nothing is turned round.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C950
@@ -31,6 +32,7 @@ void CngNet_MSG_WriteFloat32(CNGMSG *m, f32 v) {
 
 /* CngNet_MSG_ReadFloat32: reads the next number with a decimal point (four bytes) from a network message (CngNet:
    in-game network library). In: m, the message. Out: the number.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022C980

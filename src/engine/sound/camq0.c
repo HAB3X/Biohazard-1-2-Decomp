@@ -12,6 +12,7 @@
 
 /* request_card_confirm_sound: plays the menu's "chosen" sound (sound 0 of sound set 0). The memory card screens use
    it when a button is accepted.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void request_card_confirm_sound(void) {
@@ -19,6 +20,7 @@ void request_card_confirm_sound(void) {
 }
 
 /* Sound_PlayCursor: plays the menu's "cursor moved" sound (sound 2 of sound set 0).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00225EE0

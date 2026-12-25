@@ -22,6 +22,7 @@ void flSndJointSet(u8 *snd);
 #define ALIGN_64(address) (((u32)(address) + 0x3F) & ~0x3F)
 
 /* clear_enemy_sound_state: starts the loading of enemy sounds over from its first step.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void clear_enemy_sound_state(void) {
@@ -36,6 +37,7 @@ void clear_enemy_sound_state(void) {
    one of the kinds; kinds 2, 3 and 4 (the dog and the rat among them) pick one of two files at random, so they do
    not always sound the same; kinds 58 (0x3A) and up take their file from a second list (gEnemySoundFilesHigh).
    Out: 0 more to do; 1 finished; -1 a file is missing or the room has no enemies.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

@@ -28,6 +28,7 @@ void cnLBS_Read_PlazaJoinUser(u16, void *);
         this area go, in order, into the rows from 1 that have a lobby with no scenario. A row that would show
         scenario 5 is set to 0 when the player may not choose scenario 5. Then the screen moves on to its next step.
    Every frame it also clears unk45A, a value of the screen not named yet.
+   Name: worked out from what it does.
 
    @bug: the row counter (n) moves on for every allowed scenario, so with more than 7 allowed it runs past the 8
    rows of gLobbyRowScenarios (up to row 11) and reads and may write the bytes after it.

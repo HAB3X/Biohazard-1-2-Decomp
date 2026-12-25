@@ -15,6 +15,7 @@
 void grow_page_size(s32 x, s32 y);
 
 /* grow_page_size_to_u16: the same as grow_page_size, below, with the two numbers first cut to 16 bits.
+   Name: worked out from what it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005E2A20
@@ -25,6 +26,7 @@ void grow_page_size_to_u16(s32 x, s32 y) {
 /* grow_page_size: makes a lobby web page big enough to hold something just laid out. In: x and y, how far right and
    how far down that thing reaches. If the page becomes taller or wider than the screen's view, the scroll bar for
    that direction is switched on, and the length of its sliding part is worked out (shorter for a longer page).
+   Name: worked out from what it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 // src: MH1 0x005E2C00
@@ -47,6 +49,7 @@ void grow_page_size(s32 x, s32 y) {
 
 /* Page_IsDataPage: says whether the web page just read is one of the four kinds that carry data for the lobby
    (session, account, server list, result) and not a page to show. Out: 1 for a data page; 0 otherwise.
+   Name: from Monster Hunter 2's decomp.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 Page_IsDataPage(void) {
@@ -63,6 +66,7 @@ s32 Page_IsDataPage(void) {
 /* Page_SetMargins: sets how much empty space a lobby web page keeps at its four edges. In: frontLabel, not 0 for a
    page with a title strip (it gets taller top and bottom margins); scroll, a setting from the page. Other pages get
    margins by their style: narrow ones for a page with a pointer, wider ones without.
+   Name: from Monster Hunter 2's decomp.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void Page_SetMargins(u8 frontLabel, u8 scroll) {

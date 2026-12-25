@@ -24,6 +24,7 @@
 /* add_less_than_entity: the page reader found "&lt;" in a lobby web page: adds the character "<" to the text being
    collected. (All six functions here work the same way: if the collected text is full, it is laid out first; then
    the one character is added.) Out: always 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 add_less_than_entity(u8 **cur, u8 *text) {
@@ -31,6 +32,7 @@ s32 add_less_than_entity(u8 **cur, u8 *text) {
 }
 
 /* add_greater_than_entity: the same for "&gt;": adds ">".
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 add_greater_than_entity(u8 **cur, u8 *text) {
@@ -38,6 +40,7 @@ s32 add_greater_than_entity(u8 **cur, u8 *text) {
 }
 
 /* add_quote_entity: the same for "&quot;": adds a double quote mark.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 add_quote_entity(u8 **cur, u8 *text) {
@@ -45,6 +48,7 @@ s32 add_quote_entity(u8 **cur, u8 *text) {
 }
 
 /* add_ampersand_entity: the same for "&amp;": adds "&".
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 add_ampersand_entity(u8 **cur, u8 *text) {
@@ -52,6 +56,7 @@ s32 add_ampersand_entity(u8 **cur, u8 *text) {
 }
 
 /* add_nbsp_entity: the same for "&nbsp;": adds a space that a line may not be broken at.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 add_nbsp_entity(u8 **cur, u8 *text) {
@@ -59,6 +64,7 @@ s32 add_nbsp_entity(u8 **cur, u8 *text) {
 }
 
 /* add_apostrophe_entity: the same for "&#039;": adds an apostrophe. File 1 has no such function.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 add_apostrophe_entity(u8 **cur, u8 *text) {

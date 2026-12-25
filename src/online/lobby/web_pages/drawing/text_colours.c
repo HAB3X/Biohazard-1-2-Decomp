@@ -12,6 +12,7 @@ void Font_SetSlotColours(s32, s32, u32, u32, u32);
 /* Browser_InitTextColors: sets up the colours of a lobby web page's text. The page's 16 colour sets (0 to 15) use
    the font's palette slots 13 to 28 (slot = set + 13). This fills the first two and marks them in use: set 0 (slot
    13, 0xD) white, and set 1 (slot 14, 0xE) near-black. Near-black is 0xFF000001, one step off pure black.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Browser_InitTextColors(void) {
@@ -31,6 +32,7 @@ void Browser_InitTextColors(void) {
    colour, 0 for one whose first colour is black and the other two the colour. If a set with that colour and flag
    exists, its number is the answer. Otherwise the first unused set from 2 to 15 is filled with the colour (font colour
    slot number set + 13). Out: the set's number, 0 to 15; 1 (the near-black set) when sets 2 to 15 are all taken.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

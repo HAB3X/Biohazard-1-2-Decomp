@@ -58,7 +58,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `save_personal_data_and_load_dictionary` | Saves a copy of the personal data, runs its steps (LobbyPage_RunBrowserStep) and, if the data changed, sends it to the server; then shows message 0x14 for up ... |
+| `save_personal_data_and_load_dictionary` | Runs the personal data step of the lobby's start-up every frame (step 9 of run_startup_step, after login) |
 
 ### [lobby_server_connect.c](lobby_server_connect.c)
 
@@ -116,7 +116,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `switch_front_subscreen` | Goes to step 4 of the room list, at the place how names, and closes every dialog and the keyboard |
 | `show_lobby_message` | Shows a dialog (unk15) in step 4 of the room list |
 | `run_lobby_subscreen` | A frame of the room list: unless FrontEnd_HandleRequests takes it, runs the screen unk1 names |
-| `run_room_list_phase` | Runs the room list's step unkE |
+| `run_room_list_phase` | Runs the room list's step unkE. Name: worked out from what it does |
 | `run_room_entry_steps` | Runs the step unkF of step 3 of the room list |
 | `select_room_as_host` | The first step of making a room: asks the server for the one picked and waits |
 | `RoomEntry_ReadRules` | Reads the chosen plaza's room rules from the server, then copies the rooms found into the room list and fills the scenario pick list |

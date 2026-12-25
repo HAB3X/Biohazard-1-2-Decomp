@@ -12,6 +12,7 @@
    the low byte the rest. The PlayStation 2 stores the low byte first; the network sends the high byte first. Every
    two-byte number sent or received goes through this. In: v, the number.
    Out: the same two bytes in the other order.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0022CB50

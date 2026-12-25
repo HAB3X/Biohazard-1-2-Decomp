@@ -44,7 +44,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Net_disp_net_name` | Net_disp_net_name: Capcom's network common code, display network name |
+| `Net_disp_net_name` | Draws text number kind of the network settings screens, at the place, size and colour its row of gNetNameDisp gives (x -1 centres it) |
 
 ### [network_front_end.c](network_front_end.c)
 
@@ -129,7 +129,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Net_trans_set` | The network screens' draw step for one frame |
 | `Net_fade_check` | Whether the full-screen fade is still going on |
 | `Net_fade_kill` | Clears the fade state and the full-screen fade (clear_fullscreen_fade clears gFullscreenFade) |
-| `Net_fade_execute` | Starts a full-screen fade of one of two colours, picked by id: `in` 1 fades towards the colour and 0 away from it, over half of `frames` |
+| `Net_fade_execute` | Starts a full-screen fade of one of two colours, picked by id: `in` 1 fades towards the colour and 0 away from it, over half of `frames`. Name: from Monster ... |
 | `Net_ReturnToFrontEnd` | Goes back to the front end: releases the scene, loads font 6 and starts the text list, then go_to_front_end |
 | `Net_all_reset` | Draws no part of the network screens any more |
 | `reset_net_screens` | Clears everything the network screens draw with (Net_all_reset) |
@@ -189,8 +189,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `NetSettings_RunSession` | Runs the network settings screens one step a frame: sets them up, sets the yes/no font, then runs run_settings_screens until it ends |
-| `Netcnf_CloseScreens` | Closes the netcnf screens and, once the network is ready, resets the sequence's state |
+| `NetSettings_RunSession` | Mode 6 of File 1's network front end: runs the network settings screens (where the player picks or changes how the console connects), one step a frame |
+| `Netcnf_CloseScreens` | Mode 0 of File 1's network front end: closes the network settings screens and, once the network side is ready, clears the front end's state, puts a default ... |
 
 ### [network_text.c](network_text.c)
 
@@ -253,7 +253,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `yn_center_x` | The x that centres the Shift-JIS string str on the 640-pixel screen: w pixels for each two-byte character and w / 2 for each one-byte character |
 | `Yn_Strlen` | The length of s |
 | `Yn_CopyForPrint` | Copies src to dst for printing: doubles each % sign, keeps two-byte characters whole and, when src is over max bytes, cuts it near max - 3 and ends it with ... |
-| `yn_strcpy` | strcpy that gives an empty dst when src is NULL |
+| `yn_strcpy` | strcpy that gives an empty dst when src is NULL. Name: from Monster Hunter 1's decomp (mh1-xbox) |
 | `yn_port_init` | Starts editing a port number: keeps a pointer to it and a copy of its value, with the cursor on the first digit |
 | `Yn_KeepRepeat` | Keeps this frame's repeating button presses in the settings screens' work (what for is not worked out) |
 | `yn_keyboard_init` | Opens the soft keyboard on a copy of text; kind picks its character set |
@@ -288,7 +288,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `check_sum_set_cn_file` | Puts each of the 16 option bytes from 0xC7D of the saved network settings right: any that is not 0, 1 or 2 becomes 0 |
 | `load_netcnf_modules` | Loads the two network settings modules onto the IOP and starts netcnfif on a memory card thread (a job that runs beside the game) |
-| `yn_netcnf_exit` | Stops netcnfif's thread and the library, and unloads the two network settings modules from the IOP |
+| `yn_netcnf_exit` | Stops netcnfif's thread and the library, and unloads the two network settings modules from the IOP. Name: from Monster Hunter 1's symbols |
 | `yn_netcnf_search_usr_name` | Answers the name the player sees for the interface entry whose file name is name, or NULL when there is none |
 | `yn_netcnf_work_to_ifc` | Fills an interface entry for the file from the settings screens' work: the provider's login (PPPoE: user name, password, packets of 1,454 bytes), an address ... |
 | `yn_netcnf_ifc_to_work` | Fills the screens' work, cleared first, from Sony's interface data: the PPPoE user and password, or the DHCP host name or fixed addresses, and the DNS servers ... |
@@ -306,7 +306,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `yn_netcnf_magicno_check_sub` | Loads the first entry of the picked list and returns -1 when netcnfif answers -15 (wrong magic number), else 0; then picks the list that was picked before |
 | `yn_netcnf_get_filename` | Writes into n the path of the network settings file on the memory card in slot ("mc0:" or "mc1:" then /BWNETCNF/BWNETDCNF) |
 | `Yn_ParseAddress` | Turns an address written as text ("192.168.0.1") into its four bytes (it does not check the text) |
-| `yn_netcnf_num_to_ip` | Writes the four bytes of an IP address as text, "a.b.c.d" |
+| `yn_netcnf_num_to_ip` | Writes the four bytes of an IP address as text, "a.b.c.d". Name: from Monster Hunter 1's decomp (mh1-xbox) |
 | `shutdown_net_interface` | Stops the network adapter or modem in use, if any, and looks for the attached ones again |
 | `find_device_slot` | Answers the slot of the attached adapter or modem with this maker and product name, or -1 |
 | `yn_hard_status_check` | Answers the state of the adapter or modem with this maker and product name: 0 not attached, 1 ready, 2 attached but not ready |
@@ -349,14 +349,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Yn_McFormat` | Formats the card in the chosen slot: -2 while it runs or the card is busy, then the result's code |
-| `yn_mc_set_current` | Chooses the memory card slot |
-| `yn_mc_get_current` | The card slot that yn_mc_set_current chose |
-| `yn_mc_ynfile_check` | Looks for the network settings (BWNETCNF) on the card in the chosen slot: -2 while it runs, -1 when it is done, otherwise an error code |
-| `yn_mc_gmfile_current_set` | An empty function in the original |
-| `Yn_McGmfileCheck` | Looks for the game's network settings file on the card in the chosen slot: -2 while it runs or the card is busy, -1 once done, otherwise an error code |
-| `yn_mc_gmfile_save` | Saves nothing and answers that it is done |
-| `yn_mc_error_conv` | Maps the card task's error codes to the settings screens' own |
+| `Yn_McFormat` | Formats (wipes and prepares) the memory card in the chosen slot |
+| `yn_mc_set_current` | Notes which memory card slot (0 or 1) the settings screens use |
+| `yn_mc_get_current` | Answers the memory card slot that yn_mc_set_current noted |
+| `yn_mc_ynfile_check` | Looks for the network settings ("BWNETCNF", Sony's shared settings folder) on the card in the chosen slot |
+| `yn_mc_gmfile_current_set` | Does nothing (empty in the original) |
+| `Yn_McGmfileCheck` | Looks for the game's own network settings file ("BISLPM-65286NET") on the card in the chosen slot |
+| `yn_mc_gmfile_save` | Saves nothing and answers -1 (done) |
+| `yn_mc_error_conv` | Turns a memory card job's result into the settings screens' code: 0 (done) is -1, -1 (still working) is -2, MC_BROKEN (-0x100, could not read) is -3, ... |
 
 ### [settings_menu_steps.c](settings_menu_steps.c)
 

@@ -15,6 +15,7 @@
    from 1; the code's names, plazaNumber and PlazaInfo, are Monster Hunter's, where these were plazas) and stores the
    status in that room's row of the room table (PlazaInfo: one row of 348 bytes, 0x15C, for each room; the status is
    byte 14, 0xE, of the row).
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH1-SYM 0x005C1530

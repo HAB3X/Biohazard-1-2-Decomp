@@ -12,6 +12,7 @@
 /* Lb_shop_init: wipes the record of the four players of an online game before a new game is set up (Lb: lobby code from
    Monster Hunter). The name is Monster Hunter's, where this memory (lbShop) belongs to the lobby's shop; Outbreak keeps
    the game's four players there (aq_shop.h).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US only.
    Versions: Japanese. */
 // src: MH1 0x00536710

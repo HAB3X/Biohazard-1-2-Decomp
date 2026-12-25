@@ -40,7 +40,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Draw_Table` | Adds a table: its background picture, then the table itself |
 | `Draw_StruckText` | Adds crossed-out text (with href when it is a link) |
 | `Draw_UnderlinedText` | Adds underlined text (with href when it is a link) |
-| `Draw_FormBegin` | Starts a form: the address it sends to (action) and whether it sends by POST |
+| `Draw_FormBegin` | Starts a form: the address it sends to (action) and whether it sends by POST. Name: from Monster Hunter 2's decomp |
 | `Draw_Hidden` | Adds a form's hidden value (a name and value the form sends without showing) |
 | `set_csv_block_kind` | Sets the kind of the page's data block (HTML's &lt;CSV>: the data a portal page hands the game) and keeps the kind before it |
 | `Page_SetStyle` | Sets the page's look: its style marks (PAGE_STYLE_\*), its message and its mode, then its margins |
@@ -85,7 +85,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `draw_page_frame_and_fade` | Draws the frame around the page: plain borders, or the title bar and its buttons, then any fade |
+| `draw_page_frame_and_fade` | Draws the frame around the page every frame the browser shows a page (from its steps, such as Browser_CloseAllDialogs): plain borders, or the title bar, the ... |
 
 ### [dialog_boxes.c](dialog_boxes.c)
 
@@ -109,15 +109,15 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Page_DrawTextLine` | Draws one line of text at (x, y) in half the brightness of the colour (0xAARRGGBB; the alpha is replaced), at the given size |
-| `Prim_Sprite` | Draws a part of the current texture (u0, v0 to u1, v1) in the rectangle at (x, y) of size w, h, at the far plane (zMax), x scaled to the screen's width; always ... |
+| `Page_DrawTextLine` | Draws one line of text at (x, y) on the 640 by 448 screen, every frame its box or bar is up (dialog boxes, the status bar) |
+| `Prim_Sprite` | Draws part of the current picture (from texel u0, v0 to u1, v1; a texel is one pixel of the picture) into the screen rectangle at x, y of size w, h, behind ... |
 
 ### [page_background.c](page_background.c)
 
 | Function | What it does |
 |---|---|
-| `DlgBackImg_Update` | Looks through the page's objects for its background image and takes its size once it has loaded |
-| `DlgBackImg_Draw` | Draws the page's background: the plain picture first, unless the page's style has none, then the image tiled over the screen |
+| `DlgBackImg_Update` | Finds the page's background image and takes its picture and size once it has loaded, every frame while a page is up |
+| `DlgBackImg_Draw` | Draws the page's background every frame: the browser's plain picture over the whole screen first (unless the page's style has bit 0x200, ... |
 
 ### [page_layers.c](page_layers.c)
 
@@ -133,8 +133,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `DlgPage_Draw` | The page's draw task: draws the items' backgrounds from the last one, then the items in order, shading the chosen one |
-| `DlgMenu_Draw` | DlgMenu_Draw: draws the small menu of the lobby's web browser |
+| `DlgPage_Draw` | Draws the web page the player is looking at, every frame: first every item's background (from item 499 down to 1, so the first items' backgrounds end on top), ... |
+| `DlgMenu_Draw` | Draws the lobby web browser's small menu: a window 200 dots wide and 110 high with three choices (back to the page, leave, close; lines 0 to 2 of the browser's ... |
 
 ### [queueing_the_passes.c](queueing_the_passes.c)
 

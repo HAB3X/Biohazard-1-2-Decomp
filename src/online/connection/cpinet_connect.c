@@ -28,6 +28,7 @@
    Connecting takes many frames (dialling, logging in, getting an address), so the lobby calls this every frame until
    it gives an answer. Out: 0 while still busy; otherwise how it ended: 2 connected, 4 stopped, 5 "dial again". The work
    is done by InetConnectAllCore (net_connection.c), given the connection's notes.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
    Versions: Japanese. */

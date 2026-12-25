@@ -145,6 +145,7 @@ int Grid_ClaimSecondaryDirection(u8, u16);
    (answered with the time), 2 a request for our place (sent back), 3 a scenario flag message, 4 a room list change.
    Types 0 and 1 are answered only on the host (D_00825CF5), the console that keeps the session. In: d, the message;
    idx, the player who sent it. SINGLE.BIN's sync_host_sub is the offline twin.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void sync_host_sub(ForwardMsg *d, int idx) {
@@ -204,6 +205,7 @@ void sync_host_sub(ForwardMsg *d, int idx) {
    message. In: chan, the receiver (1 to 9; 0xA is sent as 8); msg, the message; mode, 0 to one player; seq, the channel
    kind. Nothing is sent while the session is not running or, before its first frame, to anyone but channels 6 and 7.
    SINGLE.BIN's func_00821170 is the offline twin.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void route_outgoing_gameplay_message(int chan, u8 *msg, int mode, u8 seq) {
@@ -260,6 +262,7 @@ void route_outgoing_gameplay_message(int chan, u8 *msg, int mode, u8 seq) {
    the frame (flush_peer_message_accumulators). When the buffer is already for another player, the message is sent at
    once instead. In mode 1 sessions only our own player's buffer is used. In: chan, the receiver (1 to 4); msg, the
    message; mode, 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void coalesce_outgoing_peer_message(int chan, u8 *msg, int mode) {
@@ -318,6 +321,7 @@ void coalesce_outgoing_peer_message(int chan, u8 *msg, int mode) {
 /* Sends what the four small outgoing buffers collected this frame, each as one message, then empties them. In mode 1
    sessions only our own player's buffer is sent. When the game runs it: once a frame, at the end of the session's step.
    Stops with "AQ buff full" when the library's buffer check (D_00825CF3) is below 2.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void flush_peer_message_accumulators(void) {
@@ -370,6 +374,7 @@ void flush_peer_message_accumulators(void) {
    empty place); this compares the current lists (D_00825410) with the copies last sent (D_00825610). When the game runs
    it: once a frame on the host. More than eight changed rooms hang the game (an endless loop, as in the original).
    SINGLE.BIN's emit_single_room_owner_deltas is the offline twin.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void send_room_table_changes(void) {
@@ -570,6 +575,7 @@ void func_00821400(int player, int a1, int a2) {
 
 /* Takes a player (0 to 3) out of their room's four places in the room lists (gRoomPlayers): the later places move up
    and the last becomes empty (0xFF). When the game runs it: when a player's console drops out.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void remove_player_from_room(s32 player) {
@@ -600,6 +606,7 @@ void remove_player_from_room(s32 player) {
    item's holder is our player and we are first in the room. The answer is message 0 (1 yes, 2 no). Kinds: 1 reserve the
    item (answered), 2 let it go, 3 claim a direction on the grid (answered), 4 clear that claim (answered yes), 5 take
    one from a pile with room (answered), 6 put one back.
+   Name: worked out from what it does.
 
    How the games differ: File 2's grid functions also take the player.
 
@@ -689,6 +696,7 @@ void handle_shared_object_request(u8 *d, int idx, int x) {
 
 /* Sends our player's place and heading to player v (message 2, 0x18 bytes). When the game runs it: when another console
    asks for our place.
+   Name: worked out from what it does.
 
    match: K&R definition, so that sync_host_sub passes its int unextended.
 
@@ -714,6 +722,7 @@ s16 v;
 }
 
 /* Takes a place message meant for us: puts its sender's character there, facing the way it gives.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void apply_addressed_peer_actor_transform(AQMSG_POS *m) {
@@ -947,6 +956,7 @@ void func_00822180(void) {
 /* Receives what came in over the network. When the game runs it: once a frame in the session's step. The host marks
    itself and copies the room lists the first time. Then by the library's answer: 1 messages came (each goes to its
    sender's work; stop when one does not fit), 4 a console dropped out, 0x40 the connection was lost.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void receive_session_packets(void) {
@@ -1009,6 +1019,7 @@ void receive_session_packets(void) {
    dispatch_received_control_channel), 0 the gameplay messages (their data, from byte 8, to
    dispatch_received_gameplay_message). A message whose sender (halfword at 4) is not 1 to 9 is skipped. With the debug
    display on it shows whether one was handed on.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void process_received_messages(int mode) {
@@ -1060,6 +1071,7 @@ void process_received_messages(int mode) {
    player, 1 to everyone (channel 7, from us, marked 0x80); seq, the channel kind. A message too big for the channel
    (aq_max_size) is not sent (the debug display shows a warning). SINGLE.BIN's wrap_and_append_single_outgoing_message
    is the offline twin.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void enqueue_outgoing_net_message(int chan, u8 *msg, int mode, u8 seq) {
@@ -1283,6 +1295,7 @@ void func_007D4B30(AQSUMMARY *out) {
 #pragma optimization_level 4
 /* Fills the player's play summary from the save (gSystemSave), for the lobby. Games played and cleared over the 48
    records, percents, the best (lowest nonzero) time of each of the first 16 records and their flags.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void build_play_statistics(AQSUMMARY *out) {
@@ -1372,6 +1385,7 @@ void build_play_statistics(AQSUMMARY *out) {
 /* Writes line n of the results text into out. It walks the result records, counting each one's lines (a kind 1 record
    has one line, a kind 2 record the number D_00824640 gives for it), until line n is reached. An unknown record kind
    gives an empty line.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void get_result_text_line(AQRESULT *r, u16 n, char *out) {

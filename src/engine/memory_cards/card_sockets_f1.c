@@ -16,6 +16,7 @@
    console's clock so saves can be dated.
 
    File 2's form is in card_sockets_f2.c.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese. */
 void MemcardInit(void) {

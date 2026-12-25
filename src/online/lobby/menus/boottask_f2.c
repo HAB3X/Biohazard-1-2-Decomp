@@ -29,6 +29,7 @@ s32 CnfWork_Start(s32);
 
 /* NetTask_WaitThenStartOnline: the task that runs the network settings screens. Step 0 waits a moment and gets the
    online side ready (Lobby_WaitThenStartOnline); step 1 then runs every frame (NetTask_Frame). In: t, the task.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void NetTask_WaitThenStartOnline(Task *t) {
@@ -44,6 +45,7 @@ void NetTask_WaitThenStartOnline(Task *t) {
 
 /* NetTask_ConnectAndRun: the task that runs the online lobby. Step 0 connects (BootTask_Connect); step 1 then runs
    the lobby every frame (Lobby_RunTaskFrame). In: t, the task.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void NetTask_ConnectAndRun(Task *t) {
@@ -64,6 +66,7 @@ void NetTask_ConnectAndRun(Task *t) {
    loads the lobby's letters, sets the network's mode (the first time only), opens the lobby's file of pictures and
    sounds, and leaves any earlier online session. Part 2 waits until the old connection is closed, then moves the
    task to its next step, stores two values for the network screens and sets the lobby's screens up.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -103,6 +106,7 @@ void BootTask_Connect(Task *t) {
 }
 
 /* NetTask_Frame: one frame of the network settings screens: reads the USB keyboard, then runs the screens.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void NetTask_Frame(Task *t) {

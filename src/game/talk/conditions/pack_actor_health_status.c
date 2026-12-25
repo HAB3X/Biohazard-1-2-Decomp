@@ -1,5 +1,8 @@
 /* BOTH GAMES | game > talk > conditions > pack_actor_health_status.c */
-/* GAME.BIN (File 1): actor update, setup and wall probe routines. */
+/* GAME.BIN: the first health code, which talk condition 0x27 compares (a counter's range, a health step and bleeding
+   or poison in one number).
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,8 +19,11 @@ typedef struct {
     u16 counter;
 } CounterView;
 
-/* Adds the health band to a status class: nothing under 2 percent, then 3, 6 or 9 from 2, 20 and 50 percent.
-   Both games. */
+/* Adds a health step to a health code: nothing below 2% of full health, 3 below 20%, 6 below 50%, 9 above. The
+   packers below use it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline s32 AddHealthBand(s32 result, s32 percent) {
     if (percent < 2) {
         return result;
@@ -29,9 +35,13 @@ static inline s32 AddHealthBand(s32 result, s32 percent) {
     return result + 9;
 }
 
-/* Packs the actor's counter class (thresholds 300 and 700), health class (thresholds 2, 20 and
-   50) and status bits into one value.
-   Both games. */
+/* Makes the first health code for talk condition 0x27: 0, 1 or 2 for the character's counter at 0xD14 (below 300,
+   below 700, above; what it counts is not known yet), plus 3, 6 or 9 for its health (from 2%, 20% and 50% of full
+   health; nothing below 2%), plus 0x10 when it is bleeding (status bit 1) or else 0x20 when poisoned (bit 2).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: the counter sits at 0xD14 in File 1 and 0xD18 in File 2.
+   Games: Both games.
+   Versions: Japanese. */
 s32 pack_health_band_by_counter_300_700(DrawObjFull *o) {
     CounterView *v = (CounterView *)o;
     s32 result;

@@ -11,6 +11,7 @@
 /* CollectionFlagsA_IsSetByte: says whether one thing in the Collection (the gallery of unlocked extras) is unlocked,
    from the first table of on/off marks. In: row, the table's row; n, which mark in the row. Out: 1 when set, 0 when
    not, as a one-byte number (the list screen wants that size).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s8 CollectionFlagsA_IsSetByte(s32 row, s32 n) {
@@ -18,6 +19,7 @@ s8 CollectionFlagsA_IsSetByte(s32 row, s32 n) {
 }
 
 /* CollectionFlagsB_IsSetByte: the same question for the second table of on/off marks.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s8 CollectionFlagsB_IsSetByte(s32 row, s32 n) {

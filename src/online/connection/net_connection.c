@@ -28,6 +28,7 @@ int strncmp(const char *a, const char *b, u32 n);
 extern NetMsgFn gNetMsgHandlers[4];
 
 /* Empties the cache of the last eight host names InetDnsGetIPAddress looked up. Returns 0.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0030B0C0
@@ -40,6 +41,7 @@ s32 InetDnsCacheInitialize(void) {
 
 /* Resolves name to an address, a step a call: a dotted address or one of the last eight looked up at once, else a
    DNS query. *state and *timer are the caller's; 1 with *addr set, 0 while waiting, -1 on failure.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00237BA0
@@ -105,6 +107,7 @@ s32 InetDnsGetIPAddress(s8 *state, s16 *timer, u32 *addr, char *name) {
    AVE, Sony's Ethernet driver, takes the new one) it keeps the new adapter's id in its status. Returns 0 when all is
    well (always 0 for other kinds of device), -1 when its record cannot be read, the adapter is not taken (status
    becomes -1) or the check fails.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x0030B530
@@ -163,6 +166,7 @@ s32 InetConnectAllCore(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *can
    player holding cancel past NET_CANCEL_AT, ends with an error. Returns 0 while busy, else NET_STEP_CONNECTED,
    NET_STEP_STOPPED (no device) or NET_STEP_REDIAL. Steps: 0 start, 10 the dial settings, 1 the network code, 2 PPP, 3
    dial, 4 and 5 wait for PPP, 6 up, 7 the bar full; 99 and 100 hang up before dialling again.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 Net_ConnectPppStep (mh2-decomp net_connection.c, CC0): the same steps
@@ -436,6 +440,7 @@ s32 prot_00(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
    holding cancel past NET_CANCEL_AT, ends with an error. Returns 0 while busy, NET_STEP_CONNECTED or NET_STEP_REDIAL.
    Steps: 0 start, 1 wait, 2 the network code, 3 Ethernet (then 10 for a fixed address, 20 for DHCP); 10 to 13 the fixed
    address; 20 to 24 DHCP; 30 the link's status, 31 the bar full; 99 and 100 disconnect before trying again.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 Net_ConnectLanStep (mh2-decomp net_connection.c, CC0): the same steps

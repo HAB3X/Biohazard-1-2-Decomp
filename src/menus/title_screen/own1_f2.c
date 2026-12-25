@@ -211,6 +211,7 @@ void Title_LeaveSelectScreen(void *w);
 void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 color);
 
 /* Loads font 6, removes two draw callbacks, resets the fades and goes back to the main menu.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_ReturnToMainMenu(void *w) {
@@ -223,6 +224,7 @@ void Collection_ReturnToMainMenu(void *w) {
 }
 
 /* Sends the shop to its state 4, at its first step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_GoToState4(ShopWork *w) {
@@ -232,6 +234,7 @@ void Shop_GoToState4(ShopWork *w) {
 }
 
 /* Sends the shop to its state 5, at its first step.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_GoToState5(ShopWork *w) {
@@ -241,6 +244,7 @@ void Shop_GoToState5(ShopWork *w) {
 }
 
 /* Sends the shop to its state 2, at step 2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_BackToState2(ShopWork *w) {
@@ -250,6 +254,7 @@ void Shop_BackToState2(ShopWork *w) {
 }
 
 /* Sets bit n of a row of the second flag table when on is 1, else clears it.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_SetFlag(s32 row, s32 n, s32 on) {
@@ -261,6 +266,7 @@ void Collection_SetFlag(s32 row, s32 n, s32 on) {
 }
 
 /* Draws five pictures and the shop's title text, centred at the top.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Shop_DrawTitle(void) {
@@ -275,6 +281,7 @@ void Shop_DrawTitle(void) {
 
 /* Unlocks collection entry n (0 to 10): entries 0 to 4 pass a number to the function of their group (func_0054D8C0 or
    func_0054D8F0), entries 5 to 10 set unlock flags 6 to 11.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Collection_UnlockEntry(u32 n) {
@@ -316,6 +323,7 @@ void Collection_UnlockEntry(u32 n) {
 }
 
 /* Sends the title screen to sub-state 2 and clears its steps and timers.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Title_RestartAtSub2(TitleHead *w) {
@@ -328,6 +336,7 @@ void Title_RestartAtSub2(TitleHead *w) {
 }
 
 /* Draws two sprites of the picture loaded under key 0xB.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Title_DrawPictureB(void) {
@@ -359,6 +368,7 @@ void func_0054FAA0(void) {
 }
 
 /* Returns bit n of the second unlock byte.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Title_GetSecondUnlockBit(s32 n) {
@@ -366,6 +376,7 @@ s32 Title_GetSecondUnlockBit(s32 n) {
 }
 
 /* Returns bit 0 of the first unlock byte.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Unlocks_TestBit0(void) {
@@ -373,6 +384,7 @@ s32 Unlocks_TestBit0(void) {
 }
 
 /* Returns bit 2 of the first unlock byte.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Unlocks_TestBit2(void) {
@@ -380,6 +392,7 @@ s32 Unlocks_TestBit2(void) {
 }
 
 /* Removes four draw callbacks, runs three system frames, resets the fades and leaves the select screen.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void SelectScreen_Leave(void *w) {
@@ -393,6 +406,7 @@ void SelectScreen_Leave(void *w) {
 }
 
 /* Hides the screen's element 0x59.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Select_HideElem89(SelectWork *w) {
@@ -400,6 +414,7 @@ void Select_HideElem89(SelectWork *w) {
 }
 
 /* Shows the screen's element 0x59.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Select_ShowElem89(SelectWork *w) {
@@ -407,6 +422,7 @@ void Select_ShowElem89(SelectWork *w) {
 }
 
 /* Hides the choice screen's elements 0x39 to 0x5D and 0x6A (the choice screen's are elements 128 and up).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Choice_HideGroup(SelectWork *w) {
@@ -420,6 +436,7 @@ void Choice_HideGroup(SelectWork *w) {
 }
 
 /* Hides the choice screen's element 0x54.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Choice_HideElem84(SelectWork *w) {
@@ -427,6 +444,7 @@ void Choice_HideElem84(SelectWork *w) {
 }
 
 /* Clears palette entry 0 and the 0xAD00-byte work area at D_0031381C, and keeps the area's address.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Title_ClearScreenWork(void) {
@@ -439,6 +457,7 @@ void Title_ClearScreenWork(void) {
 }
 
 /* Stops stream channel 0 in the way the music's state asks for, then runs Movie_Destroy.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Lists_StopMusicAndMovie(void) {
@@ -454,6 +473,7 @@ void Lists_StopMusicAndMovie(void) {
 }
 
 /* Drops the title menu's work, stops the three stream channels and loads font 6.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Lists_StopAudioAndFont(void) {
@@ -463,6 +483,7 @@ void Lists_StopAudioAndFont(void) {
 }
 
 /* Draws n boxes (the items' places) shaded with four corner colours.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
@@ -493,6 +514,7 @@ void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, 
 /* Draws n menu items: a picture item (kind 0) shows part of one of the menu's pictures, tinted color and mirrored when
    flip is set; any other kind is a plain rectangle of color. Item 0x3B is left out. File 2's take on File 1's title
    menu drawing (collection_f1.c MenuText_DrawList): fonts D_0056A160, textures from the demo work's list at 0x20.
+   Name: worked out from what it does.
 
    @bug: the test that should turn smoothing off for pictures drawn at another width (ids below 3 and above 5, and below
    0x17 and above 0x1D) can never be true, so smoothing (bilinear filtering, state 0x63) is always on.
@@ -566,6 +588,7 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
 
 /* File 2's draw_collection_layout_sprites: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes
    drawn by draw_filled_rectangle (kind 2), then bilinear filtering back on.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
@@ -641,6 +664,7 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
 }
 
 /* draw_collection_layout_spritesF2 with the font's texture ids as given (not from 0x2600).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {

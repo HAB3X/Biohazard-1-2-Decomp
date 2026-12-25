@@ -26,6 +26,7 @@
 #include "capcom/browser.h"
 
 /* Forgets which accounts have been tried already: clears the tried list and its count.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void cnLbc_Init_NgServerId(void) {
@@ -37,6 +38,7 @@ void cnLbc_Init_NgServerId(void) {
 /* Builds the list of up to ten accounts. Kind 0 reads each account's total and amount used from the account records,
    works out what is left (never below 0) and sorts the list by it, most first. Kind 1 moves the chosen account to the
    front, keeping the others in order.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void AccountList_Build(s32 which) {
@@ -118,6 +120,7 @@ void AccountList_Build(s32 which) {
 
 /* Makes the account the list's cursor (D_008B90A4) is on the chosen one, with its settings text, and returns 1. Returns
    0 when its total is 0 or, with the tried check on (D_008B90A6), when it has been tried already.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 AccountList_ChooseCurrent(void) {
@@ -139,6 +142,7 @@ s32 AccountList_ChooseCurrent(void) {
 }
 
 /* Starts the account screens again from their first state.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_Restart(void) {
@@ -147,6 +151,7 @@ void AccountScreens_Restart(void) {
 }
 
 /* Starts the account screens again at state 1 (the next account).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void arm_screen_state1_mode7(void) {
@@ -156,6 +161,7 @@ void arm_screen_state1_mode7(void) {
 }
 
 /* Starts the account web page in its second mode (the support page, gBrowserKeepAccount 2).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void AccountPage_StartSecondMode(void) {
@@ -165,6 +171,7 @@ void AccountPage_StartSecondMode(void) {
 
 /* Sends the account screens to state 5 (leave), with v as the reason: 0 the connection failed, 1 the player did nothing
    for too long, 2 no account is left.
+   Name: worked out from what it does (first given by the PAL server project's labels).
 
    match: static. The compiler knows which registers a static function of the same file changes, and its callers
    (MailScreen_NextAccount, AccountScreens_RunMenu) keep v0 free around the call only then.
@@ -184,6 +191,7 @@ s32 run_account_menu_step(s8 *);
 
 /* State 0 of the account screens. By why they opened (gLobbyEntryKind) it picks an account by itself, opens the account
    menu for the player, or starts the account web page.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_FirstState(u8 *state) {
@@ -246,6 +254,7 @@ void AccountScreens_FirstState(u8 *state) {
 
 /* State 1 of the account screens: moves on to the next account after one failed, by why the screens opened: tries the
    next account, opens the account menu when there is a choice, or leaves (reason 2) when none is left.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void MailScreen_NextAccount(s8 *state) {
@@ -296,6 +305,7 @@ void MailScreen_NextAccount(s8 *state) {
 }
 
 /* State 2 of the account screens: moves to state 3 and starts the count of frames the player may do nothing.
+   Name: worked out from what it does.
 
    How the games differ: File 1 counts 0x4650 (18,000) frames; File 2 takes the length from D_0062E34C.
 
@@ -320,6 +330,7 @@ void AccountScreens_NextAndWait(s8 *arg0) {
    and with reason 1 when the player does nothing for too long (any button starts the count again). When the player
    picks an account, its name and text are kept, the lobby starts over and the screen fades out. Result -2 (the player
    chose to leave) goes on to state 4.
+   Name: worked out from what it does.
 
    How the games differ: File 2 takes the count's length from D_0062E34C, counts only while D_0062E348 is set, and reads
    the picked account straight from the cursor.
@@ -371,6 +382,7 @@ void AccountPage_StartSecondMode(void);
 
 /* State 4 of the account screens: once the fade has ended it stops the film and the music, clears the widgets (the
    small screen parts) and starts the account web page in its second mode.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void AccountScreens_OpenPage(s8 *w) {
@@ -398,6 +410,7 @@ void AccountScreens_OpenPage(s8 *w) {
 
    Steps (w->step): 0 fade out; 1 wait for it (reason 0 jumps to 7); 2-4 the support page in the browser; 5-7
    disconnect; 8 fade in with the reason's message; 9 wait; 10 wait for the confirm button; 11 back to the front end.
+   Name: worked out from what it does.
 
    How the games differ: File 1 waits for the disconnect to finish and restores its font after the browser; File 2
    resets the screen with one call and reloads the lobby page at the end.
@@ -523,6 +536,7 @@ void AccountScreens_Leave(AccountScreensWork *w) {
 /* The account menu's list: up and down move the cursor through the accounts; confirm (0x20) opens the chosen one when
    its total is not 0 (else a refusal sound); cancel (0x10) goes to the leave question. Returns 0 once an account is
    opened, -2 when leaving, -1 meanwhile.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy reads the cursor's account straight from the list; File 1's goes through its
    table of the menu's order (D_006A7CD0).
@@ -571,6 +585,7 @@ s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
 }
 #else
 /* The account menu's list, as File 2's copy above (see there).
+   Name: worked out from what it does.
 
    How the games differ: File 1's copy goes through its table of the menu's order (D_006A7CD0) to find the account.
 
@@ -620,6 +635,7 @@ s32 AccountFolder_RunMenu(s8 *screen, s8 *state) {
 
 /* The question "leave?" with Yes and No, before leaving the account menu: Yes leaves (the list then answers -2), No or
    cancel goes back to the list. Always returns -1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 confirm_leave_account_menu(s8 *screen, s8 *state) {
@@ -682,6 +698,7 @@ s32 confirm_leave_account_menu(s8 *screen, s8 *state) {
 
 /* Makes the account menu's widgets (the small screen parts that draw and run it) from their table, then the screen
    header and the black backdrop.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void build_menu_node_list(void) {
@@ -705,6 +722,7 @@ void build_menu_node_list(void) {
 void AccountPage_Draw(u8 *);
 
 /* Makes the widget that draws the account page (AccountPage_Draw).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void register_render_callback(void) {
@@ -722,6 +740,7 @@ void register_render_callback(void) {
    centred at the top, and its two numbers (used and total) with their labels.
 
    NOT USED BY FILE 2: its own is in online/lobby/accounts_and_records/account_page_f2.c.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -755,6 +774,7 @@ void AccountPage_Draw(u8 *w) {
 }
 
 /* Starts the account web page: sends the lobby to the page screen (6) and clears the page's steps.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void AccountPage_Start(void) {
@@ -775,6 +795,7 @@ void AccountPage_Start(void) {
 
    Steps: 0 clear the screen; 1 start the browser; 2 run it; 0x63 the default page after a failure; 3 to 6 close it and
    start the account screens again.
+   Name: worked out from what it does.
 
    How the games differ: File 2 resets the screen with one call where File 1 makes two (NET_END_TRANSFER), and a browser
    answer of -0x64 reloads the lobby page.
@@ -893,6 +914,7 @@ void AccountScreens_RunMenu(s8 *state);
 void AccountScreens_OpenPage(s8 *state);
 
 /* Runs one frame of the account screens by their state (see the top of the file), then runs the widgets.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void run_account_screens_frame(void) {
@@ -929,6 +951,7 @@ s32 confirm_leave_account_menu(s8 *screen, s8 *state);
 
 /* Runs the account menu's current step: 0 starts it, 1 builds it, 2 the list, 3 the wait for a notice and 4 the leave
    question. Returns that step's answer, or -1 when there is no step.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 run_account_menu_step(s8 *state) {
@@ -952,6 +975,7 @@ s32 run_account_menu_step(s8 *state) {
 
 /* Shows a notice (message -0x65) for about five seconds (316 frames); the confirm button closes it after the first half
    second. Then back to the list. Always -1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 wait_for_account_notice(s8 *screen, s8 *state) {
@@ -982,6 +1006,7 @@ s32 wait_for_account_notice(s8 *screen, s8 *state) {
 
 /* Account menu, step 1: builds the menu's widgets and, after 21 frames, moves on to the list (or to the notice when one
    is asked for). Always -1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 AccountMenu_BuildStep(s8 *screen, s8 *state) {
@@ -1021,6 +1046,7 @@ void register_render_callback(void);
 void build_menu_node_list();
 void register_render_callback();
 /* Starts the account menu: makes its widgets and the account page's widget. Always -1.
+   Name: worked out from what it does.
 
    How the games differ: File 2 has no listing to do; File 1's copy (below) first sorts the accounts into the menu's two
    columns.
@@ -1042,6 +1068,7 @@ s32 AccountMenu_Start(s8 *screen, s8 *state) {
 #else
 /* Starts the account menu: lists the accounts of the first kind (1 or 3) and then those of the second kind (2 or 3) for
    the menu's two columns, then makes its widgets and the account page's widget. Always -1.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 AccountMenu_Start(s8 *screen, s8 *state) {

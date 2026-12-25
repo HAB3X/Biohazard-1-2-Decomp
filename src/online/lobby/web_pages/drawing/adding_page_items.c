@@ -51,6 +51,7 @@ void Page_SetMargins(u8 mode, s32 marginMode);
 void stockTitle(u8 *text);
 
 /* Starts a new, empty page.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072AC00
@@ -60,6 +61,7 @@ void Html_NewPage(void) {
 
 /* A page that moves on by itself (HTML's <META> refresh): keeps the address url and opens it after secs seconds (30
    frames each; 0 waits one second).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void stockMetaRefresh(s32 secs, char *url) {
@@ -73,6 +75,7 @@ void stockMetaRefresh(s32 secs, char *url) {
 }
 
 /* Sets the page's background colour; a page shown plain always gets black.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void stockBgColor(u32 color) {
@@ -84,6 +87,7 @@ void stockBgColor(u32 color) {
 }
 
 /* Keeps the page's base address (HTML's <BASE HREF>): links that give only part of an address are read from it.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005E10B0
@@ -144,6 +148,7 @@ void stockBaseURL(char *url) {
      5. Fill in the object: kind, place, size, colour (texts and links get a palette slot by colour), letter size.
      6. Decide again which objects the pointer can reach (PageObj_Activate), and drop the focus when its object lies
         below the view.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -520,6 +525,7 @@ void Draw_Cmd(u8 kind, u8 sub, u16 x, u16 y, u16 x2, u16 y2, u32 color, u8 size,
 }
 
 /* Adds the page's title at the bottom left of the screen, cut to PAGE_TITLE_MAX letters (the end becomes " ...").
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072AD50
@@ -536,6 +542,7 @@ void Draw_Title(u8 *text) {
 }
 
 /* Adds a run of text in the given colour and size. A lone space (one byte or two) adds nothing.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072ADE0
@@ -549,6 +556,7 @@ void Draw_Text(u16 x, u16 y, s32 color, u8 size, u16 right, u16 bottom, u8 *text
 }
 
 /* Adds a link: its text, and href, the address it opens.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072AEE0
@@ -559,6 +567,7 @@ void Draw_LinkText(u16 x, u16 y, s32 color, u8 size, u16 right, u16 bottom, u8 *
 }
 
 /* Adds a form's send button, with its label.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072AFB0
@@ -569,6 +578,7 @@ void Draw_Submit(u16 x, u16 y, u16 right, u16 bottom, u8 *src) {
 }
 
 /* Adds a form's clear button, with its label.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B050
@@ -580,6 +590,7 @@ void Draw_Reset(u16 x, u16 y, u16 right, u16 bottom, u8 *src) {
 
 /* Adds a form's picture button (name, picture address, caption). Nothing for an empty box or on a data page (a page the
    game reads but does not show).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B0F0
@@ -594,6 +605,7 @@ void Draw_InputImage(u16 x, u16 y, u16 right, u16 bottom, u8 *name, u8 *src, u8 
 }
 
 /* Adds a page button, with its label.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B1E0
@@ -605,6 +617,7 @@ void Draw_PageButton(u16 x, u16 y, u16 right, u16 bottom, u8 *label) {
 
 /* Adds a text box: its name, what it shows and its longest length (maxlen, at most 255). key is its access key number,
    which also marks the log-in boxes (1 to 3: at most 16 letters). A value longer than maxlen is not shown.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B280
@@ -624,6 +637,7 @@ void Draw_TextInput(u16 x, u16 y, u16 right, u16 bottom, u8 *name, u8 *value, u1
 }
 
 /* Adds a password box, as Draw_TextInput does a text box.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B3B0
@@ -643,6 +657,7 @@ void Draw_PasswordInput(u16 x, u16 y, u16 right, u16 bottom, u8 *name, u8 *value
 }
 
 /* Starts a drop-down list (its name).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B4E0
@@ -653,6 +668,7 @@ void Draw_SelectBegin(u8 *action) {
 }
 
 /* Adds one option of the open list: its text, its value and whether it is chosen.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B540
@@ -663,6 +679,7 @@ void Draw_Option(u8 *name, char *value, u8 selected) {
 }
 
 /* Ends the open list and gives it its box on the page.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B5A0
@@ -674,6 +691,7 @@ void Draw_SelectEnd(u16 x, u16 y, u16 right, u16 bottom) {
 }
 
 /* Adds a straight line across the page.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B640
@@ -683,6 +701,7 @@ void Draw_Rule(u16 x, u16 y, u16 right, u16 bottom) {
 }
 
 /* Adds an option button (only one of a group can be on), 20 by 20 pixels: on or off, name, value, access key.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B6A0
@@ -693,6 +712,7 @@ void Draw_Radio(u16 x, u16 y, u8 checked, u8 *name, u8 *value, u8 key) {
 }
 
 /* Adds a tick box, 20 by 20 pixels: ticked or not, name, value, access key.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B770
@@ -703,6 +723,7 @@ void Draw_Checkbox(u16 x, u16 y, u8 checked, u8 *name, u8 *value, u8 key) {
 }
 
 /* Sets the page's background picture; an empty name gives none. Nothing on a data page.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void stockBgImage(u8 *name) {
@@ -718,6 +739,7 @@ void stockBgImage(u8 *name) {
 }
 
 /* Adds a picture (its address and caption). Nothing for an empty box or on a data page.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B8F0
@@ -734,6 +756,7 @@ void Draw_Image(u16 x, u16 y, u16 right, u16 bottom, u8 *src, u8 *alt) {
 
 /* Adds a picture with links on it, or one linked area of it (picture address, link, caption; key is the access key
    number, with the bit 0x80 for an area).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072B9E0
@@ -748,6 +771,7 @@ void Draw_ImageMap(u16 x, u16 y, u16 right, u16 bottom, u8 *src, u8 *href, u8 *a
 }
 
 /* Adds a named place on the page (kept as "#name") that links can scroll to.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072BAE0
@@ -761,6 +785,7 @@ void Draw_Anchor(u16 x, u16 y, u8 *name) {
 }
 
 /* Adds a table cell: its background picture, then its fill inside the border, then the border (colour bcolor).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072BB90
@@ -777,6 +802,7 @@ void Draw_Cell(u16 x, u16 y, u16 right, u16 bottom, u8 size, s32 color, u8 borde
 }
 
 /* Adds a table: its background picture, then the table itself.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072BD20
@@ -791,6 +817,7 @@ void Draw_Table(u16 x, u16 y, u16 right, u16 bottom, u8 size, u32 color, u8 bord
 }
 
 /* Adds crossed-out text (with href when it is a link).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072BE40
@@ -801,6 +828,7 @@ void Draw_StruckText(u16 x, u16 y, s32 color, u8 size, u16 right, u16 bottom, u8
 }
 
 /* Adds underlined text (with href when it is a link).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072BF10
@@ -811,6 +839,7 @@ void Draw_UnderlinedText(u16 x, u16 y, s32 color, u8 size, u16 right, u16 bottom
 }
 
 /* Starts a form: the address it sends to (action) and whether it sends by POST.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072BFE0
@@ -820,6 +849,7 @@ void Draw_FormBegin(u8 *action, u8 post) {
 }
 
 /* Adds a form's hidden value (a name and value the form sends without showing).
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072C040
@@ -830,6 +860,7 @@ void Draw_Hidden(u8 *name, u8 *value) {
 
 /* Sets the kind of the page's data block (HTML's <CSV>: the data a portal page hands the game) and keeps the kind
    before it. Kinds 1, 2, 4 and 5 show the page plain.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void set_csv_block_kind(u8 kind) {
@@ -854,6 +885,7 @@ void set_csv_block_kind(u8 kind) {
 
 /* Sets the page's look: its style marks (PAGE_STYLE_*), its message and its mode, then its margins. Links and forms
    wait 30 frames before they work.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0072C630
@@ -875,6 +907,7 @@ void Page_SetStyle(u16 flags, char *msg, u8 mode, s32 marginMode) {
    Starts a drop-down list (HTML's <SELECT>), with no option measured yet. The page reader reads each page twice: once
    to measure it, once to add its objects (the drawing pass). The list is added only on the drawing pass, and not inside
    a frame.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00603780
@@ -886,6 +919,7 @@ void Disp_Start_PullDown(void) {
 }
 
 /* Answers whether letter c is white space (bit 1 of its entry in the letter kind table).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 static inline s32 IsSpace(u8 c) {
@@ -895,6 +929,7 @@ static inline s32 IsSpace(u8 c) {
 /* Adds one option of a drop-down list: skips the white space at the start of its text, notes the longest text of the
    list and, on the drawing pass outside a frame, adds the option with its value and whether it is chosen, then clears
    that mark.
+   Name: worked out from what it does.
 
    @bug the second loop finds the last letter that is not a space or tab, but nothing is cut there: spaces at the end
    stay in the option's text.
@@ -935,6 +970,7 @@ void add_dropdown_option_text(u8 *text) {
 
 /* The end of the page's title (HTML's </TITLE>): the text read so far becomes the title, added on the drawing pass
    outside a frame.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00604CC0
@@ -948,6 +984,7 @@ void Disp_Title(u8 *text) {
 
 /* Puts a table's or cell's background picture on the stack (the list of the tables and cells open now, newest on top),
    on the drawing pass. The 16th and later ones share the last entry.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x006051F0
@@ -961,6 +998,7 @@ void pushTableImage(char *background) {
 }
 
 /* Takes the newest background picture off the stack of open tables and cells.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00605260
@@ -974,6 +1012,7 @@ u8 *pullTableImage(void) {
 /* Disp_TABLE_Line: Disp stands for draw.
    Adds the box of a table or cell as the page reader closes it, taking its background picture off the stack. Only on
    the drawing pass and outside a frame.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x00607C20

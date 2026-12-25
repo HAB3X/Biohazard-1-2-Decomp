@@ -13,6 +13,7 @@
 
 /* tagAct_170: handles the closing ">" of an <A ...> tag (the start of a link) in a lobby web page (tagAct: web page,
    handle HTML tag). Nothing needs doing. Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 // src: MH2 0x00746630
@@ -23,6 +24,7 @@ s32 tagAct_170(u8 **cur, u8 *text) {
 /* end_link_tag: handles </A>, the end of a link in a lobby web page. The link's text collected so far has the spaces
    at its end taken off, is laid out on the page, and the reader notes that no link is open. In: cur, the reader's
    place (not used); s, the link's text. Out: always 0.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 end_link_tag(u8 **cur, u8 *s) {

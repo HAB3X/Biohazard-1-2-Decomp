@@ -40,8 +40,8 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 
 | Function | What it does |
 |---|---|
-| `http_test_06` | State 6: copies the response body into the transfer's buffer, converted to Shift-JIS when asked and the page is not already in it |
-| `http_test_01` | State 1: parses the request's URL, and the proxy URLs the flags ask for |
+| `http_test_06` | State 6 of a web transfer: copies the reply's body into the transfer's buffer (cut to fit, with an end marker), and turns Japanese text sent as EUC into ... |
+| `http_test_01` | State 1 of a web transfer: reads (parses) the web address, and the proxy addresses (a go-between server) the flags ask for (bit 1 the normal proxy, bit 2 the ... |
 
 ### [lb_t.c](lb_t.c)
 

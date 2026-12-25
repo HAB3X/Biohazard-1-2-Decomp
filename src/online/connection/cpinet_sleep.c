@@ -17,6 +17,7 @@ void interrupt_wakeup_thread_or_defer_current_thread_candidate(int thread);
    up; it wakes the sleeping job and lets the console's interruptions (signals from the hardware, such as this
    alarm, that break into what the processor is doing) through again. In: alarm and ticks, the alarm's number and time
    (not used); arg, where the sleeping job's number is kept.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002378D0
@@ -29,6 +30,7 @@ void al_cbfunc(int alarm, unsigned short ticks, int *arg) {
    network layer). The game runs several jobs side by side ("threads"). This sets an alarm, puts the calling job to
    sleep until the alarm wakes it, and clears any wake-up call left over. In: ms, how long, in the alarm clock's ticks
    (lines the TV draws), 65,535 at most.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x00237900

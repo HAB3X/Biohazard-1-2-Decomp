@@ -12,6 +12,7 @@
 /* fmsInitialize: sets up an empty block to hand memory out of (fms: frame memory allocator). In: heap, the block's
    notes; mem and size, where the block is and how big; align, a power of two every address handed out must divide by.
    Out: always 1.
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x001831C0
@@ -30,6 +31,7 @@ s32 fmsInitialize(LinearHeap *heap, u32 mem, u32 size, s32 align) {
 /* fmsAllocMemory: hands out a piece of the block. In: heap, the block's notes; size, how many bytes (rounded up to
    the block's alignment); fromTop, 0 to take it from the bottom, not 0 from the top. Out: the piece's address; 0
    when the block has no room.
+   Name: from Auto Modellista's symbols.
    Games: Both games.
    Versions: Japanese. */
 u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
@@ -50,6 +52,7 @@ u32 fmsAllocMemory(LinearHeap *heap, u32 size, s32 fromTop) {
 
 /* fmsGetFrame: notes how far the block is used right now, to come back to later (fms: frame memory allocator). In:
    heap, the block's notes; slot, 0 for the bottom end or 1 for the top; mark, where to keep the note. Out: always 1.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0016AC90
@@ -64,6 +67,7 @@ s32 fmsGetFrame(LinearHeap *heap, s32 slot, u32 *mark) {
 
 /* fmsReleaseFrame: goes back to a note made by fmsGetFrame, freeing everything taken from that end since (fms: frame
    memory allocator). In: heap, the block's notes; mark, the note.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x0016ACB0
